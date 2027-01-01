@@ -1,5 +1,46 @@
 # Reports of group "end", newest first
 
+## 4c114518c: FINISHED, the way into a raid, out of it and START no longer hold up a picture
+
+Sits on f21fd98be. **Take this hash.** Same order as the table below: only what was over 50 ms, one small change each.
+
+The game's own time in ms, without the drawing, no graphics card, window 320 x 180, two runs each, same raids and same mouse as in the table. Measured on f03bd960b; the two commits after it only take out a step that brought nothing and name a function.
+
+| Where | small: longest before | small: now | large: longest before | large: now | over 50 in the large one, before | now |
+|---|---|---|---|---|---|---|
+| Down to the board | 123, 121 | 47, 46 | 237, 240 | 49, 50 | 1, 1 | 0, 0 |
+| Planning | 43, 43 | 34, 36 | 93, 94 | 56, 58 | 9, 9 | 3, 3 |
+| A turn: a step | 28, 27 | 27, 27 | 81, 88 | 67, 68 | 21, 22 | 17, 17 |
+| A turn: an event | 28, 28 | 28, 28 | 106, 105 | 76, 75 | 1, 1 | 2, 1 |
+| The end | 30, 28 | 27, 28 | 62, 66 | 60, 58 | 2, 2 | 1, 1 |
+| The way home | 107, 104 | 12, 10 | 194, 199 | 18, 15 | 1, 1 | 0, 0 |
+| The city again | 81, 77 | 50, 51 | 118, 125 | 89, 80 | 1, 1 | 1, 1 |
+
+**What was built**
+- **Way home:** the campaign works out what the raid did while the board still shows how it ended. It uses that only if it is about the very same moves; otherwise it works it out at once, as before.
+- **Down to the board:** the houses of the sites are made one a picture while the order lies over the city. The board is set up in one picture, the map tips in the next, so **the tipping begins one picture later than before**.
+- **START:** the rules no longer work out there what the best roadblock would have gained. Nobody in the game read it.
+- **Steps and planning:** streets, ways and heaps are worked out once, not again for each place that asks. Foam that is still being shaped is waited for (a picture or two) instead of being shaped a second time.
+- **Music:** the first bed makes the other pages' beds beside the picture.
+
+**What is still over 50 in the large raid, and why I stop here**
+- **Steps 51 to 64 (51 to 68):** the sum of many small things; none stands out any more.
+- **Event 36 (75):** the board takes in the new state and draws the way anew in one picture.
+- **The city again (80 to 89):** about 23 is clearing the old board away, about 7 the page taking over. The remaining 50 I have not found. I tried to put the raid away one picture later; it brought nothing and is out again.
+
+If you want one of these, say which; I would take the city again first.
+
+**Same picture:** two recorded raids, 18 pictures (12 put there, 6 while a frame plays), before against now: **0 of 255** in all of them. That covers the map with its ways, heaps, signs and houses. It does not cover the camera's way in and home, where the pictures shift by one.
+
+**Files in `scripts/ui/raid_board`:** `raid_board_front`, `_heaps`, `_route`, `_marks` (one function), `_posting`, `_effects` (`expect`), `_endings`, `_wreck`, new `raid_houses_ahead`.
+
+**Tests:** the quick check is green but picks only 25 tests for this. So I ran the scripts that play or draw a raid by name, one at a time: all passed, 40 scripts in all, among them the raid by the real mouse, a raid left in the middle and `test_raid_walls`. Not run: the full suite, and the older raid scripts that do not use this board. By the way: `test_raid_walls` is down as 3 seconds in the manifest and takes about 740 here, before my change too; it can look like a hang.
+
+**A row of `docs/CURRENT.md`:** none changes.
+
+**On the card:** nothing here says how many pictures a second the designer gets. `python tools/card_minute.py` does.
+
+
 ## Raid, TABLE: where the long pictures are (nothing built yet, sits on f21fd98be)
 
 **The rules already think on other threads while a turn plays.** What still holds up a picture is the board taking in the new state, three computations of the rules that stand on the main thread, and the two crossings.
@@ -398,162 +439,3 @@ Groups 7 to 12: see above.
 ## 2026-12-31, FINISHED on hub batch 26, waiting for batch 27: `88a9eda68` on claude/helper-end (your small points on the last file)
 **Your message "do not merge 26 now" reached me after I had merged it.** `32a5f5948` (below) already holds 26, the crash fix and our HQ falling in a raid. I merge 27 once you say it is out, and give you the hash for 28. Nothing to join before that.
 
-- **The two verbs:** MAIN MENU and NEW CAMPAIGN are larger and stand in one row under the sheets, the same size and place at every end. They no longer lie on the folder's edge after a loss.
-- **The last picture keeps moving:** papers go on falling from the Core for as long as it stands, and cars drive in lanes over the roofs: white, cyan and pink over our city, fewer and colder over a lost one. They are real things in the World, stand still with an open pause, and fade on the way home.
-- **The bar after RESTART:** another campaign's numbers stand at once, seen frame by frame on film. The old bar is still there in 26.
-- **Look:** `films/h6_alive.jpg` (won, nobody left), `films/h6_alive_won.mp4`.
-- **A crash of my own on the way,** found by filming, not by the tests: the cars were freed too early on the way home. Mended before this push, with a test.
-- **Tests:** the six scripts round the file and the title pass (49 tests). No wide run; that comes on 27.
-- **Outside my folders:** `b_game.gd` (three lines in `refresh`), `file_leaves.gd`, new `shaders/city_view/sky_cars.gdshader`.
-
-## 2026-12-31, FINISHED: `32a5f5948` on claude/helper-end (the crash in city_parcels; our HQ falls in a raid; hub batch 26 merged in)
-Your orders of 07:11 and 08:05 reached me only at 09:00, after slice 5 was done. Join this hash; it contains `7a39c9ca1` and your `814cab38e`.
-
-### 1. The crash in city_parcels
-**Nothing of ours is shared. It is a fault in Godot 4.7.2, and its current master still has it.** A line that compares or calculates with a value of unknown type fills a small cache the first time it runs. Godot marks that cache as filled before the function pointer is in it. A second thread on the same line at that moment calls an empty pointer: signal 11. Line 421, `if hit == null`, is such a line. So is every `object == null`.
-
-| | before | after |
-|---|---|---|
-| Small stand-in: 400 such lines, 4 threads at once | 6 of 6 processes crash | 0 of 6 with a type test in place of `== null` |
-| The real plots code, a fresh copy every time | 0 crashes in 18,000 tries on 16 blocks and 500 on the whole city | 0 in 18,000 and 400 |
-
-**I could not make the real code crash,** so there is no rate for it, only "rarer than about 1 in 6,000 first runs here". That line 421 was this fault is my reading of the backtrace and the engine's source; the stand-in proves the fault, not your one crash.
-
-**Mended:** `FirstRun` lets the first item of each kind of threaded work run alone; the others wait for it once, later ones run freely. `CityParallel.map` and the four groups of worker tasks go through it (city records, chunks, bake slices, the fight's backdrop). Line 421 asks `is Vector2` now. **No plot changed:** same digest before and after on seed 1, and the city's own tests pass. Cost: about 0.3 s, once, at the first city of a session.
-
-**What it leaves open:** a line the first item does not reach, and single worker tasks beside the main thread (the raid's scout, for one). In threaded code: known types, no `== null` on a Variant. It is in DECISIONS. Somebody should report it to Godot; I have not.
-
-### 2. Our HQ falls in a raid
-Film `films/joined_fell.mp4`, picture `films/joined_fell.jpg`: the black house on the raid's board, up over the city, our last light out, the file ("home server BREACHED"), the title. No cut.
-- It hangs in `BCampaignEnd`, so photos, file and way home are the same as at the other ends. `CityRound` got `rise_from_hq` for it; `close_file` uses it too.
-- If the last of us is lost in a raid that our HQ survives, "nobody left" plays from the map (test only, no film).
-- **For runend:** the file still says "raids 0" there; it reads `gs.c.raids`, which you said you fill.
-
-### 3. Merging batch 26
-- runend's `55f51f207` had switched off the run's end at their HQ, because it had no street. It has the Core now (`EndCrown`), so I took that switch out again.
-- Two tests of doors were behind the hub. I put in doors' own lines from their newer tip.
-
-### Tests
-- **Wide selection on `7a39c9ca1`, one process each: 186 scripts, 182 pass.** The four: `test_no_bare_id_sort` (mine, a list of Heat numbers, now on its list), `test_stfx2_every_sticker` and `test_tools1_bot` (doors; pass now), `test_ws1_weapon_cards` (another test's save left in the shared user folder; passes alone).
-- **On the merged tree: 26 scripts round what I touched, all pass.** The wide selection was not run again after the merge.
-- **Films after the merge:** won and nobody left looked through again, both right. `fell` was filmed just before it.
-
-`docs/CURRENT.md`: four rows changed (how a run ends, raids at their HQ, the end of a campaign, our HQ falls) and the raid's row loses its "straight to the file". The two questions in the report below still stand.
-
-## 2026-12-31, FINISHED, contained in `32a5f5948` above: `7a39c9ca1` on claude/helper-end (the end of a campaign in the played game)
-**Every end of a campaign runs in the joined game but one:** our HQ falling in a raid (done since, see above).
-
-Picture: `films/joined.jpg` (row 1 won, row 2 nobody left, row 3 we stop). All films are the joined game, played by the pilot.
-
-| End | Film | What you see |
-|---|---|---|
-| Boss beaten (H3, H6, title) | `films/joined_won.mp4` | The last fight's papers fall, its ring parts with the door, the Core goes dark and comes back ours, file, title |
-| Nobody left (H5, H6) | `films/joined_nobody.mp4` | DOWN at the head of the Core, the others come to the photo, our ground goes dark from the edge inward, HQ last, file |
-| We stop, out of a run | `films/joined_street.mp4` | Up from the climb, our people leave, our lights go out, the new campaign's ground comes on under the same camera |
-| We stop, from the city | `films/joined_stopped.mp4` | The same without the way up |
-
-**Merged in:** your batch 23 (6e97064a9), doors 9b704e748, city 6eb7bfa85 (with runend and fight), rooms 9de2d7a22.
-
-**Bugs found on the way, all mended here:**
-- **Boss fight (rooms / fight):** every move hung a new lock and sent the camera into the last room again. Now `WorldRouteView.has_room()`.
-- **The file told every defeat as "home server BREACHED".** doors had joined an older copy of my adapter. Why it closed, how each raid went and who was caught are back.
-- **A lost boss fight cut to a house in the street.** It now ends at the Core (`EndCrown`).
-- **Our ground did not go dark in the played city:** the World's fronts overrule the plain ground state, which the lab never showed.
-- **A small leak on the hub:** a lock for a room without a place was never freed (`RoomLock.hang`).
-
-**Files outside my group:** `b_game`, `b_stage`, `b_city_page`, `b_end_page`, `b_run_end`, `world_route_view`, `helix_route_view`, `helix_route_rig`, `room_lock`, `run_bridge`, `campaign_end_view`, `city_view_ground` (one question, `has_front`). In `test_b_run_end` I took runend's own two new lines.
-
-**Tests:** the 14 scripts that name what I changed: all pass, one process each. The selection against the hub is 201 scripts because of the merges. Run in 4 shards it ran out of memory here (about 4 GB a process), so it is running one script at a time. The result comes here.
-
-**Two questions, neither holds me up:**
-1. **We stop** plays on RESTART CAMPAIGN in the pause, the only way to a new campaign over a running one since there are three slots. It shows no file, because another campaign follows at once. Right so?
-2. Deleting a slot in the title's list plays nothing. I left it plain.
-
-**Seen, not mine:** after RESTART the bar at the top counts down from the old campaign's Heat and money to the new one's.
-
-`docs/CURRENT.md` (two rows), DECISIONS, PORT_ENDS and the leak lines in TEST_SUITE are up to date; `docs/handoff/ends_port` is gone, its files are in the game.
-
-## 2026-12-31, finished: `052e1d421` on claude/helper-end (the other leak too, and a freeze the game could have had)
-There were two leaks. The first (plain RefCounted, 5 to 7 of them) is mended in 138250f49, see below. This is your single DummyMesh.
-
-- **What it is:** Godot's headless renderer loses meshes when two threads make them at once. Shown outside our code: 173 to 235 lost per run with two threads, 0 when they take turns, 0 with the real renderer. Ours were made on a thread by `CityMeshes` and by the street's furniture models. **Players never had it.**
-- **It also failed tests at random:** the run that leaked the mesh was also the one in which `test_anim4b_run_drag_drop` broke with "unimplemented base type".
-- **Mended:** headless, both are made on the main thread. The game keeps its threads.
-- **A freeze, found because the new timing hit it every time** (`e48d5ba15`, a commit of its own): a street thrown away while it is still being planned could stop the game for good, main thread and a worker each waiting for the other. The code is the same in the real game; I have not seen it freeze there. **Please take this one in any case, and fight needs it too.**
-- **A smaller gap closed:** `CityMeshes` could miss that a job was done and then never ask again.
-- **Proof:**
-
-| Run | Before | Now |
-|---|---|---|
-| 110 scripts around streets, rooms and World, four at a time | 1 of 4 with the DummyMesh | 0 leaks, 0 hangs in 4 of 4 |
-| The four scripts of the first leak | 3 of 10 leaked | 0 of 40 |
-| `test_art7_netrun` (the freeze) | hung every time with the mesh change alone | 3 of 3 pass |
-| Selection against the hub | | 407 tests, 0 failing, 2 pending, PASSED |
-
-- **One thing I could not explain:** in the round before the last, one of four runs did not finish; it stopped in `test_whole_loop`. After it I changed only how a finished job is named. Since then that script ran 110 times alone and 4 times in the big set without stopping. If a gate ever hangs there, tell me the hash.
-- **Runend's object near `test_room_lock`:** 15 runs of that script alone, with and without the first repair, never leaked, so I cannot say which of the two it was. The script is in the big set above, which is clean.
-- **Changed in a test:** `test_the_camera_waits_high_up...` starts its dive two frames later, because its dive of 0.4 s (6.4 s in the game) fell into the one long frame; it now also checks that the street is not there yet. The test I added in 138250f49 is written anew, as headless no longer loads models on the side.
-- **Runend builds the net's picture** (`RunEndStage.NET`) and has confirmed its rows of the camera table. After the boss, the retry raid follows on their `verb_pressed`: raidend's or mine, please say which.
-- No full suite. **Next:** slice 5 when slice 1 is on fight's branch.
-
-## 2026-12-31, finished: `138250f49` on claude/helper-end (batch 19 merged; the leak is found)
-- **The leak:** your first suspicion was right. A street asks for 7 furniture models on the side. Thrown away while they load, it left them to "a later street" (`WorldStreetBuilder._late`); at the quit there is none. In ten runs with a count printed, the three that leaked (6, 7, 5 objects) had 6, 7, 5 models left there; the others had 0.
-- **Mended:** they are taken when the root leaves the tree, or at once when the quit itself throws the street away. Asked in turns, never taken before the status says loaded.
-- **Proof:** the four scripts side by side, 0 leaks in 40 runs (before: 8 of 19 without my last change, 9 of 14 with it, 3 of 10 on the merged tree). Also a quit straight after a street was asked for: 6 leaked before, 0 now, headless and in a window. A new test in `test_world.gd`.
-- **Same hole in `RunManager.warm`:** a scene warmed and never opened. Quitting in the middle of that load gave 10 errors, now none. 28 small objects still leak there, also when the scene is taken as it should be, but not with a plain `load`. I take that for the engine's own and left it. Tests never go that way (scene switching is off).
-- **Not explained:** your single DummyMesh. It may be one of these models, I did not see it myself. If it comes again, send me the shard's list of scripts.
-- **For fight:** the joined tree has the same builder and needs this change; it comes with the hub.
-- **DOWN with the photo pulled back up, my half:** `EndCampaign.net_caught(gs)`, true at their HQ and after an ordinary run. The picture itself is runend's.
-- **Tests:** selection against the hub, 318 tests, 0 failing, 2 pending, runner PASSED (before `net_caught`, which touches only the hand-over folder). Adapter in the port's tree 10 of 10. No full suite.
-- **Next:** slice 5 when slice 1 is on fight's branch.
-
-## 2026-12-31, finished: `c18ee0360` on claude/helper-end (first part of slice 5)
-- **Our folder now says what the port's end page said better:** what closed the campaign, the raids one by one (a sheet of its own), CAPTURED for who was at our HQ, "last seen" for the others, and after a win a pink heart and "for NAME" at our dead. Picture: `films/port_file_lines.jpg` (on the right I set one of the crew to dead, as nobody fell in the won campaign I recorded).
-- **Seen in today's game:** only the heart. The other lines need facts only the port has.
-- **Different from the port:** somebody caught is no longer counted in "still at large".
-- **Tests:** adapter in the port's tree 10 of 10, its raid words checked against the port's own page. Selection against my last push: 134 tests, 0 failing, 2 pending (put-off text sizes), but the runner says **FAILED**, twice, because of 4 to 6 objects leaked at exit.
-- **That leak is not from this change:** I ran the four scripts of that shard side by side: 8 of 19 runs leak without my change, 9 of 14 with it. Alone they do not. Scripts: `test_parity_endings`, `test_m14_12q_words`, `test_city_round`, `test_file_leaves`. The objects have a reference count of 0, so perhaps a thread still at work when the game quits; I have not found which. **It can turn your gate red at random.**
-- **City has answered:** they fill the five lengths from `EndCampaign.powers` once both are in one tree, and show a length lighting up again. Nothing for me to do.
-- **Runend:** no answer yet about DOWN with the photo pulled back up. I do not build it meanwhile.
-- **Fight's tree** (c9ce90689) has neither the hub's batches 12 to 17 nor `BStage`. The rest of slice 5 (the ends put up in the game, NEW CAMPAIGN over a running one, resume) starts when slice 1 is on it.
-
-## 2026-12-31, finished: `d851319cf` on claude/helper-end
-- **The file leaves out what the campaign does not keep:** schematics, "down", ICE and annex B are gone for a port campaign; today's game still prints them. Your three rulings are in PORT_ENDS.md and DECISIONS.md. Tests: 116 selected against my last push, 0 failing, 0 pending; the adapter's test in the port's tree 10 of 10.
-- **Asked, answers awaited in their REPORT.md:** city about the five lengths (they fill them from `EndCampaign.powers`; who shows a length lighting up again), runend about DOWN with the photo pulled back up and the camera table.
-- **The 67 pending tests:** none hides a fault that I could prove in what we keep. I ran 64 of them another way:
-
-| How many | Why pending | What I found |
-|---|---|---|
-| 55 | big text, high contrast, gamepad: put off by the designer | run once with the switch open: 51 pass. The 4 that fail: mouse words without a pad version (2), a key hint after a change to pad and back, a loot card under pad focus. All are about the pad |
-| 8 | `test_city_shaders_render` needs a renderer | run in a window: all 8 pass. Worth a windowed run at each gate, as nothing else runs them |
-| 2 | `test_city3d_grid`: the old flat city no longer matches the 3D one | not run; the port has dropped this test, so it goes with the join |
-| 1 | `test_plan1_b_repro`, the control click | in a window the test runner's own window lies over the button, so it can never pass there |
-| 1 | `test_anim_p1_flow`, "no placed route map" | not run another way; gives up without checking anything. JOIN_PLAN already takes this script out |
-
-- **Two more, found with the switch open, at text 2.0 only (both pass at 1.0):** a toast covers Breaker's result chips, and the codex's Back button runs under the ticker. Both belong to the put-off group.
-- **One open doubt:** in a window `test_plan1_b_repro` also says that Esc and Z do not clear an aimed card (headless it passes), and then it ran out of time. The runner's window may be swallowing the keys; I did not prove it. It tests the old fight screen, which the port has not got. Worth one try by hand in the port's fight: aim a card, press Esc.
-- **Next:** slice 5 when fight's joined tree is up. No question open to you.
-
-## 2026-12-31, finished: `0fc946c9e` on claude/helper-end (my part of the join)
-- **Page:** `docs/handoff/raid_reintegration/PORT_ENDS.md`. **Adapter, test and hand-over:** `docs/handoff/ends_port/`. **Picture:** `docs/handoff/raid_reintegration/stills/port_ends.jpg`: H1, H3 and H6 with facts recorded from two real campaigns of the port, played by its own bot.
-- **The boss's five powers are our five lengths, one to one:** sites A3 to E3 from the lowest up. City's README says the bars have no meaning there; that line is wrong, `EndCampaign.powers(gs)` gives them. Other than in J2.12, a power burns again when they retake its site.
-- **The port forgets a lost operative's class, where they fell and who won a site.** A small record, `BCrewBook`, keeps it; it needs a variable and one line in the port's session, changes no rule, and old saves rebuild it.
-- **Changed in our own game:** H1 is short from the second way up on, also when the safety net caught the first one.
-- **Tests:** in the port's tree the new test 10 of 10, and five of its own test scripts green with the change (its full suite not run). There I used a stand-in for `CityViewGround`. On our branch 1110 selected, 0 failing, 67 pending (not looked into); full suite not run.
-- **Not built:** the new lines of the file (cause of the end, CAPTURED, raids one by one; ICE and schematics out). The present game still uses that file, so this is slice 5. Until then the file prints "ICE 0" and "schematics 0" in a port campaign.
-- **For fight:** the page follows your JOIN_PLAN, but we have not talked. Please read "Rewards: who holds the camera"; rooms and runend should confirm its first four rows.
-
-**Questions to you** (I go on with the first part of each):
-1. Our folder stays the last paper and takes over what the port's page says better. Right?
-2. When the safety net catches somebody at their HQ nobody falls, and we have no picture. Proposed: DOWN, with the photo pulled back up. runend owns DOWN.
-3. The port has no way to give up a campaign, so "we stop" (H5, H6) has no caller. Play it when NEW CAMPAIGN is chosen over a running one, or take it out?
-
-## 2026-12-31, finished: `4943a7243` on claude/helper-end
-- **The light's edge after the win is warm.** H3's light runs over the city with an amber edge; open ground at the shore glows amber as it passes, too. Look: `films/H3.mp4`, 9.8 s to 12.3 s. `World.tint_front` holds only while H3 runs; the city view and raids keep their white edge. H6 won needed nothing: no light runs there, the city is already lit. `films/won_title.mp4` is older and still shows the white edge.
-- **`test_the_run_ends_verdicts_are_stickers` passes.** It waits until the run end is there (at most 30 s) instead of two frames. Only the test changed.
-- **Tests:** 1078 selected against the hub, 0 failing, 65 pending (not looked into); the runner ends green, also without the leftover node of last time. The full suite was not run.
-- **H1b with rooms:** all four points are agreed. They build on `HqPose`, `GenomeCore` and `HqLastRoom`. On my side one thing is left: `HqApproach.go_in` and its test go out once their way in is on the hub.
-- **Questions to you:** none. I am free for a next task.
-
-## 2026-12-30, finished: `eda8c59d8`
-- The city on a computer without Vulkan, and the line on the title. Pictures in `films/opengl`. `bits.png` and `raid_fx_layer.gd` are in use and stay.
