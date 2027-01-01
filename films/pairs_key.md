@@ -23,3 +23,11 @@ Third set (before = hub 9cb1183fc, after = 983131548):
 - false_alarm_2_they_turn: x = after, y = before
 - false_alarm_film: x = after, y = before
 - roadblock_film: x = before, y = after
+
+Fourth set, 1 Jan (before = 983131548, after = claude/helper-answer; it replaces the files of these five names):
+
+- blackout_1_lights_out: x = before, y = after
+- jam_2_stuck: x = after, y = before
+- kill_switch_2_falls: x = before, y = after
+- false_alarm_1_light: x = after, y = before
+- roadblock_film: x = after, y = before

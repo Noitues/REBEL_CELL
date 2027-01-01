@@ -1,5 +1,25 @@
 # Reports of group "answer", newest first
 
+## The five changes for 33, built; end's board is not out yet (1 Jan 01:41 UTC)
+
+**Hash: `0b18b513f`** on `claude/helper-answer`, on top of 983131548. End's joined board (`132eba053`) is still marked WIP, "not to be joined yet", so this is **not on it yet**. I merge it as soon as it is out, run the wide check on the result and report that hash. A dry merge with 132eba053 conflicts in three files: `raid_board_figures.gd`, `raid_board_route.gd`, `raid_ground.gdshader`.
+
+**983131548 has a bug:** a roadblock slid along its street after it had landed. Fixed in `f0b4e6a22`; end's WIP already has it. 983131548 should not go out without it.
+
+1. **BLACKOUT**: whole houses go dark, no ring from close or on the map. Tube light leaves the machines as the dark reaches them; visor and chest sign stay. The lamp sits on the head and points where the head looks; three to four search in the picture. The street is dark, not blue. On the map the houses beside the dark have all their lights on, which shows the reach now that the ring is gone.
+2. **JAM**: the hit holds for 0.7 s, then the camera draws back to the queue locked round the same machine. The legs keep their ink, no dust at the contact. 0.7 s longer the first time, 0.6 s later.
+3. **KILL SWITCH**: a bolt from the burning card, visor out, knees, ground, and only then bits. It gets smaller before it hides a sign, a site or a trap (tested). The red way passes on once it lies.
+4. **FALSE ALARM**: the beam goes from the rear to the front; whom it touches is red and turns. Soft beam with rain in it, feet planted. Back on the map every fooled sign flips, with an arrow round it.
+5. **ROADBLOCK set down**: the line breaks in the landing picture, the way round is complete about 0.4 s later.
+
+**Pairs** (before = 983131548), in `films/pairs/`: blackout_1_lights_out, jam_2_stuck, kill_switch_2_falls, false_alarm_1_light, roadblock_film. They replace the files of the same names; the key has a fourth set. jam_2 is taken at 3.0 s, when the new camera has drawn back. The stills are 1920x1080; the roadblock film is 1280x720, the most the film tool gives. Whole films of the other four: `films/five_moments/`.
+
+**Flashes at 24 a second**, my own count on the films (limit: three flashes, six turns, over a quarter of a field of view): KILL SWITCH 2 turns, FALSE ALARM 4, ROADBLOCK 0, BLACKOUT 4 while the lights go out. JAM: 6 in the second round the hit, exactly at the limit. BLACKOUT reads 6 and JAM 7 while the camera moves; JAM's 7 is over the count. By brightness of larger areas JAM has one flash, so I read the rest as edges moving past, but that is my reading, not a measurement.
+
+**Checked**: test_raid_hand 16/16. test_raid_voice 34/34 before the last touches to BLACKOUT, and its new test alone after them. test_raid_hold: all passed in its last run; what changed after that is a test and nothing in the game. The whole raid set and the pre-check are running on `0b18b513f`; the result comes here. Full suite not run.
+
+Boards (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`) and DECISIONS are up to date. No row of CURRENT.md changes.
+
 ## 31 Dec, 23:53 UTC: the pairs, with hub `9cb1183fc` as before where it differs
 
 **BLACKOUT, JAM and KILL SWITCH are in `9cb1183fc` already.** I made their pictures from it: JAM, KILL SWITCH and the first moment of BLACKOUT look the same before and after. So these pairs stay against `1df95d010`, the hub before them.
