@@ -18,6 +18,8 @@ var step: int = UiTheme.HEADING
 var fill: StringName = PINK
 var tilt_deg: float = -2.0
 var vinyl: VinylSticker
+## It hears only what is pressed on the sticker as drawn: the button is higher than that by its line of type.
+var as_drawn := false
 ## The mouse is over the sticker.
 var _hovered: bool = false
 
@@ -56,6 +58,11 @@ func _ready() -> void:
 	if vinyl.text != shown_text():
 		vinyl.text = shown_text()
 	_fit.call_deferred()
+
+
+func _has_point(at: Vector2) -> bool:
+	var body := body_size() if as_drawn else size
+	return Rect2((size - body) * 0.5, body).has_point(at)
 
 
 ## A sticker that takes no input (CELL HOLDS on the report).

@@ -195,7 +195,7 @@ func close() -> void:
 	city.stage.camera.pitch_deg = city.look.pitch_deg
 	city.hand.self_modulate.a = 1.0
 	city.marks.modulate.a = 1.0
-	_quiet.warm(_after.heat, _after.next_line())
+	_quiet.warm(_after.heat, _after.raid_line())
 	_quiet.let_go(_after)
 	city.raise_lamps()
 

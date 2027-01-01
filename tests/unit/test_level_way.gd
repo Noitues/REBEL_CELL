@@ -85,6 +85,36 @@ func test_a_level_is_given_on_the_page_the_photo_goes_to() -> void:
 	assert_false(_view().model.crew[0]["level"], "nothing waits any more")
 
 
+## HQ and MARKET stand right over the photos: a press on the sign of a photo's level is not theirs.
+func test_the_signs_over_the_hand_leave_the_photos_their_levels() -> void:
+	_game.gs.levels.won()
+	_game.refresh()
+	await wait_process_frames(3)
+	var news := _view().signs as AnswerNews
+	for i in _view().hand.photos.size():
+		var at := news._corner(i)
+		assert_eq(news.face_at(at), i, "the level of photo %d is pressed there" % i)
+		for id: StringName in [&"hq", &"market"]:
+			var s := (_game.view as BCityPage).sign_of(id)
+			assert_false(s._has_point(s.get_transform().affine_inverse() * at), "not %s over photo %d" % [id, i])
+	for id: StringName in [&"hq", &"market"]:
+		var s := (_game.view as BCityPage).sign_of(id)
+		assert_true(s._has_point(s.size * 0.5), "%s itself is pressed" % id)
+
+
+## All four raids have been: Heat brings none any more, and the map announces none.
+func test_after_the_last_line_no_raid_is_announced() -> void:
+	var model := _view().model
+	model.heat = model.lines[-1] - 1
+	_view()._preview(8)
+	assert_eq(_view().line.next, model.lines[-1])
+	assert_true(_view().line.over, "the last one is brought")
+	model.heat = model.lines[-1]
+	_view()._preview(8)
+	assert_eq(_view().line.next, CityViewModel.NO_LINE)
+	assert_false(_view().line.over, "none is left to bring")
+
+
 func test_closed_without_giving_the_level_waits() -> void:
 	_game.gs.levels.won()
 	_game.refresh()

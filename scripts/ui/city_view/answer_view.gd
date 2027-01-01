@@ -94,7 +94,7 @@ func answer(turn: CityTurn) -> void:
 	_wall = Vector4.ZERO
 	clock = 0.0
 	playing = false
-	_crossed = case.before.next_line()
+	_crossed = case.before.raid_line()
 	news = true  # fronts and tower are led from here
 	told = CityNewsRun.new(case.news(tell))
 	var now := world().shown()
@@ -470,7 +470,7 @@ func show_at(t: float) -> void:
 	line.add = case.after.heat - case.before.heat
 	line.due = false
 	line.next = _crossed
-	line.over = case.after.heat >= _crossed
+	line.over = _crossed != CityViewModel.NO_LINE and case.after.heat >= _crossed
 	for id in case.before.places():
 		lamps[id] = look.lamp_rest if case.site == NOWHERE else look.lamp_other
 	if deeper and begun:  # no front runs, so the camera draws back at once
@@ -519,7 +519,7 @@ func show_at(t: float) -> void:
 				moves.put("heat", lerpf(n.number, n.to, u))
 				line.add = n.to - roundi(moves.at("heat"))
 				if u >= 1.0 and case.after.raid.is_empty():
-					line.next = case.after.next_line()
+					line.next = case.after.raid_line()
 			K.LAMPS:
 				waking = minf(1.0, u / 0.7)
 				for i in n.sites.size():
