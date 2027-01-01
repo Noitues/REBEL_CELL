@@ -95,6 +95,12 @@ func test_a_won_city_is_lit_to_the_shore_and_the_next_campaign_begins_dark() -> 
 	await _play(won, _facts())
 	for id in HqFacts.everywhere():
 		assert_eq(_world._fronts[id].w > 0.0, not id in _facts().ours, "a front runs through all that was not ours: %d" % id)
+	assert_eq(_world.map_share, 1.0, "from afar its quarters have the map's colours, at once when nothing moves")
+	won.seek(HqEdge.LOOK.front.x)
+	assert_almost_eq(_world._fronts[HqFacts.everywhere().filter(func(id: int) -> bool: return not id in _facts().ours)[0]].z, HqEdge.LOOK.foot_far * _world.look.metre, 0.01, "our light runs out from the foot of the Core")
+	won.seek(won.length())
+	_world.show_from(TitleCity.new().title)
+	assert_eq(_world.map_share, 0.0, "the title keeps its own light")
 	await _play(HqApproach.new(), _facts())
 	assert_eq(_world.core.ours(), Vector2.ZERO)
 	assert_true(HqFacts.everywhere().all(func(id: int) -> bool: return _world._fronts[id] == Vector4.ZERO), "no light of the last one is left")

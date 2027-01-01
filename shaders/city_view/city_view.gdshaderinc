@@ -13,6 +13,7 @@ uniform float front_late = 2.0; // the last houses follow this many steps behind
 uniform float front_hot = 2.4;
 uniform vec3 front_first = vec3(1.0, 0.97, 0.9); // the edge itself, linear
 uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: lit whatever its front does
+uniform float on_map = 0.0; // our ground on the map: only there (0 to 1), the streets and the title keep their own light
 uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
 uniform float metre = 0.1;
@@ -59,10 +60,19 @@ float cv_hurt(vec2 p) {
 	return step(distance(p, home_hurt.xy) / home_hurt.z * (0.75 + 0.5 * rb_noise(p * 0.12 + 9.0)), 1.0) * step(0.5, home_hurt.w);
 }
 
+uniform vec4 neon_groups[12]; // where a night burns in neon on nobody's ground: x, z, reach (0: none), 0 = blue, 1 = violet (CityNeon)
+
+// The colour of the group of neon at `p`: 0 blue, 1 violet, below 0: calm.
+float cv_neon_group(vec2 p) {
+	float torn = 0.75 + 0.5 * rb_noise(p * 0.09 + 17.0);
+	for (int i = 0; i < 12; i++) if (distance(p, neon_groups[i].xy) * torn < neon_groups[i].z) return neon_groups[i].w;
+	return -1.0;
+}
+
 // The state at `p`, `late` steps after the front came by; w = it has just come on.
 vec4 cv_state_after(vec2 p, float late) {
 	int id = cv_id(p);
-	if (id < 0 && front_rest.w < 0.5) return vec4(0.0, 0.0, 1.0, 0.0);
+	if (id < 0 && (front_rest.w < 0.5 || (on_map > 0.5 && cv_neon_group(p) >= 0.0))) return vec4(0.0, 0.0, 1.0, 0.0);
 	vec4 s = id < 0 ? vec4(0.0) : ground_state[id], f = id < 0 ? front_rest : fronts[id];
 	if (f.w > 0.5) {
 		float past = cv_past(p, f) - late, there = step(0.0, past);
@@ -200,8 +210,6 @@ uniform float their_blocks = 0.0; // how far their windows keep together: blocks
 uniform float guide_life = 0.0; // the few main roads that lead the eye
 uniform float water_life = 0.0; // how much of the night's light the water holds
 uniform float our_gain = 1.0; // our ground, as the brightest of all
-// Our ground on the map: only there (`on_map`, 0 to 1), the streets and the title keep their own light.
-uniform float on_map = 0.0;
 uniform float quarter_ink = 1.6; // half the ink between two of them
 uniform vec4 our_glow = vec4(0.0); // the warmth round our HQ while our ground is small: x, z, reach, strength
 const vec3 CV_CORE = vec3(0.36, 0.95, 0.66);
@@ -227,15 +235,6 @@ float cv_blocks(vec2 p) {
 // 1 in the bright heart of a quarter: on the map their windows burn only there, and between two hearts are clean planes.
 float cv_heart(vec2 p) {
 	return step(0.58, rb_lively(p));
-}
-
-uniform vec4 neon_groups[12]; // where a night burns in neon on nobody's ground: x, z, reach (0: none), 0 = blue, 1 = violet (CityNeon)
-
-// The colour of the group of neon at `p`: 0 blue, 1 violet, below 0: calm.
-float cv_neon_group(vec2 p) {
-	float torn = 0.75 + 0.5 * rb_noise(p * 0.09 + 17.0);
-	for (int i = 0; i < 12; i++) if (distance(p, neon_groups[i].xy) * torn < neon_groups[i].z) return neon_groups[i].w;
-	return -1.0;
 }
 
 // The light of such a heart, of its shops and its windows. A colour belongs to an owner: their green round their tower, elsewhere it is nobody's, a pale night.
@@ -267,16 +266,19 @@ vec3 cv_fresh(vec2 p, float power) {
 	return vec3(1.0, 0.72, 0.36) * near * fresh.z * on_map;
 }
 
+// The gold of our windows, where no district has its own (after the whole city is won).
+const vec3 CV_GOLD = vec3(1.0, 0.457, 0.056);
+
 // The hue of the quarter of ours at `p`; w = scarred.
 vec4 cv_quarter(vec2 p) {
 	int id = cv_id(p);
-	return id < 0 ? vec4(1.0, 0.6, 0.25, 0.0) : vec4(cv_pure(our_quarters[id].rgb), our_quarters[id].w);
+	return id < 0 ? vec4(CV_GOLD, 0.0) : vec4(cv_pure(our_quarters[id].rgb), our_quarters[id].w);
 }
 
 // How bright the quarter of ours at `p` is, up to 1: with the grain of its houses that is all that tells two of them apart.
 float cv_level(vec2 p) {
 	int id = cv_id(p);
-	return id < 0 ? 1.0 : max(our_quarters[id].r, max(our_quarters[id].g, our_quarters[id].b));
+	return id < 0 ? 0.25 + 0.75 * floor(rb_quarter_number(p) * 3.99) / 3.0 : max(our_quarters[id].r, max(our_quarters[id].g, our_quarters[id].b));
 }
 
 // 1 where two quarters of ours meet: ink, laid over streets, walls and roofs.

@@ -22,6 +22,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 ## Counted in light: 0.58 less of it looks not quite a third darker.
 @export_range(0.0, 0.8) var steps_back: float = 0.58
 @export var low: Vector2 = Vector2(1300, 380)
+## From so high up (metres, and wholly from the second) a won city has the map's colours, also with a horizon.
+@export var won_map: Vector2 = Vector2(330, 480)
 ## The wet ground of the street: it comes when `low` has made the city's roads there as dark as it is.
 @export var wet: Vector2 = Vector2(560, 300)
 ## Up to such a height of the eye (metres) the wet ground of the street mirrors what stands there, and its cars are drawn; higher up nobody sees the one, and

@@ -60,6 +60,8 @@ var air := ClimbAir.new()
 ## Our own house, once `build_house` put it here.
 var our_house: OurHouse
 var _borrowers: Array[Node] = []
+## A won city keeps the map's colours when it is seen from afar and low (`set_won`).
+var _won := false
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
@@ -511,6 +513,20 @@ static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) 
 		m.set_shader_parameter(key, value)
 
 
+## The whole city is ours: also from afar with a horizon each of its quarters has the colour it has on the map. Until `drop_fronts`.
+func set_won() -> void:
+	_won = true
+	_levels()
+
+
+## See CityViewGround.
+func drop_fronts(ids: Array[int]) -> void:
+	super(ids)
+	if _won:
+		_won = false
+		_levels()
+
+
 func set_ground(state: Dictionary) -> void:
 	_state = state
 	super(state)
@@ -602,7 +618,7 @@ func _levels() -> void:
 	if low != _down_at:
 		_down_at = low
 		_dim_city()
-	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - deep))
+	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - (1.0 - smoothstep(numbers.won_map.x, numbers.won_map.y, camera.eye().y / look.metre) if _won else deep)))
 	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
