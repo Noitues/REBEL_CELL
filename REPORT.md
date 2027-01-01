@@ -1,5 +1,16 @@
 # Report: city (newest first)
 
+# FOR 37, TWO SMALL THINGS: 1413b4bb4 (on top of dfc9db5c1)
+
+- **The RADIO MAST's free trap counts on the map.** The map's cards now use the board's own counting rule, so they say the same numbers. The free one cannot be given back. Last raid: JAM 1 on both.
+- **One raid on one place has the thin dashed line** after DEFEND too. The fat arrow and its numbers are gone from the code. In the picture the line still touches the top edge of Dice's small photo; the face is free.
+
+Pictures: `films/pairs/35_23_to_the_posts_after.png` and `35_02_last_raid*_after.png`, made anew.
+
+Files of other groups: `raid_live/raid_of_campaign.gd`, `transition/raid_at_hand_view.gd`, `raid_at_hand_look.gd`, `raid_line.gd`.
+
+Checks: 4 scripts chosen by the change against dfc9db5c1: 32 tests, 0 failing; `test_raid_from_city` passes too. Not run: fast tier, full suite. Nothing open on my side.
+
 # 35, THE MAP IN THE LATER GAME: dfc9db5c1 (base 0ba4a5a98)
 
 Pairs: `films/pairs/35_<point>_before.png` / `_after.png`, same campaign, 1920x1080. Before = untouched 0ba4a5a98. The camera rests differently in some: that is point 7.
