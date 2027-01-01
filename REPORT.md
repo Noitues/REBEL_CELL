@@ -1,5 +1,43 @@
 # Reports of group "rooms", newest first
 
+## 2027-01-01, FINISHED, your order of 23:29 for batch 33, on hub 32 (`9cb1183fc`): `6d6fab2c38acd8158dc91b0b761a5375dbd4325a`
+
+**Pairs to judge**, 1920x1080, same seed, room, moment and camera, `stills/pairs/<n>_before4.jpg` (= `d51ec9484`) / `<n>_after4.jpg` (= `3c4c184bd`, same picture as the finished hash):
+item 1: 1_choice, 2_choice, 6_choice. Item 3: 6_elite_050, 6_elite_page, 3_fight_page (tank room). Item 6: 2_fight_page. To look at, not asked for: 1_fight_050, 6_overview.
+The before pictures are older than batch 32, so the legend and the JAMMED words that left with the hub are in the pairs too. In 2 and 3 the object itself changed on purpose (item 1). All 18 rooms on one sheet: `stills/enemies_18.jpg`.
+
+**Done**
+1. **One enemy, one picture.** 18 enemies, 18 objects, chosen by the enemy's id, the same in every street, window and room. I had room to build them all, so the table comes with the work: it is in DECISIONS, "One enemy, one picture". Shop = board of goods, event = large screen, stash = open box.
+2. **Sticker:** name and sword; FIGHT only on the one pointed at or chosen. In the overview a name has no room, there it is the sword alone. Elites keep the word ELITE and now carry their name too.
+3. **Elite:** red falls off, the other side is cool and dark; the creature is whole; bars are thinner. Tank and all other rooms have the cooler second light too.
+4. **Into the fight:** what covered the wheel was the lid of the burst tank on the left, not a lamp. It is smaller and stands at the wall; the whole wheel is free. While the door is still closing, the object on the right stands before the wheel's edge.
+5. **Overview:** behind us and closed: icon stays, dim. Later rooms evenly dimmer. Walked way thinner than the next step. The elite's icon is there when it is closed.
+6. **2_fight_page:** the lit object gives up half its light while the wheel is played. The legend is gone with batch 32, so there is nothing to agree with fight.
+
+**Draw calls for one picture** (`35d4afe1f`, before any of the new light / now)
+
+| | room 1 | room 2 |
+|---|---|---|
+| street, choice | 723 / 739 | 723 / 739 |
+| overview | 749 / 760 | 745 / 746 |
+| way in, half | 502 / 484 | 496 / 485 |
+| fight page | 1052 / 921 | 1062 / 931 |
+
+The fall on the fight page comes from hub 32, not from me. Draw calls only: what the light costs per pixel on a real graphics card is not measured.
+
+**Found on the way, to fight:** since batch 32, every picture in the street after the first fight cost about 600 draw calls more (1335 instead of 739). `BStage.ring_print()` (the ring on the reward page) was drawn again every frame until the next fight. I changed one line in `scripts/ui/b/b_stage.gd`: it is drawn only while a page shows it. The print still stands on the reward page (looked at in two rooms), and `test_b_stage` checks that no ring is drawn in the street.
+**Also fixed:** objects stuck out through closed shutters.
+
+**Checked**
+- `3c4c184bd`: 1144 tests in 118 scripts, 0 failing, 20 pending; schema smoke and content validation pass.
+- After it only the line above and its check: `test_b_stage` and `test_b_reward_screen`, 15 tests, 0 failing. The wide run was not repeated.
+
+**Tests changed on purpose:** "no room of a step looks like the next" is replaced by "every enemy has its own picture and has it everywhere" (two doors with the same enemy now look the same); elites have a name; the sticker says FIGHT only when pointed at. **New:** the street knows the enemy the fight then has, for fights, elites, racks and the boss.
+
+**Not checked:** the fast tier as a whole (memory), a real graphics card, a lost fight, an event that turns into a fight. The HQ climb was not rendered again after this change. No new film. The hub has moved on (`1ed323f75`); not merged.
+
+**For you or the designer to confirm:** the windows now show beforehand which elite and which rack wait, and elites say their name. The rules drew them beforehand already; only the player did not see it. If that should stay a secret, it is a small change.
+
 ## 2026-12-31, FINISHED, your order of 20:53 for batch 32, on batch 31 (`b568aae30`): `d51ec9484eae814f1d171f03bc59acb3450d1c93`
 
 **Pairs to judge:** `stills/pairs/<n>_before3.jpg` (= `35d4afe1f`) / `<n>_after3.jpg`, 1920x1080, same seed, room, moment and camera: 1_overview, 3_overview, 6_overview, 1_choice, 2_choice, 3_choice, 6_choice, 1_fight_050, 1_fight_page, 2_fight_page, 3_fight_page, 6_elite_050, 6_elite_page. The before pictures are older than batches 30 and 31, so differences that came with the hub are in the pairs too. HQ climb, after only, 1280x720: `climb_overview_after3.png`, `climb_step7_after3.png`.
