@@ -723,6 +723,21 @@ func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
 			assert_true(view.marks.turned_round(u))
 
 
+func test_a_shard_of_the_shield_that_has_landed_lies_still() -> void:
+	var shield := RaidBoardShield.new(RaidBoardView.LOOK)
+	add_child_autofree(shield)
+	shield.hold(Vector3.ZERO, Vector3.RIGHT, 37.7)
+	shield.strike(RaidBoardView.LOOK.number(&"SHIELD_HOLDS"))
+	assert_true(shield.burst())
+	for i in 100:
+		shield.advance(0.05)
+	var lies := shield._shards.map(func(q: Dictionary) -> Transform3D: return (q["node"] as Node3D).transform)
+	for i in 3:
+		shield.advance(1.0 / 24.0)
+		for k in lies.size():
+			assert_eq((shield._shards[k]["node"] as Node3D).transform, lies[k])
+
+
 func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> void:
 	for how: String in ["first", "later", "press"]:
 		var view := _view("panic", 4)
