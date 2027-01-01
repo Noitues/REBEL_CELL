@@ -4,6 +4,9 @@ extends Node
 ## so that nothing is left to do in the picture in which it is due. `BStage` starts it, `BGame` takes it. Whoever comes too early gets it whole all the
 ## same: the pieces that are left are done at once. View only.
 
+## So many things of the page are drawn for the first time in one picture.
+const AT_ONCE := 3
+
 ## Where pages lie (`BGame`); null: nothing is made ahead.
 var body: Control = null
 
@@ -106,13 +109,17 @@ func _numbers() -> void:
 	if not is_instance_valid(_page):
 		return
 	_page.refresh()
+	var things: Array[CanvasItem] = []
 	for thing in _page.view.frame.get_children():
 		if thing is CanvasItem and (thing as CanvasItem).visible:
 			(thing as CanvasItem).visible = false
-			_left.append(_show.bind(thing))
+			things.append(thing)
+	for i in range(0, things.size(), AT_ONCE):
+		_left.append(_show.bind(things.slice(i, i + AT_ONCE)))
 	_page.visible = true
 
 
-func _show(thing: CanvasItem) -> void:
-	if is_instance_valid(thing):
-		thing.visible = true
+func _show(things: Array[CanvasItem]) -> void:
+	for thing in things:
+		if is_instance_valid(thing):
+			thing.visible = true

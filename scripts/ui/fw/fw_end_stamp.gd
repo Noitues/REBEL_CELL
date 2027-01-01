@@ -41,6 +41,7 @@ var _paint: Array[Sprite2D] = []
 var _strip: FwEndStrip = null
 var _sheet: FwEndStampSheet = null
 static var _shadow_cache: Dictionary = {}
+static var _sweep: Shader = null  ## one for all three paints of every stamp: each new one is compiled anew
 
 
 func _ready() -> void:
@@ -59,13 +60,14 @@ func _ready() -> void:
 	_strip = FwEndStrip.new()
 	_strip.name = "Strip"
 	_root.add_child(_strip)
+	if _sweep == null:
+		_sweep = Shader.new()
+		_sweep.code = SWEEP_SHADER
 	for i in 3:
 		var sp := Sprite2D.new()
 		sp.name = "Paint%d" % (i + 1)
 		var mat := ShaderMaterial.new()
-		var sh := Shader.new()
-		sh.code = SWEEP_SHADER
-		mat.shader = sh
+		mat.shader = _sweep
 		sp.material = mat
 		_root.add_child(sp)
 		_paint.append(sp)
