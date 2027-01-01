@@ -31,8 +31,8 @@ const LOOP_OVER := 1.0
 const BARE := 2.3
 const BLOWN := &"crush"
 ## It is pushed up in a bank behind the container, at these places along it (x: own heights to the right of its middle, y: its height), so far behind it.
-const BANK: Array[Vector2] = [Vector2(-0.75, 0.75), Vector2(-0.1, 0.95), Vector2(0.55, 0.8)]
-const BANK_BEHIND := 0.62
+const BANK: Array[Vector2] = [Vector2(-0.8, 0.3), Vector2(-0.25, 0.42), Vector2(0.3, 0.36)]
+const BANK_BEHIND := 0.5
 ## Who stands behind the truck is so dark: the truck is what is looked at.
 const BEHIND_IT := 0.62
 ## Sparks fly from the truck at these seconds after the blow.
@@ -198,7 +198,7 @@ func advance(delta: float) -> void:
 	if boxes.down[_box]["bars"] and _sparked < SPARKS.size() and _t >= SPARKS[_sparked]:
 		var way: Vector2 = boxes.down[_box]["way"]
 		var at := boxes.spot(_box) - way * view.look.box_size.z * view.look.low_bulk * 0.55
-		view.stage.props.debris.sparks(Vector3(at.x, view.look.body_high * view.look.low_bulk * 0.35, at.y) * view.look.metre, int(view.look.number(&"DROP_SPARKS")) / (_sparked + 1), Vector3(-way.x, 0.0, -way.y))
+		view.stage.props.debris.sparks(Vector3(at.x, view.look.body_high * view.look.low_bulk * 0.35, at.y) * view.look.metre, int(view.look.number(&"DROP_SPARKS")) / (_sparked + 1), Vector3(view.stage.figures.facing.z.x, 0.0, view.stage.figures.facing.z.z).normalized() + Vector3(way.x, 0.0, way.y) * 0.4)  # to us: not at who stands behind it
 		_sparked += 1
 
 
