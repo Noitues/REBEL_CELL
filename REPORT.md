@@ -1,5 +1,33 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## CONTACT: b45dd7fcc on `claude/helper-raid-hold`
+**To take:** b45dd7fcc. It stands on end's `572d8da33` (all five groups joined; end does not call that one final yet). When end names its last hash, only its newer commits are missing here.
+
+**Pairs for the critic:** `pairs/*_before.png` = 447c6a4dd, `pairs/*_after.png` = now, 12 pairs, same moment and camera, 1280x720. Two are not exact:
+- `burning_name`: old side 5.40 s, new side 5.20 s. Clock's ring fades sooner now.
+- `dust_crush`: old side 2.20 s, new side 2.60 s. Clock has rebuilt CRUSH, the container lands later and the camera stands elsewhere. Judge the dust in it, not the scene.
+
+**1. Foam:** climbs over legs and lower bodies with a torn inked edge, stands as a wave behind them in BOOMERANG, wet dark gaps between the lumps, harder tones. Signs stay free; in `foam_2` the very tip of the walker's touches the foam. The "house one can see through" was the reflection of a house that had sunk; it is gone.
+**2. Fire:** soot from the feet up, and it stays. Shadows away from the fire. The light falls in three steps to the rear, no head is white any more, sides away from it stay cool. Burning foam goes dull gold, then orange; burnt foam is ash with a few glowing lines instead of tar.
+**3. Dust and sparks:** opaque, hard shapes, low, from the point of contact; dust bursts from under all edges of the dropped container. Sparks are thinner and broken.
+
+**For what stands under a name** (your message of 00:46; clock has the calls and takes them):
+- `debris.splash(at, share, along)`: foam thrown up, does not sink while the name stands. Trial in WIPEOUT: `splash_trial.png` (not built in, that file is clock's).
+- `figures.hit(..., burns = true)`: a scorched hole, torn metal with a glowing edge. Trial on the commander: `scorch_trial.png`. It shows the soot; the hole itself lies on the side away from the camera there, so **I have not seen the hole from the front**.
+- `debris.rim(at, long, deep)`: dust all round something heavy.
+- The white star in CRUSH still stands under the name: clock changes that in its next batch.
+- Clock's remark (cones of foam beside a cleared way): done, it lies low and even.
+
+**Flash, 24 pictures a second, new measure, limit 25 %, light / red:** FOAM 1.6 / 0, FLASHOVER 14.0 / 1.8, CAR FIRE 3.9 / 0.5, CRUSH 12.7 / 0.1, BOOMERANG 0.3 / 0.1. Films: `films/contact/`.
+
+**Tests:** 18 raid scripts, 304 tests, 0 failing, on db708b71f. After that came a small change to the scorch and end's last two commits; on b45dd7fcc I ran four scripts again (44 tests, 0 failing) and the flash measure's own 4. Not the whole raid set again. The pair pictures and films other than `scorch_trial` were made before or around these last commits; nothing they show was touched.
+
+**Not done:** frame time of the new shaders on a graphics card (dust and foam do more work per point; end should see it in its measurement). The twelve combos on the joined raid: end has that.
+
+**Joiner's files touched:** `raid_board_figures.gd` (foam and soot on bodies, `burns`), nothing else of them. Of clock's: `raid_board_boxes.gd` (two calls for the dust ring; clock keeps them).
+
+**Next, unless you say otherwise:** ONE HAND in the raid's own pages (names of the combos, HOLDS / BURNED, the PRACTICE stamp, the raid's buttons).
+
 ## FLASH LIMIT SETTLED, AND THE SHARED BUTTON: add5c252b (stands on batch 31; batch 32 is NOT merged in)
 **To take for 33:** add5c252b. It holds the button and the measure on top of 447c6a4dd. End already has 447c6a4dd in its join; the two together conflict in one test file only (test_raid_voice.gd).
 
