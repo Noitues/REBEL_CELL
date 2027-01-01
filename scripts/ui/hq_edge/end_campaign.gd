@@ -117,12 +117,14 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 		if p["fate"] == BCrewBook.LEFT:
 			continue
 		var lost: bool = p["fate"] == BCrewBook.LOST
+		var taken: bool = lost and p["at"] == ""  # in a raid: they have them
 		var post := "" if lost else c.station_of(p["id"])
 		var row := print_of(p)
-		row.merge({"class_name": String(p["cls"]).capitalize(), "rank": p["lv"], "alive": not lost, "runs": p["runs"],
+		row.merge({"class_name": String(p["cls"]).capitalize(), "rank": p["lv"], "alive": not lost or taken, "runs": p["runs"],
 			"post": "" if post in ["", BCampaignState.HQ] else String(places[CityCampaign.place_of(post).x]["name"])})
-		if at(gs) == At.HQ_FELL and post == BCampaignState.HQ:
+		if taken or at(gs) == At.HQ_FELL and post == BCampaignState.HQ:
 			row["caught"] = true
+			row["lost"] = false
 		elif not d.won and row["post"] != "":
 			row["seen"] = row["post"]
 		d.crew.append(row)

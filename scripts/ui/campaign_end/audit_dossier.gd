@@ -19,6 +19,7 @@ signal main_menu_pressed
 ## B5 (D24): the seed of the dossier sheets' tilts (PaperLie: 1-2 degrees either way, view decoration).
 const SHEET_SEED := 2100
 const SITES := "SITES AT CLOSURE"
+const FREE := "AT LARGE"
 const OPEN := &"dossier_open"
 const STAMP := &"dossier_stamp"
 const NOTE := &"dossier_note"
@@ -380,18 +381,12 @@ func _build_personnel() -> void:
 			head.draw.connect(_strike.bind(head))
 		names.add_child(head)
 		names.add_child(_typed("%s, %d runs" % [String(r["class_name"]), int(r["runs"])], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT))
-		var fate := ""
-		if not alive:
-			fate = "DECEASED"
-		elif r.get("caught", false):
-			fate = "CAPTURED"
-		elif r.get("seen", "") != "":
-			fate = "AT LARGE (last seen: %s)" % r["seen"]
-		elif String(r["post"]) != "":
-			fate = "AT LARGE (stationed: %s)" % String(r["post"])
-		else:
-			fate = "AT LARGE"
-		var fate_label := _typed(fate, FIELD_PX, false, Palette.END_STAMP_RED if not alive else Palette.END_TYPE_INK)
+		var words := fate(r)
+		if words == FREE and r.get("seen", "") != "":
+			words += " (last seen: %s)" % r["seen"]
+		elif words == FREE and String(r["post"]) != "":
+			words += " (stationed: %s)" % String(r["post"])
+		var fate_label := _typed(words, FIELD_PX, false, Palette.END_STAMP_RED if not alive else Palette.END_TYPE_INK)
 		fate_label.name = "Fate"
 		fate_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		UiWrap.whole_words(fate_label)  # whole words, never mid-word (ART-0 F)
@@ -404,6 +399,13 @@ func _build_personnel() -> void:
 			row.add_child(told)
 		else:
 			row.add_child(fate_label)
+
+
+## What became of crew row `r` (`DossierFacts.crew`), in one word.
+static func fate(r: Dictionary) -> String:
+	if not r["alive"]:
+		return "DECEASED"
+	return "CAPTURED" if r.get("caught", false) else FREE
 
 
 ## A personnel print: the portrait on its white border; KIA greyed and crossed out (4B's
