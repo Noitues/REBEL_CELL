@@ -1,5 +1,21 @@
 # Report: city (newest first)
 
+# FOR 34: 0b9e6fe86 (replaces fabeb4ef3)
+
+`films/34_won_city.mp4` and `films/pairs/34_won_after.jpg` are new; `34_won_before.jpg` is still the look of 55235dc2f.
+
+1. **Night is back:** walls and roofs are dark, only windows, edges and street light are gold. Mean brightness of the city 95 to 102, in the before picture 94 (the gold walls had 117); the brightest spots are the same. Home is done the same way: pink windows on dark walls.
+2. **Home stands free** in the lower middle right. I moved the last camera to the south-east of the city; the tower stays nearly where it was, a little smaller. OVERTHROWN is in the sky right of the tower, THEIR FILE is where it was, below home.
+3. **Also:** the map's roof words (NOODLES, 24H, ARCADE) showed up at the horizon from the new place; they are hidden there.
+
+**The camera is shared:** the lost campaign, both files and the start of the flight to the title stand there too (`HqPose.far`). I looked at the lost one: no fault seen, and the fire of our HQ is now in the picture before the file lands (`films/34_lost_same_camera.mp4`). Not looked at: the lights-out ending with nobody left, and a stopped campaign.
+
+**The wave** now also runs over the dark quarters in the foreground, which come last. No flash by the same measure.
+
+**Tests:** 58 scripts against 55235dc2f: 614 tests, 0 failing, 8 pending. New check: home is in the lower middle right and neither word lies on it. Fast tier, full suite, cost: not run.
+
+Waiting for the name of hub 33 to merge it.
+
 # FOR 34: fabeb4ef3, the won city in the map's colours (built on 55235dc2f)
 
 Film `films/34_won_city.mp4` (1280x720, 24 pictures a second). Pair, same campaign and camera: `films/pairs/34_won_before.jpg`, `34_won_after.jpg` (1280x720, the size the film gives).
