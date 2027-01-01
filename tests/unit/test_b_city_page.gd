@@ -350,3 +350,23 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	assert_false(pile.card_of(RaidBShop.ROADBLOCK).visible)
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_false(view.choice.market)
+
+
+## What waits to be chosen has a sign over the photos: it goes while the sheet of the raid upgrades lies there, and is back after it.
+func test_no_sign_of_the_city_lies_over_the_sheet_of_the_raid_upgrades() -> void:
+	_game.gs.old_raid_out = true  # upgrades are won only there
+	_game.gs.streets_started = 1
+	RaidBGains.won_site(_game.gs, 3)
+	var page := _page()
+	page._deal()
+	await wait_process_frames(3)
+	assert_not_null(page.gains, "the sheet is there")
+	assert_false(page.round.view.signs.visible)
+	while page.gains != null and RaidGainSheet.due(_game.gs):
+		var owed := _game.gs.c.raid_wins.owed
+		page.gains.none.pressed.emit()
+		await wait_process_frames(2)
+		if _game.gs.c.raid_wins.owed == owed:
+			break
+	assert_null(page.gains)
+	assert_true(page.round.view.signs.visible)

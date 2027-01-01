@@ -602,8 +602,9 @@ func _lead(way: PackedVector2Array) -> Array[PackedVector2Array]:
 		return none
 	if _lead_to != way[0]:
 		_lead_to = way[0]
-		_lead_way = CityWays.along(CityMeshes.of_session().borrow_far().city, stage.at(CityViewModel.THEIRS), way[0], func(p: Vector2) -> bool:
-			return stage.whose(p) in model.ours or (p.distance_to(way[0]) > look.lead_clear and Array(way).any(func(q: Vector2) -> bool: return q.distance_to(p) < look.lead_clear)))
+		var shuns := func(p: Vector2) -> bool:
+			return stage.whose(p) in model.ours or (p.distance_to(way[0]) > look.lead_clear and Array(way).any(func(q: Vector2) -> bool: return q.distance_to(p) < look.lead_clear))
+		_lead_way = CityWays.straight(CityWays.along(CityMeshes.of_session().borrow_far().city, stage.at(CityViewModel.THEIRS), way[0], shuns), shuns)
 	return _cut(_lead_way, stage.pixel(way[0]))
 
 
