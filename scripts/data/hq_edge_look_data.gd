@@ -75,14 +75,14 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var taken_slap := Vector2(6.65, 6.83)
 @export var taken_peel := Vector2(7.75, 8.0)
 @export var way_out := Vector2(7.8, 9.7)
-@export var front := Vector2(9.85, 12.3)
+@export var front := Vector2(9.75, 11.55)
 ## The edge of that light: warm as our lamps, not white (linear light).
 @export var front_light := Color(0.62, 0.32, 0.08)
-@export var row_at := Vector2(12.45, 14.0)
+@export var row_at := Vector2(11.7, 13.25)
 ## At most so long between two photos of the row.
 @export var row_step: float = 0.12
-@export var overthrown := Vector2(14.4, 14.6)
-@export var verb := Vector2(15.3, 15.5)
+@export var overthrown := Vector2(13.65, 13.85)
+@export var verb := Vector2(14.55, 14.75)
 
 @export_group("H6: the case file")
 @export var words_go := Vector2(0.0, 0.35)
@@ -124,7 +124,7 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var line_px: int = 26
 @export var word_px: float = 56.0
 @export var overthrown_px: float = 84.0
-@export var overthrown_at := Vector2(985, 432)
+@export var overthrown_at := Vector2(900, 150)
 @export var verb_px: float = 44.0
 ## A name under a photo, against the photo's height.
 @export var name_share: float = 0.155
@@ -141,6 +141,9 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 ## Metres: how far our light runs down their street, and over the whole city.
 @export var street_far: float = 1250.0
 @export var city_far: float = 11000.0
+## While only sky is behind the Core (seconds) the light of the street goes back to its foot (metres): from there it runs over the city.
+@export var to_foot := Vector2(8.42, 8.56)
+@export var foot_far: float = 260.0
 ## H6: how many papers fall; the report's place, width and turn; the two sheets beside it; the folder's place; the buttons' right lower corner.
 @export var sheets: int = 950
 @export var report_at := Vector2(828, 350)

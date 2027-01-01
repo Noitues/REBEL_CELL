@@ -55,7 +55,7 @@ void fragment() {
 	vec3 cold_one = cv_cold(lights.y, 0.0), cold_two = cv_cold(lights.y, 1.0);
 	// what it is built of
 	vec3 stone = rb_quarter_stone(house.xy, one);
-	stone = mix(stone, mix(vec3(0.036, 0.019, 0.042), vec3(0.030, 0.021, 0.022), cv_family(our_hue.rgb)) + our_hue.rgb * mix(0.075, 0.085 * whose.z, cv_family(our_hue.rgb)) * (1.0 + 1.0 * lively), 0.92 * on_map); // a warm shadow under the hue: the light carries it, not the paint
+	stone = mix(stone, mix(vec3(0.036, 0.019, 0.042), vec3(0.030, 0.021, 0.022), cv_family(our_hue.rgb)) + our_hue.rgb * mix(0.075, 0.085 * whose.z, cv_family(our_hue.rgb)) * (1.0 + 1.0 * lively), 0.92 * on_map * (1.0 - won_far)); // a warm shadow under the hue: the light carries it, not the paint
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
 	cold = mix(cold, vec3(0.0110, 0.0138, 0.0262) * (0.8 + 0.4 * floor(two * 3.0) / 2.0), on_map); // from above no plane of theirs is black
@@ -105,7 +105,7 @@ void fragment() {
 		asleep = lamp * few * (0.55 + 0.65 * life);
 		// in the heart of a quarter its light lies on the walls, more the lower they are
 		float wash = lively * (up < 22.0 ? 1.0 : (up < 48.0 ? 0.5 : 0.22)) * side;
-		col += mix(warm, neon, step(0.5, two)) * 0.13 * wash * power;
+		col += mix(warm, neon, step(0.5, two)) * 0.13 * wash * power * (1.0 - 0.8 * won_far);
 		vec3 wash_cold = mix(cold_one, cold_two, step(0.72, two)) * 0.1 * wash * life * (1.0 - on_map);
 		col += wash_cold * awake;
 		asleep += wash_cold * 1.2;
@@ -131,7 +131,7 @@ void fragment() {
 			float reach = 38.0;
 			float glow = up < reach * 0.42 ? 1.0 : (up < reach ? 0.3 : 0.0);
 			glow *= 0.95;
-			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map) * (1.0 + 0.55 * mix(1.0, whose.z, cv_family(our_hue.rgb)) * on_map) * (left > 0.5 ? 0.85 : 0.6);
+			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map * (1.0 - won_far)) * mix(1.0, up < 9.0 ? 1.0 : 0.16, won_far) * (1.0 + 0.55 * mix(1.0, whose.z, cv_family(our_hue.rgb)) * on_map) * (left > 0.5 ? 0.85 : 0.6);
 		}
 		// a tall sign down a wall
 		float where = wall.x * (0.2 + 0.6 * three), wide = max(5.0, px * 1.3);

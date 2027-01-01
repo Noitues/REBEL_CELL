@@ -54,6 +54,7 @@ func _build() -> void:
 	world.finish_street()
 	world.core.set_gate(1.0)
 	world.tint_front(LOOK.front_light)
+	world.set_won()
 	_path = CameraPath.new(HqPose.last(LOOK.room_before)).rest(LOOK.way_through).to(HqPose.crown(), LOOK.way_down.x - LOOK.way_through, &"fall").to(HqPose.face(), LOOK.way_down.y - LOOK.way_down.x).rest(LOOK.way_out.x - LOOK.way_down.y).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
 	world.show_from(HqPose.face().world_pose(world.look.metre))
 	_core_from_face = _core_px()
@@ -133,10 +134,10 @@ func _light(t: float) -> void:
 	if t >= LOOK.gate_out and street < 1.0:
 		power = LOOK.street_far * (1.0 - part(t, Vector2(LOOK.gate_out, LOOK.gate_out + LOOK.dark_seconds)) if t < LOOK.ours_gate.x else street)
 	world.set_street_power(power)
-	var reach := LOOK.street_far * street
+	var reach := lerpf(LOOK.street_far, LOOK.foot_far, part(t, LOOK.to_foot)) * street
 	if t >= LOOK.front.x:
 		var k := part(t, LOOK.front)
-		reach = lerpf(LOOK.street_far, LOOK.city_far, k * k * (1.6 - 0.6 * k))
+		reach = lerpf(LOOK.foot_far, LOOK.city_far, k * k * (1.6 - 0.6 * k))
 	world.set_wide_front(facts.theirs(), GenomeCore.SITE, reach)
 	# the second of nothing is the darkest picture of the campaign
 	world.modulate = Palette.NO_TINT.darkened(LOOK.nothing_dark * part(t, Vector2(LOOK.gate_out, LOOK.gate_out + 0.1)) * (1.0 - part(t, LOOK.ours_gate)))
