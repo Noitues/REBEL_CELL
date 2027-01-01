@@ -53,6 +53,8 @@ const MINI_SIZE := Vector2(76, 60)
 ## Under the rows: what the sticker under the mouse does, so high, and the price tag of REROLL.
 const TOLD_H := 38.0
 const TOLD_H_UNIQUE := 66.0
+## With one row it stands under its own sticker, so wide and high (higher, and the book no longer fits over its button); with more the sticker's name goes before it.
+const TOLD_UNDER := Vector2(300.0, 60.0)
 const FOOT_GAP := 31.0
 const REROLL_X := 150.0
 ## Three rows leave no room for REROLL at the page's foot: then it hangs from the page's edge, beside the row it is for.
@@ -75,6 +77,8 @@ const IMP_CHIP := 116.0
 const IMP_ROW_H := 196.0
 ## One implant alone has its note beside it, so wide: the page stays low.
 const IMP_NOTE_W := 190.0
+## So much further right its note lies, so that the ring round a chosen implant crosses no word.
+const IMP_NOTE_CLEAR := 26.0
 ## PTD1 RW14: the grease-pen OR between the implant options (its height as a share of the chip, its pen step).
 const IMP_OR_DY := 0.35
 const IMP_OR_STEP := 22
@@ -128,6 +132,10 @@ const STASH_SHIFT := Vector2(40.0, 30.0)
 const STASH_ANCHOR := 40.0
 const STASH_CHIP_AT := Vector2(150.0, 14.0)
 const STASH_CHIP_BOX := 120.0
+## With its note beside it the chip lies so much further left; the note so wide, and so much further right: the ring round the chip crosses no word.
+const STASH_CHIP_LEFT := 30.0
+const STASH_NOTE_W := 160.0
+const STASH_NOTE_CLEAR := 48.0
 const STASH_PAGE_AT := Vector2(312.0, -50.0)
 const STASH_PAGE := Vector2(150.0, 220.0)
 const STASH_TAG_Y := 0.3
@@ -594,6 +602,12 @@ func _only_thing() -> String:
 	return there[0] if there.size() == 1 else ""
 
 
+## An elite's one implant is chosen from the start too, or SKIP after the card was chosen threw it away unseen; a press takes it back. "" where there are two.
+func _only_implant() -> String:
+	var o := gs.c.offer
+	return o.imps[0] if o != null and gs.c.fw_goods and o.imps.size() == 1 and not o.imp_taken else ""
+
+
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
 func _press_leave() -> void:
 	sel_term = "leave"
@@ -627,7 +641,7 @@ func _rebuild() -> void:
 		_flights.clear()
 		_sent = false
 		sel_card = ""
-		sel_imp = ""
+		sel_imp = _only_implant()
 		sel_uq = ""
 		sel_term = _only_thing()
 		sel_upg = 0
@@ -1388,6 +1402,10 @@ func _build_foot(pg: Control, o: StreetOfferState, y: float) -> void:
 		_told.position = Vector2(BNotebookLook.RIGHT_X, y)
 		var high := TOLD_H if (o.uq.get("opts", []) as Array).is_empty() else TOLD_H_UNIQUE
 		_told.size = Vector2(BNotebookLook.RIGHT_W, high)
+		if _pages_now(o).size() == 1:
+			high = TOLD_UNDER.y
+			_told.size = TOLD_UNDER
+			_told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_told.custom_minimum_size.y = high
 		pg.add_child(_told)
 		y += high
@@ -1395,11 +1413,17 @@ func _build_foot(pg: Control, o: StreetOfferState, y: float) -> void:
 		_build_reroll(pg, o, Vector2(BNotebookLook.RIGHT_X + REROLL_X, y) if y <= REROLL_LOWEST else REROLL_BESIDE)
 
 
-## While the mouse is on `st`, the foot of the page tells what its sticker does.
+## While the mouse is on `st`, the foot of the page tells what its sticker does: under it, or after its name where rows lie between.
 func _tells(st: BRewardSticker) -> void:
 	if st.fw_data == null:
 		return
-	st.mouse_entered.connect(func() -> void: _told.text = FwCardWords.of(st.fw_data))
+	st.mouse_entered.connect(func() -> void:
+		var under := _told.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+		_told.text = FwCardWords.of(st.fw_data) if under else "%s: %s" % [st.fw_data.display_name, FwCardWords.of(st.fw_data)]
+		if under:
+			var tall := _told.get_theme_font(&"font").get_multiline_string_size(_told.text, HORIZONTAL_ALIGNMENT_CENTER, TOLD_UNDER.x, _told.get_theme_font_size(&"font_size")).y
+			_told.size.x = TOLD_UNDER.x if tall <= TOLD_UNDER.y else BNotebookLook.RIGHT_W  # much to say: as wide as the page
+			_told.position.x = clampf(st.position.x + (st.size.x - _told.size.x) * 0.5, BNotebookLook.RIGHT_X, BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - _told.size.x))
 	st.mouse_exited.connect(func() -> void: _told.text = "")
 
 
@@ -1480,6 +1504,9 @@ func _implant_chip(id: String, px: float, on: bool, beside: float = 0.0) -> Butt
 	b.tooltip_text = carrier_line(id)
 	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, beside, beside > 0.0, 0.0, true, 0.0,
 		true)  # PTD1 RW14: a brief note, sized to its text
+	var note := face.get_node_or_null(ImplantChipDress.POST_NAME) as Control
+	if note != null and beside > 0.0:
+		note.position.x += IMP_NOTE_CLEAR
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
 		face.queue_redraw())
@@ -1623,7 +1650,8 @@ func _stash_button(host: Control, id: String, r: Rect2, tilt: float, why: String
 ## The offered implant, on top of the pile with its brief post-it (or the why when none is offered).
 func _stash_chip(box: Control, o: StreetOfferState) -> void:
 	var why: String = BWords.code_word(StreetSession.WHY_NO_IMPLANT) if o.imp == "" else ""
-	var r := Rect2(BStashLook.MOUTH.position + STASH_CHIP_AT, Vector2.ONE * STASH_CHIP_BOX)
+	var beside := gs.c.fw_goods  # else the torn page lies there
+	var r := Rect2(BStashLook.MOUTH.position + STASH_CHIP_AT - Vector2(STASH_CHIP_LEFT if beside else 0.0, 0.0), Vector2.ONE * STASH_CHIP_BOX)
 	var b: Button = _stash_button(box, "implant", r, 0.0, why, PackedStringArray(["Implant"]))
 	if o.imp == "":
 		return
@@ -1640,7 +1668,10 @@ func _stash_chip(box: Control, o: StreetOfferState) -> void:
 		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 		NotebookChip.paint(face, chip_r, letter, d.rarity if d != null else "common", on or hot[0], d.id if d != null else ""))
 	b.add_child(face)
-	ImplantChipDress.dress(face, chip_r, d, true, 0.0, false, 0.0, true, 0.0, true)
+	ImplantChipDress.dress(face, chip_r, d, true, STASH_NOTE_W if beside else 0.0, beside, 0.0, true, 0.0, true)
+	var note := face.get_node_or_null(ImplantChipDress.POST_NAME) as Control
+	if note != null and beside:
+		note.position.x += STASH_NOTE_CLEAR
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
 		face.queue_redraw())

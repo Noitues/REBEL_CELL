@@ -20,6 +20,8 @@ const NOTE: PauseLook = preload(PauseLook.PATH)
 var title := ""
 ## What no tip lies over (screen px): the evidence.
 var clear := Rect2()
+## The same for PAUSE, HQ and CREW.
+var signs := Rect2()
 var _words := ""
 var _age := INF
 var _on := Rect2()
@@ -106,6 +108,7 @@ func _place() -> void:
 	if _on.position.y > room.y * 0.6 and size.x < room.x * 0.6 and _on.position.x > room.x * LIST:
 		at.y = _on.position.y - size.y - GAP  # low on the screen: over it, so its neighbours stay in sight
 		at.x = clampf(_on.get_center().x - size.x * 0.5, GAP, room.x - size.x - GAP)
-	if Rect2(at, size).grow(GAP * 0.5).intersects(clear):
-		at.y = clear.end.y + GAP
+	for taken: Rect2 in [clear, signs]:
+		if Rect2(at, size).grow(GAP * 0.5).intersects(taken):
+			at.y = taken.end.y + GAP
 	position = at.clamp(Vector2.ONE * GAP, (room - size - Vector2.ONE * GAP).max(Vector2.ONE * GAP))

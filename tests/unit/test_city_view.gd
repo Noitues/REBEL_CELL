@@ -75,6 +75,8 @@ func test_a_picked_place_shows_what_it_costs_and_the_way_back() -> void:
 	_click(view, before)
 	assert_eq(view.choice.site, GARAGE)
 	assert_eq(view.line.add, 8, "Heat of a tier 2 run")
+	assert_eq(view.line.of, view.model.sites[GARAGE]["kind"], "and whose it is")
+	assert_eq(view.line.beat, 1.0, "it has beaten")
 	assert_false(view.line.over, "22 brings no raid")
 	assert_ne(view.marks.px(GARAGE), before, "the city leaned")
 	assert_null(view.verb, "nobody goes yet")
@@ -136,6 +138,7 @@ func test_who_is_locked_can_only_be_pulled_out() -> void:
 	_click(view, view.hand.photos[0].area().get_center())
 	assert_eq(view.pulling, 0)
 	assert_eq(view.line.add, 16, "what it costs is on the Heat line")
+	assert_eq(view.line.of, "", "no place costs that")
 	view._pull.pressed.emit()
 	assert_signal_emitted_with_parameters(view, "pulled_out", [0])
 	_key(view, KEY_BACKSPACE)
@@ -245,6 +248,9 @@ func test_a_locked_photo_says_until_when_and_leaves_its_place_free() -> void:
 	e.position = photo.get_center()
 	view._gui_input(e)
 	assert_eq(view._tip, String(CityView.LOCKED))
+	view.model.free[11] = (view.model.free[view.model.places()[0]] as Dictionary).duplicate(true)  # a deeper site there
+	view.hand.arrange()
+	assert_lt(view.hand.photos[1].area().end.x, view.marks.px(11).x + view.look.coin, "a name beside the sign wins: the photo is on the other side")
 
 
 func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
@@ -602,6 +608,17 @@ func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_wi
 	assert_gt(times.size(), 3)
 	assert_true(FlashLimiter.stream_is_safe(times))
 	assert_eq(view.look.validate(), [] as Array[String])
+
+
+## What a place brings is said in a line under its signs; at the lower left the stickers over the hand lie there.
+func test_the_line_under_a_places_signs_never_lies_under_the_stickers_over_the_hand() -> void:
+	var signs := _open().marks
+	signs.doors = Rect2(50, 536, 215, 40)
+	var free := signs.note_room("3 hacks open their HQ", Vector2(700, 300))
+	assert_almost_eq(free.get_center().x, 700.0, 0.5, "in the middle of the signs")
+	var low := signs.note_room("3 hacks open their HQ", Vector2(300, 488))
+	assert_false(low.intersects(signs.doors))
+	assert_gt(low.position.x, signs.doors.end.x)
 
 
 func test_the_hint_points_at_a_place_and_crosses_no_coin() -> void:

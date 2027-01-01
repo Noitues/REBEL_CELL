@@ -34,7 +34,7 @@ func clear() -> void:
 ## nobody stands. STAY comes a moment after GET OUT, unless nothing moves.
 func open(at: Vector2, right: bool = false) -> void:
 	clear()
-	leave = _sticker(LEAVE, RaidSticker.YELLOW, false)
+	leave = _sticker(LEAVE, RaidSticker.WHITE, false)  # the safe answer (ONE HAND)
 	stay = _sticker(STAY, RaidSticker.PINK, true)
 	leave.position = at - Vector2(0.0 if right else leave.size.x, leave.size.y + GAP * 0.5)
 	stay.position = at - Vector2(0.0 if right else stay.size.x, -GAP * 0.5)

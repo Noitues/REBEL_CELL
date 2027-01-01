@@ -98,7 +98,7 @@ func advance(delta: float) -> void:
 		node.basis = Basis.from_euler(q["spin"] * delta) * node.basis
 
 
-## Each pane falls into shards round where its middle was; the first of them have nothing to hold them and fly the farthest.
+## Each pane falls into shards round where its middle was; the first of them have nothing to hold them and fly the farthest. They scatter to both sides: they never lie in a row.
 func _burst() -> void:
 	var n := 0
 	for i in _panes.size():
@@ -120,7 +120,7 @@ func _burst() -> void:
 			add_child(node)
 			var out := _panes[i].transform.basis.orthonormalized() * Vector3(middle.x, middle.y, 0.0).normalized()
 			var fast := lerpf(0.6, 1.4, RaidBoardEffects.luck(n + 3))
-			_shards.append({"node": node, "v": (out * look.number(&"SHIELD_OUT") + Vector3.FORWARD * look.number(&"SHIELD_ON") + Vector3.UP * 0.8) * fast * _high,
+			_shards.append({"node": node, "v": (out * look.number(&"SHIELD_OUT") + Vector3.FORWARD * look.number(&"SHIELD_ON") + Vector3.UP * 0.8) * fast * _high + Vector3.RIGHT * (RaidBoardEffects.luck(n + 61) - 0.5) * look.number(&"SHIELD_ASIDE") * _high,
 				"spin": Vector3(RaidBoardEffects.luck(n) - 0.5, RaidBoardEffects.luck(n + 11) - 0.5, RaidBoardEffects.luck(n + 23) - 0.5) * 22.0, "lies": TAU * RaidBoardEffects.luck(n + 41)})
 		_panes[i].queue_free()
 	_panes.clear()

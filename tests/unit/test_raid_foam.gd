@@ -109,6 +109,68 @@ func test_sparks_shine_on_what_stands_there_and_go() -> void:
 	assert_true(debris._showers.is_empty(), "none with reduced effects")
 
 
+func test_foam_is_thrown_up_stands_and_goes() -> void:
+	var debris := RaidBoardDebris.new(LOOK)
+	add_child_autofree(debris)
+	debris.splash(Vector3.ZERO, 0.8, Vector3.RIGHT, 1.0)
+	assert_eq(debris._splashes.size(), 1)
+	var crown := debris._splashes[0]
+	debris.advance(0.9)
+	assert_eq(crown._mat.get_shader_parameter(&"up"), 1.0, "it has leapt up")
+	assert_eq(crown._mat.get_shader_parameter(&"sunk"), 0.0, "and stands as long as it was told to")
+	debris.still = true
+	debris.advance(5.0)
+	assert_eq(crown._mat.get_shader_parameter(&"sunk"), 0.0, "and as long as a name stands on it")
+	debris.still = false
+	debris.advance(0.2)
+	assert_gt(crown._mat.get_shader_parameter(&"sunk") as float, 0.0)
+	debris.advance(LOOK.number(&"SPLASH_SINKS"))
+	assert_true(debris._splashes.is_empty(), "then it is gone")
+	Settings.reduce_effects = true
+	debris.splash(Vector3.ZERO, 0.8)
+	Settings.reduce_effects = false
+	assert_true(debris._splashes.is_empty(), "none with reduced effects")
+
+
+func test_a_shot_leaves_a_burned_hole_a_blow_does_not() -> void:
+	var view := _board("turn", 10)
+	view.event.off = false
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(11)
+	simulate(view, 80, 0.02)  # down in the street, where they are seen
+	var figures := view.stage.figures
+	assert_false(figures._bodies.is_empty())
+	var id: int = figures._bodies.keys()[0]
+	for burns: bool in [false, true]:
+		figures.blows.clear()
+		figures.hit(id, (figures._bodies[id] as Node3D).global_position, Vector3.RIGHT, 0.5, false, Vector3.ZERO, burns)
+		var mat: ShaderMaterial = figures._states[id]["mat"]
+		figures.blows.paint(id, figures._bodies[id].get_node("Model"), mat)
+		assert_eq((mat.get_shader_parameter(&"dent_ways") as PackedVector4Array)[0].w > 1.5, burns)
+
+
+func test_foam_clings_to_who_stands_in_it() -> void:
+	var view := _board("turn", 11)
+	var effects := view.stage.effects
+	effects.set_process(false)
+	var at: Vector2 = effects._foams.values()[0]["from"]
+	assert_gt(effects.touch(at).x, 0.0, "on who stands there")
+	assert_eq(effects.touch(at).y, 0.0, "no soot without a fire")
+	assert_eq(effects.touch(at + Vector2(9000, 9000)), Vector2.ZERO, "and on nobody else")
+	var had := effects.touch(at).x
+	effects.carve(&"bike", at, at, 40.0)
+	effects._touches.clear()
+	assert_lt(effects.touch(at).x, had, "little of it where a way was cleared")
+
+
+func _board(raid: String, at: int) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	view.event.off = true
+	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
+	return view
+
 ## The board has the body worked out in another thread while the camera goes down: it is the one that would be made on the spot.
 func test_worked_out_ahead_it_is_the_same_body() -> void:
 	var road := _street()

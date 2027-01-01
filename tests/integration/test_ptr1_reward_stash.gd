@@ -51,6 +51,24 @@ func test_foot_sticker_is_skip_until_every_reward_is_resolved() -> void:
 	assert_false(v.skip_mode(), "nothing is left open")
 
 
+## SKIP after the card was picked threw an elite's implant away.
+func test_the_one_implant_of_an_elite_is_chosen_from_the_start() -> void:
+	var v: BRewardScreen = await _page()
+	var o: StreetOfferState = game.gs.c.offer
+	game.gs.c.fw_goods = true
+	o.imps = PackedStringArray(["snare"])
+	o.imp_taken = false
+	v._offer = null  # as a page that opens with it
+	v._rebuild()
+	assert_eq(v.sel_imp, "snare")
+	assert_true(v.skip_mode(), "the card is still open")
+	v.select_move("card:" + o.cards[0])
+	assert_false(v.skip_mode(), "CONTINUE takes both")
+	assert_eq(v.pending_moves(), PackedStringArray(["card:" + o.cards[0], "imp:snare"]))
+	v.toggle_move("imp:snare")
+	assert_true(v.skip_mode(), "a press takes it back")
+
+
 func test_one_press_on_skip_leaves_the_page() -> void:
 	var v: BRewardScreen = await _page()
 	(v.find_child("Confirm", true, false) as BaseButton).pressed.emit()

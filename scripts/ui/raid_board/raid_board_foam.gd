@@ -13,8 +13,8 @@ const REACH := 2.1
 ## So many things may have gone through it.
 const WAYS := 6
 ## Of a street's every point: so many bubbles at the edge, and of spray.
-const AT_EDGE := 5
-const SPRAY := 6
+const AT_EDGE := 3
+const SPRAY := 4
 ## Where the bubbles lie, past the middle (shares of its width), and how big they and the drops are (metres, least and most).
 const EDGE := Vector2(1.0, 1.5)
 const BUBBLE := Vector2(0.45, 1.5)
@@ -90,6 +90,11 @@ func carve(key: StringName, from: Vector2, to: Vector2, wide: float) -> void:
 		_ways.erase(_ways.keys()[0])  # the oldest closes
 	_ways[key] = [from, to, wide]
 	_cut()
+
+
+## Whether one of those ways is where city point `p` is, or within `near` metres of it.
+func bare_at(p: Vector2, near: float = 0.0) -> bool:
+	return _ways.values().any(func(w: Array) -> bool: return Geometry2D.get_closest_point_to_segment(p, w[0], w[1]).distance_to(p) < float(w[2]) * 0.5 + near)
 
 
 ## Takes a way through it back.

@@ -47,7 +47,8 @@ const LAST_RING := 1.7
 ## What stands beside it then, how large, how far from its plate (px), how it leans.
 const LAST_WORD := "LAST TURN" # TR
 const LAST_STEP := 46
-const LAST_GAP := 0.0
+## So far under the bar and its hearts (px at 1080).
+const LAST_GAP := 8.0
 const LAST_TILT := -0.06
 ## So many hearts a raid can cost; each so large (its share of the room it has).
 const HEARTS := 5
@@ -633,7 +634,17 @@ func _fade_loops() -> void:
 		var m := _call.mark("combo%d" % _loop_ids[i])
 		if m != null and i < _loop_since.size():
 			var up := minf(-_word_wait - look.loop_after, _loop_since[i] - look.loop_next)
-			m.modulate.a = lerpf(1.0, look.loop_rest, smoothstep(0.0, look.loop_fades, up - look.loop_stands))
+			m.modulate.a = loop_shows(up)
+
+
+## How much (1 at first) a loop still shows that has stood for `up` seconds.
+func loop_shows(up: float) -> float:
+	return lerpf(1.0, look.loop_rest, smoothstep(0.0, look.loop_fades, up - look.loop_stands))
+
+
+## The same for a part's own loop under the name.
+func own_loop_shows() -> float:
+	return loop_shows(-_word_wait) if named() and stage.near() > 0.5 else 1.0
 
 
 ## Seconds until the combo is named: it hangs on the first of its units that is reached, else on the blow.
@@ -696,14 +707,14 @@ func _show_name() -> void:
 	_lay_pencil()
 
 
-## A combo's name slaps on as a sticker over the units it caught.
+## A combo's name is stamped over the units it caught.
 func _name_combo(jump: bool) -> void:
 	var word := String(_circled().get("word", ""))
 	if word == "":
 		return
 	if _named != null:
 		_named.queue_free()
-	_named = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.YELLOW, -5.0).stamp_only()
+	_named = RaidPrint.new(word, Palette.PENCIL_PLAN, RaidPrint.ON_CITY)
 	_named.name = "ComboName"
 	_name_by = -1
 	add_child(_named)
@@ -760,11 +771,38 @@ func _put_name() -> void:
 		for p in parts:
 			if p.loop_leans() and p.named_over(c) != Vector2.INF:  # under the one it is about, on the lower edge
 				goes = Vector2(stage.pixel(p.named_over(c)).x - _named.size.x * 0.5, loop.end.y - _named.size.y * 0.6)
+	goes = _clear_of_arms(Rect2(goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position)), _named.size), c, room) if stage.near() > 0.5 else goes
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge
 		return
 	_named.position = stays
+
+
+## The arms of who turned round go up so far, from its chest (its own heights).
+const ARMS := Rect2(-0.5, -1.15, 1.0, 0.95)
+
+
+## Where (px) the name at `name_at` goes so that no raised arm of who turned round in combo `c` is under it: the nearest free place. Beside
+## them it hangs lower, clear of the evidence.
+func _clear_of_arms(name_at: Rect2, c: Dictionary, room: Rect2) -> Vector2:
+	var body := stage.px(look.body_high * stage.bulk)
+	var arms: Array[Rect2] = []
+	for u: Dictionary in _now["units"]:
+		if int(u["back"]) > 0 and not u["out"] and _spots.has(int(u["id"])) and ((c["us"] as Array).has(u["id"])):
+			var chest := stage.pixel(_spots[int(u["id"])] + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - Vector2(0, body * 0.4)
+			arms.append(Rect2(chest + ARMS.position * body, ARMS.size * body))
+	var tries := PackedFloat32Array([name_at.position.x])
+	for r in arms:
+		tries.append_array([r.position.x - name_at.size.x, r.end.x])
+	var best := name_at.position
+	var least := INF
+	for x in tries:
+		var there := Rect2(Vector2(x, name_at.position.y + (name_at.size.y * 0.5 if x != name_at.position.x else 0.0)), name_at.size)
+		if absf(x - name_at.position.x) < least and x >= room.position.x and there.end.x <= room.end.x and not arms.any(func(r: Rect2) -> bool: return r.intersects(there)):
+			least = absf(x - name_at.position.x)
+			best = there.position
+	return best
 
 
 ## How far (metres) a unit that turned round will have run when its combo is read: the loop waits for it there.
@@ -1491,17 +1529,17 @@ func lay() -> void:
 		_icons.queue_redraw()
 
 
-## LAST TURN in red pencil at the top, before the count of the pages.
+## LAST TURN in red pencil at the top, under the burned end of the pages.
 func _lay_last() -> void:
 	if stage.near() >= 0.5 or model.last_stand(_now).is_empty() or missing.has(ROUTES) or keep_clear.is_empty():
 		return
 	_pencil.word("last", LAST_WORD, last_at(), LAST_STEP, GreasePencilMark.Ink.THREAT, k(), PencilSet.AUTO, 0.0, LAST_TILT, true)
 
 
-## The middle (px) of that word: left of the bar, which is the first of the panels.
+## The middle (px) of that word: under the bar, which is the first of the panels. Beside it there is no room, their paper lies there.
 func last_at() -> Vector2:
 	var bar := keep_clear[0]
-	return Vector2(bar.position.x - LAST_GAP * k() - PencilSet.word_size(LAST_WORD, LAST_STEP).x * 0.5 * k(), bar.position.y + RaidBoardFuse.HEIGHT * 0.5 * k())
+	return Vector2(bar.position.x + RaidBoardFuse.NUMBER_ROOM, bar.end.y) + (PencilSet.word_size(LAST_WORD, LAST_STEP) * 0.5 + Vector2(0.0, LAST_GAP)) * k()
 
 
 func _lay_pencil() -> void:

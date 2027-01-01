@@ -13,11 +13,28 @@ const PIECES := 8
 const POST := 0.09
 const COUNTER := Vector3(1.12, 0.46, 0.44)
 const WARES := 4
-const WARE := 0.2
+const WARE := 0.24
 ## Its cloth is higher where the machine comes from.
 const SLOPE := 0.2
 ## In so many steps the cloth comes down.
 const STEPS := 9
+## Its stripes over the machine tear off ragged: what is left of them begins so far behind it, each a little elsewhere; the torn ends stand up so high.
+const TORN_FROM := 0.05
+const TORN := 0.16
+const RAGGED := 0.2
+const CURLS := 0.12
+## Its crates fly: how many, how fast to the camera, up and on (own heights a second; least and most), how fast they fall, and how long before a name holds them.
+const CRATES := 7
+const FLY_FROM := Vector3(0.0, 1.7, -2.6)
+const FLY_TO := Vector3(2.4, 4.2, 2.2)
+const FALL := 5.0
+const HIGHEST := 0.28
+## Under a name they go on so slowly (share). Their shadow lies on the road under them; so many streaks, so long (seconds of their flight), show where they come from.
+const HANGS_PACE := 0.09
+const SHADE := 0.7
+const THROWN := 0.5
+const STREAKS := 3
+const STREAK := 0.075
 ## How high it lies on the machine, how long the machine is under it, how high on the road, and where across it begins to come down and is all down.
 const ON_IT := 0.54
 const UNDER_IT := 0.42
@@ -48,6 +65,10 @@ var _high := Node3D.new()
 var _rest := Node3D.new()
 var _lamps: Array[Dictionary] = []  # {node: it hangs there, at: over the road, off: its dark one}
 var _down := 0.0
+var _crates: Array[Node3D] = []
+var _shades: Array[MeshInstance3D] = []
+var _streaks: Array[MeshInstance3D] = []
+var _flown := 0.0  # seconds since its crates fly
 
 
 func _init(look: RaidBoardLookData) -> void:
@@ -76,13 +97,69 @@ func _init(look: RaidBoardLookData) -> void:
 		parts.box(at + Vector3.UP * STANDS.y * 0.5, Vector3(POST, STANDS.y, POST), wood)
 	parts.box(Vector3(-0.08, COUNTER.y * 0.5, 0.04), COUNTER, wood.darkened(0.25))
 	parts.box(Vector3(-0.08, COUNTER.y, 0.04), Vector3(COUNTER.x * 1.08, 0.05, COUNTER.z * 1.15), wood.lightened(0.15))
-	for i in WARES:
-		var at := Vector3(-0.08 + COUNTER.x * lerpf(-0.38, 0.38, i / float(WARES - 1)), COUNTER.y + WARE * 0.35, 0.02)
-		parts.box(at, Vector3(WARE, WARE * 0.6, WARE), wood.lightened(0.1), Vector3(0, 0.2 * (i % 3 - 1), 0))
-		parts.box(at + Vector3.UP * WARE * 0.34, Vector3(WARE * 0.8, WARE * 0.2, WARE * 0.8), look.bins[i % look.bins.size()].lightened(0.3))
 	_piece(_rest, parts)
+	for i in CRATES:
+		var crate := Node3D.new()
+		add_child(crate)
+		_crates.append(crate)
+		parts = RaidBoardParts.new(1.0)
+		parts.box(Vector3.ZERO, Vector3(WARE, WARE * 0.6, WARE), wood.lightened(0.1))
+		parts.box(Vector3.UP * WARE * 0.34, Vector3(WARE * 0.8, WARE * 0.2, WARE * 0.8), look.bins[i % look.bins.size()].lightened(0.3))
+		_piece(crate, parts)
+		_shades.append(_flat(Color(Palette.INK, SHADE)))
+		for k in STREAKS:
+			_streaks.append(_flat(Color(Palette.PAPER, 0.5 - 0.1 * k)))
+	fly(0.0, false)
 	_hang_lamps()
 	show_at(0.0, 0.0)
+
+
+## A flat card of `tone`, 1 by 1.
+func _flat(tone: Color) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = PlaneMesh.new()
+	(node.mesh as PlaneMesh).size = Vector2.ONE
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = tone
+	mat.render_priority = RaidBoardProps.ORDER - 1
+	node.material_override = mat
+	add_child(node)
+	return node
+
+
+## Its crates have flown for `delta` seconds more; while a name stands (`held`) they all but hang in the air.
+func fly(delta: float, held: bool) -> void:
+	_flown += delta * (HANGS_PACE if held and _flown > HIGHEST else 1.0)
+	var aside := Vector3.ZERO  # to the lower right of the picture, as the city's shadows
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera != null:
+		aside = global_basis.orthonormalized().inverse() * (camera.global_basis.x + camera.global_basis.z * 0.3)
+		aside = Vector3(aside.x, 0.0, aside.z).normalized()
+	for i in CRATES:
+		var luck := Vector3(RaidBoardEffects.luck(i + 3), RaidBoardEffects.luck(i + 21), RaidBoardEffects.luck(i + 47))
+		var v := FLY_FROM + (FLY_TO - FLY_FROM) * luck
+		var from := Vector3(-0.08 + COUNTER.x * lerpf(-0.38, 0.38, (i % WARES) / float(WARES - 1)), COUNTER.y + WARE * (0.35 + 0.8 * floorf(i / float(WARES))), 0.02)
+		var fell := (v.y + sqrt(v.y * v.y + 4.0 * FALL * (from.y - WARE * 0.3))) / (2.0 * FALL)  # then it lies on the road
+		var t := minf(_flown, fell)
+		_crates[i].position = from + v * t + Vector3.DOWN * FALL * t * t
+		var goes := v + Vector3.DOWN * 2.0 * FALL * t
+		var air := _crates[i].position.y - WARE * 0.3
+		_shades[i].position = Vector3(_crates[i].position.x, 0.05, _crates[i].position.z) + aside * THROWN * air
+		_shades[i].scale = Vector3.ONE * WARE * 1.1
+		_shades[i].rotation.y = luck.z * 9.0 * t
+		_shades[i].visible = _flown > 0.0
+		for k in STREAKS:
+			var line := _streaks[i * STREAKS + k]
+			var long := goes * STREAK * lerpf(0.6, 1.0, RaidBoardEffects.luck(i * 5 + k))
+			line.visible = _flown > 0.05 and t < fell and long.length() > 0.02
+			if line.visible:
+				var across := goes.cross(Vector3.UP if absf(goes.normalized().y) < 0.95 else Vector3.RIGHT).normalized()
+				var off := across * WARE * (k - 1) * 0.4 + Vector3.UP * WARE * 0.15 * (k % 2)
+				line.transform = Transform3D(Basis(across * 0.018, goes.cross(across).normalized(), long), _crates[i].position + off - goes.normalized() * WARE * 0.65 - long * 0.5)
+		_crates[i].rotation = Vector3(luck.y - 0.3, luck.z, luck.x - 0.5) * 9.0 * t if t < fell else Vector3(0.0, luck.z * 9.0, 0.0)
 
 
 ## How much (0 to 1) of its light is still on.
@@ -123,6 +200,8 @@ func _swing(bent: float, down: float) -> void:
 		node.position = Vector3(at.x, high, at.y + _cloth.position.z)
 		node.rotation.x = SWINGS * (bent * 0.4 + sin(PI * down)) * (0.5 + 0.5 * RaidBoardEffects.luck(i))
 		var out := down > OUT_AT and high < STANDS.y * 0.75 and i % 3 == 1  # some of them burn on
+		if _torn(i, at.x, down) > at.y:  # the cloth it hung on is torn off
+			node.visible = false
 		(q["on"] as Node3D).visible = not out
 		(q["off"] as Node3D).visible = out
 
@@ -175,13 +254,30 @@ func _cloth_at(down: float) -> ArrayMesh:
 	for i in STRIPES:
 		var a := (-0.5 + i / float(STRIPES)) * wide
 		var b := (-0.5 + (i + 1.0) / STRIPES) * wide
+		var torn := Vector2(_torn(i, (a + b) * 0.5, down), _torn(i + STRIPES, (a + b) * 0.5, down))
 		for k in PIECES:
 			var c := (-0.5 + k / float(PIECES)) * deep
 			var d := (-0.5 + (k + 1.0) / PIECES) * deep
+			if d <= minf(torn.x, torn.y):
+				continue
+			if c < maxf(torn.x, torn.y):  # it ends here, ragged
+				var ends := Vector2(maxf(c, torn.x), maxf(c, torn.y)).min(Vector2.ONE * (d - 0.01))
+				var rag := PackedVector3Array([Vector3(a, cloth_high(a, ends.x, down) + CURLS, ends.x), Vector3(b, cloth_high(b, ends.y, down) + CURLS * 0.4, ends.y), Vector3(b, cloth_high(b, d, down), d), Vector3(a, cloth_high(a, d, down), d)])
+				parts.sheet(rag, [true, true, false, true], (rag[2] - rag[0]).cross(rag[1] - rag[3]).normalized(), tones[i % 2])
+				continue
 			var q := PackedVector3Array([Vector3(a, cloth_high(a, c, down), c), Vector3(b, cloth_high(b, c, down), c), Vector3(b, cloth_high(b, d, down), d), Vector3(a, cloth_high(a, d, down), d)])
 			parts.sheet(q, [k == 0, true, k == PIECES - 1, true], (q[2] - q[0]).cross(q[1] - q[3]).normalized(), tones[i % 2])
 		for z: float in [-deep * 0.5, deep * 0.5]:  # its hem hangs down
+			if z < maxf(torn.x, torn.y):
+				continue
 			var hem := PackedVector3Array([Vector3(a, cloth_high(a, z, down), z), Vector3(b, cloth_high(b, z, down), z)])
 			hem.append_array([Vector3(b, maxf(0.01, hem[1].y - HEM), z * 1.03), Vector3(a, maxf(0.01, hem[0].y - HEM), z * 1.03)])
 			parts.sheet(hem, [false, true, true, true], Vector3(0.0, 0.0, signf(z)), tones[i % 2])
 	return parts.commit()
+
+
+## Where the cloth begins (z) at edge `n` of its stripes, at `x`, when it has come down by `down`: it is torn off over the machine.
+static func _torn(n: int, x: float, down: float) -> float:
+	if down <= 0.0 or x < TORN_FROM:
+		return -INF
+	return TORN + RAGGED * (RaidBoardEffects.luck(n * 5 + 2) - 0.5)

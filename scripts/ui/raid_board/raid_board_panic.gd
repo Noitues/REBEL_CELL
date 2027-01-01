@@ -14,8 +14,9 @@ var _t := INF  # seconds since the order; INF: none is on
 var _who: Array[int] = []  # those on foot, by id
 var _duel := {}  # who shoots whom; see `_choose`
 var _duel_in: Dictionary = {}  # the frame it is about
-var _fades := INF  # when the shot is over, once its name goes
 var _hit := false
+var _after: RaidBoardAfterShot
+var _glowed := false
 var _lamp: RaidBoardDeadLamp
 
 
@@ -27,6 +28,12 @@ func opening(_model: RaidBoardModel) -> void:
 	_rest()
 
 
+func built(stage: RaidBoardStage) -> void:
+	if _after == null:
+		_after = RaidBoardAfterShot.new(view.look)
+		stage.add_to_city(_after)
+
+
 func _rest() -> void:
 	if _t < INF:
 		view.stage.stickers.away = false
@@ -34,7 +41,9 @@ func _rest() -> void:
 	_t = INF
 	_who.clear()
 	_hit = false
-	_fades = INF
+	_glowed = false
+	if _after != null:
+		_after.clear()
 	view.stage.lamps.erase(&"bump")
 	if _lamp != null:
 		_lamp.queue_free()
@@ -170,6 +179,7 @@ func advance(delta: float) -> void:
 	if _t == INF:
 		return
 	_t += delta
+	_after.advance(delta)
 	if _lamp != null:
 		_lamp.visible = view.stage.near() > 0.3
 		_lamp.swing(_t)
@@ -271,14 +281,18 @@ func _shoots(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> void:
 	var up := smoothstep(-0.35, -0.1, since)
 	var shies := smoothstep(0.0, 0.45, since - _n(&"SHOT_LASTS"))
 	var kick := maxf(exp(-maxf(0.0, since) * 7.0), 0.4 - 0.4 * shies) if since >= 0.0 else 0.0
-	q["pose"] = {"stands": up, "gun": Vector3(-_n(&"AIM_UP") - 0.35 * kick + 0.5 * shies, -_n(&"AIM_ROUND"), 0.0) * up, "hip": Vector3(0.0, -0.14, 0.02 - 0.12 * kick - 0.08 * shies) * up,
-		"turn": Vector3(_n(&"AIM_BENT") - 0.3 * kick - 0.3 * shies, 0.0, 0.0) * up, "lead": Vector3(0.06, 0.0, 0.26) * up, "rear": Vector3(0.08, 0.0, -0.3) * up, "head": Vector3(0.1 - 0.2 * shies, 0.0, 0.0) * up}
-	if _fades == INF and since > _n(&"SHOT_NAMED") * 2.0 and not view.stage.props.debris.still:  # it stands as long as its name does
-		_fades = _t + _n(&"SHOT_GOES")
-	var left := minf(_n(&"SHOT_LASTS") - since, _fades - _t)
+	q["pose"] = {"stands": up, "gun": Vector3(-_n(&"AIM_UP") - 0.35 * kick + _n(&"SHIES_DROPS") * shies, -_n(&"AIM_ROUND"), 0.0) * up, "hip": Vector3(0.0, -0.14, 0.02 - 0.12 * kick - _n(&"SHIES_BACK") * shies) * up,
+		"turn": Vector3(_n(&"AIM_BENT") - 0.3 * kick - _n(&"SHIES_LEANS") * shies, 0.0, 0.0) * up, "lead": Vector3(0.06, 0.0, 0.26) * up, "rear": Vector3(0.08, 0.0, -0.3) * up, "head": Vector3(0.1 - 0.2 * shies, 0.0, 0.0) * up}
+	var left := _n(&"SHOT_LASTS") - since
+	var from := view.stage.figures.muzzle(id)
+	if left <= 0.0 and _hit and from != Vector3.INF:  # one sees who fired
+		if not _glowed:
+			_glowed = true
+			_after.begin(from, _high() * view.look.metre, view.stage.figures.facing)
+		elif _after.on():
+			_after.glows(from, _high() * view.look.metre, view.stage.figures.facing)
 	if since < 0.0 or left <= 0.0 or view.stage.near() < 0.9:
 		return
-	var from := view.stage.figures.muzzle(id)
 	var on := _back_of(int(duels["second"]), way)
 	if from == Vector3.INF or on == Vector3.INF:
 		return
@@ -286,6 +300,8 @@ func _shoots(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> void:
 	view.stage.gunfire.shoot(id, from, on, left, high * _n(&"SHOT_STAR"), view.stage.figures.facing, true, high * _n(&"SHOT_ENDS"))
 	if not _hit:
 		_hit = true
+		view.stage.figures.hit(int(duels["second"]), on, Vector3(way.x, 0.0, way.y), _n(&"HOLE"), false, Vector3.ZERO, true)
+		view.stage.strike(Vector2(on.x, on.z) / view.look.metre, _n(&"BURN_LIT"), view.look.lamp, _n(&"STRIKE_FADES"))  # what it did stays lit
 		view.stage.props.debris.sparks(on, SPARKS, (from - on).normalized(), _n(&"SPARK_FAN"))
 
 
@@ -294,10 +310,10 @@ func _past(way: Vector2) -> float:
 	return signf(way.cross(_seen_along(way)))
 
 
-## Between the shoulders (world) of unit `id`, struck from behind on the way `way`; Vector3.INF when it has no model.
+## Between the shoulders, on the side we see (world), of unit `id`, struck from behind on the way `way`; Vector3.INF when it has no model.
 func _back_of(id: int, way: Vector2) -> Vector3:
 	var chest := view.stage.figures.chest(id)
-	return chest if chest == Vector3.INF else chest + (Vector3.UP * _n(&"STRUCK_HIGH") - Vector3(way.x, 0.0, way.y) * _n(&"STRUCK_BEHIND")) * _high() * view.look.metre
+	return chest if chest == Vector3.INF else chest + (Vector3.UP * _n(&"STRUCK_HIGH") - Vector3(way.x, 0.0, way.y) * _n(&"STRUCK_BEHIND") + view.stage.figures.facing.z * _n(&"STRUCK_SEEN")) * _high() * view.look.metre
 
 
 ## It looks for them the other way; the shot goes into its back: it bows round it, its arms fly up, and it is down on a knee.
@@ -310,7 +326,9 @@ func _is_struck(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> voi
 	q["look"] = way
 	q["lit"] = 1.0 if since >= -0.02 else 0.4
 	q["white"] = since >= 0.0 and since < view.look.hit_hold
+	if since >= 0.0:  # the shot went in beside it: the hole is what glows
+		q["tint"] = view.look.enemy.darkened(_n(&"STRUCK_DIMS"))
 	q["torch"] = way.rotated(_past(way) * deg_to_rad(_n(&"PANIC_PAST")) + _whirl(id, _t) * 0.3 * (1.0 - bows))
-	q["pose"] = {"stands": smoothstep(-0.3, 0.0, since), "whole": Vector3(_n(&"BOWS_FALLS"), 0.0, 0.0) * bows, "turn": Vector3(-_n(&"BOWS_BACK") + 0.08 * sways, 0.25 * bows, 0.1 * sways) * bows,
-		"hip": Vector3(0.0, -_n(&"BOWS_LOW"), _n(&"BOWS_OUT")) * bows, "head": Vector3(-0.55, 0.0, 0.0) * bows, "lead": Vector3(0.04, 0.0, _n(&"BOWS_STEPS")) * bows,
+	q["pose"] = {"stands": smoothstep(-0.3, 0.0, since), "whole": Vector3(_n(&"BOWS_FALLS"), 0.0, 0.0) * bows, "turn": Vector3(_n(&"BOWS_BACK") + 0.08 * sways, 0.25 * bows, 0.1 * sways) * bows,
+		"hip": Vector3(0.0, -_n(&"BOWS_LOW"), _n(&"BOWS_OUT")) * bows, "head": Vector3(0.35, 0.0, 0.0) * bows, "lead": Vector3(0.04, 0.0, _n(&"BOWS_STEPS")) * bows,
 		"rear": Vector3(0.04, 0.02, -_n(&"BOWS_STEPS")) * bows, "gun": Vector3(-1.0, 0.5, 0.0) * bows, "free": bows, "hand": Vector3(0.62, 1.55 + 0.08 * sways, -0.05)}

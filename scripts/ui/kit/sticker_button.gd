@@ -127,9 +127,6 @@ func shown_text() -> String:
 ## The label is already translated (its caller builds it from translated parts with a
 ## number or key hint in it, which no translation key matches).
 var pre_translated := false
-## Critic UI r1 (HQ): a disabled sticker draws its lock inside its face (left, in the icon room) instead of the kit's
-## corner badge, which a big primary sticker shows clipped onto its corner.
-var lock_inside := false
 ## The tape strip on the sticker's top edge (off for the HQ workshop's big primaries, where it read as an artifact).
 var taped := true
 
@@ -143,7 +140,7 @@ func _fit() -> void:
 
 ## Re-measures after a text-scale change.
 func _icon_room() -> bool:
-	return drawn_icon != "" or (lock_inside and disabled)
+	return drawn_icon != ""
 
 
 func refit() -> void:
@@ -203,15 +200,7 @@ func _paint(ci: CanvasItem, origin: Vector2) -> void:
 		_draw_icon(ci, ic, 7.0 * s, ink)
 		text_x += ICON_ROOM * s
 		text_w -= ICON_ROOM * s
-	elif lock_inside and disabled:
-		var s2 := Settings.text_scale
-		KitState.draw_lock_badge(ci, Vector2(rr.position.x + ICON_ROOM * 0.5 * s2 + 4.0, rr.position.y + rr.size.y * 0.5))
-		text_x += ICON_ROOM * s2
-		text_w -= ICON_ROOM * s2
 	HighContrast.draw_text(ci, Palette.marker(), Vector2(text_x, baseline), shown_text(), HORIZONTAL_ALIGNMENT_CENTER, text_w, fs, ink)
-	# ART-0 F (§6): the disabled lock and the refused mark on the sticker's face; its focus is
-	# the lime halo above (a sticker's focus, v2 §2.10), never brackets.
-	if not (lock_inside and st == KitState.DISABLED):
-		if live:
-			KitState.draw_frame(self, rr, st)
+	if live:  # the refused mark; locked it is grey (ONE HAND: no lock, no circle)
+		KitState.draw_frame(self, rr, st)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

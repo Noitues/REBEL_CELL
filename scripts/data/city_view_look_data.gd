@@ -232,6 +232,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## From the press on a place: its name, the hatching from and to, each sign, the photos' lift, their raid from and to.
 @export var name_after: float = 0.30
 @export var heat_after: Vector2 = Vector2(0.35, 0.50)
+## It beats once when it is there: so long (seconds), so much larger. The picked place's sign before it (px).
+@export var heat_beat: Vector2 = Vector2(0.3, 0.45)
+@export var heat_coin: float = 11.0
 @export var gives_after: float = 0.45
 @export var gives_step: float = 0.05
 @export var ask_after: Vector2 = Vector2(0.60, 0.85)

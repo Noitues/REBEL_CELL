@@ -283,8 +283,10 @@ func _people(t: float, dead: float) -> void:
 		var k := walks.find(i)
 		var share := 1.0
 		var from := home
+		var off := Vector2.ZERO
 		if int(_before.crew[i].get("site", NONE)) != NONE:
 			from = city.hand._goal(i, 0, "post%d" % int(_before.crew[i]["site"]))
+			off = city.hand.beside_name(int(_before.crew[i]["site"]), look.posted_at)
 			share = ease(part(t, LOOK.home + Vector2.ONE * LOOK.next * k), -1.8) if k >= 0 else 0.0
 		var now := from.lerp(home, share)
 		now.y -= sin(share * PI) * LOOK.arc
@@ -297,7 +299,7 @@ func _people(t: float, dead: float) -> void:
 		if dead >= 1.0 and i < _after.crew.size() and _after.post_of(i) == NONE:  # the place they started from is lost, and its sign with it
 			p.post = ""
 		p.visible = out > 0.0
-		p.stand(Vector2(now.x, now.y) - look.posted_at * (1.0 - out) * (1.0 - share), now.z * maxf(out, 0.01), now.w)
+		p.stand(Vector2(now.x, now.y) - off * (1.0 - out) * (1.0 - share), now.z * maxf(out, 0.01), now.w)
 		p.queue_redraw()
 	city.hand.pin(city.marks.modulate.a, _lost if dead > 0.0 else ([] as Array[int]))
 	_quiet.tie()

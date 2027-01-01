@@ -16,6 +16,8 @@ const BOSS := "autoclave"
 ## The words under the sign of a picked place.
 const LESS_HEAT := "LESS HEAT"
 const HACK := "HACK"
+## What a hack is for, until the first one is ours.
+const HACK_SAYS := "%d hacks open their HQ"
 ## What a place brings to every raid, by its kind: under its sign, and in a line as long as none of the kind was ever ours. The rules are in the raid's book.
 const BRINGS := {
 	"FREIGHT": ["CONTAINER", "Once a raid, drop a container"],
@@ -263,6 +265,8 @@ func _free() -> void:
 			var brings: Array = BRINGS.get(String(model.sites[place]["kind"]), []) if _rules.old_raid_out else []  # else what it gave the old raid
 			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"]) if brings.is_empty() else String(brings[0])
 			model.sites[place]["note"] = "" if brings.is_empty() or model.sites[place]["gives"] != brings[0] or _had(String(model.sites[place]["kind"])) else String(brings[1])
+			if model.sites[place]["gives"] == HACK and c.hacks.is_empty():
+				model.sites[place]["note"] = HACK_SAYS % _rules.K.lv("hacksNeeded")
 		var hit := raid_to(place, who)
 		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else {"to": hit, "way": PackedVector2Array()}}  # by which way is not known before the rules have found it
 		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)

@@ -59,6 +59,8 @@ const BURNS_BEFORE := 1.2
 const BURN_SIZE := Vector2(0.24, 0.36)
 ## A low machine has them lower.
 ## Foam comes up to the hips of these; round the others it stays low, or it would bury them.
+## How high the foam clings to each (numbers in raid_shots/hold.tres).
+const CLINGS := {"SCOUT": &"CLINGS_SCOUT", "TRUCK": &"CLINGS_TRUCK", "BIKE": &"CLINGS_BIKE"}
 const TALL: Array[String] = ["TROOPER", "COMMANDER"]
 const BURNS_AT := {"SCOUT": 0.3, "BIKE": 0.6, "TROOPER": 0.7}
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
@@ -129,6 +131,8 @@ const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
 var strike := Vector4.ZERO  # the light of a hit (RaidBoardStage.strike)
 var strike_color := Palette.NO_TINT
+## Tells for a city point how much (0 to 1) the foam and the soot of a fire are on who stands there (RaidBoardEffects.touch).
+var touched: Callable
 var fires := PackedVector4Array()  # what burns near them, as the street has it (RaidBoardStage.set_light)
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
@@ -230,6 +234,12 @@ func ankle(id: int, i: int) -> Vector3:
 	return (_bodies[id].get_node("Model/" + shin) as Node3D).global_transform * ((feet[i] as Vector3) - (rest[shin] as Vector3)).lerp(Vector3.ZERO, 0.45)
 
 
+## The joint (world) that limb `limb` of unit `id` hangs on, as it stands now ("thigh0": a hip, "shin0": a knee); Vector3.INF when it has none.
+func joint(id: int, limb: String) -> Vector3:
+	var node := _bodies[id].get_node_or_null("Model/" + limb) as Node3D if _bodies.has(id) else null
+	return node.global_position if node != null else Vector3.INF
+
+
 ## The middle (world) of unit `id` as it stands now; Vector3.INF when it has no model.
 func chest(id: int) -> Vector3:
 	return (_bodies[id].get_node("Model/body") as Node3D).global_position if _bodies.has(id) else Vector3.INF
@@ -311,12 +321,30 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")).lerp(look.soot_stain, float(q.get("charred", 0.0))), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
 			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
+		var on_it: Vector2 = touched.call(q["at"]) if touched.is_valid() and low > 0.5 else Vector2.ZERO  # until the blow has come it stands in it as before
+		if u["by"] == "FIRE" and int(u["hold"]) > 0 and not free:  # who burns has no foam on any more
+			on_it = Vector2(0.0, maxf(on_it.y, smoothstep(0.0, look.number(&"SOOT_AFTER"), float(st["since"]))) if low > 0.5 else 0.0)
+		st["charred"] = maxf(st.get("charred", 0.0), on_it.y)
+		mat.set_shader_parameter(&"foamed", on_it.x * look.number(CLINGS.get(u["kind"], &"CLINGS")))
+		mat.set_shader_parameter(&"charred", float(st["charred"]) * look.number(&"SOOT_HIGH"))
+		mat.set_shader_parameter(&"foam_tone", look.foam_body)
 		var over: Vector4 = _where(st, "deck", q["at"], _deck_by) if low > 0.5 else Vector4.ZERO
+		var waits: bool = free and on_it.x > 0.0 and u["kind"] != "SCOUT"  # the blow is on its way, and it stands in foam: thighs, and no feet
+		var sunk: float = look.number(&"SEAT_SUNK") * on_it.x if waits else sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0
+		var about: bool = not waits and int(u["back"]) > 0 and on_it.x > 0.0 and u["kind"] != "SCOUT"  # it turns round in the foam: all of it shows, no limb lies apart
+		if about:
+			sunk = -100.0
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
-			m.set_shader_parameter(&"sunk", sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
+			m.set_shader_parameter(&"sunk", sunk)
+			m.set_shader_parameter(&"seat", look.number(&"SEAT") * on_it.x if waits else look.number(&"SEAT_TURNED") * minf(1.0, on_it.x * 4.0) if about else 0.0)
+		if about:  # the foam ends its legs, not a line of ink
+			mat.set_shader_parameter(&"foamed", on_it.x * look.number(&"CLINGS_TURNED"))
+			(mat.next_pass as ShaderMaterial).set_shader_parameter(&"sunk", on_it.x * look.number(&"INKED_TURNED"))
+		if waits:  # only tongues of foam drag up where it goes in
+			mat.set_shader_parameter(&"foamed", sunk * look.number(&"SEAT_DRAGS"))
 		var pool: MeshInstance3D = b.get_node("Pool")
 		var mid: Vector3 = model.transform * MIDDLE if q.has("place") else model.position  # in the air its foot is anywhere
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(mid.x, 0.0, mid.z))
@@ -325,7 +353,6 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		under.set_shader_parameter(&"sign_color", q["tint"])
 		under.set_shader_parameter(&"strength", (0.0 if u["dark"] and near > 0.5 else look.pool_turned) if int(u["back"]) > 0 else look.pool_strength)
 		under.set_shader_parameter(&"wet", low)
-		under.set_shader_parameter(&"shop", shop)
 		under.set_shader_parameter(&"foot", FEET.get(u["kind"], Vector2(0.5, 0.4)))
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
@@ -412,8 +439,10 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	for m: ShaderMaterial in [mat, mat.next_pass]:
 		m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 		m.set_shader_parameter(&"sunk", -100.0)
+		m.set_shader_parameter(&"seat", 0.0)
 	mat.set_shader_parameter(&"blink", 1.0)
 	mat.set_shader_parameter(&"flash", 0.0)
+	mat.set_shader_parameter(&"foamed", 0.0)  # the blow shook it off
 	mat.set_shader_parameter(&"sign_color", tint)
 	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for, "pin": p, "age": 0.0})
 	pins.erase(id)
@@ -655,9 +684,9 @@ func slams(delta: float) -> PackedVector2Array:
 
 
 ## Unit `id` is hit at world point `at` on the way `way`: a dent, a plate of its armour, and it gives way (RaidBoardBlows.strike).
-func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO) -> void:
+func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO, burns: bool = false, sparks: bool = true) -> void:
 	if _bodies.has(id):
-		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies)
+		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies, burns, sparks)
 
 
 ## The act of a unit of `kind` that `by` holds: any hold has one.

@@ -17,7 +17,6 @@ const SHINES: Array[Array] = [[0.05, 0.1, 0.8, 0.09, 0], [0.16, -0.1, 1.1, 0.16,
 ## Seconds between two showers of sparks under it.
 const SPARKS_EVERY := 0.07
 const HITS := 0.5
-const CRATES := 4
 ## The camera looks so far (radians) from the side on where it is going.
 const SEEN_FROM := 0.35
 ## Whoever brakes behind it dips so fast again.
@@ -227,7 +226,8 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies and what it lies before
 	if _run["stall"]:  # round its front wheel, the cloth on it and the post
-		return PackedVector2Array([at - _run["way"] * _high() * 0.45, at + _run["way"] * _high() * _n(&"SPILL_LOOP")])
+		var beads := view.stage.city_point(view.stage.pixel(view.marks.spots().get(_run["id"], _run["to"])) + Vector2.DOWN * (view.stage.px(view.stage.figures.below(_run["id"])) + view.stage.px(_high()) * _n(&"SPILL_BEADS")))  # inside it, not on its line
+		return PackedVector2Array([at - _run["way"] * _high() * 0.45, at + _run["way"] * _high() * _n(&"SPILL_LOOP"), beads])
 	return PackedVector2Array([at - _run["way"] * _high() * 0.35, view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
 
 
@@ -305,6 +305,8 @@ func advance(delta: float) -> void:
 	_draw_skid(minf(t, _lay.stops()))
 	if _broken != null:
 		_broken.show_at(clampf((t - _lay.strikes()) / _lay.holds, 0.0, 1.0), clampf((t - _lay.gives()) / _n(&"SPILL_CLOTH"), 0.0, 1.0))
+		if t > _lay.gives():
+			_broken.fly(delta, view.stage.props.debris.still)
 	if _over:
 		return
 	var at := _lay.at(t, _run["to"], _run["way"])
@@ -324,9 +326,6 @@ func advance(delta: float) -> void:
 		debris.flash(wheel, HITS, view.look.impact)
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.6)
 	if t >= _lay.gives() and _once("gives"):  # it breaks
-		debris.throw(wheel, CRATES, "RAM", along)
-		var to: Vector3 = view.stage.figures.facing.z  # before the cloth, that comes down over it
-		debris.flash(wheel + to * _high() * view.look.metre, HITS * 0.65, view.look.impact, to)
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.9)
 		view.stage.figures.hit(_run["id"], wheel, -along, 0.7, false, along)
 	if t >= _lay.brakes and t < _lay.strikes() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:

@@ -21414,11 +21414,6 @@ Open questions for the designer:
 - `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
 - `world_cost.tscn --card`: the designer's own measurement in one text file, the command is in `WORLD_COST.md`.
 
-## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
-
-- FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
-- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
-- Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - DISPATCH on an abandoned campaign, and the light of a title that was dark (storyboard group "doors", orchestrator)
 - An abandoned campaign has lines of its own, the same for every corporation (`content/voice/dispatch_any.tres`): "We stop here. Lie low.", and with "Nobody was lost." only when everybody in the roster is alive (`hq_scene.end_line`). No later version for DISPATCH's drift yet.
 - A run taken up from the title of an ended campaign brings the city's light on the whole way down, so that nothing changes when that run is left for the title.
@@ -21563,14 +21558,6 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - A wheel hands its paint on with its model (`FwWheelView.painted_model`): the breaking lock shows the splashes of the fight and paints nothing anew.
 - The kept wedges of batch 23 and the painting in the pool are one store now (`FwWedgeStore`); the ring on a room's door comes when its paint is ready, some pictures after the camera has left.
 - `stage_lab` lets the title stand until all that is done when it counts frames (`--frames`, `--title`).
-### Open questions for the designer
-J2.13 changed the browser's netrun fight. The port keeps its own rules; each of these would be a change here:
-- **`CORP_WAITS` 0:** the corp's wedges act from turn 1. In the port they would no longer be jammed in the first turn: the first SEND IT hurts, block and JAM in turn 1 are worth far more, cards that only pay later less.
-- **`STREET`:** corp health and damage by tier: tier 2 health 8 to 5, tier 3 health 16 to 8 and damage 1 to 4, their HQ health 19 to 11 and damage 1 to 4. In the port: enemies that fall sooner and hit harder from tier 3 on. Made for a corp that acts in turn 1; without that it is only easier.
-- **`FOE`:** more health for four bosses, in percent: AUTOCLAVE 210 to 240, THE BLOOM 600 to 700, TRIAGE 18 to 22, INFORMED CONSENT 420 to 540; HELIX stays. In the port: longer boss fights.
-- **`HAGGLE_SHOP`:** a MAINFRAME offers a HAGGLER two cards and one implant more. In the port: a bigger shop for one talent of the FIXER, which is only worth it if REFLECT earns (next line).
-- **REFLECT of a HAGGLER:** pays 1 credit for each damage its block stops, 8 a fight at most, and no longer heals. In the port: the talent would earn instead of keeping them alive.
-- **EXECUTIONER:** takes a wedge at 2 health or less for everybody, 3 or less for a GUNNER, and says so. In the port: only the words and who gets the 3 would change.
 ## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
 - While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
 - The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
@@ -22159,19 +22146,6 @@ Ruled by the orchestrator after the boards had been to a critic. Rules unchanged
 - How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
 - The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
 
-### The last fight stays lit; no blank blocks; a lighter overview (group rooms, 2026-12-31)
-- The way into the last fight is every fight's (`in_fight`), not an elite's: no heartbeat in the dark (the user's rule: no black anywhere). Its ring hangs on the
-  two halves of the door before the camera is there; it never did, because it was painted before the last room had its lock. ELITES still have their dark heartbeat
-  (storyboard c1, `in_elite.dark`): open question for the designer.
-- A mass of the city that is seen from so near that a pixel is under 2.6 m of its wall gets a front (`wl_front`): plaster between piers, ledges, framed windows, ink
-  at its edges, and people at home though the quarter is unlit.
-- What the wet street mirrors is drawn only while it is wet and the eye below `mirrors_to` (450 m), its cars below `cars_to` (700 m); above, the light of the
-  traffic stands for them. 150 000 triangles fewer in the climb's overview.
-- The far city's masses are cut into tiles of 1000 m (`CityFar.masses`, `CityViewMesher.mass_tiles`): what is behind the camera is not worked on. `CityFar.mass`
-  puts them together for whoever has to look at each.
-- From 650 to 780 m up (`WorldLookData.houses_to`) the houses round the street go back to masses: in the climb's overview they were specks and cost most. The test
-  that asked for them there was changed on purpose. Overview: 178 000 triangles instead of 559 000.
-
 ### 2026-12-31 - The start of the game: the city from the first second (branch claude/helper-world)
 
 Measured from outside with `tools/transition_lab/cold_start.tscn` (a cloud machine, software drawing, 1280 x 720).
@@ -22201,10 +22175,6 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
   stored values of content, scenes and assets are now the same in the pack as in the editor.
 - `test_export_whole.gd` watches both. After a change of a script's exported lists, `.godot/exported` must be deleted before an export: Godot keeps the
   converted files and does not notice.
-### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
-
-- Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
-
 ### 2026-12-31: the city seen from above, first of the critics' five points (city)
 
 - On the map their windows burn only in the hearts of quarters (`cv_heart`), as bands of lit floors and not as dots; between two hearts are clean planes two steps above black. Each heart has the light of its shops (`cv_shops`): cold ones, one in four low sodium.
@@ -22415,6 +22385,16 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
 - **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
 
+## 2026-12-31: ONE HAND, the shared buttons (orchestrator said yes to all four of ONE_HAND.md section 5)
+- A button's look comes from what it is for: `BVerb.button(word, use, in_row)`; three fills, three sizes (66 / 45 / 27 at 1080).
+- The safe answer of a dialog is **white**, no longer yellow (ART_BIBLE 2.10 changed). LEAVE loses its rainbow. ISSUE becomes TAKE.
+- A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
+- Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
+
+## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
+- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
+- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
+- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
 ### 2027-01-01: The start shows the city first and reads the game on a thread (ordered by the orchestrator, built by "world")
 - New main scene `scenes/b/start.tscn`. Before the first picture 37,000 lines are read instead of 247,000; how, and the rule that keeps it so: TECH_SPEC, "The start".
 - The content is no longer read in `ContentRegistry._ready`, but after the title's city or when first asked for.
@@ -22506,17 +22486,6 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Whoever holds the site** stands at the nearest place at its upper side where light, picture and name cover neither the sign's ring nor the red line, a roadblock or a sticker, and stays there while it is free.
 - **The red line** keeps a gap to our HQ's pink sign, so that it is not taken for the goal. The pointer from the site's sign to its corner is thicker.
 - **The place of the site's sign** is looked for over several pictures, not in one.
-## 2026-12-31: ONE HAND, the shared buttons (orchestrator said yes to all four of ONE_HAND.md section 5)
-- A button's look comes from what it is for: `BVerb.button(word, use, in_row)`; three fills, three sizes (66 / 45 / 27 at 1080).
-- The safe answer of a dialog is **white**, no longer yellow (ART_BIBLE 2.10 changed). LEAVE loses its rainbow. ISSUE becomes TAKE.
-- A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
-- Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
-
-## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
-- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
-- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
-- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
-
 ## 2027-01-01: Five raid moments after the blind pairs (group answer, for batch 33)
 Ordered by the orchestrator from the blind comparison; the pictures are described in `docs/storyboards/raid/` (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`).
 - **BLACKOUT**: whole houses go dark, from close and on the map; the blue ring is gone in both. On the map the houses beside the dark have all their lights on: that is its reach. Lamps sit on heads and shine where these look.
@@ -22525,6 +22494,35 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
 
+## 2027-01-01: What holds, last round for batch 35
+- **Dust** is the old one with its ink line and separate lumps after all (flat without ink read as a smear); no cloud is cut straight at its side.
+- **Limbs in foam** sink in again, nobody stands on it in cuffs. Who only stands in it while a blow is on its way shows its thighs and no feet (SEAT, SEAT_SUNK, SEAT_DRAGS in hold.tres); the dent round a tall machine is as wide as its stance, with its lip.
+- **CRUSH:** a small star beside the container's edge; sparks longer, all one way along that edge: neither lies over the commander's sign.
+- **Who turns round in foam** (BOOMERANG) shows all of itself (SEAT_TURNED): no limb lies apart where nobody was hit.
+- **Shop signs** are no longer mirrored in the puddle under a machine: dull pink there read as blood.
+- **Print** takes its ink unevenly, with gaps. SKIP and KEEP NOTHING are 54, between a page's ways and its act. A combo's name keeps clear of raised arms and then hangs lower, clear of the evidence.
+
+## 2027-01-01: What holds, third round (blind round: 8 of 12)
+- **Dust** has its old flat look again, without an ink line; round a burst roadblock it wraps the bumper. The star stands before everything, where the bumper meets the wall, and sparks fly on ahead of the blow. Where it burns no dust rises.
+- **Burnt ground** is the old fine char; a few cracks glow. No plates.
+- **On a cut house** tank, hut and fans come down with the roof, whole, and go. Its awnings stay: without them the tube over its shop hung in the air (ROADBLOCK FOR GOOD).
+- **Foam:** hollows are teal, never black; fewer loose beads. Who stands in it keeps its foam until the blow has come (it was gone as soon as the blow was on its way, and the walker floated).
+- **CAR FIRE** lights who stands by it more strongly; plates and ink stay.
+
+## 2027-01-01: ONE HAND in the raid's own pages (group hold, batch 34)
+- **What happened is print, not vinyl:** a combo's name, CELL HOLDS / ALL BURNED and PRACTICE are `RaidPrint` (one ink in a frame, `RubberStamp`'s lettering). It comes down and goes like a `RaidSticker`. Over the city it has a dark ground and full ink, worn only at its edge; on paper the ink is our green.
+- **Buttons:** GET OUT (the safe answer), BACK, SKIP and KEEP NOTHING are white, the last three in the size for going; pink stays for START, STEP, NEXT and STAY.
+- **No lock in a black circle** is left in the kit: `KitState.draw_frame` and `StickerButton` draw a locked thing grey, nothing more; a reason goes on `BVerb.lock`'s strip.
+- A stamp's wear belongs to the stamp (`rubber_stamp.gdshader` reads its own place, not the screen's), so it does not swim when the stamp moves.
+
+## 2027-01-01: What holds touches what it holds (group hold, for batch 33; orchestrator's order after the blind pairs: "contact")
+- **Foam** climbs over legs and lower bodies with a torn, inked edge, and is pushed up behind who stands in it; no sign is covered. Between its lumps it is open, wet and dark. Of it a tenth stays on a machine where a way was cleared, nothing on one a container fell on or that burns.
+- **Fire** blackens who stands in it from the feet up, and that stays. Its light on metal has a ceiling (no head burns out); what it does not reach stays cold; who stands by it throws a shadow away from it. Burning foam goes dull gold, then orange; what has burnt is ash, not tar.
+- **Dust** is opaque and low, a heap of hard shapes from the point of contact; all round a container that came down it bursts from under the edges. Sparks are thinner and broken.
+- **Under a name** stands what the blow did: `debris.splash` throws foam up, which does not sink while the name stands; `figures.hit(..., burns)` leaves a scorched hole. The flash belongs before the name.
+- **A house before who matters is cut down, not taken away** (second round, batch 34): only as far as it must be, and never below six metres, its lit shop front; that hides pavement, not road. It has a dark roof with an edge, its tube runs along the cut, and the wet gives back what is left of it. `raid_foot.gdshaderinc` is that rule for walls and reflection alike; before, the wall went and its glow stayed.
+- **Limbs in foam** show as swellings with a lip and a shadow; the whole figure is drawn a little nearer, its ink too, so that nothing of it stands apart. Away from a machine foam lies in broad planes.
+- What has burnt breaks into plates that glow in their cracks. Dust of a ram is thrown ahead of the bumper, its sparks fly back.
 ## 2027-01-01: What the raid board costs the processor (orchestrator's order, for batch 33)
 - **Marks on the map are drawn again only when they changed.** `RaidBoardLayer` keeps each on a sheet of its own: STILL (laid again only as another), SETTLES (while something happens), BEATS (always). A part that moves by itself while all else rests says so with `beats(layer)`, or calls `marks.stir(seconds)` when it begins. Without a word it is drawn while something happens and rests after it.
 - **A part draws on what it is handed** (`on`), never on the layer itself.
@@ -22547,6 +22545,15 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
 - Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
 
+## 2027-01-01: An evening on batch 33 by hand (firstnight)
+- **The raid's upper cards were dead in their upper half**: an empty bar of the game's frame (`TopBar`, 56 px) lay over ROADBLOCK and JAM and ate the press. It takes none any more; what hangs in it still does.
+- **A piece of the raid is dragged too**, as cards are in a fight and people in the city. It is in hand from the press on (not from the letting go); let go over the board it goes there, let go on its card it stays in hand, as a click. Where it may not go it stays in hand.
+- **When the board waits for somebody to be put on a post, who is free carries the sign of a choice**, as the cards do at START: with two people and one post there was no START, every card was grey and nothing said why.
+- A tip in the raid lies under PAUSE, HQ and CREW no more (JAM had lost its title). LAST TURN stands under the burned end of the pages: beside them it ran under Solace's paper as soon as the camera was nearer (the word grows with it).
+- **An elite's one implant is chosen from the start**, as the one thing in a stash is: who chose the card and pressed SKIP threw it away without a word. A press takes it back.
+- The street's camera rises until the rooms on offer are below PAUSE, HQ and CREW (`decision_top` in `street_route.tres`), no further: where they are clear it stays low. TARGET also leaves a shut window where it finds room.
+- A sticker that gets another word while its corner peels no longer vanishes (one room's sticker was gone after the pointer had crossed it).
+- **HACK says what it is for**, until the first is ours: "3 hacks open their HQ" (proposal, the number is the rules'). The tier 3 site without a hack names what its kind brings, as every place does. The line under a place's signs goes to the right where HQ and MARKET would lie over it.
 ## 2027-01-01: Saves from the middle (orchestrator; helper 1, on hub 33)
 - `test_saves_go_on` also has a save in the middle of a run, of a fight and of a raid, and at their HQ with three hacks. `tools/raid_b/record_middle.gd` sets these states up; nobody has to play well for them.
 - A save does not notice when the fight it stands in comes out otherwise under changed rules: it opens, and a card that is refused now is passed over. Decided (orchestrator): it stays so, since refusing the save would be worse; what changes a fight's rules gets its own key in the save (as `firstEliteHp`, `cardChanges`). The test says when a recorded card is refused.
@@ -22586,6 +22593,14 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - Ruled by the orchestrator: the arrows on a fight's first ring are as wide as on the later ones, at every window size. `GreasePencilMark.laid_at` fixes the scale a mark is laid for; the ring's marks are laid as on the fitted page. The first ring and the ring on the door had the thicker pen in every window (the canvas is always 1280 x 720); later rings are unchanged.
 - The ring that comes onto a room's door was built and drawn in one picture (124 to 145 ms here). `RingPicture.bit_by_bit` makes it over several, beginning while the workers still paint its wedges, and gives it to the door when its numbers are sprayed: the door never shows a ring that changes. `RingPicture.of` still makes one at once where nobody can wait.
 - What is made ahead (this ring, the fight's page) takes one piece in a picture and more up to 8 ms, up to 20 ms when the pictures are slow anyway.
+## 2027-01-01: Seven points of somebody who never played (firstnight, on hub 34)
+- **No shine rests on a word**: the two thin lines of the gloss lay across every verb (JACK IN, CONTINUE, KEEP NOTHING ...) while it stood still. On a word the gloss only passes now; stickers that are things keep theirs. The rainbow sweep runs by the game's clock, not the wall's: in films and stills, which take longer than they show, one sweep followed the other and every picture had a bar across its verb.
+- **KEEP ONE is the one heading of the page after a raid**; under each work its name and two short lines of what it does (proposal: "Holds everybody / 3 steps", "Nobody walks / it backwards", "Walls up / two streets", "Two streets / start shut"; the numbers are the rules'). While one is pointed at, only that one speaks. The tip with the long sentence is gone there. The red sign with the beads stands beside the icon, not on it.
+- **What a sticker does stands under that sticker** on TAKE ONE (with several rows: after its name). Its right corner peels, never the left one: the cost is there.
+- **+8 at the Heat has the picked place's sign before it** and beats once. START HERE ends with an arrow on our house, as END THERE ends in the ring round theirs.
+- The stash: the implant's note lies beside the ring, STASH whole on its flap.
+- YOU CARRY and its empty places come with the first upgrade.
+- **In a campaign's first raid the roadblock asks alone**; once one stands the other cards carry the sign, until one of them lies there. Whoever goes to START first is asked nothing more. No words.
 
 ## 2027-01-01: Nothing of a raid waits for one thread for long (group end)
 - What the campaign makes of a raid (`RaidBVerdict`) is worked out beside the picture while the board still shows how it ended; the campaign's move takes it over if it is about the very same moves, else it works it out at once as before. The result is the same either way. Nothing of it is saved.
@@ -22600,3 +22615,16 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **A fight saved in its middle** opens even when its rules have changed since, perhaps with other numbers; refusing the save would be worse.
 - **The start that loads on a thread stays off** (`city_first`): without a card the city comes 18 s sooner and the words 29 s later. `python tools/start_minute.py` on the designer's computer decides.
 - Blind pairs: a newcomer's first hour 11 of 11. The contact of traps (hold, clock) won 8 of 12 and 9 of 14 and waits for batch 35: what lost is mended first. Damage never looks like a wound: no round hole with a glowing rim.
+- **White verbs (the ways out: LEAVE, OVERVIEW, SKIP, BACK) never shine**, not even in passing. Pink and yellow ones still do.
+- A photo at a place of ours hangs on the sign's left where a deeper site has its name on the right: a name wins.
+- A room in the street still wants two presses. In a campaign's first street the room that is chosen carries the sign of a choice, beating, until one was gone into.
+- On the stolen goods' page whatever costs nothing says $0, somebody new too (orchestrator; until now what is given had no price there). The first-aid kit gives no "+0": its heart is pale and the number is gone.
+
+## 2027-01-01: Batch 35 (orchestrator)
+- Joined: end (the ring comes onto the door bit by bit; into a raid, out of it and START hold up no picture), hold (foam, fire and dust touch what they hit; printed names), clock (the contact of seven combos belongs to its material), firstnight (an evening played by hand; seven points of a blind critic; five more).
+- **Combos' names, the report's verdict and PRACTICE are printed or stamped**, not vinyl: won 3 of 3 and 5 of 5 blind. Stickers stay for what can be pressed or put down.
+- **Nothing dull red lies on the ground** in a close look: neither a sign mirrored under a machine nor far light in the wet. It reads as blood.
+- **A raid says what it waits for without words**: who is free carries the sign of a choice until somebody stands at the place they come for. In a campaign's first raid the roadblock asks alone, then the traps.
+- **White verbs (the ways out) never shine**; pink and yellow ones do in passing only.
+- **What costs nothing says $0** on the stolen goods' page too.
+- Blind pairs: contact 12 of 14 for the seven combos in the last round; foam, fire and dust decided by eye after five rounds.

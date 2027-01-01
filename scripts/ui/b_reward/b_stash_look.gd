@@ -1,7 +1,7 @@
 class_name BStashLook
 extends RefCounted
 ## PTD1 ST2: the stash as a scene, not a notebook page. Looking down into an open cardboard box (flaps showing, the box a
-## little angled) on a tiled floor, its front barely seen with big black printed "STASH" partly legible; inside, a pile of
+## little angled) on a tiled floor, its front barely seen with black printed "STASH"; inside, a pile of
 ## implants (randomly turned and stacked, seeded so the same offer piles the same way), a torn composition page leaning on
 ## the pile and a tilted first-aid kit. Plain drawn controls, no input; the stash screen lays its choices over them. Every
 ## texture is drawn here (no painted plate). View only.
@@ -26,10 +26,9 @@ const FLAP_SKEW := 22.0
 const FRONT_H := 74.0
 const BOX_TILT := -2.5
 const INSIDE := Palette.END_DESK
-## The printed word on the front: its px, the share of its height that hangs below the panel (cut off, so it is only partly
-## legible) and its ink alpha (worn print).
-const PRINT_PX := 104
-const PRINT_CUT := 0.46
+## The printed word on the front: its px (whole on the flap), where its foot is (share of the flap's height) and its ink alpha (worn print).
+const PRINT_PX := 62
+const PRINT_FOOT := 0.86
 const PRINT_ALPHA := 0.92
 ## The pile: how many loose implants, their box (px), how far they spread over the mouth (shares of it), the darkening per
 ## depth, and the seed's salt.
@@ -128,7 +127,7 @@ static func box(word: String = "STASH") -> Control:
 		c.draw_rect(m, INSIDE)
 		for k in 6:
 			c.draw_rect(m.grow(-float(k) * 6.0), Color(Palette.SHADOW, 0.1), false, 6.0)
-		# the front: the flap folded down over the face, then its printed word, cut by the foot so it is only partly legible
+		# the front: the flap folded down over the face, then its printed word
 		var fl := PackedVector2Array([bl + Vector2(0, 0), br, br + Vector2(FLAP_SKEW, FRONT_H), bl + Vector2(-FLAP_SKEW, FRONT_H)])
 		c.draw_colored_polygon(fl, Palette.KRAFT)
 		c.draw_polyline(PackedVector2Array([fl[0], fl[1], fl[2], fl[3], fl[0]]), fib, 2.5)
@@ -148,7 +147,7 @@ static func box(word: String = "STASH") -> Control:
 		var font: Font = Palette.display()
 		var text: String = String(word)
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PRINT_PX).x
-		var base: float = front.size.y + float(PRINT_PX) * PRINT_CUT * 0.5
+		var base: float = front.size.y * PRINT_FOOT
 		front.draw_string(font, Vector2((front.size.x - w) * 0.5, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, PRINT_PX,
 			Color(Palette.INK, PRINT_ALPHA)))
 	c.add_child(front)

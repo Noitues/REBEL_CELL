@@ -113,6 +113,7 @@ func _to_the_posts() -> void:
 
 func _set_up() -> void:
 	board = RaidBoardView.new()
+	board.first_raid = _first
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var opening := RaidBoardOpening.new()

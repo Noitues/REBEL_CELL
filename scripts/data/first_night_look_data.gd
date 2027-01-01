@@ -65,6 +65,9 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 ## Later campaigns: all of it so much faster.
 @export var later_faster: float = 2.4
 @export var start_word_at: Vector2 = Vector2(-95, 84)
+## Its arrow to our house: so far off the word it begins, and where it ends, from the house (px).
+@export var start_line_gap: float = 8.0
+@export var start_line_to: Vector2 = Vector2(30, 14)
 ## Where an arrow that comes from the right ends, from its place (px).
 @export var line_over: Vector2 = Vector2(12, -24)
 @export var end_word_at: Vector2 = Vector2(126, -24)

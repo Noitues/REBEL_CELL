@@ -189,6 +189,7 @@ func _init(p_text: String = "", p_fill: int = Fill.PINK, p_size: float = 40.0, p
 	art_key = p_art
 	_load_art()
 	fill = p_fill
+	ambient_sweep = p_fill != Fill.WHITE  # a way out never shines: a coloured stripe across a word reads as struck out
 	base_size = p_size
 	tilt = p_tilt
 	flat = true
@@ -440,16 +441,16 @@ func run_sweep() -> float:
 func _finish_sweep() -> void:
 	_mat.set_shader_parameter(&"sweep", SWEEP_OFF)
 	_mat.set_shader_parameter(&"rainbow", 0.0)
-	StickerSweepQueue.done(self, Time.get_ticks_msec(), Motion.seconds(SWEEP_MOTION))
+	StickerSweepQueue.done(self, StickerSweepQueue.now(), Motion.seconds(SWEEP_MOTION))
 
 
-func _process_sweep() -> void:
-	if ambient_sweep and vinyl == null and StickerSweepQueue.take_turn(self, Time.get_ticks_msec()):
+func _process_sweep(delta: float) -> void:
+	if ambient_sweep and vinyl == null and StickerSweepQueue.take_turn(self, StickerSweepQueue.tick(delta)):
 		run_sweep()
 
 
 func _process(delta: float) -> void:
-	_process_sweep()
+	_process_sweep(delta)
 	if fill != Fill.GLITCH:
 		return
 	if fill != Fill.GLITCH or not Motion.live(GLITCH_MOTION):

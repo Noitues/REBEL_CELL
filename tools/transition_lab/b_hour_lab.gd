@@ -4,7 +4,7 @@ extends Control
 ##   HAND=<file with the lines> SHOTS=<folder> bash tools/cloud/render.sh <out.avi> 10 res://tools/transition_lab/b_hour_lab.tscn
 ## KEEP=1 leaves the campaign of the last play to CONTINUE.
 ## Lines: `w SECONDS`, `m X Y` (go there), `c X Y` (press there), `d X Y X2 Y2` (carry), `k KEY`, `p CARD WEDGE` (a card of the hand on a wedge, both seen on the
-## screen), `send`, `turn`, `fight` (turns to the end, by the greedy player), `win` (dev: the fight is won), `heat N` (dev: that much more Heat), `s NAME` (a still), `q`.
+## screen), `send`, `turn`, `fight` (turns to the end, by the greedy player), `win` (dev: the fight is won), `heat N` (dev: that much more Heat), `own ID ...` (dev: these sites are ours, the first of the crew stands at the last), `u` (names what lies under the pointer), `s NAME` (a still), `q`.
 
 const Greedy := preload("res://tests/integration/test_fwb9_street_run.gd")
 const DIR := "user://hour_lab"
@@ -102,6 +102,19 @@ func _do(a: PackedStringArray) -> void:
 				await get_tree().process_frame
 		"p":
 			await _play(a[1].to_int(), a[2].to_int())
+		"own":
+			for id in a.slice(1):
+				game.gs.claim_site(game.gs.c.site(id), StreetState.new())
+			game.gs.c.stn_at[game.gs.c.crew[0].id] = a[-1]
+			for s: Dictionary in game.gs.c.sites:
+				if int(s["tier"]) == 3:
+					print("TIER 3: ", s["id"], " hack=", s["hack"], " heat=", s["heatObj"])
+			game.refresh()
+			await _wait(REST)
+		"u":
+			await get_tree().process_frame
+			var over := get_viewport().gui_get_hovered_control()
+			print("UNDER THE POINTER: ", "nothing" if over == null else "%s %s" % [over.get_path(), over.get_global_rect()])
 		"send":
 			await _send()
 		"turn":

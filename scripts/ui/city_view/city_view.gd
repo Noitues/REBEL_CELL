@@ -257,6 +257,7 @@ func _follow(seconds: float) -> void:
 	moves.go("far", 1.0 if far else 0.0, seconds)
 	_peel_name()
 	moves.put("heat+", 0.0)
+	moves.put("beat", 0.0)
 	moves.put("raid", 0.0)
 	moves.put("name", 0.0)
 	moves.put("ask", 0.0)
@@ -270,6 +271,7 @@ func _follow(seconds: float) -> void:
 	if choice.site != CityViewModel.NOWHERE:
 		moves.go("name", 1.0, 0.01, look.name_after)
 		moves.go("heat+", 1.0, look.heat_after.y - look.heat_after.x, look.heat_after.x)
+		moves.go("beat", 1.0, look.heat_beat.x, look.heat_after.x)
 		for i in (model.free[choice.site]["gives"] as Array).size():
 			moves.go("gift%d" % i, 1.0, look.gives_step * 2.0, look.gives_after + i * look.gives_step)
 		if choice.person == NOBODY and not choice.market:  # once: these are who could go
@@ -398,6 +400,8 @@ func _apply() -> void:
 	stage.set_outside(moves.at("outside"))
 	line.heat = moves.at("heat")
 	line.lines = model.lines
+	line.of = String(model.sites[choice.site]["kind"]) if choice.site != CityViewModel.NOWHERE and choice.site != CityViewModel.THEIRS and pulling == NOBODY else ""
+	line.beat = moves.at("beat")
 	line.drawn = 1.0 if pulling != NOBODY else moves.at("heat+")
 	line.queue_redraw()
 	hand.money = roundi(moves.at("money"))

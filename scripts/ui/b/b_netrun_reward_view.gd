@@ -392,13 +392,12 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		row.add_child(t2)
 		sub_h = t2.size.y
 	var price: int = int(e["price"])
-	if price > 0:
-		var pr: Label = BRewardLook.text(BCostPen.credit_text(price), Palette.pencil(), PRICE_PX, Palette.PENCIL_THREAT)
-		pr.name = "Price"
-		pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 2.0)
-		row.add_child(pr)
-		if jobs:  # beside TAKE: the prints have the place under the words
-			pr.position = Vector2(row.size.x - TAKE_SLOT.x + PAD.x * 0.5 + (TAKE_SLOT.x - pr.get_minimum_size().x) * 0.5, (row.size.y + TAKE_SLOT.y) * 0.5)
+	var pr: Label = BRewardLook.text(BCostPen.credit_text(price), Palette.pencil(), PRICE_PX, Palette.PENCIL_THREAT)
+	pr.name = "Price"
+	pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 2.0)
+	row.add_child(pr)
+	if jobs:  # beside TAKE: the prints have the place under the words
+		pr.position = Vector2(row.size.x - TAKE_SLOT.x + PAD.x * 0.5 + (TAKE_SLOT.x - pr.get_minimum_size().x) * 0.5, (row.size.y + TAKE_SLOT.y) * 0.5)
 	var take: VerbSticker = BVerb.sticker("TAKE", VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
 	take.set_meta("move", "nr:take:%d" % i)

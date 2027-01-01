@@ -134,6 +134,23 @@ vec3 rb_fire(vec2 p, float time) {
 	return fire_color * mix(vec3(0.9, 0.62, 0.35), vec3(1.25, 1.1, 1.0), smoothstep(0.3, 0.9, f)) * band; // the further, the redder
 }
 
+// Who stands by a fire throws a shadow away from it: from there to there (world x, z), none: 0; how wide at its start.
+const int SHADES = 8;
+uniform vec4 fire_shades[SHADES];
+uniform float fire_shade_wide = 0.0;
+
+float rb_fire_shade(vec2 p) {
+	float s = 0.0;
+	if (fire_shade_wide <= 0.0) return s;
+	for (int i = 0; i < SHADES; i++) {
+		vec2 d = fire_shades[i].zw - fire_shades[i].xy, o = p - fire_shades[i].xy;
+		float k = dot(o, d) / max(dot(d, d), 0.0001);
+		if (k < 0.0 || k > 1.0) continue;
+		if (length(o - d * k) < fire_shade_wide * (0.8 + 0.7 * k) * (0.75 + 0.5 * rb_noise(p * 0.8 + 7.0))) s = max(s, k < 0.62 ? 1.0 : 0.55);
+	}
+	return s;
+}
+
 // Ground of colour `c` at `p` with a fire by it: the night goes, and its light comes, yellow at the flames, orange, a dark red, broken as the street breaks it.
 vec3 rb_burning(vec3 c, vec2 p, vec2 eye, float wet, float time) {
 	float f = 0.0, reach = 0.0, torn = 0.86 + 0.28 * rb_noise(p * 0.7);
@@ -144,11 +161,17 @@ vec3 rb_burning(vec3 c, vec2 p, vec2 eye, float wet, float time) {
 		f = max(f, fire_spots[i].w * exp(-3.2 * far * far * torn * torn) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
 		reach = max(reach, fire_spots[i].w * exp(-0.7 * length(vec2(dot(o, vec2(-eye.y, eye.x)), along * (along > 0.0 ? 0.35 : 1.0))) / fire_spots[i].z)); // in the wet it is seen much farther
 	}
+	float shade = rb_fire_shade(p);
+	f *= 1.0 - shade;
+	reach *= 1.0 - shade;
+	c *= 1.0 - 0.45 * shade;
 	float broken = rb_broken(p, eye, wet);
-	f = max(f, 0.85 * wet * reach * smoothstep(0.46, 0.6, broken)); // but only in streaks
+	float streak = 0.85 * wet * reach * smoothstep(0.46, 0.6, broken); // but only in streaks
+	float far_wet = smoothstep(0.0, 0.08, streak - f); // far from it only the wet shows it: a grey brown, for dull red on the ground reads as blood
+	f = max(f, streak);
 	f += (broken - 0.5) * mix(0.2, 0.5, wet) * smoothstep(0.06, 0.3, f); // the wet draws it out, the rough scatters it: no bands
 	float grey = min(dot(c, vec3(0.3, 0.5, 0.2)), 0.16);
-	vec3 lit = mix(vec3(1.7, 0.42, 0.15), vec3(4.2, 1.15, 0.16), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
+	vec3 lit = mix(mix(vec3(1.7, 0.42, 0.15), vec3(0.95, 0.68, 0.46), far_wet), mix(vec3(4.2, 1.15, 0.16), vec3(1.9, 1.15, 0.6), far_wet), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
 	return mix(c, c * 0.3 + grey * lit, smoothstep(0.08, 0.2, f));
 }
 

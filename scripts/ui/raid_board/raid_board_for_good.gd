@@ -30,6 +30,9 @@ const LOOP_OVER := 1.0
 ## Foam is blown off the road so far round one that comes down on machines (own heights), under this name.
 const BARE := 2.3
 const BLOWN := &"crush"
+## It is pushed up in a bank behind the container, at these places along it (x: own heights to the right of its middle, y: its height), so far behind it.
+const BANK: Array[Vector2] = [Vector2(-0.8, 0.3), Vector2(-0.25, 0.42), Vector2(0.3, 0.36)]
+const BANK_BEHIND := 0.5
 ## Who stands behind the truck is so dark: the truck is what is looked at.
 const BEHIND_IT := 0.62
 ## Sparks fly from the truck at these seconds after the blow.
@@ -183,10 +186,19 @@ func advance(delta: float) -> void:
 		var along: Vector3 = (boxes.down[_box]["on"] as Basis).x
 		var half := Vector2(along.x, along.z).normalized() * view.look.body_high * view.look.low_bulk
 		view.stage.effects.carve(BLOWN, boxes.spot(_box) - half * 1.6, boxes.spot(_box) + half * 0.8, BARE * view.look.body_high * view.look.low_bulk)
+	var falls := RaidBoardBoxes.FALLS_OVER.y
+	if was < falls and _t >= falls and boxes.down[_box].has("on"):
+		var lies: Basis = boxes.down[_box]["on"]
+		for id: int in view.stage.figures.pins:  # the armour of the big one buckles under its end
+			if (view.stage.figures.pins[id] as Dictionary).has("hit"):
+				var high := view.look.body_high * view.look.low_bulk * view.look.metre
+				view.stage.figures.hit(id, view.stage.props.world(_by(_box, lies, BIG_ENDS.x + 0.35, BIG_ENDS.y)) + Vector3.UP * high * 0.6, Vector3.DOWN - lies.x, 1.0, false)
+		for q in BANK:
+			view.stage.props.debris.splash(view.stage.props.world(_by(_box, lies, q.x, -BANK_BEHIND)), q.y, -lies.z * 0.5)
 	if boxes.down[_box]["bars"] and _sparked < SPARKS.size() and _t >= SPARKS[_sparked]:
 		var way: Vector2 = boxes.down[_box]["way"]
 		var at := boxes.spot(_box) - way * view.look.box_size.z * view.look.low_bulk * 0.55
-		view.stage.props.debris.sparks(Vector3(at.x, view.look.body_high * view.look.low_bulk * 0.35, at.y) * view.look.metre, int(view.look.number(&"DROP_SPARKS")) / (_sparked + 1), Vector3(-way.x, 0.0, -way.y))
+		view.stage.props.debris.sparks(Vector3(at.x, view.look.body_high * view.look.low_bulk * 0.35, at.y) * view.look.metre, int(view.look.number(&"DROP_SPARKS")) / (_sparked + 1), Vector3(view.stage.figures.facing.z.x, 0.0, view.stage.figures.facing.z.z).normalized() + Vector3(way.x, 0.0, way.y) * 0.4)  # to us: not at who stands behind it
 		_sparked += 1
 
 

@@ -15,6 +15,8 @@ const STREAM := &"sticker_sweep"
 static var _members: Array[int] = []
 static var _sweeping: int = 0
 static var _next_at_ms: int = 0
+static var _clock := 0.0
+static var _frame := -1
 static var _rng: RandomNumberGenerator = null
 ## Confirm dialogs that are open: while any is, no sticker sweeps (destructive confirms stay calm).
 static var _calm: Array[int] = []
@@ -39,6 +41,21 @@ static func is_calm() -> bool:
 			_calm.remove_at(i)
 		i -= 1
 	return not _calm.is_empty()
+
+
+## The game has gone on by `delta` seconds (once a frame, whoever says it first); returns the time now (ms). Not the wall clock: where pictures take longer
+## than they show, a film or a still, the sweeps would follow one on another.
+static func tick(delta: float) -> int:
+	var frame := Engine.get_process_frames()
+	if frame != _frame:
+		_frame = frame
+		_clock += delta * 1000.0
+	return now()
+
+
+## The time (ms) as `tick` counts it.
+static func now() -> int:
+	return int(_clock)
 
 
 ## Adds `sticker` to the queue (once).
@@ -119,6 +136,7 @@ static func reset() -> void:
 	_members.clear()
 	_sweeping = 0
 	_next_at_ms = 0
+	_clock = 0.0
 	_rng = null
 	_calm.clear()
 

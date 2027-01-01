@@ -65,9 +65,7 @@ func lights() -> PackedVector4Array:
 		var from: Vector3 = q["from"]
 		var to: Vector3 = q["to"]
 		out.append(Vector4(from.x, from.z, look.number(&"SHOT_REACH") * look.metre, strong))
-		if q["end"] != null:  # one light from the one to the other
-			out.append(Vector4((from.x + to.x) * 0.5, (from.z + to.z) * 0.5, look.number(&"SHOT_REACH") * look.metre * 0.8, strong))
-		if to.y < look.number(&"SHOT_LOW") * look.metre:  # one into the air lights nothing where it ends
+		if q["end"] == null and to.y < look.number(&"SHOT_LOW") * look.metre:  # one into the air lights nothing where it ends
 			out.append(Vector4(to.x, to.z, look.number(&"SHOT_REACH") * look.metre * 0.8, strong))
 	return out
 

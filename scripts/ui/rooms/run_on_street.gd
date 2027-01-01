@@ -29,6 +29,8 @@ var in_room := false
 var who: Dictionary = {}
 ## No elite has been fought in this campaign: the street says what one is.
 var elite_new := false
+## The first street of a campaign, and no room of it has been gone into: a room that is chosen still asks for its second press.
+var room_new := false
 ## At their HQ: what the boss is called, and the five powers as `HqFacts.powers` has them, from the foot of the Core up: {name, out}. Else empty.
 var boss := ""
 var powers: Array[Dictionary] = []
@@ -43,6 +45,7 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 	r.site = st.site_id
 	r.corp = s.c.corp.to_lower()
 	r.elite_new = not s.c.fights.any(func(f: Dictionary) -> bool: return String(f.get("type", "")) == StreetNodeState.T_ELITE)
+	r.room_new = s.ss != null and s.ss.street_ord == 0 and st.path.is_empty()
 	r.at_their_hq = st.boss
 	r.place = CityCampaign.place_of(st.site_id)
 	for q: Dictionary in s.c.sites:

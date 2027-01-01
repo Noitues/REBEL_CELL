@@ -26,6 +26,32 @@ func test_a_trap_in_hand_goes_to_the_slot_under_the_pointer() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
+func test_a_card_is_dragged_onto_the_board() -> void:
+	var view := _open("first")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool:
+		return f["phase"] == "plan" and not (f["slots"] as Array).is_empty() and int(f["stock"]["traps"]["FIRE"]) > 0)
+	view.show_frame(i, true)
+	watch_signals(view)
+	var slot := int(view.model.frames[i]["slots"][0])
+	var card: RaidBoardCard = view.cards["FIRE"]
+	assert_eq(card.action_mode, BaseButton.ACTION_MODE_BUTTON_PRESS, "in hand from the press on")
+	view._hold("FIRE")
+	var let_go := InputEventMouseButton.new()
+	let_go.button_index = MOUSE_BUTTON_LEFT
+	let_go.position = card.size * 0.5
+	card.gui_input.emit(let_go)
+	assert_signal_not_emitted(view, "played", "let go on the card: a plain click")
+	assert_eq(view.marks.hands.held, "FIRE", "and it stays in hand")
+	let_go.position = card.get_global_transform().affine_inverse() * (view.get_global_transform() * view.stage.pixel(view.model.corners[slot]))
+	var moved := InputEventMouseMotion.new()
+	moved.button_mask = MOUSE_BUTTON_MASK_LEFT
+	moved.position = let_go.position
+	card.gui_input.emit(moved)
+	assert_eq([view.marks.pointed["id"], view.marks.pointed["ok"]], [slot, true], "the place says so on the way")
+	card.gui_input.emit(let_go)
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "trap", "kind": "FIRE", "corner": slot}])
+
+
 func test_start_waits_white_until_something_was_placed() -> void:
 	var view := _open("hand")
 	var plan := func(f: Dictionary, bare: bool) -> bool: return f["phase"] == "plan" and bare == ((f["roadblocks"] as Array).is_empty() and (f["traps"] as Array).is_empty())
@@ -45,6 +71,28 @@ func test_start_waits_white_until_something_was_placed() -> void:
 	view._process(0.1)
 	assert_eq([view.go.text, view.go.fill], ["START", RaidSticker.PINK])
 	assert_false(view.cards["FOAM"].awaited)
+
+
+func test_in_a_first_raid_the_roadblock_asks_alone_and_then_the_traps() -> void:
+	var view := _open("hand")
+	view.first_raid = true
+	var asks := func(walls: bool, traps: bool) -> bool: return view.cards.keys().all(func(k: String) -> bool: return view.cards[k].awaited == (walls if k == RaidBoardHands.WALL else traps))
+	var lies := func(f: Dictionary, walls: bool, traps: bool) -> bool: return f["phase"] == "plan" and walls == not (f["roadblocks"] as Array).is_empty() and traps == not (f["traps"] as Array).is_empty()
+	view.show_frame(_frame_with(view.model, lies.bind(false, false)), true)
+	view._process(0.1)
+	assert_true(asks.call(true, false), "the roadblock alone")
+	var frame: Dictionary = view._frame.duplicate(true)
+	frame["roadblocks"] = [0]
+	view._frame = frame
+	view._tell_first()
+	assert_true(asks.call(false, true), "one stands: now the traps")
+	view._hold(RaidBoardHands.WALL)
+	view._tell_first()
+	assert_true(asks.call(false, true), "though the next roadblock is in hand already")
+	view._hold("")
+	frame["traps"] = [{"corner": 0}]
+	view._tell_first()
+	assert_true(asks.call(false, false), "one lies there: nothing asks")
 
 
 func test_the_evidence_bands_follow_the_marks() -> void:
@@ -161,6 +209,7 @@ func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
 	view.show_frame(i, true)
 	assert_null(view.report.paper, "the report has been read")
 	assert_eq(view.go.text, "KEEP NOTHING")
+	assert_eq(view.go.fill, RaidSticker.WHITE, "it takes nothing: white (ONE HAND)")
 	for c: Control in [view._paper, view._hand, view.crew]:
 		assert_false(c.visible, "%s has nothing to do here" % c.name)
 	watch_signals(view)
@@ -241,6 +290,7 @@ func test_what_is_pointed_at_is_explained() -> void:
 		card.mouse_entered.emit()
 		assert_true(view.tip.visible, "%s says what it does" % card.kind)
 		assert_false(Rect2(view.tip.position, view.tip.size).intersects(Rect2(view.fuse.position, view.fuse.size)), "the evidence stays in sight")
+		assert_false(Rect2(view.tip.global_position, view.tip.size).intersects(PanelLayer.LOOK.tabs_at), "%s: nor does it lie under PAUSE, HQ and CREW" % card.kind)
 		card.mouse_exited.emit()
 	assert_false(view.tip.visible)
 	for sign: String in view.crew.rows:

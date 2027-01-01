@@ -13,6 +13,10 @@ var look: CityViewLookData
 var heat := 0.0
 ## What the choice adds in all, and how much of it is drawn.
 var add := 0
+## What kind of place it is for, drawn before it ("": no place).
+var of := ""
+## How far its one beat is (0 to 1; 1: it rests).
+var beat := 1.0
 var drawn := 0.0
 var lines: Array[int] = []
 ## The next raid's line; with `over` the choice reaches it.
@@ -72,7 +76,23 @@ func _draw() -> void:
 	var w := hand.get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_heat).x
 	draw_string(hand, Vector2(bar.position.x - 10.0 - w, foot + look.text_heat * 0.36), says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_heat, Palette.HEAT_B)
 	if add > 0 and drawn > 0.0:
-		_text("+%d" % add, Vector2(bar.position.x - 50, bar.end.y + 28), look.text_big, Palette.HEAT_FLAGGED)
+		_adds(Vector2(bar.position.x - 50, bar.end.y + 28))
+
+
+## What the choice adds, `at` its foot: the sign of the picked place, as it lies on the map, and the number.
+func _adds(at: Vector2) -> void:
+	var k := 1.0 + look.heat_beat.y * sin(beat * PI)
+	if of == "":
+		_text("+%d" % add, at, look.text_big, Palette.HEAT_FLAGGED)
+		return
+	var r := look.heat_coin
+	draw_set_transform(at + Vector2(0, -look.text_big * 0.36), 0.0, Vector2.ONE * k)
+	draw_circle(Vector2(0, 2), r + 3.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
+	draw_circle(Vector2.ZERO, r + 2.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
+	draw_circle(Vector2.ZERO, r, Palette.STICKER_SAFE, true, -1.0, true)
+	RaidBoardGlyphs.site(self, of, Vector2.ZERO, r * 0.62, Palette.VINYL_INK)
+	_text("+%d" % add, Vector2(r + 6.0, look.text_big * 0.36), look.text_big, Palette.HEAT_FLAGGED)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Filled in by hand: four strokes of the marker, darker where they overlap, none ending where the other does.

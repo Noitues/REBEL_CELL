@@ -554,6 +554,10 @@ func test_spill_goes_from_the_roadblock_to_the_bike() -> void:
 		assert_true(part.skids.has("25"))
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		_assert_named_by_its_loop(view)
+		if length == RaidBoardEvent.Length.FIRST:  # its stall breaks: the beads lie inside the loop, clear of its line
+			var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+			var beads: Vector2 = view.stage.pixel(view.marks.spots()[25]) + Vector2.DOWN * view.stage.px(view.stage.figures.below(25))
+			assert_lt(beads.y, loop.end.y - RaidBoardBeads.BEAD.y * view.marks.k())
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
 		assert_true(view.stage.figures._bodies.has(25), "it is still there")
@@ -621,3 +625,86 @@ func test_backfire_and_spill_end_the_same_pressed_or_still() -> void:
 			else:
 				assert_false((_part(view, RaidBoardBackfire) as RaidBoardBackfire).flames.burns(), said)
 			Settings.reduce_motion = false
+
+
+func test_the_crates_of_a_broken_stall_hang_in_the_air_under_the_name_and_come_down_after_it() -> void:
+	var stall := RaidBoardBrokenStall.new(RaidBoardView.LOOK)
+	add_child_autofree(stall)
+	assert_eq(stall._crates.size(), RaidBoardBrokenStall.CRATES)
+	var stood := stall._crates.map(func(c: Node3D) -> Vector3: return c.position)
+	for i in 10:
+		stall.fly(0.04, true)
+	for i in stood.size():
+		assert_gt(stall._crates[i].position.y, (stood[i] as Vector3).y, "crate %d flies" % i)
+	var hangs := stall._crates[0].position
+	stall.fly(0.5, true)
+	assert_between(stall._crates[0].position.distance_to(hangs), 0.01, 0.25, "it goes on slowly")
+	assert_true(stall._streaks.any(func(q: MeshInstance3D) -> bool: return q.visible), "streaks say where they come from")
+	assert_true(stall._shades[0].visible, "its shadow is on the road")
+	stall.fly(4.0, false)
+	for c in stall._crates:
+		assert_almost_eq(c.position.y, RaidBoardBrokenStall.WARE * 0.3, 0.001, "they lie on the road")
+	assert_false(stall._streaks.any(func(q: MeshInstance3D) -> bool: return q.visible))
+	stall.show_at(1.0, 1.0)
+	var post := RaidBoardBrokenStall.post()
+	for k: int in RaidBoardBrokenStall.STRIPES:
+		assert_gt(RaidBoardBrokenStall._torn(k, post.x, 1.0), post.z + 0.3, "no cloth lies on the machine")
+		assert_eq(RaidBoardBrokenStall._torn(k, -post.x, 1.0), -INF, "on the other side it is whole")
+
+
+func test_a_dent_goes_with_the_part_it_is_in() -> void:
+	var model := Node3D.new()
+	add_child_autofree(model)
+	var chest := MeshInstance3D.new()
+	chest.name = "chest"
+	chest.mesh = BoxMesh.new()
+	model.add_child(chest)
+	var blows := RaidBoardBlows.new(RaidBoardView.LOOK)
+	blows.strike(3, model, Vector3(0.6, 0.6, 0.6), Vector3.LEFT, 1.0, false, Vector3.ZERO, true)
+	var mat := ShaderMaterial.new()
+	mat.next_pass = ShaderMaterial.new()
+	blows.paint(3, model, mat)
+	var at := func() -> Vector3:
+		var q: Vector4 = (mat.get_shader_parameter(&"dents") as PackedVector4Array)[0]
+		return Vector3(q.x, q.y, q.z)
+	assert_almost_eq(at.call(), Vector3.ONE * 0.5, Vector3.ONE * 0.001, "on its hull")
+	chest.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.UP)
+	blows.paint(3, model, mat)
+	assert_almost_eq(at.call(), chest.transform * (Vector3.ONE * 0.5), Vector3.ONE * 0.001, "it bends with it")
+
+
+## A shot tears a plate open: plates and cables hang out of the hole, go with it, and are gone when the camera leaves.
+func test_what_a_shot_tears_open_hangs_from_the_hole() -> void:
+	var model := Node3D.new()
+	add_child_autofree(model)
+	var chest := MeshInstance3D.new()
+	chest.name = "chest"
+	chest.mesh = BoxMesh.new()
+	model.add_child(chest)
+	var blows := RaidBoardBlows.new(RaidBoardView.LOOK)
+	blows.debris = RaidBoardDebris.new(RaidBoardView.LOOK)
+	add_child_autofree(blows.debris)
+	blows.strike(3, model, Vector3(0.0, 0.0, 0.7), Vector3.FORWARD, 1.0, false)
+	assert_eq(blows.hole(3), Vector3.INF, "a blow leaves a dent only")
+	blows.strike(3, model, Vector3(0.6, 0.6, 0.6), Vector3.LEFT, 1.0, false, Vector3.ZERO, true)
+	assert_almost_eq(blows.hole(3), Vector3.ONE * 0.5, Vector3.ONE * 0.001)
+	var torn: RaidBoardTorn = blows._dents[3][-1]["torn"]
+	var mat := ShaderMaterial.new()
+	mat.next_pass = ShaderMaterial.new()
+	chest.position = Vector3.UP
+	blows.paint(3, model, mat)
+	assert_lt(torn.global_position.distance_to(blows.hole(3)), blows._high() * 0.06, "it goes with the hull")
+	assert_gt(torn.global_basis.z.normalized().dot(Vector3.ONE.normalized()), 0.5, "out of it")
+	blows.clear()
+	assert_true(torn.is_queued_for_deletion())
+
+
+func test_what_is_left_of_a_shot_goes_by_itself() -> void:
+	var left := RaidBoardAfterShot.new(RaidBoardView.LOOK)
+	add_child_autofree(left)
+	assert_false(left.on())
+	left.begin(Vector3.ZERO, 2.0, Basis.IDENTITY, Vector3.RIGHT * 9.0)
+	assert_true(left.on() and left.visible)
+	assert_almost_eq(left._smoke.mesh.get_aabb().size.x, 9.0, 0.3, "the smoke hangs on its way")
+	left.advance(RaidBoardView.LOOK.number(&"AFTER_LASTS") + 0.01)
+	assert_false(left.on() or left.visible)

@@ -1,7 +1,7 @@
 class_name RaidBoardSpoils
 extends Control
 ## What stays of a raid: the plays that did most come back on the map as the stickers they were, each turns over into the work it would
-## leave, and one of them is kept. Pointing at one puts a yellow pencil round every place it would take. It knows where things are from
+## leave, and one of them is kept. Under each stands what it does; while one is pointed at, under that one only, and a yellow pencil goes round every place it would take. It knows where things are from
 ## who opens it, draws over the map, and changes nothing itself.
 
 ## Play `i` is pointed at (-1 = none).
@@ -19,12 +19,16 @@ const BARRIERS := ["BLOCK", "GATE", "BRIDGE"]
 ## How wide a sticker is, in its radius.
 const WIDE := 2.4
 const RING_GROWS := 0.85
-## What a press on a sticker does, over the name of what it leaves.
-const DO := "KEEP"
+## The page's heading, and where it stands (px).
+const HEAD := "KEEP ONE"
+const HEAD_AT := Vector2(40, 22)
+## What a work does to them, under its name.
+const DOES := {"DEAD": "Walls up\ntwo streets", "STEEL": "Two streets\nstart shut", "ONEWAY": "Nobody walks\nit backwards", "RUBBLE": "Holds everybody\n%d steps",
+	"GRID": "Holds everybody\n%d steps a corner"}
 const DUST_LUMPS := 11
 ## Works that hold whoever comes through: their sign carries one of them with a bead for every step, as on the board. Where it is and how large, in the sticker's
 ## radius.
-const HELD_AT := Vector2(0.95, -0.72)
+const HELD_AT := Vector2(1.5, -0.78)
 const HELD_R := 0.34
 const BEAD_R := 0.13
 const RULES: RaidBData = preload("res://content/config/raid_b.tres")
@@ -105,7 +109,7 @@ func open(p_plays: Array, where: Callable, jump: bool, quick: bool = false) -> v
 		c.draw.connect(_draw_face.bind(c, i))
 		add_child(c)
 		_stickers.append(c)
-	_wax.move_to_front()
+	move_child(_wax, 0)  # the pencil goes round a sticker, never over its name
 	_age = LOOK.keep_dealt if jump or Settings.reduce_motion else 0.0
 	if _age > 0.0:
 		_tell_dealt()
@@ -131,7 +135,8 @@ func seat(i: int) -> Vector2:
 ## The place nearest to `on` where a sticker with its words lies clear of `shut` and of those that have their place; beside them when there is none.
 func _free(on: Vector2, shut: Array[Rect2]) -> Vector2:
 	var apart := LOOK.keep_px * WIDE * LOOK.keep_apart
-	var alone := func(p: Vector2) -> bool: return not _seats.any(func(o: Vector2) -> bool: return absf(o.x - p.x) < apart - 1.0 and absf(o.y - p.y) < apart - 1.0)
+	var tall := maxf(apart, _box(on).size.y)
+	var alone := func(p: Vector2) -> bool: return not _seats.any(func(o: Vector2) -> bool: return absf(o.x - p.x) < apart - 1.0 and absf(o.y - p.y) < tall - 1.0)
 	for ring in FREE_RINGS:
 		for turn in (1 if ring == 0 else FREE_TURNS):
 			var p := on + Vector2.RIGHT.rotated(TAU * turn / FREE_TURNS) * ring * LOOK.keep_px * FREE_STEP
@@ -148,14 +153,19 @@ func _free(on: Vector2, shut: Array[Rect2]) -> Vector2:
 
 ## What a sticker at `p` takes with its words (px).
 static func _box(p: Vector2) -> Rect2:
-	var half := Vector2(LOOK.keep_px * WIDE * 0.6, LOOK.keep_px)
-	return Rect2(p - half, half * 2.0).grow_side(SIDE_BOTTOM, LOOK.keep_word_air + LOOK.keep_word_px * 2.2)
+	var half := Vector2(maxf(LOOK.keep_px * WIDE * 0.6, LOOK.keep_line_wide * 0.5), LOOK.keep_px)
+	return Rect2(p - half, half * 2.0).grow_side(SIDE_BOTTOM, LOOK.keep_word_air + LOOK.keep_word_px * 1.2 + LOOK.keep_line_px * 2.6)
+
+
+## Where the heading stands (px).
+static func head_room() -> Rect2:
+	return Rect2(HEAD_AT, Palette.display().get_string_size(HEAD, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.keep_head_px))
 
 
 ## The play whose sticker is at pixel `p` (-1 = none).
 func at(p: Vector2) -> int:
 	for i in plays.size():
-		if not gone.has(i) and Rect2(seat(i), Vector2.ZERO).grow(LOOK.keep_px * WIDE * 0.6).grow_side(SIDE_BOTTOM, LOOK.keep_word_px * 2.0).has_point(p):
+		if not gone.has(i) and Rect2(seat(i), Vector2.ZERO).grow(LOOK.keep_px * WIDE * 0.6).grow_side(SIDE_BOTTOM, LOOK.keep_word_px + LOOK.keep_line_px * 2.0).has_point(p):
 			return i
 	return -1
 
@@ -166,6 +176,8 @@ func point(i: int) -> void:
 		return
 	pointed = i
 	pointed_at.emit(i)
+	for c in _stickers:
+		c.queue_redraw()  # only that one says what it does
 	_pencil()
 	_show()
 
@@ -276,6 +288,8 @@ func _pencil() -> void:
 
 
 func _draw() -> void:
+	if _went == INF and not gone.size() == plays.size():
+		_word(self, HEAD, HEAD_AT + Vector2(0, Palette.display().get_ascent(LOOK.keep_head_px)), LOOK.keep_head_px, Palette.TEXT_HI)
 	if _went == INF and _age >= LOOK.keep_dealt:  # one that had to make way says where it belongs
 		for i in plays.size():
 			var on := seat(i)
@@ -339,7 +353,7 @@ func _draw_face(c: Control, i: int) -> void:
 
 ## What it does to them: one of theirs, and under it a bead for every step it stands there longer.
 func _draw_held(c: Control, kind: String) -> void:
-	var steps: int = {"RUBBLE": RULES.rubble, "GRID": RULES.gridlock}.get(kind, 0)
+	var steps := _steps(kind)
 	if steps == 0:
 		return
 	var r := LOOK.keep_px
@@ -354,16 +368,36 @@ func _draw_held(c: Control, kind: String) -> void:
 		c.draw_circle(low - end + Vector2(i * BEAD_R * 2.6 * r, 0), BEAD_R * r, Palette.NOTE_YELLOW, true, -1.0, true)
 
 
-## Under it: that it is kept, and what it is.
+## Under it: what it is, and what it does.
 func _draw_words(c: Control, i: int) -> void:
-	var font := Palette.display()
-	var px := LOOK.keep_word_px
-	var y := LOOK.keep_px + LOOK.keep_word_air + px
-	for word: String in [DO, String(names.get(plays[i]["kind"], ""))]:
-		var at := Vector2(-font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, y)
-		c.draw_string_outline(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 8, Palette.VINYL_EXTRUDE)
-		c.draw_string(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, _look.border if word == DO else Palette.TEXT_HI)
-		y += px
+	var kind: String = plays[i]["kind"]
+	var y := LOOK.keep_px + LOOK.keep_word_air + LOOK.keep_word_px
+	_word(c, String(names.get(kind, "")), Vector2(0, y), LOOK.keep_word_px, _look.border, true)
+	if pointed >= 0 and pointed != i:
+		return
+	y += LOOK.keep_line_px * 0.15
+	for line in does(kind):
+		y += LOOK.keep_line_px * 1.15
+		_word(c, line, Vector2(0, y), LOOK.keep_line_px, Palette.TEXT_HI, true, Palette.body_medium())
+
+
+## What a work of `kind` does to them, line by line.
+static func does(kind: String) -> PackedStringArray:
+	var says: String = DOES.get(kind, "")
+	return (says % _steps(kind) if says.contains("%d") else says).split("\n", false)
+
+
+## So many steps a work of `kind` holds whoever comes through (0: none).
+static func _steps(kind: String) -> int:
+	return {"RUBBLE": RULES.rubble, "GRID": RULES.gridlock}.get(kind, 0)
+
+
+## `text` with its dark edge on `c`; `mid`: `at` is the middle of its foot.
+static func _word(c: CanvasItem, text: String, at: Vector2, px: int, ink: Color, mid: bool = false, font: Font = Palette.display()) -> void:
+	if mid:
+		at.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5
+	c.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 8, Palette.VINYL_EXTRUDE)
+	c.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 
 
 ## A ring of dust that runs outward from `on`, `t` (0 to 1) of its way: flat lumps with an ink line, as all dust of the raid.

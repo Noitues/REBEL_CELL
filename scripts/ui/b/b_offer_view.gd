@@ -210,7 +210,9 @@ func _counter_kit(host: Control) -> void:
 	heart.size = PATCH_HEART.size
 	heart.draw.connect(func() -> void: BShopLook.draw_heart(heart, Rect2(Vector2.ZERO, heart.size)))
 	host.add_child(heart)
-	var gives := BRewardLook.text("+%d" % _patch_gives(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
+	if _patch_gives() <= 0:  # nothing to mend: no number, and the heart is as pale as the word under it
+		heart.modulate.a = BShopLook.DISABLED_ALPHA
+	var gives := BRewardLook.text("+%d" % _patch_gives() if _patch_gives() > 0 else "", Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
 	gives.name = "PatchGives"
 	gives.position = PATCH_HEART.position + Vector2(PATCH_HEART.size.x + UiTheme.SP_XS, -4.0)
 	host.add_child(gives)
@@ -243,7 +245,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 			return {"title": card_name(x).to_upper(), "text": BCardText.of(gs.K.card(x)), "foot": ""}
 		"patch":
 			var now := gs.run_health()
-			return {"title": "MED PATCH", "text": "+%d INTEGRITY" % _patch_gives(), "foot": "you %d/%d" % [now["hp"], now["max"]]}
+			return {"title": "MED PATCH", "text": "+%d INTEGRITY" % _patch_gives() if _patch_gives() > 0 else "", "foot": "you %d/%d" % [now["hp"], now["max"]]}
 	var d: BImplantData = gs.K.implants[x]
 	return {"title": implant_name(x).to_upper(), "text": ImplantChipDress.description(d),
 		"foot": BCarrierLine.offered(gs) if w == "buyimp" else BCarrierLine.owned(gs, x)}

@@ -235,9 +235,14 @@ func _pin() -> void:
 		beside[at] = k + 1
 		pins[i].person = photos[i].person
 		pins[i].modulate.a = self_modulate.a
-		var to := marks.px(at) + look.pin_at + Vector2(k * look.card_size.x * look.pin_scale, 0)
+		var to := marks.px(at) + beside_name(at, look.pin_at + Vector2(k * look.card_size.x * look.pin_scale, 0))
 		pins[i].stand(to, look.pin_scale, -4.0 if k % 2 == 0 else 3.0)
 		pins[i].queue_redraw()
+
+
+## Where a photo hangs at place `site` whose usual spot is `at` from its sign: on the sign's other side where a deeper site has its name beside it. A name wins.
+func beside_name(site: int, at: Vector2) -> Vector2:
+	return Vector2(-at.x, at.y) if model != null and model.free.has(site) else at
 
 
 ## The small photos stay at their places while somebody else moves the camera, seen by `k`; at the places `without` there are none any more.
@@ -268,7 +273,7 @@ func _goal(i: int, slot: int, where: String) -> Vector4:
 		return Vector4(at.x, at.y, lerpf(look.sent_scale, look.sent_scale_far, moves.at("far")), look.tilt_deg)
 	if where.begins_with("post"):
 		var site := int(model.crew[i]["site"])
-		var at := marks.px(site) + look.posted_at
+		var at := marks.px(site) + beside_name(site, look.posted_at)
 		at.x = maxf(at.x, look.card_size.x * look.posted_scale * 0.5 + 12.0)  # who is locked where is never cut by the edge
 		return Vector4(at.x, at.y, look.posted_scale, 3.0 if site % 2 == 0 else -3.0)
 	var home := _hand_at(slot)

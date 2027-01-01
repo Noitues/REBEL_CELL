@@ -86,6 +86,8 @@ var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nob
 var _rests := 0.0  # seconds since the last frame played out
 var _wipes := 0.0  # seconds until the pencil is wiped and the camera may go
 var _go_dim := false
+## The campaign's first raid: the roadblock asks first.
+var first_raid := false
 var _was_there := false  # the pointer has been to START
 var _in := 0.0  # how far it is there
 var _goal := 0.0
@@ -1066,13 +1068,15 @@ func _light_panels(delta: float) -> void:
 
 
 ## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same:
-## from then on it is as always.
+## from then on it is as always. In the campaign's `first_raid` it is the roadblock alone; once one stands the traps carry the sign, the next roadblock in hand or not, until one lies there.
 func _tell_first() -> void:
 	var bare := _is_bare()
 	_was_there = _was_there or bare and go.is_hovered()
 	_say_go(go.text)
+	var traps: bool = first_raid and not bare and _frame["phase"] == "plan" and (_frame["traps"] as Array).is_empty() and not _was_there
 	for kind: String in cards:
-		(cards[kind] as RaidBoardCard).awaited = bare and marks.hands.held == ""
+		var asks: bool = traps and kind != RaidBoardHands.WALL or bare and (not first_raid or kind == RaidBoardHands.WALL)
+		(cards[kind] as RaidBoardCard).awaited = asks and (marks.hands.held == "" or traps and marks.hands.held == RaidBoardHands.WALL)
 
 
 ## Nothing has been placed on the board yet.
@@ -1263,6 +1267,7 @@ func _build_hud() -> void:
 	for c: Array in CARDS:
 		var card := RaidBoardCard.new(c[0], c[1], look.border if c[0] == "WALL" else look.trap_color(c[0]))
 		card.pressed.connect(func() -> void: _hold(card.kind if card.button_pressed else ""))
+		card.gui_input.connect(_drag_card.bind(card))
 		cards[c[0]] = card
 		_explain(card, String(c[1]), String((model.data.get("trap_words", {}) as Dictionary).get(c[0], WALL_SAYS if c[0] == "WALL" else "")))
 		hand.add_child(card)
@@ -1282,6 +1287,7 @@ func _build_hud() -> void:
 	for q: Array in EXTRAS:
 		var card := RaidBoardCard.new(q[0], q[1], look.piece_color(q[0]))
 		card.pressed.connect(func() -> void: _hold(card.kind if card.button_pressed else ""))
+		card.gui_input.connect(_drag_card.bind(card))
 		extra_cards[q[0]] = card
 		var words := String(model.book.of(q[3], q[4]).get("says", "")) if q[3] != "upgrades" else model.book.upgrade_words(q[4], RaidBoardBook.rank_in(model.data.get("carried", []), q[4]))
 		_explain(card, String(q[1]), words)
@@ -1319,16 +1325,22 @@ func _place_go() -> void:
 	go.position = Vector2(size.x - EDGE - maxf(RaidBoardCard.SIZE.x + HAND_GAP * 0.5 + go.size.x * 0.5, go.size.x), size.y - EDGE * 1.5 - go.size.y)
 
 
-## The big sticker's word, always in our pink (red is theirs): a sticker is printed once, so another word is another sticker.
+## Words of the big sticker that take nothing: white and smaller (ONE HAND).
+const WAYS: Array[String] = ["SKIP", "KEEP NOTHING"]
+## How big they are (px): smaller than the act, larger than a page's other ways.
+const WAY_SIZE := 54
+
+
+## The big sticker's word, in our pink where it is the page's act (red is theirs): a sticker is printed once, so another word is another sticker.
 func _say_go(word: String) -> void:
-	var fill := RaidSticker.WHITE if _is_bare() and not _was_there else RaidSticker.PINK
+	var fill := RaidSticker.WHITE if word in WAYS or _is_bare() and not _was_there else RaidSticker.PINK
 	if go != null and go.text == word and (go.fill == fill or go.button_pressed):  # never taken away under a press
 		return
 	var shows := go == null or go.visible or go.text != word
 	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
-	go = RaidSticker.new(word, UiTheme.DISPLAY, fill)
+	go = RaidSticker.new(word, WAY_SIZE if word in WAYS else UiTheme.DISPLAY, fill)
 	go.visible = shows
 	go.modulate.a = light
 	go.name = "Go"
@@ -1375,6 +1387,7 @@ func _tell(on: Control, title: String, words: String) -> void:
 		tip.drop()
 	else:
 		tip.clear = Rect2(fuse.position, fuse.size)
+		tip.signs = Rect2(PanelLayer.LOOK.tabs_at.position - global_position, PanelLayer.LOOK.tabs_at.size)
 		var at := Rect2(on.global_position - global_position, on.size)
 		if on.get_parent() == crew:  # beside all the photos, so that it lies on none
 			at.position.x = crew.position.x
@@ -1481,6 +1494,18 @@ func carry(p: Vector2) -> void:
 	marks.carried = p if marks.hands.held != "" else Vector2.INF
 	marks.point_at(marks.hands.aim(p))
 	_tell_map(p)
+
+
+## A piece is dragged too, as cards are in a fight: it is in hand from the press on, and let go over the board it goes there. Where it may not, it stays in hand.
+func _drag_card(e: InputEvent, card: RaidBoardCard) -> void:
+	var mouse := e as InputEventMouse
+	if mouse == null or held or marks.hands.held != card.kind:
+		return
+	var p := get_global_transform().affine_inverse() * (card.get_global_transform() * mouse.position)
+	if e is InputEventMouseMotion and mouse.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		carry(p)
+	elif e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not e.is_pressed() and not Rect2(Vector2.ZERO, card.size).has_point(mouse.position):
+		press(p)
 
 
 ## A click on screen pixel `p`: false when there is nothing to do there.
