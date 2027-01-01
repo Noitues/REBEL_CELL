@@ -2,7 +2,7 @@
 
 **Work tip: `0ba4a5a98`**, on hub 35 (`b348d7921`). Three small mends are in it (below). **Nothing else is built: the list is yours to choose from.**
 
-**Played:** a campaign in its middle, set up by state (6 places, Heat 70, four people, two at level 2): level-ups, WAR CHEST, a tier 3 run from end to end, the third raid to its report, the map after it, the last raid up to its second round, the run at Solace's HQ, and the boss's first two turns.
+**Played:** a campaign in its middle, set up by state (6 places, Heat 70, four people, two at level 2): level-ups, WAR CHEST, a tier 3 run from end to end, the third raid to its report, the map after it, the last raid's opening and three rounds, the run at Solace's HQ, and the boss up to his third turn.
 **Not really played:** most fights were won with the lab key, and the rooms in the middle of their HQ were settled without a picture. So this says nothing about how hard anything is. I did not see the end of the last raid or of the boss.
 **Two sites:** the third raid comes for one place by the rules. Only the last one (Heat 100) comes for two and then our HQ, so I set that one up too.
 
@@ -15,7 +15,7 @@ Pictures: `films/start/evening35/`, 1920x1080, without captions. "Small" = a pla
 | 1 | lies | **Last raid: our HQ stands in the wrong place.** As soon as somebody is posted at RAVEN MAST, HQ's sign jumps away from its corner, onto the roadblock and their way, with a white spike back to where it belongs. RAVEN MAST's sign covers two of its hearts. It stays so for the whole raid (`raid_board_sign_place.gd`) | `02_hq_sign_thrown_off_before`, `_after` | raid group |
 | 2 | not said | **Last raid: the city speaks of HQ only.** Before DEFEND only HQ is ringed, and the order on the map says HQ. Down on the board it is RAVEN MAST, PEPPER MARKET, then HQ. By then nobody can be moved and nothing bought. The three arrows on the map are one red tangle over HQ and a name | `03_last_raid_before_defend`, `03_last_raid_says_only_hq` | needs you |
 | 3 | lies | **SKIP takes the chip.** After an elite the implant is ringed already; SKIP leaves the stickers and puts the implant in. The word says the opposite | `01_skip_takes_the_chip` | small, a word |
-| 4 | vanishes | **A hand of eight cannot be read.** The cost of a card lies on the card before it, its arrow beside the next one's cost, BREACH is half under OVERCLOCK. Turn 2 against the boss | `05_hand_of_eight` | fight group |
+| 4 | vanishes | **A hand of eight cannot be read.** The cost of a card lies on the card before it, its arrow beside the next one's cost, BREACH is half under OVERCLOCK. Against the boss | `05_hand_of_eight` | fight group |
 | 5 | lies | **Places we can take back look forbidden.** ANCHOR HARBOR, and DYNAMO STATION after the raid, carry the same red slash as IRON YARD, which is LOST. They say TIER 2 / TIER 3, not that they were ours | `04_red_slash` | needs you |
 | 6 | not said | **Three of four open tier 3 places are not on the map.** It shows only what somebody reaches from where they stand now. That moving somebody opens them is said nowhere; pressing one of our places does nothing | `06_open_places_not_on_the_map` | needs you |
 | 7 | vanishes | **Our sixth place lies under the photos.** RAVEN MAST is hidden by the fourth photo as soon as there are four people | `06_...` too, lower left | small to middle |
@@ -50,7 +50,7 @@ GET OUT / STAY shows its price when pointed at (Tallow crossed out, the gain on 
 |---|---|
 | **It stopped the game** | CREW, HQ and PAUSE opened **with the mouse** did not hear a single sticker, not even BACK. Only the keys helped. The panel was keeping back every release of the mouse, not just that of the press that opened it (`panel_layer.gd`, group panels) |
 | The level signs of the first two photos opened HQ and MARKET | Those stickers' buttons reached down over the signs. They now hear only the sticker as drawn. Same press on Bram's sign: `m_level_sign_before` (MARKET), `_after` (his level) |
-| RAID AT 100 at Heat 100, and a run to their HQ "BRINGS A RAID" | After the last raid Heat brings none any more. The map now announces none. `m_no_raid_before`, `_after` |
+| RAID AT 100 at Heat 100, and a run to their HQ "BRINGS A RAID" | After the last raid Heat brings none any more. The map now announces none. `m_no_raid_before`, `_after` (same campaign and place; in the first one Ursa is already chosen) |
 
 ## Checks
 Long selection against hub 35: 570 tests, 0 failing, 0 pending. Parse, smoke and content exit 0; lints 18, 0 failing. Only the log entry was added after it. The second and third mend were also tried in the running game; the first has its test only, and I did not play on with it.
