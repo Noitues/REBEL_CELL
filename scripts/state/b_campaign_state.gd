@@ -38,6 +38,8 @@ var w2: int = 0
 var fw_perks: bool = false
 ## The street's shop sells for the four-wedge deck (set by BCampaignSession.sell_four_wedge; a replay says from which input on).
 var fw_goods: bool = false
+## The netrun's fights are played with FwCardChangesData over the export (a campaign begun since there are any; `FwSeamConfigData.card_changes`).
+var fw_changes: bool = false
 ## Raids are made as today: signatures count in them and the second one has our own evidence. Off while a save replays what was played before that
 ## (`BCampaignSession.raids_from`).
 var raids_now: bool = true

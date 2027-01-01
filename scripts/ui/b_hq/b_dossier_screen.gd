@@ -285,7 +285,7 @@ func rows(k: String) -> Array:
 					"kind": "DMG %d . SHOTS %d . REACH %d" % [w.damage, w.shots, w.reach],
 					"text": ContentText.t(w, "text"), "rarity": w.rarity})
 		KIND_STICKERS when gs.c.fw_goods:
-			var fw := FwContent.shared().cards
+			var fw := FwContent.of_campaign(gs.c).cards
 			for id in _sorted(fw):
 				var f: FwCardData = fw[id]
 				if f.rarity != "J":
@@ -597,7 +597,7 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 				var sw: ColorRect = NotebookPieces.highlight(Vector2(c.x - 14.0, 14.0), idx, -1.5)
 				sw.position = Vector2(7.0, STICKER_BOX.y - 4.0)
 				cell.add_child(sw)
-			var st: BRewardSticker = BRewardSticker.new().setup(String(r["id"]), 0, d, STICKER_BOX)
+			var st: BRewardSticker = BRewardSticker.new().setup(String(r["id"]), 0, d, STICKER_BOX, FwContent.of_campaign(gs.c))
 			st.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			st.position = Vector2((c.x - STICKER_BOX.x) * 0.5, 0.0)
 			cell.add_child(st)

@@ -144,7 +144,7 @@ func _build() -> void:
 	var i: int = 0
 	for e in page_entries(page):
 		var at: Vector2 = cell_origin(i)
-		var st := BRewardSticker.new().setup(String(e["k"]), int(e["up"]), e["d"] as BCardData, look.sheet_sticker_box)
+		var st := BRewardSticker.new().setup(String(e["k"]), int(e["up"]), e["d"] as BCardData, look.sheet_sticker_box, e.get("of") as FwContent)
 		st.name = "Sticker_%s" % String(e["k"])
 		st.mouse_filter = Control.MOUSE_FILTER_PASS  # STFX4: a sheet sticker peels under the pointer
 		st.position = at
@@ -220,8 +220,11 @@ func cell_origin(i: int) -> Vector2:
 
 ## The entries of `op`'s deck, the one the fights are played with.
 static func of_deck(gs: BCampaignSession, op: BOperativeState) -> Array[Dictionary]:
-	var fw := FwContent.shared().cards if gs.c.fw_goods else {}
-	return group(FwStreetAdapter.shown_deck(gs.c, op), func(k: String) -> Resource: return fw[k] if gs.c.fw_goods else gs.K.card(k))
+	var of := FwContent.of_campaign(gs.c)
+	var out := group(FwStreetAdapter.shown_deck(gs.c, op), func(k: String) -> Resource: return of.cards[k] if gs.c.fw_goods else gs.K.card(k))
+	for e in out:
+		e["of"] = of
+	return out
 
 
 ## Groups `cards` ([{"k", "up"}], one per copy) into sheet entries: one per (key, upgrade) with its copy count, ordered by key

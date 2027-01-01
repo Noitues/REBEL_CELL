@@ -93,7 +93,7 @@ func _wants_lean(foot: Vector2, ways: Array[PackedVector2Array]) -> float:
 	var k := view.marks.k()
 	var lean := deg_to_rad(_n(&"POST_LEAN"))
 	for a: float in [0.0, lean, -lean]:
-		if RaidBoardRoute.off_of(_sign_at(foot, view.look.beacon_px * k / 100.0, a), ways) >= _n(&"POST_LEAN_CLEAR") * k:
+		if RaidBoardRoute.off_lines(_sign_at(foot, view.look.beacon_px * k / 100.0, a), ways) >= _n(&"POST_LEAN_CLEAR") * k:
 			return a
 	return 0.0
 

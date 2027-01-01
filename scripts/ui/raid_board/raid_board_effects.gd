@@ -417,8 +417,7 @@ func tug(p: Vector2) -> void:
 
 ## A number from 0 to 1 that is always the same for `n`.
 static func luck(n: int) -> float:
-	var v := sin(n * 12.9898) * 43758.5453
-	return v - floorf(v)
+	return CityLuck.of(n)
 
 
 func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Dictionary:
@@ -663,7 +662,7 @@ func _scorch(q: Dictionary, hearths: PackedVector2Array, from: Vector2) -> void:
 	(s["node"] as Node).reparent(q["node"], false)
 	q["scorch"] = s["mat"]
 	q["burnt_street"] = s["node"]
-	var under := _swarm(flat, SCORCH, RaidBoardStage.SPOTS, UNDER)
+	var under := _swarm(flat, SCORCH, RaidBoardShaders.SPOTS, UNDER)
 	(under["mm"] as MultiMesh).visible_instance_count = 0
 	(under["mat"] as ShaderMaterial).set_shader_parameter(&"bulk", 0.0)  # they come as big as they are
 	(under["node"] as Node).reparent(q["node"], false)

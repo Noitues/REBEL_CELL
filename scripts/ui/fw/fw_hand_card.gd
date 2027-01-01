@@ -13,8 +13,8 @@ const PICK_LIFT_PX := 22.0
 const FADE_SHADER := preload("res://shaders/hand_fade.gdshader")
 ## The key that plays it, on a cap under the sticker: how far the cap's middle lies under the face, its size, its lettering.
 const KEY_DY := -4.0
-const KEY_BOX := Vector2(26.0, 24.0)
-const KEY_FS := 16
+const KEY_BOX := Vector2(31.0, 28.0)
+const KEY_FS := 21
 const KEYS := 9
 const SHADOW_OFFSET := Vector2(3.0, 6.0)    ## the lift's drop shadow (the stickers' own offset, scaled to the card)
 const SHADOW_ALPHA := 0.38

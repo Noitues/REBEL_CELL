@@ -95,7 +95,7 @@ func _frame(spot: Vector2) -> WorldPose:
 	var p := world.street_pose(float(house["u"]))
 	var aspect := board.size.x / maxf(1.0, board.size.y)
 	p.wide = high * WorldStreetPlan.BU * metre / share * aspect
-	var c := world.street.plan.point(float(house["u"]), float(house["v"]))
+	var c: Vector2 = world.street.plan.point(float(house["u"]), float(house["v"]))
 	var yaw := deg_to_rad(p.yaw)
 	var right := Vector3(sin(yaw), 0.0, cos(yaw))
 	p.target = Vector3(c.x * metre, high * 0.5 * WorldStreetPlan.BU * metre, c.y * metre) + right * (0.5 - spot.x) * p.wide + Vector3.UP * (spot.y - 0.5) * p.wide / aspect
@@ -126,7 +126,7 @@ func _hang_name() -> void:
 	StreetR2SignBoards.new(_hold, mats, fonts).add(row, spec, _look.world_out_bu)
 	_sign = mats.all[0]
 	_sign.set_shader_parameter(&"emit", 0.0)
-	var like := world.street.mats[0]
+	var like: ShaderMaterial = world.street.mats[0]
 	for key: StringName in [&"street_at", &"street_front", &"street_eye", &"street_haze"]:
 		_sign.set_shader_parameter(key, like.get_shader_parameter(key))
 	world.street.mats.append(_sign)
@@ -176,7 +176,7 @@ func _free_wall(most: Vector2) -> Rect2:
 func _rooms() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for id: String in world.street.fronts.rooms:
-		var b := world.street.fronts.bay(id)
+		var b: Dictionary = world.street.fronts.bay(id)
 		if b["house"] == house["uid"]:
 			var q: Array = b["front"]
 			out.append(Rect2(float(q[0][0]) - float(record["x0"]), float(q[0][2]), float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])))
@@ -249,7 +249,7 @@ func home_box() -> Rect2:
 	var was := world.shown()
 	world.show_from(_pose_in)
 	var box := Rect2()
-	var plan := world.street.plan
+	var plan: WorldStreetPlan = world.street.plan
 	for i in 4:
 		var u := float(house["u"]) + float(house["wide"]) * (0.5 if i % 2 == 1 else -0.5)
 		var at := world.pixel(plan.point(u, float(house["v"])), float(house["high"]) if i > 1 else 0.0)

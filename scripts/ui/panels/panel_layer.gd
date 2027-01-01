@@ -12,7 +12,7 @@ signal picked(of: StringName, at: Variant, id: String)
 signal moved(from: int, to: int)
 
 ## The layer, for who must not know its owner: a scene change closes what is open.
-const GROUP := &"panel_layers"
+const GROUP := PanelLook.LAYERS
 const LOOK := preload("res://content/config/panel_look.tres")
 ## Over every scene's own layers, under Fx (100).
 const LAYER := 95
@@ -44,6 +44,10 @@ var _focus: Control = null
 var _mouse := 0
 ## The SAVED stamp lies over everything (Fx): it waits too.
 var _stamp := false
+
+
+static func _static_init() -> void:
+	JackInputGate.panels = remember
 
 
 ## Keeps the panel a press asks for until a cover is gone. True when it was one of the keys.

@@ -301,7 +301,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		else:
 			_open_lock()
 			if gs.c.offer != null and not gs.c.offer.loot.is_empty():
-				_bake_faces(Array(gs.c.offer.cards))  # while the lock opens
+				_bake_faces(Array(gs.c.offer.cards), gs.ss.four_wedge())  # while the lock opens
 	else:
 		if fight and is_open():
 			_shut()  # the next one waits in the same room
@@ -327,7 +327,7 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		return
 	await get_tree().process_frame
 	if is_inside_tree():
-		_bake_faces(fw.state.hand + fw.state.draw_pile)  # the cards of the next turns too
+		_bake_faces(fw.state.hand + fw.state.draw_pile, fw.content)  # the cards of the next turns too
 		if moving() and passage.way == RoomPassage.Way.IN and not passage.has_sent_page():
 			page_ahead.body = get_parent().get_node_or_null(^"Body") as Control  # the game's frame for its pages
 			page_ahead.start(fw.state, fw.content)
@@ -341,12 +341,12 @@ func _hang_ring(ring: Dictionary) -> void:
 		on.face = picture.get_texture()
 
 
-func _bake_faces(ids: Array) -> void:
+func _bake_faces(ids: Array, of: FwContent) -> void:
 	for id: String in ids:
 		if not is_inside_tree():
 			return
 		if FwCardView.has_art(id):
-			FwCardView.baked_texture(self, id)  # all at once: they share out the time of the frames themselves
+			FwCardView.baked_texture(self, id, of.cards.get(id) as FwCardData)  # all at once: they share out the time of the frames themselves
 
 
 func _hang_lock(way: String) -> void:

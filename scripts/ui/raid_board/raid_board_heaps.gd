@@ -382,11 +382,9 @@ func ours() -> Array[Rect2]:
 	var k := _marks.k()
 	var frame := _marks.frame()
 	for t: Dictionary in frame["traps"]:
-		out.append(_square(stage.pixel(_marks.model.corners[int(t["corner"])]), _marks.look.trap_px * TILE * k))
+		out.append(_square(_marks.fan.at(int(t["corner"])), _marks.look.trap_px * TILE * k))
 	for e: float in frame["roadblocks"]:
-		var bar := _marks.bar_at(int(e))
-		var half := (bar[1].orthogonal().abs() * 0.5 + bar[1].abs() * RaidBoardWallMarks.DEEP) * _marks.look.barrier_px * k
-		out.append(Rect2(bar[0] - half, half * 2.0))
+		out.append(_marks.bar_box(int(e)))
 	for z: Dictionary in frame["jams"]:
 		for n: float in z["area"]:
 			out.append(_square(stage.pixel(_marks.model.corners[int(n)]), stage.px(_marks.look.car_step * KNOT)))

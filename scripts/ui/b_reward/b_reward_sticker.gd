@@ -59,18 +59,19 @@ func set_rarity_cap(left: float, right: float) -> void:
 		halo_layer.set_cap(left, right)
 
 
-## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
-func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardSticker:
+## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`. `of`: the four-wedge content of its campaign (null: the export's).
+func setup(key: String, p_up: int, data: BCardData, p_size: Vector2, of: FwContent = null) -> BRewardSticker:
+	var fw := of if of != null else FwContent.shared()
 	k = key
 	ArchiveLookup.tag(self, ArchiveLookup.STICKERS, key)  # PHB1: right-click looks the sticker up
 	up = p_up
 	d = data
-	if d == null and FwContent.shared().cards.has(key):
-		fw_data = FwContent.shared().cards[key] as FwCardData
+	if d == null and fw.cards.has(key):
+		fw_data = fw.cards[key] as FwCardData
 		_face_of = key
 	elif d != null and d.unique and UniqueCard.card_of(key) != "":  # the fight's own card, with its own cost
 		_face_of = UniqueCard.card_of(key)
-		fw_data = FwContent.shared().cards[_face_of] as FwCardData
+		fw_data = fw.cards[_face_of] as FwCardData
 	size = p_size
 	custom_minimum_size = p_size
 	flat = true
@@ -117,7 +118,7 @@ func _ready() -> void:
 
 ## FWB15b: bakes the kit face of a four-wedge card (cached by id, shared with the fight hand) and redraws.
 func _bake_fw_face() -> void:
-	var tex: Texture2D = await FwCardView.baked_texture(self, _face_of)
+	var tex: Texture2D = await FwCardView.baked_texture(self, _face_of, fw_data)
 	if tex == null or not is_inside_tree():
 		return
 	fw_face = tex
