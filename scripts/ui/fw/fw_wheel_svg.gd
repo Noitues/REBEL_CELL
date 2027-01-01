@@ -28,7 +28,8 @@ const CHIP_RIM_SC_MAX := 0.8    ## FWB25: a short row never grows past this scal
 const ICON_JAM := "#1fe0ff"     ## art NF10 (designer 1A): the JAM sticker icon in its family color
 const ICON_MARK := "#ff7f9f"    ## art NF10: the MARK sticker icon (red 40 % toward white)
 const STAT: Array[String] = ["VIRUS", "JAM", "MARK"]   ## FW.STAT, chip order
-## What the top needle says stands beside it, from its point (px): over it the screen ends.
+## What the top needle says, from its point (px): as the kit's plate has it, and in a live wheel, where the screen ends over the needle: beside it.
+const OVER_TOP := Vector2(80, -40)
 const BY_TOP := Vector2(70, -8)
 const NEEDLES: Array[int] = [0, 4, 8]                   ## FW.NEEDLES
 const NULL_INK := "#2e2a42"   ## wedge_NULL_ink's fill (the kit's icon)
@@ -382,8 +383,9 @@ static func _needles(m: Dictionary, cx: float, cy: float, r1: float, wv: Diction
 		s += "<circle cx=\"%s\" cy=\"%s\" r=\"4\" fill=\"%s\"/>" % [f1(c2.x), f1(c2.y), wv["ink"]]
 		var side: float = 1.0 if cos(a * PI / 180.0) >= 0 else -1.0
 		var top: bool = q == 0
-		var lx: float = p.x + BY_TOP.x if top else p.x + side * 58
-		var ly: float = p.y + BY_TOP.y if top else p.y + 36
+		var at_top: Vector2 = BY_TOP if bool(m.get("quiet", false)) else OVER_TOP
+		var lx: float = p.x + at_top.x if top else p.x + side * 58
+		var ly: float = p.y + at_top.y if top else p.y + 36
 		if bool(m.get("bare", false)):
 			continue
 		if not corp:
