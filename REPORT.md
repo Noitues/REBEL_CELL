@@ -1,5 +1,32 @@
 # Reports of group "end", newest first
 
+## e2e15d255: FINISHED, the jerks of the street, on hub 33 (4e4bc53d4)
+
+**The street's jerks were our own warming up.** While the camera stands in the street, the game gets about sixty shaders ready for what may come next (rooms, fight, raid). Each was compiled whole inside one picture.
+
+The game's own time for a picture (ms), 640 x 360, no graphics card, measured twice before and twice after:
+
+| Street | before | after |
+|---|---|---|
+| standing 40 s: usual | 1.3 / 1.3 | 1.1 / 1.2 |
+| standing: 1 in 100 slower than | 45.7 / 38.2 | 2.9 / 2.9 |
+| standing: longest | 110 / 46 | 3.2 / 3.4 |
+| walking into a fight (7 s): longest | 456 / 228 | 130 / 142 |
+| standing and walking: pictures over 33 ms | 9 / 7 | 2 / 2 |
+
+What was done:
+1. **Shaders** are compiled by a worker (`first_uses.gd`). In a separate test that only compiled the raid's shaders, a picture still waited for about half of each, because the engine holds a lock.
+2. **The route's pencil lines:** on the way into a room every link was cut free of windows, stickers and chips in each picture, also those 30,000 px beside the screen (up to 217 ms). What is out of sight is left out, and a line is held only against what stands by it (`street_route_overlay.gd`).
+3. **The ring of a fight** was drawn twice, for the door and for the fight screen; now once. The blurred icons under it are worked out by a worker (`fw_kit.gd`, `fw_wedge_paint.gd`, `fw_wedge_store.gd`: **the fight group's files**).
+
+**Same picture?** Old and new line code side by side in a real walk: 43 pictures, no difference in what can be seen (112 of 129 links were never in sight). The icons are tested pixel by pixel. Whole pictures were not compared: the city moves, two runs are never alike.
+
+**Still there:** two long pictures on the way into a fight, when the ring hangs on the door and when the fight page is built (about 120 to 140 ms here). The page is built in one go (`BGame._show_fw`); spreading it out means touching `b_game.gd`, so I have not. Say so if you want it.
+
+**Tests:** precommit run (45 tests) 0 failing; the fight, lock, climb and street scripts that use the changed files all pass. No wide run.
+
+**Not known:** the real card. There the driver's own work comes on top, and the designer's 129 jerks were measured there. `python tools/card_minute.py` on this hash tells.
+
 ## 627a199cb: FINISHED, the papers at the won and the lost end, on hub 33 (4e4bc53d4)
 
 Eight campaigns were played by the rules with the **real city raids in them** (the quick bot skips those), and every line of their file was put beside what the rules say. Campaign 3 stopped in a raid my tool did not finish, so seven count: five won, two lost.
