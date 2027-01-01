@@ -304,10 +304,9 @@ const ZONES := 3
 @export var turn_most: Vector2 = Vector2(150, 110)
 ## On the map a street is in play or it is not. All light has the one somebody walks in the next step; so much every other on their way, a turning off it, one
 ## with a piece of ours. They change over so many seconds; the others keep heed_least of their line.
-@export_range(0.0, 1.0) var use_way: float = 0.45
-## The red line leads: the streets under it have at most so much, and all of them so much of theirs.
+@export_range(0.0, 1.0) var use_way: float = 0.58
+## The red line leads: the streets under it have at most so much.
 @export_range(0.0, 1.0) var use_red: float = 0.16
-@export_range(0.0, 1.0) var use_all: float = 0.8
 @export_range(0.0, 1.0) var use_turning: float = 0.0
 @export_range(0.0, 1.0) var use_ours: float = 0.3
 @export var use_seconds: float = 0.35

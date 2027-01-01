@@ -22530,3 +22530,10 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The site's sign** may stand up to one and a half times its width from its corner (before: once), clear of the roadblocks, with the pointer to its corner. Its plate keeps a gap to the cards in the hand.
 - **No sign lies on another**, neither within a crowd nor between two crossings: they stand beside each other or a number says how many. Where even that would hide a piece of ours, the first of them is no larger than the others.
 - **LAST TURN** is half as large again and bolder, in the same place. Away from the game the city keeps more of its colour, not of its light.
+
+## 2027-01-01: The raid's map, five small things for batch 34 (group walls)
+- **Streets in play** are as bright as before; only the street right under the red line is dimmer.
+- **Stickers of ours** that lie in a stack on the red line fan out beside the street, each with a short pointer to its crossing. It can be taken where it is seen and on its crossing. One that hides nothing stays on its crossing.
+- **Whoever holds the site** stands at the nearest place at its upper side where light, picture and name cover neither the sign's ring nor the red line, a roadblock or a sticker, and stays there while it is free.
+- **The red line** keeps a gap to our HQ's pink sign, so that it is not taken for the goal. The pointer from the site's sign to its corner is thicker.
+- **The place of the site's sign** is looked for over several pictures, not in one.
