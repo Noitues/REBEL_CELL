@@ -7,7 +7,7 @@ extends Control
 signal over
 
 const TAG := "PRACTICE"
-const TAG_TILT := -2.0
+const TAG_TILT := -5.0
 const RING_NAME := "practice"
 
 ## What is played; null before `start`.
@@ -31,7 +31,7 @@ func start(city: TitleCity, from: Vector2) -> void:
 	fight = guided()
 	_house = city.world.build_house()
 	_draw_ring()
-	var tag := RaidSticker.new(TAG, UiTheme.HEADING, RaidSticker.YELLOW, TAG_TILT).stamp_only()
+	var tag := RaidPrint.new(TAG, Palette.PENCIL_PLAN, RaidPrint.ON_CITY, UiTheme.HEADING, TAG_TILT)
 	flight.add_child(tag)
 	tag.reset_size()
 	tag.position = from - tag.size * 0.5

@@ -22563,6 +22563,12 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
 
+## 2027-01-01: ONE HAND in the raid's own pages (group hold, batch 34)
+- **What happened is print, not vinyl:** a combo's name, CELL HOLDS / ALL BURNED and PRACTICE are `RaidPrint` (one ink in a frame, `RubberStamp`'s lettering). It comes down and goes like a `RaidSticker`. Over the city it has a dark ground and full ink, worn only at its edge; on paper the ink is our green.
+- **Buttons:** GET OUT (the safe answer), BACK, SKIP and KEEP NOTHING are white, the last three in the size for going; pink stays for START, STEP, NEXT and STAY.
+- **No lock in a black circle** is left in the kit: `KitState.draw_frame` and `StickerButton` draw a locked thing grey, nothing more; a reason goes on `BVerb.lock`'s strip.
+- A stamp's wear belongs to the stamp (`rubber_stamp.gdshader` reads its own place, not the screen's), so it does not swim when the stamp moves.
+
 ## 2027-01-01: What holds touches what it holds (group hold, for batch 33; orchestrator's order after the blind pairs: "contact")
 - **Foam** climbs over legs and lower bodies with a torn, inked edge, and is pushed up behind who stands in it; no sign is covered. Between its lumps it is open, wet and dark. Of it a tenth stays on a machine where a way was cleared, nothing on one a container fell on or that burns.
 - **Fire** blackens who stands in it from the feet up, and that stays. Its light on metal has a ceiling (no head burns out); what it does not reach stays cold; who stands by it throws a shadow away from it. Burning foam goes dull gold, then orange; what has burnt is ash, not tar.

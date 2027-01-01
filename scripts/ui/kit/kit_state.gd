@@ -2,7 +2,7 @@ class_name KitState
 extends RefCounted
 ## ART_BIBLE v1 §6 (kept by v2, §2.10): the six states every kit component defines, in one
 ## place. A component asks `of(control)` which state it is in and draws its marks with
-## `draw_frame` (focus brackets, the disabled lock, the refused HARM outline and no-entry
+## `draw_frame` (the refused HARM outline and no-entry
 ## mark); hover lifts it by `lift` and glows by `glow`. Tests (and a lab) force a state with
 ## `force`. Theme-styled native Buttons get hover / pressed / focus from UiTheme; their
 ## refused flash is `RefusalMark.flash`. View only; no game state.
@@ -38,13 +38,6 @@ const FLASH_FILL_SHARE := 0.35
 const OUTLINE_FADE := 0.5
 ## Milliseconds in a second (the refusal's clock).
 const MSEC := 1000.0
-## The disabled lock badge's radius (px) and the lock drawn in it, as shares of the radius.
-const BADGE_R := 7.0
-const LOCK_BODY_W := 0.9
-const LOCK_BODY_H := 0.7
-const SHACKLE_R := 0.36
-const SHACKLE_W := 1.5
-const SHACKLE_SEGMENTS := 8
 ## The paper strip that says why something is locked: its letters (px at 1280 x 720, 21 at 1080), the paper round them, how far it is tucked under
 ## the sticker, and how much it leans (px from end to end).
 const REASON_PX := 14
@@ -195,13 +188,10 @@ static func edge_color(state: StringName, edge: Color = Palette.TERMINAL_EDGE) -
 	return edge
 
 
-## Draws the state marks over a component's face `rect` (local): the disabled lock
-## badge, the refused HARM outline and no-entry mark. The component draws its own face
+## Draws the state marks over a component's face `rect` (local): the refused HARM outline and no-entry mark. The component draws its own face
 ## first (lifted by `lift(state)`).
 static func draw_frame(c: Control, rect: Rect2, state: StringName) -> void:
 	match state:
-		DISABLED:
-			draw_lock_badge(c, Vector2(rect.end.x, rect.position.y))
 		REFUSED:
 			var k := refused_progress(c) if c.has_meta(META_REFUSED) and not c.has_meta(META_FORCED) else 0.0
 			var flashing := Motion.live(REFUSED_MOTION)
@@ -218,19 +208,6 @@ static func draw_no_entry(ci: CanvasItem, at: Vector2, r: float) -> void:
 	ci.draw_circle(at, r, Palette.DESK_DARK)
 	ci.draw_arc(at, r - MARK_STROKE * 0.5, 0.0, TAU, MARK_SEGMENTS, Palette.HARM, MARK_STROKE, true)
 	ci.draw_line(at - Vector2(r * MARK_BAR, 0.0), at + Vector2(r * MARK_BAR, 0.0), Palette.HARM, MARK_STROKE)
-
-
-## A lock in a dark badge centred on `at` (§6 Disabled: the lock or reason; the reason goes in
-## the tooltip). It hangs half outside the corner, so it adds nothing to the control's size.
-static func draw_lock_badge(ci: CanvasItem, at: Vector2, r: float = BADGE_R) -> void:
-	ci.draw_circle(at, r + 1.0, Palette.DISABLED)
-	ci.draw_circle(at, r, Palette.DESK_DARK)
-	var bw := r * LOCK_BODY_W
-	var bh := r * LOCK_BODY_H
-	var body := Rect2(at + Vector2(-bw * 0.5, -bh * 0.15), Vector2(bw, bh))
-	ci.draw_rect(body, Palette.TEXT_MID)
-	var sc := Vector2(at.x, body.position.y)
-	ci.draw_arc(sc, r * SHACKLE_R, PI, TAU, SHACKLE_SEGMENTS, Palette.TEXT_MID, SHACKLE_W, true)
 
 
 ## Where the strip with the reason `why` lies under a sticker whose die-cut is `body`.

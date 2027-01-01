@@ -21,7 +21,7 @@ var _look: RaidBoardLookData
 var _back := ColorRect.new()
 var _liner: LinerPanel
 var _foot: Label
-var back := RaidSticker.new(BACK, UiTheme.DISPLAY, RaidSticker.YELLOW, -2.0)
+var back := RaidSticker.new(BACK, UiTheme.HEADING, RaidSticker.WHITE, -2.0)
 
 
 func _init(look: RaidBoardLookData) -> void:

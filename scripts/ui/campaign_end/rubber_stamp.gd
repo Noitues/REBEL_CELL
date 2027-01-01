@@ -12,6 +12,8 @@ var color: Color = Palette.END_STAMP_RED
 ## The lettering size at text scale 1.0 (px) and the tilt (degrees).
 var font_size: int = UiTheme.DISPLAY
 var tilt: float = -8.0
+## What it lies on, inked with it; clear: the paper under it.
+var ground: Color = Palette.AUTO
 ## The stamp has landed (it shows); before `slam` it is hidden.
 var landed: bool = true
 
@@ -86,6 +88,8 @@ func _draw() -> void:
 	var fs := font_px()
 	var line := maxf(2.0, fs * FRAME_SHARE)
 	var r := Rect2(Vector2.ONE * line * 0.5, size - Vector2.ONE * line)
+	if ground.a > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), ground)
 	draw_rect(r, color, false, line)
 	var gap := fs * GAP_SHARE
 	HighContrast.draw_text(self, f, Vector2(gap, gap + f.get_ascent(fs) * 0.92), text, HORIZONTAL_ALIGNMENT_CENTER, size.x - gap * 2.0, fs, color)

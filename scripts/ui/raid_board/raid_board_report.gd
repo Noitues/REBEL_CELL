@@ -144,7 +144,7 @@ func open(corporation: StringName, site: String, result: Dictionary, at: Vector2
 	add_child(paper)
 	paper.paper.resized.connect(_show)  # the panel puts its stamp back to its own place then
 	if ours:
-		sticker = RaidSticker.new(String(HOLDS if holds else BURNED), UiTheme.DISPLAY, RaidSticker.YELLOW, STICKER_TILT).stamp_only()
+		sticker = RaidPrint.new(String(HOLDS if holds else BURNED), Palette.END_STAMP_SOLACE, Palette.AUTO, UiTheme.DISPLAY, STICKER_TILT)
 		add_child(sticker)
 	_dark.show()
 	_age = INF if jump or Settings.reduce_motion else 0.0

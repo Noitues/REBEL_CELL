@@ -67,7 +67,8 @@ func test_a_sprung_trap_becomes_a_thing_in_the_city() -> void:
 	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
 	view.show_frame(i)
 	view.settle()
-	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name is a sticker")
+	assert_eq((view.marks.get_node("ComboName") as RaidSticker).text, "FLASHOVER", "a combo's name stands there")
+	assert_true(view.marks.get_node("ComboName") is RaidPrint, "as print: it is no button (ONE HAND)")
 	var fx := view.stage.effects
 	assert_eq(fx._stains.size(), 1, "the skin of the foam it burnt stays on the street")
 	var out := i
