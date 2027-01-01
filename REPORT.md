@@ -2,6 +2,13 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `35280d372`: the chevrons of GHOST's side streets (one commit on `8aabed6ca`)
+- They point down their street, away from the trap, and stand farther out. On a street that is too short the sign stands a little behind its end.
+- Checked on every corner of one test raid where a GHOST's FALSE ORDERS can lie: no mark touches another or the trap. That is a test now. The tightest is a corner with four signs, where two are just clear of each other.
+- Picture: `docs/storyboards/raid/ghost_side_street.jpg`. The pairs in `stills/pairs/` still show the chevrons of before.
+- `check.py pre` against the hub: 20 tests, 0 failing. No rule and no number of the balance changed.
+- Next, once 33 is out: a save each from the middle of a run, a fight and a raid.
+
 ## `8aabed6ca`: every old save is played on by a test, signatures measured, GHOST pair (base: hub `9cb1183fc`, with `1ed323f75`)
 **Signatures: none is worse than nothing that I can see, and all together they hardly change the second raid.** Same 60 second raids, same pieces, same bot: with all signatures off 23 are held, with all on 22. The mean change in evidence left is -0.1, give or take 1.3.
 
