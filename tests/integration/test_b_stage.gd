@@ -69,6 +69,9 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			assert_null(_game.view, "the page is gone in the street")
 			assert_null(street.room_now(), "and so is the hall")
 			assert_null(stage.lock)
+			for kid: Node in stage.get_children():
+				if kid is SubViewport:
+					assert_ne((kid as SubViewport).render_target_update_mode, SubViewport.UPDATE_ALWAYS, "no ring is drawn that nobody sees")
 			assert_eq(street.run_state()["options"], stage.run.options)
 			assert_true(_game.card.visible)
 		else:
