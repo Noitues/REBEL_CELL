@@ -127,12 +127,17 @@ func shows(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	var card: RaidBurnCard = view.burn.cards.get(_id)
 	_card = Rect2(view.size.x * 0.5 - RaidBurnCard.SIZE.x * 0.5, view.size.y - RaidBurnRow.OUT.z, RaidBurnCard.SIZE.x, RaidBurnCard.SIZE.y)
 	if card != null:
-		card.burn_seconds = _n(&"ASH_BURN")
+		card.burn_seconds = _burns()
 		card.ash = maxf(card.ash, 0.0)
 		_card.position = card.get_global_rect().position - view.global_position
 	_aim(before, frame)
 	_go_waits = view.go.visible
 	view.go.visible = false
+
+
+## Seconds the card is on fire: that of KILL SWITCH stays in the picture until whom it ends lies on the ground.
+func _burns() -> float:
+	return contact() + _n(&"KILL_FALLS") if _id == KILL else _n(&"ASH_BURN")
 
 
 ## Seconds from the match to where the ash lands.
@@ -422,7 +427,7 @@ func _draw_top() -> void:
 		if _t < born or _t > ends:
 			continue
 		var side := RaidBoardEffects.luck(i + 53) * 2.0 - 1.0
-		var foot := _card.position + Vector2(_card.size.x * RaidBoardEffects.luck(i + 11), _card.size.y * (1.0 - born / burn))
+		var foot := _card.position + Vector2(_card.size.x * RaidBoardEffects.luck(i + 11), _card.size.y * (1.0 - born / _burns()))
 		var up := clampf((_t - born) / maxf(0.05, leaves - born), 0.0, 1.0)
 		var from := foot + Vector2(side * 20.0 * k * sin(up * PI * 0.5), -lerpf(DRIFT.x, DRIFT.y, luck) * k * up)
 		var at := from
@@ -458,7 +463,7 @@ func _draw_blow(k: float) -> void:
 	var share := (_hit + _n(&"KILL_BOLT") * 0.3) / _n(&"KILL_BOLT")
 	if share < 0.0 or share >= 1.0:
 		return
-	var from := Vector2(_card.get_center().x, _card.position.y)
+	var from := Vector2(_card.get_center().x, _card.position.y + _card.size.y * (1.0 - _t / _burns()))  # where it burns
 	var to := _looms.chest()
 	var side := (to - from).normalized().orthogonal()
 	var line := PackedVector2Array()

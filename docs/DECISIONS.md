@@ -22563,3 +22563,15 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - Measure with `tools/raid_board_lab/raid_cost.tscn`. `--shots` with and without `--afresh` gives the same stills with sheets kept and with everything drawn anew; `tools/dev/same_picture.py` counts the pixels that differ. It has to be 0.
 - **A trap's card never says how many the RADIO MAST still gives** (changes an entry of 31 December): its free traps are for all kinds together, so with ten of them left JAM, FOAM, CAR FIRE and BLACKOUT each said 10 as soon as none was in hand, and it looked like forty. Such a card stays lit and says 1; the mast's own cards say how many there are. The rules gave the right number all along.
 - **STAMPEDE: the jam's headlights blink once, not twice, before they stay on.** Measured on the joined board at 24 pictures a second the two blinks right after the camera's dive lit 25.4 % of the worst window; the limit is 25 %.
+
+## 2027-01-01: what is not a combo, last touches, and signs that vanished for a picture
+
+Asked for by the orchestrator after the round. View only, no rule touched.
+
+- **All signs on the map were gone for one or two pictures whenever a jolt moved it up or to the left** (KILL SWITCH, a ROADBLOCK set down). The sheets of `RaidBoardLayer` had no size; the engine leaves such a one out as soon as its corner is off the screen. They are as large as their layer now.
+- **BLACKOUT** (changes the entry of 31 December: "its torch is the first"): the edge of the dark is soft over about the depth of a house; the others search as soon as the dark has gone over them, and the one it is about, dazzled, has its lamp last.
+- **JAM**: the car before its legs is pale and stands clear of them.
+- **KILL SWITCH**: shadow and dust where it hits the ground; it lies beside the sign of the trap; the card burns in the picture until then.
+- **FALSE ALARM**: a beam a third stronger with a clean edge; whom it touches throws up an arm before it turns.
+- **ROADBLOCK**: more dust and jolt as it lands; the broken line lies there 0.3 s longer.
+- **Common rule for named combos** (the flash is short and before the name, under it the damage stands uncovered): looked at in BUSY HANDS, BACKFIRE and STAMPEDE, kept already.

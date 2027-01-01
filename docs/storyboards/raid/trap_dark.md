@@ -3,9 +3,9 @@ Drawn: `trap_dark.jpg`. Facts: `raid_dark.json` frames 0-3. Metres = picture wid
 
 ## 0. As built from close (31 Dec 2026)
 It is about **one** of them (`RaidBoardDark.subject`): the nearest trooper to the power box, else the nearest of all. It stands foremost at its corner, facing the box; the camera looks over the box into its face, 22 degrees from the side.
-1. The box blows before it: a hard cold light by fits and starts, an arm before its eyes, a step back. The street behind it goes out house by house: each goes as one, its stretch of road with it, no ring and no edge of light; neon burns only beyond. As the dark reaches a machine the tubes' light leaves it: visor and chest sign stay.
-2. Black for 0.3 s. The camera creeps in on that one, in one move, no cut.
-3. **A lamp on each head** (`RaidBoardDark.LAMPS`), that shines where the head looks. Its own comes on first, then those of the others, one after another; the camera stays wide enough for several that search. Bent low, a hand before it, it feels its way a step toward us. The street between the beams is dark, not blue.
+1. The box blows before it: a hard cold light by fits and starts, an arm before its eyes, a step back. The street behind it goes out house by house: each goes as one, its stretch of road with it, no ring; the edge of the dark is soft over about the depth of a house and uneven; neon burns only beyond. As the dark reaches a machine the tubes' light leaves it: visor and chest sign stay.
+2. Black for 0.3 s, but searched already: the lamps of the others come on as soon as the dark has gone over them, so at least two are lit. The camera creeps in on that one, in one move, no cut.
+3. **A lamp on each head** (`RaidBoardDark.LAMPS`), that shines where the head looks. Its own comes on last, it was dazzled; the camera stays wide enough for several that search. Bent low, a hand before it, it feels its way a step toward us. The street between the beams is dark, not blue.
 
 3.7 s the first time in a raid, 2.9 s later. Shots 1 to 5 below are replaced by this.
 

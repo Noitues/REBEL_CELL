@@ -18,6 +18,12 @@ uniform float dark_runs = 0.0;
 uniform float dark_block = 3.0;
 uniform float dark_house = 1.0;
 
+float rb_noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(rb_hash(i), rb_hash(i + vec2(1.0, 0.0)), f.x), mix(rb_hash(i + vec2(0.0, 1.0)), rb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 // How far `p` is from the middle of blackout `i`, as its edge counts it: all of a block is as far as its middle, and no two are quite in line.
 float rb_far(vec2 p, int i) {
 	float wide = dark_spots[i].w > 1.5 ? dark_block : dark_house;
@@ -33,20 +39,25 @@ bool rb_unseen(vec2 p, float seen) {
 	return (float(n) + 0.5) / 16.0 >= seen;
 }
 
+// From close the dark ends softly, over about the depth of a house, and not along a line: how far `p` is from its edge, in houses (less than 0: inside).
+float rb_edge(vec2 p, int i) {
+	return (distance(p, dark_spots[i].xy) - dark_spots[i].z) / dark_house + (rb_noise(p / dark_house * 0.9) - 0.5) * 1.4;
+}
+
 // 0 (lit) to 1 (blacked out).
 float rb_dark(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, min(dark_spots[i].w, 1.0) * step(rb_far(p, i), dark_spots[i].z));
+		if (dark_spots[i].w > 0.0) d = max(d, min(dark_spots[i].w, 1.0) * (dark_spots[i].w > 1.5 ? step(rb_far(p, i), dark_spots[i].z) : smoothstep(0.5, -0.5, rb_edge(p, i))));
 	}
 	return d;
 }
 
-// The same for lights in windows, which flicker a little longer.
+// The same for lights in windows, which flicker a little longer; a house has its lights on or not.
 float rb_out(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(rb_far(p, i), dark_spots[i].z));
+		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * (dark_spots[i].w > 1.5 ? step(rb_far(p, i), dark_spots[i].z) : step(rb_edge(p, i), 0.0)));
 	}
 	return d;
 }
@@ -55,9 +66,12 @@ float rb_out(vec2 p) {
 float rb_dark_next(vec2 p) {
 	float e = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) {
+		if (dark_spots[i].w > 1.5) {
 			float far = rb_far(p, i) - dark_spots[i].z;
-			e = max(e, step(0.0, far) * step(far, (dark_spots[i].w > 1.5 ? dark_block : dark_house) * 1.5));
+			e = max(e, step(0.0, far) * step(far, dark_block * 1.5));
+		} else if (dark_spots[i].w > 0.0) {
+			float far = rb_edge(p, i);
+			e = max(e, smoothstep(0.0, 0.5, far) * smoothstep(1.8, 1.0, far));
 		}
 	}
 	return e * dark_runs;
@@ -100,12 +114,6 @@ float rb_torch(vec2 p) {
 	}
 	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.012;
 	return most > 0.84 ? 1.3 : most > 0.68 ? 1.0 : (most > 0.4 ? 0.55 : (most > 0.14 ? 0.24 : 0.0));
-}
-
-float rb_noise(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(rb_hash(i), rb_hash(i + vec2(1.0, 0.0)), f.x), mix(rb_hash(i + vec2(0.0, 1.0)), rb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 // How light lies on the street at `p`: stretched towards the camera and torn into streaks where it is wet (`wet` 1), caught by the grain of the asphalt where
