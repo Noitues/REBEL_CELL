@@ -520,7 +520,7 @@ func test_the_boss_screen_shows_the_panel_the_assist_buttons_and_takes_an_assist
 	# a wedge of the wrong side is refused with words, nothing changes
 	(v.assist_buttons["FIXER"] as Button).pressed.emit()
 	scr._on_wedge_clicked(s.pos(slot, scr.controller.content.cfg))
-	assert_eq(scr.controller.reason, "This assist goes on a wedge of yours.")
+	assert_eq(scr.controller.reason, "YOUR WEDGES ONLY")
 	assert_eq(s.as_left["FIXER"], 1)
 	# ESC drops the pending assist
 	scr._on_card_picked(-1)

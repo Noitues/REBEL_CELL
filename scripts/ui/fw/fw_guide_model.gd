@@ -91,7 +91,7 @@ static func anchor(at: String, s: FwState, c: FwContent, centre: Vector2, r0: fl
 
 ## The centre of hand card `h` (the hand row's layout).
 static func card_point(h: int) -> Vector2:
-	return FwFightView.HAND_AT + Vector2(h * (FwHandCard.CARD_PX - FwFightView.HAND_OVER) + FwHandCard.CARD_PX * 0.5, FwHandCard.CARD_PX * 0.5)
+	return FwFightView.HAND_AT + Vector2(h * FwHandLayout.PLATE_STEP + FwHandCard.CARD_PX * 0.5, FwHandCard.CARD_PX * 0.5)
 
 
 ## The point at radius `r` on the wedge at wheel position `pos` (0 = the top needle, clockwise).

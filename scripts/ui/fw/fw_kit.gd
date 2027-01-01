@@ -160,15 +160,20 @@ static func layer(still: String, role: String) -> Texture2D:
 ## One role layer of a card (kit/vector/<ID>/<role>.svg), same rasteriser as layer(). The die cut (and its shadow silhouette) is
 ## re-stroked so the paper border is DIE_CUT_PX wide (designer ruling 2026-12-06: 5 px, not the generator's 5.9).
 static func card_layer(card_id: String, role: String) -> Texture2D:
+	return card_layer_at("vector/%s/%s.svg" % [card_id, role], role)
+
+
+## The same for the layer at `rel`, which may be a made one (`generated`).
+static func card_layer_at(rel: String, role: String) -> Texture2D:
 	if role == "halftone":
-		var ht: Texture2D = halftone_texture("vector/%s/%s.svg" % [card_id, role])
+		var ht: Texture2D = halftone_texture(rel)
 		if ht != null:
 			return ht
-	elif FileAccess.get_file_as_string("%s/vector/%s/%s.svg" % [KIT_DIR, card_id, role]).contains("<pattern"):
-		var dotted: Texture2D = dotted_layer("vector/%s/%s.svg" % [card_id, role])
+	elif kit_text(rel).contains("<pattern"):
+		var dotted: Texture2D = dotted_layer(rel)
 		if dotted != null:
 			return dotted
-	return svg_texture("vector/%s/%s.svg" % [card_id, role], DIE_CUT_PX if role == "die_cut" or role == "shadow" else 0.0)
+	return svg_texture(rel, DIE_CUT_PX if role == "die_cut" or role == "shadow" else 0.0)
 
 
 ## A kit SVG (path relative to the kit folder) rasterised at 1x, cached. Null when missing or unloadable.
@@ -295,10 +300,9 @@ static func halftone_texture(rel: String) -> Texture2D:
 	var key: String = "halftone:" + rel
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	var f := FileAccess.open("%s/%s" % [KIT_DIR, rel], FileAccess.READ)
-	if f == null:
+	var raw: String = kit_text(rel)
+	if raw == "":
 		return null
-	var raw: String = f.get_as_text()
 	var pre := RegEx.new()
 	pre.compile("<pattern id=\"([^\"]+)\" width=\"([0-9.]+)\" height=\"([0-9.]+)\"[^>]*rotate\\(([-0-9.]+)\\)\"><rect[^>]*fill=\"(#[0-9a-fA-F]+)\"/><circle cx=\"([0-9.]+)\" cy=\"([0-9.]+)\" r=\"([0-9.]+)\" fill=\"(#[0-9a-fA-F]+)\"/></pattern>")
 	var pats: Array[RegExMatch] = pre.search_all(raw)
@@ -367,10 +371,9 @@ static func dotted_layer(rel: String) -> Texture2D:
 	var key: String = "dotted:" + rel
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	var f := FileAccess.open("%s/%s" % [KIT_DIR, rel], FileAccess.READ)
-	if f == null:
+	var raw: String = kit_text(rel)
+	if raw == "":
 		return null
-	var raw: String = f.get_as_text()
 	var pre := RegEx.new()
 	pre.compile("<pattern id=\"([^\"]+)\" width=\"([0-9.]+)\" height=\"([0-9.]+)\"[^>]*rotate\\(([-0-9.]+)\\)\"><rect[^>]*fill=\"(#[0-9a-fA-F]+)\"/><circle cx=\"([0-9.]+)\" cy=\"([0-9.]+)\" r=\"([0-9.]+)\" fill=\"(#[0-9a-fA-F]+)\"/></pattern>")
 	var pats: Array[RegExMatch] = pre.search_all(raw)

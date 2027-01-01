@@ -8,7 +8,7 @@ extends Control
 
 signal pressed(index: int)
 
-const CARD_PX := 150.0
+const CARD_PX := FwHandLayout.CARD_PX
 const PICK_LIFT_PX := 22.0
 const FADE_SHADER := preload("res://shaders/hand_fade.gdshader")
 ## The key that plays it, on a cap under the sticker: how far the cap's middle lies under the face, its size, its lettering.
@@ -24,7 +24,7 @@ const CORNER_PX := 14.0
 const NAME_FS := 17
 const SMALL_FS := 13
 const COST_R := 14.0
-## FWB18a: a hovered card is drawn HOVER_SCALE times larger, its bottom edge on the row's, its centre on the card's, clamped inside
+## FWB18a: a hovered card is drawn HOVER_SCALE times as large as a card of a short hand, whatever its own size: its bottom edge on the row's, its centre on the card's, clamped inside
 ## the 1920x1080 frame; the row layout (this control's rect) never changes, and HOVER_Z puts it over its neighbours.
 const HOVER_SCALE := 1.2
 const HOVER_Z := 20
@@ -37,6 +37,11 @@ var display_name: String = ""
 var cost: int = 0
 var readings: PackedStringArray = PackedStringArray()
 var kind: String = ""
+## How large its face is here, and how wide (about its middle) it hears the mouse: of two that overlap the nearer one answers.
+var px := CARD_PX
+var hears := CARD_PX
+## Its face is a close one: the cost that stays when it fades stands further in.
+var is_close := false
 var is_picked: bool = false
 var is_playable: bool = true
 var face: Texture2D = null
@@ -59,7 +64,7 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 	is_picked = p_picked
 	is_playable = p_playable
 	face = tex
-	custom_minimum_size = Vector2(CARD_PX, CARD_PX + PICK_LIFT_PX)
+	custom_minimum_size = Vector2(px, CARD_PX + PICK_LIFT_PX)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	modulate.a = 1.0
@@ -85,17 +90,27 @@ func _fade_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = FADE_SHADER
 	m.set_shader_parameter(&"red", Palette.PENCIL_THREAT)
+	m.set_shader_parameter(&"cost_in", FwCardView.COST_IN if is_close else 0.0)
 	return m
 
 
 func _draw_key() -> void:
 	if index < 0 or index >= KEYS:
 		return
-	var r := Rect2(Vector2(CARD_PX * 0.5, PICK_LIFT_PX + CARD_PX + KEY_DY) - KEY_BOX * 0.5, KEY_BOX)
+	var r := Rect2(Vector2(px * 0.5, PICK_LIFT_PX + CARD_PX + KEY_DY) - KEY_BOX * 0.5, KEY_BOX)
 	_key.draw_rect(r, Palette.INK)
 	_key.draw_rect(r.grow(-2.0), Color(String(FwWheelSvg.glyphs()["WV"]["dim"])))
 	_key.draw_string(FwKit.font_for("IBM Plex Mono", 700), Vector2(r.position.x, r.get_center().y + KEY_FS * 0.36), str(index + 1), HORIZONTAL_ALIGNMENT_CENTER,
 		KEY_BOX.x, KEY_FS, Palette.INK)
+
+
+## Where its face lies in this control: on the row's foot, lifted while it is picked.
+func face_rect() -> Rect2:
+	return Rect2(0.0, CARD_PX - px + (0.0 if is_picked else PICK_LIFT_PX), px, px)
+
+
+func _has_point(p: Vector2) -> bool:
+	return absf(p.x - size.x * 0.5) <= hears * 0.5 and p.y >= 0.0 and p.y < size.y
 
 
 ## True when the card is faded: it cannot be played now.
@@ -121,8 +136,11 @@ func is_lifted() -> bool:
 
 
 ## The face that was awaited.
-func take_face(tex: Texture2D) -> void:
+func take_face(tex: Texture2D, close: bool = false) -> void:
 	face = tex
+	is_close = close
+	if is_muted():
+		material = _fade_material()
 	is_awaited = false
 	_sync_fx()
 	queue_redraw()
@@ -150,15 +168,14 @@ func set_hovered(on: bool) -> void:
 
 ## After the row is rebuilt under a resting mouse: takes the hover if the mouse is over this card.
 func sync_hover() -> void:
-	set_hovered(is_inside_tree() and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()))
+	set_hovered(is_inside_tree() and _has_point(get_local_mouse_position()))
 
 
 ## STFX1: the fx's art, rect, lift and disabled state follow the card (a card without kit art paints its placeholder into the fx).
 func _sync_fx() -> void:
 	if fx == null:
 		return
-	var top: float = 0.0 if is_picked else PICK_LIFT_PX
-	var r := Rect2(Vector2(0, top), Vector2(CARD_PX, CARD_PX))
+	var r := face_rect()
 	var e: Rect2 = hover_rect(r) if is_hovered else r
 	if face != null:
 		fx.set_texture(face, e)
@@ -170,11 +187,10 @@ func _sync_fx() -> void:
 
 ## STFX1: paints the placeholder face into the fx's snapshot (the host's (0, 0) at `origin`).
 func _paint_placeholder(ci: CanvasItem, origin: Vector2) -> void:
-	var top: float = 0.0 if is_picked else PICK_LIFT_PX
-	var r := Rect2(Vector2(0, top), Vector2(CARD_PX, CARD_PX))
+	var r := face_rect()
 	var e: Rect2 = hover_rect(r) if is_hovered else r
-	ci.draw_set_transform(origin + e.position - r.position * (HOVER_SCALE if is_hovered else 1.0), 0.0,
-			Vector2.ONE * (HOVER_SCALE if is_hovered else 1.0))
+	var k := e.size.x / r.size.x
+	ci.draw_set_transform(origin + e.position - r.position * k, 0.0, Vector2.ONE * k)
 	if not is_awaited:
 		_draw_placeholder(r, FwWheelSvg.glyphs()["WV"], ci)
 
@@ -194,7 +210,7 @@ func _on_mouse_exited() -> void:
 
 ## The hovered card's enlarged rect in this control's local space (the unscaled face `r` grown, clamped inside FRAME_RECT).
 func hover_rect(r: Rect2) -> Rect2:
-	var big: Vector2 = r.size * HOVER_SCALE
+	var big := Vector2.ONE * CARD_PX * HOVER_SCALE
 	var origin := Vector2.ZERO
 	var par := get_parent() as Control
 	if par != null:
@@ -215,11 +231,11 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
-	var top: float = 0.0 if is_picked else PICK_LIFT_PX
-	var r := Rect2(Vector2(0, top), Vector2(CARD_PX, CARD_PX))
+	var r := face_rect()
 	if is_hovered:
 		var e: Rect2 = hover_rect(r)
-		draw_set_transform(e.position - r.position * HOVER_SCALE, 0.0, Vector2(HOVER_SCALE, HOVER_SCALE))
+		var k := e.size.x / r.size.x
+		draw_set_transform(e.position - r.position * k, 0.0, Vector2.ONE * k)
 	var fx_draws: bool = fx != null and fx.visible   # STFX1: the fx draws the card and its shadow while it has anything to show
 	if is_awaited:
 		return

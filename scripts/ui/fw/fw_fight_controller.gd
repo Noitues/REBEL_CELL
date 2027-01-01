@@ -14,6 +14,7 @@ const DEFAULT_MODE := "core"
 const STARTER_DECK: Array[String] = ["AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE", "VIRUS"]
 const NO_SLOT: int = -1
 const REACH := "RANGE"
+const ANYWHERE := "ANYWHERE ON THE WHEEL"
 
 var content: FwContent = null
 var state: FwState = null
@@ -50,9 +51,17 @@ func pick(h: int) -> bool:
 		picked = NO_SLOT
 	else:
 		picked = h
-	reason = ""
+	reason = told(picked)
 	changed.emit()
 	return picked >= 0
+
+
+## What is said of hand card `h` as soon as it is picked up, where no wedge lights up for it: why it cannot go now, or that any place will do. "" otherwise, and
+## in the guided fight, whose own words say where.
+func told(h: int) -> String:
+	if h < 0 or state.guide or not legal_slots(h).is_empty():
+		return ""
+	return ANYWHERE if playable(h) else refusal(h, NO_SLOT)
 
 
 ## Does hand card `h` need a wedge (false: it plays on the wheel as a whole)?
@@ -113,20 +122,20 @@ func playable(h: int) -> bool:
 ## Why hand card `h` cannot go on `slot` (player text), "" when it can.
 func refusal(h: int, slot: int) -> String:
 	if is_over():
-		return "The fight is over."
+		return "THE FIGHT IS OVER"
 	if h < 0 or h >= state.hand.size():
-		return "Pick a card first."
+		return "PICK A CARD FIRST"
 	if FwPlay.can_play(state, content, h, slot):
 		return ""
 	if cost_of(h) > state.energy:
-		return "Not enough energy."
+		return "NOT ENOUGH ENERGY"
 	var k: String = state.hand[h]
 	var card: FwCardData = content.cards[k]
 	if card.plays_as == "power" and state.powers.has(k):
-		return "That power is already in play."
+		return "ALREADY IN PLAY"
 	if needs_wedge(h) and legal_slots(h).is_empty():
-		return "No wedge can take that card now."
-	return "That card cannot go on this wedge."
+		return "NO WEDGE FOR IT"
+	return "NOT ON THIS WEDGE"
 
 
 ## Plays hand card `h` on `slot` (NO_SLOT for a card that needs no wedge). A refused play changes nothing and sets `reason`.
@@ -135,7 +144,7 @@ func play(h: int, slot: int) -> bool:
 	reason = refusal(h, slot)
 	if reason != "" or not FwPlay.play(state, content, h, slot):
 		if reason == "":
-			reason = "That card cannot go on this wedge."
+			reason = "NOT ON THIS WEDGE"
 		changed.emit()
 		return false
 	picked = NO_SLOT
@@ -146,7 +155,7 @@ func play(h: int, slot: int) -> bool:
 ## Plays the picked card on `slot` (the view's wedge click). False with a reason when nothing is picked or the play is refused.
 func play_picked(slot: int) -> bool:
 	if picked < 0:
-		reason = "Pick a card first."
+		reason = "PICK A CARD FIRST"
 		changed.emit()
 		return false
 	return play(picked, slot if needs_wedge(picked) else NO_SLOT)
@@ -182,7 +191,7 @@ func send_it(trace: bool = false) -> Dictionary:
 	state.tracing = false
 	if turn.is_empty():
 		# a guided step wants a card first: nothing changed (the view pulses the arrow)
-		reason = "Follow the arrow first."
+		reason = "FOLLOW THE ARROW"
 		changed.emit()
 		return {}
 	last_turn = turn

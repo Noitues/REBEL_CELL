@@ -12,6 +12,13 @@ const NF45 := "fight_ui/nf45/"   ## FWB48: the art-pass kit refs/fight_ui (NF45)
 const NF45_JSON := "fight_ui/nf45/fight_ui_nf45.json"
 const PLATE_TEXT_SS := 2     ## FWB47: plate texts are laid out at 2x and scaled back
 const PLATE_TEXT_BOX := 300.0   ## frame px of a centred plate text's box
+## More energy than the plate has dots: its row goes up so far, the small ones stand so far under it, so far apart at most, in so much width.
+const PIP_UP := 9.0
+const MORE_DOWN := 29.0
+const MORE_GAP := 19.0
+const MORE_WIDE := 136.0
+const MORE_R := 6.5
+const MORE_RIM := 1.5
 const SMALL_FAMILY := "Oxanium"   ## FREE LOSSES and ENERGY n / m, as the designer's kit has them; a variable font
 const BEZIER_STEPS := 14
 
@@ -178,20 +185,41 @@ static func draw_shield(ci: CanvasItem, at: Vector2) -> void:
 		ci.draw_colored_polygon(out, ink)
 
 
-## The energy pips: `have` filled of `total`, the kit's ring png (r 13, stroke 3.4) over the kit's gaussian shadow.
+## Where the energy pips stand: {at, r, full, more}: `total` of them in the plate's row, filled as far as there is energy; what is above that in a second row of
+## smaller ones, so that there is a dot for each (`more`).
+static func pips(have: int, total: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var e: Dictionary = data().get("energy", {})
+	if e.is_empty():
+		return out
+	var over := maxi(0, have - total)
+	var at: Vector2 = vec(e["at"]) - Vector2(0.0, PIP_UP if over > 0 else 0.0)
+	for i in total:
+		out.append({"at": at + Vector2(float(i) * float(e["gap"]), 0.0), "r": float(e["r"]), "full": i < have, "more": false})
+	var gap := minf(MORE_GAP, MORE_WIDE / maxf(1.0, over - 1))
+	var mid := at + Vector2((total - 1) * float(e["gap"]) * 0.5, MORE_DOWN)
+	for i in over:
+		out.append({"at": mid + Vector2((i - (over - 1) * 0.5) * gap, 0.0), "r": minf(MORE_R, gap * 0.45), "full": true, "more": true})
+	return out
+
+
+## The energy pips (`pips`): the kit's ring png (r 13, stroke 3.4) over the kit's gaussian shadow.
 static func draw_pips(ci: CanvasItem, have: int, total: int) -> void:
 	var e: Dictionary = data().get("energy", {})
 	if e.is_empty():
 		return
 	var col: Color = FwKit.col(String(e["color"]))
-	var at: Vector2 = vec(e["at"])
 	var ring: Texture2D = nf_tex("energy_pip_ring")
 	var rr: Rect2 = nf_rect("energy_pip")
 	var ctr: Vector2 = vec(nf45().get("stickers", {}).get("energy_pip", {}).get("placement", {}).get("ring_png_centre", [610, 962]))
-	for i in total:
-		var c: Vector2 = at + Vector2(float(i) * float(e["gap"]), 0.0)
+	for p in pips(have, total):
+		var c: Vector2 = p["at"]
+		if p["more"]:
+			ci.draw_circle(c, float(p["r"]) + MORE_RIM, Palette.INK, true, -1.0, true)
+			ci.draw_circle(c, float(p["r"]), col, true, -1.0, true)
+			continue
 		draw_pip_shadow(ci, c)
-		if i < have:
+		if p["full"]:
 			ci.draw_circle(c, float(e["r"]) + float(e["w"]) * 0.5, col)
 		elif ring != null:
 			ci.draw_texture_rect(ring, Rect2(rr.position + (c - ctr), rr.size), false)

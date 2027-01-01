@@ -56,7 +56,7 @@ func test_a_refused_play_changes_nothing_and_says_why() -> void:
 	assert_eq(JSON.stringify(FwFight.digest(ctl.state)), before, "nothing changed")
 	ctl.state.energy = 0
 	assert_false(ctl.play(h, ctl.legal_slots(h)[0] if not ctl.legal_slots(h).is_empty() else 0))
-	assert_eq(ctl.reason, "Not enough energy.")
+	assert_eq(ctl.reason, "NOT ENOUGH ENERGY")
 
 
 func test_the_scene_plays_through_its_signals_to_the_end_panel() -> void:

@@ -128,25 +128,25 @@ static func marks(s: FwState, c: FwContent) -> Dictionary:
 static func refusal_words(key: String) -> String:
 	match key:
 		"used":
-			return "Already used this fight."
+			return "ALREADY USED"
 		"guided":
-			return "Follow the arrow first."
+			return "FOLLOW THE ARROW"
 		"over":
-			return "The fight is over."
+			return "THE FIGHT IS OVER"
 		"sealed":
-			return "That wedge is sealed: nothing can touch it."
+			return "SEALED: NOTHING GETS IN"
 		"side_corp":
-			return "This assist goes on a corp wedge."
+			return "CORP WEDGES ONLY"
 		"side_yours":
-			return "This assist goes on a wedge of yours."
+			return "YOUR WEDGES ONLY"
 		"charged":
-			return "That wedge already holds a charge."
+			return "ALREADY CHARGED"
 		"immune":
-			return "That wedge cannot be jammed."
+			return "CANNOT BE JAMMED"
 		"no_wedge":
-			return "No wedge can take it right now."
+			return "NO WEDGE FOR IT"
 		"pick":
-			return "Pick a wedge for it."
+			return "PICK A WEDGE"
 	return ""
 
 

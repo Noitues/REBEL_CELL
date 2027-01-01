@@ -25,6 +25,10 @@ const RIM_TAG := 19.0
 const RIM_TAG_STEP := 9.6
 ## The pips shake: so long (s), so far (px), so many times.
 const SHAKE_S := 0.36
+## How far a barrier's word turns away from a needle's (degrees): at the wheel's sides, and at its top, where the words lie beside one another. It ends before
+## the boss's sheet.
+const BAR_TAG_OFF := Vector2(5.5, 8.0)
+const BAR_TAG_TO := 1404.0
 const SHAKE_PX := 9.0
 const SHAKES := 4.0
 const OUT_ALPHA := 0.86
@@ -157,6 +161,17 @@ func _draw_boss_marks(wv: Dictionary) -> void:
 		_draw_seal_tag(_mid(p, 0.5), "SEALED %d" % int(sealed[p]), md["sealed"]["tag"])
 
 
+## Where barrier `b`'s word stands beyond the rim: at the end of its line, and where a needle's wedge lies on one side of it, turned off to the other: what
+## the needle will do is written there.
+func bar_tag_at(b: int) -> Vector2:
+	var needles := FwContent.shared().cfg.needles
+	var off := float(needles.has(posmod(b - 1, 12))) - float(needles.has(posmod(b, 12)))
+	var deg := -105.0 + 30.0 * b
+	var tg: Dictionary = marks_data()["barrier"]["tag"]
+	var at := _at(float(tg["centre_r"]) * FwNf44.K, deg + off * lerpf(BAR_TAG_OFF.x, BAR_TAG_OFF.y, absf(sin(deg_to_rad(deg)))))
+	return Vector2(minf(at.x, BAR_TAG_TO - (float(tg["size"][0]) * 0.5 - float(tg["pad"])) * FwNf44.K), at.y)
+
+
 ## One barrier: a dark underlay (so the wheel's art under it does not show), the cyan rule tiled along the boundary, and the tag kept upright beyond the rim.
 func _draw_barrier(b: int, d: Dictionary, ink: Color) -> void:
 	var deg: float = -105.0 + 30.0 * b
@@ -173,7 +188,7 @@ func _draw_barrier(b: int, d: Dictionary, ink: Color) -> void:
 		draw_texture_rect(rt, Rect2(0.0, -rt.get_height() * 0.5, len_px, rt.get_height()), true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var tg: Dictionary = d["tag"]
-	var at: Vector2 = centre + dir * float(tg["centre_r"]) * k
+	var at := bar_tag_at(b)
 	var size: Vector2 = Vector2(float(tg["size"][0]), float(tg["size"][1]))
 	var tt: Texture2D = FwNf44.tex(MARKS, "barrier_tag")
 	_draw_tag_art(tt, tg["nine_slice_margin"], at, size)

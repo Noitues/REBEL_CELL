@@ -17,10 +17,9 @@ signal assist_picked(cls: String)
 signal playback_finished
 
 const FRAME := Vector2(1920, 1080)
-const HAND_AT := Vector2(690, 868)
-## The hand's room; the faces have air round them, so the boxes of a hand lie over one another by at least HAND_OVER.
-const HAND_W := 760.0
-const HAND_OVER := -2
+const HAND_AT := Vector2(FwHandLayout.PLATE_X, 868)
+## Faces for a long hand are made from so many cards on: before the first hand that needs them.
+const CLOSE_AHEAD := FwHandLayout.CLOSE_FROM - 1
 const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's sticker (1640, 960), as wide as its tilted quad
 const END_LETTERS := BVerb.ACT_PX * 1.5  ## of the sticker under the stamp: the page's act, in px of the frame (1920 wide)
 const END_RECT := Rect2(1420, 885, 440, 150)   ## the button after a fight: where SEND IT was
@@ -31,7 +30,9 @@ const END_WORD_SCALE := 0.51
 const END_DUSK := 0.66
 const END_WAIT := 0.5
 const OUT_STEP := 0.12
-const REASON_Y := 832.0
+const REASON_Y := 853.0   ## the middle of the strip that says why not: over the hand
+## Why not stays clear of ENERGY and SEND IT.
+const REASON_X := Vector2(700.0, 1450.0)
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
 const ASSIST_HINT_MIN_PX: float = 10.0   ## NF44P: the hint shrinks (down to this, kit px) rather than run past its room on the sheet
 const PANEL_BORDER := 4
@@ -59,7 +60,7 @@ var end_button: VerbSticker = null
 var end_panel: PanelContainer = null
 ## FWB19: the VICTORY / DEFEAT stencil stamp over the wheel.
 var end_stamp: FwEndStamp = null
-var reason_label: Label = null
+var reason_label: FwReasonTape = null
 ## FWB37: the assist panel and its buttons ({class: Button}), the boss panel and its ability rows.
 var assist_panel: Control = null
 var assist_box: Control = null
@@ -70,6 +71,8 @@ var boss_abil_box: Control = null
 var _labels: Dictionary = {}
 var _calendar: Array = []  ## what the header shows once the turn has been played
 var _hand: Array[Dictionary] = []
+var _places := FwHandLayout.new()
+var _close_faces: Dictionary = {}  ## card id -> its close face, null while it is made
 var _faces: Dictionary = {}   ## card id -> Texture2D (kit art) or null (placeholder)
 
 
@@ -194,12 +197,12 @@ func _build_panels() -> void:
 	hand_box = HBoxContainer.new()
 	hand_box.name = "Hand"
 	hand_box.position = HAND_AT
-	hand_box.add_theme_constant_override("separation", -HAND_OVER)
+	hand_box.add_theme_constant_override("separation", FwHandLayout.PLATE_STEP - int(FwHandLayout.CARD_PX))
 	hand_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	frame.add_child(hand_box)
-	reason_label = _label("Reason", frame, 20, Color(String(wv["bad"])), "IBM Plex Mono", 700, Vector2(0, REASON_Y))
-	reason_label.size = Vector2(FRAME.x, 30)
-	reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reason_label = FwReasonTape.new()
+	reason_label.name = "Reason"
+	frame.add_child(reason_label)
 	send_button = FwSendSticker.new()
 	send_button.name = "SendIt"
 	send_button.text = "SEND IT"
@@ -437,7 +440,7 @@ func show_hud(d: Dictionary) -> void:
 	overlay.charge = mk.get("charge", {})
 	_show_assists(d.get("assists", []), String(d.get("assist_picked", "")))
 	_show_boss(d.get("boss", {}), String(d.get("enemy_name", "")))
-	reason_label.text = String(d.get("reason", ""))
+	_say_why(String(d.get("reason", "")), int(d.get("picked", -1)), (d.get("hand", []) as Array).size())
 	_in_hand = int(d.get("picked", -1)) >= 0 or String(d.get("assist_picked", "")) != ""
 	var outcome: String = String(d.get("outcome", ""))
 	_outcome = outcome
@@ -455,8 +458,9 @@ func _show_end() -> void:
 	var over := word != "" and not is_playing()
 	overlay.resting = over
 	_dusk.visible = over
-	for n: CanvasItem in [hand_box, send_button, _labels["HandTitle"], _labels["Energy"], reason_label]:
+	for n: CanvasItem in [hand_box, send_button, _labels["HandTitle"], _labels["Energy"]]:
 		n.visible = not over
+	reason_label.visible = not over and reason_label.text != ""
 	if not over:
 		end_panel.visible = false
 		end_stamp.clear()
@@ -502,17 +506,19 @@ func _show_hand(hand: Array, picked: int) -> void:
 			_dissolve_away(played)   # STFX2: the played card slams and dissolves over the row, which rebuilds without it
 		else:
 			c.queue_free()
-	var over := HAND_OVER
-	if hand.size() > 1:
-		over = maxi(over, ceili(FwHandCard.CARD_PX - (HAND_W - FwHandCard.CARD_PX) / float(hand.size() - 1)))
-	hand_box.add_theme_constant_override("separation", -over)
+	_places = FwHandLayout.of(hand.size())
+	hand_box.position.x = _places.x
+	hand_box.add_theme_constant_override("separation", _places.step - _places.px)
 	for i in hand.size():
 		var row: Dictionary = hand[i]
 		var card := FwHandCard.new()
 		card.name = "Card%d" % i
 		var id: String = String(row["id"])
+		card.px = _places.px
+		card.hears = minf(_places.px, _places.step)
+		card.is_close = _places.close and _close_faces.get(id) != null
 		card.setup(i, id, String(row["name"]), int(row["cost"]), String(row.get("kind", "")), PackedStringArray(row.get("readings", [])),
-				i == picked, bool(row.get("playable", true)), _faces.get(id) as Texture2D)
+				i == picked, bool(row.get("playable", true)), _face_of(id))
 		card.is_awaited = card.face == null and FwCardView.has_art(id) and DisplayServer.get_name() != "headless"
 		card.pressed.connect(func(h: int) -> void:
 			if not is_playing():
@@ -530,7 +536,40 @@ func _show_hand(hand: Array, picked: int) -> void:
 			continue   # no kit art: the placeholder face stays
 		var tex: Texture2D = await FwCardView.baked_texture(self, id, row.get("card") as FwCardData)
 		_faces[id] = tex
-		_apply_face(id, tex)   # FWB20: always the hand shown NOW; a newer hand no longer drops the bakes still waiting
+		_apply_face(id, _face_of(id))   # FWB20: always the hand shown NOW; a newer hand no longer drops the bakes still waiting
+	if hand.size() >= CLOSE_AHEAD:
+		_make_close(hand)
+
+
+## The face card `id` wears in the hand shown now: the usual one stands in until the close one is made.
+func _face_of(id: String) -> Texture2D:
+	var near := _close_faces.get(id) as Texture2D if _places.close else null
+	return near if near != null else _faces.get(id) as Texture2D
+
+
+## Makes the close faces of `hand`, one after the other.
+func _make_close(hand: Array) -> void:
+	for row: Dictionary in hand:
+		var id: String = String(row["id"])
+		if _close_faces.has(id) or not FwCardView.has_art(id):
+			continue
+		if not is_inside_tree():
+			return
+		_close_faces[id] = null
+		_close_faces[id] = await FwCardView.baked_texture(self, id, row.get("card") as FwCardData, true)
+		if _close_faces[id] == null:
+			_close_faces.erase(id)
+		elif _places.close:
+			_apply_face(id, _close_faces[id])
+
+
+## Why not, over the card it is about (-1: over the middle of a hand of `n`).
+func _say_why(why: String, card: int, n: int) -> void:
+	var l := FwHandLayout.of(n)
+	reason_label.text = why
+	var half := reason_label.rect().size.x * 0.5
+	var x: float = l.x + (float(card) if card >= 0 else (n - 1) * 0.5) * l.step + l.px * 0.5
+	reason_label.at = Vector2(clampf(x, REASON_X.x + half, REASON_X.y - half), REASON_Y)
 
 
 ## STFX2: the one card of the shown hand that is missing from `hand` (a play takes exactly one card out and changes nothing else); null otherwise
@@ -571,7 +610,7 @@ func _apply_face(id: String, tex: Texture2D) -> void:
 	for c in hand_box.get_children():
 		var hc := c as FwHandCard
 		if hc != null and hc.card_id == id and not hc.is_queued_for_deletion():
-			hc.take_face(tex)
+			hc.take_face(tex, tex == _close_faces.get(id))
 
 
 ## The hand cards shown (tests / captures).

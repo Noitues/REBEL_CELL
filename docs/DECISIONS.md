@@ -22636,3 +22636,12 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
 - On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
 - When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
+
+## 2027-01-01: the fight late in the game (evening 35, points 4, 11, 17, 20)
+- **A hand of six to ten** takes the whole way from ENERGY to SEND IT. Its cards wear cost and arrow closer to the picture (a second baked face, made from the same
+  kit layers), and from eight on they are a step smaller, so that no card covers its neighbour's cost, arrow or name. OVERDRIVE's name, which hangs out to the
+  right, comes to the middle there. Pointed at, every card is as large as before; of two that overlap the nearer one hears the mouse. Hands up to five are unchanged.
+- **Energy above the three dots** has a dot each, smaller, in a second row: dots and count agree.
+- **Why something does not go** is a few words in our marker on a strip of tape over the card it is about. It is said as soon as a card is picked up that no wedge
+  lights up for ("NO WEDGE FOR IT", "ALREADY IN PLAY"); a card for the whole wheel says ANYWHERE ON THE WHEEL. Not in the guided fight, which has its own words.
+- **BARRIER** turns along the rim away from a needle beside it, and ends before the boss's sheet.
