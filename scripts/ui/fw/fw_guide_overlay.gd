@@ -61,7 +61,7 @@ func _ready() -> void:
 	sticker = _clear_button("Sticker")
 	sticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sticker.pressed.connect(_on_sticker)
-	sticker.mouse_entered.connect(func() -> void: _hover(_lift, true))
+	sticker.mouse_entered.connect(func() -> void: _hover(_lift, more))  # on the last line there is nothing to press
 	sticker.mouse_exited.connect(func() -> void: _hover(_lift, false))
 	add_child(sticker)
 	skip_button = _clear_button("Skip")
@@ -188,13 +188,14 @@ func _apply() -> void:
 	tip = _tip_for.call(at)
 	over = _over_for.call(at)
 	mouse.teach(Vector2.INF if more else teaches)
-	from_rect = _rect_for(at)
+	from_rect = rect_for(at)
 	sticker.text = line
 	next.visible = more
 	next.reset_size()
 	next.position = from_rect.end + NEXT_OUT - next.size
 	sticker.position = from_rect.position
 	sticker.size = from_rect.size
+	sticker.disabled = not more
 	sticker.visible = true
 	skip_button.visible = true
 	_build_sticker()
@@ -274,13 +275,14 @@ func _input(event: InputEvent) -> void:
 		mouse.done()  # what the press opens is not this one's
 
 
-## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, right of the wheel for the forecast, left of the wheel for the rest.
-static func _rect_for(at: String) -> Rect2:
+## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, right of the wheel for the forecast, the
+## needle and what is ours, left of it for what is theirs: so its line is short and crosses as little of the wheel as it can.
+static func rect_for(at: String) -> Rect2:
 	if at == "card":
 		return STICKER_CARD
 	if at == "send":
 		return STICKER_SEND
-	if at == "forecast":
+	if at in ["forecast", "needle", "taken", "defend"]:
 		return STICKER_RIGHT
 	return STICKER_LEFT
 

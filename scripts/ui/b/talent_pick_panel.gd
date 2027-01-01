@@ -191,15 +191,20 @@ func _build() -> void:
 		if m != "":
 			intent.emit(m))
 	left.add_child(_confirm)
+	var last := HBoxContainer.new()  # side by side: under one another LATER fell out of the picture
+	last.add_theme_constant_override("separation", 10)
+	left.add_child(last)
 	if skip_move() != "":  # SY17: a sheet for a full ring may be thrown away (the whole offer; the wheel stays as it is)
 		var discard: VerbSticker = BVerb.sticker(_padded("DISCARD"), VerbSticker.Fill.WHITE, 14.0, 0.0)
 		discard.name = "DiscardSticker"
 		discard.pressed.connect(func() -> void: intent.emit(skip_move()))
-		left.add_child(discard)
+		last.add_child(discard)
 	var later: VerbSticker = BVerb.sticker(_padded("LATER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	later.name = "LaterSticker"
 	later.pressed.connect(func() -> void: closed.emit())
-	left.add_child(later)
+	last.add_child(later)
+	for b: Control in last.get_children():
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wheel = TalentWheelView.new()
 	wheel.name = "Wheel"
 	wheel.custom_minimum_size = Vector2(_card().x - _list_w() - PAD * 3.0, _card().y - PAD * 2.0)

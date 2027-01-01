@@ -6,6 +6,8 @@ extends Control
 
 const LENGTHS := 5
 const FADE_S := 0.2
+## So many places up and down are tried for a name that would lie on a window.
+const SHIFTS := 25
 
 var rig: HelixRouteRig
 var facts: HqFacts = null
@@ -124,11 +126,27 @@ func _name(i: int) -> void:
 	var text := String(facts.powers[i].get("name", ""))
 	var half := PencilSet.word_size(text, UiTheme.HEADING) * 0.5
 	at = at.clamp(Vector2(free[0], free[1]) * size + half + Vector2(half.y * 2.0, 0.0), Vector2(free[2], free[3]) * size - half)
+	at = _off_windows(at, half)
 	var k := clampf(_since / FADE_S, 0.0, 1.0)
 	_pencil.word("power%d" % i, text, at, UiTheme.HEADING, GreasePencilMark.Ink.THREAT if burns(i) else GreasePencilMark.Ink.PLAN, 1.0, k, 0.0, 0.04)
 	if not burns(i):
 		var r := half.y * 0.55
 		_pencil.cross("out%d" % i, Rect2(at - Vector2(half.x + r * 3.2, r), Vector2.ONE * r * 2.0), GreasePencilMark.Ink.PLAN)
+
+
+## `at`, or the place nearest above or below it where a word `half` large to each side touches no window of a room.
+func _off_windows(at: Vector2, half: Vector2) -> Vector2:
+	var windows: Array[Rect2] = []
+	for id: String in rig.climb().rooms():
+		var box := rig.room_box_px(id)
+		if box.has_area() and box.position.is_finite() and box.size.is_finite():
+			windows.append(box.grow(half.y * 0.4))
+	for i in SHIFTS:
+		var to := at + Vector2(0.0, half.y * 0.5 * ceilf(i * 0.5) * (1.0 if i % 2 == 0 else -1.0))
+		var word := Rect2(to - half, half * 2.0)
+		if not windows.any(func(w: Rect2) -> bool: return w.intersects(word)):
+			return to
+	return at
 
 
 ## From afar the names stand under each other right of the Core, each with a thin line to its length: over it they would lie on the rooms and on each other.

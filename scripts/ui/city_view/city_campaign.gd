@@ -16,6 +16,14 @@ const BOSS := "autoclave"
 ## The words under the sign of a picked place.
 const LESS_HEAT := "LESS HEAT"
 const HACK := "HACK"
+## What a place brings to every raid, by its kind: under its sign, and in a line as long as none of the kind was ever ours. The rules are in the raid's book.
+const BRINGS := {
+	"FREIGHT": ["CONTAINER", "Once a raid, drop a container"],
+	"HARBOR": ["BOAT", "A boat takes evidence away"],
+	"MARKET": ["ROADBLOCK", "A free roadblock every round"],
+	"POWER": ["LONG TRAPS", "Every trap lasts 1 step longer"],
+	"GARAGE": ["ROADBLOCK", "1 more roadblock every round"],
+	"RADIO": ["MORE TRAPS", "2 more traps every round"]}
 ## Why a run cannot start: the rules' reach, told by the names of the posts.
 const TOO_FAR := "TOO FAR FROM %s"
 const TAKEN_POST := "NOBODY STARTS FROM %s: IT IS TAKEN"
@@ -252,13 +260,22 @@ func _free() -> void:
 		var gives: Array[String] = []
 		if id != HQ:
 			gives.assign(["place", "level"])
-			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"])
+			var brings: Array = BRINGS.get(String(model.sites[place]["kind"]), []) if _rules.old_raid_out else []  # else what it gave the old raid
+			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"]) if brings.is_empty() else String(brings[0])
+			model.sites[place]["note"] = "" if brings.is_empty() or model.sites[place]["gives"] != brings[0] or _had(String(model.sites[place]["kind"])) else String(brings[1])
 		var hit := raid_to(place, who)
 		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else {"to": hit, "way": PackedVector2Array()}}  # by which way is not known before the rules have found it
 		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)
 		if power >= 0:
 			gives.append("boss")
 			model.free[place]["power"] = power
+
+
+## A place of this kind is ours, or was.
+func _had(kind: String) -> bool:
+	return _rules.c.sites.any(func(s: Dictionary) -> bool:
+		var at := place_of(String(s["id"])).x
+		return at != CityViewModel.THEIRS and model.sites.has(at) and String(model.sites[at]["kind"]) == kind and int(s["claimedAt"] if s.get("claimedAt") != null else 0) > 0)
 
 
 ## The rules' refusals `whys` in few words: from where it is too far.

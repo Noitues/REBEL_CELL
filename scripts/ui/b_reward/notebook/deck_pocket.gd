@@ -190,5 +190,5 @@ func _draw() -> void:
 		var sx: float = TEXT_INSET.x + f.get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px).x
 		draw_string(f, Vector2(sx, y2 + 2.0), str(to_n), HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_total_px, L.pen)
 	else:
-		draw_string(f, Vector2(TEXT_INSET.x, y2), "%d stickers" % to_n, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		draw_string(f, Vector2(TEXT_INSET.x, y2), Counted.of(to_n, "sticker"), HORIZONTAL_ALIGNMENT_LEFT, -1,
 			L.pocket_sum_px, L.pen)

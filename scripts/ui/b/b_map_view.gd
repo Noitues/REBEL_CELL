@@ -386,7 +386,7 @@ func _crew_cards() -> void:
 		p.add_theme_stylebox_override("panel", BHqLook.glass(Palette.TEXT_LO, Color(BMapLook.GLASS, 0.5)))
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		var l1: Label = _txt("%d SLOTS" % free, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+		var l1: Label = _txt(Counted.of(free, "SLOT"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 		l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var l2: Label = _txt("recruit at HQ", UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true)
 		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -501,7 +501,7 @@ func _build_stack_sheet() -> void:
 	var vs: Vector2 = _vs()
 	sh.size = Vector2(BMapLook.STACK_W, vs.y - BMapLook.TOP_H - BMapLook.STACK_MARGIN * 2.0)
 	sh.position = Vector2((vs.x - sh.size.x) * 0.5, BMapLook.TOP_H + BMapLook.STACK_MARGIN)
-	sh.setup("Slap Stack", StickerSheet.of_deck(gs, op), _stack_page)
+	sh.setup("Deck", StickerSheet.of_deck(gs, op), _stack_page)
 	sh.back_pressed.connect(close_stack)
 	sh.page_turned.connect(func(p: int) -> void: _stack_page = p)
 	add_child(sh)

@@ -50,7 +50,7 @@ func _pile_h(ts: float) -> float:
 func set_counts(deck: int, discard: int) -> void:
 	deck_count = deck
 	discard_count = discard
-	UiTip.note(self, "Deck: %d cards to draw. Discard: %d cards (shuffled back in when the deck runs out)." % [deck, discard])
+	UiTip.note(self, "Deck: %s to draw. Discard: %s (shuffled back in when the deck runs out)." % [Counted.of(deck, "card"), Counted.of(discard, "card")])
 	queue_redraw()
 
 

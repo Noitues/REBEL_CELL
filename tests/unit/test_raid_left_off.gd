@@ -22,7 +22,7 @@ func after_all() -> void:
 
 
 ## The game with a raid called; `left`: as its save had it.
-func _open(left: Dictionary = {}) -> void:
+func _open(left: Dictionary = {}, seen: Array = []) -> void:
 	if is_instance_valid(_game):
 		_game.free()
 	_game = BGame.new()
@@ -48,6 +48,7 @@ func _open(left: Dictionary = {}) -> void:
 	g.heat_add(g.K.lv(g.cr.heat_mark_levers[HEAT_MARK]))
 	g.maybe_raid()
 	g.raid_left = left
+	g.raid_seen.assign(seen)
 	_game.refresh()
 
 
@@ -180,3 +181,58 @@ func test_the_save_brings_the_raid_that_was_left() -> void:
 		assert_eq((again as BCampaignSession).raid_left, g.raid_left)
 		assert_eq((again as BCampaignSession).digest(), g.digest())
 	BCampaignSession.dev_allowed = may
+
+
+## The board of the raid at hand, from the posts on.
+func _to_the_posts() -> RaidBoardView:
+	await BoundedWait.until(get_tree(), func() -> bool: return _page().raid != null and _page().raid.trip != null, PATIENCE)
+	if not _page().holds():
+		_page().sign_of(&"raid").pressed.emit()
+		_page().raid.trip.coming.to_the_posts.emit()
+	await BoundedWait.until(get_tree(), _on_the_board, PATIENCE)
+	return _page().raid.trip.board
+
+
+func test_the_campaign_keeps_what_a_raid_has_shown() -> void:
+	await _open()
+	var digest := _game.gs.digest()
+	var board := await _to_the_posts()
+	assert_false(board.event.seen.has("FLASHOVER"), "a new campaign has seen nothing")
+	board.event.took({"what": RaidBoardEvent.NAME, "name": &"FLASHOVER", "dives": true}, board._frame)
+	board.event.took({"what": RaidBoardEvent.TRAP, "name": &"FOAM", "dives": true}, board._frame)
+	var seen := _game.gs.raid_seen.duplicate()
+	assert_true(seen.has("FLASHOVER") and seen.has("FOAM"), "at once, not when the raid is over")
+	assert_eq(_game.gs.digest(), digest, "no rule knows of it")
+	await _open(JSON.parse_string(JSON.stringify(_live().left_off())), JSON.parse_string(JSON.stringify(seen)))  # left in the middle, and back
+	board = await _to_the_posts()
+	assert_true(board.event.seen.has("FLASHOVER") and board.event.seen.has("FOAM"), "the board is told")
+	assert_eq(_game.gs.raid_seen, seen, "and nothing is lost")
+	_game.new_campaign(3)
+	assert_eq(_game.gs.raid_seen, [] as Array[String], "another campaign has its own")
+
+
+func test_a_save_keeps_what_was_seen_and_an_older_one_has_seen_nothing() -> void:
+	var g := BCampaignSession.new_campaign(2)
+	assert_false(BCampaignSave.save(g).has("raid_seen"))
+	var digest := g.digest()
+	g.raid_seen.assign(["FLASHOVER", "JAM"])
+	assert_eq(g.digest(), digest)
+	var d := BCampaignSave.save(g)
+	for told: Array in [[d["raid_seen"], ["FLASHOVER", "JAM"]], [null, []], ["broken", []], [["JAM", 7, null], ["JAM"]]]:
+		var one := d.duplicate(true)
+		one["raid_seen"] = told[0]
+		if told[0] == null:
+			one.erase("raid_seen")
+		var again: Variant = BCampaignSave.load_save(BCampaignSave.from_text(BCampaignSave.to_text(one)), null, null, BCitySource.map_for)
+		assert_true(again is BCampaignSession, str(again))
+		if again is BCampaignSession:
+			assert_eq(Array((again as BCampaignSession).raid_seen), told[1])
+			assert_eq((again as BCampaignSession).digest(), digest)
+
+
+func test_a_board_of_no_campaign_leaves_no_trace_in_one() -> void:
+	await _open({}, ["JAM"])
+	var practice := RaidBoardEvent.new(RaidBoardView.LOOK)
+	practice.learn("FLASHOVER")
+	assert_eq(_game.gs.raid_seen, ["JAM"] as Array[String])
+	assert_false(BCampaignSave.save(_game.gs).get("raid_seen", []).has("FLASHOVER"))

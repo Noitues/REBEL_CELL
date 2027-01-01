@@ -22,5 +22,5 @@ void fragment() {
 	float most = max(paint.r, max(paint.g, paint.b)), white = min(paint.r, min(paint.g, paint.b)) / max(most, 0.001);
 	paint = mix(paint, most * mix(tone.rgb, vec3(1.0), 0.22), max(white * 0.85, tone.a)); // a tube has a colour, also where it is brightest
 	vec3 c = paint * min(emit, 1.15 / max(most, 0.001)) * (on > 12.0 ? 1.0 : 0.35 + 1.6 * step(0.5, fract(on * 0.4)));
-	ALBEDO = ws_haze(ws_night(c * 1.15, dark) * ws_power(at.xz), VERTEX.z, at.y * 10.0);
+	ALBEDO = ws_haze(ws_night(c * 1.15 * (1.0 - street_aside), dark) * ws_power(at.xz), VERTEX.z, at.y * 10.0);
 }

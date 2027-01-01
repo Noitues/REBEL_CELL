@@ -97,3 +97,15 @@ func test_a_cue_list_has_one_name_after_the_movement() -> void:
 	assert_eq(RaidBoardCues.faults({&"A": [{"on": "called", "do": "look", "look": "cause+moon"}, out]}).size(), 1)
 	for key: StringName in [&"FLASHOVER", &"FLASHOVER_LATER"]:
 		assert_true(LOOK.list(key).any(func(q: Dictionary) -> bool: return q["do"] == "name"), key)
+
+
+func test_a_name_shown_before_the_raid_was_left_stays_on_the_map_after_it() -> void:
+	var two := _sprung(1, ["FLASHOVER"])
+	var e := _event(["FLASHOVER"])
+	e.tell_again(two)
+	assert_eq(e.of(two[0], two[1])["length"], RaidBoardEvent.Length.AGAIN)
+	watch_signals(e)
+	e.learn("FLASHOVER")
+	assert_signal_not_emitted(e, "learned", "it is known")
+	e.learn("CRUSH")
+	assert_signal_emitted_with_parameters(e, "learned", [["FLASHOVER", "CRUSH"] as Array[String]])

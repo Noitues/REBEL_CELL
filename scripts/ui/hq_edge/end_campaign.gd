@@ -93,7 +93,7 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 	d.boss_name = _boss_name()
 	d.cell_number = c.seed
 	d.exploits_held = c.hacks.size()
-	d.exploits_total = gs.cr.hacks.size()
+	d.exploits_total = gs.hacks_about().size()
 	d.heat = c.heat
 	d.heat_max = gs.K.lv("heatMax")
 	d.heat_marks.assign(c.fired)

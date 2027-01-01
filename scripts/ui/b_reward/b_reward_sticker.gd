@@ -104,6 +104,10 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 var fx: StickerFx = null
 ## The snapshot's margin round the body (the tilt, the die-cut rim and the shadow).
 const BODY_MARGIN := 28.0
+## The paper rim a sticker with a spray has round its own: its face this far out, so much lighter that its edge is white.
+const RIM_PX := 4.0
+const RIM_STEPS := 16
+const OVER_WHITE := 40.0
 
 
 func _ready() -> void:
@@ -267,7 +271,13 @@ func _paint_at(ci: CanvasItem, origin: Vector2) -> void:
 	if fw_data != null:   # FWB15b: the kit face stands in for the silhouette, icon, name and plate (it carries its own paper die-cut)
 		if fw_face != null:
 			var side_px: float = minf(body.x, body.y) * FW_FACE_SHARE
-			ci.draw_texture_rect(fw_face, Rect2(Vector2.ONE * side_px * -0.5, Vector2.ONE * side_px), false)
+			var at := Rect2(Vector2.ONE * side_px * -0.5, Vector2.ONE * side_px)
+			if halo_layer != null and halo_layer.visible:  # a wider paper rim: a blue sticker sank into its blue spray
+				var paper := Palette.NO_TINT * OVER_WHITE
+				paper.a = 1.0
+				for i in RIM_STEPS:
+					ci.draw_texture_rect(fw_face, Rect2(at.position + Vector2.from_angle(TAU * i / RIM_STEPS) * RIM_PX, at.size), false, paper)
+			ci.draw_texture_rect(fw_face, at, false)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	# CO2 batch 1: the selection is the pencil loop (SelectionLoop, set_halo), no acid glow round the die-cut

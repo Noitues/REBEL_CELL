@@ -1,6 +1,18 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, importer = the Campaign B importer (tools/import_b, runs in the full suite and with --tier importer), deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
+		"res://tests/unit/test_counted.gd": {
+			"seconds": 0.1,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_run_end_at_hq.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_page.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_life4_traffic.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1890,7 +1902,7 @@
 			"tier": "fast"
 		},
 		"res://tests/integration/test_play_by_mouse.gd": {
-			"seconds": 195.0,
+			"seconds": 150.0,
 			"tier": "full"
 		},
 		"res://tests/unit/test_raid_backfire_leaves.gd": {
@@ -1945,10 +1957,6 @@
 			"seconds": 15.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_b_run_end_at_hq.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
 		"res://tests/integration/test_b_run_end.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
@@ -1973,6 +1981,10 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_saves_go_on.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_b_upgrades.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1991,10 +2003,6 @@
 		},
 		"res://tests/unit/test_raid_from_city.gd": {
 			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b_city_page.gd": {
-			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b_levels.gd": {
@@ -2043,6 +2051,10 @@
 		},
 		"res://tests/unit/test_b_doors.gd": {
 			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_plain_start.gd": {
+			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b_first_start.gd": {

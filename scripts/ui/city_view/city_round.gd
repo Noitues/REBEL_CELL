@@ -108,8 +108,8 @@ func rise_from_hq(ours: Array[int], there: Callable) -> void:
 
 
 ## The raid on `board` belongs to this round: when it is left the way back plays. `raid`: the id its houses were prepared under
-## (`CityMeshes.prepare_near`). `after_of`: the city after it, `func(record: RaidOverRecord) -> CityViewModel`.
-func raid_on(board: RaidBoardView, raid: String, after_of: Callable) -> void:
+## (`CityMeshes.prepare_near`). `after_of`: the city after it, `func(record: RaidOverRecord) -> CityViewModel`. `again`: the campaign has had a raid before.
+func raid_on(board: RaidBoardView, raid: String, after_of: Callable, again: bool = false) -> void:
 	board.go_pressed.connect(func() -> void:
 		if not board.at_end():
 			return
@@ -118,10 +118,10 @@ func raid_on(board: RaidBoardView, raid: String, after_of: Callable) -> void:
 			_hq_falls(record, board, raid)
 		else:
 			board.leave_board())
-	board.left.connect(_raid_left.bind(board, raid, after_of), CONNECT_ONE_SHOT)
+	board.left.connect(_raid_left.bind(board, raid, after_of, again), CONNECT_ONE_SHOT)
 
 
-func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, after_of: Callable) -> void:
+func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, after_of: Callable, again: bool) -> void:
 	if fallen(record):
 		_hq_falls(record, board, raid)
 		return
@@ -143,6 +143,7 @@ func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, afte
 		over.queue_free()
 		over = null
 		free.emit(), CONNECT_ONE_SHOT)
+	over.again = again
 	over.play(view, board, raid, view.model, after, ends, record.marks)
 
 

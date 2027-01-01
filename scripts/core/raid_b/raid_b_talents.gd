@@ -113,7 +113,7 @@ static func note_trap(s: RaidBState, t: RaidBTrap) -> void:
 		if fits and not _QUIET.has(talent.id) and at(s, talent.id, t.corner):
 			if talent.id == "HAGGLE":
 				s.haggled += s.rules.haggle
-				note(s, talent.id, "+%d credits" % s.rules.haggle, t.corner)
+				note(s, talent.id, "+%s" % Counted.of(s.rules.haggle, "credit"), t.corner)
 			else:
 				note(s, talent.id, talent.title, t.corner)
 	var more := more_at(s, t.kind, t.corner)

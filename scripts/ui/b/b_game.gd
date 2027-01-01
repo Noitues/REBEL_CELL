@@ -75,7 +75,7 @@ static func fight_cover_size() -> Vector2:
 static func warm_covers() -> void:
 	var covers: Array[Array] = [ClosedNotebook.cover_of("ROSTER", NotebookCoverArt.STYLE_ROSTER, NotebookLook.shared().closed_size)]
 	covers.append_array((_res(HQ_PATH) as GDScript).call("covers"))
-	covers.append(ClosedNotebook.cover_of("SLAP STACK", NotebookCoverArt.STYLE_ROSTER, fight_cover_size()))
+	covers.append(ClosedNotebook.cover_of("DECK", NotebookCoverArt.STYLE_ROSTER, fight_cover_size()))
 	NbCoversAhead.start(covers)
 
 
@@ -1293,6 +1293,10 @@ func _set_view(sc: Script) -> void:
 				(view as BCityPage).play_raid())
 			(view as BCityPage).raid_noted.connect(func(left: Dictionary) -> void:
 				gs.raid_left = left
+				if autosave:
+					save_game(true))
+			(view as BCityPage).raid_saw.connect(func(seen: Array[String]) -> void:
+				gs.raid_seen = seen
 				if autosave:
 					save_game(true))
 			(view as BCityPage).raid_done.connect(refresh)

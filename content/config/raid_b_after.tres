@@ -47,6 +47,18 @@ upgrade_needs = Dictionary[String, PackedStringArray]({
 "GAS": PackedStringArray("FIRE"),
 "LIGHTS": PackedStringArray("DARK")
 })
+first_words = Dictionary[String, String]({
+"BONFIRE": "CAR FIRE shuts the corners beside it too.",
+"LOOSE": "Move 3 more roadblocks a round while they walk.",
+"DOOR": "JAM turns back whoever walks in, instead of holding them.",
+"NIGHT": "BLACKOUT reaches further and lasts longer.",
+"DOUBLE": "Each round, one trap you place counts double.",
+"WIRES": "Once a raid, one trap goes off by itself.",
+"LIFT": "One more container a raid to drop on a street.",
+"TALK": "One more FALSE ORDERS a raid.",
+"GLUE": "One more FOAM or JAM a raid.",
+"GAS": "One more CAR FIRE a raid."
+})
 upgrades_won = true
 site_picks = PackedInt32Array(0, 1, 1)
 talents_out = PackedStringArray("LEARN", "TRAINER")
