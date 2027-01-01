@@ -17,6 +17,9 @@ signal intent(move: String)
 ## FWB9: true when a street run drives the fight (no launcher fight is made; plays go up as `intent`).
 var bound: bool = false
 
+## It is made before its time (`FightPageAhead`): the guide, which begins to speak when it is shown, waits for `come_on`.
+var ahead: bool = false
+
 var controller: FwFightController = null
 var view: FwFightView = null
 ## FWB36: the guided first fight's coach (sticker + arrow + SKIP), above the fight; shown only while the fight is a guided one.
@@ -87,6 +90,27 @@ func bind(state: FwState, content: FwContent) -> void:
 	start(ctl)
 
 
+## The first half of `bind`, for a page that is made ahead: only the ring. `refresh` brings the rest.
+func bind_ring(state: FwState, content: FwContent) -> void:
+	controller = FwFightController.new()
+	controller.content = content
+	controller.state = state
+	controller.changed.connect(refresh)
+	_wheel_stamp = JSON.stringify(FwFight.digest(state))
+	view.show_first_wheel(controller.model())
+
+
+## The page that was made ahead is shown now.
+func come_on() -> void:
+	ahead = false
+	if _wheel_stamp != JSON.stringify(FwFight.digest(controller.state)):
+		refresh()
+	else:
+		_show_guide()
+	for card in view.hand_cards():
+		card.sync_hover()
+
+
 ## Shows a fight run by `ctl` (the flow test and the launcher come in here).
 func start(ctl: FwFightController) -> void:
 	if controller != null and controller.changed.is_connected(refresh):
@@ -106,7 +130,8 @@ func refresh() -> void:
 		if not _hold_wheel:
 			view.show_wheel(controller.model())
 	view.show_hud(hud_data())
-	_show_guide()
+	if not ahead:
+		_show_guide()
 
 
 ## FWB36: the guided fight's sticker and arrow for the fight as it is now (hidden in any other fight).

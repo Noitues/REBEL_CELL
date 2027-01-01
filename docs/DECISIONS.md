@@ -22634,3 +22634,9 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **The reward's ring no longer draws every frame** after the first fight of a run (since batch 32).
 - **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
 - Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
+
+## 2027-01-01: The page of a fight is made while the camera flies in (group end)
+- It was built, filled and drawn for the first time in the one picture in which it was due (118 to 153 ms here). `FightPageAhead` makes it in about ten pieces, one in a picture, as soon as the way into the room begins; it lies in its frame unseen and deaf until `BGame._show_fw` takes it. Who comes earlier (a press that skips the way) gets the rest done at once; with reduced effects nothing is made ahead.
+- The guide of the first fight begins to speak only when the page is shown.
+- The pen on the ring takes its width from the scale at which it is laid. The first ring of a fight has always been laid before the page was fitted to the window, and is so here too: the picture is the same. In any window other than 1920 x 1080 every later ring has a thinner pen than the first; that was so before and is not touched.
+- The end stamp's shader is made once, not three times for every fight.
