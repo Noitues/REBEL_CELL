@@ -1,5 +1,40 @@
 # Reports of the raid-clock helper, newest first
 
+## Batch 33: all seven of mine with the contact held, finished at `b3c8f83d5`
+
+**Take `b3c8f83d5`** (it holds `64b87dbeb`). The whole raid set ran once, on the commit before it (`aea1fd2cb`): 716 tests, **1 failing**, 1 pending. The one that failed was my own BLIND PANIC test ("one short shot, no stream of fire"). The last commit mends it and touches only BLIND PANIC, its numbers and that test. After it I ran `test_raid_voice` (35 of 35) and `test_raid_board_event` (24 of 24). I did not run the whole set again on `b3c8f83d5`.
+
+**The rule, for all combos** (`9220de22f`, hook in look data, debris, gunfire, stage, marks, beads): from shortly before the name until it goes, the light and the sparks of the blow go on at 5 % of their pace. The ring is thin, stands half a second and fades to 40 %. The dots have a pale rim and no black ground. answer's and hold's combos get this too, for lights they make with `debris.flash`, `debris.sparks`, `stage.strike` and `gunfire`. I have not looked at theirs.
+
+**The critic's changes:**
+1. CRUSH: foam stays round their feet; a light and sparks where the edge lies on the armour.
+2. ROADBLOCK FOR GOOD: the truck stays tilted, nose under the container; its sparks stand. There is dust at the hit, but it hardly shows under the name.
+3. SPILL: stripes bright, some lamps burn on, the tank is gone. In the still under the name the stall's roof just touches the upper edge.
+4. MUTINY: the one who turned has violet signs; the commander's guns are down; larger hit star; no lamp post at the leg. No neon front.
+5. BLIND PANIC: the shot stands from muzzle to back under the name; the broken lamp hangs outside the two of them.
+6. MARKET DAY: three carts; the lights go round the body as well; loose bulbs are darker than the taut string.
+7. WIPEOUT: the light stays where the front wheel sits in the foam.
+
+"The rest a band darker" I did not change: the city steps back as much as before.
+
+**Flash limit, first length, measured at 24 pictures a second** (limit 25 %, light; red is under 1 % in all):
+
+| Combo | worst window | from |
+|---|---|---|
+| CRUSH | **36.8 %** | 3.83 s, the digits and the camera leaving |
+| ROADBLOCK FOR GOOD | 7.2 % | |
+| WIPEOUT | **28.1 %** | 1.50 s, foam and bike moving |
+| SPILL | 11.2 % | |
+| MUTINY | **29.8 %** | 2.62 s, the shield breaks and its pieces fly |
+| MARKET DAY | **51.4 %** | 2.00 s, camera move over the striped carts |
+| BLIND PANIC | 24.2 % | just under |
+
+In the four that are over, about as many points get brighter as darker in the same picture for most of that second. That fits hold's reading (detail under a moving camera), but it is not proved. One real flash: the stall in MARKET DAY goes white once (21 % of the picture brighter, 0.2 % darker at 1.83 s). The later length was not measured. I changed nothing for the limit.
+
+Hooks: `4e854c909`, `9220de22f`, `365470bf3` (wreck, boxes, broken stall, bulbs). Tests changed: the BLIND PANIC shot may now be seen as long as its name stands, but in its own time it is still under 0.4 s, and it is not seen without the name for longer than that; the truck's tail now ends at `TAIL * STAYS`, not flat; WIPEOUT's tests are rewritten for the new fall; one new test for the rule.
+
+Pairs: `films/round5/after/NNa_` and `NNb_` for 01, 02, 03, 04, 08, 09, 11.
+
 ## Batch 32: MARKET DAY, BLIND PANIC and WIPEOUT, finished at `64b87dbeb`
 
 **Take `64b87dbeb`.** Whole raid set on it: 715 tests, 0 failing, 1 pending.
