@@ -938,7 +938,7 @@ func test_the_sign_of_the_site_keeps_its_place() -> void:
 				if marks.aimed_at(i) < 0 or marks.frame()["phase"] in ["crew", "done"] or marks._over_now or marks.site_r(i) <= marks.look.site_px * marks.k() * 1.01:
 					continue
 				var by := marks.off_corner(i)
-				assert_lte(maxf(absf(by.x), absf(by.y)), marks.ring_r(i) * 2.0 * RaidBoardMarks.MOST_OFF + 0.1, "%s %d" % [q[0], f])
+				assert_lte(maxf(absf(by.x), absf(by.y)), marks.ring_r(i) * 2.0 * RaidBoardSignPlace.MOST + 0.1, "%s %d" % [q[0], f])
 				by /= marks.k()  # all signs grow with the map
 				places[i] = places.get(i, by)
 				assert_almost_eq(by, places[i], Vector2.ONE * 0.1, "%s %d: it does not wander" % [q[0], f])
@@ -970,6 +970,26 @@ func test_the_red_line_stops_before_a_roadblock() -> void:
 				if marks.aimed_at(i) >= 0 and marks.heaps.life_px(called) > 0.0 and marks.later.has_area() and not marks._over_now:
 					assert_false(marks.heaps.name_box(marks.site_pixel(i), called).intersects(marks.later.grow(4.0)), "%s %d: the plate is off the cards" % [raid, f])
 	assert_gt(ends, 5)
+
+
+## The place of the site's sign is looked for over several pictures: it is the one it would find at once, and then the sign goes there.
+func test_the_sign_looks_for_its_place_over_several_pictures() -> void:
+	var view := _view("last", 37)
+	var marks := view.marks
+	var i := range((view.model.data["sites"] as Array).size()).filter(func(n: int) -> bool: return marks.aimed_at(n) >= 0 and marks.off_corner(n) != Vector2.ZERO)[0] as int
+	var at_once := marks.off_corner(i)
+	marks._placed.clear()
+	marks._glides = true  # as when the camera comes down
+	assert_eq(marks.off_corner(i), Vector2.ZERO, "not found yet: on its corner")
+	var turns := 0
+	while not marks._placed.has(i) and turns < 100:
+		marks._process(0.02)
+		marks.off_corner(i)
+		turns += 1
+	assert_between(turns, 2, 20)
+	for n in 60:
+		marks._process(0.02)
+	assert_almost_eq(marks.off_corner(i), at_once, Vector2.ONE * 0.1)
 
 
 ## No sign lies on another, neither in a crowd nor from one crossing to the next: they stand beside each other, or a number says how many.
