@@ -2,6 +2,26 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
 
+## 33. Your five small points for 34: work `c8009ecc2`, built ahead on end's unfinished board
+
+You have not named end's finished hash yet, so this stands on their `639b6d3a4` (WIP). When you name it I merge that in; it should be a small step. Nothing here is meant for 33.
+
+**For 33, already with end:** `7284e792e`. I measured what I had added: finding the place of the site's sign took up to 220 ms in one picture, once a raid. Now about 4 ms a picture at most, spread over several; 16 ms in all in the worst recorded raid. The places are the same; in one raid one differs by 10 px. Headless on this machine, not a real graphics card.
+
+Stills: `films/map_34_planning.jpg`, `map_34_first_turn.jpg`, `map_34_last_turn.jpg`, `map_34_last_turn_later.jpg`. Before: the new side of `films/pairs/small_*`.
+
+1. **Cyan streets** in play are as bright as before. Only the street right under the red line is dimmer.
+2. **The pointer** is a thick white line with a dark edge, its dot larger.
+3. **Ozzy's light**, picture and name cover neither the ring, a roadblock, a sticker nor the red line. Ozzy stands at the nearest free place and keeps it while it is free. In the last turn that place is further up, between the two JAM stickers, and the light crosses the cyan street there.
+4. **Stacked stickers** on the red line fan out beside the street, each with a short pointer to its crossing. A click works on the sticker and on the crossing. A sticker that is not in a stack stays on its crossing, also on the red line (FOAM in the first turn).
+5. **Our HQ:** the line goes round the pink sign with a gap.
+
+Finding a place for Ozzy or for a stack takes about 1 ms, when the map changes.
+
+**Checks:** the raid, world and city regression ran on `9693fe38f`, one merge earlier: two tests failed, both from end's unfinished state. With end's next commit merged in, those two and the groups round them pass, 54 of 54. I have not run the whole regression again on `c8009ecc2`; I do that on the finished hash. Joined game played through for the stills: no script error. Not run: the pre-commit check, the full suite, the content validation. Signs in motion not watched.
+
+The cards that count up to 10 in my stills (report 32) are still there; I have not looked into it.
+
 ## 32. Your six small things on end's joined board: work `c6b44f722`
 
 Starts from end's `132eba053` (hub, answer, hold, walls, speed; its message says WIP, and it was their newest when I finished). One file had a real conflict, where roadblocks lie; I kept end's version and moved my clearance into it.
