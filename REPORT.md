@@ -1,5 +1,11 @@
 # Reports of group "end", newest first
 
+## Where I stand (03:15 UTC): all five joined, tests green; still to come: flash and stills of the twelve, final times
+
+`572d8da33` on `claude/helper-end` = hub 1ed323f75 + answer 0b18b513f + hold add5c252b + clock 0e4c89d37 + walls 7284e792e + my cost work. **Not the final hash yet**, about an hour and a half of runs to go.
+
+**The counts up to 10 in the hand: found.** Not the capture tool, and the rules do not give too much: **the card said a wrong number.** The RADIO MAST's free traps are for all kinds together, and every kind with none in hand showed the whole pool: 10 left read as JAM 10, FOAM 10, CAR FIRE 10, BLACKOUT 10. It came with the hub (cityraid's 8758f23b1, meant so there); walls' base was older. Evidence: in 15 raids of campaigns played by the rules no kind ever went over 4 in hand, all of it brought, given by an upgrade or bought. Such a card now says 1 and stays lit; the mast's own cards say how many there are. Test and DECISIONS changed, cityraid told. Yours to turn round if you want it otherwise.
+
 ## The joined raid board: hub 1ed323f75 + answer f0b4e6a22 + hold 447c6a4dd + walls eff451274 + its cost (tests still running)
 
 Hash so far: **132eba053 (lab on top)** on `claude/helper-end`. **Where I stand (01:45 UTC):** four of five joined, measured, pixel-compared; 68 scripts of the raid set ran on it without a failure. Left: hold add5c252b, clock b3c8f83d5, walls 7284e792e (walls' own newest, in place of c6b44f722), answer 0b18b513f, then tests once, flash and stills of the twelve, the hand's counts. About 3 hours on this machine, most of it runs. I push each step.
