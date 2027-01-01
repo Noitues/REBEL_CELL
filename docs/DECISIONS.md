@@ -22640,3 +22640,9 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
 - On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
 - When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
+
+## 2027-01-01: Batch 36 (orchestrator)
+- Joined: firstnight (a later evening by hand, three mends), end (the city comes back after a raid without a jerk), hold (what stands on a cut-down roof sinks into it; no red disc under a machine).
+- **A panel opened with the mouse hears its stickers.** Since 30 December the panel kept back every release of the mouse button, not only that of the press that opened it. A test now opens each panel by its sticker and presses inside.
+- **After the last raid no raid is announced.**
+- Given out from the later evening's list: the last raid names all it comes for; places we can take back look open; open places nobody reaches are shown quietly with where one reaches them from; SKIP skips the implant too.

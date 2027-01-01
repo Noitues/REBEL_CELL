@@ -3,7 +3,7 @@
 One page that says which version of everything counts today, where it is, and what it replaced.
 **Read this before any other document, plate or screen.** When another document disagrees with this page, this page wins and the other one gets fixed.
 
-Last checked: 2027-01-01 with batch 35 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
+Last checked: 2027-01-01 with batch 36 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
 
 ## How it is kept true
 1. **The newest word of the designer wins**, whatever file it is in. Then this page, then the browser build (rules only), then the newest approved plate (look only), then everything else.
