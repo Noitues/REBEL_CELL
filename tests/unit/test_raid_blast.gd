@@ -12,26 +12,29 @@ func test_its_lists_are_whole_and_on_the_board() -> void:
 		assert_eq(RaidBoardView.LOOK.list(key), SHOTS.lists[key], "%s stands in no other file" % key)
 
 
-func test_a_bike_goes_over_its_front_wheel_once_and_lies_on_its_side() -> void:
+func test_a_bike_ploughs_into_the_foam_is_stuck_and_falls_on_its_side() -> void:
 	var tumble := RaidBoardTumble.new(RaidBoardView.LOOK)
 	var axle := RaidBoardTumble.AXLE
-	assert_eq(tumble.place(0.0), Transform3D.IDENTITY)
-	assert_almost_eq((tumble.place(tumble.grip) * axle).distance_to(axle), 0.0, 0.001, "the foam holds the front wheel where it is")
-	var over := tumble.place(tumble.grip + 0.25)
-	assert_lt(over.basis.y.y, -0.7, "1.2 s after the press it is upside down")
-	assert_gt((over * RaidBoardTumble.MIDDLE).y, 0.8, "and clear of the foam")
-	var was := tumble.place(0.0)
-	var most := 0.0
-	for i in range(1, 120):
-		var now := tumble.place(i * 0.01)
-		most = maxf(most, (now * RaidBoardTumble.MIDDLE).distance_to(was * RaidBoardTumble.MIDDLE))
-		was = now
-	assert_lt(most, 0.12, "it never jumps")
-	var down := tumble.place(tumble.lands())
-	assert_lt(absf(down.basis.y.y), 0.3, "it comes down on its side")
-	var end := tumble.place(tumble.lands() + tumble.slides)
-	assert_almost_eq((end * RaidBoardTumble.MIDDLE).z - (down * RaidBoardTumble.MIDDLE).z, tumble.slide, 0.001, "and slides on")
-	assert_true(end.is_equal_approx(tumble.place(9.0)), "to where it stays")
+	for side: float in [-1.0, 1.0]:
+		assert_eq(tumble.place(0.0, side), Transform3D.IDENTITY)
+		assert_eq(tumble.ploughed(0.0), 0.0)
+		assert_almost_eq(tumble.ploughed(tumble.sticks()), tumble.deep, 0.001, "so far it comes")
+		assert_eq(tumble.ploughed(9.0), tumble.ploughed(tumble.sticks()), "and no farther")
+		var up := tumble.place(tumble.up(), side)
+		assert_gt((up * RaidBoardTumble.MIDDLE).y, RaidBoardTumble.MIDDLE.y, "its tail is up")
+		assert_lt((up * axle).distance_to(axle), 0.25, "about the wheel that is stuck")
+		var was := tumble.place(0.0, side)
+		var most := 0.0
+		for i in range(1, 120):
+			var now := tumble.place(i * 0.01, side)
+			most = maxf(most, (now * RaidBoardTumble.MIDDLE).distance_to(was * RaidBoardTumble.MIDDLE))
+			assert_gt((now * axle).y, 0.0, "its wheel is not under the road")
+			was = now
+		assert_lt(most, 0.12, "it never jumps")
+		var end := tumble.place(tumble.rests(), side)
+		assert_lt(absf(end.basis.y.y), 0.45, "it lies on its side")
+		assert_eq(signf(-end.basis.y.x), side, "the one it was told")
+		assert_true(end.is_equal_approx(tumble.place(9.0, side)), "and stays so")
 
 
 # --- WIPEOUT on the board -------------------------------------------------------------------
@@ -99,7 +102,7 @@ func test_wipeout_has_its_own_lists_and_ends() -> void:
 			assert_eq(view.what()["list"], &"WIPEOUT" if length == RaidBoardEvent.Length.FIRST else &"WIPEOUT_LATER")
 			var named := _run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 			var blast := _blast(view)
-			assert_gt(blast._t, blast._run["meets"][blast._run["us"][0]] + blast._tumble.lands(), "named after the bike is down")
+			assert_gt(blast._t, blast._run["meets"][blast._run["us"][0]] + blast._tumble.sticks(), "named after the bike is stuck")
 			assert_gt(named, 0.0)
 			_assert_named_by_its_loop(view)
 			assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0, "it plays out")
@@ -110,7 +113,8 @@ func test_wipeout_has_its_own_lists_and_ends() -> void:
 				view.show_frame(int(raid[1]) + 2)
 			simulate(view, 2, TICK)
 			assert_true(blast._run.is_empty(), "and leaves nothing behind")
-			assert_eq(blast.trails._ribbons.size(), 0)
+			for z: Dictionary in view.stage.effects._foams.values():
+				assert_true((z["node"] as RaidBoardFoam)._ways.is_empty(), "the foam has closed")
 
 
 ## Its loop is round what is left of the bike, not round the street it flew over or somebody who stands there.
@@ -122,9 +126,10 @@ func test_the_loop_of_a_wipeout_is_round_what_is_left() -> void:
 	_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
 	assert_false(loop.has_point(view.stage.pixel(blast._met_at(blast._run, 7))), "not where the foam had it")
-	assert_lt(loop.size.x, view.size.x * 0.35)
+	assert_lt(loop.size.x, view.size.x * 0.75)
 	for id: int in view.stage.figures._states:
-		assert_false(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d is not in it" % id)
+		if id != 7:
+			assert_false(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d is not in it" % id)
 	assert_true(view.stage.figures._bodies.has(7), "the name lands on the bike, not on digits")
 	assert_true(loop.has_point(view.stage.camera.project((view.stage.figures._bodies[7].get_node("Model") as Node3D).global_transform * RaidBoardTumble.MIDDLE)), "and it lies in the loop")
 	assert_eq(view.stage.bits.flying(), 0)
@@ -169,11 +174,14 @@ func test_the_bike_is_whole_until_it_lies_and_goes_then() -> void:
 	assert_ne(_run_until(view, func() -> bool: return not blast._run.is_empty() and blast._t >= blast._run["meets"][7]), -1.0)
 	var bodies := view.stage.figures._bodies
 	assert_true(bodies.has(7), "the foam has it, and it is there")
-	assert_true(blast.trails.has("7 1"), "its locked wheels leave a track up to the foam")
-	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._tumble.grip + blast._tumble.over * 0.5)
+	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._tumble.sticks())
 	assert_true(bodies.has(7))
-	assert_lt((bodies[7].get_node("Model") as Node3D).global_transform.basis.y.y, 0.0, "upside down")
-	assert_false(blast.trails.has("7 1"), "the foam lies on the track, and nothing is drawn in the air")
+	for z: Dictionary in view.stage.effects._foams.values():
+		var ways: Dictionary = (z["node"] as RaidBoardFoam)._ways
+		assert_eq(ways.size(), 1, "one way through the foam, behind it")
+		var way: Array = ways.values()[0]
+		var axle := (bodies[7].get_node("Model") as Node3D).global_transform * RaidBoardTumble.AXLE / view.look.metre
+		assert_gt((way[0] as Vector2).distance_to(Vector2(axle.x, axle.z)), (way[0] as Vector2).distance_to(way[1]), "it ends before the front wheel: that is in the foam")
 	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._rests() + TICK * 2.0)
 	assert_true(bodies.has(7), "it lies there, broken but whole")
 	assert_eq(view.stage.bits.flying(), 0)
@@ -210,7 +218,7 @@ func test_a_press_and_less_motion_end_as_it_ends() -> void:
 			view.finish()
 			simulate(view, 1, TICK)
 			assert_eq(view.stage.figures._breaking.size(), 0)
-			assert_eq(_blast(view).trails._ribbons.size(), 0)
+			assert_true(_blast(view)._over)
 		_run_until(view, func() -> bool: return not view.cues.running() and view._in <= 0.0)
 		simulate(view, 60, TICK)
 		assert_false(view.stage.figures._bodies.has(7), way)

@@ -620,6 +620,22 @@ func named() -> bool:
 	return _word_left > 0.0
 
 
+## The name stands or is about to: the blow stays at its height.
+func at_peak() -> bool:
+	return _word_left > look.peak_ends and _word_wait < look.peak_from and not _circled().is_empty()
+
+
+## The loop steps back once it was seen, so that the blow in it is the brightest.
+func _fade_loops() -> void:
+	if stage.near() <= 0.5:
+		return
+	for i in _loop_ids.size():
+		var m := _call.mark("combo%d" % _loop_ids[i])
+		if m != null and i < _loop_since.size():
+			var up := minf(-_word_wait - look.loop_after, _loop_since[i] - look.loop_next)
+			m.modulate.a = lerpf(1.0, look.loop_rest, smoothstep(0.0, look.loop_fades, up - look.loop_stands))
+
+
 ## Seconds until the combo is named: it hangs on the first of its units that is reached, else on the blow.
 func _count_word(delta: float) -> void:
 	_word_wait -= delta
@@ -1409,6 +1425,8 @@ func _process(delta: float) -> void:
 	if looped != _looped and still:
 		_looped = looped
 		_lay_pencil()
+	_fade_loops()
+	stage.props.debris.still = at_peak()
 	if _word_left > 0.0 and _word_wait <= 0.0 and not hold_words:
 		_word_left -= delta
 		var last := reaches().y + look.loop_next + look.loop_stay  # the last loop is seen too
@@ -1438,7 +1456,7 @@ func _see_what_moves(delta: float) -> void:
 		if _drawn_for.is_empty() or here.slice(IN_HAND, IN_HAND + 6) != _drawn_for.slice(IN_HAND, IN_HAND + 6):
 			stir(ANSWERS)  # a part may answer it
 		_drawn_for = here
-	var moves := _stirs > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0 or _t - _placed_t < look.site_moves or not _seeks.is_empty()
+	var moves := _stirs > 0.0 or _word_left > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0 or _t - _placed_t < look.site_moves or not _seeks.is_empty()
 	_happens = moves or _happened  # one picture more, for where it comes to rest
 	_happened = moves
 	_stirs -= delta
@@ -1510,7 +1528,7 @@ func _lay_pencil() -> void:
 			var n := _loop_ids[i]
 			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or _taken(RaidBoardPart.CROWD) or begun.has("combo%d" % n)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
 				_edges["combo%d" % n] = _loop_line(loops[i], 3 + n)
-				_call.stroke("combo%d" % n, [_edges["combo%d" % n]], GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, 3 + n, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+				_call.stroke("combo%d" % n, [_edges["combo%d" % n]], GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, 3 + n, stage.near() > 0.5, look.loop_thin if stage.near() > 0.5 else 1.0)  # on the map a finer line: the ring is small there
 	for p in parts:
 		p.pencils(_call)
 	_lay_end()
@@ -1786,8 +1804,6 @@ func _draw_under() -> void:
 		if not missing.has(ROUTES):
 			route.draw_bed(_under)
 		_works()
-	for z: Dictionary in _now["dark"]:
-		_dark(z, tilt)
 	for z: Dictionary in (_now["jams"] as Array) if stage.near() < 0.5 else []:  # up close the cars say it
 		for n: float in z["area"]:
 			_shut(_at(int(n)), look.jam)
@@ -1981,16 +1997,6 @@ func _burns(corner: int) -> bool:
 	return false
 
 
-## The edge of a BLACKOUT: a dashed ring of moon blue where the windows go out.
-func _dark(z: Dictionary, tilt: float) -> void:
-	var at := model.corners[int(z["at"])]
-	var r := stage.px(stage.reach_of(z))
-	_under.draw_set_transform(stage.pixel(at), 0.0, Vector2(1.0, tilt))
-	for i in 40:
-		_under.draw_arc(Vector2.ZERO, r, TAU * i / 40.0, TAU * (i + 0.55) / 40.0, 5, Color(look.dark, 0.8), 2.5 * k(), true)
-	_under.draw_set_transform(Vector2.ZERO)
-
-
 ## A corner or street nobody enters: a cross of hazard tape.
 func _shut(at: Vector2, color: Color) -> void:
 	var r := 26.0 * k()
@@ -2163,7 +2169,7 @@ func _draw_edges() -> void:
 		var line: PackedVector2Array = _edges[key]
 		var part := PencilShapes.trim(line, PencilShapes.length_of(line) * m.wiped_share, PencilShapes.length_of(line) * m.progress)
 		if part.size() > 1:
-			_over.pen.draw_polyline(part, Palette.VINYL_EXTRUDE, m.width() + look.loop_edge * 2.0 * size.y / 1080.0, true)
+			_over.pen.draw_polyline(part, Color(Palette.VINYL_EXTRUDE, m.modulate.a), m.width() + look.loop_edge * 2.0 * m.width_share * size.y / 1080.0, true)
 
 
 ## Mark `key` of a part's pencil runs along `line` (px): the dark under it.
@@ -2786,8 +2792,6 @@ func _drawn(out: Dictionary) -> Array[Vector2]:
 ## City points in the picture where foam, flames and lamp posts make room: the units, those who are about to be out, the containers.
 func _in_the_way() -> Array:
 	var all: Array = stage.props.boxes.ground() + _doomed.map(func(q: Dictionary) -> Vector2: return q["from"]) + _spots.values()
-	for p in parts:  # first: only so many find room
-		all = (p.keeps_clear() as Array) + all
 	var seen := stage.room().grow(stage.px(look.body_high * stage.bulk))
 	return all.filter(func(p: Vector2) -> bool: return seen.has_point(stage.pixel(p)))
 
@@ -2880,7 +2884,10 @@ func _stand(delta: float) -> void:
 	var shine := stage.figures.torches.duplicate()
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
-	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [], _tall())
+	var bare: Array = Array(stage.bared)
+	for p in parts if stage.near() > 0.5 else [] as Array[RaidBoardPart]:
+		bare.append_array(p.keeps_clear())
+	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [], _tall(), bare)
 	stage.keep_in_sight(_drawn(out))
 
 

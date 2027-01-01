@@ -303,6 +303,35 @@ func test_a_combo_is_played_in_the_order_of_what_happens() -> void:
 		assert_eq(_held_by(view, id), "FIRE", "unit %d" % id)
 
 
+func test_the_blow_stays_at_its_height_while_its_name_stands_and_the_loop_steps_back() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
+	view.show_frame(i - 1, true)
+	view.show_frame(i)
+	var debris := view.stage.props.debris
+	_run_on(view, 8.0, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+	assert_true(debris.still, "a name stands")
+	debris.flash(Vector3.ZERO, 1.0)
+	debris.sparks(Vector3.ZERO, 3, Vector3.RIGHT)
+	var light: Dictionary = debris._flashes.back()
+	var spark: Dictionary = debris._stones.back()
+	_run_on(view, 1.0, func() -> bool: return view.marks._edges.size() > 0)
+	var mark := view.marks._call.mark(view.marks._edges.keys()[0])
+	assert_eq(mark.modulate.a, 1.0, "the loop is there to be seen")
+	assert_eq(mark.width_share, view.look.loop_thin)
+	_run_on(view, view.look.loop_stands + view.look.loop_fades + 0.05, func() -> bool: return false)
+	assert_almost_eq(mark.modulate.a, view.look.loop_rest, 0.001, "and steps back")
+	assert_true(debris.still)
+	assert_true(debris._flashes.has(light), "its light burns yet, long after it would have gone out")
+	assert_lt(float(light["t"]) / RaidBoardDebris.FLASHING, 0.5)
+	assert_true(debris._stones.has(spark))
+	assert_lt(float(spark["t"]), RaidBoardDebris.LIE, "its sparks are in the air")
+	_run_on(view, 6.0, func() -> bool: return not view.marks.named())
+	assert_false(debris.still, "with the name it goes on")
+	_run_on(view, RaidBoardDebris.FLASHING + 0.1, func() -> bool: return false)
+	assert_false(debris._flashes.has(light))
+
+
 func test_a_press_finishes_what_plays() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())

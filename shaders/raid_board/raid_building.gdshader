@@ -80,7 +80,8 @@ void fragment() {
 	vec3 kept = vec3(0.0);
 	if ((sunk > 0.6 && UV2.y > 3.5) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot
 	if (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens
-	float dark = rb_dark(at.xz), unlit = rb_out(at.xz, low);
+	vec2 whose = from_mid.z > 0.0 ? at.xz - from_mid.xy * metre : at.xz; // a house goes dark as one
+	float dark = rb_dark(whose), unlit = rb_out(whose);
 	dark = max(dark, unlit * 0.45);
 	vec3 base = rb_linear(COLOR.rgb) * mix(0.75, 1.35, rb_hash(vec2(UV2.x, 3.0)));
 	// whose ground it is colours the map; in the street walls are the grey and brown of what they are built of
@@ -285,10 +286,10 @@ void fragment() {
 		from_up = rb_floor(from_up, at.xz, rc_time(TIME));
 		col = mix(from_up, col, stuff);
 	}
-	col *= 1.0 + 1.6 * stuff * rb_dying(at.xz) * step(0.25, max(col.r, max(col.g, col.b)));
+	col *= 1.0 + 1.6 * stuff * rb_dark_next(whose) * step(0.25, max(col.r, max(col.g, col.b)));
 	col = rb_night(col, dark * stuff);
-	col *= 1.0 + 3.0 * (1.0 - stuff) * rb_dark_edge(at.xz).x; // on the map a block flares up before it is out
-	col *= mix(1.0, mix(0.28, 0.22, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
+	col *= 1.0 + 3.0 * (1.0 - stuff) * max(rb_dark_next(whose), 0.8 * rb_dark_hem(whose)); // on the map a block flares up before it is out
+	col *= mix(1.0, mix(0.12, 0.13, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	col += kept;
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_on_wall(rb_fire_on(at, normalize(out_dir), rc_time(TIME))) * 2.4 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);

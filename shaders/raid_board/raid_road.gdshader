@@ -150,9 +150,8 @@ void fragment() {
 	vec3 from_up = rb_linear(far_tone) + mix(vec3(0.95, 0.42, 0.1), rb_quarter_tube(at.xz, 0.5), 0.8 * step(0.75, lively)) * (0.09 + 0.09 * lively) * map_light * (1.0 - dark);
 	from_up = rb_floor(mix(from_up, dot(from_up, vec3(0.3, 0.5, 0.2)) * vec3(0.35, 0.55, 0.85), step(0.0001, floor_box.z)), at.xz, rc_time(TIME)); // under the map only the plan has a colour
 	col = mix(from_up * (kind == WALK ? 0.7 : 1.0), col, stuff);
-	vec2 edge = rb_dark_edge(at.xz) * stuff;
-	col = kind == LAMP ? col : rb_night(col, dark * stuff) * (1.0 + 1.5 * edge.x) + vec3(0.10, 0.22, 0.34) * edge.y;
-	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.0, 14.5, 14.0) : torch > 0.9 ? vec3(5.8, 6.1, 6.6) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff);
+	col = kind == LAMP ? col : rb_night(col, dark * stuff) * (1.0 + 1.5 * stuff * rb_dark_next(at.xz));
+	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz)) * mix(1.0, 0.2, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.5, 14.0, 12.4) : torch > 0.9 ? vec3(6.2, 6.0, 5.4) : (torch > 0.4 ? vec3(3.3, 3.2, 3.0) : vec3(1.5, 1.45, 1.4)), step(0.1, torch) * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, torch > 1.1 ? 0.75 : 0.33);
 	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, normalize(eye.xz), damp, rc_time(TIME)) + (at.y > 0.4 ? vec3(0.0) : rb_mirrored(at.xz, normalize(INV_VIEW_MATRIX[2].xz), rc_time(TIME))), stuff);
 	ALBEDO += (min(seen, vec3(0.2)) * 3.0 + 0.05) * rb_struck_street(at.xz, normalize(eye.xz), damp) * stuff;

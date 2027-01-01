@@ -22459,6 +22459,13 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - The Steam Deck's own first-start settings go with it: it is a pad machine.
 - The merge driver for `strings.csv` is gone: run `python tools/git/merge_drivers.py install` once more, or remove `merge.rc-csvkeys` from `.git/config`; leaving it does no harm.
 - `tools/cleanup` stays until every open branch has run it, then it goes.
+
+## 2026-12-31: The raid's foam, sparks, dust and light come up to its fire (orchestrator, after two blind critics)
+- Foam is one body with a relief (`RaidBoardFoam`, `raid_foam_body.gdshader`, relief drawn by `tools/art/raid_foam_heaps.py`): torn wet edge with bubbles, a crest and spray where it comes; fire runs through it as a white-hot line and leaves torn dark tongues, no round holes. `stage.effects.carve(key, from, to, wide)` lets something go through it.
+- Sparks start where something was struck, fly an arc, bend, bounce twice and go out (`raid_spark.gdshader`, one mesh for all). They and every flash light the machines round them (`RaidBoardDebris.lit`), unless a greater light does.
+- Dust is thin, dark at its foot, torn, lit by the shops beside it, and never before what was hit.
+- Light on the street is broken by the wet asphalt and drawn out towards the camera; on a machine it comes round the edges. The machines had never had the fires at all (`fire_spots` went to the city only); now they do.
+- BOOMERANG: the trap's own sticker comes back only as the camera leaves; a bent violet arrow on the foam says that they were sent back. FLASHOVER: the camera stays a little farther off, so that the loop crosses nobody.
 ## 2026-12-31: ROSTER on the table: one BACK, POSTS with photos (runend's walk through the game)
 - One BACK on the screen, the table's: it leaves somebody's pages first, then puts the book away. The stickers that turn the leaves stand beside the spine, clear of the signs of PAUSE, HQ and CREW.
 - POSTS shows our people as photos with where they are, and calls the sites by their names; two sites of one district are numbered. With no site taken yet it says so in one line.
@@ -22537,3 +22544,21 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Whoever holds the site** stands at the nearest place at its upper side where light, picture and name cover neither the sign's ring nor the red line, a roadblock or a sticker, and stays there while it is free.
 - **The red line** keeps a gap to our HQ's pink sign, so that it is not taken for the goal. The pointer from the site's sign to its corner is thicker.
 - **The place of the site's sign** is looked for over several pictures, not in one.
+## 2026-12-31: ONE HAND, the shared buttons (orchestrator said yes to all four of ONE_HAND.md section 5)
+- A button's look comes from what it is for: `BVerb.button(word, use, in_row)`; three fills, three sizes (66 / 45 / 27 at 1080).
+- The safe answer of a dialog is **white**, no longer yellow (ART_BIBLE 2.10 changed). LEAVE loses its rainbow. ISSUE becomes TAKE.
+- A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
+- Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
+
+## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
+- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
+- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
+- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
+
+## 2027-01-01: Five raid moments after the blind pairs (group answer, for batch 33)
+Ordered by the orchestrator from the blind comparison; the pictures are described in `docs/storyboards/raid/` (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`).
+- **BLACKOUT**: whole houses go dark, from close and on the map; the blue ring is gone in both. On the map the houses beside the dark have all their lights on: that is its reach. Lamps sit on heads and shine where these look.
+- **JAM**: after the hit the camera draws back to the queue. 0.7 s longer the first time, 0.6 s later.
+- **KILL SWITCH**: bolt, visor, knees, ground, and only then 0s and 1s. The large machine gets smaller rather than hide a sign, a site or a trap.
+- **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
+- **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
