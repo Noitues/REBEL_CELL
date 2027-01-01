@@ -17,7 +17,7 @@ Hash so far: **132eba053 (lab on top)** on `claude/helper-end`. **Where I stand 
 
 The aim of a third is met on the map, in a turn and while planning nearly; **down in the street it is half, not a third**: I go on there.
 
-**The picture is the same**: stills of both versions at the same moments, pixel by pixel, 0 pixels different: wipeout (10 moments), drop (9), busy (9), dark (9), wipeout with reduced motion (map, plan, event, end). On the way this found two faults of mine (a sign one picture behind, a sign that stayed away), mended before this hash. Reduced motion is compared too, and the raid's end.
+**The picture is the same**: stills of both versions at the same moments, pixel by pixel, 0 pixels different: wipeout (10 moments), drop (9), busy (9), wipeout with reduced motion (map, plan, event, end). On the way this found two faults of mine (a sign one picture behind, a sign that stayed away), mended before this hash. Reduced motion is compared too, and the raid's end.
 
 **Foam from another thread** is the same body: it is worked out by the same lines from the same numbers, no randomness; the stills of WIPEOUT lie in the middle of it.
 
