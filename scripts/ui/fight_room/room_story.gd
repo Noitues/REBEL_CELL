@@ -25,7 +25,7 @@ const SPLINTER: Array[float] = [0.36, 0.62, 0.64, 1.22]
 ## How broad the light on a broken edge is, BU.
 const RIM := 0.055
 ## CUSTOM0.w of what shines of a room's one lit thing: `route_room.gdshader` gives it neither the room's tint nor the dark of a fight.
-const TANK_LIGHT := 0.42  ## the liquid round a tank's tenant: darker than the tenant
+const TANK_LIGHT := 0.55  ## the liquid round a tank's tenant: darker than the tenant
 const COIL_TURNS := 0.30  ## how far what lies coiled up turns to each side, radians
 const ICE_GROWS := 0.26  ## how much higher than they stand the crystals of a locker grow
 const CRACK: Array[float] = [-0.10, 0.16, -0.06, 0.22, 0.02, 0.18]  ## a crack down an egg: where it turns, shares of the egg's half width
@@ -363,7 +363,7 @@ func _eggs() -> void:
 		var hatched := row != 3 - _layout
 		for i in 3:
 			var foot := at + Vector3((i - 1.0) * wide * 0.29, row * high + 0.08, deep * 0.22)
-			_one_egg(foot, wide * 0.135, high * 0.66, hatched, row * 3 + i, 0.55)
+			_one_egg(foot, wide * 0.135, high * 0.66, hatched, row * 3 + i, 0.26)
 	var edge := _spot(-1.0, wide * 0.5, _depth * 0.24 + deep * 0.5 + 0.03) + Vector3.UP * (high * (1 + _layout) + 0.02)
 	for i in 5:  # it ran down over the shelf below
 		var x := (i / 4.0 - 0.5) * wide * 0.8
