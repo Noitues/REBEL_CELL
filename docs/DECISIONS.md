@@ -22563,6 +22563,13 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
 
+## 2027-01-01: What holds, third round (blind round: 8 of 12)
+- **Dust** has its old flat look again, without an ink line; round a burst roadblock it wraps the bumper. The star stands before everything, where the bumper meets the wall, and sparks fly on ahead of the blow. Where it burns no dust rises.
+- **Burnt ground** is the old fine char; a few cracks glow. No plates.
+- **On a cut house** tank, hut and fans come down with the roof, whole, and go.
+- **Foam:** hollows are teal, never black; fewer loose beads. Who stands in it keeps its foam until the blow has come (it was gone as soon as the blow was on its way, and the walker floated).
+- **CAR FIRE** lights who stands by it more strongly; plates and ink stay.
+
 ## 2027-01-01: ONE HAND in the raid's own pages (group hold, batch 34)
 - **What happened is print, not vinyl:** a combo's name, CELL HOLDS / ALL BURNED and PRACTICE are `RaidPrint` (one ink in a frame, `RubberStamp`'s lettering). It comes down and goes like a `RaidSticker`. Over the city it has a dark ground and full ink, worn only at its edge; on paper the ink is our green.
 - **Buttons:** GET OUT (the safe answer), BACK, SKIP and KEEP NOTHING are white, the last three in the size for going; pink stays for START, STEP, NEXT and STAY.

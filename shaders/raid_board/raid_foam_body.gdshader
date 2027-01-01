@@ -142,18 +142,6 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * seen;
 }
 
-// Plates with cracks between them: x = the plate's own number, y = how far `p` is from its crack.
-vec2 plates(vec2 p) {
-	vec2 cell = floor(p);
-	float a = 9.0, b = 9.0, id = 0.0;
-	for (int i = 0; i < 9; i++) {
-		vec2 c = cell + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
-		float l = distance(p, c + 0.1 + 0.8 * vec2(rb_hash(c + 5.0), rb_hash(c + 27.0)));
-		if (l < a) { b = a; a = l; id = rb_hash(c + 41.0); } else b = min(b, l);
-	}
-	return vec2(id, b - a);
-}
-
 void fragment() {
 	float by = 9.0; // how far the next machine is (1: at its hollow's edge)
 	for (int i = 0; i < 12; i++) {
@@ -180,17 +168,17 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	float grain = rb_noise(lies * 0.8) - 0.5;
 	lit += grain * 0.03;
-	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.52 ? vec3(0.76, 0.87, 0.89) : (lit > 0.2 ? vec3(0.37, 0.52, 0.57) : vec3(0.1, 0.18, 0.23)))); // three flat tones, and the dark under a lip
+	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.52 ? vec3(0.76, 0.87, 0.89) : (lit > 0.2 ? vec3(0.37, 0.52, 0.57) : vec3(0.19, 0.32, 0.38)))); // three flat tones, and the dark under a lip
 	// between the lumps it is open: wet and dark, its edge drawn in ink
 	vec4 heap = relief(lies, close);
 	float gap = min(heap.y * 1.1, heap.x - 0.06) + grain * 0.06 + 0.25 * (1.0 - smoothstep(0.05, 0.3, ran)) + 0.2 * calm; // fresh foam has none yet
-	if (close > 0.5 && !bubble && gap < 0.26) col = gap < 0.1 ? tone * vec3(0.13, 0.22, 0.26) : (gap < 0.17 ? ink * 0.6 : tone * vec3(0.3, 0.45, 0.5));
+	if (close > 0.5 && !bubble && gap < 0.26) col = gap < 0.1 ? tone * vec3(0.2, 0.34, 0.39) : (gap < 0.17 ? tone * vec3(0.15, 0.27, 0.32) : tone * vec3(0.3, 0.45, 0.5));
 	// its skin: small bubbles, seen where the light turns
 	float pore = length(off) / r;
 	bool froth = relief(mid * cell, close).x < 0.42 || own < 0.1; // it gathers in the folds
 	if (!bubble && close > 0.5 && froth && own < 0.7 && pore < 0.9) col *= pore > 0.66 ? 0.72 : 1.12;
 	if (dot(normalize(vec3(off.x, r * 0.8, off.y)), normalize(vec3(-0.5, 0.75, 0.42))) > 0.985 && (bubble || froth && own < 0.7)) col = tone * 1.35;
-	if (!bubble && t < 0.05) col = mix(ink, tone * 0.3, 0.45); // where it meets the street it is thin and dark
+	if (!bubble && t < 0.05) col = mix(ink, tone * vec3(0.24, 0.38, 0.43), 0.8); // where it meets the street it is thin and dark
 	if (bubble && pore > 0.86 * (0.55 + 0.6 * rim) && off.y > -r * 0.2) col *= 0.45;
 	float dirt = relief(lies * 1.4 + 60.0, 1.0).z;
 	col *= dirt > 0.66 && lit < 0.8 ? vec3(0.82, 0.8, 0.76) : vec3(1.0);
@@ -215,12 +203,9 @@ void fragment() {
 			float ash = rb_noise(lies * 1.1 + 31.0), lives = step(0.75 * smoothstep(0.35, 0.85, heat), rb_noise(lies * 0.3 + 17.0)); // what has burnt is dull and flaky, and glows on only here and there
 			crust = mix(crust, ash > 0.62 ? vec3(0.15, 0.125, 0.115) : (ash > 0.4 ? vec3(0.075, 0.058, 0.052) : vec3(0.03, 0.022, 0.02)), smoothstep(0.5, 0.8, heat));
 			col = hole < 0.9 ? (ash > 0.55 ? vec3(0.05, 0.036, 0.032) : vec3(0.02, 0.014, 0.014)) : (hole < 1.0 && lives > 0.5 ? mix(vec3(1.3, 0.5, 0.05), vec3(0.42, 0.06, 0.01), smoothstep(0.3, 0.95, heat)) : crust);
-			if (heat > 0.5 + 0.25 * ragged) { // what has burnt breaks into plates, and glows in the cracks
-				vec2 plate = plates((lies + (vec2(rb_noise(lies * 0.5), rb_noise(lies * 0.5 + 9.0)) - 0.5) * 2.5) / 7.5);
-				float glowing = rb_noise(lies * 0.07 + 17.0);
-				col = plate.y > 0.13 ? (plate.x > 0.66 ? vec3(0.088, 0.07, 0.066) : (plate.x > 0.33 ? vec3(0.05, 0.038, 0.036) : vec3(0.026, 0.019, 0.02))) * (plate.y < 0.2 ? 1.7 : (ash > 0.66 ? 1.35 : 1.0))
-					: (glowing > 0.4 ? (plate.y < 0.06 ? vec3(1.35, 0.6, 0.08) : vec3(0.75, 0.16, 0.02)) : vec3(0.008, 0.005, 0.006));
-				hole = 1.0;
+			if (heat > 0.6) { // and here and there a crack still glows
+				float crack = abs(rb_noise(bent * 0.14 + 50.0) - 0.5) + 0.3 * abs(rb_noise(lies * 0.5 + 7.0) - 0.5);
+				if (crack < 0.035 && rb_noise(lies * 0.05 + 17.0) > 0.52) col = crack < 0.016 ? vec3(1.2, 0.5, 0.06) : vec3(0.55, 0.11, 0.015);
 			}
 			if (heat > 0.93 && hole < 0.62) discard;
 			float hot = q.y > 0.0 ? 0.05 : 0.055;

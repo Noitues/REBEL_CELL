@@ -11,7 +11,7 @@ const SLABS: Array[PackedScene] = [preload("res://assets/raid/props/slab0.glb"),
 const BROKEN: Array[PackedScene] = [preload("res://assets/raid/props/broken0.glb"), preload("res://assets/raid/props/broken1.glb"), preload("res://assets/raid/props/broken2.glb")]
 ## Lengths of a broken roadblock, of all its pieces.
 const HALVES := 5
-const HALF_FAR := 24.0
+const HALF_FAR := 15.0
 ## How fast a plate of armour flies on and up (world units a second, at full size).
 const PLATE_FAR := 60.0
 const PLATE_UP := 190.0
@@ -30,8 +30,6 @@ const EMBERS_FAR := 6.5
 const EMBER_AGES := Vector2(0.12, 0.36)
 const GO := 0.4
 const DUST_AT := 0.08
-## Dust that is thrown one way is spread so wide (radians).
-const DUST_FAN := 2.3
 ## Dust round something that came down starts so far out (shares of its half): it lies on what it hit, and would hide what is under its edge.
 const RIM_OUT := 1.3
 ## What is left of a roadblock lies this much longer.
@@ -101,9 +99,9 @@ static func mesh_of(scene: PackedScene) -> Mesh:
 	return _meshes[scene]
 
 
-## Dust rolls out from world point `at`; `share` = how much of a container's; of another `tone` it is smoke; `along`: it is thrown that way.
-func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color, along: Vector3 = Vector3.ZERO) -> void:
-	_cloud(at, share, tone, Vector3.ZERO, Vector3.ZERO, along)
+## Dust rolls out from world point `at`; `share` = how much of a container's; of another `tone` it is smoke.
+func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color) -> void:
+	_cloud(at, share, tone, Vector3.ZERO, Vector3.ZERO)
 
 
 ## Dust bursts out all round something that came down flat at world point `at`, from under its edges: it reaches `long` and `deep` from its middle.
@@ -111,7 +109,7 @@ func rim(at: Vector3, long: Vector3, deep: Vector3) -> void:
 	_cloud(at, 1.0, look.dust_color, long, deep)
 
 
-func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3, along: Vector3 = Vector3.ZERO) -> void:
+func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3) -> void:
 	var flat := long != Vector3.ZERO
 	var wide := look.dust_wide * bulk * share * look.metre * (look.number(&"RIM_WIDE") if flat else 1.0)
 	var big := look.dust_wide * bulk * look.metre * sqrt(share) * (look.number(&"RIM_BIG") if flat else 1.0)
@@ -121,19 +119,16 @@ func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = card
-	GlLight.fill(mm, roundi(look.dust_clouds * share * (1.6 if flat else 1.0)))
+	GlLight.fill(mm, roundi(look.dust_clouds * share))
 	for i in mm.instance_count:
 		var way := Vector2.RIGHT.rotated(TAU * i / mm.instance_count + RaidBoardEffects.luck(i)) * lerpf(0.35, 1.0, sqrt(RaidBoardEffects.luck(i + 50)))
 		var from := Vector3(way.x, 0, way.y) * wide * 0.3
-		if along != Vector3.ZERO:  # most of it ahead, fanned
-			way = Vector2(along.x, along.z).normalized().rotated((RaidBoardEffects.luck(i + 17) - 0.5) * DUST_FAN) * lerpf(0.15, 1.0, RaidBoardEffects.luck(i + 50))
-			from = Vector3(way.x, 0, way.y) * wide * 0.3
 		if flat:  # on its edge, and away from it
 			var on := way / maxf(absf(way.x), absf(way.y))
 			from = (long * on.x + deep * on.y) * RIM_OUT
 			way = Vector2(from.x, from.z).normalized() * lerpf(0.5, 1.0, RaidBoardEffects.luck(i + 50))
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + from))
-		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), big * lerpf(0.3, 1.15, pow(RaidBoardEffects.luck(i + 130), 1.5))))
+		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), big * lerpf(0.5, 0.95, RaidBoardEffects.luck(i + 130))))
 	var mat := ShaderMaterial.new()
 	mat.shader = DUST
 	mat.render_priority = DUST_ORDER
@@ -237,7 +232,7 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 			var turn := (float(i) / maxf(1.0, HALVES - 1.0) - 0.5) * 2.0 if half else (RaidBoardEffects.luck(i + 70) - 0.5) * 2.4
 			way = Vector2(along.x, along.z).rotated(turn * 1.15)
 		b.position = at + Vector3(way.x, 0.6, way.y) * (2.0 if not kind in ["FOAM", "EMBERS"] else lerpf(1.4, 2.2, RaidBoardEffects.luck(i + 11)))
-		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9) if not half else Vector3(0.3 * (i % 3), i * 2.3, 0.25 * (i % 2))
+		b.rotation = Vector3(i * 1.7, i * 2.3, i * 0.9) if not half else Vector3(0.5 + 0.4 * (i % 3), i * 2.3, 0.45 * (i % 2))  # broken, and on end
 		b.scale = Vector3.ONE * size
 		add_child(b)
 		var far := lerpf(12.0, 34.0, RaidBoardEffects.luck(i + 60)) * (0.6 if slab else 1.0) * lerpf(1.0, bulk * bulk, 0.9) * (0.5 if kind == "RAM" else FOAM_FAR if kind == "FOAM" else EMBERS_FAR if kind == "EMBERS" else 1.0) * (0.75 if along != Vector3.ZERO else 1.0)  # it stays round the place it came from

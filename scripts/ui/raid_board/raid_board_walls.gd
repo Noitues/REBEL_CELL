@@ -147,9 +147,11 @@ const SPARKS := 34
 func _burst(e: int) -> void:
 	var way: Vector3 = _blows.get(e, Vector3.ZERO)
 	_props.debris.throw(_props.at_street(e), look.chunks, "WALL", way)
-	_props.debris.flash(_props.at_street(e), 0.6)
-	_props.debris.sparks(_props.at_street(e) - way * look.wall_high * _props.bulk * look.metre * 0.3, SPARKS, -way)  # back, past what struck it
-	_props.debris.dust(_props.at_street(e) + way * look.wall_high * _props.bulk * look.metre * 0.4, 1.0, look.dust_color, way)
+	var high := look.wall_high * _props.bulk * look.metre
+	var met := _props.at_street(e) - way * high * 0.3  # where the bumper is
+	_props.debris.flash(met + way * high * 0.8 + _props.facing.z * high * 1.2 + Vector3.UP * high * 0.4, 0.6, look.impact, _props.facing.z)  # before all that flies
+	_props.debris.sparks(met + Vector3.UP * high * 0.3, SPARKS, way)  # on, ahead of what struck it
+	_props.debris.dust(_props.at_street(e) + way * high * 0.4, 1.0)  # at its foot, round the bumper
 	if _wrecks.has(e):
 		_shoved.append({"node": _wrecks[e], "way": way, "from": (_wrecks[e] as Node3D).position, "t": 0.0})
 		_wrecks.erase(e)

@@ -315,7 +315,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")).lerp(look.soot_stain, float(q.get("charred", 0.0))), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
 			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
-		var on_it: Vector2 = touched.call(q["at"]) if touched.is_valid() and low > 0.5 and not free else Vector2.ZERO
+		var on_it: Vector2 = touched.call(q["at"]) if touched.is_valid() and low > 0.5 else Vector2.ZERO  # until the blow has come it stands in it as before
 		if u["by"] == "FIRE" and int(u["hold"]) > 0 and not free:  # who burns has no foam on any more
 			on_it = Vector2(0.0, maxf(on_it.y, smoothstep(0.0, look.number(&"SOOT_AFTER"), float(st["since"]))) if low > 0.5 else 0.0)
 		st["charred"] = maxf(st.get("charred", 0.0), on_it.y)

@@ -68,7 +68,7 @@ lists = Dictionary[StringName, Array]({
 ]
 })
 numbers = Dictionary[StringName, float]({
-&"CLINGS": 0.38,
+&"CLINGS": 0.32,
 &"CLINGS_SCOUT": 0.3,
 &"CLINGS_TRUCK": 0.24,
 &"CLINGS_BIKE": 0.3,
@@ -83,7 +83,7 @@ numbers = Dictionary[StringName, float]({
 &"RIM_WIDE": 0.3,
 &"RIM_BIG": 0.5,
 &"SPLASH_OPEN": 0.3,
-&"SPLASH_DROPS": 16.0,
+&"SPLASH_DROPS": 10.0,
 &"SPLASH_LEAPS": 0.16,
 &"SPLASH_STAYS": 2.2,
 &"SPLASH_SINKS": 0.9,
