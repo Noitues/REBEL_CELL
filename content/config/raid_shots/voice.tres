@@ -301,6 +301,7 @@ numbers = Dictionary[StringName, float]({
 &"LAMP_BEHIND": 0.7,
 &"LAMP_ASIDE": 2.0,
 &"SHOT_NAMED": 0.13,
+&"SHOT_GOES": 0.15,
 &"SHOT_LASTS": 1.8,
 &"SHOT_STAR": 0.35,
 &"SHOT_ENDS": 1.0,

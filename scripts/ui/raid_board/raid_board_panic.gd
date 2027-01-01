@@ -14,6 +14,7 @@ var _t := INF  # seconds since the order; INF: none is on
 var _who: Array[int] = []  # those on foot, by id
 var _duel := {}  # who shoots whom; see `_choose`
 var _duel_in: Dictionary = {}  # the frame it is about
+var _fades := INF  # when the shot is over, once its name goes
 var _hit := false
 var _lamp: RaidBoardDeadLamp
 
@@ -33,6 +34,7 @@ func _rest() -> void:
 	_t = INF
 	_who.clear()
 	_hit = false
+	_fades = INF
 	view.stage.lamps.erase(&"bump")
 	if _lamp != null:
 		_lamp.queue_free()
@@ -271,7 +273,9 @@ func _shoots(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> void:
 	var kick := maxf(exp(-maxf(0.0, since) * 7.0), 0.4 - 0.4 * shies) if since >= 0.0 else 0.0
 	q["pose"] = {"stands": up, "gun": Vector3(-_n(&"AIM_UP") - 0.35 * kick + 0.5 * shies, -_n(&"AIM_ROUND"), 0.0) * up, "hip": Vector3(0.0, -0.14, 0.02 - 0.12 * kick - 0.08 * shies) * up,
 		"turn": Vector3(_n(&"AIM_BENT") - 0.3 * kick - 0.3 * shies, 0.0, 0.0) * up, "lead": Vector3(0.06, 0.0, 0.26) * up, "rear": Vector3(0.08, 0.0, -0.3) * up, "head": Vector3(0.1 - 0.2 * shies, 0.0, 0.0) * up}
-	var left := _n(&"SHOT_LASTS") - since
+	if _fades == INF and since > _n(&"SHOT_NAMED") * 2.0 and not view.stage.props.debris.still:  # it stands as long as its name does
+		_fades = _t + _n(&"SHOT_GOES")
+	var left := minf(_n(&"SHOT_LASTS") - since, _fades - _t)
 	if since < 0.0 or left <= 0.0 or view.stage.near() < 0.9:
 		return
 	var from := view.stage.figures.muzzle(id)
