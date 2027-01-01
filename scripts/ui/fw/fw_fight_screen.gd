@@ -137,7 +137,7 @@ func hud_data() -> Dictionary:
 	var hand: Array = []
 	for h in s.hand.size():
 		var card: FwCardData = c.cards[s.hand[h]]
-		hand.append({"id": s.hand[h], "name": TextDb.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
+		hand.append({"id": s.hand[h], "card": card, "name": TextDb.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
 			"readings": Array(card.readings), "playable": controller.playable(h)})
 	var legal: Array[int] = []
 	for slot: int in controller.legal_slots(controller.picked):

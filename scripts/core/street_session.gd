@@ -82,6 +82,8 @@ var fw_seam: FwSeamConfigData = null
 var fw_content: FwContent = null
 ## FWB38: this street's number in its campaign, 0-based: the count of streets the campaign started before it (set by BCampaignSession.start_street).
 var street_ord: int = 0
+## What each corp wedge of this street's elites and racks has more (below 0: less).
+var elite_hp: int = 0
 ## FWB36: the guided first fight is on screen (`fw` is it): it pays nothing, leaves the run alone, and SKIP or a finished fight goes on to the first room.
 var guided: bool = false
 ## SY31 (G4): the cell doctrine rules, for the boss that pays a doctrine pick instead of an implant (null = the layer is off).
@@ -370,8 +372,7 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	var op: BOperativeState = runner()
 	if fw_seam == null:
 		fw_seam = FwSeamConfigData.shipped()
-	if fw_content == null:
-		fw_content = FwContent.shared()
+	four_wedge()
 	var seed: int = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
 	# FWB37 (engine v26): the HQ boss fight reads the tier 3 sites the cell holds (each switches one ability off); every fight brings the bench
 	var held := PackedStringArray()
@@ -382,7 +383,7 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
 		rack = FwRack.of_street(c.seed, street_ord, fw_content.cfg)
 	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed,
-		held, bench_classes(op), rack, s.integrity_full, _stolen_edge(n))
+		held, bench_classes(op), rack, s.integrity_full, _edge(n))
 	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
 	c.fight = null
 	fs = null
@@ -392,8 +393,11 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	return _ok()
 
 
-## What the hacks take from the HQ's boss, as inputs of its fight: ARMOR its wedges' health, KILL the turn its enrage starts on.
-func _stolen_edge(n: StreetNodeState) -> Dictionary:
+## What the campaign adds to the fight at `n`, as its inputs: on the first street the elites' wedges have less health; the hacks take from the HQ's boss,
+## ARMOR its wedges' health, KILL the turn its enrage starts on.
+func _edge(n: StreetNodeState) -> Dictionary:
+	if n.is_elite():
+		return {"corp_hp_bonus": elite_hp}
 	if not c.fw_goods or n.type != StreetNodeState.T_BOSS:
 		return {}
 	return {"corp_hp_bonus": -K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0,
@@ -418,8 +422,7 @@ func start_guided() -> Dictionary:
 	var op: BOperativeState = runner()
 	if fw_seam == null:
 		fw_seam = FwSeamConfigData.shipped()
-	if fw_content == null:
-		fw_content = FwContent.shared()
+	four_wedge()
 	fw = FwStreetAdapter.start_guided(op, c.seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content)
 	guided = true
 	c.fight = null
@@ -1016,7 +1019,7 @@ func upgrade_targets(op: BOperativeState) -> Array:
 ## The four-wedge content.
 func four_wedge() -> FwContent:
 	if fw_content == null:
-		fw_content = FwContent.shared()
+		fw_content = FwContent.of_campaign(c)
 	return fw_content
 
 

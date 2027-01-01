@@ -193,6 +193,11 @@ or the mid RACK adds `heatElite` Heat. The reward is 3 cards (`rewardClass` of t
 when rich: elites and racks), 2 implants after an elite or rack, a POWER pick on the last tier 3 RACK (`bossPrep`) and the
 unique roll there.
 
+In a new campaign each corp wedge of an elite or rack fight has 2 less health on the first street (`first_street_elite_hp`);
+from the second street on, and on a later recruit's first one, they are as strong as ever. Eight rare powers (AMPLIFIER,
+CAPACITOR, CARRIER, DEADLINE, DEEP SCAN, INCUBATE, MOMENTUM, SIDE EFFECT) cost 0 and draw 1 when played; CAPACITOR gives 1
+more energy and DEEP SCAN 1 more card each turn, SIDE EFFECT deals 2 (`content/config/fw_card_changes.tres`).
+
 ### 4.4 Uniques and implants
 Every tier 3 RACK visit counts toward the unique roll; the chance is `uniquePct1/2/3` (33 / 66 / 100 %), one per
 campaign (`uniquePerCampaign`); the offer (`uniqueOffer` uniques) leads with the build that dominates the deck. A unique

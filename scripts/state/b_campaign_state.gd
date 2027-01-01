@@ -38,6 +38,8 @@ var w2: int = 0
 var fw_perks: bool = false
 ## The street's shop sells for the four-wedge deck (set by BCampaignSession.sell_four_wedge; a replay says from which input on).
 var fw_goods: bool = false
+## The netrun's fights are played with FwCardChangesData over the export (a campaign begun since there are any; `FwSeamConfigData.card_changes`).
+var fw_changes: bool = false
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true

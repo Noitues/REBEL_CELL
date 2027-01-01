@@ -1287,7 +1287,7 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 func _reward_sticker(pg: Control, key: String, at: Vector2, box: Vector2 = STICKER_SIZE) -> BRewardSticker:
 	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
 	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty()
-	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box)
+	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box, FwContent.of_campaign(gs.c))
 	st.position = at
 	pg.add_child(st)
 	return st

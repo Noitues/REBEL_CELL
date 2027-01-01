@@ -104,7 +104,7 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 	for i in o.buy.size():
 		var k := o.buy[i]
 		var why: Dictionary = gs.ss.shop_why("buy", k)
-		var card := BRewardSticker.new().setup(k, 0, _face(k), SHEET_SIZE)
+		var card := BRewardSticker.new().setup(k, 0, _face(k), SHEET_SIZE, gs.ss.four_wedge())
 		card.name = "Sheet_" + k
 		card.position = Vector2(SHEET_X + i * SHEET_PITCH, SHEET_TOP)
 		if card.halo_layer != null:
@@ -310,7 +310,7 @@ func _counter() -> void:
 	_counter_box(ctr, gs.c.offer)
 	if _book_open:
 		return
-	var nb := ShopC2OpenBook.new(_groups, _face)
+	var nb := ShopC2OpenBook.new(_groups, _face, gs.ss.four_wedge())
 	nb.name = "SlapStackNotebook"
 	nb.position = BOOK_AT
 	nb.pressed.connect(func() -> void:
@@ -390,7 +390,7 @@ func _cell(g: Dictionary) -> Control:
 	var cell := Control.new()
 	cell.name = "Cell_" + String(g["k"])
 	cell.custom_minimum_size = CELL
-	var st := BRewardSticker.new().setup(g["k"], 0, _face(g["k"]), STICKER_BOX)
+	var st := BRewardSticker.new().setup(g["k"], 0, _face(g["k"]), STICKER_BOX, gs.ss.four_wedge())
 	st.name = "Sticker"
 	st.position = STICKER_AT
 	cell.add_child(st)

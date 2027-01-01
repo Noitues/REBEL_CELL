@@ -228,7 +228,7 @@ func _strip(opt: Dictionary, y: float) -> float:
 		if x + CARD_SIZE.x > PAGE.x - PAD:
 			x = PAD + UiTheme.SP_M
 			yy += CARD_SIZE.y + ROW_GAP
-		var st := BRewardSticker.new().setup(cs.k, cs.up, null if ss.c.fw_goods else ss.K.card(cs.k), CARD_SIZE)
+		var st := BRewardSticker.new().setup(cs.k, cs.up, null if ss.c.fw_goods else ss.K.card(cs.k), CARD_SIZE, ss.four_wedge())
 		st.name = "Card_%d" % cid
 		st.position = Vector2(x, yy)
 		var mv: String = m

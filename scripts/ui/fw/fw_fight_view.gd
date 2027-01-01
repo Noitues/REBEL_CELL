@@ -527,7 +527,7 @@ func _show_hand(hand: Array, picked: int) -> void:
 		_faces[id] = null
 		if not FwCardView.has_art(id):
 			continue   # no kit art: the placeholder face stays
-		var tex: Texture2D = await FwCardView.baked_texture(self, id)
+		var tex: Texture2D = await FwCardView.baked_texture(self, id, row.get("card") as FwCardData)
 		_faces[id] = tex
 		_apply_face(id, tex)   # FWB20: always the hand shown NOW; a newer hand no longer drops the bakes still waiting
 

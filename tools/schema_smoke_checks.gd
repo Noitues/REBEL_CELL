@@ -2134,6 +2134,15 @@ func _fwb9_seam_config() -> int:
 	print("FWB9 shipped seam config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
 	if cfg == null or cfg.check(c).size() != 0 or cfg.netrun_fight != FwSeamConfigData.FIGHT_FOUR_WEDGE or not cfg.shop_goods:
 		return fails + 1
+	var changes := FwCardChangesData.shipped()
+	print("four-wedge card changes errors (expect 0): ", changes.check(c) if changes != null else "missing")
+	if changes == null or changes.check(c).size() != 0:
+		return fails + 1
+	var wrong := changes.duplicate(true) as FwCardChangesData
+	wrong.quick_powers.append("SPIKE")
+	if not ",".join(wrong.check(c)).contains("SPIKE"):
+		print("four-wedge card changes did not refuse SPIKE")
+		fails += 1
 	var bad: FwSeamConfigData = cfg.duplicate(true)
 	bad.netrun_fight = "waves"
 	bad.enemy_default = "nobody"

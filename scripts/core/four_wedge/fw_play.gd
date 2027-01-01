@@ -229,6 +229,7 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 			w.hw = true
 		else:
 			s.powers[k] = 1
+		FwFight.draw_n(s, c, int(c.draws.get(k, 0)))
 		if k == "LIFELINE":
 			s.integrity_shields += cfg.lifeline * FwPerks.pm(s)
 		# v21: ECHO CHAMBER after LIFELINE gives the missing shield now; FIRST STRIKE pays energy; the two "play" costs
