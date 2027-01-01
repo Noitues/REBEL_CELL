@@ -315,7 +315,7 @@ func pencils(call: PencilSet) -> void:
 	if _t == INF or flown() <= 0.0 or _way.size() < 2:
 		return
 	var line := curve()
-	call.stroke(KEY, [line] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN, flown(), _wiped, false, 3, true)
+	call.stroke(KEY, [line] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN, flown(), _wiped, false, 3, true, view.look.loop_thin if view.stage.near() > 0.5 else 1.0).modulate.a = view.marks.own_loop_shows()
 	view.marks.edge(KEY, line)
 
 
@@ -326,7 +326,7 @@ func draws(layer: StringName, on: Control) -> void:
 	if line.size() < 2:
 		return
 	var tone := view.look.trap_color(_kind)
-	var left := 1.0 - _wiped
+	var left := (1.0 - _wiped) * view.marks.own_loop_shows()
 	var px := on.size.y / 1080.0
 	for band in GLOW:
 		on.draw_polyline(line, Color(tone, band.y * left), band.x * px, true)

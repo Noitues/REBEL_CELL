@@ -626,7 +626,17 @@ func _fade_loops() -> void:
 		var m := _call.mark("combo%d" % _loop_ids[i])
 		if m != null and i < _loop_since.size():
 			var up := minf(-_word_wait - look.loop_after, _loop_since[i] - look.loop_next)
-			m.modulate.a = lerpf(1.0, look.loop_rest, smoothstep(0.0, look.loop_fades, up - look.loop_stands))
+			m.modulate.a = loop_shows(up)
+
+
+## How much (1 at first) a loop still shows that has stood for `up` seconds.
+func loop_shows(up: float) -> float:
+	return lerpf(1.0, look.loop_rest, smoothstep(0.0, look.loop_fades, up - look.loop_stands))
+
+
+## The same for a part's own loop under the name.
+func own_loop_shows() -> float:
+	return loop_shows(-_word_wait) if named() and stage.near() > 0.5 else 1.0
 
 
 ## Seconds until the combo is named: it hangs on the first of its units that is reached, else on the blow.

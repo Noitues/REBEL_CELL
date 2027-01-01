@@ -478,6 +478,9 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 		view.show_frame(raid[1])
 		var part := _boomerang(view)
 		var away := false
+		var low := false
+		var thin := INF
+		var faint := 1.0
 		var road := 0.0
 		var t := 0.0
 		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
@@ -499,8 +502,15 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 					return
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				assert_eq(part.flown(), 1.0, "first the loop, then the name")
+				var line := view.marks._call.mark(RaidBoardBoomerang.KEY)
+				if line != null:
+					low = view.stage.near() > 0.5
+					thin = line.width_share
+					faint = minf(faint, line.modulate.a)
 		assert_lt(t, 5.0, raid[0])
 		assert_true(away, "it flew")
+		assert_almost_eq(thin, view.look.loop_thin if low else 1.0, 0.001, "its loop is as thin as the others")
+		assert_almost_eq(faint, view.look.loop_rest if low else 1.0, 0.001, "and steps back like them")
 		assert_lt(road, view.look.road_half, "nobody is pushed out of the street on the way in")
 		var trap: Vector2 = view.model.corners[raid[2]]
 		var from: Vector2 = view.model.corners[raid[3]]
