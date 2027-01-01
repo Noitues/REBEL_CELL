@@ -22582,3 +22582,9 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 
 ## 2027-01-01: Can a raid get stuck? No (group end)
 - A played campaign stopped in a raid because the tool that played it gave up when everybody was posted and nobody was at the site they come for. A player posts somebody there and goes on; with everybody tied to other sites the raid begins without a holder. Both are played with the real mouse in `test_raid_by_hand`.
+
+## 2027-01-01: The page of a fight is made while the camera flies in (group end)
+- It was built, filled and drawn for the first time in the one picture in which it was due (118 to 153 ms here). `FightPageAhead` makes it in about ten pieces, one in a picture, as soon as the way into the room begins; it lies in its frame unseen and deaf until `BGame._show_fw` takes it. Who comes earlier (a press that skips the way) gets the rest done at once; with reduced effects nothing is made ahead.
+- The guide of the first fight begins to speak only when the page is shown.
+- The pen on the ring takes its width from the scale at which it is laid. The first ring of a fight has always been laid before the page was fitted to the window, and is so here too: the picture is the same. In any window other than 1920 x 1080 every later ring has a thinner pen than the first; that was so before and is not touched.
+- The end stamp's shader is made once, not three times for every fight.
