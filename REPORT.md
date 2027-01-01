@@ -1,3 +1,10 @@
+# Cut-down house through the WORLD: looked at, one mend: 94e224006 (on b348d7921)
+
+- **Right with your mend:** tube, awning and cut edge sit together, in ROADBLOCK FOR GOOD and BOOMERANG. Stills: `last/world_roadblock.png` (taken on b348d7921), `last/world_boomerang.png`.
+- **Not right:** a jump. In BOOMERANG, with the camera at rest, two boxes on a roof were whole in one picture and gone in the next (1.33 s). The World leaves things out by their corners, so nothing can fade there.
+- **Mended:** what stands on the roof sinks into it, over about four pictures at 24 a second, in the World and on the board's own city alike: `last/world_roof_six_pictures.png`. Two files: `raid_building.gdshader`, `world_shaders.gd`.
+- **Tests:** first_uses, raid_parts, world, raid_above, suite_integrity: 81 tests, 0 failing. Not the full suite. Filmed with the recorded raids opened in the World as in `raid_cost.gd`, not by playing a campaign.
+
 # THE HASH FOR 35: 17cab459f (your two mends; it replaces 9121ec94f)
 
 **Stills:** `last/boomerang_name.png`, `last/crush.png` (17cab459f, 24 frames a second).
