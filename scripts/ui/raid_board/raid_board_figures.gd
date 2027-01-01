@@ -258,14 +258,16 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
-		mat.set_shader_parameter(&"strike", strike)
+		mat.set_shader_parameter(&"strike", Vector4(strike.x, strike.y, strike.z, strike.w * float(q.get("heeds", 1.0))))
 		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
 		var shop := _shop_by(id, st, int(u["corner"]) if u.has("corner") else id, u["dark"], delta)
 		mat.set_shader_parameter(&"shop", shop)
-		if glows:
-			mat.set_shader_parameter(&"door_at", glow_at)
-			mat.set_shader_parameter(&"door_color", Vector3(glow_color.r, glow_color.g, glow_color.b))
+		if glows or q.has("glow_at") or st.get("own_glow", false):  # a light of its own goes before the one in the street
+			var tone: Color = q.get("glow_color", glow_color)
+			mat.set_shader_parameter(&"door_at", q.get("glow_at", glow_at))
+			mat.set_shader_parameter(&"door_color", Vector3(tone.r, tone.g, tone.b))
+			st["own_glow"] = q.has("glow_at")
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
