@@ -22475,4 +22475,5 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - New main scene `scenes/b/start.tscn`. Before the first picture 37,000 lines are read instead of 247,000; how, and the rule that keeps it so: TECH_SPEC, "The start".
 - The content is no longer read in `ContentRegistry._ready`, but after the title's city or when first asked for.
 - Measured without a card, exported: the city after 4.1 s instead of 9.7; the title's words after 17.4 s instead of 9.7, because drawing and reading share the
-  processor there. **Open until a real card has been measured:** whether the words come later there too. Back to the old start: `run/main_scene` in project.godot.
+  processor there. **Open until a real card has been measured:** whether the words come later there too. Until then the old way is the default
+  (`city_first` in `title_city_look.tres`, ruling of the orchestrator); it stays so if the words come more than 0.5 s later. Measured with `tools/start_minute.py`.

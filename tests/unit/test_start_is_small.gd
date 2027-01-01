@@ -112,9 +112,14 @@ func test_the_last_campaigns_end_is_found_without_the_rules() -> void:
 
 
 func test_what_goes_past_the_start_scene() -> void:
-	assert_false(GameStart.goes_straight(PackedStringArray(["--takeover"]), ""))
-	assert_true(GameStart.goes_straight(PackedStringArray(["--jump=hq_ready"]), ""))
-	assert_true(GameStart.goes_straight(PackedStringArray(), "1"), "the playtest bridge wants the game")
+	for usual: bool in [false, true]:
+		assert_eq(GameStart.city_first(usual, PackedStringArray(["--takeover"]), ""), usual, "as the config says")
+		assert_true(GameStart.city_first(usual, PackedStringArray([GameStart.ON_A_THREAD]), ""))
+		assert_false(GameStart.city_first(usual, PackedStringArray(["--at-once"]), ""))
+		assert_false(GameStart.city_first(usual, PackedStringArray([GameStart.ON_A_THREAD, "--jump=hq_ready"]), ""))
+		assert_false(GameStart.city_first(usual, PackedStringArray([GameStart.ON_A_THREAD]), "1"), "the playtest bridge wants the game")
+	assert_eq(StartTimes.file_of(PackedStringArray(["--at-once", "--start-times=C:/a b/1.json"])), "C:/a b/1.json")
+	assert_eq(StartTimes.file_of(PackedStringArray(["--at-once"])), "")
 	assert_true("--jump=".begins_with(BJumpDriver.CMD_ARG) and "--boss1=" == BGame.BOSS1_ARG)
 
 

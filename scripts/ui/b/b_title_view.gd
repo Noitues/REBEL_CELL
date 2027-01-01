@@ -155,7 +155,7 @@ func _after_city() -> void:
 	else:
 		for i in 2:
 			await RenderingServer.frame_post_draw
-		GameStart.words_stand()
+		StartTimes.seen(StartTimes.WORDS)
 	_scrim.show()
 	for c: CanvasItem in [_margin, ticker]:
 		c.modulate.a = 1.0

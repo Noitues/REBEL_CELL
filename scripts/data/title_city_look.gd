@@ -10,6 +10,11 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export_file("*.png") var districts: String = ""
 @export_file("*.json") var places: String = ""
 
+@export_group("Start")
+## The program shows the city first and reads the game on a thread (`GameStart`); off: it reads the game first, the city comes with the title's words.
+## Off until `tools/start_minute.py` has run on a real card: the words may not come more than half a second later.
+@export var city_first: bool = false
+
 @export_group("Stands")
 @export var lens: float = 50.0
 ## What every stand looks at: metres east, up, south.
