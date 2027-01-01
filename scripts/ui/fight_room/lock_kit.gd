@@ -9,6 +9,9 @@ const LEAF := 1.0  ## CUSTOM0.w of a leaf of the door
 const DOOR_HALF := 0.46  ## the door's half width and its height, as `route_room.gdshader` draws it (shares of the wall)
 const DOOR_TALL := 0.965
 const TURNS := 72
+const ALIVE := 12.0  ## CUSTOM0.w from here on: the one lit thing of a room (`RoomStory.HERO`); above it, how its corners move
+## How a corner of the lit thing moves (`room_thing.gdshaderinc`, `rt_wave`): CUSTOM0.w is `ALIVE` and one of these, CUSTOM0.yz how far it goes at most.
+enum Life {STILL, SHUTS, SWAYS, GROWS, GLOWS, SWAYS_AND_GLOWS, GROWS_LATER}
 ## The number a prop's face carries in CUSTOM0.w (`StreetRoomKit._box`): window side, top, below, the two sides.
 const PROP_FACE: Array[float] = [0.0, 5.0, 4.0, 2.0, 3.0]
 
@@ -40,12 +43,24 @@ func count() -> int:
 func mirror(from: int) -> void:
 	for i in range(from, _p.size()):
 		_p[i].x = -_p[i].x
+		if _f[i * 4 + 3] > ALIVE:
+			_f[i * 4 + 1] = -_f[i * 4 + 1]
+
+
+## The corners of the lit thing from `from` on live as `life` says: each goes as far as `by` (corner -> Vector2, BU) tells for it.
+func stir(from: int, life: Life, by: Callable) -> void:
+	for i in range(from, _p.size()):
+		if _f[i * 4 + 3] >= ALIVE:
+			var way: Vector2 = by.call(_p[i])
+			_f[i * 4 + 1] = way.x
+			_f[i * 4 + 2] = way.y
+			_f[i * 4 + 3] = ALIVE + life
 
 
 ## The faces from corner `from` on that carry `mark` lie on one drawing, spread over `wide` and `high` over `foot`: UV 1 to 2 (below 1 a face has its ink rim).
 func lay_over(from: int, mark: float, foot: Vector3, wide: float, high: float) -> void:
 	for i in range(from, _p.size()):
-		if _f[i * 4 + 3] == mark:
+		if _f[i * 4 + 3] >= mark:
 			_u[i] = Vector2.ONE + Vector2((_p[i].x - foot.x) / wide + 0.5, (_p[i].y - foot.y) / high)
 
 
@@ -71,6 +86,9 @@ func keep_in(box: AABB) -> void:
 ## Adds what is here to `mesh`, moved to `place`.
 func add_to(mesh: ArrayMesh, place: Transform3D) -> void:
 	_p = place * _p
+	for i in _p.size():
+		if _f[i * 4 + 3] > ALIVE:
+			_f[i * 4 + 1] *= place.basis.x.x  # a window looks along the street or against it
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, commit().surface_get_arrays(0), [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 
 

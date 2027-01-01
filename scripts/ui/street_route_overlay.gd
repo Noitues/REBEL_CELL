@@ -92,6 +92,8 @@ var _arrow_word: GreasePencilWord = null
 var arrow_beside := 0.0
 ## The pencil lines between the rooms are this share as thick as in a street.
 var line_share := 1.0
+## The same for the thin white lines of what comes later: thinner than a pixel they are not seen before a house full of light.
+var ahead_share := 1.0
 ## The TARGET's word by its circle: its size, its tilt (rad).
 var target_word := Vector2(TARGET_FONT, -0.12)
 ## That word stands to the left of its circle.
@@ -362,6 +364,12 @@ func is_dot(id: String) -> bool:
 	return not _node_state(id) in [StreetRouteRules.STATE_WALKED, StreetRouteRules.STATE_NEXT] and id != String(state["current"])
 
 
+## How much of its sticker room `id` has (0 to 1): over the whole run what lies behind us is the line alone.
+func sticker_share(id: String) -> float:
+	var behind := _node_state(id) in [StreetRouteRules.STATE_WALKED, StreetRouteRules.STATE_CUT] and id != String(state["current"])
+	return 1.0 - spread if behind and not lit_all and id != focus else 1.0
+
+
 func _dim_of(id: String) -> float:
 	var st := _node_state(id)
 	if lit_all or branch.has(id) or id == focus or st == StreetRouteRules.STATE_WALKED or st == StreetRouteRules.STATE_NEXT:
@@ -403,7 +411,7 @@ func _draw_links(kk: float, r: float) -> void:
 	for row: Dictionary in _collect_links(kk, r):
 		var style: Dictionary = row["style"]
 		var col: Color = row["color"]
-		var width: float = float(style["width"]) * kk * line_share * lerpf(1.0, float({StreetRouteRules.LINK_WALKED: WALKED_LARGE, StreetRouteRules.LINK_OPTION: OPTION_LARGE}.get(row["state"], 1.0)), spread)
+		var width: float = float(style["width"]) * kk * (ahead_share if row["state"] == StreetRouteRules.LINK_AHEAD else line_share) * lerpf(1.0, float({StreetRouteRules.LINK_WALKED: WALKED_LARGE, StreetRouteRules.LINK_OPTION: OPTION_LARGE}.get(row["state"], 1.0)), spread)
 		for run: PackedVector2Array in row["runs"]:
 			if float(style["glow"]) > 0.0:
 				draw_polyline(run, Color(col, GLOW_ALPHA * col.a), width * 3.0, true)
@@ -725,13 +733,16 @@ func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
 			draw_texture_rect(small, Rect2(p - half, half * 2.0), false, LATER_LIGHT)
 		return
 	var st := _node_state(id)
-	var dim := _dim_of(id)
+	var there := sticker_share(id)
+	if there <= 0.0:
+		return
+	var dim := _dim_of(id) * there
 	var cut := r * (1.0 if st == StreetRouteRules.STATE_NEXT or id == focus else LATER)
 	var kind_id := kind_name(id)
 	var tex := _art_of(kind_id, false)
 	if tex != null:
 		var sz := Vector2(tex.get_width(), tex.get_height()) * (cut * 2.0 / maxf(1.0, float(tex.get_width())))
-		draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, Color(Palette.NO_TINT if st == StreetRouteRules.STATE_NEXT or id == focus or lit_all or branch.has(id) else LATER_LIGHT, DIM_GONE if st == StreetRouteRules.STATE_CUT or st == StreetRouteRules.STATE_WALKED else 1.0))
+		draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, Color(Palette.NO_TINT if st == StreetRouteRules.STATE_NEXT or id == focus or lit_all or branch.has(id) else LATER_LIGHT, DIM_GONE if st == StreetRouteRules.STATE_CUT or st == StreetRouteRules.STATE_WALKED else 1.0) * Color(Palette.NO_TINT, there))
 	else:
 		_draw_d4(kind_id, p, cut, dim, kk)
 

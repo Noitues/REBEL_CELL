@@ -9,6 +9,9 @@ const FORMS: Array[StringName] = [&"iris", &"syringes", &"eye", &"coils", &"jell
 const STEP_Z := 0.0035  ## so far one stroke lies before the last, BU
 const NO_RIM := Vector2(9.0, 9.0)
 const ROUND := 20
+const IRIS_OPEN := 0.42  ## so far from the middle the blades of the iris end while it is open, and when it has shut
+const IRIS_SHUT := 0.04
+const FILLS := 0.26  ## how much of a syringe runs empty and full again
 ## A flash from one coil to the other, across at even steps down.
 const BOLT: Array[float] = [0.0, 0.34, -0.22, 0.28, -0.30, 0.16, 0.0]
 
@@ -103,6 +106,11 @@ static func _side_at(at: PackedVector2Array, i: int) -> Vector2:
 	return (at[mini(i + 1, at.size() - 1)] - at[maxi(i - 1, 0)]).orthogonal().normalized() * 0.5
 
 
+## The corners since `from` live as `life` says; `by` tells for a corner (lengths as in every stroke) how far it goes.
+func _stir(from: int, life: LockKit.Life, by: Callable) -> void:
+	_kit.stir(from, life, func(p: Vector3) -> Vector2: return Vector2(by.call(Vector2(p.x - _mid.x, p.y - _mid.y) / _r)) * _r)
+
+
 # --- The fights -----------------------------------------------------------------------------------
 
 ## FIREBREAK: a bulkhead of blades that closes over a fire.
@@ -119,9 +127,11 @@ func _iris() -> void:
 		var a := TAU * i / 6.0 + 0.2
 		var root := Vector2.from_angle(a) * 0.84
 		var next := Vector2.from_angle(a + TAU / 6.0) * 0.84
-		var tip := Vector2.from_angle(a + 1.45) * 0.30
+		var tip := Vector2.from_angle(a + 1.45) * IRIS_OPEN
+		var from := _kit.count()
 		_poly(root, root.lerp(next, 0.5) * 1.12, next, tip, _steel * (0.8 if i % 2 == 0 else 1.25))
 		_line(root, tip, 0.05, _hot, 0.02)
+		_stir(from, LockKit.Life.SHUTS, func(p: Vector2) -> Vector2: return tip * (IRIS_SHUT / IRIS_OPEN - 1.0) if p.distance_to(tip) < 0.03 else Vector2.ZERO)
 
 
 ## PREVENTATIVE CARE: three syringes as large as shells, point up.
@@ -136,9 +146,11 @@ func _syringes() -> void:
 		_rect(Vector2(x, foot + tall * 0.05), Vector2(w * 1.25, tall * 0.06), _edge)
 		_rect(Vector2(x, foot + tall * 0.12), Vector2(w * 0.28, tall * 0.12), _steel)
 		_rect(Vector2(x, foot + tall * 0.44), Vector2(w, tall * 0.54), _dark)
+		var from := _kit.count()
 		_rect(Vector2(x, foot + tall * 0.42), Vector2(w * 0.80, tall * 0.46), _body)
 		_rect(Vector2(x, foot + tall * 0.60), Vector2(w * 0.80, tall * 0.035), _hot)
 		_rect(Vector2(x - w * 0.26, foot + tall * 0.44), Vector2(w * 0.10, tall * 0.44), _hot)
+		_stir(from, LockKit.Life.GROWS if i == 1 else LockKit.Life.GROWS_LATER, func(p: Vector2) -> Vector2: return Vector2(0.0, -tall * FILLS if p.y > foot + tall * 0.5 else 0.0))
 		for n in 5:
 			_rect(Vector2(x + w * 0.24, foot + tall * (0.24 + n * 0.08)), Vector2(w * (0.30 if n % 2 == 0 else 0.18), 0.025), _dark)
 		_poly(Vector2(x - w * 0.5, foot + tall * 0.71), Vector2(x + w * 0.5, foot + tall * 0.71), Vector2(x + w * 0.13, foot + tall * 0.80), Vector2(x - w * 0.13, foot + tall * 0.80), _edge)
