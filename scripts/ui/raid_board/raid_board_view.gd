@@ -8,6 +8,8 @@ extends Control
 signal go_pressed
 ## The player did something on the map: RaidBoardHands says what a move is.
 signal played(move: Dictionary)
+## Somebody was pressed who is bound to their post: why, and where their photo ends.
+signal stays(why: String, at: Vector2)
 ## What the frame shows has all played out: whoever plays a raid by itself may show the next one.
 signal played_out
 ## The board is left: only the city, what stands in it and the marks are in the picture. What the city needs to know of the raid.
@@ -1262,6 +1264,9 @@ func _build_hud() -> void:
 	for q: Dictionary in model.data["crew"]:
 		var cls := model.book.of("classes", String(q["cls"]))
 		_explain(crew.rows[q["sign"]], String(cls.get("name", "")), String(cls.get("says", "")))
+	crew.stays.connect(func(sign: String) -> void:
+		var photo: Control = crew.rows[sign]
+		stays.emit(RaidBoardCrew.bound(model, sign), photo.global_position - global_position + Vector2(photo.size.x, photo.size.y * 0.5)))
 	crew.picked.connect(func(sign: String) -> void: _hold(RaidBoardHands.POST, -1, "" if marks.hands.person == sign else sign))
 	crew.size = Vector2.ZERO
 	crew.position = Vector2(EDGE, size.y - EDGE - crew.covers().y)
@@ -1425,6 +1430,12 @@ func _hold(what: String, from: int = -1, person: String = "") -> void:
 	marks.point_at(RaidBoardHands.NOTHING)
 
 
+## Whoever is in hand goes back to where they were.
+func put_back() -> void:
+	if marks.hands.held == RaidBoardHands.POST:
+		_hold("")
+
+
 ## The parts on the board.
 func parts() -> Array[RaidBoardPart]:
 	return _parts
@@ -1453,6 +1464,9 @@ func press(p: Vector2) -> bool:
 		if hands.held != "" and at["what"] != "":
 			for part in _parts:
 				part.refused(at)
+		if hands.held == RaidBoardHands.POST:  # no post there
+			put_back()
+			return true
 		return false
 	var more: Dictionary = {"lift": RaidBoardHands.DRIVE, "instead": RaidBoardHands.YARD, "from": RaidBoardHands.REROUTE}
 	if more.has(move["do"]):
