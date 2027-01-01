@@ -211,12 +211,12 @@ func test_the_truck_stops_where_the_container_comes_down_and_its_wreck_stands_th
 	assert_almost_eq(Vector2(wreck.position.x, wreck.position.z) / view.look.metre, boxes.truck_at(29), Vector2.ONE)
 
 
-## Its tail is up first, and only as it comes down the bonnet folds and the container is pushed the rest of the way; on the map it lies as it was meant to.
+## Its tail is up first, and only as it comes half down the bonnet folds and the container is pushed the rest of the way; on the map it lies as it was meant to.
 func test_the_truck_drives_into_the_container_and_pushes_it() -> void:
 	assert_eq(RaidBoardWreck.tail(0.0), 0.0)
 	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.REARS), RaidBoardWreck.TAIL, 0.001)
 	assert_lt(RaidBoardWreck.folded(RaidBoardWreck.DROPS), 0.3)
-	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.CRASHES + 1.0), 0.0, 0.001)
+	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.CRASHES + 1.0), RaidBoardWreck.TAIL * RaidBoardWreck.STAYS, 0.001, "it stays tilted: its nose is under the container")
 	assert_eq(RaidBoardWreck.folded(RaidBoardWreck.CRASHES), 1.0)
 	assert_gt(RaidBoardWreck.pushes(INF), RaidBoardWreck.pushes(RaidBoardWreck.DROPS))
 	var view := _good(2)

@@ -5,7 +5,7 @@ extends RaidBoardPart
 ## content/config/raid_shots/voice.tres. View only.
 
 ## Combos for which another part turns the camera (`behind`).
-const OTHERS: Array[String] = [RaidBoardMutiny.WORD, "SPILL"]
+const OTHERS: Array[String] = [RaidBoardMutiny.WORD, "SPILL", PANIC, "WIPEOUT"]
 const ORDERS := "ORDERS"
 const TRUCK := "TRUCK"
 const PANIC := "BLIND PANIC"

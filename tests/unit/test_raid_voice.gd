@@ -729,41 +729,63 @@ func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
 			assert_true(view.marks.turned_round(u))
 
 
-func test_in_a_blind_panic_two_collide_under_the_name_and_others_shoot_into_the_air() -> void:
-	for pressed: bool in [false, true]:
+func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> void:
+	for how: String in ["first", "later", "press"]:
 		var view := _view("panic", 4)
-		view.event.force = RaidBoardEvent.Length.FIRST
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
 		watch_signals(view)
 		view.show_frame(5)
 		var part: RaidBoardPanic = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardPanic)[0]
-		var apart := INF
-		var met := INF
+		var struck := INF
+		var flew := 0.0  # how far the shot has come, in its own time
+		var stood := 0.0
+		var loose := 0.0  # seconds it is seen without a name
 		var named := INF
-		var shots := false
+		var torches := 99
+		var shoved := 0.0
 		var t := 0.0
 		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
 			if part._t == INF:
 				continue
-			assert_eq(part._pair.size(), 2)
-			var states := view.stage.figures._states
-			apart = minf(apart, (states[part._pair[0]]["at"] as Vector2).distance_to(states[part._pair[1]]["at"]))
-			if part._met:
-				met = minf(met, t)
+			var q := part.duel(view.marks.frame())
+			assert_false(q.is_empty(), "two of them stand together")
+			var figures := view.stage.figures
+			var victim: Dictionary = figures._states[q["second"]]
+			if view.stage.gunfire.on():
+				struck = minf(struck, t)
+				assert_eq(view.stage.gunfire._shooters.size(), 1, "one of them shoots")
+				flew = maxf(flew, float(view.stage.gunfire._shooters[q["first"]]["t"]))
+				if view.marks.named():
+					stood += 0.02
+				else:
+					loose += 0.02
+				var room := Rect2(Vector2.ZERO, view.size)
+				for id: int in [q["first"], q["second"]]:
+					assert_true(room.has_point(view.stage.pixel(figures._states[id]["at"])), "%s: both are in the picture" % how)
+			if struck < INF:
+				shoved = maxf(shoved, ((victim["at"] as Vector2) - (q["at"] as Vector2)).dot(q["way"]))
+				if view.stage.near() > 0.9:
+					torches = mini(torches, figures.torches.size())
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
-			shots = shots or view.stage.gunfire.on()
 			assert_false(view.stage.stickers.visible, "no sticker lies before them")
-			if pressed and shots:
+			if how == "press" and struck < INF:
 				view.finish()
-		assert_true(shots)
-		if not pressed:
-			assert_almost_eq(named, met, 0.15, "the name lands on the collision")
-			assert_lt(apart, view.look.body_high * view.stage.bulk, "they are in each other's arms")
+		assert_lt(struck, INF)
+		if how != "press":
+			assert_between(named - struck, 0.0, 0.2, "%s: the name lands on the shot" % how)
+			assert_lt(flew, 0.4, "%s: one short shot that stands, no stream of fire" % how)
+			assert_gt(stood, 1.0, "%s: it is there as long as the name is read" % how)
+			assert_lt(loose, 0.4, "%s: and not without it" % how)
+			assert_gt(shoved, view.look.number(&"STRUCK_SHOVES") * 0.8, "%s: it is thrown on, away from who shot" % how)
+			assert_eq(torches, 2, "%s: no light but those two" % how)
 		simulate(view, 40, 0.05)
 		assert_false(view.stage.gunfire.on(), "nobody shoots on the map")
+		assert_null(part._lamp, "the dead lamp is away")
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays")
+		assert_eq(view.stage.props.unseen, -1, "our sign stands there again")
 		assert_false(view.stage.stickers.away, "and the stickers may lie there again")
 
 

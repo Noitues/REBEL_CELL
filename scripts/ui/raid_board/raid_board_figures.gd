@@ -219,6 +219,18 @@ func muzzle(id: int) -> Vector3:
 	return (_bodies[id].get_node("Model/arm") as Node3D).global_transform * MUZZLE
 
 
+## The ankle (world) of foot `i` of unit `id` as it stands now (as in RaidBoardRig.FEET); Vector3.INF when it has none.
+func ankle(id: int, i: int) -> Vector3:
+	if not _bodies.has(id):
+		return Vector3.INF
+	var feet: Array = RaidBoardRig.FEET.get(_states[id]["kind"], [])
+	var shin := "shin%d" % i
+	var rest: Dictionary = _states[id]["rest"]
+	if i >= feet.size() or not rest.has(shin):
+		return chest(id) * Vector3(1.0, 0.3, 1.0)
+	return (_bodies[id].get_node("Model/" + shin) as Node3D).global_transform * ((feet[i] as Vector3) - (rest[shin] as Vector3)).lerp(Vector3.ZERO, 0.45)
+
+
 ## The middle (world) of unit `id` as it stands now; Vector3.INF when it has no model.
 func chest(id: int) -> Vector3:
 	return (_bodies[id].get_node("Model/body") as Node3D).global_position if _bodies.has(id) else Vector3.INF

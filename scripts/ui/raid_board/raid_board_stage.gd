@@ -361,19 +361,21 @@ func freeze(on: bool) -> void:
 
 
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
-## Foam stands deep round those of them that are in `tall`.
-func stand_in(spots: Array, tall: Array = []) -> void:
+## Foam stands deep round those of them that are in `tall`. At the spots `bare` only the lamp posts make room.
+func stand_in(spots: Array, tall: Array = [], bare: Array = []) -> void:
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", _standing(bare + spots, tall))
+	var out := _standing(spots, tall)
+	effects.stand_in(out, near() > 0.5)
+	props.keep_off(out)
+
+
+func _standing(spots: Array, tall: Array) -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for p: Vector2 in spots.slice(0, SPOTS):
 		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
-	var bare := PackedVector4Array()
-	for p in bared.slice(0, SPOTS):
-		bare.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
-	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", bare + out.slice(0, SPOTS - bare.size()))
-	effects.stand_in(out, near() > 0.5)
-	props.keep_off(out)
+	return out
 
 
 ## No house stands between the camera and the units drawn at `spots` (city metres): it sinks as one comes behind it.
@@ -752,7 +754,7 @@ func _lit(at: Vector3, reach: float, tone: Color, seconds: float) -> void:
 func _fade_strike(delta: float) -> void:
 	if _strike.w <= 0.0:
 		return
-	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades)
+	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades * (look.peak_pace if props.debris.still and _strike.w < 1.0 - look.peak_age else 1.0))
 	_all(&"strike", _strike)
 	figures.strike = _strike
 
@@ -777,6 +779,7 @@ func _process(delta: float) -> void:
 	_turn_light(delta / look.use_seconds)
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
+	gunfire.still = props.debris.still
 	gunfire.advance(delta)
 	_fade_strike(delta)
 	if _hush_kept:
