@@ -493,10 +493,12 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
 				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
 				assert_lt(_off_road(view, view.marks.spots()[id]), view.look.road_half, "and in the street, between the houses")
-		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again, with them")
+		assert_not_null(view.stage.props.arrows._bent, "our bent arrow says that they were sent back")
 		assert_true(part.takes(RaidBoardPart.BEADS), "and so are the beads")
 		simulate(view, 120, 0.02)
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO, "its light is out")
+		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again")
+		assert_null(view.stage.props.arrows._bent)
 		assert_true((view.marks.frame()["traps"] as Array).any(func(q: Dictionary) -> bool: return int(q["corner"]) == int(raid[2])))
 
 
@@ -915,3 +917,19 @@ func test_a_blackout_on_the_map_has_them_grope_and_collide() -> void:
 			assert_eq(told.get("by", Vector2.ZERO), Vector2.ZERO, "each is back in its place")
 		assert_gt(lit, 1, "they keep their torches while it is dark")
 	Settings.reduce_motion = false
+
+
+func test_the_machines_are_lit_by_what_burns() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.stage.lamps[&"test"] = Vector4(1.0, 2.0, 30.0, 1.0)
+	view.stage.set_light(view.marks.frame())
+	simulate(view, 1, 0.02)
+	var fires: PackedVector4Array = (view.stage._mats["road"] as ShaderMaterial).get_shader_parameter(&"fire_spots")
+	assert_gt(fires[0].w, 0.0, "it burns")
+	assert_false(view.stage.figures._states.is_empty())
+	for id: int in view.stage.figures._states:
+		var on: Variant = (view.stage.figures._states[id]["mat"] as ShaderMaterial).get_shader_parameter(&"fire_spots")
+		assert_eq(on, fires, "on the machines as on the street")

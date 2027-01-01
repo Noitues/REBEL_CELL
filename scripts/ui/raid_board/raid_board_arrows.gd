@@ -7,6 +7,10 @@ const ARROWS_OVER := 60.0
 ## No more than so many on a way: they say where to, the hollow symbols say who.
 const MOST := 13
 const ALL := 1.0e6
+## The bent one lies on the foam, which itself is drawn before what stands at its edge (world units towards the camera).
+const OVER_FOAM := 12.0
+## Pieces of a half turn.
+const BENDS := 12
 
 var look: RaidBoardLookData
 ## Where the units that were sent back stand (id -> city metres): their arrows start under them.
@@ -30,6 +34,7 @@ var flick := 0.0:
 var _props: RaidBoardProps
 var _model: RaidBoardModel
 var _arrows: MeshInstance3D
+var _bent: MeshInstance3D
 
 
 func _init(p_look: RaidBoardLookData, p_props: RaidBoardProps) -> void:
@@ -43,6 +48,7 @@ func open(p_model: RaidBoardModel) -> void:
 	if _arrows != null:
 		_arrows.queue_free()
 		_arrows = null
+	unbend()
 
 
 ## So many metres of a way have the arrows that are there without POWER.
@@ -81,19 +87,64 @@ func lay(turned: Array) -> void:
 			gone += long
 	if done.is_empty():
 		return
-	_arrows = MeshInstance3D.new()
-	_arrows.mesh = st.commit()
+	_arrows = _lit(st)
+	var mat := _arrows.material_override as ShaderMaterial
+	mat.set_shader_parameter(&"written", minf(written, ALL))
+	mat.set_shader_parameter(&"last", without_power())
+	mat.set_shader_parameter(&"flick", flick)
+
+
+## What `st` holds, on the road in our light.
+func _lit(st: SurfaceTool) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = st.commit()
 	var mat := ShaderMaterial.new()
 	mat.shader = ARROW
 	mat.render_priority = RaidBoardProps.ORDER - 1
 	mat.set_shader_parameter(&"tone", look.orders)
 	mat.set_shader_parameter(&"over", _arrow_over())
-	mat.set_shader_parameter(&"written", minf(written, ALL))
-	mat.set_shader_parameter(&"last", without_power())
-	mat.set_shader_parameter(&"flick", flick)
 	mat.set_shader_parameter(&"spark", Palette.STICKER_DIE_CUT.lerp(look.trap_color("FOAM"), 0.5))
-	_arrows.material_override = mat
-	add_child(_arrows)
+	node.material_override = mat
+	add_child(node)
+	return node
+
+
+## One arrow round city point `at` that turns about and goes on along `to`, `round` metres its bend, `wide` its line, `high` over the street: whoever stands there was sent back.
+func bend(at: Vector2, to: Vector2, round: float, wide: float, high: float) -> void:
+	unbend()
+	var n := to.orthogonal()
+	var line := PackedVector2Array([at + n * round + to * round, at + n * round])
+	for i in range(1, BENDS):
+		line.append(at + (n * cos(PI * i / BENDS) - to * sin(PI * i / BENDS)) * round)
+	line.append_array(PackedVector2Array([at - n * round, at - n * round + to * round]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var gone := 0.0
+	for i in line.size() - 1:
+		var a := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal() * wide * 0.5
+		var b := (line[mini(i + 2, line.size() - 1)] - line[i]).normalized().orthogonal() * wide * 0.5
+		var q: Array[Vector2] = [line[i] - a, line[i] + a, line[i + 1] + b, line[i + 1] - b]
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			_corner(st, q[k], gone, high)
+		gone += line[i].distance_to(line[i + 1])
+	var tip := line[line.size() - 1]
+	for q: Vector2 in [tip - n * wide * 1.5, tip + n * wide * 1.5, tip + to * wide * 2.2]:
+		_corner(st, q, gone, high)
+	_bent = _lit(st)
+	(_bent.material_override as ShaderMaterial).set_shader_parameter(&"solid", 1.0)
+	_bent.material_override.render_priority = RaidBoardEffects.OVER + 1
+	(_bent.material_override as ShaderMaterial).set_shader_parameter(&"over", OVER_FOAM)
+
+
+func unbend() -> void:
+	if _bent != null:
+		_bent.queue_free()
+		_bent = null
+
+
+func _corner(st: SurfaceTool, at: Vector2, gone: float, high: float = 1.7) -> void:
+	st.set_uv(Vector2(gone, 0))
+	st.add_vertex(_props.world(at, high))
 
 
 ## How far before the city the arrows are drawn: on the map nothing hides them, down there the highway above them does.
@@ -107,8 +158,7 @@ func arrow(st: SurfaceTool, at: Vector2, d: Vector2, gone: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		var q := [at + d * a * 0.5, at + d * a * 0.1, at - d * a * 0.4 + n * side * a * 0.6, at + n * side * a * 0.6]
 		for i: int in [0, 1, 2, 0, 2, 3]:
-			st.set_uv(Vector2(gone, 0))
-			st.add_vertex(_props.world(q[i], 1.7))
+			_corner(st, q[i], gone)
 
 
 func advance() -> void:

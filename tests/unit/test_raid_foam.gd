@@ -92,3 +92,18 @@ func test_the_board_cuts_whatever_foam_lies_there() -> void:
 	effects.carve_none(&"bike")
 	for q: Dictionary in effects._foams.values():
 		assert_true((q["node"] as RaidBoardFoam)._ways.is_empty())
+
+
+func test_sparks_shine_on_what_stands_there_and_go() -> void:
+	var debris := RaidBoardDebris.new(LOOK)
+	add_child_autofree(debris)
+	watch_signals(debris)
+	debris.sparks(Vector3.UP, 20, Vector3.RIGHT)
+	assert_signal_emitted(debris, "lit")
+	assert_eq(debris._showers.size(), 1, "one mesh for all of them")
+	debris.advance(RaidBoardDebris.SPARKING + 0.01)
+	assert_true(debris._showers.is_empty())
+	Settings.reduce_effects = true
+	debris.sparks(Vector3.UP, 20, Vector3.RIGHT)
+	Settings.reduce_effects = false
+	assert_true(debris._showers.is_empty(), "none with reduced effects")

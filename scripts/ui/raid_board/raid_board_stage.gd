@@ -150,6 +150,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
 	props.boxes.drops.connect(_shadow)
+	props.debris.lit.connect(_lit)
 	stickers = RaidBoardFlatStickers.new(look)
 	_view.add_child(stickers)
 	works = RaidBoardWorks.new(look, props)
@@ -730,6 +731,12 @@ func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
 	figures.strike = _strike
 
 
+## A flash or sparks light what stands round them, if no greater light does.
+func _lit(at: Vector3, reach: float, tone: Color, seconds: float) -> void:
+	if _strike.w * _strike.z < reach * look.metre:
+		strike(Vector2(at.x, at.z) / look.metre, reach, tone, seconds)
+
+
 ## The light of the last hit goes down.
 func _fade_strike(delta: float) -> void:
 	if _strike.w <= 0.0:
@@ -807,7 +814,8 @@ func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"dark_block", look.number(&"DARK_BLOCK") * look.metre)
 	_all(&"dark_runs", float((f.get("dark", []) as Array).any(func(z: Dictionary) -> bool: return props.dark_told.has(int(z["at"])) and props.dark_front(int(z["at"])) < reach_of(z))))
-	_all(&"fire_spots", _glow(f.get("fires", [])))
+	figures.fires = _glow(f.get("fires", []))
+	_all(&"fire_spots", figures.fires)
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
