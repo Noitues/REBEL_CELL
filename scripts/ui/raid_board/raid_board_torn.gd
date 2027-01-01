@@ -14,6 +14,8 @@ const PIECES := 8
 const INK := 0.45
 const CABLE := 0.016
 const COPPER := 0.03
+## Sparks stand on every second end: so many.
+const RAYS := 7
 ## All of it is so much larger, and sits so far out of the hull (own heights).
 const BIG := 1.2
 const OUT := 0.05
@@ -32,6 +34,7 @@ func _init(look: RaidBoardLookData) -> void:
 	_part(parts.commit(), RaidBoardParts.skin(look.body_high * look.low_bulk * look.metre, RaidBoardFigures.ORDER, true))
 	var ink := ((get_child(0) as MeshInstance3D).material_override as ShaderMaterial).next_pass as ShaderMaterial
 	ink.set_shader_parameter(&"width", float(ink.get_shader_parameter(&"width")) * INK)
+	var ends := PackedVector3Array()
 	var wires := SurfaceTool.new()
 	wires.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in CABLES.size():
@@ -43,8 +46,14 @@ func _init(look: RaidBoardLookData) -> void:
 			var to := p + v * (COPPER if bare else q.z / PIECES)
 			_tube(wires, p, to, CABLE * (0.35 if bare else 0.5), look.rust.lightened(0.55) if bare else tones[i])
 			p = to
+			if bare:
+				ends.append(p)
 			v = (v + Vector3.DOWN * 0.42).normalized()
 	var plain := StandardMaterial3D.new()
+	for i in ends.size():  # the copper sparks
+		for k in RAYS if i % 2 == 0 else 0:
+			var ray := Vector3(cos(TAU * k / RAYS + i), sin(TAU * k / RAYS + i), 0.5).normalized()
+			_tube(wires, ends[i] + ray * 0.008, ends[i] + ray * lerpf(0.03, 0.065, RaidBoardEffects.luck(i * 7 + k)), 0.0035, look.shot_color.lightened(0.4))
 	plain.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	plain.vertex_color_use_as_albedo = true
 	plain.vertex_color_is_srgb = true

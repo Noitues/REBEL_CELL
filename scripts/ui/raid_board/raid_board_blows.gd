@@ -8,13 +8,10 @@ extends RefCounted
 const DENTS := 3
 ## Sides of a hull that come so close to a hole (own heights) say which way it opens.
 const ROUND_IT := 0.1
-## Sparks from the cables of a hole, and how long (seconds) after the shot.
-const SPITS := 8
-const SPITS_AT := 0.6
 
 var look: RaidBoardLookData
 var debris: RaidBoardDebris
-var _dents: Dictionary = {}  # unit id -> [{part: of its model, at, way: in that part's space, t, force, burns, out: of its hull there, torn: what hangs out of it or null, spat: its sparks have flown}], the last DENTS
+var _dents: Dictionary = {}  # unit id -> [{part: of its model, at, way: in that part's space, t, force, burns, out: of its hull there, torn: what hangs out of it or null}], the last DENTS
 var _gives: Dictionary = {}  # unit id -> {way: city, t, force}
 
 
@@ -42,7 +39,7 @@ func strike(id: int, model: Node3D, at: Vector3, way: Vector3, force: float, giv
 	var had: Array = _dents[id]
 	var hull := _on_hull(model, own * at)
 	var part: Node3D = hull["part"]
-	had.append({"part": part, "at": hull["at"], "way": (part.global_transform.basis.inverse() * along).normalized(), "t": 0.0 if sparks else look.number(&"BLOW_GLOWS"), "force": force, "burns": burns, "out": hull["out"], "torn": null, "spat": false})
+	had.append({"part": part, "at": hull["at"], "way": (part.global_transform.basis.inverse() * along).normalized(), "t": 0.0 if sparks else look.number(&"BLOW_GLOWS"), "force": force, "burns": burns, "out": hull["out"], "torn": null})
 	if burns and debris != null:
 		had[-1]["torn"] = RaidBoardTorn.new(look)
 		debris.add_child(had[-1]["torn"])
@@ -148,9 +145,6 @@ func paint(id: int, model: Node3D, mat: ShaderMaterial) -> void:
 		var p := stands * (q["at"] as Vector3)
 		var way := (stands.basis * (q["way"] as Vector3)).normalized() * _high() * look.number(&"BLOW_DEEP") * float(q["force"])
 		if q["torn"] != null:
-			if not q["spat"] and float(q["t"]) > SPITS_AT:  # the cut cables spit, once
-				q["spat"] = true
-				debris.sparks(p, SPITS, (stands.basis * (q["out"] as Vector3)).normalized(), look.number(&"BLOW_FAN"))
 			(q["torn"] as RaidBoardTorn).sit(p, (stands.basis * (q["out"] as Vector3)).normalized(), _high())
 		at.append(Vector4(p.x, p.y, p.z, _high() * look.number(&"BLOW_DENT") * lerpf(0.7, 1.0, q["force"])))
 		ways.append(Vector4(way.x, way.y, way.z, 1.0 - smoothstep(0.0, look.number(&"BLOW_GLOWS"), q["t"]) + (2.0 if q["burns"] else 0.0)))
