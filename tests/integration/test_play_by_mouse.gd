@@ -70,4 +70,5 @@ func test_every_seam_is_gone_through_by_mouse() -> void:
 		for seam: String in running.duplicate():
 			if not OS.is_process_running(_pids[seam]):
 				running.erase(seam)
+				assert_eq(OS.get_process_exit_code(_pids[seam]), 0, "%s: the program ends as it should" % seam)
 				_judge(seam)

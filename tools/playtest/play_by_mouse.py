@@ -32,7 +32,7 @@ FPS = "20"
 LOOKS_S = 2
 STILL_S = 150  # longer than the player's own patience, after which it says STUCK
 GOES_S = 20
-BAD = ("STUCK", "NOT THERE", "ERROR", "NOT FINISHED", "NOT THE SAME")
+BAD = ("DIED AT QUITTING", "STUCK", "NOT THERE", "ERROR", "NOT FINISHED", "NOT THE SAME")
 
 
 def watch(game: subprocess.Popen, log: Path, args: argparse.Namespace) -> str:
@@ -98,6 +98,8 @@ def play(run: str, args: argparse.Namespace, out: Path) -> dict:
     shutil.rmtree(user, ignore_errors=True)
     if told.exists():
         res = json.loads(told.read_text(encoding="utf-8"))
+        if not args.window and not why and game_runs.returncode not in (0, None):
+            res["findings"].append({"kind": "DIED AT QUITTING", "what": f"exit code {game_runs.returncode}", "place": "", "step": res["steps"], "last": [], "times": 1, "picture": ""})
     else:
         lines = (here / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines() if (here / "log.txt").exists() else []
         presses = [ln for ln in lines if ln[:4].strip().isdigit()]
@@ -116,7 +118,7 @@ def report(all_runs: list[dict], out: Path) -> None:
             if key not in merged:
                 merged[key] = dict(f, run=r["run"], runs=[])
             merged[key]["runs"].append(r["run"])
-    order = ["NOT FINISHED", "STUCK", "NOT THERE", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "ANOTHER RAID", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF", "INNER NAME"]
+    order = ["NOT FINISHED", "DIED AT QUITTING", "STUCK", "NOT THERE", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "ANOTHER RAID", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF", "INNER NAME"]
     text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Continued | Ended | Where |", "|---|---|---|---|---|---|"]
     for r in all_runs:
         been = ", ".join(f"{k} {v}" for k, v in sorted(r["been"].items(), key=lambda q: -q[1]))

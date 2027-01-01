@@ -31,7 +31,14 @@ const MARKET := "MARKET"
 ## Tests and labs: the city is the map whatever the look data says.
 static var forced := false
 ## The run that is open, as the city stood when somebody went: it outlives this page.
-static var _run: CityAnswer
+static var _run: CityAnswer:
+	set(value):
+		_run = value
+		if value != null and not _ends:
+			_ends = true
+			(Engine.get_main_loop() as SceneTree).root.tree_exiting.connect(func() -> void: _run = null, CONNECT_ONE_SHOT)
+## `_run` is let go when the program ends: with a whole campaign still held by a script the engine released memory twice, and died at quitting.
+static var _ends := false
 
 ## The last picture of the run that is over: the city takes its photo and Heat line over.
 var brings: RunEndStage = null
