@@ -230,10 +230,21 @@ func test_the_pile_says_what_the_board_will_give() -> void:
 	_page().sign_of(&"pieces").pressed.emit()
 	_view()._buy(1)
 	assert_eq(RaidBBag.count(_game.gs, "JAM"), 1)
+	assert_gt(pile.card_of(RaidBShop.ROADBLOCK)._count, 1, "more than what was bought")
+	_same_as_the_board()
+
+
+func test_and_before_the_last_raid() -> void:
+	_open(OURS, LOST, POSTS, 96)
+	await _call_raid(100)
+	_same_as_the_board()
+
+
+func _same_as_the_board() -> void:
+	var pile := _page()._pieces
 	var seen := {}
 	for kind: String in pile._pile:
 		seen[kind] = pile.card_of(kind)._count if pile.card_of(kind).visible else 0
-	assert_gt(int(seen[RaidBShop.ROADBLOCK]), 1, "more than what was bought")
 	_page().sign_of(&"raid").pressed.emit()
 	var stock: Dictionary = _page().raid.trip.live.model.frames[0]["stock"]
 	for kind: String in seen:
