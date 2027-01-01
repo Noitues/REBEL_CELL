@@ -22628,3 +22628,11 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **White verbs (the ways out) never shine**; pink and yellow ones do in passing only.
 - **What costs nothing says $0** on the stolen goods' page too.
 - Blind pairs: contact 12 of 14 for the seven combos in the last round; foam, fire and dust decided by eye after five rounds.
+
+## 2027-01-01: A later evening on batch 35 by hand (firstnight)
+
+A campaign in its middle, set up by state: a tier 3 run, the third raid, the last raid, their HQ up to the boss. View only, no rule touched. Mended at once:
+
+- CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
+- On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
+- When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
