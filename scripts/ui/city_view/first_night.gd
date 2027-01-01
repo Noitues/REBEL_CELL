@@ -372,6 +372,9 @@ func _ways_out() -> void:
 	_stage.set_spots(lamps)
 	if _first and _gone(look.start_word) > 0.0:
 		_pencil.word("begin", BEGIN, home + look.start_word_at, UiTheme.DISPLAY, GreasePencilMark.Ink.PLAN, 1.0, _gone(look.start_word))
+		if _gone(look.lines) > 0.0:  # it ends on our house, as the ring ends on theirs
+			var from := home + look.start_word_at - Vector2(PencilSet.word_size(BEGIN, UiTheme.DISPLAY).x * 0.5 + look.start_line_gap, 0)
+			_pencil.stroke("begins", [_arrow(from, home + look.start_line_to, 1.0)], GreasePencilMark.Ink.PLAN, _gone(look.lines))
 
 
 ## When the ring reaches place `id`.

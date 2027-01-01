@@ -116,3 +116,14 @@ func test_an_arrow_to_a_place_runs_over_no_name() -> void:
 		var way := _night._way(home, to, [name_box] as Array[Rect2])
 		assert_false(Array(way).any(func(p: Vector2) -> bool: return name_box.has_point(p)), "to %s" % to)
 		assert_lt(way[12].distance_to(to), 40.0, "and ends at the coin")
+
+
+func test_start_here_ends_on_our_house() -> void:
+	_begin()
+	await wait_process_frames(2)
+	_night.chosen({"of": "upgrade", "id": "WIRES"}, Vector2(400, 400))
+	await wait_process_frames(2)
+	assert_has(_night._pencil._marks, "begins")
+	var look := _night.look
+	assert_lt(look.start_line_to.length(), look.line_off + 4.0, "at the coin")
+	assert_gt(look.start_word_at.x - PencilSet.word_size(FirstNight.BEGIN, UiTheme.DISPLAY).x * 0.5 - look.start_line_gap, look.start_line_to.x, "from the word to it")

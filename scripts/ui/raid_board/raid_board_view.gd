@@ -86,6 +86,8 @@ var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nob
 var _rests := 0.0  # seconds since the last frame played out
 var _wipes := 0.0  # seconds until the pencil is wiped and the camera may go
 var _go_dim := false
+## The campaign's first raid: the roadblock asks first.
+var first_raid := false
 var _was_there := false  # the pointer has been to START
 var _in := 0.0  # how far it is there
 var _goal := 0.0
@@ -1066,13 +1068,15 @@ func _light_panels(delta: float) -> void:
 
 
 ## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same:
-## from then on it is as always.
+## from then on it is as always. In the campaign's `first_raid` it is the roadblock alone; once one stands the traps carry the sign, until one lies there.
 func _tell_first() -> void:
 	var bare := _is_bare()
 	_was_there = _was_there or bare and go.is_hovered()
 	_say_go(go.text)
+	var traps: bool = first_raid and not bare and _frame["phase"] == "plan" and (_frame["traps"] as Array).is_empty() and not _was_there
 	for kind: String in cards:
-		(cards[kind] as RaidBoardCard).awaited = bare and marks.hands.held == ""
+		var asks: bool = traps and kind != RaidBoardHands.WALL or bare and (not first_raid or kind == RaidBoardHands.WALL)
+		(cards[kind] as RaidBoardCard).awaited = asks and marks.hands.held == ""
 
 
 ## Nothing has been placed on the board yet.

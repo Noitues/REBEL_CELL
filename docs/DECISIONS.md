@@ -22598,3 +22598,12 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **A fight saved in its middle** opens even when its rules have changed since, perhaps with other numbers; refusing the save would be worse.
 - **The start that loads on a thread stays off** (`city_first`): without a card the city comes 18 s sooner and the words 29 s later. `python tools/start_minute.py` on the designer's computer decides.
 - Blind pairs: a newcomer's first hour 11 of 11. The contact of traps (hold, clock) won 8 of 12 and 9 of 14 and waits for batch 35: what lost is mended first. Damage never looks like a wound: no round hole with a glowing rim.
+
+## 2027-01-01: Seven points of somebody who never played (firstnight, on hub 34)
+- **No shine rests on a word**: the two thin lines of the gloss lay across every verb (JACK IN, CONTINUE, KEEP NOTHING ...) while it stood still. On a word the gloss only passes now; stickers that are things keep theirs. The rainbow sweep runs by the game's clock, not the wall's: in films and stills, which take longer than they show, one sweep followed the other and every picture had a bar across its verb.
+- **KEEP ONE is the one heading of the page after a raid**; under each work its name and two short lines of what it does (proposal: "Holds everybody / 3 steps", "Nobody walks / it backwards", "Walls up / two streets", "Two streets / start shut"; the numbers are the rules'). While one is pointed at, only that one speaks. The tip with the long sentence is gone there. The red sign with the beads stands beside the icon, not on it.
+- **What a sticker does stands under that sticker** on TAKE ONE (with several rows: after its name). Its right corner peels, never the left one: the cost is there.
+- **+8 at the Heat has the picked place's sign before it** and beats once. START HERE ends with an arrow on our house, as END THERE ends in the ring round theirs.
+- The stash: the implant's note lies beside the ring, STASH whole on its flap.
+- YOU CARRY and its empty places come with the first upgrade.
+- **In a campaign's first raid the roadblock asks alone**; once one stands the other cards carry the sign, until one of them lies there. Whoever goes to START first is asked nothing more. No words.

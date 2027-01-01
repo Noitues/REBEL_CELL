@@ -677,7 +677,7 @@ func _deal(jump: bool) -> void:
 
 ## The picture without its edge, then what lies in it: the bar, NEXT, the signs of the sites and whoever stands over one.
 func _covered() -> Array[Rect2]:
-	var out: Array[Rect2] = [Rect2(Vector2.ZERO, view.size).grow(-BAR_FOOT * size_k()), Rect2(view.fuse.position, view.fuse.size).grow(BAR_FOOT), Rect2(view.go.position, view.go.size)]
+	var out: Array[Rect2] = [Rect2(Vector2.ZERO, view.size).grow(-BAR_FOOT * size_k()), Rect2(view.fuse.position, view.fuse.size).grow(BAR_FOOT), Rect2(view.go.position, view.go.size), RaidBoardSpoils.head_room()]
 	for i in (view.model.data["sites"] as Array).size():
 		var r := view.marks.ring_r(i)
 		var here := RaidBoardModel.who_at(view._frame, i) != ""
@@ -703,12 +703,6 @@ func _keep(frame: Dictionary) -> void:
 
 func _point(i: int) -> void:
 	view.marks.point_at(RaidBoardHands.NOTHING if i < 0 else {"what": "play", "id": i, "ok": true, "why": "", "us": []})
-	if i < 0:
-		view.tip.drop()
-		return
-	var q := view.model.book.of("works", String(spoils.plays[i]["kind"]))
-	var half := Vector2.ONE * LOOK.keep_px
-	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), String(q.get("name", "")), String(q.get("says", "")), true)
 
 
 func _go_on() -> void:

@@ -178,6 +178,45 @@ func test_the_last_rack_of_a_tier_3_street() -> void:
 	assert_true(RewardRules.unique_roll(gs.c, op, "another", gs.K).is_empty(), "one in a campaign")
 
 
+func test_what_a_sticker_does_stands_under_it() -> void:
+	var gs := _in_a_shop()
+	gs.ss.supply_offer(gs.ss.runner())
+	var longest := ""
+	for id: String in FwContent.shared().cards:
+		if FwCardWords.of(FwContent.shared().cards[id]).length() > FwCardWords.of(FwContent.shared().cards[longest]).length() if longest != "" else true:
+			longest = id
+	gs.c.offer.cards[2] = longest
+	var page := BRewardScreen.new()
+	page.size = Vector2(1280, 720)
+	add_child_autofree(page)
+	page.refresh(gs)
+	var told := page.find_child("Told", true, false) as Label
+	var reroll := page.find_child("Move_reroll", true, false) as Control
+	for k in gs.c.offer.cards:
+		var st := page.items["card:" + k] as BRewardSticker
+		st.mouse_entered.emit()
+		assert_string_contains(told.text, FwCardWords.of(st.fw_data), k)
+		var middle := st.position.x + st.size.x * 0.5
+		assert_between(middle, told.position.x, told.position.x + told.size.x, k + ": over its own words")
+		assert_lte(told.get_global_rect().position.y + told.get_minimum_size().y, reroll.get_global_rect().position.y, k + ": clear of REROLL")
+
+
+func test_the_note_of_a_stashed_implant_is_clear_of_its_ring() -> void:
+	var gs := _in_a_shop()
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_EVENT
+	o.imp = "ACIDTIP"
+	gs.c.offer = o
+	gs.c.screen = BCampaignState.SCREEN_EVENT
+	var page := BRewardScreen.new()
+	page.size = Vector2(1280, 720)
+	add_child_autofree(page)
+	page.refresh(gs)
+	var chip := page.items["implant"] as Control
+	var note := page.find_child(ImplantChipDress.POST_NAME, true, false) as Control
+	assert_gte(note.position.x, chip.size.x * 1.14, "beside the whole box its ring goes round")
+
+
 ## Programs, an implant and uniques on one page: everything with its own name and words, and in the picture.
 func _the_fullest_page_is_in_the_picture(gs: BCampaignSession) -> void:
 	var o := gs.c.offer

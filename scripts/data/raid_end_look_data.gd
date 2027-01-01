@@ -225,6 +225,10 @@ extends Resource
 ## The words under one: how large (px), and how much air is between it and them.
 @export var keep_word_px: int = 22
 @export var keep_word_air: float = 10.0
+## The heading, and the line that says what one does: how large, how wide at most (px).
+@export var keep_head_px: int = 46
+@export var keep_line_px: int = 15
+@export var keep_line_wide: float = 128.0
 ## How strong the others are while one is pointed at.
 @export var keep_rest: float = 0.6
 ## Seconds: from one sticker to the next, how long one lands, when the first turns over, how long that takes, when all lie there.
