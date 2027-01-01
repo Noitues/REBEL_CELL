@@ -375,7 +375,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			if id == "repair":
 				var much := NotebookPieces.pen("+%d" % mini(gs.K.lv("repairAmt"), gs.c.hq_max - gs.c.hq_hp), MUCH_PX)
 				much.name = "Much"
-				much.position = Vector2((NOTE_SIZE.x - much.get_minimum_size().x) * 0.5, NOTE_SIZE.y - much.get_minimum_size().y)
+				much.position = Vector2((NOTE_SIZE.x - much.size.x) * 0.5, NOTE_SIZE.y - much.size.y)
 				note2.add_child(much)
 			row.add_child(note2)
 			title = "FOR OUR HQ" if id == "repair" else "UPGRADE"  # the post-it already says which

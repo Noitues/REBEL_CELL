@@ -155,7 +155,7 @@ func give_lock() -> RoomLock:
 
 ## The ring of the fight on show as it stands, for the one who takes it into the tree; null: there was none.
 func ring_picture() -> RingPicture:
-	return null if _wheel.is_empty() else RingPicture.of(_wheel, "live")
+	return null if _wheel.is_empty() else RingPicture.of(_ring_now(), "live")
 
 
 ## The picture of that ring for a page that tells of the fight (null: none). It is the stage's until the next fight.

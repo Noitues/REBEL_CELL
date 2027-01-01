@@ -58,9 +58,14 @@ func test_the_boss_beaten_in_the_last_room_then_their_file() -> void:
 	await _last_fight()
 	_game.apply_intent(BJumpDriver.DEV_WIN)
 	assert_null(_game.last.won, "the player reads the won fight on its own page")
+	var wheel := (_game.view as FwFightScreen).view.wheel
+	wheel.state = wheel.state.merged({"ours_owned": 7, "corp_owned": 5}, true)  # the last turn was played since the page was laid
 	_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
 	var won := _game.last.won
 	assert_not_null(won)
+	var rings := won.find_children("*", "SubViewport", true, false).filter(func(n: Node) -> bool: return n is RingPicture)
+	assert_eq(rings.size(), 1)
+	assert_eq((rings[0] as RingPicture)._ring.state["ours_owned"], 7, "the door opens with the ring the player left")
 	assert_null(_game.view, "the fight is a picture now")
 	assert_true(World.of_session()._borrowers.has(won), "the World is drawn for it")
 	assert_false(_game._ground.visible, "and nothing lies over it")

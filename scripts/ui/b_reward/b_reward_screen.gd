@@ -72,7 +72,7 @@ const UNIQUE_SIZE_ALL := Vector2(130, 95)
 const ROW_GAP_ALL := 28.0
 const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
 const ROW_WORD_DY := -20.0
-## The sign of a choice after a row's word: its air and its size.
+## The sign of a choice before the word of a row: how far before it, and its size.
 const ROW_ASK_X := 22.0
 const ROW_ASK := 1.3
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
@@ -1379,8 +1379,7 @@ func _row_word(pg: Control, text: String, y: float, open: bool) -> void:
 	l.position = Vector2(BNotebookLook.RIGHT_X, y + ROW_WORD_DY)
 	pg.add_child(l)
 	if open and takes_something():
-		var wide := l.get_minimum_size()
-		pg.add_child(ChoiceAsk.new(l.position + Vector2(wide.x + ROW_ASK_X, wide.y * 0.5), ROW_ASK))
+		pg.add_child(ChoiceAsk.new(l.position + Vector2(-ROW_ASK_X, l.get_minimum_size().y * 0.5), ROW_ASK))  # in the margin: behind the word it lies on a sticker
 
 
 ## PTR1: the right page, every reward at once (no page flips): the programs, the implant chips and the unique programs, each
