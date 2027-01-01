@@ -1,5 +1,13 @@
 # Report: city (newest first)
 
+# FOR 34: dbed4231d (hub 33, 4e4bc53d4, merged into 0b9e6fe86)
+
+- **Merge:** no conflicts. Against hub 33 my branch changes 11 files: the won city in gold, the camera, its tests and one entry in DECISIONS.md.
+- **Tests:** 58 scripts chosen by the change against 4e4bc53d4: 630 tests, 0 failing, 8 pending. Fast tier, full suite and cost: not run.
+- **Looked at after the merge:** the five map states and the won ending down to the title, as stills. Same as before, no script or shader error.
+
+Nothing open on my side.
+
 # The two endings you asked for (no code changed: 0b9e6fe86 stands)
 
 1. **Nobody left** (`films/pairs/34_nobody_left.jpg`): this is the new camera, just before the file lands. The city is theirs, teal and violet, smoke where our places were; none of our gold or pink is left. No fault seen, also not on the way to the file and the title.
