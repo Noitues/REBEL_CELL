@@ -2,6 +2,22 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
 
+## 35. The five small points on hub 33: work `f97573a81`, before/after pairs
+
+Hub 33 `4e4bc53d4` is merged in, no conflicts. My head already held `c8009ecc2` and end's `eb87ef0fc`. Against hub 33 only my 13 files differ. This is the hash for 34; it replaces those in reports 33 and 34.
+
+**Checks on `f97573a81`:** raid, world and city regression 556 of 556. Joined game played through on both sides: no script error. Not run: the pre-commit check, the full suite, the content validation. Signs in motion not watched; no real graphics card measured.
+
+**Pairs**, same raid, moment and camera, 1920x1080, in `films/pairs/`:
+- `hub_1_a`, `hub_1_b`: planning. Points 1, 2, 3, 4.
+- `hub_2_a`, `hub_2_b`: first turn. Points 1, 2, 3.
+- `hub_3_a`, `hub_3_b`: last turn. Points 1, 2, 3, 5.
+- `hub_4_a`, `hub_4_b`: last turn, three steps later. The same points.
+
+What I see in them myself: the line touched our HQ's sign in the last turn and now leaves a gap of about half the sign's width. Ozzy's light ran into the ring or a roadblock and now stands free. In the last turn it is further from the site and crosses a cyan street between the two JAM stickers; if that reads worse to you, tell me and I let it stand nearer and cross a street's empty end instead.
+
+**KEY, not for critics:** new side is hub_1_b, hub_2_a, hub_3_a, hub_4_b; the other is hub 33.
+
 ## 34. The five small points, on end's finished board: work `28b56a595`
 
 End told me their joined board is finished, `eb87ef0fc`; that is merged in here, without conflicts. This replaces the hash in report 33; the five points themselves are as described there. If you meant another hash, tell me and I merge that.
