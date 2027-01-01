@@ -1,8 +1,38 @@
 # Reports of group "end", newest first
 
-## 4c114518c: FINISHED, the way into a raid, out of it and START no longer hold up a picture
+## b9f330f15: FINISHED, the raid's long pictures, on hub 34 and without foam and event 36
 
-Sits on f21fd98be. **Take this hash.** Same order as the table below: only what was over 50 ms, one small change each.
+**Take this hash, not 4c114518c below.** Your answer crossed my work: I had already built and pushed foam and a piece of event 36 when I read it. Both are out again here (commit f63c08de9). Once hold and clock are in, that commit can be turned round.
+
+**It joins cleanly.** Hub 34 (79815c8e0) is merged in. A trial merge with hold 17cab459f, clock aa57a4c62 and firstnight cbb9aed11, each alone, gives no conflict. 4c114518c did conflict with the hub in `raid_board_marks` and `raid_board_route`: you had built the same saving there, and yours stays.
+
+**What you asked of the way home**
+- The campaign's check of the raid is complete, as before. Only where it is worked out has changed.
+- Its answer decides before anything is saved or shown. Test: while it is being worked out, the save is the same text and the raid still waits.
+- Quitting in the middle loses nothing. Test: the campaign is dropped while the check runs; the moves that were kept give the same campaign. Leaving the real game at the last choice and coming back is played in `test_raid_left_off`.
+
+**Figures.** Longest picture in ms, large raid (seed 3, 5 sites), no graphics card, 320 x 180. The machine was slower this afternoon than this morning, so I ran the plain hub in the same hour. Compare only within this table, not with the ones below.
+
+| Where | hub 34, one run | b9f330f15, two runs |
+|---|---|---|
+| Down to the board | 252 | 47, 81 |
+| Planning | 107 | 59, 65 |
+| A step | 119 | 95, 98 |
+| An event (36) | 125 | 117, 117 |
+| The end | 97 | 72, 87 |
+| The way home | 225 | 22, 21 |
+| The city again | 125 | 116, 124 |
+
+- **The city again is not better here.** 4c114518c, without hub 34, had 87 in the same hour. I do not know yet what of it is lost with hub 34.
+- Foam and event 36 are the steps and the event above; they wait for your word.
+
+**Tests:** quick check against hub 34 green (35 tests). 17 raid scripts by name, all passed, among them the raid by the real mouse, `test_raid_walls`, `_hold`, `_clock`, `_foam`, `_voice`. Not run: the full suite. The pixel comparison below was made on f21fd98be, not again after the merge.
+
+**Next, unless you say otherwise:** the city's first picture after a raid.
+
+## 4c114518c: REPLACED by b9f330f15, do not take (the way into a raid, out of it and START)
+
+Sits on f21fd98be. Same order as the table below: only what was over 50 ms, one small change each.
 
 The game's own time in ms, without the drawing, no graphics card, window 320 x 180, two runs each, same raids and same mouse as in the table. Measured on f03bd960b; the two commits after it only take out a step that brought nothing and name a function.
 
