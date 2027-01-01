@@ -1,5 +1,19 @@
 # Report: city (newest first)
 
+# FOR 33: 55235dc2f (replaces 2e394c8d9), and the three looks in motion
+
+Films in `films/`, 1280x720, 12 pictures a second. I judged them from single pictures taken out of the films, not by watching them run, so I say nothing about smoothness.
+
+1. **A new place joins** (`33_place_joins.mp4`): street, the climb, the gold quarter with its light way to home, our line growing round both, MOVE IN / BACK TO HQ. No fault seen. The upgrade sheet at the end is the hub's, now without our chevrons on it.
+2. **SOLACE falls, campaign won** (`33_solace_falls_and_end.mp4`): the tower goes out, comes back in our colours with the orange beam, OVERTHROWN, their file, title. No fault seen. In the last view from afar our city is pink, violet and yellow, not the map's gold with one pink quarter. Left alone: it is the finale's own look. Say so if you want the map's.
+3. **Campaign lost** (`33_campaign_lost.mp4`): **fault found and fixed.** The fire over our HQ stood as a giant flame across the title and its menu (`33_campaign_lost_title_before.mp4`). It now obeys the same limit as the other smoke: what would fill the picture fades out. At the title only small smoke is left far off; the fire on the map looks the same as before (state 4 rendered again and compared).
+
+**Not a game fault as far as I can see:** the first picture of film 3 shows the map's signs over the title's view. The lab jumps straight into the city there; it lasts one picture. I cut it and did not check CONTINUE from the title for it.
+
+**Tests:** 38 scripts chosen by the change against hub 32 (9cb1183fc): 387 tests, 0 failing. The fire fix is in a shader and has no test of its own, only the film. Fast tier and full suite: not run. Cost not measured again since 491340e54 (about 15 % over 9f936b9b1).
+
+Nothing else is open on my side.
+
 # FOR 33: 2e394c8d9 (hub 32 merged, four small things)
 
 Stills in `films/pairs/*_after.jpg`, 1920x1080 (before = 491340e54).
