@@ -1,3 +1,9 @@
+# The seven points, on hub 34: under way
+
+**Not for batching yet.** The work branch still has the evening's tip `29158bab6` (on hub 33). Hub 34 (`79815c8e0`) is merged here without a conflict, all seven points are built, and I am taking the pairs and running the tests. The hash that contains hub 34 will stand here, and only then is it ready.
+
+---
+
 # An evening on hub 33, played by hand
 
 **Tip: `29158bab6`**, on hub `4e4bc53d4`. New campaign, first run, elite, shop, first raid, back in the city, then the second raid up to its first step. Most fights were won with a lab key and Heat was raised by hand, so this says nothing about how hard the game is.
