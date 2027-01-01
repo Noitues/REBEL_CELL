@@ -1,7 +1,7 @@
 class_name BTakeTag
 extends Button
 ## A price tag that is the button: "TAKE" stamped on the kraft and the price beside it in red pencil. The mouse lifts it, a press pulls it down. Too dear, the
-## price is grey and struck out; a thing that cannot be had for another reason has a faded tag. It decides nothing: the owner names it, gives it its `move`
+## price is grey, never struck out (that reads as a discount); a thing that cannot be had for another reason has a faded tag. It decides nothing: the owner names it, gives it its `move`
 ## and listens to `pressed`.
 
 const WORD_PX := 25

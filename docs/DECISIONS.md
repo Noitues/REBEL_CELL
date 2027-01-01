@@ -22577,3 +22577,10 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **The reward's ring no longer draws every frame** after the first fight of a run (since batch 32).
 - **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
 - Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
+
+## 2027-01-01: ONE HAND on the fight and the shop (orchestrator's order; `docs/storyboards/ONE_HAND.md`)
+
+- FREE LOSSES is 21 px (was 17 in the 1920 frame), ENERGY 22 px with an ink rim (its contrast hung on the room behind it), the keys under the hand 21 px.
+- CONTINUE after a fight is NEXT, in the 66 px of a page's act.
+- The shop: LEAVE is a white sticker like every way out, not a rainbow; the open deck's CLOSE is BACK, white. The clerk's paper is written at 22.5 px, at least 21. RUN HEALTH is INTEGRITY.
+- A price that is too high is grey and never struck, on every tag (implants too).

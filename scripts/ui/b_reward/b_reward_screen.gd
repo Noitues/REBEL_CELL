@@ -1432,7 +1432,7 @@ func _card_box(o: StreetOfferState) -> Vector2:
 	return Vector2(side, side)
 
 
-## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price struck out when it is not covered.
+## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price grey when it is not covered.
 func _build_reroll(pg: Control, o: StreetOfferState, at: Vector2) -> void:
 	if o.power_pick:
 		return
