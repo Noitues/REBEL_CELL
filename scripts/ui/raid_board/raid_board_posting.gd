@@ -28,6 +28,7 @@ var _ready := true
 var _t := 0.0
 var _heard: RaidBoardCard
 var _top: Control
+var _topped := false  # something was drawn there
 
 
 func _n(key: StringName) -> float:
@@ -200,7 +201,8 @@ func advance(delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
 	_see_hand(delta)
-	_lean_all(delta)
+	if not view.marks.rests():
+		_lean_all(delta)
 	for who: String in _flashes.keys():
 		_flashes[who] = float(_flashes[who]) + delta
 		if float(_flashes[who]) >= (_n(&"POWER_STILL") if Settings.reduce_motion else _n(&"POWER_FLASH") + _n(&"POWER_FADES")):
@@ -220,7 +222,10 @@ func advance(delta: float) -> void:
 			if card.asleep and _wakes >= i * _n(&"WAKE_APART"):
 				card.asleep = false
 			i += 1
-	_top.queue_redraw()
+	var on_top := not _going.is_empty() or not _flashes.is_empty() or not _gifts.is_empty() or _held != ""
+	if on_top or _topped:
+		_top.queue_redraw()
+	_topped = on_top
 
 
 # --- in hand --------------------------------------------------------------------------------
@@ -237,7 +242,7 @@ func _see_hand(delta: float) -> void:
 		_pick = minf(1.0, _pick + delta / _n(&"PICK"))
 		_at = _picked_at.lerp(view.marks.carried if view.marks.carried != Vector2.INF else _picked_at, 1.0 - pow(1.0 - _pick, 2.0))
 	var step := delta / _n(&"POST_SINK") if not Settings.reduce_motion else 1.0
-	for q in _posts():
+	for q in _posts() if who != "" or not _sunk.is_empty() else ([] as Array[Dictionary]):
 		var down := float(who != "" and q["who"] == who)
 		if down > 0.0 or _sunk.has(q["i"]):
 			_sunk[q["i"]] = move_toward(float(_sunk.get(q["i"], 0.0)), down, step)
@@ -307,6 +312,10 @@ func _posts() -> Array[Dictionary]:
 	for q in _ghosts:
 		out.append(q.merged({"ghost": 1.0 - clampf(_out / _n(&"POST_OUT"), 0.0, 1.0) if _out != INF else 1.0}, true))
 	return out
+
+
+func beats(layer: StringName) -> int:
+	return RaidBoardLayer.BEATS if layer == &"pieces" else RaidBoardLayer.STILL
 
 
 func draws(layer: StringName, on: Control) -> void:

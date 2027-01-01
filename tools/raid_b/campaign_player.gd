@@ -32,14 +32,9 @@ func campaign(number: int, upgrades: bool) -> Dictionary:
 	gs = BCampaignSession.new_campaign(number, null, null, BCitySource.maker(), true, fight)
 	gs.old_raid_out = upgrades
 	while moves_played < MAX_MOVES and gs.c.screen != BCampaignState.SCREEN_END and failure == "":
-		var raid := gs.c.screen == BCampaignState.SCREEN_BRIEF and RaidBCampaign.in_the_city().waiting(gs, RaidBFought.ground().rules.last_kind) != null
-		var piece := _upgrade() if picks else ""
-		if piece == "" and levels:
-			piece = _level()
-		if piece == "" and raid and buys:
-			piece = _piece()
-		raid = raid and piece == ""
-		var move := piece if piece != "" else _raid() if raid else next_move("")
+		var had := raids.size()
+		var move := one_move()
+		var raid := raids.size() > had
 		var got := gs.move(move) if move != "" else {"ok": false}
 		if not got["ok"]:
 			failure = "%s on %s: %s %s" % [move.left(80), gs.c.screen, got, failure]
@@ -48,6 +43,19 @@ func campaign(number: int, upgrades: bool) -> Dictionary:
 			raids[-1]["sites"] = gs.c.sites.filter(func(q: Dictionary) -> bool: return q["state"] == "claimed").size()
 		moves_played += 1
 	return {"won": gs.c.result == "won", "end": gs.c.end_kind, "failure": failure, "moves": moves_played, "hq": gs.c.hq_hp, "raids": raids}
+
+
+## The next move of the campaign as it stands: what it takes, gives or buys first, then the raid that waits, else the pilot's own.
+func one_move() -> String:
+	var raid := gs.c.screen == BCampaignState.SCREEN_BRIEF and RaidBCampaign.in_the_city().waiting(gs, RaidBFought.ground().rules.last_kind) != null
+	var piece := _upgrade() if picks else ""
+	if piece == "" and levels:
+		piece = _level()
+	if piece == "" and raid and buys:
+		piece = _piece()
+	if piece != "":
+		return piece
+	return _raid() if raid else next_move("")
 
 
 ## The pilot's own move; it calls off a raid that is on its way, so it does not hear of one.

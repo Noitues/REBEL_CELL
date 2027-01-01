@@ -48,6 +48,9 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 @export var upgrades: PackedStringArray = PackedStringArray()
 @export var upgrade_class: Dictionary[String, String] = {}
 @export var upgrade_needs: Dictionary[String, PackedStringArray] = {}
+## The upgrades a campaign may open with, before anybody has seen a raid: what each says there, without the name of a combo, a commander or a piece still
+## unknown. Its whole rule is in the raid's book.
+@export var first_words: Dictionary[String, String] = {}
 ## Upgrades to choose from; different ones carried at most; picks before the first raid; picks for a site won, by its tier (1 first).
 @export var offered: int = 3
 @export var carried: int = 4
@@ -78,7 +81,7 @@ func validate() -> Array[String]:
 			out.append("on_corner: %s has no title" % kind)
 	if first_picks < 0 or site_picks.is_empty():
 		out.append("site_picks: a number for each tier, and first_picks not below 0")
-	for id: String in upgrade_class.keys() + upgrade_needs.keys():
+	for id: String in upgrade_class.keys() + upgrade_needs.keys() + first_words.keys():
 		if not upgrades.has(id):
 			out.append("upgrades: %s is asked for something but is none" % id)
 	return out

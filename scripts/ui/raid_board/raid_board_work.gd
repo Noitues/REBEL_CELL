@@ -11,10 +11,16 @@ const DOOR_OPEN := 2.6
 ## The cutter: how long it is and how thick its grips are (heights of who holds it).
 const LONG := 0.72
 const GRIP := 0.05
+## Its colours are so much darker than on paper: it is a tool in a claw, not what this is about.
+const DARKER := 0.45
+## The band of light over the wet road: how wide at the box and at its end (shares of its length).
+const BAND := Vector2(0.06, 0.2)
 
 var boxes: Array[ArrayMesh] = []  # its door to the left, to the right
 var box := MeshInstance3D.new()
 var cutter := MeshInstance3D.new()
+var flash := MeshInstance3D.new()  # where the claw is in the wires
+var band := MeshInstance3D.new()  # its light on the road, from the box on
 var second := MeshInstance3D.new()  # the cutter of who works at the other one
 
 
@@ -27,7 +33,11 @@ func _init(look: RaidBoardLookData, high: float, held: float) -> void:
 	cutter.material_override = RaidBoardParts.skin(held, RaidBoardProps.ORDER + 2, true)
 	second.mesh = cutter.mesh
 	second.material_override = cutter.material_override
-	for node in [box, cutter, second]:
+	flash.mesh = RaidBoardTorches.glare()
+	flash.material_override = RaidBoardGlare.light(3)
+	band.mesh = _band()
+	band.material_override = RaidBoardGlare.light(-1)
+	for node in [box, cutter, second, flash, band]:
 		(node as Node3D).visible = false
 		add_child(node)
 
@@ -62,9 +72,9 @@ func _cabinet(look: RaidBoardLookData, side: float) -> ArrayMesh:
 func _tool(look: RaidBoardLookData) -> ArrayMesh:
 	var parts := RaidBoardParts.new(1.0)
 	for side: float in [-1.0, 1.0]:  # spread like the grips of a bolt cutter, its jaws open
-		parts.box(Vector3(side * 0.12, 0, LONG * 0.28), Vector3(GRIP, GRIP, LONG * 0.58), Palette.PENCIL_PLAN, Vector3(0, -side * 0.36, 0))
-		parts.box(Vector3(side * 0.05, 0, LONG * 0.68), Vector3(GRIP * 1.5, GRIP * 1.1, LONG * 0.22), Palette.STICKER_DIE_CUT, Vector3(0, side * 0.42, 0))
-		parts.box(Vector3(side * 0.06, 0, LONG * 0.87), Vector3(GRIP * 1.2, GRIP * 1.1, LONG * 0.22), Palette.STICKER_DIE_CUT, Vector3(0, -side * 0.38, 0))
+		parts.box(Vector3(side * 0.12, 0, LONG * 0.28), Vector3(GRIP, GRIP, LONG * 0.58), Palette.PENCIL_PLAN.darkened(DARKER), Vector3(0, -side * 0.36, 0))
+		parts.box(Vector3(side * 0.05, 0, LONG * 0.68), Vector3(GRIP * 1.5, GRIP * 1.1, LONG * 0.22), Palette.STICKER_DIE_CUT.darkened(DARKER), Vector3(0, side * 0.42, 0))
+		parts.box(Vector3(side * 0.06, 0, LONG * 0.87), Vector3(GRIP * 1.2, GRIP * 1.1, LONG * 0.22), Palette.STICKER_DIE_CUT.darkened(DARKER), Vector3(0, -side * 0.38, 0))
 	parts.box(Vector3(0, 0, LONG * 0.57), Vector3(GRIP * 2.4, GRIP * 1.6, GRIP * 1.8), Palette.VINYL_INK)
 	return parts.commit()
 
@@ -75,3 +85,25 @@ static func hold(node: Node3D, at: Vector3, to: Vector3, high: float) -> void:
 	node.visible = way.length() > 0.001
 	if node.visible:
 		node.global_transform = Transform3D(Basis.looking_at(way.normalized(), Vector3.UP if absf(way.normalized().y) < 0.95 else Vector3.RIGHT, true).scaled(Vector3.ONE * high), at)
+
+
+## A strip of light along z, 1 long, that widens and thins out.
+func _band() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q: Array in [[-BAND.x, 0.0, 1.0], [-BAND.y, 1.0, 0.0], [BAND.y, 1.0, 0.0], [-BAND.x, 0.0, 1.0], [BAND.y, 1.0, 0.0], [BAND.x, 0.0, 1.0]]:
+		st.set_color(Color(Palette.NO_TINT, q[2]))
+		st.add_vertex(Vector3(q[0], 0.0, q[1]))
+	return st.commit()
+
+
+## The light where the current goes over at `at` (world), `strong` (0 to 1), a glare `wide` that looks to `eye`; its band runs along `way` over the road, `far`. 0: dark.
+func light(at: Vector3, strong: float, wide: float, eye: Basis, way: Vector3, far: float, ground: float, tone: Color) -> void:
+	flash.visible = strong > 0.02
+	band.visible = flash.visible
+	if not flash.visible:
+		return
+	flash.global_transform = Transform3D(eye.scaled(Vector3.ONE * wide * (0.6 + 0.4 * strong)), at)
+	(flash.material_override as StandardMaterial3D).albedo_color = Color(tone.lerp(Palette.STICKER_DIE_CUT, 0.8), strong)
+	band.global_transform = Transform3D(Basis(way.cross(Vector3.UP) * far, Vector3.UP * far, way * far), Vector3(at.x, ground, at.z))
+	(band.material_override as StandardMaterial3D).albedo_color = Color(tone.lerp(Palette.STICKER_DIE_CUT, 0.45), strong * 0.6)

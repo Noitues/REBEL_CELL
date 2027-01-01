@@ -87,7 +87,7 @@ func _init(look: RaidBoardLookData) -> void:
 
 ## How much (0 to 1) of its light is still on.
 func lit() -> float:
-	return 1.0 - 0.55 * smoothstep(OUT_AT, 1.0, _down)
+	return 1.0 - 0.2 * smoothstep(OUT_AT, 1.0, _down)
 
 
 func _hang_lamps() -> void:
@@ -122,7 +122,7 @@ func _swing(bent: float, down: float) -> void:
 		var high := cloth_high(at.x, at.y, down)
 		node.position = Vector3(at.x, high, at.y + _cloth.position.z)
 		node.rotation.x = SWINGS * (bent * 0.4 + sin(PI * down)) * (0.5 + 0.5 * RaidBoardEffects.luck(i))
-		var out := down > OUT_AT and high < STANDS.y * 0.75
+		var out := down > OUT_AT and high < STANDS.y * 0.75 and i % 3 == 1  # some of them burn on
 		(q["on"] as Node3D).visible = not out
 		(q["off"] as Node3D).visible = out
 

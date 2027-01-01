@@ -69,6 +69,8 @@ func _process(delta: float) -> void:
 			fronts.stand_over(over)
 			sky.show_at(over)
 			world.step_back(over)  # all but our street steps back in the overview
+		if fronts != null and fronts.offered() != offered:
+			fronts.offer(offered)
 		if fronts != null and fronts.back() != back:
 			fronts.windows_back(back if _instant() else move_toward(fronts.back(), back, minf(delta, LONGEST_FRAME) / world.numbers.window_back_seconds))
 	if moving():
@@ -103,10 +105,17 @@ func route() -> WorldRouteData:
 
 ## The boards that hang over the road before the wall, as outlines on the screen: the paths on the wall go on behind them.
 func boards_px() -> Array[PackedVector2Array]:
+	return [] as Array[PackedVector2Array] if world.street == null or not world.street.is_done() else _outlines(world.street.fronts.boards_at())
+
+
+## The lit signs on the walls, as outlines on the screen: no word of ours has to lie on one.
+func signs_px() -> Array[PackedVector2Array]:
+	return [] as Array[PackedVector2Array] if world.street == null or not world.street.is_done() else _outlines(world.street.fronts.signs_at())
+
+
+func _outlines(boards: Array[PackedVector3Array]) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	if world.street == null or not world.street.is_done():
-		return out
-	for corners in world.street.fronts.boards_at():
+	for corners in boards:
 		var area := PackedVector2Array()
 		for c in corners:
 			area.append(_px(c))
@@ -250,6 +259,11 @@ func set_room_drain(id: String, k: float) -> void:
 
 ## A choice is open: the street's ordinary windows stand back behind the rooms.
 var asks := false
+## The bays of the rooms of that choice, in the order of their ids.
+var offered: Array[String] = []:
+	set(value):
+		offered = value.duplicate()
+		IdSort.sort_ids(offered)
 ## How far the whole run is in the picture (0 to 1): what is no room of it steps further back.
 var over := 0.0
 ## The rooms whose shutters stand open although nobody can go there yet, because the whole run is looked at.
@@ -273,10 +287,10 @@ func _show_room(id: String) -> void:
 		hall.set_light(lit, _drain)
 		hall.set_walked(room_walked_of(id) * inside)
 		hall.set_door(room_door_of(id))
-	if _built:
-		var too := id in shown_too
+	if _built and shutters != null:  # null: the street stands on for somebody else (`leave_standing`)
+		var too: bool = id in shown_too and not data.rooms()[id]["bay"] in offered  # what can be chosen keeps its light, all later rooms the same less
 		world.street.fronts.choose(data.rooms()[id]["bay"], float(StreetRouteConfigData.shipped().world["overview_rooms"]) if too else clampf(lit, 0.0, 1.0))
-		shutters.open(data.rooms()[id]["bay"], too or lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
+		shutters.open(data.rooms()[id]["bay"], id in shown_too or lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
 		world.street.fronts.make_ours(data.rooms()[id]["bay"], room_walked_of(id))
 
 

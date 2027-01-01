@@ -280,6 +280,21 @@ func _pick_runners(units: Array) -> void:
 		_runners.append({"id": int(u["id"]), "from": (view.model.corners[int(u["came"])] - view.model.corners[int(u["corner"])]).limit_length(LOOK.late_from)})
 
 
+## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
+func _run_up() -> Vector2:
+	var spots := view.marks.spots()
+	var sum := Vector2.ZERO
+	var n := 0
+	for r in _runners:
+		if not spots.has(r["id"]):
+			continue
+		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
+		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
+			sum += mid
+			n += 1
+	return sum / n if n > 0 else Vector2.INF
+
+
 ## Those who are not at our HQ when it falls: nobody stops them any more, and the nearest come and stand round it.
 func _pick_round(units: Array) -> void:
 	_round.clear()
@@ -305,21 +320,6 @@ func _come_round(units: Dictionary) -> void:
 		var on := 1.0 - (1.0 - run) * (1.0 - run)
 		units[q["id"]]["at"] = (q["from"] as Vector2).lerp(q["to"], on)
 		units[q["id"]]["look"] = -out if run >= 0.9 else ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized()
-
-
-## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
-func _run_up() -> Vector2:
-	var spots := view.marks.spots()
-	var sum := Vector2.ZERO
-	var n := 0
-	for r in _runners:
-		if not spots.has(r["id"]):
-			continue
-		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
-		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
-			sum += mid
-			n += 1
-	return sum / n if n > 0 else Vector2.INF
 
 
 func stands(units: Dictionary, _delta: float) -> void:

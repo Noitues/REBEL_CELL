@@ -99,6 +99,10 @@ const ZONES := 3
 
 @export_group("Blueprint")
 @export var plan_half: float = 13.0
+## Seconds in which the sign of the site goes to its place beside its corner, where it needs one.
+@export var site_moves: float = 0.35
+## The dark bed under a street in play is so many times as wide.
+@export var plan_bed: float = 1.7
 @export var plan_line: Color = Color("#5ce1ff")
 @export var plan_fill: Color = Color("#0c2836")
 @export var border: Color = Color("#d4ff00")
@@ -298,11 +302,14 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
-## On the map a street is in play or it is not: those they walk and those with a piece of ours shine (use_turning, a turning off their way, and use_site, the
-## last one before the site, can have a light of their own), and change over so many seconds; the others keep heed_least of their line.
+## On the map a street is in play or it is not. All light has the one somebody walks in the next step; so much every other on their way, a turning off it, one
+## with a piece of ours. They change over so many seconds; the others keep heed_least of their line.
+@export_range(0.0, 1.0) var use_way: float = 0.45
+## The red line leads: the streets under it have at most so much, and all of them so much of theirs.
+@export_range(0.0, 1.0) var use_red: float = 0.16
+@export_range(0.0, 1.0) var use_all: float = 0.8
 @export_range(0.0, 1.0) var use_turning: float = 0.0
-@export_range(0.0, 1.0) var use_ours: float = 1.0
-@export_range(1.0, 2.0) var use_site: float = 1.0
+@export_range(0.0, 1.0) var use_ours: float = 0.3
 @export var use_seconds: float = 0.35
 @export_range(0.0, 1.0) var heed_least: float = 0.15
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
@@ -385,24 +392,31 @@ const ZONES := 3
 ## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
 @export_range(0.0, 1.0) var map_roads: float = 0.22
 ## In the World: the city round the raid's own quarters. Our own are the brightest of all.
-@export_range(0.0, 1.0) var map_round: float = 0.7
-## So much of the roofs' own colours is seen under the map, away from the streets in play.
-@export_range(0.0, 1.0) var map_hues: float = 1.0
-## Under the map the city is so much darker along the streets in play, so much lighter round our places and so much redder round the site in their last turn;
-## how far each reaches (metres), and how much of the red comes and goes.
-@export_range(0.0, 1.0) var floor_quiet: float = 0.7
+@export_range(0.0, 1.0) var map_round: float = 0.47
+## So much of the roofs' own colours is seen under the map along the streets in play and round the site (x), and away from them (y).
+@export var map_hues: Vector2 = Vector2(1.0, 0.8)
+## Under the map the light follows the game: away from the streets in play and the site the city is so much darker, in those streets and round it so much brighter, and so warm. It is so much
+## lighter round our places and so much redder round the site in their last turn; how far each reaches (metres), and how much of the red comes and goes.
+@export_range(0.0, 1.0) var floor_away: float = 0.38
+@export var floor_warm: Color = Color("#ff9a45")
+@export var floor_warmth: float = 3.6
+@export var floor_play: float = 1.9
+@export var floor_site_reach: float = 330.0
+## Our other places have so much of the light the site has.
+@export_range(0.0, 1.0) var floor_others: float = 0.6
 @export var floor_ours: float = 2.2
-@export var floor_alarm: float = 3.0
-@export var floor_quiet_reach: float = 90.0
+@export var floor_alarm: float = 4.5
+## In their last turn the city has so much less light, and keeps its colours.
+@export_range(0.0, 1.0) var floor_last: float = 0.25
+@export var floor_play_reach: float = 120.0
 @export var floor_ours_reach: float = 210.0
 @export var floor_alarm_reach: float = 460.0
 @export_range(0.0, 1.0) var floor_beat: float = 0.45
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0
-## The site they come for is so many times as large, and whoever holds it stands so far beside it (in its radius).
+## The site they come for is so many times as large.
 @export var site_big: float = 1.8
-@export var site_beside: float = 2.15
 @export var beacon_px: float = 74.0
 @export var barrier_px: float = 40.0
 ## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
@@ -540,6 +554,17 @@ func number(key: StringName) -> float:
 @export var loop_after: float = 0.25
 @export var loop_next: float = 0.1
 @export var loop_stay: float = 0.6
+## A loop down in the street is so thin (share of a pencil's width), stands so long (seconds) and then goes back to so much of itself in so many seconds.
+@export_range(0.1, 1.0) var loop_thin: float = 0.55
+@export var loop_stands: float = 0.5
+@export_range(0.0, 1.0) var loop_rest: float = 0.4
+@export var loop_fades: float = 0.25
+## The blow stays at its height while its name stands: from so long (seconds) before the name until so long before it goes, its light and its sparks go on
+## at so much of their pace once they are so old (share of their life).
+@export var peak_from: float = 0.35
+@export var peak_ends: float = 0.15
+@export_range(0.0, 1.0) var peak_pace: float = 0.05
+@export_range(0.0, 1.0) var peak_age: float = 0.3
 ## The camera waits this long (seconds) for the pencil to be wiped off before it leaves.
 @export var wipe_seconds: float = 0.4
 ## The dark edge under a loop (px at 1080p, more than the wax on each side).

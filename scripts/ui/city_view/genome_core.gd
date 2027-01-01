@@ -39,6 +39,7 @@ var _slab := 0.0  # metres above the ground: floor 0
 var _levels := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
 var _ours := Vector2.ZERO  # how far our light has climbed the strands, and the bridges
 var _near := Vector2.ONE  # how much more of its light falls on the houses, and how much farther, while it is seen from near
+var _gate := 0.0
 var _mats: Array[ShaderMaterial] = []
 var _beam := ShaderMaterial.new()
 var _lit: Array[ShaderMaterial] = []
@@ -211,6 +212,8 @@ func set_bloom(high: float, full: float, strength: float) -> void:
 func set_gate(open: float) -> void:
 	for m in _mats:
 		m.set_shader_parameter(&"gate", open)
+	_gate = open
+	_shine()
 
 
 ## The same call as the city view's tower: which powers burn, how far the gate is open.
@@ -222,7 +225,7 @@ func show_state(bars: Array[bool], gate: float) -> void:
 ## Its beam and its light on the houses: theirs as far as their powers burn, ours as far as it has come.
 func _shine() -> void:
 	var own := maxf(_ours.x * look.ours_share, _ours.y)
-	_beam.set_shader_parameter(&"power", maxf(strength(), _ours.y))
+	_beam.set_shader_parameter(&"power", maxf(maxf(strength(), _ours.y), _gate * look.open_beam))
 	_beam.set_shader_parameter(&"light", look.light if _ours.y <= 0.0 else look.ours_light)
 	for m in _lit:
 		m.set_shader_parameter(&"core_light", look.light if own <= 0.0 else look.ours_light)

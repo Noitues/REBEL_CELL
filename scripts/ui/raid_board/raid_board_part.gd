@@ -33,6 +33,8 @@ const RUNS := &"runs"
 const BEADS := &"beads"
 ## The crowd of a combo runs: its loop and its name go with it.
 const CROWD := &"crowd"
+## The dust under whoever runs back: the part leads them itself.
+const STIRS := &"stirs"
 ## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
 ## the posts nobody has taken; the print and the spanner of a trap that can be set again. The part draws them in `draws`, posts on &"pieces".
 const SLOTS := &"slots"
@@ -199,6 +201,13 @@ func waits(_before: Dictionary, _now: Dictionary) -> Dictionary:
 ## over the traps, &"symbols" over the units.
 func draws(_layer: StringName, _on: Control) -> void:
 	pass
+
+
+## When what it draws on layer `layer` is drawn anew (RaidBoardLayer): BEATS, for as long as it is there and moves by itself; SETTLES, only while something
+## happens on the map (`RaidBoardMarks.stir`): for some seconds after a frame, a phase or a cue, and when the pointer or the hand does something; STILL, for a
+## part that knows that nothing of its own moves just now: only when the frame, the camera or the hand is another.
+func beats(_layer: StringName) -> int:
+	return RaidBoardLayer.SETTLES
 
 
 ## Lays marks of its own in yellow grease pencil, each time the marks lay theirs.

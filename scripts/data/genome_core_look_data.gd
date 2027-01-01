@@ -76,6 +76,8 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 @export var beam_size := Vector2(380, 3600)
 @export_range(0.0, 1.0) var beam_foot := 0.16
 @export var beam_strength := 0.75
+## How strong it still is once it stands open to us, however few of its powers burn.
+@export_range(0.0, 1.0) var open_beam := 0.8
 
 
 ## What is wrong with it, by name; empty: nothing.

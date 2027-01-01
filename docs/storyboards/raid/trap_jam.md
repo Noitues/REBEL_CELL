@@ -5,9 +5,10 @@ Drawn: `trap_jam.jpg`. Facts: `raid_orders.json` frames 5-7 (nobody on the corne
 It is about **one** of those it holds (`RaidBoardPinch.subject`): a trooper if one stands about as near as the nearest. It stands in the middle of its corner; the camera looks across its street, 24 degrees into its face.
 1. Green. It sees the headlights come and throws an arm up.
 2. The car **behind** takes its legs from under it, at the first touch; it goes down on the hood of the car **before** it, that stops at its knees 0.16 s later. Sparks at both bumpers, the lamp is red.
-3. Between the two bumpers it beats on the hood with its fist until the camera leaves.
+3. Nothing hides the contact: no dust, and its legs keep their ink in the light. The picture holds for 0.7 s.
+4. Behind each of the two cars the next ones close up, bumper to bumper, and the camera **draws back to that queue**: traffic, locked round this one machine. It beats on the hood until the camera leaves.
 
-3.4 s the first time in a raid, 2.7 s later (0.4 and 0.5 s longer than the board, so that it is seen beating). The two cars are its own; the rest is the traffic of `RaidBoardJam`, which makes room for them. With nobody caught, or on the map: as below.
+4.1 s the first time in a raid, 3.3 s later. These cars are its own; the rest is the traffic of `RaidBoardJam`, which makes room for them. With nobody caught, or on the map: as below.
 
 ## 1. Idea
 The city's own traffic closes like a fist. Every light goes green at once, everyone drives, and the crossing locks with the unit in the middle. The player enjoys that they only touched a lamp.

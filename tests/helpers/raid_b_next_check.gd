@@ -4,8 +4,6 @@ extends RefCounted
 ## the committed set and for tools/raid_b/compare_next.gd on any other. The browser plays every campaign in a city of its own.
 
 const RULES := preload("res://content/config/raid_b_ground.tres")
-## The browser's own evidence on top, by kind: the second raid of ours has less (DECISIONS, batch 32).
-const BROWSER_EVIDENCE: PackedInt32Array = [16, 62, 64, 50]
 
 var next: RaidBNext
 var wrong: PackedStringArray = []
@@ -15,8 +13,6 @@ var _worlds: Dictionary[int, RaidBWorld] = {}
 
 func _init() -> void:
 	next = RaidBNext.new(RaidBGroundCheck.new().ground)
-	next.rules = next.rules.duplicate() as RaidBGroundData  # the content itself stays as it is
-	next.rules.wave_evidence = BROWSER_EVIDENCE
 
 
 ## Every question of the file, or only every `each`-th one.
@@ -45,6 +41,7 @@ static func stand_of(campaign_seed: int, row: Dictionary) -> RaidBStand:
 	for k: String in from["locks"]:
 		s.locks[k] = int(from["locks"][k])
 	s.pack = from["pack"]
+	s.as_before = true  # with the browser's evidence, not ours
 	return s
 
 

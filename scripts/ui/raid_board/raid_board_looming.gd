@@ -1,7 +1,7 @@
 class_name RaidBoardLooming
 extends TextureRect
-## One of theirs, large over the map: it rises out of its own sign, is struck, its light goes out and it breaks into 0s and 1s. The map and its
-## camera stay as they are. Whoever has it (RaidBoardAsh) has the clock. View only.
+## One of theirs, large over the map: it rises out of its own sign, is struck: its visor goes out, its knees give, it hits the
+## ground, and only there it breaks into 0s and 1s. It stands where it hides nothing on the map. The map and its camera stay as they are. Whoever has it (RaidBoardAsh) has the clock. View only.
 
 ## The picture is so many heights of a trooper wide and high; its feet stand so far up in it (shares), its chest there.
 const ROOM := Vector2(3.4, 2.5)
@@ -11,6 +11,18 @@ const CHEST := 0.5
 const PITCH := 24.0
 const TURNED := 0.42
 const DISTANCE := 400.0
+## The room it takes up (own heights round its feet: to each side, over them, under them), and as it lies, on the side it falls to (`FALLEN`: how far).
+const STANDS := Vector3(0.5, 1.35, 0.12)
+const FALLEN := 1.35
+## Places are tried so far apart (px at 1080p), and sizes from the largest one down.
+const TRIED := 30.0
+const SIZES: Array[float] = [1.0, 0.85, 0.72, 0.6, 0.5]
+## Struck, as its knees give, and on the ground, by kind; the last turn is to its left, for who falls to its right it is the other way.
+const JOLTS := {"turn": Vector3(-0.4, 0.15, 0.0), "head": Vector3(-0.5, 0.0, 0.0), "gun": Vector3(-0.7, 0.4, 0.0), "hip": Vector3(0.0, -0.04, -0.08), "free": 1.0, "hand": Vector3(0.6, 1.1, 0.1)}
+const KNEES := {"turn": Vector3(0.35, 0.0, 0.0), "head": Vector3(0.6, 0.0, 0.1), "gun": Vector3(0.7, 0.0, 0.0), "hip": Vector3(0.0, -0.4, 0.06), "free": 1.0, "hand": Vector3(0.4, 0.5, 0.1)}
+const LIES := {"turn": Vector3(0.1, 0.3, 0.0), "head": Vector3(0.1, 0.2, 0.3), "gun": Vector3(0.2, 0.2, 0.0), "hip": Vector3(0.0, -0.12, 0.0), "free": 1.0, "hand": Vector3(0.5, 1.15, 0.2), "whole": Vector3(0.0, 0.0, 1.5)}
+const SAGS := {"TROOPER": [KNEES, LIES], "BIKE": [{"whole": Vector3(0.0, 0.0, 0.25)}, {"whole": Vector3(0.0, 0.0, 1.3)}], "TRUCK": [{"whole": Vector3(0.1, 0.0, 0.05)}, {"whole": Vector3(0.16, 0.0, 0.14)}]}
+const SINKS: Array[Dictionary] = [{"hip": Vector3(0.0, -0.14, 0.0), "turn": Vector3(0.2, 0.0, 0.1)}, {"hip": Vector3(0.0, -0.36, 0.0), "turn": Vector3(0.1, 0.0, 0.2)}]
 
 var _look: RaidBoardLookData
 var _figures: RaidBoardFigures
@@ -19,12 +31,51 @@ var _eye := Camera3D.new()
 var _room := SubViewport.new()
 var _unit: Dictionary = {}
 var _tall := 0.0  # of the picture (px)
-var _foot := Vector2.ZERO
+var _foot := Vector2.ZERO  # of its picture (px)
+var _falls := 1.0  # the side it falls to: 1 right, -1 left
 var _broken := false
 
 
-## Unit `u` stands on `foot` (px), so large that the picture round it is `tall` px high; the whole of it stays within `within`.
-func _init(look: RaidBoardLookData, u: Dictionary, foot: Vector2, tall: float, within: Rect2) -> void:
+## Where (px) the feet of a figure stand that comes out of the sign at `sign_at`, so that it hides none of `keep` (px) and stays within `within`, standing and as it
+## lies: {foot, tall: of its picture, side: it falls to}. The largest there is room for, of at most `tall`, the nearest to its sign.
+static func place(sign_at: Vector2, tall: float, within: Rect2, keep: Array[Rect2], step: float) -> Dictionary:
+	var least := {}
+	var hides := INF
+	for share in SIZES:
+		var near := INF
+		var best := {}
+		for iy in floori(within.size.y / step) + 1:
+			for ix in floori(within.size.x / step) + 1:
+				var foot := within.position + Vector2(ix, iy) * step
+				for side: float in [1.0, -1.0]:
+					var box := room_of(foot, tall * share, side)
+					if not within.encloses(box):
+						continue
+					var over := 0.0
+					for q in keep:
+						over += q.intersection(box).get_area()
+					if over < hides:
+						hides = over
+						least = {"foot": foot, "tall": tall * share, "side": side}
+					if over <= 0.0 and foot.distance_to(sign_at) < near:
+						near = foot.distance_to(sign_at)
+						best = {"foot": foot, "tall": tall * share, "side": side}
+		if not best.is_empty():
+			return best
+	return least
+
+
+## What it takes up of the picture (px), from the moment it stands until it lies.
+static func room_of(foot: Vector2, tall: float, side: float) -> Rect2:
+	var high := tall / ROOM.y
+	var out := Rect2(foot - Vector2(STANDS.x, STANDS.y) * high, Vector2(STANDS.x * 2.0, STANDS.y + STANDS.z) * high)
+	return out.expand(foot + Vector2(side * FALLEN * high, 0.0))
+
+
+## Unit `u` comes out of the sign at `sign_at` (px) and stands at `there` (as `place` gives it).
+func _init(look: RaidBoardLookData, u: Dictionary, sign_at: Vector2, there: Dictionary) -> void:
+	var tall: float = there["tall"]
+	_falls = there["side"]
 	_look = look.duplicate()  # its own: from so near the digits it breaks into are smaller
 	_look.model_bit_high = look.model_bit_high * look.number(&"KILL_DIGIT_HIGH")
 	_unit = u.duplicate()
@@ -34,9 +85,9 @@ func _init(look: RaidBoardLookData, u: Dictionary, foot: Vector2, tall: float, w
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	size = Vector2(tall * ROOM.x / ROOM.y, tall)
-	_foot = foot
-	position = (foot - Vector2(size.x * 0.5, size.y * (1.0 - FEET))).clamp(within.position, within.end - size)
-	pivot_offset = foot - position
+	_foot = there["foot"]
+	position = _foot - Vector2(size.x * 0.5, size.y * (1.0 - FEET))
+	pivot_offset = sign_at - position
 	_room.size = Vector2i(size)
 	_room.own_world_3d = true
 	_room.transparent_bg = true
@@ -67,27 +118,49 @@ func chest() -> Vector2:
 	return position + Vector2(size.x * 0.5, size.y * CHEST)
 
 
-## It is `rise` (0 to 1, a little over as it springs) of the way out of its sign; `struck` seconds after the blow (less than 0: before it), from then on
-## without light for `dark` seconds; then it is in pieces for `lasts`.
-func play(rise: float, struck: float, dark: float, lasts: float, delta: float) -> void:
+## Its two feet (px), for what ties it to its sign.
+func feet() -> PackedVector2Array:
+	var high := _tall / ROOM.y
+	return PackedVector2Array([_foot + Vector2(-0.35, 0.0) * high, _foot + Vector2(0.35, 0.0) * high])
+
+
+## It is `rise` (0 to 1, a little over as it springs) of the way out of its sign; `struck` seconds after the blow (less than 0: before it): its visor is out at once, its knees
+## give, and after `falls` seconds it lies; after `breaks` it is in pieces for `lasts`.
+func play(rise: float, struck: float, falls: float, breaks: float, lasts: float, delta: float) -> void:
 	scale = Vector2.ONE * maxf(0.01, rise)
 	if _broken:
 		_figures.place({}, 1.0, delta)
-		modulate.a = 1.0 - smoothstep(0.75, 1.0, (struck - dark) / lasts)
+		modulate.a = 1.0 - smoothstep(0.75, 1.0, (struck - breaks) / lasts)
 		return
 	var hit := struck >= 0.0
 	var tint := _look.enemy.darkened(_look.number(&"KILL_SHADE")) if hit else _look.enemy
 	var q := {"unit": _unit, "at": Vector2.ZERO, "tint": tint, "look": Vector2.DOWN.rotated(TURNED), "aims": true, "white": hit and struck < _look.hit_hold}
 	if hit:
-		_unit["dark"] = struck >= _look.hit_hold
-		q["does"] = "THROWN"
-		q["since"] = struck
-		q["from"] = Vector2.DOWN * _look.body_high
+		_unit["dark"] = true
+		q["blind"] = 1.0
+		q["lit"] = 1.0  # it is not dark round it: only its own lights are out
+		q["pose"] = _struck(struck, falls)
 	elif rise > 0.5:
 		q["does"] = "DAZZLED"  # it sees it come
 		q["since"] = maxf(0.0, _look.number(&"ASH_FLY") + struck)
 		q["from"] = Vector2.DOWN * _look.body_high
 	_figures.place({int(_unit["id"]): q}, 1.0, delta)
-	if struck >= dark:
+	if struck >= breaks:
 		_broken = true
 		_figures.break_up(int(_unit["id"]), _unit["kind"], _look.enemy, 1.0, {"bits": int(_look.number(&"KILL_DIGITS")), "takes": lasts * 0.45, "lasts": lasts, "way": [Vector3(0.0, 1.4, 0.0), Vector3.ZERO], "to": Vector2.ZERO})
+
+
+## Its pose `t` seconds after the blow, when it lies after `falls`: back from it, down on its knees, over.
+func _struck(t: float, falls: float) -> Dictionary:
+	var sags: Array = SAGS.get(_unit["kind"], SINKS)
+	var jolt := JOLTS if _unit["kind"] == "TROOPER" else {}
+	var out := {}
+	if t < falls * 0.22:
+		out = RaidBoardActs.blend({}, jolt, 1.0 - pow(1.0 - t / (falls * 0.22), 3.0))
+	elif t < falls * 0.6:
+		out = RaidBoardActs.blend(jolt, sags[0], pow((t - falls * 0.22) / (falls * 0.38), 2.0))
+	else:
+		out = RaidBoardActs.blend(sags[0], sags[1], minf(1.0, pow((t - falls * 0.6) / (falls * 0.4), 2.0)))
+	if out.has("whole"):
+		out["whole"] = (out["whole"] as Vector3) * Vector3(1.0, 1.0, -_falls)
+	return out

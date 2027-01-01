@@ -10,6 +10,8 @@ const MONEY_PX := 34
 ## What is not banked yet stands behind them, this much smaller.
 const LOOSE_PX := 24
 const LOOSE_GAP := 10.0
+## As credits: none are shown.
+const NO_FIGURE := -1
 
 var _plate: Control = null
 var _marks: Control = null
@@ -87,6 +89,8 @@ func _money_box() -> Rect2:
 
 
 func _draw() -> void:
+	if _credits == NO_FIGURE:
+		return
 	var box := _money_box()
 	CityViewSigns.words(self, "$%d" % _credits, Vector2(box.position.x, box.end.y), MONEY_PX, Palette.CELL_ACID)
 	if _loose > 0:

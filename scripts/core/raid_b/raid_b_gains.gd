@@ -32,12 +32,14 @@ static func won_raid(gs: BCampaignSession, result: RaidBResult, next_kind: int) 
 		_deal(gs)
 
 
-## What there is to choose from now: [{id, rank: the one it would have, full: it asks which one it replaces}]; empty: nothing.
+## What there is to choose from now: [{id, rank: the one it would have, full: it asks which one it replaces, words: what it says instead of its rule, before
+## the first raid; else ""}]; empty: nothing.
 static func offer(gs: BCampaignSession) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if gs.c.raid_wins != null:
+		var first := gs.plain_start and gs.c.raid_wins.dealt == 1
 		for id in gs.c.raid_wins.offer:
-			out.append({"id": id, "rank": gs.c.raid_b.upgrades.count(id) + 1, "full": _rules().must_drop(gs.c.raid_b, id)})
+			out.append({"id": id, "words": String(_rules().data.first_words.get(id, "")) if first else "", "rank": gs.c.raid_b.upgrades.count(id) + 1, "full": _rules().must_drop(gs.c.raid_b, id)})
 	return out
 
 
@@ -76,7 +78,7 @@ static func move(gs: BCampaignSession, what: String) -> String:
 static func _deal(gs: BCampaignSession) -> void:
 	var of := gs.c.raid_b
 	var now := RaidBCampaign.in_the_city().stand(gs.c, of)  # the dice and the crew as they are today
-	while gs.c.raid_wins.owed > 0 and not _rules().deal(now, gs.c.raid_wins):
+	while gs.c.raid_wins.owed > 0 and not _rules().deal(now, gs.c.raid_wins, gs.plain_start and gs.c.raid_wins.dealt == 0):
 		gs.c.raid_wins.owed -= 1
 
 

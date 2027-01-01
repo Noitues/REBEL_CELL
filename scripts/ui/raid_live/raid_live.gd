@@ -15,6 +15,8 @@ signal reported(report: RaidBReport)
 signal moved
 ## What is kept of the raid until it is over (`left_off`) is another now.
 signal noted
+## The board has shown something this campaign had not seen (`RaidBoardEvent.seen`): a combo, a kind of trap.
+signal saw(seen: Array[String])
 ## Nothing more can happen; the raid's result is in its state.
 signal finished
 ## The player goes on from the raid's last picture: the board may be left.
@@ -75,14 +77,19 @@ func prepare(p_raid: RaidB, city: RaidBoardCity, book: RaidBoardBook, known: Pac
 	_then_asked = false
 	_has_left = false
 	var data := _picture.ground(raid.state, raid.hold(), known)
+	data["bound"] = {}
+	for sign in raid.state.locks:
+		data["bound"][sign] = RaidBCrew.bound(raid.state, sign)
 	data["frames"] = [_frame_of(raid.state, _picture)]
 	model = RaidBoardModel.of(as_read(data), city, book)
 
 
-## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already.
-func show_on(p_view: RaidBoardView, near: CityNear = null) -> void:
+## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already; `seen`: what the campaign has seen in raids before.
+func show_on(p_view: RaidBoardView, near: CityNear = null, seen: Array[String] = []) -> void:
 	view = p_view
-	view.open(model, model.frames.size() - 1, false, [], near)
+	view.event.learned.connect(saw.emit)
+	view.open(model, model.frames.size() - 1, false, seen, near)
+	view.event.tell_again(model.frames)
 	for p in view.parts():
 		if p is RaidBoardRound:
 			_round = p
@@ -209,6 +216,8 @@ func play(move: Dictionary) -> void:
 	if q.is_empty():
 		return
 	if q[1] != "":
+		if move["do"] == "post":
+			view.put_back()
 		refused.emit(q[1])
 		return
 	moves.append(move)
@@ -404,12 +413,15 @@ func _show(events: Array[Dictionary], did: String, when: RaidBOutlook.When) -> v
 	_awaited = _aside.ask(func() -> Shown: return _shown(beside, picture, events, did, when))
 
 
-## The frame of the board, with the corners for each kind of trap where they differ.
+## The frame of the board, with the corners for each kind of trap where they differ, and the side streets a GHOST can choose.
 static func _frame_of(s: RaidBState, picture: RaidBPicture, events: Array[Dictionary] = [], did: String = "") -> Dictionary:
 	var out := picture.frame(s, events, did)
 	var by_kind := RaidBLaying.corners_by_kind(s)
 	if not by_kind.is_empty():
 		out["trap_corners"] = by_kind
+	var sides := RaidBHand.side_streets(s)
+	if not sides.is_empty():
+		out["side_streets"] = sides
 	return out
 
 

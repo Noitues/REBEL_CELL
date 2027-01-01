@@ -57,8 +57,9 @@ void fragment() {
 	if (away < 1.0) {
 		vec3 shine = texture(wall_light, vec2((s.x + ripple * 3.0) / 1024.0 + 0.5, 4.0 / 128.0)).rgb;
 		float stripe = 0.55 + 0.45 * step(0.42, ws_noise(vec2(s.x * 0.8, s.y * 0.05)));
-		col += shine * shine * 2.0 * ws_fallen(s.x) * floor((1.0 - away) * (1.0 - away) * 7.0 + 0.6) / 7.0 * stripe * mix(0.35, 1.0, puddle) * shop_throw * (1.0 - street_dark);
+		col += shine * shine * 2.0 * ws_fallen(s.x) * floor((1.0 - away) * (1.0 - away) * 7.0 + 0.6) / 7.0 * stripe * mix(0.35, 1.0, puddle) * shop_throw * (1.0 - street_dark) * (1.0 - street_aside);
 	}
+	if (s.y < wall) col += ws_rooms_ground(s.x + ripple * 3.0, wall - s.y, puddle) * (1.0 - street_dark);
 	// traffic: a car's light on the ground, tail lights behind the one way and head lights before the other (the cars: world_car)
 	for (int i = 0; i < WS_LANES; i++) {
 		vec3 lane = ws_lane(i);

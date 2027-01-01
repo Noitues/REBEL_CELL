@@ -6,7 +6,7 @@ extends RefCounted
 ## Its clock comes from RaidBoardHold; without it, and with less motion, everything is as it ends.
 
 const BEAD := Vector2(6.5, 17.0)
-## Beads on the map: how far apart, how big, and their dark rim (px).
+## Beads on the map: how far apart, how big, and their pale rim (px): never a dark ground under them.
 const APART := 10.0
 const ROUND := 4.2
 const RIM := 6.0
@@ -32,14 +32,15 @@ const FALLS := 0.55
 const TURNS := 0.35
 ## The way next is a point on the symbol's own edge: so long and half so wide (radii), begun so deep inside (share of the way to the edge); before a corner
 ## that is shut a blunt bar, so thick and half so wide.
-const TICK_LONG := 0.8
-const TICK_WIDE := 0.6
-const TICK_IN := 0.4
+const TICK_LONG := 0.82
+const TICK_WIDE := 0.66
+## A hair's gap between their white edges.
+const TICK_GAP := 0.38
 ## Who stands this near to the line it points along (radii) is in its way, and its tip stays so far from the middle of the next one.
 const TICK_CLEAR := 1.2
-const TICK_OFF := 1.3
+const TICK_OFF := 2.1
 ## With less room than this (radii) there is no point.
-const TICK_LEAST := 0.2
+const TICK_LEAST := 0.4
 ## The second point, which POWER adds, comes out so far (radii) behind the first one.
 const TICK_AGAIN := 0.62
 const BAR_THICK := 0.24
@@ -249,7 +250,7 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 		_burst(on, _was[id], row, APART * _marks.k(), ROUND * _marks.k(), free)
 
 
-## The point on the edge of unit `u`'s symbol at `at` (px), `r` big, where it goes next: a quadrangle (px) that begins inside of the symbol, blunt before a
+## The chevron beside unit `u`'s symbol at `at` (px), `r` big, on the side it goes next: tip and foot, two points each (px), a gap off the symbol, blunt before a
 ## corner that is shut. Empty while it is held or walks, and where one of `mates` (px, on its corner) stands before it: that one says it. It stays off the
 ## `others` on the next corners.
 func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array) -> PackedVector2Array:
@@ -265,10 +266,8 @@ func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, othe
 	var way := _marks.model.path([int(u["corner"]), int(u["next"])])
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 	d = _marks._told(u).get("tick", d)
-	var edge := 0.0
-	for p in RaidBoardGlyphs.unit_shape(u["kind"], Vector2.ZERO, r):
-		edge = maxf(edge, p.dot(d))
 	var bar: float = _bars.get(id, _bar_goal(u))
+	var edge := RaidBoardGlyphs.reach(RaidBoardGlyphs.unit_shape(u["kind"], Vector2.ZERO, r), Vector2.ZERO, d, r * lerpf(TICK_WIDE, BAR_WIDE, bar)) + r * TICK_GAP
 	var long := r * lerpf(TICK_LONG, BAR_THICK, bar) * open
 	for m in mates:
 		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > 0.0 and (m - at).dot(d) < edge + long + r * TICK_OFF:
@@ -282,7 +281,7 @@ func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, othe
 	var head := side * lerpf(0.04, BAR_WIDE, bar)
 	var foot := side * lerpf(TICK_WIDE, BAR_WIDE, bar)
 	var tip := at + d * (edge + long)
-	var from := at + d * minf(edge * TICK_IN, r * 0.4)
+	var from := at + d * edge
 	return PackedVector2Array([tip + head, tip - head, from - foot, from + foot])
 
 
@@ -321,7 +320,7 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 	var flick := late >= 0.0 and late < look.number(&"HOLD_POWER_LIGHT")
 	if shown > most:
 		var grown := COUNTED * (_come(new) if fresh and pops else 1.0) * (1.25 if popping or flick else 1.0)
-		on.draw_circle(at, rim * grown, Palette.VINYL_INK, true, -1.0, true)
+		on.draw_circle(at, rim * grown, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		on.draw_circle(at, big * grown * 1.15, c, true, -1.0, true)
 		var font := Palette.display()
 		var px := maxi(1, roundi(big * grown * 2.0))
@@ -341,7 +340,7 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 			s = _come(late) * (1.25 if flick else 1.0)
 		if s <= 0.0:
 			continue
-		on.draw_circle(p, rim * s, Palette.VINYL_INK, true, -1.0, true)
+		on.draw_circle(p, rim * s, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		on.draw_circle(p, big * s, c, true, -1.0, true)
 		if i == n - 1 and flick:
 			_bolt(on, p, big, late)
@@ -440,13 +439,7 @@ func under_models(on: CanvasItem) -> void:
 		if int(held["hold"]) <= 0:
 			_burst(on, _was[id], at, BEAD.y * 0.46 * k, BEAD.x * 0.56 * k, _free_since(u))
 			continue
-		var n := mini(int(look.number(&"HOLD_BEADS")), int(held["hold"]))
-		if n == int(held["hold"]):
-			var pill := Vector2((n - 1) * BEAD.y * 0.23, 0) * k
-			for end: Vector2 in [-pill, pill]:
-				on.draw_circle(at + end, BEAD.x * k, Palette.VINYL_INK, true, -1.0, true)
-			on.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 2.0 * k)
-		_row(on, u, held, at, BEAD.y * 0.46 * k, BEAD.x * 0.56 * k, BEAD.x * 0.8 * k, true)
+		_row(on, u, held, at, BEAD.y * 0.46 * k, BEAD.x * 0.56 * k, BEAD.x * 0.78 * k, true)
 
 
 ## The commander's order: a red ring that runs from its star to those it frees, and no further.

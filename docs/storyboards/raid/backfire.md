@@ -1,6 +1,13 @@
 # BACKFIRE: storyboard
 Drawn: `backfire.jpg`. t = 0 is the player's press.
 
+
+## 0. As built (31 Dec, second round)
+- A flash under its tail shows where it comes from; the tail goes up further than before and the plough strikes sparks from the road.
+- The truck blackens in the jet and stays black (`charred`). In the air it is lit orange from below, fire burns behind and before it, and it leaves smoke. The pale ribbons behind it are gone: they had looked like an error.
+- It bounces, scrapes on for half its height with sparks, presses the fire flat with a ring of dust, and burns behind and at both ends.
+- No lamp post stands before its flight (`RaidBoardStage.bared`).
+
 ## 0. As built since 2026-12-31 (replaces the shots of section 4)
 One picture before the name: whose shot, at whom, in one line, seen from the side and large: our roadblock, the truck with its nose in it, the car right behind its tail.
 

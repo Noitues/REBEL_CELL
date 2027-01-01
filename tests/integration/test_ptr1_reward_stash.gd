@@ -48,7 +48,13 @@ func test_foot_sticker_is_skip_until_every_reward_is_resolved() -> void:
 	v.sel_card = ""
 	assert_true(v.skip_rest(), "SKIP resolves what is left")
 	assert_eq(v.pending_moves(), PackedStringArray(["card:skip"]))
-	assert_false(v.skip_mode(), "after SKIP the sticker reads CONTINUE")
+	assert_false(v.skip_mode(), "nothing is left open")
+
+
+func test_one_press_on_skip_leaves_the_page() -> void:
+	var v: BRewardScreen = await _page()
+	(v.find_child("Confirm", true, false) as BaseButton).pressed.emit()
+	assert_true(game.gs.c.offer == null or game.gs.c.offer.card_taken, "no second press")
 
 
 func test_no_text_under_reward_stickers_and_reroll_cost_is_pen() -> void:
