@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
 #include "res://shaders/world/world_bloom.gdshaderinc"
+#include "res://shaders/world/room_thing.gdshaderinc"
 uniform float albedo_k = 1.0;
 uniform float emit = 0.0;
 uniform float use_tint = 0.0;
@@ -22,6 +23,7 @@ uniform vec4 front_lamp = vec4(0.0, 1.0, 0.0, 46.0); // one lamp that shines dow
 uniform vec3 front_lamp_light : source_color = vec3(0.0);
 uniform float front_at = 15.0; // metres from the middle of the street to the fronts
 uniform float is_room = 0.0;
+uniform float shops_back = 0.0; // while the whole run is in the picture: what the shops at the street lose of their light, each its own share
 uniform float panes = 0.0; // 1: a lit storey, behind frames, some of it dark
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
 varying vec3 at;
@@ -32,6 +34,7 @@ varying flat vec4 face; // a room's surface: what it is, its size in BU (StreetR
 void vertex() {
 	tint = INSTANCE_CUSTOM;
 	face = CUSTOM0;
+	rt_live(VERTEX, face, rc_time(TIME));
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (mirror > 0.5) VERTEX = (inverse(MODEL_MATRIX) * vec4(at.x, -at.y, at.z, 1.0)).xyz;
@@ -45,9 +48,10 @@ vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
 	float px = max(fwidth(uv.x), fwidth(uv.y)), fine = 1.0 - smoothstep(0.02, 0.07, px), seed = floor(size.x * 37.0) + floor(size.y * 91.0);
 	if (surf == 4) { // a thing in it: dark, its upper edge lit
 		float edge = 1.0 - smoothstep(0.02, 0.02 + px, size.y - uv.y);
-		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + vec3(0.09, 0.09, 0.14) * edge + vec3(0.016, 0.015, 0.03);
+		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + (vec3(0.05, 0.05, 0.08) + c * 3.0) * edge + vec3(0.016, 0.015, 0.03);
 	}
-	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine);
+	if (surf == 5 && what.w > 11.5) return rt_drawn(max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.35), vec3(0.0)), uv - vec2(1.0)) * 1.1 * rt_glows(what.w, rc_time(TIME)); // the one lit thing (`RoomStory.HERO`)
+	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine * step(size.x, 8.5));
 	float d = length((f - vec2(0.5, surf == 1 ? 0.8 : 1.02)) * vec2(1.55, 0.95)) + (ws_noise(uv * 3.0 + seed) - 0.5) * 0.22;
 	float band = d < 0.42 ? 2.0 : (d < 0.76 ? 1.05 : (d < 1.02 ? 0.4 : 0.13));
 	vec2 plate = uv / vec2(0.62, 0.46), pf = fract(plate);
@@ -70,7 +74,7 @@ void fragment() {
 	if (emit > 0.0) {
 		if (is_room > 0.5) c = ws_room(c, UV, face);
 		col = c * min(emit, 5.0) * (use_tint > 0.5 ? 1.1 : 0.95) * mix(1.0, mix(0.3, 1.0, chosen), is_room);
-		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * 1.6, walked * is_room);
+		col = mix(col, vec3(0.58, 0.87, 0.045) * dot(col, vec3(0.4, 0.4, 0.2)) * (face.x > 5.5 ? 1.6 : 0.75), walked * is_room); // done: ours, and a band darker than what one can choose; its frame is bright
 	} else {
 		float to_eye = dot(way, normalize(vec3(street_at.z * -0.35 - n.x * 0.8, 0.45, street_at.w * -0.35 - n.y * 0.8)));
 		float tone = to_eye > 0.6 ? 1.0 : (to_eye > 0.2 ? 0.55 : 0.24);
@@ -104,7 +108,16 @@ void fragment() {
 		col *= mix(0.55, h < 0.42 ? 0.12 : (h < 0.7 ? 0.45 : 1.0), near) * (1.0 - 0.85 * frame * near);
 		col *= 1.0 - 0.45 * near * step(0.62, ws_hash(floor(cell) + 11.0)) * step(0.5, f.y) * step(0.4, fract(f.y * 9.0)); // blinds
 	}
+	if (emit > 0.0 && is_room < 0.5 && loose < 0.5 && up < 7.0) {
+		float shop = ws_hash(vec2(floor(s.x / 17.0), 5.0));
+		vec3 even = mix(col, vec3(dot(col, vec3(0.333))) * (shop < 0.5 ? vec3(1.2, 0.95, 0.7) : vec3(0.7, 1.05, 1.2)), 0.55); // fewer colours in one window
+		col = mix(col, even * (1.0 - shops_back) * (0.55 + 0.75 * shop), step(0.001, shops_back) * min(1.0, shops_back * 3.0));
+	}
 	if (emit > 0.0 && loose > 0.5) col *= ws_fallen(s.x);
+	if (is_room < 0.5) {
+		col *= 1.0 - street_aside * (emit > 0.0 ? 1.0 : 0.7);
+		if (emit <= 0.0) col += (takes * 1.6 + 0.012) * ws_rooms_wall(vec2(s.x, up));
+	}
 	bool mine = up < ours;
 	if (mine) col = emit > 0.0 ? our_light * (0.25 + 0.9 * dot(col, vec3(0.333))) : col + our_light * 0.035 * (0.5 + dot(col, vec3(0.333)) * 6.0);
 	col = ws_night(col, mine ? -1.0 : dark);

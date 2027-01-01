@@ -293,7 +293,7 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 
 ## FWB36: the guided first fight for operative `op` (its signature's family adds the signature card; the deck, perks and holster are the guide's
 ## own). It gives no reward and touches no run health: nothing of `result()` is read (the street's `finish_guided` drops it).
-static func start_guided(op: BOperativeState, camp_seed: int, imps: PackedStringArray, seam: FwSeamConfigData, p_content: FwContent) -> FwStreetAdapter:
+static func start_guided(op: BOperativeState, camp_seed: int, imps: PackedStringArray, seam: FwSeamConfigData, p_content: FwContent, whole: bool = false) -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
 	a.guided = true
@@ -301,7 +301,7 @@ static func start_guided(op: BOperativeState, camp_seed: int, imps: PackedString
 	a.family = String(lo["family"])
 	a.enemy_id = p_content.guide.enemy
 	a.scale = seam.integrity_scale
-	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(camp_seed), a.family, PackedStringArray(), seam.mode)
+	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(camp_seed), a.family, PackedStringArray(), seam.mode, seam.integrity_scale if whole else -1)
 	return a
 
 

@@ -237,7 +237,7 @@ func _rebuild() -> void:
 	_hover_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hover_card.visible = false
 	add_child(_hover_card)
-	_stack_tab = ClosedNotebook.new(tr("ROSTER"))  # PTN1 CY8 / PNA1 NB1: the crew's roster, a sticker-bombed closed notebook on the crew dock
+	_stack_tab = ClosedNotebook.new("ROSTER")  # PTN1 CY8 / PNA1 NB1: the crew's roster, a sticker-bombed closed notebook on the crew dock
 	_stack_tab.name = "RosterNotebook"
 	_stack_tab.pressed.connect(open_roster)
 	_stack_tab.visible = false  # PHB1: the HUD dock carries the ROSTER on every screen now (this book stays for the map's own selection sync)
@@ -294,13 +294,13 @@ func _draw_top() -> void:
 			_top.draw_colored_polygon(dia, mc)
 		else:
 			_top.draw_polyline(PackedVector2Array([dia[0], dia[1], dia[2], dia[3], dia[0]]), mc, 1.5)
-		var word: String = tr("PURGE") if last else tr("RAID")
+		var word: String = "PURGE" if last else "RAID"
 		_top.draw_string(mono, Vector2(mx - 40.0, y - d - 4.0), "%d %s" % [marks[i], word], HORIZONTAL_ALIGNMENT_CENTER, 80.0, cap, mc)
 	for b in mini(marks.size(), 4):
 		var lo: float = 0.0 if b == 0 else float(marks[b - 1])
 		var cx: float = x0 + (x1 - x0) * (lo + float(marks[b])) * 0.5 / float(hmax)
 		var bc: Color = Palette.HEAT_BAND_COLORS[mini(b, Palette.HEAT_BAND_COLORS.size() - 1)] if b == band else Palette.TEXT_LO
-		_top.draw_string(disp, Vector2(cx - 60.0, y + 26.0), tr(HeatPoster.BAND_WORDS[b]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 120.0, UiTheme.font_px(UiTheme.BODY), bc)
+		_top.draw_string(disp, Vector2(cx - 60.0, y + 26.0), String(HeatPoster.BAND_WORDS[b]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 120.0, UiTheme.font_px(UiTheme.BODY), bc)
 
 
 ## The dock's tabs (CREW / MARKET / DEFENSE) with their sub-counts; they open the HQ screens over the map (SC1).
@@ -311,9 +311,9 @@ func _doors() -> void:
 	_tabs.add_theme_constant_override("separation", UiTheme.SP_XS)
 	add_child(_tabs)
 	var raid_on: bool = not c.rctx.is_empty()
-	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.roster_cap()], "", BHqLook.cyan()],
-		["DoorMarket", tr("MARKET"), "", BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
-		["OpenHq", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("NO RAID"), "", Palette.CELL_PINK]]
+	var defs: Array = [["DoorCrew", "CREW", "%d / %d" % [c.crew.size(), gs.roster_cap()], "", BHqLook.cyan()],
+		["DoorMarket", "MARKET", "", BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
+		["OpenHq", "DEFENSE", "RAID PENDING" if raid_on else "NO RAID", "", Palette.CELL_PINK]]
 	for d in defs:
 		var col: Color = d[4]
 		var b := Button.new()
@@ -343,7 +343,7 @@ func _crew_cards() -> void:
 		var b := Button.new()
 		b.name = "Op_%d" % o.id
 		var st: String = c.station_of(o.id)
-		UiTip.note(b, tr("%s  %s  lv %d  deck %d  @ %s") % [o.cs, o.cls.to_upper(), o.lv, FwStreetAdapter.shown_deck(gs.c, o).size(), st])
+		UiTip.note(b, "%s  %s  lv %d  deck %d  @ %s" % [o.cs, o.cls.to_upper(), o.lv, FwStreetAdapter.shown_deck(gs.c, o).size(), st])
 		b.toggle_mode = true
 		b.button_pressed = o.id == sel_op
 		b.custom_minimum_size = BMapLook.CARD
@@ -363,7 +363,7 @@ func _crew_cards() -> void:
 		var cl: Label = _txt("%s . %s" % [o.cls.to_upper(), st], UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
 		cl.position = Vector2(6, 58)
 		b.add_child(cl)
-		var tag: Label = _txt(tr("READY . GOES") if picked else tr("READY"), UiTheme.font_px(UiTheme.CAPTION), Palette.INK if picked else BMapLook.edge(), true)
+		var tag: Label = _txt("READY . GOES" if picked else "READY", UiTheme.font_px(UiTheme.CAPTION), Palette.INK if picked else BMapLook.edge(), true)
 		tag.position = Vector2(6, 74)
 		if picked:
 			var bar := ColorRect.new()
@@ -386,9 +386,9 @@ func _crew_cards() -> void:
 		p.add_theme_stylebox_override("panel", BHqLook.glass(Palette.TEXT_LO, Color(BMapLook.GLASS, 0.5)))
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		var l1: Label = _txt(tr("%d SLOTS") % free, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+		var l1: Label = _txt(Counted.of(free, "SLOT"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 		l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var l2: Label = _txt(tr("recruit at HQ"), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true)
+		var l2: Label = _txt("recruit at HQ", UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true)
 		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l1)
 		v.add_child(l2)
@@ -451,7 +451,7 @@ func _build_roster() -> void:
 	if _roster_anim:
 		_roster_anim = false
 		# PNC1 (2.4): the closed ROSTER book slides up from its dock, parks and opens as two pages splayed side by side
-		var cover := ClosedNotebook.new(tr("ROSTER"))
+		var cover := ClosedNotebook.new("ROSTER")
 		cover.fit(_stack_tab.size, _stack_tab.word_scale)
 		cover.rotation_degrees = _stack_tab.rotation_degrees
 		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -501,7 +501,7 @@ func _build_stack_sheet() -> void:
 	var vs: Vector2 = _vs()
 	sh.size = Vector2(BMapLook.STACK_W, vs.y - BMapLook.TOP_H - BMapLook.STACK_MARGIN * 2.0)
 	sh.position = Vector2((vs.x - sh.size.x) * 0.5, BMapLook.TOP_H + BMapLook.STACK_MARGIN)
-	sh.setup(tr("Slap Stack"), StickerSheet.of_deck(gs, op), _stack_page)
+	sh.setup("Deck", StickerSheet.of_deck(gs, op), _stack_page)
 	sh.back_pressed.connect(close_stack)
 	sh.page_turned.connect(func(p: int) -> void: _stack_page = p)
 	add_child(sh)
@@ -525,14 +525,14 @@ func _raid_pending() -> void:
 	_banner.name = "RaidIncomingBanner"
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.add_theme_stylebox_override("panel", BHqLook.glass(Palette.PAPER, Color(Palette.HARM, 0.88)))
-	_banner.add_child(_txt(tr("RAID INCOMING"), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
+	_banner.add_child(_txt("RAID INCOMING", UiTheme.font_px(UiTheme.TITLE), Palette.INK))
 	add_child(_banner)
 	_order = PanelContainer.new()
 	_order.name = "RaidOrder"
 	_order.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_order.add_theme_stylebox_override("panel", BMapLook.panel(Palette.HARM))
 	var v := VBoxContainer.new()
-	v.add_child(_txt(tr("CORP ORDER"), UiTheme.font_px(UiTheme.CAPTION), Palette.HARM, true))
+	v.add_child(_txt("CORP ORDER", UiTheme.font_px(UiTheme.CAPTION), Palette.HARM, true))
 	v.add_child(_txt(String(c.rctx.get("name", "")), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
 	var stops: Variant = c.rctx.get("stops")
 	var rt: Variant = c.rctx.get("route")
@@ -545,11 +545,11 @@ func _raid_pending() -> void:
 		for id in names:
 			ids.append(String(id))
 	if not ids.is_empty():
-		var l: Label = _txt(tr("ROUTE  %s") % " > ".join(ids), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
+		var l: Label = _txt("ROUTE  %s" % " > ".join(ids), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		l.custom_minimum_size.x = BMapLook.ORDER_W - 20.0
 		v.add_child(l)
-	v.add_child(_txt(tr("TARGET  our HQ"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
+	v.add_child(_txt("TARGET  our HQ", UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
 	_order.add_child(v)
 	add_child(_order)
 
@@ -613,7 +613,7 @@ func _lay_hover_pen() -> void:
 		return
 	var sp: Dictionary = BMapBeacon.spec(String(b["state"]), int(b["tier"]), "" if bool(b["corp"]) else "site", bool(b["home"]))
 	_hover_pen.begin()
-	BHoverPen.lay(_hover_pen, BHoverPen.TAG, tr("Jack in"), Vector2(b["g"]), BMapBeacon.ring_radii(sp),
+	BHoverPen.lay(_hover_pen, BHoverPen.TAG, "Jack in", Vector2(b["g"]), BMapBeacon.ring_radii(sp),
 		Rect2(Vector2.ZERO, _sites.size), GreasePencilMark.Ink.PLAN)
 	_hover_pen.end()
 
@@ -627,9 +627,9 @@ func _show_info() -> void:
 	var c: BCampaignState = gs.c
 	var o: BOperativeState = c.op(sel_op)
 	var fs: Dictionary = c.site(focus_site) if focus_site != "" else {}
-	_dispatch.add_child(_txt(tr("DISPATCH"), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
+	_dispatch.add_child(_txt("DISPATCH", UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
 	if fs.is_empty() or o == null:
-		_dispatch.add_child(_txt(tr("Hover a site."), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_LO))
+		_dispatch.add_child(_txt("Hover a site.", UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_LO))
 	else:
 		_dispatch.add_child(_txt("%s > %s  %s" % [o.cs, String(fs["id"]), String(fs["name"]).to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI))
 		var chips := HFlowContainer.new()
@@ -650,7 +650,7 @@ func _chips(s: Dictionary) -> Array[Control]:
 	var st: String = gs.site_state(s)
 	if s["kind"] != null:
 		out.append(BMapLook.chip(String(s["kind"]).to_upper(), Palette.CELL_ACID))
-	out.append(BMapLook.chip(tr("HEAT +%d") % gs.clear_heat(s), BMapLook.OPEN))
+	out.append(BMapLook.chip("HEAT +%d" % gs.clear_heat(s), BMapLook.OPEN))
 	out.append(BMapLook.chip("T%d . %s" % [int(s["tier"]), BWords.site_state_word(st).to_upper()], BMapLook.state_color(st)))
 	return out
 
@@ -660,7 +660,7 @@ func _chain(s: Dictionary, step: int) -> String:
 	var out: PackedStringArray = PackedStringArray()
 	var id: String = String(s["id"])
 	if step < 0 and int(s["col"]) == 1:
-		return tr("our HQ")
+		return "our HQ"
 	for nid in gs.nbr_ids(id):
 		var o: Dictionary = gs.c.site(String(nid))
 		if not o.is_empty() and int(o["row"]) == int(s["row"]) and int(o["col"]) == int(s["col"]) + step:
@@ -675,8 +675,8 @@ func unique_line(s: Dictionary) -> String:
 	if gs.K.lv("rarity5Rule") != 1 or int(s["tier"]) != 3 or String(s["id"]) == "HQ":
 		return ""
 	if gs.c.uq_found != "":
-		return tr("Unique card: already found")
-	return tr("Unique card: the final rack's card offer can show one")
+		return "Unique card: already found"
+	return "Unique card: the final rack's card offer can show one"
 
 
 func _fill_card(s: Dictionary) -> void:
@@ -698,19 +698,19 @@ func _fill_card(s: Dictionary) -> void:
 	v.add_child(chips)
 	var rows: Array = []
 	if s["kind"] != null:
-		rows.append([tr("TYPE"), String(s["kind"]).to_upper()])
+		rows.append(["TYPE", String(s["kind"]).to_upper()])
 	var by: String = _chain(s, -1)
 	if by != "":
-		rows.append([tr("OPENED BY"), by])
+		rows.append(["OPENED BY", by])
 	var opens: String = _chain(s, 1)
 	if opens != "":
-		rows.append([tr("OPENS"), opens])
-	rows.append([tr("EST. HEAT"), "+%d" % gs.clear_heat(s)])
+		rows.append(["OPENS", opens])
+	rows.append(["EST. HEAT", "+%d" % gs.clear_heat(s)])
 	var occ: PackedStringArray = PackedStringArray()
 	for o in gs.occupants(String(s["id"])):
 		occ.append(o.cs)
 	if not occ.is_empty():
-		rows.append([tr("STATIONED"), ", ".join(occ)])
+		rows.append(["STATIONED", ", ".join(occ)])
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", UiTheme.SP_M)
@@ -827,11 +827,11 @@ func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", UiTheme.SP_XS)
 	panel.add_child(v)
-	var head: Label = _txt(tr("T%d // %s") % [int(site.get("tier", 0)), to_name.to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
+	var head: Label = _txt("T%d // %s" % [int(site.get("tier", 0)), to_name.to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
 	head.name = "SiteHead"
 	v.add_child(head)
 	var who: String = o.cs.to_upper() if o != null else "?"
-	v.add_child(_txt(tr("CREW HERE  %s") % who if can_go else "CREW  %s  back to %s" % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan(), true))
+	v.add_child(_txt("CREW HERE  %s" % who if can_go else "CREW  %s  back to %s" % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan(), true))
 	var gives: PackedStringArray = PackedStringArray()
 	var a: Variant = site.get("assets")
 	if a is Dictionary:
@@ -839,7 +839,7 @@ func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_
 		IdSort.sort_ids(ks)
 		for k in ks:
 			gives.append("%s x%d" % [String(k).to_upper(), int((a as Dictionary)[k])])
-	var gl: Label = _txt(tr("GIVES  %s") % (" . ".join(gives) if not gives.is_empty() else tr("a street to hold")), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID, true)
+	var gl: Label = _txt("GIVES  %s" % (" . ".join(gives) if not gives.is_empty() else "a street to hold"), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID, true)
 	gl.name = "Gives"
 	gl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	gl.max_lines_visible = 1
@@ -1486,7 +1486,7 @@ func _draw_sites() -> void:
 	for o in gs.occupants(BCampaignState.HQ):
 		home_occ.append(o.cs)
 	if home.has_area():
-		_draw_box(home, tr("OUR HQ"), tr("HQ %d / %d") % [c.hq_hp, c.hq_max] + "  " + ", ".join(home_occ), TEAL, font, false)
+		_draw_box(home, "OUR HQ", "HQ %d / %d" % [c.hq_hp, c.hq_max] + "  " + ", ".join(home_occ), TEAL, font, false)
 	for s in c.sites:
 		var id: String = String(s["id"])
 		var st: String = gs.site_state(s)

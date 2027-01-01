@@ -1647,7 +1647,7 @@ boss_ability_rows = [{
 "site_name": "Copper Row at Ward Gate",
 "switched_off_by": "C3",
 "target_state": [],
-"text": "one triage payload fewer in the deck"
+"text": "one triage sticker fewer in the deck"
 }, {
 "boss": "THE WARD",
 "damage_type": null,
@@ -1701,7 +1701,7 @@ boss_ability_rows = [{
 "site_name": "Static Alley at Ward Gate",
 "switched_off_by": "A3",
 "target_state": [],
-"text": "one payload fewer in your hand"
+"text": "one sticker fewer in your hand"
 }, {
 "boss": "INFORMED CONSENT",
 "damage_type": null,
@@ -1719,7 +1719,7 @@ boss_ability_rows = [{
 "site_name": "Ember Drive at Ward Gate",
 "switched_off_by": "B3",
 "target_state": [],
-"text": "the first payload you play each turn costs 1 more"
+"text": "the first sticker you play each turn costs 1 more"
 }, {
 "boss": "INFORMED CONSENT",
 "damage_type": null,
@@ -1773,7 +1773,7 @@ boss_ability_rows = [{
 "site_name": "Vector Road at Ward Gate",
 "switched_off_by": "E3",
 "target_state": [],
-"text": "spin and pointer payloads move one step less"
+"text": "spin and pointer stickers move one step less"
 }, {
 "boss": "INFORMED CONSENT",
 "damage_type": null,
@@ -1791,7 +1791,7 @@ boss_ability_rows = [{
 "site_name": null,
 "switched_off_by": null,
 "target_state": [],
-"text": "a FORM payload that does nothing joins your hand each turn"
+"text": "a FORM sticker that does nothing joins your hand each turn"
 }]
 id = &"b_tag_vocab"
 proto_id = "tag_vocab"

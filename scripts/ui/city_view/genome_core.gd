@@ -9,6 +9,8 @@ const BEAM := preload("res://shaders/city_view/genome_core_beam.gdshader")
 const POWERS := 5
 ## Where it stands in the browser city (metres: east, south).
 const SITE := Vector2(-3141, -950)
+## Metres from wall to wall, see `grown`.
+const COMPOSED := 200.0
 ## What the model's materials are to the shader: 0 stone, 1 tube, 2 window, 3 dark metal.
 ## The model's own measures (`hq_preset.py`: plate units; `UNIT` is one of them in the model's file): two tubes `TUBE` thick round one axis, `STRAND` from it;
 ## a floor is `FLOOR` high and `TWIST` degrees on from the one below, the first at `START`; a floor's window is a level oval, `WINDOW` half its size, its middle
@@ -37,6 +39,7 @@ var _slab := 0.0  # metres above the ground: floor 0
 var _levels := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
 var _ours := Vector2.ZERO  # how far our light has climbed the strands, and the bridges
 var _near := Vector2.ONE  # how much more of its light falls on the houses, and how much farther, while it is seen from near
+var _gate := 0.0
 var _mats: Array[ShaderMaterial] = []
 var _beam := ShaderMaterial.new()
 var _lit: Array[ShaderMaterial] = []
@@ -60,6 +63,11 @@ static func ground() -> PackedVector2Array:
 	var own := load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData
 	var r := Rect2(SITE, Vector2.ZERO).grow(own.wide * own.plinth.x * 0.5)
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
+## How many times as large as `COMPOSED` it is: what is said in metres about pictures of it (where an eye stands before it, how high it looks) was measured there.
+static func grown() -> float:
+	return (load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData).wide / COMPOSED
 
 
 ## Metres above the ground where its highest length ends.
@@ -204,6 +212,8 @@ func set_bloom(high: float, full: float, strength: float) -> void:
 func set_gate(open: float) -> void:
 	for m in _mats:
 		m.set_shader_parameter(&"gate", open)
+	_gate = open
+	_shine()
 
 
 ## The same call as the city view's tower: which powers burn, how far the gate is open.
@@ -215,7 +225,7 @@ func show_state(bars: Array[bool], gate: float) -> void:
 ## Its beam and its light on the houses: theirs as far as their powers burn, ours as far as it has come.
 func _shine() -> void:
 	var own := maxf(_ours.x * look.ours_share, _ours.y)
-	_beam.set_shader_parameter(&"power", maxf(strength(), _ours.y))
+	_beam.set_shader_parameter(&"power", maxf(maxf(strength(), _ours.y), _gate * look.open_beam))
 	_beam.set_shader_parameter(&"light", look.light if _ours.y <= 0.0 else look.ours_light)
 	for m in _lit:
 		m.set_shader_parameter(&"core_light", look.light if own <= 0.0 else look.ours_light)

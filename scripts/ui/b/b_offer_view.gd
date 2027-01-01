@@ -174,15 +174,7 @@ func _counter_box(host: Control, o: StreetOfferState) -> void:
 		if dk != null and dk.build != "" and not letters.has(dk.build.substr(0, 1).to_upper()):
 			letters.append(dk.build.substr(0, 1).to_upper())
 	box.add_child(BStashLook.pile(BStashLook.MOUTH, "%s|%d" % [o.imp_sale, gs.c.street.cur if gs.c.street != null else 0], letters))
-	host.add_child(box)
-	var hit := Control.new()
-	hit.name = "BoxHit"
-	hit.size = BStashLook.BOX_SIZE * BOX_SCALE
-	hit.position = BOX_AT - hit.size * 0.5  # the box shrinks about its middle: its own position is not its corner
-	hit.mouse_filter = Control.MOUSE_FILTER_PASS
-	hit.mouse_entered.connect(func() -> void: BStashLook.hover(hit, PackedStringArray()))
-	hit.mouse_exited.connect(func() -> void: BStashLook.unhover(hit))
-	host.add_child(hit)
+	host.add_child(box)  # nothing to press: no ring answers the pointer
 
 
 ## The notebook's chip of implant `d` with its tape, `px` large at `at`.
@@ -248,7 +240,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 			if gs.c.fw_goods:
 				var f: FwCardData = gs.ss.four_wedge().cards[x]
 				return {"title": f.display_name.to_upper(), "text": FwCardWords.of(f), "foot": ""}
-			return {"title": card_name(x).to_upper(), "text": BCardText.plain(gs.K.card(x).text_base, BCardText.glossary()), "foot": ""}
+			return {"title": card_name(x).to_upper(), "text": BCardText.of(gs.K.card(x)), "foot": ""}
 		"patch":
 			var now := gs.run_health()
 			return {"title": "MED PATCH", "text": "+%d RUN HEALTH" % _patch_gives(), "foot": "you %d/%d" % [now["hp"], now["max"]]}
@@ -335,7 +327,7 @@ func _book() -> void:
 	page.size = BOOK.size - Vector2.ONE * BOOK_INSET * 2.0
 	page.add_theme_stylebox_override("panel", BRewardLook.box(look.paper, Palette.KRAFT_FIBRE, 1.0, 3))
 	cover.add_child(page)
-	page.add_child(BShopLook.header_tag("SLAP STACK", Vector2(UiTheme.SP_M, UiTheme.SP_XS)))
+	page.add_child(BShopLook.header_tag("DECK", Vector2(UiTheme.SP_M, UiTheme.SP_XS)))
 	var close: VerbSticker = BVerb.sticker("CLOSE", VerbSticker.Fill.BLUE)
 	close.name = "BookClose"
 	BVerb.seat(close, Vector2(ROLL.end.x - CLOSE_SLOT.x, UiTheme.SP_XS), CLOSE_SLOT)

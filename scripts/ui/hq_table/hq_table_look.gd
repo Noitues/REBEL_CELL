@@ -95,7 +95,7 @@ extends Resource
 @export var sketch_most := 104.0
 @export var sketch_sign := 46.0
 @export var sketch_px := 15
-@export_range(0.0, 1.0) var sketch_ink := 0.62
+@export_range(0.0, 1.0) var sketch_ink := 0.9
 @export var sketch_gap := 10.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0
@@ -105,7 +105,8 @@ extends Resource
 @export var head_at := Vector2(34, 30)
 
 @export_group("Open WAR CHEST")
-## The three stickers that turn the leaves, at the head of the right page.
+## The stickers that turn the leaves, at the head of the right page beside its spine: the room they share, clear of the signs of PAUSE, HQ and CREW.
+@export var leaf_tabs_wide := 262.0
 @export var leaf_tab := Vector2(130, 40)
 @export var leaf_tab_y := 24.0
 @export var chest_head := Vector2(34, 66)
@@ -114,8 +115,40 @@ extends Resource
 @export var chest_row_device := 76.0
 @export var chest_row_hq := 104.0
 @export var crew_row := 96.0
-## Between two people, or two places, on the ROSTER's leaf POSTS.
-@export var post_row := 62.0
+## Our people on POSTS: how wide a photo is with one, two and three beside each other, how high somebody is with name and place in photo widths, and the
+## room under that.
+@export var post_photos := PackedFloat32Array([232.0, 164.0, 114.0])
+@export var post_high := 1.66
+@export var post_under := 24.0
+## The places on POSTS: a ticket's left end and width, how high it is at most, the room under it; so many rows are filled with places to take next.
+@export var post_card_x := 26.0
+@export var post_card_wide := 478.0
+@export var post_card := 94.0
+@export var post_gap := 9.0
+@export var post_rows := 5
+## In a ticket: the stub with the sign, the room beside words, where the photos of those there start, how wide, how high in widths, as a share of the
+## ticket, how many at most and from one to the next; the size of a small sign.
+@export var post_stub := 62.0
+@export var post_pad := 10.0
+@export var post_face_x := 296.0
+@export var post_face_low_x := 264.0
+@export var post_face := 58.0
+@export var post_face_tall := 1.14
+@export var post_face_high := 0.74
+@export var post_faces := 4
+@export var post_face_step := 16.0
+@export var post_sign := 8.0
+## In a ticket: the middle of its stickers, how far HEAT and GO stand apart in ticket heights, and, in one lower than `post_low`, beside each other in px;
+## what it costs, or why nobody can go, from the middle of GO.
+@export var post_buy_x := 422.0
+@export var post_buy_apart := 0.46
+@export var post_low := 70.0
+@export var post_beside := Vector2(-58, 10)
+@export var post_price := 50.0
+## What a place does in a raid with somebody there, by its kind (the raid's own rules, `docs/GDD.md` 7.3), and what is said of our HQ.
+@export var post_says: Dictionary[String, String] = {}
+@export var post_runs := "RUN"
+@export var post_turns := PackedFloat32Array([-2.0, 1.4, -0.8, 2.2])
 @export var chest_buy_x := 360.0
 @export var chest_icon := Vector2(44, 44)
 @export var buy := Vector2(124, 42)
@@ -136,70 +169,91 @@ extends Resource
 @export var offer_price := Vector2(0.72, 0.8)
 @export var offer_step := Vector2(152, 122)
 @export_range(0.0, 1.0) var sold_ink := 0.45
-## The pieces for one raid: how much larger than in the raid's hand, how far apart the cards lie, where the price stands from a card's corner, and how far over the page's foot the numbers start.
+## The pieces for one raid: how much larger than in the raid's hand, how far apart the cards lie, where the price stands from a card's corner.
 @export var piece_grow := 1.45
 @export var piece_step := Vector2(148, 194)
 @export var piece_price := Vector2(46, 150)
-@export var pieces_foot := 118.0
-## The raid upgrades we carry: from one to the next, and where their words start.
-@export var upgrade_row := 124.0
-@export var upgrade_words := 72.0
-## How far words keep from the page's outer edge.
-@export var page_edge := 52.0
+## What is bought lies in its place on the right page: where the places start, from the roadblocks to the traps, and the word over a row from its places.
+@export var places_at := Vector2(56, 140)
+@export var places_row := 224.0
+@export var places_word := -32.0
+## Why something cannot be bought, once for its whole sort, under the offers; a price nobody can pay now is in grey pen, so large.
+@export var why_at := Vector2(34, 556)
+@export var why_row := 28.0
+@export var price_grey_px := 26
+## The raid upgrades we carry as patches of cloth: where they start, how far apart, how large, how askew.
+@export var patches_at := Vector2(40, 116)
+@export var patches_across := 2
+@export var patch_step := Vector2(214, 246)
+@export var patch := Vector2(176, 152)
+@export var patch_turns := PackedFloat32Array([-2.0, 1.6, 1.2, -1.8])
+@export var patch_seam := 9.0
+@export_range(0.0, 1.0) var patch_weave := 0.3
+@export var patch_sign := 44.0
+@export_range(0.0, 1.0) var patch_sign_down := 0.41
+## A stitch for a rank: how long and thick, the gap between two, how far over the lower edge.
+@export var patch_stitch := Vector2(38, 11)
+@export var patch_stitch_gap := 12.0
+@export var patch_stitch_up := 28.0
+## What each raid upgrade does, in a handful of words under its patch; the whole rule is on the note under the mouse.
+@export var patch_says: Dictionary[String, String] = {}
+@export var patch_says_px := 16
+## Every patch but the newest is this much quieter.
+@export_range(0.0, 1.0) var patch_quiet := 0.38
+## What the city does for HQ, each on a card: where the first starts, to the next, the card, the free paper in it, its tape, one stroke of Heat.
+@export var services_at := Vector2(62, 146)
+@export var service_row := 262.0
+@export var service := Vector2(376, 104)
+@export var service_pad := Vector2(20, 18)
+@export var service_tape := 84.0
+@export var service_step := 15.0
 
 @export_group("Desk")
-## What the notebooks lie on: the dark tagged boards, old wood or brushed steel.
-enum Desk { TAGGED, WOOD, STEEL }
-@export var desk := Desk.WOOD
-## Wood and steel: the light on them, and while a book is open; how much darker their corners are; how much finer than the layout they are drawn.
+## The table is old wood. The light on it, and while a book is open; how much darker its corners are; how much finer than the layout it is drawn.
 @export var top_level: Vector2 = Vector2(1.0, 0.65)
 @export_range(0.0, 1.0) var top_corners := 0.35
 @export var top_fine := 1.5
-## From the darkest tone to the lightest, the ink, the two tones of a burn and of rust, what a glass left, how much of the street's neon the steel mirrors.
+## From the darkest tone to the lightest, the ink, the two tones of a burn, what a glass left.
 @export var wood_tones: PackedColorArray
 @export var wood_ink: Color
 @export var wood_burn: PackedColorArray
 @export var wood_stain: Color
-@export var steel_tones: PackedColorArray
-@export var steel_ink: Color
-@export var steel_rust: PackedColorArray
-@export var steel_stain: Color
-@export_range(0.0, 1.0) var steel_neon := 0.24
-## Where a few of our words and stickers are on them, and how many at each place.
+## Where a few of our words and stickers are on it, and how many at each place.
 @export var tags_at: PackedVector2Array
 @export var tags_each := 4
-## A book's shadow on wood and steel: how wide, how strong, how far off.
+## A book's shadow on it: how wide, how strong, how far off.
 @export var top_shade_px := 30
 @export_range(0.0, 1.0) var top_shade := 0.55
 @export var top_shade_at := Vector2(6, 14)
-## Ruled 1 December, calmer since 31 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
-@export_range(0.0, 1.0) var desk_colour := 0.4
-@export_range(0.0, 1.0) var desk_light := 0.7
-@export_range(0.0, 1.0) var desk_wash := 0.14
-@export_range(0.0, 1.0) var desk_corners := 0.2
-## The light on the finished desk: low enough that the four titles are read first.
-@export_range(0.0, 1.0) var desk_level := 0.5
-## The light on the desk and the other books while one is open.
-@export_range(0.0, 1.0) var desk_open := 0.3
 
-## One lamp hangs over the books: the middle and half the size of its pool (shares of the screen), what is left of the light outside it, its colour.
-@export var lamp_at := Vector2(0.5, 0.52)
-@export var lamp_size := Vector2(0.56, 0.66)
-@export_range(0.0, 1.0) var lamp_dark := 0.22
-@export var lamp: Color
+@export_group("Carvings")
+## Our signs as straight cuts: two points for each, from -1 to 1, y down. Redraw one here; a curve cannot be cut.
+@export var carved_shapes: Dictionary[String, PackedVector2Array] = {}
+## Where each is: the middle, half its height, its turn in degrees, and how fresh it is (0 worn and full of dirt, 1 cut today).
+@export var carved: Array[Dictionary] = []
+## A cut: its width at the deepest, how far beside it its lit edge lies, where that edge is (the light comes from the upper left, as for the books'
+## shadows, and reaches the far wall), the wood under the surface.
+@export var cut_wide := 6.4
+@export var cut_edge := 2.0
+@export var cut_light := Vector2(0.45, 0.9)
+@export var cut_pale: Color
+## What makes one cut different from the next, taken in turn: how far the knife ran on (shares of its length), how deep it went, and where along it the
+## wood splintered (0: nowhere). Every so many cuts one is cut twice.
+@export var cut_runs_on := PackedFloat32Array([0.09, 0.02, 0.13, 0.05, 0.0, 0.11, 0.04])
+@export var cut_depths := PackedFloat32Array([1.0, 0.6, 0.85, 0.45, 0.95, 0.7, 0.35, 0.8])
+@export var cut_splinters := PackedFloat32Array([0.3, 0.0, 0.82, 0.55, 0.0, 0.2, 0.68, 0.0, 0.42, 0.9, 0.0])
+@export var cut_twice := 4
+## A stroke for each raid held off: where they start, from one to the next, how high, how many at most.
+@export var tally_at := Vector2(34, 560)
+@export var tally_step := 11.0
+@export var tally_high := 38.0
+@export var tally_most := 15
 
-@export var desk_boards: PackedColorArray
-@export var desk_gap: Color
-@export var desk_near_white: Color
-@export var pen: Color
-@export var pen_px := 4.0
 
-
-## The light on the desk, whatever it is made of.
+## The light on the table.
 func level(book_open: bool) -> float:
-	if desk == Desk.TAGGED:
-		return desk_open if book_open else desk_level
 	return top_level.y if book_open else top_level.x
+
 
 @export_group("Strips")
 ## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.

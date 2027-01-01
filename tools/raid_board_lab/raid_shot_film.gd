@@ -6,6 +6,7 @@ extends Control
 ## the rules say. `--parts=ClassName,...` joins parts (RaidBoardPart) that the board does not have by itself yet.
 ## `--stills=2.15,2.4 --out=<path>`: single pictures at these seconds and one at the end, <path>_2.15.png and <path>_end.png, as large as the window
 ## (a film is always 1280 wide); `--tell=658,262` points at that pixel before the last one: with --resolution 1920x1080 --fixed-fps 12 and without --write-movie.
+## `--hold=2.4`: from this second on the city's camera stands still and all else goes on, to tell a flash from detail that a moving camera drags by.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const MODES := {"first": RaidBoardEvent.Length.FIRST, "later": RaidBoardEvent.Length.LATER, "again": RaidBoardEvent.Length.AGAIN}
@@ -20,10 +21,14 @@ var _t := 0.0
 var _out := false
 var _stills: Array[float] = []
 var _to := ""
+var _hold := INF
+var _eye: Camera3D
+var _held := Transform3D()
+var _held_size := 0.0
 
 
 func _ready() -> void:
-	var args := {"raid": "turn", "from": "1", "to": "1", "mode": "", "parts": "", "stills": "", "out": "", "tell": ""}
+	var args := {"raid": "turn", "from": "1", "to": "1", "mode": "", "parts": "", "stills": "", "out": "", "tell": "", "hold": ""}
 	for a in OS.get_cmdline_user_args():
 		args[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	_to = args["out"]
@@ -38,6 +43,10 @@ func _ready() -> void:
 			view.join((load(q["path"]) as GDScript).new())
 	view.event.force = MODES.get(args["mode"], -1)
 	view.event.off = args["mode"] == "map"
+	if args["hold"] != "":
+		_hold = float(args["hold"])
+		_eye = view.stage._eye
+		RenderingServer.frame_pre_draw.connect(_stand)
 	var model := RaidBoardModel.read(DIR + "raid_%s.json" % args["raid"], RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json"))
 	var from := clampi(int(args["from"]), 1, model.frames.size() - 1)
 	view.open(model, from - 1)
@@ -67,6 +76,19 @@ func _wait(seconds: float) -> void:
 	var until := _t + seconds
 	while _t < until:
 		await get_tree().process_frame
+
+
+## The camera stands where it stood at second `_hold`.
+func _stand() -> void:
+	if _t < _hold:
+		return
+	if _held_size <= 0.0:
+		_held = _eye.transform
+		_held_size = _eye.size
+		print("HELD from %.2f s" % _t)
+	_eye.transform = _held
+	_eye.size = _held_size
+	_eye.force_update_transform()  # else the picture gets it one frame late and jumps to and fro
 
 
 func _still(called: String) -> void:

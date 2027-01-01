@@ -59,7 +59,7 @@ func hub() -> Dictionary:
 	var e: Dictionary = current()
 	if e.is_empty():
 		return {}
-	return {"title": TranslationServer.translate("COMMIT"), "n": String(e["n"]), "label": String(e["label"]).to_upper()}
+	return {"title": "COMMIT", "n": String(e["n"]), "label": String(e["label"]).to_upper()}
 
 
 ## The temporary label of the step just played: {seg, word} for a flip to the corp (RETAKEN), else {}.
@@ -67,7 +67,7 @@ func temp_label() -> Dictionary:
 	var e: Dictionary = current()
 	if e.is_empty() or String(e["kind"]) != TakeoverForecast.KIND_FLIP or int(e["amount"]) == 1:
 		return {}
-	return {"seg": int(e["target"]), "word": TranslationServer.translate("RETAKEN")}
+	return {"seg": int(e["target"]), "word": "RETAKEN"}
 
 
 ## True when the step just played sends corp bits round the rim (it is bad for you).

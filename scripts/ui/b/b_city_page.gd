@@ -7,6 +7,10 @@ extends BView
 signal in_street
 ## The raid at hand is to be played.
 signal raid_requested
+## The raid at hand has come so far: the campaign keeps it, should the player leave (`RaidLive.left_off`).
+signal raid_noted(left: Dictionary)
+## A raid has shown a combo or a trap for the first time in this campaign, which keeps `seen`.
+signal raid_saw(seen: Array[String])
 ## A raid is over and told: the screen of the rules may come.
 signal raid_done
 signal workshop_requested(tab: String)
@@ -27,7 +31,14 @@ const MARKET := "MARKET"
 ## Tests and labs: the city is the map whatever the look data says.
 static var forced := false
 ## The run that is open, as the city stood when somebody went: it outlives this page.
-static var _run: CityAnswer
+static var _run: CityAnswer:
+	set(value):
+		_run = value
+		if value != null and not _ends:
+			_ends = true
+			(Engine.get_main_loop() as SceneTree).root.tree_exiting.connect(func() -> void: _run = null, CONNECT_ONE_SHOT)
+## `_run` is let go when the program ends: with a whole campaign still held by a script the engine released memory twice, and died at quitting.
+static var _ends := false
 
 ## The last picture of the run that is over: the city takes its photo and Heat line over.
 var brings: RunEndStage = null
@@ -155,7 +166,7 @@ func _to_market() -> void:
 ## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
-	while p != null and is_ancestor_of(p.node):
+	while p != null and p.mode != &"raid" and is_ancestor_of(p.node):  # the board of a raid has facts of its own
 		WorldPanels.left(p.node)
 		p = WorldPanels.place()
 
@@ -166,10 +177,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_no_tabs()
+	_scorch()
 	if _telling and _signs.is_empty() and round.view.stands() and not facts.asks().is_empty():
 		_ask(facts.asks())  # with the photo at its place, not when all else is told
 	if sign_of(&"back") != null:
 		_put_answers()
+
+
+## While our HQ burns so does the word that leads into it: scorched, and lit by the same fire in the same beat as its sign on the map.
+func _scorch() -> void:
+	var door := sign_of(&"hq")
+	if door != null:
+		var marks := round.view.marks
+		door.vinyl.scorch(round.view.look.door_soot if marks.hurt() else 0.0, round.view.look.door_lit if marks.home_red else round.view.look.door_burnt)
 
 
 ## Something else lies over the city (HQ) and has the keys, or is gone.
@@ -200,6 +220,8 @@ func _open() -> void:
 	var turn: CityTurn = null
 	if _run != null and _run.of_campaign(gs) and _run.ready():
 		turn = _run.turn(places(), _way)
+		if not turn.after.raid.is_empty():  # which place they want is known; how they come its rules have still to find (`_facts`)
+			turn.after.raid["way"] = PackedVector2Array()
 	_run = null
 	var world := World.of_session()
 	var stands := world.shown()
@@ -221,6 +243,7 @@ func _open() -> void:
 	round.view.sleep()
 	if stands != null:
 		world.show_from(stands)
+	round.view.again = gs.streets_started > 1
 	round.view.answer(turn)
 	round.view.take_over(brings)
 	brings = null
@@ -249,6 +272,8 @@ func play_raid() -> void:
 	_deal()
 	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
+	raid.noted.connect(raid_noted.emit)
+	raid.saw.connect(raid_saw.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()
@@ -361,6 +386,9 @@ func _deal() -> void:
 		raid = RaidOfCampaign.new(self)
 		raid.known.connect(_raid_known)
 		add_child(raid)
+		if not gs.raid_left.is_empty() and raid.waits != null:  # it was left in the middle: straight back to it
+			raid_requested.emit()
+			return
 	if _gain():
 		return
 	if _calls:
@@ -385,9 +413,11 @@ func _gain() -> bool:
 		gains.done.connect(func() -> void:
 			gains.queue_free()
 			gains = null
+			round.view.signs.show()
 			hears(true)
 			_deal())
 		add_child(gains)
+		round.view.signs.hide()  # they stand over the photos, so also over a sheet
 		gains.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		hears(false)
 	return gains != null

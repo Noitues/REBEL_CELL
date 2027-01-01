@@ -28,17 +28,25 @@ var window := Vector3.ZERO
 var window_size := Vector2.ZERO
 ## Where the hall begins behind the wall, local z.
 var _front := 0.0
+## What stands in it, when it is fought in; without being told it is the first room of a street.
+var what: RoomWhat = null
+var _stand_in: MeshInstance3D = null  # `show_to`
+var _steep := 1.0  # its own thing is seen so far from the middle of the window (share of its half), or so far while one goes in
+var _into := 1.0
+var _story: MeshInstance3D = null
+var _known: MeshInstance3D = null  # what the room is known by; away while its copy stands behind the window
 var _world: World = null
 
 
 ## The hall behind bay `id` of `street`, a `p_kind` room of corporation `corp_id`; null when the street has no such bay. It goes when it is freed.
-static func behind(street: WorldStreet, p_id: String, p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
+static func behind(street: WorldStreet, p_id: String, p_kind: String, elite: bool, corp_id: String, p_what: RoomWhat = null) -> WorldRoom:
 	var bay: MeshInstance3D = street.fronts.rooms.get(p_id) if street != null else null
 	if bay == null or not StreetRoomKit.is_kind(p_kind):
 		return null
 	var out := WorldRoom.new()
 	out.name = "Hall_" + p_id
 	out.id = p_id
+	out.what = p_what
 	out._build(bay.mesh.get_aabb(), p_kind, elite, corp_id)
 	bay.get_parent().add_child(out)
 	return out
@@ -56,8 +64,9 @@ static func alone(p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
 
 ## A hall behind an opening of its own that `p_window` (BU) is the size of, in no house of a street: whoever asks for it places it, the opening's middle in its
 ## origin, z out of it. From outside only what is seen through the opening is there. `oval`: that shape.
-static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
+static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool, corp_id: String, p_what: RoomWhat = null) -> WorldRoom:
 	var out := WorldRoom.new()
+	out.what = p_what
 	out.name = "Hall"
 	out._build(AABB(Vector3(-p_window.x * 0.5, -p_window.y * 0.5, 0.0), Vector3(p_window.x, p_window.y, 0.0)), p_kind, elite, corp_id)
 	out._mat.set_shader_parameter(&"window_oval", oval)
@@ -76,6 +85,8 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
 	kind = p_kind
+	if what == null:
+		what = RoomWhat.of(kind, elite, 1, 0)
 	_elite = elite
 	rest = (look["at_rest"] as Dictionary).get(kind, {})
 	window = Vector3(bay.get_center().x, bay.get_center().y, bay.end.z)
@@ -99,11 +110,12 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	_mat.set_shader_parameter(&"lamp_at", _wall + Vector3(0, h * float(look["lamp_up"]), 0))
 	_mat.set_shader_parameter(&"lamp_rest", float(look["lamp_rest"]))
 	_mat.set_shader_parameter(&"lamp_gain", float((look["lamp_gain_of"] as Dictionary).get(kind, look["lamp_gain"])))
-	_mat.set_shader_parameter(&"lamp_tint", _light())
+	_mat.set_shader_parameter(&"lamp_tint", light_colour())
 	_room = {"front": front, "back": back}
 	hall = MeshInstance3D.new()
 	hall.name = "Hall"
 	_furnish()
+	_tell()
 	set_bare(false)
 	hall.material_override = _mat
 	hall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -118,9 +130,105 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	add_child(reveal)
 
 
+## For a window one looks into so steeply that only a side wall is seen: what the room is known by stands right behind it too, turned to `eye` (the World's),
+## until one sees in from the front (`see_from`). `steep`: `passages.helix.steep`.
+func show_to(eye: Vector3, steep: Dictionary) -> void:
+	_steep = float(steep["from"])
+	_into = float(steep["into"])
+	if not is_steep(eye):
+		return
+	var to := to_local(eye) - window
+	var across := Vector2(to.x, to.z).normalized()
+	var high := window_size.y * 0.5 * float(steep["high"])
+	var wide := minf(window_size.x * across.y * float(steep["wide"]), high * RoomStory.PANE_WIDE)
+	var kit := LockKit.new()
+	if what != null:
+		RoomStory.show_alone(kit, what, wide, high, RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["prop"]))
+	elif RoomWhat.form_of(kind) != &"":
+		RoomFoe.draw(kit, RoomWhat.form_of(kind), Vector3.ZERO, wide, high, RoomMaterial.color_of(kind, _elite), RoomStory.HERO)
+		kit.lay_over(0, RoomStory.HERO, Vector3.ZERO, wide, high)
+	else:
+		return
+	_stand_in = MeshInstance3D.new()
+	_stand_in.name = "StandIn"
+	_stand_in.mesh = kit.commit()
+	_stand_in.material_override = _mat
+	_stand_in.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var back := float(steep["at"]) * float(look["wide"]) * 0.5 / maxf(absf(across.x), 0.01)  # along the way one looks, this share of it to the side wall
+	_stand_in.position = window + Vector3(-across.x * back, -window_size.y * 0.5 * float(steep["low"]), -across.y * back)
+	_stand_in.rotation.y = atan2(across.x, across.y)
+	add_child(_stand_in)
+	_stand_in.set_instance_shader_parameter(&"seat", _stand_in.position)
+	_swap(true)
+
+
+## Whether who looks in from `eye` outside does not see through the window what the room is known by: a wall is before it.
+func is_steep(eye: Vector3, into := false) -> bool:
+	var from := to_local(eye) - window
+	if from.z <= 0.0:
+		return false
+	var at: Array = StreetRouteConfigData.shipped().rooms["lock"]["story"]["key_at"]
+	var side := (-1.0 if what.layout == 1 else 1.0) if what != null else -signf(from.x)
+	var thing := _wall - window + Vector3(side * float(at[0]) * float(look["wide"]), 0.0, float(at[2]))
+	var through := lerpf(from.x, thing.x, from.z / (from.z - thing.z)) / (window_size.x * 0.5)  # where the way to it goes through the window
+	return absf(through) > 1.0 or -side * through > (_into if into else _steep)  # past the edge, or near that the eye is on: the wall of the house is thick
+
+
+## The eye is at `eye` (the World's) now; `into`: on its way into this room.
+func see_from(eye: Vector3, into := false) -> void:
+	if _stand_in != null:
+		_swap(is_steep(eye, into))
+
+
+func _swap(copied: bool) -> void:
+	_stand_in.visible = copied
+	if _known != null:
+		_known.visible = not copied
+
+
 ## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them; while a lock hangs in it it stays bare.
 func set_bare(bare: bool) -> void:
-	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare or has_lock)
+	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare or has_lock or _story != null)
+	if _story != null:
+		_story.visible = not (bare or has_lock)
+
+
+## What a fight room is: its things, and the one light it is known by (`rooms.lock.story`).
+func _tell() -> void:
+	if what == null:
+		return
+	var told: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
+	var size := Vector2(look["wide"], look["high"])
+	var kit := LockKit.new()
+	var thing := LockKit.new()
+	RoomStory.lay(kit, what, size, float(look["props"]), RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["prop"]), thing)
+	_story = MeshInstance3D.new()
+	_story.name = "Story"
+	_story.mesh = kit.commit()
+	_story.material_override = _mat
+	_story.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_story.position = _wall + Vector3.DOWN * size.y * 0.5
+	add_child(_story)
+	_story.set_instance_shader_parameter(&"seat", _story.position)
+	_known = MeshInstance3D.new()
+	_known.name = "Thing"
+	_known.mesh = thing.commit()
+	_known.material_override = _mat
+	_known.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_story.add_child(_known)
+	_known.set_instance_shader_parameter(&"seat", _story.position)
+	_mat.set_shader_parameter(&"wall_of", RoomWhat.WALLS[what.what])
+	var side := -1.0 if what.layout == 1 else 1.0
+	var at: Array = told["key_at"]  # shares of the wall: out from its middle, up; BU off it: the lit thing itself
+	_mat.set_shader_parameter(&"key_at", _wall + Vector3(side * float(at[0]) * size.x, float(at[1]) * size.y, float(at[2])))
+	_mat.set_shader_parameter(&"key_col", what.key)
+	_mat.set_shader_parameter(&"key", Vector3(told["key"][0], told["key"][1], told["key"][2]))
+	_mat.set_shader_parameter(&"key_rests", Vector2(told["key_rests"][0], told["key_rests"][1]))
+	_mat.set_shader_parameter(&"cool_col", what.cool)
+	_mat.set_shader_parameter(&"hero_rests", what.rests)
+	_mat.set_shader_parameter(&"cool", Vector2(told["cool"][0], told["cool"][1]))
+	_mat.set_shader_parameter(&"tint", what.tint)
+	_mat.set_shader_parameter(&"store_fill", what.store)
 
 
 func _kit_look() -> Dictionary:
@@ -133,8 +241,8 @@ func _kit_look() -> Dictionary:
 
 
 ## The colour of the hall's own light.
-func _light() -> Color:
-	return RoomMaterial.rgb(rest["light"]) if rest.has("light") else RoomMaterial.color_of(kind, _elite)
+func light_colour() -> Color:
+	return RoomMaterial.rgb(rest["light"]) if rest.has("light") else (what.key if what != null else RoomMaterial.color_of(kind, _elite))
 
 
 ## How broad the picture is at the back wall in the room's own pose, BU.
@@ -166,7 +274,7 @@ func _furnish() -> void:
 	var spot := _on_wall(Vector2(at[0], at[1]))
 	_mat.set_shader_parameter(&"hall_wall", _wall.z)
 	_mat.set_shader_parameter(&"glow_at", _wall + Vector3(spot.x, spot.y, float(at[2])))
-	_mat.set_shader_parameter(&"glow_col", _light())
+	_mat.set_shader_parameter(&"glow_col", light_colour())
 	_mat.set_shader_parameter(&"glow_k", float(rest["light_gain"]))
 	_mat.set_shader_parameter(&"glow_reach", float(rest["light_reach"]))
 	_mat.set_shader_parameter(&"glow_rest", float(rest["light_rest"]))
@@ -310,6 +418,11 @@ func wall_corners() -> PackedVector3Array:
 	return global_transform * PackedVector3Array([_wall + Vector3(-h.x, -h.y, 0), _wall + Vector3(h.x, -h.y, 0), _wall + Vector3(h.x, h.y, 0), _wall + Vector3(-h.x, h.y, 0)])
 
 
+## The room stands behind a page or a fight that needs `level` of its light (1: all of it).
+func set_still(level: float) -> void:
+	_mat.set_shader_parameter(&"still", level)
+
+
 ## The hall's light: `level` of its own (its page dims it), `drain` of its colour out.
 func set_light(level: float, drain: float) -> void:
 	var shipped := StreetRouteConfigData.shipped()
@@ -330,8 +443,8 @@ func set_pool(k: float) -> void:
 ## The hall stands in the walked rooms' lime by `k`.
 func set_walked(k: float) -> void:
 	_mat.set_shader_parameter(&"walked_k", k)
-	_mat.set_shader_parameter(&"glow_col", _light().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
-	_mat.set_shader_parameter(&"lamp_tint", _light().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
+	_mat.set_shader_parameter(&"glow_col", light_colour().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
+	_mat.set_shader_parameter(&"lamp_tint", light_colour().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
 
 
 ## A lock hangs on the door (`RoomLock`): the lock moves it.

@@ -18,7 +18,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var room: Rect2 = Rect2(130, 100, 960, 570)
 @export var least_wide: float = 7600.0
 ## Room their HQ's tower needs above its foot (px).
-@export var tower_room: float = 96.0
+@export var tower_room: float = 126.0
+## The same once it can be taken: a little higher up, so that all of it is clear.
+@export var finale_room: float = 152.0
 ## With a raid at hand: room under the place they start from and under the wanted one, for their signs (px).
 @export var raid_room: Vector2 = Vector2(24, 60)
 ## PICKED: closer by this share, the place this share of the way to that px.
@@ -35,30 +37,50 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The light round their tower while all its powers burn: reach (metres) and strength; it sinks to this share of it with the last power.
 @export var core_quarter: Vector2 = Vector2(2300, 1.35)
 @export_range(0.0, 1.0) var core_least: float = 0.3
+## The same while their HQ waits for us, however few of its powers burn.
+@export_range(0.0, 1.0) var core_open: float = 0.55
 ## The neon of a few of their quarters, the traffic on their main streets, their lights in the water: how strong.
 @export_range(0.0, 3.0) var neon_life: float = 1.5
+## On the map the neon of nobody's ground keeps to a few small groups (`CityNeon`): how far each reaches, how far apart they are, how far off every place (metres); the letters of its signs on the roofs (metres), their colours.
+@export var neon_reach: float = 350.0
+@export var neon_apart: float = 1000.0
+@export var neon_off: float = 560.0
+@export var neon_word: float = 66.0
+## How high their middle is (metres): just over the roofs there.
+@export var neon_high: float = 125.0
+## A sign is so far off every place, so that nobody reads it with a place's name (metres).
+@export var neon_word_off: float = 690.0
+## No violet so near our home, whose pink it would be taken for (metres).
+@export var neon_violet_off: float = 1900.0
+@export var neon_words: PackedColorArray = PackedColorArray([Color("#84b0f0"), Color("#ac90ea")])
 @export_range(0.0, 2.0) var traffic_life: float = 1.0
 @export_range(0.0, 2.0) var bank_life: float = 0.6
 ## Their windows keep together, blocks lit and blocks dark (0: an even grain); the five main roads that lead the eye; how much light the water holds.
 @export_range(0.0, 1.0) var their_blocks: float = 1.0
 @export_range(0.0, 3.0) var guide_life: float = 1.1
-@export_range(0.0, 3.0) var water_life: float = 0.8
+@export_range(0.0, 3.0) var water_life: float = 1.1
 ## Our own ground against all that: the brightest.
-@export_range(1.0, 2.0) var our_gain: float = 1.25
-## On the map each of our quarters keeps to one of these hues, never the same as beside it; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff9d26"), Color("#ff4f9a"), Color("#ff4a22"), Color("#ffd48c")])
+@export_range(1.0, 2.0) var our_gain: float = 1.5
+## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one window-gold in four brightnesses; the shader gives each brightness its own grain of windows; so wide (metres) is half the ink between two of them.
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ffb443"), Color("#de9d3a"), Color("#b07c2e"), Color("#805a22")])
 @export var quarter_ink: float = 16.0
+## Our HQ's own quarter is so much brighter than the rest of ours, once there is more of it.
+@export_range(1.0, 2.5) var home_gain: float = 1.6
 ## The line of light round all that is ours: its width (px) and that of its glow, how strong the glow.
 @export var our_line: Vector2 = Vector2(2.0, 7.0)
 @export_range(0.0, 1.0) var our_line_glow: float = 0.22
-## Their HQ can be taken: how much darker all the rest is while it waits; its disc (px) and where that hangs from the tower's foot; its name.
-@export_range(0.0, 1.0) var finale_dark: float = 0.25
+## Their HQ can be taken: its disc (px) and where that hangs from the tower's foot; the light it throws on that foot (two discs, px, and how strong); its name.
+## How much darker only the ground is that is not ours, while their HQ waits and while a raid is at hand.
+@export_range(0.0, 1.0) var finale_outside: float = 0.2
+@export_range(0.0, 1.0) var raid_outside: float = 0.28
+## The place won last keeps a warmer edge until the next one: so wide (metres), so strong.
+@export var fresh_edge: Vector2 = Vector2(150, 1.6)
+## And its border a light of its own: how wide (px), how strong.
+@export var fresh_line: Vector2 = Vector2(4.5, 0.9)
 @export var finale_coin: float = 33.0
-@export var finale_at: Vector2 = Vector2(0, 40)
+@export var finale_at: Vector2 = Vector2(-62, -4)
+@export var finale_light: Vector3 = Vector3(38, 60, 0.12)
 @export var finale_text: int = 30
-## The shaft of light round the tower: from so far to so far beside its middle (px), how strong its inner and its outer band.
-@export var shaft: Vector2 = Vector2(17, 52)
-@export var shaft_light: Vector2 = Vector2(0.5, 0.28)
 ## How far its light lies on the ground against a lamp's.
 @export var finale_reach: float = 1.9
 ## The warmth round our HQ on the first evening: reach (metres) and strength; it is gone when so many places are ours.
@@ -83,7 +105,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
 @export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
-@export_range(0.0, 1.0) var raid_dark: float = 0.25
+@export_range(0.0, 1.0) var raid_dark: float = 0.34
 @export_range(0.0, 1.0) var market_dark: float = 0.1
 ## Where it burns after a raid: reach (metres) and strength.
 @export var fire: Vector2 = Vector2(420, 1.1)
@@ -101,6 +123,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
 @export_group("Marks (px)")
 @export var coin: float = 20.0
+## The white edge of a place that can be taken: so much broader than of all other discs.
+@export var free_edge: float = 3.0
 @export var coin_ours: float = 12.0
 ## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
 @export var next_ring: Vector2 = Vector2(6.0, 2.5)
@@ -109,6 +133,16 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var home_bar: Vector2 = Vector2(8, 12)
 @export var home_gap: float = 3.0
 @export var home_low: int = 3
+## Then it burns: how far round it all has gone out (metres), how large its smoke is, and how far its sign stands off it (px), so that the fire is seen.
+@export var home_burnt: float = 260.0
+@export var home_smoke: float = 2.7
+@export var home_lift: Vector2 = Vector2(-33, 74)
+## And its disc is larger than that of any place to take (px).
+@export var home_coin: float = 26.0
+## The word HQ while it burns: scorched, and in the light of the fire, by turns.
+@export_range(0.0, 1.0) var door_soot: float = 0.3
+@export var door_burnt: Color = Color("#e0c8b8")
+@export var door_lit: Color = Color("#ffa050")
 @export var home_flicker: Vector2 = Vector2(0.42, 0.26)
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
 @export var point_reach: float = 34.0
@@ -125,6 +159,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var way_short: float = 58.0
 ## A raid drawn on the map: dash and gap.
 @export var dash: Vector2 = Vector2(15, 18)
+## From their HQ to where they start, when that is so far off it (metres): a thinner line, so wide (px), so strong.
+@export var lead_from: float = 700.0
+@export var lead_line: Vector2 = Vector2(4.0, 0.95)
+## It keeps so far off the way they take from there (metres).
+@export var lead_clear: float = 350.0
 
 @export_group("Text and photos")
 ## The four sizes of words (px): what is said beside, names, what matters most now, the Heat itself.
@@ -172,7 +211,6 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var raid_at: Vector2 = Vector2(1256, 700)
 ## The sign FOR THIS RAID right of the row over the hand, and how high over the pieces it is said how many there may be.
 @export var pieces_gap: float = 16.0
-@export var pieces_over: float = 9.0
 ## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
 @export var stay_at: Vector2 = Vector2(-44, -20)
 @export var stay_gap: float = 8.0
@@ -240,6 +278,8 @@ func validate() -> Array[String]:
 		out.append("down_photo: must end after it starts")
 	if home_flicker.x + home_flicker.y < 1.0 / FlashLimiter.new().max_per_second:
 		out.append("home_flicker: more flashes a second than the limit")
+	if neon_words.size() != 2:
+		out.append("neon_words: one for blue, one for violet")
 	if our_hues.is_empty():
 		out.append("our_hues: at least one")
 	if heat_bar.end.x > 915.0:

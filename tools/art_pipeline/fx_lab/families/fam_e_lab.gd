@@ -145,7 +145,7 @@ func _panel_drop() -> void:
 		match ev:
 			&"toast_note", &"hq_result_toast":
 				i = await _film(dir, 0, secs, func() -> void:
-					var t: ToastNote = ToastNote.show_on(view, tr("SAVED"))
+					var t: ToastNote = ToastNote.show_on(view, "SAVED")
 					t._place()
 					keep.append(t)
 					FxPanelDrop.play(view, {"target": t, "seed": 11}, ev))
@@ -161,7 +161,7 @@ func _panel_drop() -> void:
 				scrim.modulate.a = 0.0 if ev == &"menu_toggle" else 1.0
 				holder.add_child(scrim)
 				# the real abandon dialog is a glass panel (it keeps glass_panel_enter): the tape drop is filmed on a paper slip
-				var dlg := _stand_in(holder, tr("ABANDON CAMPAIGN") if ev == &"menu_toggle" else tr("MAP DOOR"), Vector2(420.0, 170.0), Vector2.ZERO)
+				var dlg := _stand_in(holder, "ABANDON CAMPAIGN" if ev == &"menu_toggle" else "MAP DOOR", Vector2(420.0, 170.0), Vector2.ZERO)
 				dlg.position = (view.size - dlg.size) * 0.5
 				dlg.visible = false
 				keep.append(holder)
@@ -180,7 +180,7 @@ func _panel_drop() -> void:
 					FxPanelDrop.play(view, {"target": b, "seed": 5}, ev))
 			_:
 				var txt: String = {&"menu_open": "MENU", &"work_order_unfold": "WORK ORDER", &"rows_rise_in": "ROW 1   +50", &"sign_warmup": "MAINFRAME"}.get(ev, String(ev))
-				var pc := _stand_in(view, tr(txt), STAND_IN, centre)
+				var pc := _stand_in(view, String(txt), STAND_IN, centre)
 				pc.visible = false
 				keep.append(pc)
 				i = await _film(dir, 0, secs, func() -> void:
@@ -219,7 +219,7 @@ func _notebook_open(gs: BCampaignSession) -> void:
 	var covers: Dictionary = {}
 	var vps: Array[SubViewport] = [book_vp]
 	for title in ["ROSTER", "SLAP STACK", "ARCHIVE"]:
-		var nb := ClosedNotebook.new(tr(title))
+		var nb := ClosedNotebook.new(String(title))
 		nb.fit(PAGE, 1.6)
 		nb.rotation_degrees = 0.0
 		nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -303,7 +303,7 @@ func _moment_outcome() -> void:
 		var dir: String = _dir("moment_outcome", ev)
 		FxMomentOutcome.clear_screen(view)  # the lab's new screen: a real view clears it when it is rebuilt
 		var i: int = await _film(dir, 0, _secs(o), func() -> void:
-			FxMomentOutcome.play(view, {"seed": 3 + n, "word": tr(words[ev]), "shake": view}, ev))
+			FxMomentOutcome.play(view, {"seed": 3 + n, "word": String(words[ev]), "shake": view}, ev))
 		n += 1
 		var real: String = "real" if ev in [&"raid_held", &"raid_lost"] else "lab"
 		print("FAM_E_EVENT moment_outcome %s %s %d %s" % [ev, o.tier, roundi(_secs(o) * 1000.0), real])

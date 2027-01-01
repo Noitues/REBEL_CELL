@@ -8,8 +8,28 @@ extends RefCounted
 const SMALL_PX := 13.0
 const TILT := -1.5
 
+## ONE HAND (docs/storyboards/ONE_HAND.md): what a button is for says how it looks. ACT: the page's act, at most one per page, pink. CHOOSE: takes
+## or picks one of several, yellow. WAY: everything else (go, back, skip, sell, open, the safe answer), white.
+enum Use { ACT, CHOOSE, WAY }
+const FILLS: Array[int] = [VerbSticker.Fill.PINK, VerbSticker.Fill.YELLOW, VerbSticker.Fill.WHITE]
+## The three sizes of letters (66, 45 and 27 px at 1080): the page's act; choosing and going; in a row or on a card.
+const ACT_PX := UiTheme.DISPLAY
+const PLAIN_PX := UiTheme.HEADING
+const ROW_PX := UiTheme.LABEL
 
-## A sticker for `word` (already translated) with its fill, lettering `px` and `tilt`.
+
+## The sticker for `word` by what it is for; `in_row`: it stands in a row or on a card. Lock it with `lock`.
+static func button(word: String, use: Use, in_row: bool = false) -> VerbSticker:
+	return sticker(word, FILLS[use], ROW_PX if in_row else (ACT_PX if use == Use.ACT else PLAIN_PX))
+
+
+## Locks `s` for the reason `why` ("$6 SHORT", "CREW FULL"), which lies on a strip under it; "" unlocks it.
+static func lock(s: VerbSticker, why: String) -> void:
+	s.why = why
+	s.disabled = why != ""
+
+
+## A sticker for `word` with its fill, lettering `px` and `tilt`.
 static func sticker(word: String, fill: int = VerbSticker.Fill.WHITE, px: float = SMALL_PX, tilt: float = TILT) -> VerbSticker:
 	var s := VerbSticker.new(word, fill, px, tilt)
 	s.pre_translated = true

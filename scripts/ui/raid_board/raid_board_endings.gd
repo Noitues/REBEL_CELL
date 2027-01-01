@@ -177,6 +177,8 @@ func arrived(phase: StringName) -> void:
 
 
 func leave(phase: StringName) -> void:
+	if phase == REPORT:  # the way back
+		view.hurry(_way_pace())
 	if phase == REPORT and _age != INF:  # the player goes on
 		_age = INF
 		_show()
@@ -214,12 +216,35 @@ static func hq_gone(result: Dictionary) -> bool:
 func ending_seconds(frame: Dictionary) -> float:
 	if not houses.has(_target):
 		return -1.0
-	var way := maxf((1.0 - view._in) * view._in_takes, (1.0 - view._pan) * view._pan_takes)
 	_lasts_for = _begin(frame["result"])
+	view.hurry(_way_pace())
+	var way := maxf((1.0 - view._in) * view._in_takes, (1.0 - view._pan) * view._pan_takes)
 	if hq_gone(_result):  # no report comes: the campaign's end does
-		return way + _lasts_for
-	var told := LOOK.report_told / (LOOK.report_again if _seen_before() else 1.0)
-	return way + maxf(LOOK.report_soonest, _lasts_for - told)
+		return way + _seconds(_lasts_for)
+	var told := LOOK.report_told / maxf(_pace(), LOOK.report_again if _seen_before() else 1.0)
+	return way + maxf(LOOK.report_soonest, _seconds(_lasts_for) - told)
+
+
+## How much faster all goes round the catch of whoever stayed; 1 when nobody did, or when our HQ falls for good.
+func _pace() -> float:
+	if _late <= 0.0 or hq_gone(_result):
+		return 1.0
+	return LOOK.person_pace.y if _seen_before() else LOOK.person_pace.x
+
+
+## The same for the camera and the offers: never so fast that it is a cut.
+func _way_pace() -> float:
+	return minf(_pace(), LOOK.person_pace.x)
+
+
+## So long the catch itself takes: they still burn it, then their light breaks up.
+static func _catch() -> float:
+	return LOOK.person_goes + LOOK.person_burns
+
+
+## How long it takes until the ending's own clock stands at `age`.
+func _seconds(age: float) -> float:
+	return minf(age, _catch()) + maxf(0.0, age - _catch()) / _pace()
 
 
 ## Whether the player has had their report before: then it is told faster.
@@ -255,6 +280,21 @@ func _pick_runners(units: Array) -> void:
 		_runners.append({"id": int(u["id"]), "from": (view.model.corners[int(u["came"])] - view.model.corners[int(u["corner"])]).limit_length(LOOK.late_from)})
 
 
+## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
+func _run_up() -> Vector2:
+	var spots := view.marks.spots()
+	var sum := Vector2.ZERO
+	var n := 0
+	for r in _runners:
+		if not spots.has(r["id"]):
+			continue
+		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
+		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
+			sum += mid
+			n += 1
+	return sum / n if n > 0 else Vector2.INF
+
+
 ## Those who are not at our HQ when it falls: nobody stops them any more, and the nearest come and stand round it.
 func _pick_round(units: Array) -> void:
 	_round.clear()
@@ -280,21 +320,6 @@ func _come_round(units: Dictionary) -> void:
 		var on := 1.0 - (1.0 - run) * (1.0 - run)
 		units[q["id"]]["at"] = (q["from"] as Vector2).lerp(q["to"], on)
 		units[q["id"]]["look"] = -out if run >= 0.9 else ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized()
-
-
-## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
-func _run_up() -> Vector2:
-	var spots := view.marks.spots()
-	var sum := Vector2.ZERO
-	var n := 0
-	for r in _runners:
-		if not spots.has(r["id"]):
-			continue
-		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
-		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
-			sum += mid
-			n += 1
-	return sum / n if n > 0 else Vector2.INF
 
 
 func stands(units: Dictionary, _delta: float) -> void:
@@ -367,7 +392,7 @@ func advance(delta: float) -> void:
 		view.sink_before(_run_up(), LOOK.late_open)
 	_tell_fallen(delta)
 	if _age != INF and view.phase in [ENDING, REPORT]:
-		_age += delta
+		_age += delta * (_pace() if _age >= _catch() else 1.0)
 		if view.phase == REPORT and _age >= _lasts_for:
 			_age = INF
 		_show()
@@ -592,6 +617,7 @@ func _report(jump: bool) -> void:
 	var r := view.report
 	var names: Array = (view.model.data["targets"] as Array).map(func(g: Dictionary) -> String: return g["name"])
 	r.again = _seen_before()
+	r.pace = _pace()
 	r.house = _on_screen(houses[_target])
 	r.lit = r.house.get_center()
 	r.sheets_from = view.fuse.position + Vector2(view.fuse.size.x * 0.5, BAR_FOOT)
@@ -644,7 +670,19 @@ func _deal(jump: bool) -> void:
 	_chosen = -1
 	for q: Dictionary in view.model.book.all("works"):
 		spoils.names[String(q["id"])] = String(q["name"]).to_upper()
+	spoils.clear_of = _covered
+	spoils.pace = _way_pace()  # they are new to the player every time
 	spoils.open(view._frame["keep"], _place_of, jump, int(view.model.data.get("raid", 1)) > 2)
+
+
+## The picture without its edge, then what lies in it: the bar, NEXT, the signs of the sites and whoever stands over one.
+func _covered() -> Array[Rect2]:
+	var out: Array[Rect2] = [Rect2(Vector2.ZERO, view.size).grow(-BAR_FOOT * size_k()), Rect2(view.fuse.position, view.fuse.size).grow(BAR_FOOT), Rect2(view.go.position, view.go.size)]
+	for i in (view.model.data["sites"] as Array).size():
+		var r := view.marks.ring_r(i)
+		var here := RaidBoardModel.who_at(view._frame, i) != ""
+		out.append(Rect2(view.marks.site_pixel(i), Vector2.ZERO).grow(r).grow_individual(0.0, r * LOOK.keep_person.y if here else 0.0, r * LOOK.keep_person.x if here else 0.0, 0.0))
+	return out
 
 
 func _place_of(kind: String, id: int) -> Vector2:
@@ -670,7 +708,7 @@ func _point(i: int) -> void:
 		return
 	var q := view.model.book.of("works", String(spoils.plays[i]["kind"]))
 	var half := Vector2.ONE * LOOK.keep_px
-	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), String(q.get("name", "")), String(q.get("says", "")), true)
 
 
 func _go_on() -> void:

@@ -1,7 +1,8 @@
 extends "res://tools/raid_b/city_raid_by_hand.gd"
 ## A raid of the game itself with the mouse (`BGame`): a campaign holds a few places, its Heat has just called a raid, the city says so; DEFEND, their
 ## order, TO THE POSTS, the raid, the report, and the city as the rules of the campaign have it afterwards.
-##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300] [--hurry=57]
+##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--evidence=8] [--win=300] [--hurry=57]
+##   --evidence: so much is there to burn, whatever the raid's own numbers say: few is a raid that is surely won, many one that is surely lost.
 ##   --win: it plays the best of so many raids tried in the rules first; with --look it only says how they went.
 ##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
 
@@ -69,6 +70,7 @@ func _ready() -> void:
 	await _wait(3.0)
 	var c := _game.gs.c
 	_say("screen %s, HQ %d of %d, raids %d, crew %s" % [c.screen, c.hq_hp, c.hq_max, c.raid_b.raids if c.raid_b != null else -1, c.crew.map(func(o: BOperativeState) -> String: return o.cs)])
+	_say("raids have shown %s" % [_game.gs.raid_seen])
 	print("BY HAND DONE %.1f" % _t)
 	through.emit()
 	if asked.is_empty():
@@ -129,4 +131,21 @@ func _campaign(seed_: int, sites: int, raid: int) -> void:
 		g.c.raid_q.clear()
 		g.heat_add(g.K.lv(g.cr.heat_mark_levers[i]) - g.c.heat)
 	g.maybe_raid()
+	var evidence := _number("--evidence=", 0)
+	if evidence > 0:
+		_set_evidence(g, evidence)
 	_game.refresh()
+
+
+## The raid that waits has `evidence` to burn. The ground of the game gets a copy of its rules for it: the content stays, and picture and campaign
+## read the same number. A test gives the rules back (`RaidBFought.ground().rules`).
+func _set_evidence(g: BCampaignSession, evidence: int) -> void:
+	var ground := RaidBFought.ground()
+	var now := RaidBCampaign.in_the_city().waiting(g, ground.rules.last_kind)
+	var order := RaidBNext.new(ground).order(RaidBFought.city(), now.stand, now.kind, now.hard)
+	RaidBShop.hand_over(now.stand, order)
+	var rules := ground.rules.duplicate() as RaidBGroundData
+	var more := rules.wave_evidence.duplicate()
+	more[now.kind] += evidence - RaidB.open(order, ground, RULES).state.start
+	rules.wave_evidence = more
+	ground.rules = rules

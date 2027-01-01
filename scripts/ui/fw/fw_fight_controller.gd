@@ -13,6 +13,7 @@ const DEFAULT_FAMILY := "virus"
 const DEFAULT_MODE := "core"
 const STARTER_DECK: Array[String] = ["AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE", "VIRUS"]
 const NO_SLOT: int = -1
+const REACH := "RANGE"
 
 var content: FwContent = null
 var state: FwState = null
@@ -70,6 +71,26 @@ func legal_slots(h: int) -> Array[int]:
 	return out
 
 
+## Those of them where the card would change nothing: a RANGE with which the turn goes as it goes without it.
+func idle_slots(h: int) -> Array[int]:
+	var out: Array[int] = []
+	if h < 0 or h >= state.hand.size() or state.hand[h] != REACH:
+		return out
+	var plain := _after(state.copy())
+	for i in legal_slots(h):
+		var then := state.copy()
+		FwPlay.play(then, content, h, i)
+		if _after(then) == plain:
+			out.append(i)
+	return out
+
+
+## The board after the turn of `s`, a copy, and what is left of the operative.
+func _after(s: FwState) -> Array:
+	FwResolver.end_turn(s, content)
+	return [FwFight.board_of(s), s.integrity, s.integrity_shields, s.life]
+
+
 ## The energy hand card `h` costs now.
 func cost_of(h: int) -> int:
 	return FwPlay.cost_of(state, content, state.hand[h]) if h >= 0 and h < state.hand.size() else 0
@@ -92,20 +113,20 @@ func playable(h: int) -> bool:
 ## Why hand card `h` cannot go on `slot` (player text), "" when it can.
 func refusal(h: int, slot: int) -> String:
 	if is_over():
-		return TextDb.mark("The fight is over.")
+		return "The fight is over."
 	if h < 0 or h >= state.hand.size():
-		return TextDb.mark("Pick a card first.")
+		return "Pick a card first."
 	if FwPlay.can_play(state, content, h, slot):
 		return ""
 	if cost_of(h) > state.energy:
-		return TextDb.mark("Not enough energy.")
+		return "Not enough energy."
 	var k: String = state.hand[h]
 	var card: FwCardData = content.cards[k]
 	if card.plays_as == "power" and state.powers.has(k):
-		return TextDb.mark("That power is already in play.")
+		return "That power is already in play."
 	if needs_wedge(h) and legal_slots(h).is_empty():
-		return TextDb.mark("No wedge can take that card now.")
-	return TextDb.mark("That card cannot go on this wedge.")
+		return "No wedge can take that card now."
+	return "That card cannot go on this wedge."
 
 
 ## Plays hand card `h` on `slot` (NO_SLOT for a card that needs no wedge). A refused play changes nothing and sets `reason`.
@@ -114,7 +135,7 @@ func play(h: int, slot: int) -> bool:
 	reason = refusal(h, slot)
 	if reason != "" or not FwPlay.play(state, content, h, slot):
 		if reason == "":
-			reason = TextDb.mark("That card cannot go on this wedge.")
+			reason = "That card cannot go on this wedge."
 		changed.emit()
 		return false
 	picked = NO_SLOT
@@ -125,7 +146,7 @@ func play(h: int, slot: int) -> bool:
 ## Plays the picked card on `slot` (the view's wedge click). False with a reason when nothing is picked or the play is refused.
 func play_picked(slot: int) -> bool:
 	if picked < 0:
-		reason = TextDb.mark("Pick a card first.")
+		reason = "Pick a card first."
 		changed.emit()
 		return false
 	return play(picked, slot if needs_wedge(picked) else NO_SLOT)
@@ -161,7 +182,7 @@ func send_it(trace: bool = false) -> Dictionary:
 	state.tracing = false
 	if turn.is_empty():
 		# a guided step wants a card first: nothing changed (the view pulses the arrow)
-		reason = TextDb.mark("Follow the arrow first.")
+		reason = "Follow the arrow first."
 		changed.emit()
 		return {}
 	last_turn = turn

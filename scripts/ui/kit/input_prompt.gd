@@ -38,7 +38,6 @@ static func make_plate(text: String) -> PanelContainer:
 	chip.add_theme_stylebox_override(&"panel", box)
 	var l := Label.new()
 	l.name = "Glyph"
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override(&"font", Palette.mono())
 	l.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.CAPTION))

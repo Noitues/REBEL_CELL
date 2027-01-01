@@ -262,7 +262,7 @@ func _middle(c: Callable) -> Vector2:
 
 
 func _street(e: int) -> Vector2:
-	return _view.stage.pixel(_view.model.middle(e)[0]) if e >= 0 else Vector2.INF
+	return _view.marks.bar_at(e)[0] if e >= 0 else Vector2.INF  # where its roadblock lies, clear of the sign of a site
 
 
 func _corner(n: int) -> Vector2:

@@ -67,11 +67,13 @@ func _raise() -> void:
 		var look: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]
 		var half: Vector2 = r["half"]
 		var bu := maxf(half.x * 2.0 * float(HelixRouteData.helix()["hall"]) / float(look["wide"]), 0.01)  # metres of the hall's BU
-		var hall_of := WorldRoom.at_window(half * 2.0 / bu, r["oval"], r["kind"], r["elite"], data.corp_id)
+		var hall_of := WorldRoom.at_window(half * 2.0 / bu, r["oval"], r["kind"], r["elite"], data.corp_id, RoomWhat.of_room(r))
 		hall_of.set_tanks(RoomMaterial.rgb(HelixRouteData.helix()["tanks"]))
 		var w: Transform3D = r["window"]
 		hall_of.transform = Transform3D(w.basis * bu * metre, w.origin * metre)
 		world.add_place(hall_of)
+		if r.has("eye"):
+			hall_of.show_to(r["eye"], HelixRouteData.helix()["steep"])
 		halls[id] = hall_of
 	_windows = HelixWindows.new(world, data.rooms())
 	_windows.halls = halls.duplicate()
@@ -213,7 +215,7 @@ func _show_room(id: String) -> void:
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	halls[id].set_light(lit, _drain if id == _hall_id else 0.0)
 	halls[id].set_shine(1.0 if id == _hall_id else _shine_of(id))
-	halls[id].set_walked(room_walked_of(id))
+	halls[id].set_walked(room_walked_of(id) * (inside if id == _hall_id else 0.0))
 	halls[id].set_door(room_door_of(id))
 
 

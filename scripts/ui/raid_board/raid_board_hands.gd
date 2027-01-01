@@ -3,7 +3,7 @@ extends RefCounted
 ## What the pointer is on, for what is in hand, and the move that makes. It reads the frame's own lists of what is allowed; it knows
 ## no rules. A move is a Dictionary with `do`: post {sign, site}, trap {kind, corner}, wall {street}, take_back {corner or street},
 ## drive {from, to}, gate {street}, keep {play}, spring {trap (corner) or feature}, stay {yes}, double {corner},
-## wire {corner}, container {street, off (the roadblock that goes for it, -1 = none)}, reroute {from, to}, again {corner}; the view adds
+## wire {corner}, container {street, off (the roadblock that goes for it, -1 = none)}, reroute {from, to}, again {corner}, aim {corner, to}; the view adds
 ## pick {id, drop} and burn {card}. Two that need a second click stay in the view: instead {street} and from {corner}.
 
 ## In hand besides a trap's kind: a roadblock, one that stood somewhere, a person.
@@ -17,7 +17,7 @@ const YARD := "YARD"
 const REROUTE := "REROUTE"
 ## Why a trap may not go on a corner that is free (RaidBLaying.corners_by_kind).
 const NONE_LEFT := "none"
-## What a target is: a corner, a street, a site (index in the raid's `sites`), a street feature (index in `features`), a play (in `keep`).
+## What a target is: a corner, a street, a site (index in the raid's `sites`), a street feature (index in `features`), a play (in `keep`), a side street (its street).
 const NOTHING := {"what": "", "id": -1, "ok": false, "why": "", "us": []}
 ## How far (in trap stickers) the pointer catches a corner or a feature, and a street.
 const CATCH := 1.6
@@ -70,7 +70,7 @@ func aim(p: Vector2) -> Dictionary:
 			return target("street", e, free.has(e), String((f.get("no_streets", {}) as Dictionary).get(str(e), "" if held == WALL else "far")))
 	var n := _corner(p)
 	if n < 0:
-		return NOTHING
+		return _side(f, p)
 	if _placed(f, "traps", n):
 		return _with(target("corner", n), {"do": "take_back", "corner": n})
 	var why := String((f.get("no_corners", {}) as Dictionary).get(str(n), ""))
@@ -141,7 +141,18 @@ static func may_take(f: Dictionary, kind: String) -> bool:
 		return false
 	if kind != WALL:
 		return has_trap(f, kind)
-	return not f["used_up"]["roadblock"] and (f["phase"] == "run" or int(f["stock"]["roadblocks"]) > 0)  # while they walk the MARKET throws one that is not in the stock
+	return not f["used_up"]["roadblock"] and (f["phase"] == "run" or int(f["stock"]["roadblocks"]) > 0)  # while they walk the MARKET throws one that is in no stock
+
+
+## How many of `kind` (WALL or a trap) its card says. A card that can be taken up never says 0: the MARKET throws a roadblock that is in no stock,
+## and with none of a kind left the RADIO MAST still gives one of its free ones. Not how many those are: they are for all kinds together, their own cards
+## say it (RaidBoardMastCards).
+static func count(f: Dictionary, kind: String) -> int:
+	var stock: Dictionary = f["stock"]
+	var n := int(stock["roadblocks"]) if kind == WALL else int((stock["traps"] as Dictionary).get(kind, 0))
+	if n > 0 or not may_take(f, kind):
+		return n
+	return 1
 
 
 ## Whether a trap of `kind` can be laid at all now.
@@ -195,6 +206,9 @@ func _touch(f: Dictionary, p: Vector2) -> Dictionary:
 	for q: Array in again(f):
 		if int(q[0]) == n:
 			return _with(target("corner", n), {"do": "again", "corner": n})
+	var side := _side(f, p) if _marks.kind_at(n) == "" else NOTHING
+	if side["ok"]:
+		return side
 	var i := _feature(p)
 	for q: Dictionary in f["reaches"]:
 		if q.has("feature") and int(q["feature"]) == i:
@@ -231,6 +245,12 @@ static func _with(t: Dictionary, m: Dictionary) -> Dictionary:
 	return t
 
 
+## The side street whose sign is under `p`, for the FALSE ORDERS of a GHOST.
+func _side(f: Dictionary, p: Vector2) -> Dictionary:
+	var q := _marks.sides.at(f, p)
+	return NOTHING if q.is_empty() else _with(target("side", q["street"]), {"do": "aim", "corner": q["corner"], "to": q["to"]})
+
+
 func _site(f: Dictionary, p: Vector2) -> Dictionary:
 	var data := _marks.model.data
 	for q: Dictionary in data["places"]:
@@ -258,11 +278,4 @@ func _feature(p: Vector2) -> int:
 
 ## The street nearest to pixel `p`: by its middle, where its roadblock stands.
 func _street(p: Vector2) -> int:
-	var best := -1
-	var most := _reach() * CATCH_STREET
-	for e in (_marks.model.data["streets"] as Array).size():
-		var d := _marks.bar_at(e)[0].distance_to(p)
-		if d < most:
-			most = d
-			best = e
-	return best
+	return _marks.bars().nearest(p, _reach() * CATCH_STREET)

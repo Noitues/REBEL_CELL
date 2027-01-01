@@ -19,6 +19,7 @@ uniform float metre = 0.1;
 uniform vec3 end_front = vec3(0.0); // a power cut that runs out from one place: x, z, how far it has come (0: none)
 uniform float power_cut = 0.0; // the city's power is cut: shut ground burns nothing at all
 uniform vec4 home_light = vec4(0.0); // our light on the houses round our HQ, seen from low down: x, z, reach, strength (0: none)
+uniform vec4 home_hurt = vec4(0.0); // our HQ burns: x, z, how far round it all is out, strength (0: it does not)
 uniform vec3 home_tint : source_color = vec3(1.0, 0.31, 0.64);
 
 // `up`: metres over the street, where the light is.
@@ -52,6 +53,12 @@ float cv_past(vec2 p, vec4 f) {
 	return f.z <= 0.0 ? -1.0 : (f.z - distance(p, f.xy) - (rb_noise(p * 0.3) - 0.5) * front_wide) / front_wide;
 }
 
+// Our HQ is nearly down: the blocks round it have burnt out (1), with a torn edge. On the map only.
+float cv_hurt(vec2 p) {
+	if (home_hurt.w <= 0.0) return 0.0;
+	return step(distance(p, home_hurt.xy) / home_hurt.z * (0.75 + 0.5 * rb_noise(p * 0.12 + 9.0)), 1.0) * step(0.5, home_hurt.w);
+}
+
 // The state at `p`, `late` steps after the front came by; w = it has just come on.
 vec4 cv_state_after(vec2 p, float late) {
 	int id = cv_id(p);
@@ -64,6 +71,7 @@ vec4 cv_state_after(vec2 p, float late) {
 		if (f.w < 1.5) s.z *= 1.0 - there; // power also opens ground that was shut
 		s.w = there * step(past, 0.8);
 	}
+	s.xw *= 1.0 - cv_hurt(p);
 	return cv_out(p) > 0.5 ? vec4(0.0, 0.0, 1.0, 0.0) : s;
 }
 
@@ -107,23 +115,40 @@ float cv_calm(vec2 p) {
 	return 1.0 - texture(quarter_map, (p - quarter_at.x) / quarter_at.y).a;
 }
 
-// The number a quarter's colours come from: its district's, or its own on nobody's ground.
+uniform vec4 our_quarters[32]; // per district: the hue its lights keep to, 1 = just lost: a scar
+
+// The number a quarter's colours come from: 2 and its district's, or its own, below 1, on nobody's ground.
 float cv_pair(vec2 p) {
 	int id = cv_id(p);
-	return id >= 0 ? fract(float(id) * 0.618 + 0.1) : rb_quarter_number(p);
+	return id >= 0 ? 2.0 + float(id) : rb_quarter_number(p);
 }
 
-// Ours: a warm light and a neon one.
+// A quarter's own colour without how bright it is: ours all burn in one gold.
+vec3 cv_pure(vec3 hue) {
+	return hue / max(max(hue.r, max(hue.g, hue.b)), 0.001);
+}
+
+// Ours: the hue of its district, on the map, in the street and on the raid's board alike; and the one accent.
 vec3 cv_warm(float pair) {
+	if (pair > 1.5) return cv_pure(our_quarters[int(pair - 1.5)].rgb);
 	return rb_quarter_warm(pair);
 }
 
+// 1 for the warm hues of what we took, 0 for the pink of our home.
+float cv_family(vec3 hue) {
+	return step(hue.b, hue.g);
+}
+
+uniform float home_gain = 1.0;
+
 vec3 cv_neon(float pair) {
+	if (pair > 1.5) return RB_ACCENT;
 	return rb_quarter_glow(pair);
 }
 
 // Theirs: two cold ones.
 vec3 cv_cold(float pair, float second) {
+	if (pair > 1.5) pair = fract((pair - 2.0) * 0.618 + 0.1);
 	if (second < 0.5) return pair < 0.4 ? vec3(0.06, 0.72, 0.62) : (pair < 0.65 ? vec3(0.13, 0.42, 0.95) : (pair < 0.85 ? vec3(0.1, 0.68, 0.36) : vec3(0.34, 0.24, 0.9)));
 	return pair < 0.4 ? vec3(0.45, 0.82, 0.95) : (pair < 0.65 ? vec3(0.5, 0.2, 0.85) : (pair < 0.85 ? vec3(0.1, 0.72, 0.85) : vec3(0.08, 0.78, 0.66)));
 }
@@ -136,7 +161,7 @@ uniform float their_life = 1.0;
 // The light of their windows: cold teal-white, one in ten a low amber, so that all that is warm is ours.
 vec3 cv_cool(vec2 cell, float seed) {
 	float h = rb_hash(cell * 1.7 + seed);
-	return h > 0.9 ? vec3(0.62, 0.36, 0.15) : (h > 0.45 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86));
+	return h > 0.9 ? vec3(0.50, 0.40, 0.95) : (h > 0.45 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86));
 }
 
 // The tubes that burn on their ground: teal, seldom violet or a dull red.
@@ -177,16 +202,21 @@ uniform float water_life = 0.0; // how much of the night's light the water holds
 uniform float our_gain = 1.0; // our ground, as the brightest of all
 // Our ground on the map: only there (`on_map`, 0 to 1), the streets and the title keep their own light.
 uniform float on_map = 0.0;
-uniform vec4 our_quarters[32]; // per district: the hue its lights keep to, 1 = just lost: a scar
 uniform float quarter_ink = 1.6; // half the ink between two of them
 uniform vec4 our_glow = vec4(0.0); // the warmth round our HQ while our ground is small: x, z, reach, strength
 const vec3 CV_CORE = vec3(0.36, 0.95, 0.66);
+
+// 1 on the ground round their tower: green, and nothing else, as far as its light reaches, whether that is strong or weak.
+float cv_theirs(vec2 p) {
+	return core_quarter.w <= 0.0 ? 0.0 : step(distance(p, core_quarter.xy) * (0.88 + 0.24 * rb_noise(p * 0.03 + 3.0)), core_quarter.z * 0.8) * (1.0 - cv_cut(p));
+}
 
 // How strong the light of their tower is at `p`: four steps with a torn edge.
 float cv_core(vec2 p) {
 	if (core_quarter.w <= 0.0) return 0.0;
 	float r = distance(p, core_quarter.xy) / core_quarter.z * (0.7 + 0.6 * rb_noise(p * 0.045 + 3.0));
-	return (r < 0.22 ? 1.0 : (r < 0.45 ? 0.6 : (r < 0.72 ? 0.32 : (r < 1.0 ? 0.13 : 0.0)))) * core_quarter.w * (1.0 - cv_cut(p));
+	float k = (r < 0.22 ? 1.0 : (r < 0.45 ? 0.6 : (r < 0.72 ? 0.32 : (r < 1.0 ? 0.13 : 0.0)))) * core_quarter.w * (1.0 - cv_cut(p));
+	return max(k, 0.34 * cv_theirs(p) * on_map); // whole, without gaps
 }
 
 // How many of its windows burn on their ground, against an even grain: they keep to the same quarters as ours (CityQuarters).
@@ -194,10 +224,59 @@ float cv_blocks(vec2 p) {
 	return mix(1.0, rb_block_lit(p), their_blocks);
 }
 
+// 1 in the bright heart of a quarter: on the map their windows burn only there, and between two hearts are clean planes.
+float cv_heart(vec2 p) {
+	return step(0.58, rb_lively(p));
+}
+
+uniform vec4 neon_groups[12]; // where a night burns in neon on nobody's ground: x, z, reach (0: none), 0 = blue, 1 = violet (CityNeon)
+
+// The colour of the group of neon at `p`: 0 blue, 1 violet, below 0: calm.
+float cv_neon_group(vec2 p) {
+	float torn = 0.75 + 0.5 * rb_noise(p * 0.09 + 17.0);
+	for (int i = 0; i < 12; i++) if (distance(p, neon_groups[i].xy) * torn < neon_groups[i].z) return neon_groups[i].w;
+	return -1.0;
+}
+
+// The light of such a heart, of its shops and its windows. A colour belongs to an owner: their green round their tower, elsewhere it is nobody's, a pale night.
+vec3 cv_shops(vec2 p) {
+	float n = rb_quarter_number(p);
+	vec3 pale = n < 0.4 ? vec3(0.27, 0.42, 0.50) : (n < 0.75 ? vec3(0.30, 0.38, 0.54) : vec3(0.38, 0.42, 0.48));
+	float group = cv_neon_group(p);
+	pale = group < 0.0 ? pale * 0.6 : (group > 0.5 ? vec3(0.46, 0.20, 1.0) : vec3(0.10, 0.36, 1.0));
+	return mix(pale, n < 0.5 ? vec3(0.10, 0.80, 0.46) : vec3(0.05, 0.70, 0.54), cv_theirs(p));
+}
+
+uniform float outside_dark = 0.0; // how much darker the ground is that is not ours, while one thing on the map counts
+
+float cv_outside(vec2 p, float power) {
+	return 1.0 - outside_dark * (1.0 - power) * (1.0 - 0.75 * cv_theirs(p));
+}
+
+uniform vec4 fresh = vec4(-1.0, 0.0, 0.0, 0.0); // the district won last: its number, how wide its warm edge is, how strong
+
+// Along the edge of the place won last lies a warmer light, in two hard steps.
+vec3 cv_fresh(vec2 p, float power) {
+	if (fresh.x < 0.0 || power < 0.5 || cv_id(p) != int(fresh.x + 0.5)) return vec3(0.0);
+	float near = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float turn = float(i) * 0.7854;
+		vec2 way = vec2(cos(turn), sin(turn)) * fresh.y;
+		if (cv_state(p + way).x < 0.5) near = max(near, cv_state(p + way * 0.5).x < 0.5 ? 1.0 : 0.45);
+	}
+	return vec3(1.0, 0.72, 0.36) * near * fresh.z * on_map;
+}
+
 // The hue of the quarter of ours at `p`; w = scarred.
 vec4 cv_quarter(vec2 p) {
 	int id = cv_id(p);
-	return id < 0 ? vec4(1.0, 0.6, 0.25, 0.0) : our_quarters[id];
+	return id < 0 ? vec4(1.0, 0.6, 0.25, 0.0) : vec4(cv_pure(our_quarters[id].rgb), our_quarters[id].w);
+}
+
+// How bright the quarter of ours at `p` is, up to 1: with the grain of its houses that is all that tells two of them apart.
+float cv_level(vec2 p) {
+	int id = cv_id(p);
+	return id < 0 ? 1.0 : max(our_quarters[id].r, max(our_quarters[id].g, our_quarters[id].b));
 }
 
 // 1 where two quarters of ours meet: ink, laid over streets, walls and roofs.
@@ -211,18 +290,29 @@ float cv_ink(vec2 p, float power) {
 	return 0.0;
 }
 
-// Ground they have just burnt: charred, dark red, with a few embers.
+// Ground they have just burnt: charcoal, hatched where the fire ran, its ink edges still seen, a few embers. It is in the ground, not over the picture.
+// The fire's light on the ground and the walls next to it: three hard steps.
+vec3 cv_fire(vec2 p) {
+	float r = distance(p, home_hurt.xy) / max(home_hurt.z, 0.001) * (0.8 + 0.4 * rb_noise(p * 0.3 + 2.0));
+	return r < 0.2 ? vec3(1.3, 0.5, 0.09) : (r < 0.38 ? vec3(0.42, 0.13, 0.025) : (r < 0.62 ? vec3(0.12, 0.034, 0.01) : vec3(0.0)));
+}
+
 vec3 cv_scar(vec3 col, vec2 p, float scar, float face) {
+	float hurt = cv_hurt(p);
+	scar = max(scar, hurt);
+	if (home_hurt.w > 0.5 && cv_family(cv_quarter(p).rgb) > 0.5) col *= distance(p, home_hurt.xy) < home_hurt.z * (1.7 + 0.5 * rb_noise(p * 0.1)) ? 0.42 : 0.8; // a band darker beside the fire, a little everywhere: the fire is the brightest
 	if (scar <= 0.0) return col;
-	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4;
-	vec3 burnt = col * 0.3 + vec3(0.13, 0.007, 0.006) * face * (n > 0.6 ? 0.85 : (n > 0.45 ? 0.4 : 0.14));
-	return mix(col, burnt + vec3(0.8, 0.07, 0.02) * face * step(abs(n - 0.6), 0.012), scar); // it still glows along the edges of what burnt
+	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4, run = (p.x - p.y * 0.3) / 7.5 + (rb_noise(p * 0.05 + 21.0) - 0.5) * 0.9, line = abs(fract(run) - 0.5);
+	float was = dot(col, vec3(0.3, 0.5, 0.2));
+	vec3 burnt = vec3(0.029, 0.027, 0.030) * face * (n > 0.55 ? 1.35 : (n > 0.42 ? 1.0 : 0.7)) + vec3(0.9, 0.95, 1.05) * min(was, 0.06) * 0.3;
+	burnt *= 1.0 - 0.82 * step(line, 0.1 + 0.16 * n) * step(0.4, rb_noise(p * 0.07 + vec2(floor(run) * 3.1, 7.0)) + 0.15); // hatched, with gaps
+	return mix(col, burnt + vec3(0.95, 0.2, 0.03) * step(line, 0.07) * step(0.86, rb_hash(floor(p / 0.55))), scar) + cv_fire(p) * hurt * face;
 }
 
 // The neon of a quarter: nothing in most, violet, blue or teal in a few.
 vec3 cv_night_neon(vec2 p) {
 	if (neon_life <= 0.0) return vec3(0.0);
-	return rb_quarter_neon(p) * neon_life * (1.0 - cv_cut(p));
+	return rb_quarter_neon(p) * neon_life * (1.0 - cv_cut(p)) * (1.0 - on_map); // from above a quarter in one colour would be somebody's
 }
 
 // How far our HQ's own ground is lit: one number for the whole picture, for the vertex stage.
@@ -262,5 +352,6 @@ vec3 cv_lamp(vec2 cell, float seed) {
 
 // The colour of the tubes at `p`: the quarter's neon, its warm light in one house of three; one house in ten has its own.
 vec3 cv_tube(vec2 p, float own) {
-	return rb_pair_tube(cv_pair(p), own);
+	float pair = cv_pair(p);
+	return pair > 1.5 ? (own > 0.93 ? RB_ACCENT : cv_warm(pair)) : rb_pair_tube(pair, own);
 }

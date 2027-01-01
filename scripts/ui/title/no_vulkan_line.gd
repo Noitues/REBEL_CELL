@@ -21,7 +21,6 @@ static func due() -> bool:
 func _init() -> void:
 	name = "NoVulkan"
 	text = TEXT
-	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_theme_font_size_override("font_size", UiTheme.CAPTION)

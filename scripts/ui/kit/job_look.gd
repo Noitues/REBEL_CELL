@@ -23,6 +23,11 @@ const PATH := "res://content/config/job_look.tres"
 @export var hit: Color = Palette.HEAT_FLAGGED
 ## Family of cards -> what is drawn, in this order: "from>to" an arrow between wedges (0 and 1 are ours, 2 to 4 theirs), "mark@wedge" a mark.
 @export var fight: Dictionary[String, PackedStringArray] = {}
+## A small print has no wheel, one strong shape on pale paper stands for the family: the mark, how large (a share of the height).
+@export var small := 90.0
+@export var strong: Dictionary[String, String] = {}
+@export_range(0.0, 1.0) var strong_size := 0.3
+@export var strong_paper: Color = Palette.PAPER
 @export_group("The street")
 @export var road: Color = Palette.TERMINAL_EDGE
 @export var foam_pale: Color = Palette.PAPER

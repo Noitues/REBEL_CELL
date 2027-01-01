@@ -61,7 +61,7 @@ func _init() -> void:
 	_paint()
 
 
-## Shows `text` (already translated) and its live `value` (Anton; "" for none) in `p_kind`'s
+## Shows `text` and its live `value` (Anton; "" for none) in `p_kind`'s
 ## colour; an empty `text` hides the chip.
 func show_chip(text: String, value: String, p_kind: int) -> void:
 	kind = p_kind if KIND_COLORS.has(p_kind) else RunThemeState.ChipKind.INFO

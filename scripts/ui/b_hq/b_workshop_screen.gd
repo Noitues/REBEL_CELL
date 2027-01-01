@@ -22,7 +22,7 @@ const TAB_WEAPONS := "weapons"
 const TAB_DOSSIER := "dossier"
 ## The one tab left; weapons are bought in WAR CHEST, on the table of HQ (HqTable).
 const TABS: Array[String] = [TAB_DOSSIER]
-## The strings.csv key of each tab's word (a label key, not a content id).
+## Each tab's word.
 const TAB_KEY := {TAB_DOSSIER: "ARCHIVE"}
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3).
 const REF := Vector2(1280, 720)
@@ -71,7 +71,7 @@ func setup(session: BCampaignSession) -> void:
 ## Call Down: the flow applied `move`; `r` is the session's answer. The note says it in words, then the screen redraws.
 func show_result(move: String, r: Dictionary) -> void:
 	note_refused = not bool(r.get("ok", false))
-	note = BWords.why(r) if note_refused else TranslationServer.translate("Done: %s.") % _done_words(move)
+	note = BWords.why(r) if note_refused else "Done: %s." % _done_words(move)
 	refresh()
 
 
@@ -168,7 +168,7 @@ func _door() -> String:
 
 
 func _build_head() -> void:
-	var crumb := BHqLook.text(tr("HQ  /  WORKSHOP"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID)
+	var crumb := BHqLook.text("HQ  /  WORKSHOP", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID)
 	crumb.position = Vector2(HEAD_X, 12)
 	_frame.add_child(crumb)
 	var t := BHqLook.text(_title(), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), Palette.TEXT_HI)
@@ -192,7 +192,7 @@ func _build_head() -> void:
 		x += TAB_W + 6.0
 	var esc := Button.new()
 	esc.name = "Esc"
-	esc.text = tr("ESC")
+	esc.text = "ESC"
 	esc.position = Vector2(REF.x - 16.0 - ESC_W - 8.0, 16)
 	esc.size = Vector2(ESC_W + 8.0, 32)
 	GlassPanel.style_chip(esc, BHqLook.cyan(), BHqLook.cyan())
@@ -202,7 +202,7 @@ func _build_head() -> void:
 
 
 static func _tab_word(id: String) -> String:
-	return TranslationServer.translate(String(TAB_KEY.get(id, TAB_KEY[TAB_DOSSIER])))
+	return String(TAB_KEY.get(id, TAB_KEY[TAB_DOSSIER]))
 
 
 ## The left door column over the dimmed map page (the page's CREW / MARKET / DEFENSE kept crisp, the active one lime).
@@ -210,9 +210,9 @@ func _build_doors() -> void:
 	var c: BCampaignState = gs.c
 	var raid_on: bool = not c.rctx.is_empty()
 	var rows: Array = [
-		["crew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.roster_cap()], BHqLook.cyan()],
-		["market", tr("MARKET"), tr("%d CREDITS") % c.credits, BHqLook.cyan()],
-		["defense", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("HQ %d / %d") % [c.hq_hp, c.hq_max], BHqLook.cyan()]]
+		["crew", "CREW", "%d / %d" % [c.crew.size(), gs.roster_cap()], BHqLook.cyan()],
+		["market", "MARKET", Counted.of(c.credits, "CREDIT"), BHqLook.cyan()],
+		["defense", "DEFENSE", "RAID PENDING" if raid_on else "HQ %d / %d" % [c.hq_hp, c.hq_max], BHqLook.cyan()]]
 	var y: float = REF.y - NOTE_H - 10.0 - rows.size() * (DOOR_H + DOOR_GAP)
 	for row in rows:
 		var id: String = row[0]
@@ -272,7 +272,7 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 ## CO2-b7: a price as a kraft tag (the kit's KraftTag, seeded by its move) hung with its knot at `knot`; SHORT (faded, no
 ## red) when the credits refuse it. A value that changes never sits on a sticker.
 func price_tag(parent: Control, price: int, why: Dictionary, move: String, knot: Vector2) -> KraftTag:
-	var tag := KraftTag.new((TranslationServer.translate("$%d") % price).to_upper(), absi(move.hash()),
+	var tag := KraftTag.new(("$%d" % price).to_upper(), absi(move.hash()),
 		KraftTag.State.SHORT if why.has("need") else KraftTag.State.OK)
 	tag.name = "PriceTag_" + move.replace(":", "_").replace("@", "_")
 	tag.position = knot - tag.tie_point()
@@ -283,7 +283,7 @@ func price_tag(parent: Control, price: int, why: Dictionary, move: String, knot:
 
 ## The grease-pencil words of a price the cell cannot pay ("Need 14 Credits": the real price).
 static func needs_words(need: int) -> String:
-	return TranslationServer.translate("Need %d Credits") % need
+	return "Need %s" % Counted.of(need, "Credit")
 
 
 ## A small text button that sends `move` (a row's +SLOT, MERGE), disabled with its reason as the tooltip and a red line.
@@ -298,7 +298,7 @@ func move_chip(parent: Control, label: String, move: String, why: Dictionary, pr
 	parent.add_child(b)
 	if price >= 0:
 		# in a row (a container) the tag joins it beside the sticker, knot on the sticker's top edge
-		var tag := KraftTag.new((TranslationServer.translate("$%d") % price).to_upper(), absi(move.hash()),
+		var tag := KraftTag.new(("$%d" % price).to_upper(), absi(move.hash()),
 			KraftTag.State.SHORT if why.has("need") else KraftTag.State.OK)
 		tag.name = "PriceTag_" + move.replace(":", "_")
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -310,28 +310,28 @@ func move_chip(parent: Control, label: String, move: String, why: Dictionary, pr
 ## The content name of a weapon / device / talent / trait / class key.
 func weapon_name(k: String) -> String:
 	var w: Resource = gs.RK.weapons.get(k)
-	return TextDb.t(w, "display_name") if w != null else k
+	return ContentText.t(w, "display_name") if w != null else k
 
 
 func device_name(k: String) -> String:
 	var d: Resource = gs.RK.devices.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 func class_word(k: String) -> String:
 	var d: Resource = gs.K.classes.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 ## A talent's (or a trait's) [name, one-line effect].
 func talent_words(k: String) -> Array:
 	var d: Resource = gs.RK.talents.get(k)
 	if d != null:
-		return [TextDb.t(d, "display_name"), TalentW2Text.words(k, d)]
+		return [ContentText.t(d, "display_name"), TalentW2Text.words(k, d)]
 	d = gs.RK.traits.get(k)
 	if d == null:
 		return [k, ""]
-	return [TextDb.t(d, "display_name"), TextDb.t(d, "text")]
+	return [ContentText.t(d, "display_name"), ContentText.t(d, "text")]
 
 
 func _done_words(move: String) -> String:

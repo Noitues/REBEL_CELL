@@ -74,6 +74,7 @@ const TALLY_PX := 20
 const PAGE_PAD := Vector2(24.0, 18.0)
 ## A trap somebody brings: so much larger than in the raid's hand.
 const BRINGS_GROW := 1.3
+const BRINGS_JOB := 180.0
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
 ## the circuit's box in the right page, the chip's die.
@@ -250,7 +251,7 @@ func _rebuild() -> void:
 func _crew_pages() -> void:
 	var crew: Array = gs.c.crew
 	var slots: int = maxi(gs.roster_cap(), crew.size())
-	_heading(_book.left_page, tr("ROSTER"))
+	_heading(_book.left_page, "ROSTER")
 	if gs.c.op(_at) == null and not crew.is_empty():
 		_at = crew[0].id
 	var i: int = 0
@@ -427,7 +428,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	var x: float = ph.position.x + photo_w + 12.0 if beside else 8.0
 	var y: float = ph.position.y + (MATE_NOTES if beside else ph.size.y + 8.0)
 	var notes: float = ALONE_NOTES - 6.0 if alone else room.x - x - 4.0
-	var said: Array[String] = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv])]
+	var said: Array[String] = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt("LV%d", [o.lv])]
 	if is_out(o):
 		said.append("OUT")
 	elif gs.c.station_of(o.id) != BCampaignState.HQ:  # at home is as it should be: nothing to say
@@ -495,7 +496,6 @@ func _verbs(o: BOperativeState, line: Rect2, benched: bool) -> Control:
 		var b: VerbSticker = part[0]
 		b.name = "Move_" + String(part[1]).replace(":", "_")
 		b.set_meta("move", part[1])
-		b.lock_outside = true
 		b.disabled = not gs.crew_why(String(part[1]).get_slice(":", 0), str(o.id)).is_empty()
 		BVerb.seat(b, part[2], one)
 		box.add_child(b)
@@ -576,7 +576,7 @@ func _carried(cell: Control, o: BOperativeState, y: float, x := 0.0) -> float:
 			break
 		var d := chips[i]
 		chip.draw.connect(func() -> void: NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), d.build.substr(0, 1) if d.build != "" else "I", d.rarity, false, d.id))
-		UiTip.note(chip, "%s\n%s" % [TextDb.t(d, "display_name"), ImplantChipDress.description(d)])
+		UiTip.note(chip, "%s\n%s" % [ContentText.t(d, "display_name"), ImplantChipDress.description(d)])
 		cell.add_child(chip)
 	return y + wide + CARRY_GAP + (CARRY_CHIP + CARRY_GAP if below and not chips.is_empty() else 0.0)
 
@@ -634,7 +634,7 @@ func _spread(o: BOperativeState) -> void:
 	var look: NotebookLook = NotebookLook.shared()
 	var y: float = PAGE_PAD.y + 26.0
 	var nw: float = L.size.x - NOTES_X - 14.0
-	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
+	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt("LV%d", [o.lv]),
 		health_words(o), where_words(o)]
 	var ai: int = 0
 	for ln in lines.filter(func(words: String) -> bool: return words != ""):
@@ -666,7 +666,7 @@ func _spread(o: BOperativeState) -> void:
 	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
 	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
 		var d: Resource = gs.K.implants.get(k, null)
-		return TextDb.t(d, "display_name") if d != null else k)
+		return ContentText.t(d, "display_name") if d != null else k)
 	if carry != "":
 		var cl: Control = NotebookPieces.post_it(carry, CARRY_POST, 2, _tilt(o.id + 1) * 2.0, WEAPON_LARGE_PX - 4)
 		cl.name = "CarriesLine"
@@ -686,7 +686,7 @@ func _spread(o: BOperativeState) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
 
 
-## The traps `o` brings to a raid, as the cards they are in its hand, on the left page `L`.
+## The traps `o` brings to a raid, as the cards they are in its hand, on the left page `L`; who brings none has the print of what they do there.
 func _brings(o: BOperativeState, L: Control) -> void:
 	var head: Label = NotebookPieces.pen("BRINGS TO A RAID", 18)
 	head.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
@@ -695,7 +695,15 @@ func _brings(o: BOperativeState, L: Control) -> void:
 	L.add_child(line)
 	L.add_child(head)
 	var at := Vector2(PAGE_PAD.x, WEAPONS_Y + 6.0)
-	for kind: String in (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(o.cls).brings:
+	var brings := (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(o.cls).brings
+	if brings.is_empty():
+		var job := JobPrint.new(JobPrint.RAID, JobPrint.raid_of(o.cls), Vector2(BRINGS_JOB, BRINGS_JOB * JOB_H), _tilt(o.id + 2) * 0.6)
+		job.position = at
+		L.add_child(job)
+		var word := NotebookPieces.pen(job.word(), NEXT_PX)
+		word.position = at + Vector2(job.size.x + 14.0, (job.size.y - word.size.y) * 0.5)
+		L.add_child(word)
+	for kind: String in brings:
 		var titled: Array = RaidBoardView.CARDS.filter(func(q: Array) -> bool: return q[0] == kind)[0]
 		var card := RaidBoardCard.new(kind, titled[1], RaidBoardView.LOOK.trap_color(kind))
 		card.name = "Brings_" + kind
@@ -712,7 +720,7 @@ func _brings(o: BOperativeState, L: Control) -> void:
 
 ## The raid weapons of `o` on post-its, on the left page `L`.
 func _weapons(o: BOperativeState, L: Control) -> void:
-	var wh: Label = NotebookPieces.pen(tr("WEAPONS"), 18)
+	var wh: Label = NotebookPieces.pen("WEAPONS", 18)
 	wh.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
 	var wsw: ColorRect = NotebookPieces.highlight(Vector2(wh.size.x + 16.0, wh.size.y * 0.7), 1, -1.0)
 	wsw.position = wh.position + Vector2(-6.0, wh.size.y * 0.2)
@@ -746,7 +754,7 @@ func photo_rect() -> Rect2:
 
 ## PTT2b: the operative's talent sticker wheel on the right page. Stickers are fixed (PK1 / T2: no drag-to-move); a right-click on a sticker opens its ARCHIVE entry.
 func _wheel_page(o: BOperativeState, R: Control) -> void:
-	var head: Label = NotebookPieces.pen(tr("TALENTS"), 20)
+	var head: Label = NotebookPieces.pen("TALENTS", 20)
 	head.name = "WheelHeader"
 	head.position = Vector2(PAGE_PAD.x, PAGE_PAD.y)
 	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.7), 0, -1.0)
@@ -770,7 +778,6 @@ func _level_sticker(o: BOperativeState, page: Control) -> void:
 	var b := BVerb.sticker("LEVEL UP", VerbSticker.Fill.YELLOW, MATE_VERB_PX, 0.0)
 	b.name = "LevelSticker"
 	var no := level_why(o)
-	b.lock_outside = true
 	b.disabled = not no.is_empty()
 	b.pressed.connect(pick_asked.emit)
 	BVerb.seat(b, Vector2(page.size.x - PAGE_PAD.x - LEVEL.x, PAGE_PAD.y), LEVEL)
@@ -813,7 +820,7 @@ func circuit_groups(o: BOperativeState) -> Array:
 		var taken: bool = o.tal.has(String(id))
 		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
 		var bench: String = BHqLook.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
-		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TalentW2Text.words(String(id), t) + ("\n" + bench if bench != "" else ""),
+		var leaf: Dictionary = {"text": ContentText.t(t, "display_name").to_upper(), "tip": TalentW2Text.words(String(id), t) + ("\n" + bench if bench != "" else ""),
 			"taken": taken, "bench": bench != ""}
 		if t.class_id == o.cls:
 			own.append(leaf)
@@ -825,7 +832,7 @@ func circuit_groups(o: BOperativeState) -> Array:
 	if not own.is_empty():
 		out.append({"name": _class_name(o.cls).to_upper(), "ink": 1, "leaves": own.slice(0, LEAVES_MAX)})
 	if not any.is_empty():
-		out.append({"name": tr("ANY CLASS"), "ink": 0, "leaves": any.slice(0, LEAVES_MAX)})
+		out.append({"name": "ANY CLASS", "ink": 0, "leaves": any.slice(0, LEAVES_MAX)})
 	return out
 
 
@@ -833,7 +840,7 @@ func _deck_and_back(o: BOperativeState) -> void:
 	_back_sticker(true)
 	if not decks:
 		return
-	var dk: VerbSticker = BVerb.sticker(tr("Slap Stack"), VerbSticker.Fill.YELLOW, 15.0, 0.0)
+	var dk: VerbSticker = BVerb.sticker("Deck", VerbSticker.Fill.YELLOW, 15.0, 0.0)
 	dk.name = "DeckSticker"
 	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))
 	var oid: int = o.id
@@ -842,7 +849,9 @@ func _deck_and_back(o: BOperativeState) -> void:
 
 
 func _back_sticker(in_spread: bool) -> void:
-	var b: VerbSticker = BVerb.sticker(tr("BACK"), VerbSticker.Fill.WHITE, 15.0, 0.0)
+	if on_table:  # the table has one, and it does the same
+		return
+	var b: VerbSticker = BVerb.sticker("BACK", VerbSticker.Fill.WHITE, 15.0, 0.0)
 	b.name = "BackSticker"
 	b.set_meta(&"in_spread", in_spread)
 	BVerb.seat(b, Vector2(40.0, book_size().y - 52.0), Vector2(100.0, 32.0))
@@ -888,24 +897,24 @@ func _tilt(k: int) -> float:
 
 func _class_name(k: String) -> String:
 	var d: Resource = gs.K.classes.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 func _weapon_name(k: String) -> String:
 	var w: BWeaponData = gs.RK.weapons.get(k)
-	return TextDb.t(w, "display_name") if w != null else k
+	return ContentText.t(w, "display_name") if w != null else k
 
 
 func _weapon_text(k: String) -> String:
 	var w: BWeaponData = gs.RK.weapons.get(k)
-	return TextDb.t(w, "text") if w != null else ""
+	return ContentText.t(w, "text") if w != null else ""
 
 
 func _talent_name(k: String) -> String:
 	var d: Resource = gs.RK.talents.get(k)
 	if d == null:
 		d = gs.RK.traits.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else TalentW2Text.name_of(k)  # what is learned of another class stands only on the wheel
 
 
 func _talent_text(k: String) -> String:
@@ -913,4 +922,4 @@ func _talent_text(k: String) -> String:
 	if d != null:
 		return TalentW2Text.words(k, d)
 	d = gs.RK.traits.get(k)
-	return TextDb.t(d, "text") if d != null else ""
+	return ContentText.t(d, "text") if d != null else String(TalentWheel2.row(k).get("text_netrun", ""))

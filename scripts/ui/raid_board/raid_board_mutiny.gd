@@ -1,7 +1,7 @@
 class_name RaidBoardMutiny
 extends RaidBoardPart
 ## Package 5 of the raid board, MUTINY: in our dark the commander points on, and those round it turn on it: they run at it, plant their feet and shoot at
-## it; the shots light up both, sparks fly off its armour, and it rears back, its forelegs up. Its star flickers and is hollow, last of all. Nobody is hurt: that is for the rules. When the camera leaves, everybody else turns too, from the star
+## it; the shots light up both, sparks fly off its shield, that bursts, and it rears back, its forelegs up. Its star flickers and is hollow, last of all. Nobody is hurt: that is for the rules. When the camera leaves, everybody else turns too, from the star
 ## outwards. Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const WORD := "MUTINY"
@@ -10,7 +10,9 @@ const NEVER := 1.0e4
 const BLINKS := 2
 ## A shot strikes the commander this far from its middle to who shoots (its heights).
 const STRUCK_AT := 0.32
-const SPARKS := 16
+const SPARKS := 9
+## Its shield stands this far before it (its heights).
+const SHIELD_AT := 0.72
 
 var _t := INF  # seconds since the order went out; INF: none is on
 var _star := -1
@@ -20,10 +22,16 @@ var _near: Array[int] = []  # those round the star, the nearest first
 var _rest_of: Array[int] = []  # the others, the nearest first
 var _spared := 0.0  # so many of the windows round it are lit in the dark
 var _spared_at := Vector2.ZERO
-var _steps: Dictionary = {}  # unit id -> its dust so far
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
-var _torn := 0  # how many plates of its armour
 var _sparked := 0  # how many showers of sparks have flown off it
+var _shield: RaidBoardShield
+var _broke := false
+
+
+func built(stage: RaidBoardStage) -> void:
+	if _shield == null:
+		_shield = RaidBoardShield.new(view.look)
+		stage.add_to_city(_shield)
 
 
 func _n(key: StringName) -> float:
@@ -44,9 +52,11 @@ func _end() -> void:
 	_near.clear()
 	_rest_of.clear()
 	_ahead.clear()
-	_steps.clear()
+	view.stage.props.unseen = -1
 	_sparked = 0
-	_torn = 0
+	_broke = false
+	if _shield != null and view.stage.near() <= 0.01:  # its shards lie there as long as the camera is down
+		_shield.clear()
 
 
 ## That combo of frame `now`, empty when it has none.
@@ -55,6 +65,55 @@ static func of(now: Dictionary) -> Dictionary:
 		if c["word"] == WORD:
 			return c
 	return {}
+
+
+## Who shoots in frame `now` and at whom: {star, first: unit ids, at, from: city points they stand at then, way: from one to the other}; empty: nobody.
+func _duel(now: Dictionary) -> Dictionary:
+	var c := of(now)
+	if c.is_empty():
+		return {}
+	var corner := int(c["corner"])
+	for id in RaidBoardVoice.in_turn(view.model, now, corner, (c["us"] as Array).map(func(id: Variant) -> int: return int(id))):
+		var u := RaidBoardRams.unit_of(now, id)
+		var way := view.model.path([int(u["corner"]), corner])
+		if int(u["corner"]) == corner or u["kind"] == "COMMANDER" or way.size() < 2 or view.model.corners[int(u["corner"])].distance_to(view.model.corners[corner]) > _n(&"ROUND_STAR"):
+			continue
+		var from := RaidBoardMarks.along(way, maxf(0.0, PencilShapes.length_of(way) - _n(&"AIM_FROM")))
+		return {"first": id, "at": view.model.corners[corner], "from": from, "way": (view.model.corners[corner] - from).normalized()}
+	return {}
+
+
+## The way (city, 1 long) the camera looks: across the shot, from the side that costs the smaller turn, and a little on to the front of the shield.
+func _seen_along(way: Vector2) -> Vector2:
+	var yaw := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var used := Vector2(cos(yaw), -sin(yaw))
+	var across := way.orthogonal() * (1.0 if way.orthogonal().dot(used) >= 0.0 else -1.0)
+	return (across + way * tan(deg_to_rad(_n(&"SHOT_SEEN")))).normalized()
+
+
+func behind() -> float:
+	var q := _duel(view.marks.coming() if _t == INF else view.marks.frame())
+	if q.is_empty():
+		return INF
+	var ahead := _seen_along(q["way"])
+	return wrapf(rad_to_deg(atan2(-ahead.y, ahead.x)) - view.look.yaw_deg - view.look.low_turn, -180.0, 180.0)
+
+
+## "victim": the commander and who shoots at it, whole.
+func looks(what: String, frame: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var c := of(frame)
+	if what != "victim" or c.is_empty():
+		return out
+	var q := _duel(frame)
+	if q.is_empty():
+		out.append(view.model.corners[int(c["corner"])])
+		return out
+	var ahead := _seen_along(q["way"])
+	var high := view.look.body_high * view.look.low_bulk
+	for p: Vector2 in [(q["at"] as Vector2) + (q["way"] as Vector2) * high * _n(&"ROOM_BEHIND"), q["from"]]:  # it is thrown back
+		out.append_array([p, p + ahead * high])
+	return out
 
 
 func cue(q: Dictionary) -> void:
@@ -135,13 +194,19 @@ func facts() -> Dictionary:
 
 func advance(delta: float) -> void:
 	_points += delta
+	if _shield != null and (_shield.up() or _shield.burst()):
+		_shield.advance(delta)
+		if view.stage.near() <= 0.01:  # nobody sees it on the map
+			_shield.clear()
 	if _spared > 0.0 and _t == INF and _points == INF:  # it is over: they go out one after another
 		_spared = maxf(0.0, _spared - delta * _n(&"LIT_SHARE") / _n(&"LIT_GOES"))
 		view.stage.spare(_spared_at, _n(&"LIT_FROM"), _spared)
 	if _t == INF:
 		return
 	_t += delta
+	_shields()
 	_shoot()
+	view.stage.props.unseen = int(view.what().get("corner", -1)) if view.at_event() else -1  # no sign before it
 	if view.stage.near() <= 0.01 and _t > float(_hears.values().max()) + 1.0:
 		_end()
 
@@ -159,14 +224,18 @@ func _shoot() -> void:
 		return
 	var high := view.look.body_high * view.stage.bulk * view.look.metre
 	var to := middle + (from - middle).normalized() * high * STRUCK_AT
-	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing)
-	if since >= _torn * _n(&"PLATE_EVERY") and _torn < int(_n(&"PLATES")):  # off to the side, across the shots: it is seen against the street
-		var aside := figures.facing.x * (1.0 if _torn % 2 == 0 else -1.0) - (from - to).normalized() * 0.4
-		view.stage.props.debris.plate(to + Vector3.UP * high * 0.15, aside, high * _n(&"PLATE_BIG"))
-		_torn += 1
-	if since >= _sparked * _n(&"SPARK_EVERY"):
+	if _shield.up():
+		to = _shield.struck_at()
+		_shield.strike(since)
+		if not _shield.up() and not _broke:  # it bursts, and the next shot strikes home
+			_broke = true
+			var way := (to - from).normalized()
+			view.stage.props.debris.flash(to, _n(&"SHIELD_FLASH"), view.look.lamp)
+			figures.hit(_star, middle - way * high * STRUCK_AT, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"))
+	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing, false, high * _n(&"FIRE_ENDS"))
+	if since >= _sparked * _n(&"SPARK_EVERY") and (_sparked == 0 or not view.stage.props.debris.still):  # the blow stands still under its name
 		_sparked += 1
-		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized())
+		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized(), _n(&"SPARK_FAN"))
 
 
 func finishes() -> void:
@@ -177,14 +246,35 @@ func takes(what: StringName) -> bool:
 	return what == RUNS and _t < INF
 
 
-## The loop holds both: who turned on it and the star.
+## No lamp post before the commander: it stands on wide legs, and is thrown back.
+func keeps_clear() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if _star < 0 or not view.at_event() or not view.marks.spots().has(_star):
+		return out
+	var at: Vector2 = view.marks.spots()[_star]
+	var side := _seen_along(_ahead.get(_star, Vector2.RIGHT)).orthogonal() * view.look.body_high * view.look.low_bulk
+	var duel := _duel(view.marks.frame())
+	if not duel.is_empty():
+		out.append_array([duel["from"], (duel["from"] as Vector2).lerp(at, 0.35), (duel["from"] as Vector2).lerp(at, 0.65)])
+	for share: float in [0.6, 1.3, 2.0]:  # it is thrown back
+		out.append(at + (duel.get("way", Vector2.ZERO) as Vector2) * share * view.look.body_high * view.look.low_bulk)
+	for share: float in [-1.4, -0.7, 0.7]:
+		out.append(at + side * share)
+		out.append(at - side * share)
+	return out
+
+
+## The loop holds the star and who shoots at it.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if combo["word"] != WORD or _star < 0 or _near.is_empty() or not view.at_event():
 		return out
-	for id: int in [_star, _near[0]]:
-		if view.marks.spots().has(id):
-			out.append_array(all_of(id))
+	if view.marks.spots().has(_star):
+		out.append_array(all_of(_star))
+		out.append_array(all_of(_near[0]))
+		if view.marks.spots().has(_near[0]):  # and what it has on its back
+			var first: Vector2 = (view.marks.spots()[_near[0]] as Vector2) + (view.marks._crept.get(_near[0], Vector2.ZERO) as Vector2)
+			out.append(first + (first - (view.marks.spots()[_star] as Vector2)).normalized() * view.look.body_high * view.look.low_bulk * _n(&"LOOP_BEHIND"))
 	return out
 
 
@@ -225,15 +315,11 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 		var on := (way[way.size() - 1] - way[way.size() - 2]).normalized()
 		var aside := on.orthogonal() * _n(&"AIM_ASIDE") * (1.0 if i % 2 == 0 else -1.0)
 		at = RaidBoardMarks.along(way, far * share) + (spot - way[0]).lerp(aside, share)
-		if far > 0.0:
-			var steps := floori(far * share / _n(&"WAKE_EVERY"))
-			if steps > int(_steps.get(id, 0)):
-				_steps[id] = steps
-				view.stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * view.look.metre, _n(&"WAKE"))
 	q["at"] = at
 	q["look"] = (star + (view.marks._crept.get(_star, Vector2.ZERO) as Vector2) - at).normalized()
 	q["torch"] = q["look"]
 	q["lit"] = 1.0
+	q["tint"] = view.look.orders  # it is ours now
 	view.marks.crept_to(id, at - spot)
 	var ran := (since - _n(&"BACK_TURN")) / _n(&"CHARGE_TAKES")
 	q["aims"] = true
@@ -242,7 +328,7 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 	if aims <= 0.0:
 		return
 	var fires := _t - _fires()
-	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
+	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects or view.stage.props.debris.still else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
 	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP") - 0.1 * kick, -_n(&"AIM_ROUND"), 0.0) * aims, "hip": Vector3(0.0, -0.1, 0.02 - 0.05 * kick) * aims,
 		"turn": Vector3(_n(&"AIM_BENT") - 0.1 * kick, 0.0, 0.0) * aims, "lead": Vector3(0.06, 0.0, 0.2) * aims, "rear": Vector3(0.08, 0.0, -0.22) * aims, "head": Vector3(-0.05, 0.0, 0.0)}
 
@@ -257,16 +343,29 @@ func _rears(q: Dictionary) -> void:
 		if first.length() > 1.0:
 			to = first.normalized()
 		by = -to * _n(&"STEP_BACK") * _rearing()
-		q["white"] = _t >= _fires() and _t < _fires() + view.look.hit_hold
+		q["white"] = _broke and _t < _fires() + _n(&"SHIELD_HOLDS") + view.look.hit_hold
 		q["lit"] = smoothstep(0.0, 0.2, _t - float(_hears[_near[0]]))
 	q["at"] = spot + by
 	q["look"] = to
 	view.marks.crept_to(_star, by)
 
 
-## How far (0 to 1) the commander has shied back.
+## How far (0 to 1) the commander has shied back: as its shield is gone.
 func _rearing() -> float:
-	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - _fires())
+	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - _fires() - _n(&"SHIELD_HOLDS"))
+
+
+## It holds its shield up against who runs at it, as soon as that one turns.
+func _shields() -> void:
+	if _shield.up() or _broke or _near.is_empty() or _t < float(_hears[_near[0]]) + _n(&"BACK_TURN") or _t > _fires() or not view.at_event():
+		return
+	var q := _duel(view.marks.frame())
+	if q.is_empty():
+		return
+	var high := view.look.body_high * view.look.low_bulk
+	var way: Vector2 = q["way"]
+	var foot := (view.marks.spots().get(_star, q["at"]) as Vector2) - way * high * SHIELD_AT
+	_shield.hold(Vector3(foot.x, 0.0, foot.y) * view.look.metre, Vector3(way.x, 0.0, way.y), high * view.look.metre)
 
 
 ## The commander's gestures: a foreleg up and on; then both of them up, against its own.
@@ -281,5 +380,6 @@ func _acts(q: Dictionary) -> void:
 		var blink := floori((_t - float(_hears[_star])) / _n(&"BLINK"))
 		if view.at_event() and blink >= 0 and blink < BLINKS and blink % 2 == 1:
 			q["hollow"] = false
-	q["pose"] = {"lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "fore": Vector3(0.12, _n(&"REAR_UP"), _n(&"REAR_ON")) * back,
+	var sinks := 0.0 if _t == INF or _near.is_empty() else smoothstep(0.0, _n(&"LOOKS_TAKES"), _t - float(_hears[_near[0]]))  # its own gun shoots at nobody
+	q["pose"] = {"gun": Vector3(_n(&"GUN_SINKS") * sinks, 0.0, 0.0), "lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "fore": Vector3(0.12, _n(&"REAR_UP"), _n(&"REAR_ON")) * back,
 		"hip": Vector3(0.0, 0.04 * up + 0.1 * back, 0.05 * up - 0.16 * back), "turn": Vector3(-0.08 * up - _n(&"REAR_TIP") * back, 0.0, 0.0)}

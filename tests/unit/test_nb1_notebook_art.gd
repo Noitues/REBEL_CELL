@@ -393,7 +393,7 @@ func test_every_implant_name_fits_its_post_it() -> void:
 		if not fn.ends_with(".tres"):
 			continue
 		var d := load("res://content/b/implant/" + fn) as BImplantData
-		var name_up: String = TextDb.t(d, "display_name").to_upper()
+		var name_up: String = ContentText.t(d, "display_name").to_upper()
 		count += 1
 		if name_up.length() > longest.length():
 			longest = name_up

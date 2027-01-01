@@ -357,3 +357,56 @@ func test_every_doctrine_has_a_place_and_a_thick_line_says_why() -> void:
 		assert_eq(wheel._get_tooltip(on_line) == HqWheel.APART, not wheel.touching(p), "line %d" % p)
 		told += int(not wheel.touching(p))
 	assert_gt(told, 0)
+
+
+func test_the_carvings_are_straight_and_the_tally_counts_the_raids_held_off() -> void:
+	var look := HqTable.LOOK
+	for c in look.carved:
+		var points: PackedVector2Array = look.carved_shapes[c["what"]]
+		assert_eq(points.size() % 2, 0, "%s: two points for each cut" % c["what"])
+		assert_between(points.size() / 2, 4, 9, "%s: 4 to 9 cuts" % c["what"])
+	var wood := table._desk
+	table.refresh()
+	assert_same(table._desk, wood, "the table is painted once")
+	g.c.doc_held += 1
+	table.refresh()
+	assert_ne(table._desk, wood, "one more raid held off is one more stroke")
+	assert_eq(table._desk.get_index(), 0, "under the books")
+	assert_eq((table._desk.get_node("Bake").get_child(0) as HqSurface).held, g.c.doc_held)
+
+
+func test_the_tables_back_leaves_somebodys_pages_first() -> void:
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	page.roster.op_id = g.c.crew[0].id
+	page.again()
+	assert_null(page.find_child("BackSticker", true, false), "one BACK on the screen, the table's")
+	table.back()
+	assert_eq([table.picked_place, page.roster.op_id], [HqTable.ROSTER, -1], "first to the crew")
+	table.back()
+	await _settled()
+	assert_eq(table.picked_place, -1, "then the book goes back")
+
+
+func test_posts_says_what_a_place_does_and_who_is_there() -> void:
+	g.old_raid_out = true
+	for s in g.c.sites:
+		s["state"] = "claimed" if String(s["id"]) == "A1" else "open" if int(s["tier"]) == 1 or String(s["id"]) == "A2" else "locked"
+	var o := g.c.crew[0]
+	g.c.stn_at[o.id] = BCampaignState.HQ
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	page.turn(1)
+	var cards := page.find_children("Place_*", "HqPostCard", true, false)
+	assert_eq(cards.size(), HqTable.LOOK.post_rows, "HQ, ours, and those to take next")
+	assert_eq(cards.filter(func(c: HqPostCard) -> bool: return c.fact["ours"]).size(), 2)
+	assert_false((cards[1] as HqPostCard).works(), "nobody is there: no colour on its stub")
+	for c: HqPostCard in cards:
+		assert_true(String(c.fact["says"]).split(" ").size() in range(2, 7), "what it does, in few words: " + c.fact["name"])
+	g.c.stn_at[o.id] = "A1"
+	page.again()
+	cards = page.find_children("Place_*", "HqPostCard", true, false)
+	assert_true((cards[1] as HqPostCard).works(), "somebody is there")
+	assert_eq((cards[1] as HqPostCard).fact["people"], [{"cls": o.cls, "cs": o.cs}])

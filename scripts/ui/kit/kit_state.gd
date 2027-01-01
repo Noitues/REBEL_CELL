@@ -45,6 +45,12 @@ const LOCK_BODY_H := 0.7
 const SHACKLE_R := 0.36
 const SHACKLE_W := 1.5
 const SHACKLE_SEGMENTS := 8
+## The paper strip that says why something is locked: its letters (px at 1280 x 720, 21 at 1080), the paper round them, how far it is tucked under
+## the sticker, and how much it leans (px from end to end).
+const REASON_PX := 14
+const REASON_PAD := Vector2(7.0, 3.0)
+const REASON_TUCK := 1.0
+const REASON_LEAN := 2.0
 ## Arc segments of the drawn marks.
 const MARK_SEGMENTS := 20
 
@@ -225,6 +231,25 @@ static func draw_lock_badge(ci: CanvasItem, at: Vector2, r: float = BADGE_R) -> 
 	ci.draw_rect(body, Palette.TEXT_MID)
 	var sc := Vector2(at.x, body.position.y)
 	ci.draw_arc(sc, r * SHACKLE_R, PI, TAU, SHACKLE_SEGMENTS, Palette.TEXT_MID, SHACKLE_W, true)
+
+
+## Where the strip with the reason `why` lies under a sticker whose die-cut is `body`.
+static func reason_rect(body: Rect2, why: String) -> Rect2:
+	var px := UiTheme.font_px(REASON_PX)
+	var f := Palette.paper_bold()
+	var s := Vector2(f.get_string_size(why, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, f.get_height(px)) + REASON_PAD * 2.0
+	return Rect2(Vector2(body.get_center().x - s.x * 0.5, body.end.y - REASON_TUCK), s)
+
+
+## Why it is locked, on a paper strip under the sticker `body` (ONE HAND: no lock, no circle). It adds nothing to the control's size.
+static func draw_reason(ci: CanvasItem, body: Rect2, why: String) -> void:
+	if why == "":
+		return
+	var r := reason_rect(body, why)
+	ci.draw_colored_polygon(PackedVector2Array([r.position + Vector2(0.0, REASON_LEAN), r.position + Vector2(r.size.x, 0.0), r.end, r.end + Vector2(-r.size.x, REASON_LEAN)]), Palette.PAPER)
+	var px := UiTheme.font_px(REASON_PX)
+	var f := Palette.paper_bold()
+	ci.draw_string(f, r.position + REASON_PAD + Vector2(0.0, f.get_ascent(px) + REASON_LEAN * 0.5), why, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.PAPER_TYPE_INK)
 
 
 ## The node that shows a forced state on a native control (force_native).

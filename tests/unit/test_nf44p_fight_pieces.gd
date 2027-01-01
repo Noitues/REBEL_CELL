@@ -23,10 +23,10 @@ func test_the_guide_note_fits_every_line_of_the_guide_and_sits_in_its_rect() -> 
 	assert_true(g.skip_button.visible)
 	assert_eq(g.sticker.get_rect(), g.from_rect, "the hit area is the note's rect")
 	for at: String in ["wheel", "card", "send", "forecast", "taken", "corp", "defend"]:
-		var rect: Rect2 = FwGuideOverlay._rect_for(at)
+		var rect: Rect2 = FwGuideOverlay.rect_for(at)
 		for w: String in FwGuideOverlay.words():
 			g.from_rect = rect
-			g.line = TextDb.ui(w, w)
+			g.line = w
 			g.more = true
 			g._build_sticker()
 			assert_lte(g.text_node.height(), g.text_room + 0.01, "'%s' fits the %s note" % [w, at])
@@ -44,7 +44,7 @@ func test_a_refused_move_swaps_the_arrow_to_the_hot_pen_and_the_next_line_cools_
 	assert_true(g.pulsing)
 	assert_ne(g._shaft.texture, cool, "the hot shaft")
 	assert_gt(g._shaft.width, 0.0)
-	g.show_moment(g._seq, "another moment", g._tip_for)
+	g.show_moment(g._seq, "another moment", g._tip_for, g._over_for)
 	assert_false(g.pulsing)
 	assert_eq(g._shaft.texture, cool, "a new moment cools the pen")
 

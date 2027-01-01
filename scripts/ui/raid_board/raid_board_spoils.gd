@@ -22,9 +22,20 @@ const RING_GROWS := 0.85
 ## What a press on a sticker does, over the name of what it leaves.
 const DO := "KEEP"
 const DUST_LUMPS := 11
+## Works that hold whoever comes through: their sign carries one of them with a bead for every step, as on the board. Where it is and how large, in the sticker's
+## radius.
+const HELD_AT := Vector2(0.95, -0.72)
+const HELD_R := 0.34
+const BEAD_R := 0.13
+const RULES: RaidBData = preload("res://content/config/raid_b.tres")
 ## From what size a sticker comes down, and how large it is while it is pointed at.
 const LAND_FROM := 1.7
 const POINTED := 1.12
+## A free place is looked for in rings round its own, so far apart (shares of a sticker's half), so many of them, in so many directions.
+const FREE_STEP := 0.4
+const FREE_RINGS := 16
+const FREE_TURNS := 16
+const STEM := 3.0
 
 var plays: Array = []
 ## What the works are called: kind -> name.
@@ -36,11 +47,17 @@ var _look: RaidBoardLookData
 var _wax: PencilSet
 var _stickers: Array[Control] = []
 var _where: Callable
+## What no sticker may lie under or on (px): `() -> Array[Rect2]`; the first is all there is room in.
+var clear_of := Callable()
+var _seats: Array[Vector2] = []
+var _seats_of: Array[Vector2] = []  # the places they were found for
 var _age := INF
 var _went := INF
 var _kept := -1
 var _more := false
 var _quick := false
+## So many times as fast they are dealt.
+var pace := 1.0
 var _told := false
 
 
@@ -78,6 +95,7 @@ func open(p_plays: Array, where: Callable, jump: bool, quick: bool = false) -> v
 	clear()
 	plays = p_plays
 	_where = where
+	_seats_of = []
 	_quick = quick
 	_told = false
 	show()
@@ -94,17 +112,44 @@ func open(p_plays: Array, where: Callable, jump: bool, quick: bool = false) -> v
 	_show()
 
 
-## Where the sticker of play `i` lies: at its place, 1.5 widths beside one that lies there already.
+## Where the sticker of play `i` lies: at its place, or as near to it as nothing covers it, 1.5 widths beside one that lies there already.
 func seat(i: int) -> Vector2:
-	var out: Array[Vector2] = []
+	var at_: Array[Vector2] = []
+	for q: Dictionary in plays:
+		at_.append(_where.call("GRID", int(q["corner"])) if int(q["corner"]) >= 0 else _where.call("", int(q["street"])))
+	if at_ != _seats_of:
+		_seats_of = at_
+		_seats.clear()
+		var shut: Array[Rect2] = []
+		if clear_of.is_valid():
+			shut.assign(clear_of.call())
+		for on in at_:
+			_seats.append(_free(on, shut))
+	return _seats[i]
+
+
+## The place nearest to `on` where a sticker with its words lies clear of `shut` and of those that have their place; beside them when there is none.
+func _free(on: Vector2, shut: Array[Rect2]) -> Vector2:
 	var apart := LOOK.keep_px * WIDE * LOOK.keep_apart
-	for j in i + 1:
-		var q: Dictionary = plays[j]
-		var on: Vector2 = _where.call("GRID", int(q["corner"])) if int(q["corner"]) >= 0 else _where.call("", int(q["street"]))
-		while out.any(func(o: Vector2) -> bool: return absf(o.x - on.x) < apart - 1.0 and absf(o.y - on.y) < apart - 1.0):
-			on.x += apart * 0.25
-		out.append(on)
-	return out[i]
+	var alone := func(p: Vector2) -> bool: return not _seats.any(func(o: Vector2) -> bool: return absf(o.x - p.x) < apart - 1.0 and absf(o.y - p.y) < apart - 1.0)
+	for ring in FREE_RINGS:
+		for turn in (1 if ring == 0 else FREE_TURNS):
+			var p := on + Vector2.RIGHT.rotated(TAU * turn / FREE_TURNS) * ring * LOOK.keep_px * FREE_STEP
+			var box := _box(p)
+			var free: bool = alone.call(p)
+			for i in shut.size():
+				free = free and (shut[i].encloses(box) if i == 0 else not shut[i].intersects(box))
+			if free:
+				return p
+	while not alone.call(on):
+		on.x += apart * 0.25
+	return on
+
+
+## What a sticker at `p` takes with its words (px).
+static func _box(p: Vector2) -> Rect2:
+	var half := Vector2(LOOK.keep_px * WIDE * 0.6, LOOK.keep_px)
+	return Rect2(p - half, half * 2.0).grow_side(SIDE_BOTTOM, LOOK.keep_word_air + LOOK.keep_word_px * 2.2)
 
 
 ## The play whose sticker is at pixel `p` (-1 = none).
@@ -176,7 +221,7 @@ func _process(delta: float) -> void:
 		if _went >= (LOOK.keep_build if _kept >= 0 else LOOK.keep_peel):
 			_end()
 	else:
-		_age += delta
+		_age += delta * pace
 		if _age >= LOOK.keep_dealt:
 			_tell_dealt()
 	_show()
@@ -231,6 +276,12 @@ func _pencil() -> void:
 
 
 func _draw() -> void:
+	if _went == INF and _age >= LOOK.keep_dealt:  # one that had to make way says where it belongs
+		for i in plays.size():
+			var on := seat(i)
+			if not gone.has(i) and on.distance_to(_seats_of[i]) > LOOK.keep_px and not _seats.any(func(o: Vector2) -> bool: return _box(o).grow(STEM * 4.0).has_point(_seats_of[i])):
+				draw_line(_seats_of[i], on, Palette.VINYL_EXTRUDE, STEM * 2.0, true)
+				draw_line(_seats_of[i], on, _look.border, STEM, true)
 	if _went != INF and _kept >= 0:
 		var t := clampf(_went / LOOK.keep_build, 0.0, 1.0)
 		for w: Array in plays[_kept]["all"]:
@@ -278,11 +329,29 @@ func _draw_face(c: Control, i: int) -> void:
 	var r := LOOK.keep_px
 	if piece == "" or not bool(c.get_meta(&"front", true)):
 		RaidBoardGlyphs.work(c, plays[i]["kind"], Vector2.ZERO, r, _look.border)
+		_draw_held(c, plays[i]["kind"])
 		_draw_words(c, i)
 	elif piece in BARRIERS:
 		RaidBoardGlyphs.barrier(c, Vector2.ZERO, Vector2.DOWN, r * WIDE, _look.border)
 	else:
 		RaidBoardGlyphs.trap_sticker(c, piece, Vector2.ZERO, r, _look.piece_color(piece))
+
+
+## What it does to them: one of theirs, and under it a bead for every step it stands there longer.
+func _draw_held(c: Control, kind: String) -> void:
+	var steps: int = {"RUBBLE": RULES.rubble, "GRID": RULES.gridlock}.get(kind, 0)
+	if steps == 0:
+		return
+	var r := LOOK.keep_px
+	var at := HELD_AT * r
+	RaidBoardGlyphs.unit(c, "TROOPER", at, r * HELD_R, _look.enemy)
+	var low := at + Vector2(0, r * (HELD_R + BEAD_R * 2.2))
+	var end := Vector2((steps - 1) * BEAD_R * 1.3 * r, 0)
+	c.draw_line(low - end, low + end, Palette.VINYL_INK, BEAD_R * 3.4 * r)
+	for side: float in [-1.0, 1.0]:
+		c.draw_circle(low + end * side, BEAD_R * 1.7 * r, Palette.VINYL_INK, true, -1.0, true)
+	for i in steps:
+		c.draw_circle(low - end + Vector2(i * BEAD_R * 2.6 * r, 0), BEAD_R * r, Palette.NOTE_YELLOW, true, -1.0, true)
 
 
 ## Under it: that it is kept, and what it is.

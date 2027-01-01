@@ -27,7 +27,6 @@ func lay(_left: Control, _right: Control) -> void:
 ## A sticker that sends `move` at `at` (its middle), with its price in red pen beside it; -1 = no price.
 func _press(host: Control, word: String, move: String, at: Vector2, why: Dictionary, cost: int = -1) -> VerbSticker:
 	var b: VerbSticker = BVerb.sticker(word, VerbSticker.Fill.PINK, LOOK.buy_px, 0.0)
-	b.lock_outside = true
 	BVerb.seat(b, at - LOOK.buy * 0.5, LOOK.buy)
 	b.disabled = not why.is_empty()
 	UiTip.note(b, "" if why.is_empty() else BHqWhy.text(why))
@@ -36,12 +35,17 @@ func _press(host: Control, word: String, move: String, at: Vector2, why: Diction
 	host.add_child(b)
 	buttons[move] = b
 	if cost >= 0:
-		_price(host, cost, at + LOOK.buy_price)
+		_price(host, cost, at + LOOK.buy_price, b.disabled)
 	return b
 
 
-## What it costs, in red pen; every price has a holder of its own, the pen keeps one mark for each.
-func _price(host: Control, cost: int, at: Vector2) -> void:
+## What it costs, in red pen, in grey (`off`) while it cannot be bought; every price has a holder of its own, the pen keeps one mark for each.
+func _price(host: Control, cost: int, at: Vector2, off := false) -> void:
+	if off:
+		var l := NotebookPieces.pen(BCostPen.credit_text(cost), LOOK.price_grey_px, 0.0, NotebookLook.shared().grey_pen)
+		l.position = at - l.size * 0.5
+		host.add_child(l)
+		return
 	var on := Control.new()
 	on.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	on.position = at

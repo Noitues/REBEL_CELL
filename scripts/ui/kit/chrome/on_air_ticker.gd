@@ -67,4 +67,4 @@ func _draw() -> void:
 		draw_texture_rect(tex, block, false)
 	else:
 		draw_rect(block, PaletteSkins.chrome(Palette.NET_CYAN))
-		HighContrast.draw_text(self, f, Vector2(block.position.x, base), tr("ON AIR"), HORIZONTAL_ALIGNMENT_CENTER, block.size.x, px, Palette.GLYPH_INK)
+		HighContrast.draw_text(self, f, Vector2(block.position.x, base), "ON AIR", HORIZONTAL_ALIGNMENT_CENTER, block.size.x, px, Palette.GLYPH_INK)

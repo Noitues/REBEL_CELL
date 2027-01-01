@@ -30,8 +30,8 @@ func _make_panel(title: String, destructive: bool) -> HudDialogPanel:
 
 
 func _sticker(row: Container, word: String, _note: String, paint: Color) -> Button:
-	var safe := paint == HudSkin.VINYL_YELLOW
-	var b := BVerb.sticker(word, VerbSticker.Fill.YELLOW if safe else VerbSticker.Fill.WHITE, (load(PauseLook.PATH) as PauseLook).note_sticker_px, 0.0)
+	var safe := paint == HudSkin.VINYL_SAFE
+	var b := BVerb.sticker(word, VerbSticker.Fill.WHITE if safe else VerbSticker.Fill.PINK, (load(PauseLook.PATH) as PauseLook).note_sticker_px, 0.0)
 	b.sweep_primary = safe
 	var cell := VBoxContainer.new()
 	cell.add_child(b)

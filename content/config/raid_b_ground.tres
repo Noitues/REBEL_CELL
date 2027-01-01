@@ -4,3 +4,5 @@
 
 [resource]
 script = ExtResource("1")
+wave_evidence = PackedInt32Array(16, 26, 64, 50)
+wave_evidence_before = PackedInt32Array(16, 62, 64, 50)

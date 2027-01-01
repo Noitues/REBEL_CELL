@@ -8,7 +8,7 @@ display_name = "TEMPO"
 holder = "runner"
 side = "buff"
 icon = "TMP"
-text = "The first payload each turn costs 1 less."
+text = "The first sticker each turn costs 1 less."
 ops = {
 "base": [{
 "add": -1,

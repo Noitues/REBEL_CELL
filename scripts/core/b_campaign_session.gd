@@ -96,6 +96,10 @@ var left_old_raid: bool = false
 ## pays them, talents that do nothing any more are not offered. Set by `RaidBAfterData.upgrades_won` for a campaign in the city that begins now; the save says
 ## it (format 15), and an older one is played on as it was.
 var old_raid_out: bool = false
+## The first hour asks for nothing a newcomer cannot know or pay: the first raid upgrades are plain ones, one of the stolen goods is within the cell's
+## credits, the guided fight has the health of every other one. On for a campaign in the city that begins now; the save says it, one without the word is
+## played on as it was.
+var plain_start: bool = false
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -114,6 +118,11 @@ var crew_book: BCrewBook = BCrewBook.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
+## The waiting raid as far as the player has come in it, when they left it in the middle (`RaidLive.left_off`): {"moves": the moves as JSON, "asked"}; empty:
+## not begun. No input of the campaign: that is the whole raid, once it is over.
+var raid_left: Dictionary = {}
+## The combos and kinds of traps its raids have shown: later they are shown shorter. Pictures only: no rule reads it, and it is no part of the digest.
+var raid_seen: Array[String] = []
 ## The session log (PORT_SPEC 13): one plain record per input {n, move, ok, why, screen, heat, credits, hq, raids},
 ## plus fact records {k: raid | aftermath | end | restart, ...}.
 var log: Array[Dictionary] = []
@@ -180,6 +189,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
 		g.old_raid_out = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
+		g.plain_start = true
 	C.junk_glitch = g.cc.junk_glitch  # V58c: the fights of this session play its junkGlitch (apply_levers keeps it in step)
 	g.sync_talent_levers()
 	if g.paired():
@@ -286,6 +296,8 @@ var power_hack: bool = true
 var first_elite_hp: int = 0
 var _power_site: String = ""  ## where it was dealt, "" when at none
 const NEVER := -1
+## From this input on raids are made as today (`BCampaignState.raids_now`): 0 for a new campaign; for one that was saved before, what it had played by then.
+var raids_from: int = 0
 ## FWB38 (engine v27): the streets this campaign has started (a replay rebuilds it); the next street's number is this count.
 var streets_started: int = 0
 
@@ -673,6 +685,7 @@ func move(m: String) -> Dictionary:
 				archive.add_lost(o, fell)
 	inputs.append(m)
 	goods_step()
+	raids_step()
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
 		restart_at = inputs.size()
@@ -752,6 +765,18 @@ func goods_step() -> void:
 		c.offer.buy = PackedStringArray()
 
 
+## Raids as today, once `raids_from` inputs are played.
+func raids_step() -> void:
+	c.raids_now = raids_from != NEVER and inputs.size() >= raids_from
+
+
+## A campaign saved before raids were made as today has them from now on.
+func raids_as_today() -> void:
+	if raids_from == NEVER:
+		raids_from = inputs.size()
+		raids_step()
+
+
 ## A campaign begun before there was such a shop gets it from now on.
 func sell_four_wedge() -> void:
 	if fw_goods_from == NEVER:
@@ -784,11 +809,15 @@ func restart() -> Variant:
 	g2.deal_power_hack(power_hack)
 	g2.first_elite_hp = first_elite_hp
 	g2.c.fw_changes = c.fw_changes
+	g2.plain_start = plain_start
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
 	g2.goods_step()
+	g2.raids_from = mini(raids_from, restart_at)
+	g2.raids_step()
 	for i in restart_at:
 		g2.apply_input(inputs[i])
+	g2.raid_seen = raid_seen.duplicate()  # what the player has seen, they have seen
 	g2.log = log.duplicate(true)
 	g2.log.append({"k": "restart", "at": restart_at, "screen": g2.c.screen})
 	return g2
@@ -796,7 +825,8 @@ func restart() -> Variant:
 
 ## JS1: a dev-only move (refused unless `dev_allowed`): `win` = the fight on screen is won (finish it with `continue`);
 ## `heat:N` = Heat +N through the normal rule (a mark crossed queues its raid, which starts on the map); `calm` = the queued
-## raids are dropped (a jump pilot's way past a raid it did not come for).
+## raids are dropped (a jump pilot's way past a raid it did not come for); `hq:N` = our HQ stands at N; `crew:N` = N are in the crew: who is on the
+## street stays, else the first ones do, and new ones come class by class.
 func dev_move(b: String) -> Dictionary:
 	if not dev_allowed:
 		return _no(WHY_DEV, {"rule": "off"})
@@ -826,6 +856,11 @@ func dev_move(b: String) -> Dictionary:
 		if c.screen == BCampaignState.SCREEN_MAP:
 			maybe_raid()
 		return _ok()
+	if b.begins_with("hq:") and b.substr(3).is_valid_int():
+		c.hq_hp = clampi(int(b.substr(3)), 1, c.hq_max)
+		return _ok()
+	if b.begins_with("crew:") and b.substr(5).is_valid_int():
+		return _dev_crew(int(b.substr(5)))
 	if b.begins_with("b1held:") and ss != null and ss.fs != null and ss.fs.s != null and TakeoverBoss1.on(ss.fs.s):
 		# BV1: the AUTOCLAVE dev panel (page b1panel): `b1held:<site>:<0|1>` = that site held or not, between END TURNs
 		var p: PackedStringArray = b.split(":")
@@ -833,6 +868,18 @@ func dev_move(b: String) -> Dictionary:
 			TakeoverBoss1.set_held(ss.fs.s, p[1], p[2] == "1", K)
 			return _ok()
 	return _no(WHY_UNKNOWN, {"move": "dev:" + b})
+
+
+func _dev_crew(count: int) -> Dictionary:
+	var out := c.street.op if c.street != null else 0
+	for i in range(c.crew.size() - 1, -1, -1):
+		if c.crew.size() > maxi(1, count) and c.crew[i].id != out and (c.crew.size() > 1):
+			c.ops.erase(c.crew[i].cls)
+			c.crew.remove_at(i)
+	for cls: String in cr.op_classes:
+		if c.crew.size() < count and not c.ops.has(cls):
+			add_op(cls, roll_set(PackedStringArray([cls]))[0])
+	return _ok()
 
 
 ## Page doMove0: the move counter rises first (a refused move counts too).
@@ -1597,7 +1644,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 		ss.supply_offer(o)
 	elif guided_first and not guided_done and fw_perks():  # FWB36: the first street only, the four-wedge fight only
 		guided_done = true
-		ss.start_guided()
+		ss.start_guided(plain_start)
 	return _ok()
 
 
@@ -1670,6 +1717,22 @@ func roll_netrun_reward() -> void:
 		cut[cut.size() - 1] = op_e
 	for e in cut:
 		c.nr.append(e)
+	if plain_start:
+		_within_reach()
+
+
+## One of the stolen goods at least costs no more than the cell has: when all are dearer, the cheapest (the first of them) goes for what there is. Somebody
+## new is no goods, unless there is nothing else.
+func _within_reach() -> void:
+	var goods: Array = c.nr.filter(func(e: Dictionary) -> bool: return String(e["kind"]) != "op")
+	if goods.is_empty():
+		goods = c.nr
+	var least: Dictionary = {}
+	for e: Dictionary in goods:
+		if least.is_empty() or int(e["price"]) < int(least["price"]):
+			least = e
+	if not least.is_empty() and int(least["price"]) > c.credits:
+		least["price"] = maxi(c.credits, 0)
 
 
 func _nr_entry(pool: String) -> Dictionary:
@@ -1778,8 +1841,11 @@ func _nr_move(a: String, b: String) -> Dictionary:
 				if not bool(r["ok"]):
 					return r
 			"upg":
+				var own: int = _ws_price(String(e["id"]).get_slice(":", 0), "")
+				c.credits += maxi(own - price, 0)  # the workshop takes its own price; the page may ask less
 				var r2: Dictionary = ws_move(String(e["id"]))
 				if not bool(r2["ok"]):
+					c.credits -= maxi(own - price, 0)
 					return r2
 		_close_nr()
 		return _ok()

@@ -13,6 +13,10 @@ signal stopped(list: Array[RaidBStop])
 signal reported(report: RaidBReport)
 ## The player did something, or they walk on.
 signal moved
+## What is kept of the raid until it is over (`left_off`) is another now.
+signal noted
+## The board has shown something this campaign had not seen (`RaidBoardEvent.seen`): a combo, a kind of trap.
+signal saw(seen: Array[String])
 ## Nothing more can happen; the raid's result is in its state.
 signal finished
 ## The player goes on from the raid's last picture: the board may be left.
@@ -47,6 +51,9 @@ var _awaited := 0
 ## NEXT was pressed and it is not known yet which plays may stay.
 var _asks_on := false
 var _has_left := false
+## What was done after the raid by a player who left there; it waits until it is known which plays may stay.
+var _then: Array[Dictionary] = []
+var _then_asked := false
 
 
 ## What is worked out beside the picture for one frame.
@@ -66,26 +73,106 @@ func open(p_raid: RaidB, p_view: RaidBoardView, city: RaidBoardCity, book: RaidB
 func prepare(p_raid: RaidB, city: RaidBoardCity, book: RaidBoardBook, known: PackedStringArray = []) -> void:
 	raid = p_raid
 	moves = []
+	_then = []
+	_then_asked = false
 	_has_left = false
 	var data := _picture.ground(raid.state, raid.hold(), known)
+	data["bound"] = {}
+	for sign in raid.state.locks:
+		data["bound"][sign] = RaidBCrew.bound(raid.state, sign)
 	data["frames"] = [_frame_of(raid.state, _picture)]
 	model = RaidBoardModel.of(as_read(data), city, book)
 
 
-## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already.
-func show_on(p_view: RaidBoardView, near: CityNear = null) -> void:
+## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already; `seen`: what the campaign has seen in raids before.
+func show_on(p_view: RaidBoardView, near: CityNear = null, seen: Array[String] = []) -> void:
 	view = p_view
-	view.open(model, 0, false, [], near)
+	view.event.learned.connect(saw.emit)
+	view.open(model, model.frames.size() - 1, false, seen, near)
+	view.event.tell_again(model.frames)
 	for p in view.parts():
 		if p is RaidBoardRound:
 			_round = p
 			_round.ruled = true
+			_round.decide(not RaidBoardRound.is_quiet(model.frames[-1]))
 	view.played.connect(play)
 	view.go_pressed.connect(_step_pressed)
 	view.played_out.connect(_on_played_out)
 	hud = RaidLiveHud.new(self, view)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.add_child(hud)
+
+
+## What a campaign keeps of this raid until it is over: {"moves": JSON of `moves`, "asked": the plays that may stay are shown}.
+func left_off() -> Dictionary:
+	return {"moves": JSON.stringify(moves), "asked": model.frames[-1]["phase"] == "keep"}
+
+
+## Does what `left` tells (`left_off`) again in the prepared raid, before there is a board; every picture of it is made, the last one is shown. False: that
+## cannot be done, and the raid has to be made again. `is_caught_up` says when the board may come.
+func take_up(left: Dictionary) -> bool:
+	var done := RaidBFought.moves_of(String(left.get("moves", "")))
+	var last := done.size()
+	while last > 0 and done[last - 1]["do"] in RaidBInput.AFTER:
+		last -= 1
+	for move in done.slice(0, last):
+		if move["do"] in RaidBInput.AFTER or not _again(move):
+			return false
+	_then = done.slice(last)
+	_then_asked = left.get("asked", false) == true
+	if raid.state.phase == Phase.DONE:
+		if after != null:
+			(model.frames[-1]["result"] as Dictionary).merge(as_read(after.close(raid.state)), true)
+		return true
+	return _then.is_empty()
+
+
+func _again(move: Dictionary) -> bool:
+	if not RaidBInput.is_whole(raid, move):
+		return false
+	var had := raid.state.combos.size()
+	var events: Array[Dictionary] = []
+	raid.state.report = null
+	var q := RaidBInput.act(raid, move, events)
+	if q.is_empty() or q[1] != "":
+		return false
+	moves.append(move)
+	if not move["do"] in ["start", "step", "stay"]:
+		for c in raid.state.combos.slice(had):
+			events.append({"type": "combo", "combo": c})
+	model.frames.append(as_read(_frame_of(raid.state, _picture, events, q[0])))
+	return true
+
+
+## Whether all of `take_up` is done. What was kept after the raid is kept again as soon as that can be asked.
+func is_caught_up() -> bool:
+	if raid.state.phase != Phase.DONE or after == null or not (_then_asked or not _then.is_empty()):
+		return true
+	if not after.is_ready():
+		return false
+	for move in _then:
+		var plays := after.offers(raid.state)
+		if move["do"] == "nothing":
+			after.nothing()
+			moves.append(move)
+			_note_after("kept", {"more": false})
+			continue
+		var i := after.find(move.get("work", {}))
+		if i < 0 or plays.is_empty():
+			break  # it stands at the report, and the player chooses anew
+		var built := after.keep(raid.state, i)
+		if built.has("why"):
+			break
+		moves.append(move)
+		built.erase("work")
+		_note_after("kept", {"built": built, "more": not after.offers(raid.state).is_empty()})
+	_then = []
+	if _then_asked:
+		var plays := after.offers(raid.state)
+		if not plays.is_empty():
+			_note_after("keep", {"keep": plays})
+	_then_asked = false
+	return true
 
 
 ## The board is somebody else's from here on.
@@ -129,9 +216,12 @@ func play(move: Dictionary) -> void:
 	if q.is_empty():
 		return
 	if q[1] != "":
+		if move["do"] == "post":
+			view.put_back()
 		refused.emit(q[1])
 		return
 	moves.append(move)
+	noted.emit()
 	if move["do"] != "stay":
 		for c in raid.state.combos.slice(had):
 			events.append({"type": "combo", "combo": c})
@@ -206,6 +296,7 @@ func _go_on(move: Dictionary) -> void:
 		built.erase("work")
 		moved.emit()
 		_show_after("kept", {"built": built, "more": not after.offers(raid.state).is_empty()})
+		noted.emit()
 	elif move["do"] == "step" and not is_busy():
 		moved.emit()
 		if after == null:
@@ -215,6 +306,7 @@ func _go_on(move: Dictionary) -> void:
 			after.nothing()
 			moves.append({"do": "nothing"})
 			_show_after("kept", {"more": false})  # the stickers go, then the board asks to go on
+			noted.emit()
 		else:
 			_asks_on = true
 
@@ -230,17 +322,22 @@ func _offer() -> void:
 		_go_away()
 	else:
 		_show_after("keep", {"keep": plays})
+		noted.emit()
 
 
 ## A frame of the empty streets after the raid, with `more` in it.
 func _show_after(phase: String, more: Dictionary) -> void:
+	_note_after(phase, more)
+	view.show_frame(model.frames.size() - 1)
+
+
+func _note_after(phase: String, more: Dictionary) -> void:
 	var s := raid.state
 	var frame := _picture.frame(s, [], phase)
 	frame.merge({"phase": phase, "units": [], "routes": [], "traps": [], "reaches": [],
 		"roadblocks": Array(s.blocks).filter(func(e: int) -> bool: return s.map.steel[e] > 0), "result": model.frames[-1]["result"]}, true)
 	frame.merge(more, true)
 	model.frames.append(as_read(frame))
-	view.show_frame(model.frames.size() - 1)
 
 
 ## They start to walk, or walk on: one step, or with `on` until something is worth a stop.
@@ -252,6 +349,7 @@ func _go(on: bool) -> void:
 				refused.emit(no)
 				return
 			moves.append({"do": "start"})
+			noted.emit()
 			_acted = false
 			_show([], "start", When.START)
 		Phase.RUN:
@@ -276,6 +374,7 @@ func _look_first() -> void:
 func _step() -> void:
 	var events := raid.step()
 	moves.append({"do": "step"})
+	noted.emit()
 	if _early_ticket == 0:
 		_show(events, "step", When.STEP)
 	elif _early == null:
@@ -314,12 +413,15 @@ func _show(events: Array[Dictionary], did: String, when: RaidBOutlook.When) -> v
 	_awaited = _aside.ask(func() -> Shown: return _shown(beside, picture, events, did, when))
 
 
-## The frame of the board, with the corners for each kind of trap where they differ.
+## The frame of the board, with the corners for each kind of trap where they differ, and the side streets a GHOST can choose.
 static func _frame_of(s: RaidBState, picture: RaidBPicture, events: Array[Dictionary] = [], did: String = "") -> Dictionary:
 	var out := picture.frame(s, events, did)
 	var by_kind := RaidBLaying.corners_by_kind(s)
 	if not by_kind.is_empty():
 		out["trap_corners"] = by_kind
+	var sides := RaidBHand.side_streets(s)
+	if not sides.is_empty():
+		out["side_streets"] = sides
 	return out
 
 

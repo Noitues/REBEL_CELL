@@ -9,7 +9,7 @@ extends RefCounted
 ## {ok: false, why: <code>, ...details} (PORT_SPEC 13.2: a refused intent always says why).
 ## The claim, the city and the raid that may follow belong to slice S7 / S6: the street ends with `over` set.
 
-## Refusal codes (the screen words them through TextDb).
+## Refusal codes (the screen words them).
 ## SY11 (V56 raised bossHpBase 3 -> 10): the legacy goldens (golden_port, TakeoverFightConfig.proto_replay, tests only) were recorded at
 ## the old value (export README: replay env `bossHpBase:3`), so under proto_replay the HQ boss keeps it. The live game reads the lever.
 const PROTO_REPLAY_BOSS_HP_BASE := 3
@@ -373,15 +373,12 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	if fw_seam == null:
 		fw_seam = FwSeamConfigData.shipped()
 	four_wedge()
-	var seed: int = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+	var seed: int = _fw_seed(n)
 	# FWB37 (engine v26): the HQ boss fight reads the tier 3 sites the cell holds (each switches one ability off); every fight brings the bench
 	var held := PackedStringArray()
 	if n.type == StreetNodeState.T_BOSS:
 		held = PackedStringArray(TakeoverBoss1.held_ids(c.sites, K, BCampaignSession.TIERS))
-	# FWB38 (engine v27): the street's final rack plays the rack its number picks (FwRack: the campaign seed's order, street_ord % 5)
-	var rack: String = ""
-	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
-		rack = FwRack.of_street(c.seed, street_ord, fw_content.cfg)
+	var rack: String = _fw_rack(n)
 	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed,
 		held, bench_classes(op), rack, s.integrity_full, _edge(n))
 	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
@@ -391,6 +388,25 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	c.fturns = 0
 	c.screen = BCampaignState.SCREEN_FIGHT
 	return _ok()
+
+
+## Who waits in node `n` of the open street: the id of the four-wedge enemy its fight will have; "" when nobody fights there.
+func foe_of(n: StreetNodeState) -> String:
+	if c.street == null or not n.type in [StreetNodeState.T_FIGHT, StreetNodeState.T_ELITE, StreetNodeState.T_RACK, StreetNodeState.T_BOSS]:
+		return ""
+	return FwStreetAdapter.enemy_for(n, seam(), _fw_seed(n), four_wedge().cfg.elites, _fw_rack(n))
+
+
+func _fw_seed(n: StreetNodeState) -> int:
+	var s: StreetState = c.street
+	return ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+
+
+## FWB38 (engine v27): the street's final rack plays the rack its number picks (FwRack: the campaign seed's order, street_ord % 5).
+func _fw_rack(n: StreetNodeState) -> String:
+	if n.type != StreetNodeState.T_RACK or n.layer != c.street.depth:
+		return ""
+	return FwRack.of_street(c.seed, street_ord, four_wedge().cfg)
 
 
 ## What the campaign adds to the fight at `n`, as its inputs: on the first street the elites' wedges have less health; the hacks take from the HQ's boss,
@@ -418,12 +434,13 @@ func bench_classes(op: BOperativeState) -> PackedStringArray:
 
 
 ## FWB36 (engine v25): the guided first fight on the four-wedge side, before the street's first room. The street was just made.
-func start_guided() -> Dictionary:
+## `whole`: with the health of every other fight, not with the engine's own for this one.
+func start_guided(whole: bool = false) -> Dictionary:
 	var op: BOperativeState = runner()
 	if fw_seam == null:
 		fw_seam = FwSeamConfigData.shipped()
 	four_wedge()
-	fw = FwStreetAdapter.start_guided(op, c.seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content)
+	fw = FwStreetAdapter.start_guided(op, c.seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, whole)
 	guided = true
 	c.fight = null
 	fs = null

@@ -16,29 +16,26 @@ signal show_links_hovered(on: bool)
 signal kind_hovered(kind: String)
 
 ## What each route node kind is and does (the entries' and the nodes' tooltips).
-const MEANINGS := {CityMapOverlay.KIND_FIGHT: "Fight: win it for Cycles and loot", # TR
-	CityMapOverlay.KIND_ELITE: "Elite fight: harder, better loot", # TR
-	CityMapOverlay.KIND_EVENT: "Event: a choice, and its price", # TR
-	CityMapOverlay.KIND_SHOP: "Mainframe: spend Cycles", # TR
-	CityMapOverlay.KIND_RACK: "Rack: fight, then bank Schematics and assets", # TR
-	CityMapOverlay.KIND_REST: "Rest: patch some HP, or rewire a Firmware chip to another slot", # TR
-	CityMapOverlay.KIND_WORKSHOP: "Workshop: refit a wheel slice for Cycles", # TR
-	CityMapOverlay.KIND_CACHE: "Cache: a stash of Cycles and a card"} # TR
+const MEANINGS := {CityMapOverlay.KIND_FIGHT: "Fight: win it for Cycles and loot",
+	CityMapOverlay.KIND_ELITE: "Elite fight: harder, better loot",
+	CityMapOverlay.KIND_EVENT: "Event: a choice, and its price",
+	CityMapOverlay.KIND_SHOP: "Mainframe: spend Cycles",
+	CityMapOverlay.KIND_RACK: "Rack: fight, then bank Schematics and assets",
+	CityMapOverlay.KIND_REST: "Rest: patch some Integrity, or rewire a Firmware chip to another slot",
+	CityMapOverlay.KIND_WORKSHOP: "Workshop: refit a wheel slice for Cycles",
+	CityMapOverlay.KIND_CACHE: "Cache: a stash of Cycles and a card"}
 ## The strip's word for each kind (round 44 `route_page.png`: FIGHT, ELITE, EVENT, SHOP, RACK).
-const SHORT := {CityMapOverlay.KIND_FIGHT: "FIGHT", CityMapOverlay.KIND_ELITE: "ELITE", # TR
-	CityMapOverlay.KIND_EVENT: "EVENT", CityMapOverlay.KIND_SHOP: "MAINFRAME", CityMapOverlay.KIND_RACK: "RACK", # TR
-	CityMapOverlay.KIND_REST: "REST", CityMapOverlay.KIND_WORKSHOP: "WORKSHOP", CityMapOverlay.KIND_CACHE: "CACHE"} # TR
+const SHORT := {CityMapOverlay.KIND_FIGHT: "FIGHT", CityMapOverlay.KIND_ELITE: "ELITE",
+	CityMapOverlay.KIND_EVENT: "EVENT", CityMapOverlay.KIND_SHOP: "MAINFRAME", CityMapOverlay.KIND_RACK: "RACK",
+	CityMapOverlay.KIND_REST: "REST", CityMapOverlay.KIND_WORKSHOP: "WORKSHOP", CityMapOverlay.KIND_CACHE: "CACHE"}
 ## ART-7 3B: the state rings the key names (option A), and their words. B3 (round 44): only the
 ## rings the map draws by default (walked, next).
 const COLOR_KEYS: Array[String] = ["walked", "next"]
 ## Round 44's words ("next" reads alone on the strip; the full words are its tooltip).
-const COLOR_WORDS: Array[String] = ["walked", "next: pick one (numbered)"] # TR
-## The cue (mouse, shown through UiTip.for_input with PAD_WORDS when pad_active), its pad
-## words (UiTip.for_input(HOVER_WORDS, PAD_WORDS)), the words while the hover shows every link,
-## and the words while Options shows every node.
-const HOVER_WORDS := "HOVER: SHOW ALL LINKS" # TR
-const PAD_WORDS := "HOVER: SHOW ALL LINKS" # TR
-const LINKS_WORDS := "SHOWING ALL LINKS" # TR
+const COLOR_WORDS: Array[String] = ["walked", "next: pick one (numbered)"]
+## The cue, the words while the hover shows every link, and the words while Options shows every node.
+const HOVER_WORDS := "HOVER: SHOW ALL LINKS"
+const LINKS_WORDS := "SHOWING ALL LINKS"
 ## Entry order (the kinds a route can have).
 const ORDER: Array[String] = [CityMapOverlay.KIND_FIGHT, CityMapOverlay.KIND_ELITE, CityMapOverlay.KIND_EVENT,
 	CityMapOverlay.KIND_SHOP, CityMapOverlay.KIND_RACK,
@@ -54,7 +51,6 @@ const GROUP_GAP := 18.0
 ## The kinds shown, in ORDER.
 var kinds: Array[String] = []
 var _built_scale: float = -1.0
-var _built_pad: bool = false
 ## The corporation's colour (kept for callers; option A's stickers keep their kind colours).
 var corp_color: Color = Palette.CORP_SOLACE
 ## The strip's rows (every entry is in it). M14 12Q-WORDS (L54): a flow, so at big text it wraps
@@ -70,7 +66,6 @@ func _init(p_kinds: Array = [], p_corp_color: Color = Palette.CORP_SOLACE) -> vo
 	name = "RouteLegend"
 	corp_color = p_corp_color
 	# H24 S3/S4: the key's words are translated here and shown as given.
-	TextDb.shown_as_given(self)
 	# D13: the strip takes the pointer (its hover shows every node); its entries do not.
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_entered.connect(func() -> void: show_links_hovered.emit(true))
@@ -124,7 +119,6 @@ static func kinds_of(graph_nodes: Array) -> Array[String]:
 
 func _build() -> void:
 	_built_scale = Settings.text_scale
-	_built_pad = Settings.pad_active
 	var s := Settings.text_scale
 	for child in body.get_children():
 		body.remove_child(child)
@@ -154,8 +148,8 @@ func _build() -> void:
 	var font := cue.get_theme_font("font")
 	var fsize := roundi(FONT * s)
 	var widest := 0.0
-	for w in [HOVER_WORDS, PAD_WORDS, LINKS_WORDS]:
-		widest = maxf(widest, font.get_string_size(TranslationServer.translate(w), HORIZONTAL_ALIGNMENT_LEFT, -1.0, fsize).x)
+	for w in [HOVER_WORDS, LINKS_WORDS]:
+		widest = maxf(widest, font.get_string_size(String(w), HORIZONTAL_ALIGNMENT_LEFT, -1.0, fsize).x)
 	cue.custom_minimum_size.x = ceilf(widest)
 	_set_cue()
 	update_minimum_size()
@@ -181,7 +175,7 @@ func one_row_width() -> float:
 func _set_cue() -> void:
 	if cue == null:
 		return
-	cue.text = UiTip.for_input(TranslationServer.translate(HOVER_WORDS), TranslationServer.translate(PAD_WORDS))
+	cue.text = String(HOVER_WORDS)
 
 
 ## B3 (Q4): "SHOWING ALL LINKS" while the strip's hover shows every link (`on`), else the cue.
@@ -189,7 +183,7 @@ func set_showing_links(on: bool) -> void:
 	if cue == null:
 		return
 	if on:
-		cue.text = TranslationServer.translate(LINKS_WORDS)
+		cue.text = String(LINKS_WORDS)
 	else:
 		_set_cue()
 
@@ -231,11 +225,11 @@ func _color_row(key: String, words: String, s: float) -> HBoxContainer:
 	row.add_child(swatch)
 	var l := Label.new()
 	# "next: pick one (numbered)" reads "next" on the strip; the full words are its tooltip.
-	l.text = TranslationServer.translate(words).get_slice(":", 0)
+	l.text = String(words).get_slice(":", 0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", roundi(FONT * s))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	UiTip.note(row, TranslationServer.translate(words))
+	UiTip.note(row, String(words))
 	row.add_child(l)
 	return row
 
@@ -245,7 +239,7 @@ func _row(kind: String, s: float) -> HBoxContainer:
 	row.name = "Kind_%s" % kind
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", roundi(GAP * s * 0.5))
-	UiTip.note(row, TranslationServer.translate(String(MEANINGS.get(kind, kind))))
+	UiTip.note(row, String(MEANINGS.get(kind, kind)))
 	var side := SWATCH * s
 	var swatch := Control.new()
 	swatch.name = "Swatch"
@@ -255,7 +249,7 @@ func _row(kind: String, s: float) -> HBoxContainer:
 		RouteOverlay.draw_sticker(swatch, kind, swatch.size * 0.5, side * ICON_SHARE, RouteOverlay.STATE_LATER, s * ICON_SHARE, 1.0, true))
 	row.add_child(swatch)
 	var l := Label.new()
-	l.text = TranslationServer.translate(String(SHORT.get(kind, kind)))
+	l.text = String(SHORT.get(kind, kind))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", roundi(FONT * s))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -265,5 +259,5 @@ func _row(kind: String, s: float) -> HBoxContainer:
 
 func _on_settings_changed() -> void:
 	visible = Settings.map_legend
-	if not is_equal_approx(_built_scale, Settings.text_scale) or _built_pad != Settings.pad_active:
+	if not is_equal_approx(_built_scale, Settings.text_scale):
 		_build()

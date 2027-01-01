@@ -17,6 +17,7 @@ const HQ_WORD := "REBEL CELL"
 const PAD_Y := 1.5
 const LIGHT_Y := 1.75
 
+var _shone := false  # its cold light has been on them
 var kind := ""
 ## How wide its front is, how deep it is, how high its roof is (metres).
 var size := Vector3.ZERO
@@ -122,6 +123,9 @@ func _spill(what: Light) -> float:
 ## Its cold light falls on the units under `figures` (everything drawn with the board's body), as much as of it has turned.
 func shine_on(figures: Node) -> void:
 	var cold := (_share if _now == Light.COLD else 0.0) if _was != Light.COLD else (1.0 if _now == Light.COLD else 1.0 - _share)
+	if cold == 0.0 and not _shone:
+		return  # it has none, and had none
+	_shone = cold != 0.0
 	var metre := global_transform.basis.get_scale().x
 	var door := global_transform * Vector3(0, 6.0, 0)
 	for n: Node in figures.find_children("*", "GeometryInstance3D", true, false):
@@ -494,7 +498,7 @@ func _signs(called: String) -> void:
 	if kind == HQ:
 		_letters(HQ_WORD, 8.0, 31.0, Vector3(0, size.y + 6.4, -0.9), LOOK.hq_sign, true)
 	else:
-		_letters(tr(called), 3.6, size.x * 0.74, Vector3(size.x * 0.04, _floor.x + 1.1, 1.75), trade[0], false)
+		_letters(String(called), 3.6, size.x * 0.74, Vector3(size.x * 0.04, _floor.x + 1.1, 1.75), trade[0], false)
 	var kit := RaidHouseKit.new(0.0)
 	kit.use(RaidHouseKit.Part.IRON)
 	var x := -size.x * 0.5 - 0.4

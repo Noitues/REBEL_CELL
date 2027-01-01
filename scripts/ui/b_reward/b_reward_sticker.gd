@@ -215,7 +215,7 @@ func _set_hot(on: bool) -> void:
 
 
 func _name_text() -> String:
-	return TextDb.t(d, "display_name") if d != null else k  # PTK2 UP1: an upgrade is the UPGRADE tag (UpgradeTag)
+	return ContentText.t(d, "display_name") if d != null else k  # PTK2 UP1: an upgrade is the UPGRADE tag (UpgradeTag)
 
 
 func _cost_text() -> String:
@@ -232,7 +232,7 @@ func _plate_text() -> String:
 	if d == null:
 		return ""
 	if d.kind == "POWER":
-		return tr("POWER")
+		return "POWER"
 	return (d.archetype_name if d.archetype_name != "" else d.kind).to_upper()
 
 

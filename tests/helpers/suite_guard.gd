@@ -4,7 +4,7 @@ extends GutHookScript
 ## set in .gutconfig.json and by tools/run_tests.py).
 ##
 ## - **Settings as found.** Each test script must leave the Settings autoload as it found
-##   it (`Settings.snapshot`: every saved value and the session's `pad_active`). The guard
+##   it (`Settings.snapshot`: every saved value and the session's `by_mouse`). The guard
 ##   takes a snapshot as each script starts and compares it as the script ends; a script
 ##   that leaves a change is named (`SETTINGS LEAK <script>: <keys>`), the snapshot is put
 ##   back (so no later script runs on it: no order-dependent failure) and the run fails.

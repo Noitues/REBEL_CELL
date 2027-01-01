@@ -47,7 +47,7 @@ func _ready() -> void:
 	view.frame.add_child(guide)
 	guide.skip_pressed.connect(_on_skip)
 	if bound:
-		view.end_button.text = TextDb.mark("CONTINUE")
+		view.end_button.text = "CONTINUE"
 		view.end_button.refit()
 	else:
 		new_fight()
@@ -118,9 +118,16 @@ func _show_guide() -> void:
 		guide.hide_all()
 		return
 	var ov: FwFightOverlay = view.overlay
-	var picked: int = controller.picked
+	var fresh := FwGuideModel.new_card(s, c)
+	guide.teaches = FwGuideModel.card_point(fresh) if fresh >= 0 else Vector2.INF
 	guide.show_moment(seq, FwGuideModel.key(s, c), func(at: String) -> Vector2:
-		return FwGuideModel.anchor(at, s, c, picked, ov.centre, ov.r0, ov.r1))
+		return FwGuideModel.anchor(at, s, c, ov.centre, ov.r0, ov.r1),
+	func(at: String) -> Vector2:
+		var h := FwGuideModel.card_of(at, s, c)
+		return FwGuideModel.card_point(h) if h >= 0 else Vector2.INF)
+	guide.tell_sides(ov.centre if FwGuideModel.tells_sides(s, c) else Vector2.INF)
+	if controller.picked >= 0 and FwGuide.step(s, c).is_empty():
+		guide.hush()
 
 
 ## SKIP on the guided fight: goes up as a campaign move (the street leaves the fight for its first room).
@@ -137,7 +144,7 @@ func hud_data() -> Dictionary:
 	var hand: Array = []
 	for h in s.hand.size():
 		var card: FwCardData = c.cards[s.hand[h]]
-		hand.append({"id": s.hand[h], "card": card, "name": TextDb.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
+		hand.append({"id": s.hand[h], "card": card, "name": ContentText.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
 			"readings": Array(card.readings), "playable": controller.playable(h)})
 	var legal: Array[int] = []
 	for slot: int in controller.legal_slots(controller.picked):
@@ -145,10 +152,10 @@ func hud_data() -> Dictionary:
 	if picked_assist != "":
 		legal.assign(FwBossModel.legal_positions(s, c, picked_assist))
 	var sig: String = e.signature_status if e != null else ""
-	return {"enemy_name": TextDb.t(e, "display_name") if e != null else s.enemy_id,
+	return {"enemy_name": ContentText.t(e, "display_name") if e != null else s.enemy_id,
 		"turn": s.turn, "corp_wedges": s.owned("C"), "enemy_sig": sig,
 		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "hold": _hold_wheel, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
-		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),
+		"picked": controller.picked, "legal_pos": legal, "idle_pos": controller.idle_slots(controller.picked).map(func(slot: int) -> int: return s.pos(slot, c.cfg)), "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),
 		"assists": FwBossModel.assist_rows(s, c), "assist_picked": picked_assist, "boss": FwBossModel.boss_panel(s, c), "marks": FwBossModel.marks(s, c)}
 
 

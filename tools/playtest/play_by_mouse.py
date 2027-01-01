@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -31,7 +32,7 @@ FPS = "20"
 LOOKS_S = 2
 STILL_S = 150  # longer than the player's own patience, after which it says STUCK
 GOES_S = 20
-BAD = ("STUCK", "ERROR", "NOT FINISHED", "NOT THE SAME")
+BAD = ("DIED AT QUITTING", "STUCK", "NOT THERE", "ERROR", "NOT FINISHED", "NOT THE SAME")
 
 
 def watch(game: subprocess.Popen, log: Path, args: argparse.Namespace) -> str:
@@ -64,15 +65,19 @@ def watch(game: subprocess.Popen, log: Path, args: argparse.Namespace) -> str:
 
 def play(run: str, args: argparse.Namespace, out: Path) -> dict:
     seed, _, where = run.partition(":")
-    here = out / run.replace(":", "_")
+    here = out / run.replace(":", "_").replace("=", "_")
     shutil.rmtree(here, ignore_errors=True)
     user = here / "user"
     user.mkdir(parents=True)
     env = dict(os.environ, XDG_DATA_HOME=str(user), APPDATA=str(user))
     game = ["--resolution", "1280x720", "--fixed-fps", FPS, SCENE, "--", f"--seed={seed}", f"--steps={args.steps}", f"--out={here}",
-            f"--from={where or 'title'}", f"--helped={args.helped}", f"--campaigns={args.campaigns}"]
+            f"--seam={where[5:]}" if where.startswith("seam=") else f"--from={where or 'title'}", f"--helped={args.helped}", f"--campaigns={args.campaigns}"]
     if args.brisk:
         game.append("--brisk=1")
+    if args.pictures:
+        game.append("--pictures=1")
+    if args.everywhere:
+        game.append("--everywhere=1")
     if args.save:
         game.append(f"--save={Path(args.save).resolve()}")
     if args.window:
@@ -93,6 +98,8 @@ def play(run: str, args: argparse.Namespace, out: Path) -> dict:
     shutil.rmtree(user, ignore_errors=True)
     if told.exists():
         res = json.loads(told.read_text(encoding="utf-8"))
+        if not args.window and not why and game_runs.returncode not in (0, None):
+            res["findings"].append({"kind": "DIED AT QUITTING", "what": f"exit code {game_runs.returncode}", "place": "", "step": res["steps"], "last": [], "times": 1, "picture": ""})
     else:
         lines = (here / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines() if (here / "log.txt").exists() else []
         presses = [ln for ln in lines if ln[:4].strip().isdigit()]
@@ -111,7 +118,7 @@ def report(all_runs: list[dict], out: Path) -> None:
             if key not in merged:
                 merged[key] = dict(f, run=r["run"], runs=[])
             merged[key]["runs"].append(r["run"])
-    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF"]
+    order = ["NOT FINISHED", "DIED AT QUITTING", "STUCK", "NOT THERE", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "ANOTHER RAID", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF", "INNER NAME"]
     text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Continued | Ended | Where |", "|---|---|---|---|---|---|"]
     for r in all_runs:
         been = ", ".join(f"{k} {v}" for k, v in sorted(r["been"].items(), key=lambda q: -q[1]))
@@ -119,7 +126,7 @@ def report(all_runs: list[dict], out: Path) -> None:
     for f in sorted(merged.values(), key=lambda q: order.index(q["kind"])):
         text += ["", f"## {f['kind']}: {f['what'].splitlines()[0][:160]}", "",
                  f"Run {f['run']}, press {f['step']}, in `{f['place']}`; in {len(set(f['runs']))} of {len(all_runs)} runs."
-                 + (f" Picture: `{f['run'].replace(':', '_')}/{f['picture']}`." if f["picture"] else ""), "", "```", *f["what"].splitlines()[1:], *f["last"], "```"]
+                 + (f" Picture: `{f['run'].replace(':', '_').replace('=', '_')}/{f['picture']}`." if f["picture"] else ""), "", "```", *f["what"].splitlines()[1:], *f["last"], "```"]
     (out / "FINDINGS.md").write_text("\n".join(text) + "\n", encoding="utf-8")
 
 
@@ -132,11 +139,17 @@ def main() -> int:
     p.add_argument("--timeout", type=int, default=1500, help="seconds for one run")
     p.add_argument("--window", action="store_true")
     p.add_argument("--brisk", action="store_true", help="look into few pages")
+    p.add_argument("--pictures", action="store_true", help="with --window: keep the picture before every press")
+    p.add_argument("--everywhere", action="store_true", help="go home to the title once from every kind of page, and continue")
     p.add_argument("--campaigns", type=int, default=1, help="after an end, begin a new campaign at the title")
     p.add_argument("--save", default="", help="go on from this save")
     p.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     p.add_argument("--out", type=Path, default=ROOT / "build" / "by_mouse")
+    p.add_argument("--seams", default="", help="go through these seams of the campaign (all, or names of MouseSeam.ALL, or whole: one campaign from the title to its end, --steps 2000), each set up and gone straight through")
     args = p.parse_args()
+    if args.seams:
+        known = re.findall(r'^\t"(\w+)": \{"from"', (ROOT / "tools/playtest/mouse/mouse_seam.gd").read_text(encoding="utf-8"), re.M)
+        args.runs = ",".join(f"1:seam={s}" for s in (known if args.seams == "all" else args.seams.split(",")))
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(1 if args.window else args.jobs) as pool:

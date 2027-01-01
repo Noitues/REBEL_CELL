@@ -172,6 +172,18 @@ func test_nothing_leads_from_the_city_to_the_old_map() -> void:
 		assert_ne((word as RaidSticker).text, "NETWORK")
 
 
+func test_the_news_of_a_raid_draw_no_way_before_the_rules_have_found_one() -> void:
+	_send()
+	await wait_until(func() -> bool: return not _game.view is BCityPage, 10.0)
+	_game.gs.c.heat = _game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]) - 1
+	Motion.force_live = true
+	_win()
+	var turn := _page().round.view.case
+	assert_not_null(turn, "the city tells the run")
+	assert_ne(int(turn.after.raid.get("to", CityViewModel.NOWHERE)), CityViewModel.NOWHERE, "and the raid it brings")
+	assert_eq(turn.after.raid["way"], PackedVector2Array(), "but not how they come")
+
+
 func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	_game.gs.heat_add(_game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]))
 	_game.gs.maybe_raid()
@@ -265,6 +277,7 @@ func test_the_question_comes_with_the_photo_and_an_answer_ends_the_news() -> voi
 func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> void:
 	RunWorld.forced = true
 	var g := _game.gs
+	g.deal_power_hack(true)  # all three of them have a hack: their HQ opens
 	for s in g.c.sites:
 		if int(s["tier"]) < 3 or String(s["id"]) in ["A3", "B3", "D3"]:
 			g.claim_site(s, StreetState.new())
@@ -333,8 +346,38 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	_game.refresh()
 	view._buy(1)
 	assert_eq(RaidBBag.count(g, "JAM"), 0, "grey: not enough credits")
+	var says := pile.lines()
+	assert_eq(says[-1], "NOT ENOUGH CREDITS")
+	for i in says.size():
+		var at := pile.get_global_transform() * (pile.lines_at(says.size()) + Vector2(0.0, i * RaidPieces.LINE))
+		var line := Rect2(at - Vector2(0.0, view.look.text_name), Vector2(Palette.display().get_string_size(says[i], HORIZONTAL_ALIGNMENT_LEFT, -1, view.look.text_name).x, view.look.text_name))
+		for good in view.hand.goods:
+			assert_false(line.intersects(good.get_global_rect()), says[i])
+		for sign_name: StringName in [&"pieces", &"defend"]:
+			if _page().sign_of(sign_name) != null:
+				assert_false(line.intersects(_page().sign_of(sign_name).get_global_rect()), says[i])
 	pile.card_of(RaidBShop.ROADBLOCK).pressed.emit()
 	assert_eq(g.c.credits, cost)
 	assert_false(pile.card_of(RaidBShop.ROADBLOCK).visible)
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_false(view.choice.market)
+
+
+## What waits to be chosen has a sign over the photos: it goes while the sheet of the raid upgrades lies there, and is back after it.
+func test_no_sign_of_the_city_lies_over_the_sheet_of_the_raid_upgrades() -> void:
+	_game.gs.old_raid_out = true  # upgrades are won only there
+	_game.gs.streets_started = 1
+	RaidBGains.won_site(_game.gs, 3)
+	var page := _page()
+	page._deal()
+	await wait_process_frames(3)
+	assert_not_null(page.gains, "the sheet is there")
+	assert_false(page.round.view.signs.visible)
+	while page.gains != null and RaidGainSheet.due(_game.gs):
+		var owed := _game.gs.c.raid_wins.owed
+		page.gains.none.pressed.emit()
+		await wait_process_frames(2)
+		if _game.gs.c.raid_wins.owed == owed:
+			break
+	assert_null(page.gains)
+	assert_true(page.round.view.signs.visible)

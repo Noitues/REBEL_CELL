@@ -13,7 +13,9 @@ const HUB_WORD := "DOCTRINE"
 ## The light of the free places while a piece is in hand, a share of the one under the pointer.
 const FREE_LIGHT := 0.45
 ## Its width at most, a share of the hub.
-const HUB_WIDE := 0.84
+const HUB_WIDE := 0.76
+## The painted word hangs over to the right by this share of its size.
+const HUB_LEAN := 0.1
 const APART := "These two do not work together here"
 
 signal wedge_pressed(wedge: int)
@@ -42,6 +44,8 @@ var brush := Palette.CLEAR:
 	set(c):
 		brush = c
 		queue_redraw()
+## Lying open on the paper: its free places are the paper with a dashed pencil line round them, no black marble.
+var on_paper := false
 var pickable := false:
 	set(on):
 		pickable = on
@@ -157,7 +161,7 @@ func _draw() -> void:
 	var c := size * 0.5
 	var r := radius()
 	draw_circle(c, r + RIM, LOOK.wheel_paper, true, -1.0, true)
-	draw_circle(c, r + RIM * 0.5, LOOK.wheel_ink, true, -1.0, true)
+	draw_circle(c, r + RIM * 0.5, LOOK.wheel_ink if not on_paper else LOOK.wheel_paper, true, -1.0, true)
 	var ring := PackedVector2Array()
 	var uv := PackedVector2Array()
 	for i in 64:
@@ -166,12 +170,19 @@ func _draw() -> void:
 		uv.append(Vector2(0.5, 0.5) + p * 0.42)
 	draw_colored_polygon(ring, LOOK.wheel_marble, uv, NotebookCover.marble_texture(MARBLE_SEED))
 	for p in wedge_of.size():
+		if on_paper and not doc.has(wedge_of[p]):
+			draw_colored_polygon(outline(p), LOOK.wheel_paper)
 		if p != hot and pickable and brush.a > 0.0 and not doc.has(wedge_of[p]):  # a piece in hand: where it can go is lit
 			draw_colored_polygon(outline(p), Color(brush, LOOK.glow * FREE_LIGHT))
 		if p == hot and pickable:
 			draw_colored_polygon(outline(p), Color(LOOK.wheel_paper, 0.22) if brush.a == 0.0 else Color(brush, LOOK.glow))
 		draw_line(c, c + Vector2.UP.rotated(p * span()) * r, LOOK.wheel_line, LINE if touching(posmod(p - 1, wedge_of.size())) else LINE * 3.0, true)
 	for p in wedge_of.size():
+		if on_paper and not doc.has(wedge_of[p]) and not dmg.has(wedge_of[p]):
+			var edge := outline(p)
+			for i in edge.size():
+				if i % 2 == 0 or edge[i].distance_to(edge[(i + 1) % edge.size()]) > r * 0.3:
+					draw_dashed_line(edge[i], edge[(i + 1) % edge.size()], NotebookLook.shared().grey_pen, 1.6, 6.0, true, true)
 		_wedge(p, c, r)
 	if wedge_of.has(aim):
 		var ring_of := outline(wedge_of.find(aim))
@@ -223,16 +234,18 @@ func _seam(of: Array, c: Vector2, r: float) -> void:
 	draw_line(c + v * r * LOOK.hub, c + v * r, LOOK.wheel_paper, 4.0, true)
 
 
+## The hub is paper with the word in ink, open and on the closed cover: never a black disc.
 func _hub(c: Vector2, r: float) -> void:
-	draw_circle(c, r, LOOK.wheel_ink, true, -1.0, true)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 12
-	for i in 70:
-		draw_circle(c + Vector2.from_angle(rng.randf() * TAU) * r * (0.92 + rng.randf() * rng.randf() * 0.4), 0.7 + rng.randf() * 2.2, LOOK.wheel_ink)
+	draw_circle(c, r, LOOK.wheel_paper, true, -1.0, true)
+	draw_arc(c, r, 0.0, TAU, 48, NotebookLook.shared().grey_pen, 1.6, true)
+	_hub_word(c, r, LOOK.wheel_ink)
+
+
+func _hub_word(c: Vector2, r: float, ink: Color) -> void:
 	var px := roundi(LOOK.hub_px * r / LOOK.hub_at)
 	var wide := NotebookPieces.graffiti_font().get_string_size(HUB_WORD, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if wide > r * 2.0 * HUB_WIDE:
 		px = floori(px * r * 2.0 * HUB_WIDE / wide)
 		wide = r * 2.0 * HUB_WIDE
-	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, Palette.PAPER, Palette.PAPER)
+	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5 - px * HUB_LEAN, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, ink, ink)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

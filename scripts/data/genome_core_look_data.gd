@@ -5,29 +5,29 @@ extends Resource
 const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 
 @export_group("Size")
-## Metres from wall to wall of the helix: what its cleared ground has room for (docs/storyboards/WORLD.md 5). Its height follows.
-@export var wide := 200.0
+## Metres from wall to wall of the helix. Its height follows. The largest that fits: from a plinth of 330 m on it would lie on streets that others use.
+@export var wide := 300.0
 ## Its plinth: how much wider than the helix, and how high (metres).
-@export var plinth := Vector2(1.12, 14.0)
+@export var plinth := Vector2(1.06, 14.0)
 
 @export_group("Plinth")
 ## The wall round its rim: how thick and how high (metres).
 @export var rim := Vector2(2.2, 1.7)
 ## Beside each gate a flight of stairs leads up: how many steps, how far its middle is from the gate's, how wide (metres).
 @export var stairs := 12
-@export var stairs_at := 21.0
+@export var stairs_at := 24.0
 @export var stairs_wide := 16.0
 ## The stepped middle: how wide at its foot, how many steps, how deep and high each (metres).
-@export var dais := 84.0
+@export var dais := 126.0
 @export var dais_steps := 4
 @export var dais_step := Vector2(3.0, 0.9)
 ## Its lamps: how high, how far from the middle along and across (each stands eight times), how wide their light on the ground (metres), and how strong.
 @export var lamp_high := 9.0
-@export var lamp_at := Vector2(56.0, 97.0)
-@export var lamp_pool := 24.0
+@export var lamp_at := Vector2(80.0, 144.0)
+@export var lamp_pool := 34.0
 @export var lamp_light := 1.6
 ## The parking places: how broad one is, how far from the middle (metres).
-@export var bay := Vector2(6.4, 74.0)
+@export var bay := Vector2(6.4, 111.0)
 ## How bright the lines of light in the ground and the lamps burn.
 @export var deck_burns := 0.9
 
@@ -35,7 +35,7 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 ## The colour it throws on the houses round it, and of its beam.
 @export var light: Color
 ## How far it reaches (metres), and how strong it is on a wall that looks at it.
-@export var reach := 1100.0
+@export var reach := 1500.0
 @export var on_houses := 0.42
 
 @export_group("Power")
@@ -76,6 +76,8 @@ const CONFIG_PATH := "res://content/config/genome_core_look.tres"
 @export var beam_size := Vector2(380, 3600)
 @export_range(0.0, 1.0) var beam_foot := 0.16
 @export var beam_strength := 0.75
+## How strong it still is once it stands open to us, however few of its powers burn.
+@export_range(0.0, 1.0) var open_beam := 0.8
 
 
 ## What is wrong with it, by name; empty: nothing.

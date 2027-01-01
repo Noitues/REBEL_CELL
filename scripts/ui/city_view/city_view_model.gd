@@ -24,6 +24,8 @@ var free: Dictionary = {}
 var far: Dictionary = {}
 var gone: Array[int] = []
 var scars: Array[int] = []
+## The place won last, while nothing has been lost since (NOWHERE: none).
+var fresh := NOWHERE
 var fires: Array[int] = []
 ## Ground that can be fought over this campaign: the rest lies darker still.
 var near: Array[int] = []
@@ -76,6 +78,11 @@ func places() -> Array[int]:
 ## Their HQ can be taken now: all leads there.
 func finale() -> bool:
 	return raid.is_empty() and free.has(THEIRS)
+
+
+## The place that is shown as won just now: none while a raid is at hand or their HQ waits, for then one other thing counts.
+func newest() -> int:
+	return fresh if raid.is_empty() and not finale() else NOWHERE
 
 
 ## Whether a run can go to place `id` now.

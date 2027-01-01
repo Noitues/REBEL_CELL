@@ -17,6 +17,8 @@ const NONE := CityViewModel.NOWHERE
 ## The city is the player's; the board may go.
 signal ended
 
+## Not the campaign's first raid: the same, a little faster (`RaidOverLook.pace_again`).
+var again := false
 var city: CityView
 var board: RaidBoardView
 var _raid: WorldRaid
@@ -36,6 +38,7 @@ var _late := 0.0  # seconds the way up from the street takes longer
 var _papers: Dictionary = {}  # what lay over the board at the end -> where it lay
 var _t := 0.0
 var _on := false
+var _burnt := false  # the ground has the places of the city after the raid
 
 
 func _init() -> void:
@@ -61,6 +64,7 @@ func play(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityVi
 ## Puts both into one world without playing: `show_at` then shows any second of it.
 func open(p_city: CityView, p_board: RaidBoardView, raid: String, before: CityViewModel, after: CityViewModel, ends: Dictionary[int, Mark], seen: Array[Dictionary] = []) -> void:
 	_seen = seen
+	_burnt = false
 	city = p_city
 	board = p_board
 	_before = before
@@ -162,7 +166,7 @@ func complete_motion() -> void:
 func _process(delta: float) -> void:
 	if not _on or MotionSkip.pause_open(self):
 		return
-	_t += minf(delta, EDGE.longest_step)
+	_t += minf(delta, EDGE.longest_step) * (LOOK.pace_again if again else 1.0)
 	if _t >= seconds():
 		_finish()
 	else:
@@ -217,6 +221,12 @@ func _show_city(t: float) -> void:
 	var facts := CityQuiet.facts(_after if dead >= 1.0 else _before, [], _taken if dead >= 1.0 else ([] as Array[int]))
 	_quiet.light(facts, lit)
 	city.stage.keep(NONE)
+	if dead >= 1.0 and not _burnt:
+		_burnt = true
+		city.stage.set_places(_after)
+	if _burnt:
+		for id in _after.scars:  # what burned earlier is there already
+			city.stage.set_scar(id, part(t, LOOK.scar) if id in _lost else 1.0)
 	city.stage.set_hush(city.look.raid_dark * (1.0 - part(t, LOOK.lifts)))
 	var fires := _after.fires if dead > 0.0 else ([] as Array[int])
 	city.stage.set_fires(fires.map(func(id: int) -> Vector4: return Vector4(city.stage.at(id).x, city.stage.at(id).y, city.look.fire.x, city.look.fire.y)))
@@ -284,9 +294,12 @@ func _people(t: float, dead: float) -> void:
 		p.person = then if taken and dead >= LOOK.taken_at else _before.crew[i]
 		p.posted = share <= 0.0 and not taken
 		p.lit = false
+		if dead >= 1.0 and i < _after.crew.size() and _after.post_of(i) == NONE:  # the place they started from is lost, and its sign with it
+			p.post = ""
 		p.visible = out > 0.0
 		p.stand(Vector2(now.x, now.y) - look.posted_at * (1.0 - out) * (1.0 - share), now.z * maxf(out, 0.01), now.w)
 		p.queue_redraw()
+	city.hand.pin(city.marks.modulate.a, _lost if dead > 0.0 else ([] as Array[int]))
 	_quiet.tie()
 
 

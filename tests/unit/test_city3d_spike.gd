@@ -109,7 +109,7 @@ func test_car_tiers_swap_with_hysteresis() -> void:
 
 
 func test_quality_tiers_and_the_deck() -> void:
-	var deck := CityLod.quality(cfg, Settings.CITY_QUALITY_STEAM_DECK)
+	var deck := CityLod.quality(cfg, 1)
 	assert_eq(deck["tier"], 1, "the Deck is tier 1")
 	assert_eq(CityLod.quality(cfg, -1)["tier"], cfg.quality_default, "-1 = the renderer default")
 	assert_eq(CityLod.quality(cfg, 99)["tier"], cfg.quality_render_scale.size() - 1, "clamped")

@@ -1,7 +1,7 @@
 class_name FwGuideOverlay
 extends Control
 ## FWB36 (engine v25): the guided first fight's coach. One short sticker (the current line, in the kit's plate look; a press goes on to the next line
-## of the moment) and a grease-pen arrow from the sticker to what the line is about. A refused move during a forced step does nothing but
+## of the moment, and NEXT hangs on it while there is one) and a grease-pen arrow from the sticker to what the line is about. A refused move during a forced step does nothing but
 ## pulse the arrow (a heavier red stroke until the next change; no timed motion). A SKIP button leaves the fight. View only: it shows what the
 ## screen hands it (Call Down) and says only that SKIP was pressed (Signal Up).
 
@@ -12,14 +12,27 @@ const STICKER_RIGHT := Rect2(1380, 250, 500, 140)
 const STICKER_CARD := Rect2(40, 740, 600, 84)
 const STICKER_SEND := Rect2(1370, 790, 520, 84)
 const SKIP_RECT := Rect2(48, 300, 204, 51)   ## NF44P: the skip plate's body (136 x 34 kit px x 1.5), at the kit's (32, 200)
-const NEXT_MARK: String = "  >>"
+const NEXT := "NEXT"
+## How far NEXT hangs out of the note's lower right corner (px).
+const NEXT_OUT := Vector2(14.0, 30.0)
+## Whose colour is whose, said once in the hub under the count of wedges: where each word's middle is from the hub's, how large.
+const OURS := "OURS"
+const THEIRS := "THEIRS"
+const OURS_AT := Vector2(-52.0, 58.0)
+const THEIRS_AT := Vector2(48.0, 58.0)
+const SIDES_PX := 27
 const SHAFT_POINTS: int = 20
 const MIN_PX: float = 11.0
 const SKIP_PAD: float = 8.0
-const MARK_DROP: float = 0.3   ## the ">>" mark sits this fraction of the text size below the baseline's centre
 
 var sticker: Button = null
 var skip_button: Button = null
+var next: RaidSticker = null
+var sides: Control = null
+var mouse := FwGuideMouse.new()
+## The card a right press is taught at once the last line is read (its middle; INF: none), and the card the pencil goes over to its target.
+var teaches := Vector2.INF
+var over := Vector2.INF
 ## The line shown now, where the arrow points (frame px) and where the sticker sits.
 var line: String = ""
 var more: bool = false
@@ -40,6 +53,7 @@ var _lift: Array[Control] = []
 var _skip_lift: Array[Control] = []
 var skip_fx: StickerFx = null   ## STFX4: the SKIP GUIDE sticker's peel
 var _tip_for: Callable = Callable()
+var _over_for: Callable = Callable()
 
 
 func _ready() -> void:
@@ -47,11 +61,11 @@ func _ready() -> void:
 	sticker = _clear_button("Sticker")
 	sticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sticker.pressed.connect(_on_sticker)
-	sticker.mouse_entered.connect(func() -> void: _hover(_lift, true))
+	sticker.mouse_entered.connect(func() -> void: _hover(_lift, more))  # on the last line there is nothing to press
 	sticker.mouse_exited.connect(func() -> void: _hover(_lift, false))
 	add_child(sticker)
 	skip_button = _clear_button("Skip")
-	skip_button.text = TextDb.mark("SKIP GUIDE")
+	skip_button.text = "SKIP GUIDE"
 	skip_button.position = SKIP_RECT.position
 	skip_button.size = SKIP_RECT.size
 	skip_button.pressed.connect(func() -> void: skip_pressed.emit())
@@ -69,6 +83,11 @@ func _ready() -> void:
 	_head = FwNf44.image("fight_guide", "arrow_head", Vector2.ZERO)
 	_head.name = "Head"
 	add_child(_head)
+	next = RaidSticker.new(NEXT, UiTheme.DISPLAY)
+	next.name = "Next"
+	next.pressed.connect(_on_sticker)
+	add_child(next)
+	add_child(mouse)
 	hide_all()
 
 
@@ -130,10 +149,14 @@ func hide_all() -> void:
 		skip_button.visible = false
 		_shaft.visible = false
 		_head.visible = false
+		next.hide()
+		mouse.teach(Vector2.INF)
+		tell_sides(Vector2.INF)
 
 
-## Call Down: shows the moment. `seq` = FwGuideModel.lines; `key` = FwGuideModel.key (a new key starts at the first line); `tip_for` = Callable(at) -> frame point.
-func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable) -> void:
+## Call Down: shows the moment. `seq` = FwGuideModel.lines; `key` = FwGuideModel.key (a new key starts at the first line); `tip_for` = Callable(at) -> frame point,
+## `over_for` the same for the card the pencil goes over (INF: none).
+func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable, over_for: Callable) -> void:
 	if seq.is_empty():
 		hide_all()
 		return
@@ -143,27 +166,43 @@ func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable) -> void
 		pulsing = false
 	_seq = seq
 	_idx = mini(_idx, seq.size() - 1)
-	_apply(tip_for)
 	_tip_for = tip_for
+	_over_for = over_for
+	_apply()
 
 
-func _apply(tip_for: Callable) -> void:
+## A card is held in free play: the wheel says where it may go, the guide says nothing until it is down again.
+func hush() -> void:
+	sticker.hide()
+	next.hide()
+	mouse.teach(Vector2.INF)
+	_shaft.hide()
+	_head.hide()
+
+
+func _apply() -> void:
 	var row: Dictionary = _seq[_idx]
 	var at: String = String(row["at"])
-	line = TextDb.ui(String(row["line"]), String(row["line"]))
+	line = String(row["line"])
 	more = _idx < _seq.size() - 1
-	tip = tip_for.call(at)
-	from_rect = _rect_for(at)
-	sticker.text = line + (NEXT_MARK if more else "")
+	tip = _tip_for.call(at)
+	over = _over_for.call(at)
+	mouse.teach(Vector2.INF if more else teaches)
+	from_rect = rect_for(at)
+	sticker.text = line
+	next.visible = more
+	next.reset_size()
+	next.position = from_rect.end + NEXT_OUT - next.size
 	sticker.position = from_rect.position
 	sticker.size = from_rect.size
+	sticker.disabled = not more
 	sticker.visible = true
 	skip_button.visible = true
 	_build_sticker()
 	_refresh_arrow()
 
 
-## The note tape (shadow, tape, the line in marker, the ">>" mark when another line follows) in kit px, scaled up into the sticker's rect.
+## The note tape (shadow, tape, the line in marker) in kit px, scaled up into the sticker's rect.
 func _build_sticker() -> void:
 	if _art != null:
 		sticker.remove_child(_art)
@@ -193,31 +232,57 @@ func _build_sticker() -> void:
 	bn.add_child(FwNf44.nine("fight_guide", "note_tape", nt["nine_slice_margin"], rk, Vector2.ZERO))
 	var t: Dictionary = nt["text"]
 	var inset: Array = t["inset"]
-	var mark_w: float = float(t["next_mark"]["size"][0])
 	var room: float = rk.y - float(inset[1]) * 2.0
 	var tx := FwNf44Text.new()
 	tx.name = "Line"
-	tx.setup(line, "PermanentMarker-Regular", float(t["px"]), MIN_PX, FwNf44.colour(t["colour"]), rk.x - float(inset[0]) * 2.0, room, 0.0, mark_w if more else 0.0)
+	tx.setup(line, "PermanentMarker-Regular", float(t["px"]), MIN_PX, FwNf44.colour(t["colour"]), rk.x - float(inset[0]) * 2.0, room)
 	tx.position = Vector2(float(inset[0]), float(inset[1]))
 	bn.add_child(tx)
 	text_node = tx
 	text_room = room
-	if more:
-		var end: Vector2 = tx.last_end()
-		var mk: TextureRect = FwNf44.image("fight_guide", "next_mark", Vector2.ZERO)
-		mk.position = Vector2(float(inset[0]) + end.x + 4.0, float(inset[1]) + end.y - mk.size.y * (1.0 - MARK_DROP))
-		bn.add_child(mk)
 	_lift = [bn, shadow]
 	_hover(_lift, false)
 
 
-## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, right of the wheel for the forecast, left of the wheel for the rest.
-static func _rect_for(at: String) -> Rect2:
+## OURS and THEIRS under the count in the hub, whose middle is `hub`, in the colours the wheel has for both; Vector2.INF: not there.
+func tell_sides(hub: Vector2) -> void:
+	if sides != null:
+		sides.queue_free()
+		sides = null
+	if not hub.is_finite():
+		return
+	sides = Control.new()
+	sides.name = "Sides"
+	sides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sides)
+	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
+	for q: Array in [[OURS, OURS_AT, "you"], [THEIRS, THEIRS_AT, "corp"]]:
+		var l := Label.new()
+		l.name = String(q[0]).capitalize()
+		l.text = q[0]
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_override(&"font", Palette.pencil())
+		l.add_theme_font_size_override(&"font_size", SIDES_PX)
+		l.add_theme_color_override(&"font_color", Color(String(wv[q[2]])))
+		sides.add_child(l)
+		l.reset_size()
+		l.position = hub + (q[1] as Vector2) - l.size * 0.5
+
+
+func _input(event: InputEvent) -> void:
+	var b := event as InputEventMouseButton
+	if b != null and b.pressed and b.button_index == MOUSE_BUTTON_RIGHT and mouse.is_at(get_global_transform_with_canvas().affine_inverse() * b.position):
+		mouse.done()  # what the press opens is not this one's
+
+
+## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, right of the wheel for the forecast, the
+## needle and what is ours, left of it for what is theirs: so its line is short and crosses as little of the wheel as it can.
+static func rect_for(at: String) -> Rect2:
 	if at == "card":
 		return STICKER_CARD
 	if at == "send":
 		return STICKER_SEND
-	if at == "forecast":
+	if at in ["forecast", "needle", "taken", "defend"]:
 		return STICKER_RIGHT
 	return STICKER_LEFT
 
@@ -227,7 +292,7 @@ func _on_sticker() -> void:
 	if _idx < _seq.size() - 1:
 		_idx += 1
 		pulsing = false
-		_apply(_tip_for)
+		_apply()
 
 
 ## A refused move: the arrow pulses (the hot pen, heavier and red) until the moment changes.
@@ -239,7 +304,7 @@ func pulse() -> void:
 ## The arrow's start: the sticker's edge point facing the tip.
 func start_point() -> Vector2:
 	var c: Vector2 = from_rect.get_center()
-	var d: Vector2 = tip - c
+	var d: Vector2 = (_card_edge() if over.is_finite() else tip) - c
 	if d == Vector2.ZERO:
 		return c
 	var half: Vector2 = from_rect.size * 0.5
@@ -247,13 +312,26 @@ func start_point() -> Vector2:
 	return c + d * k
 
 
-## The shaft's points: a bowed stroke from the sticker to just short of the tip, with a seeded wobble (the wax is not a ruler).
+## Where the pencil touches the card on its way.
+func _card_edge() -> Vector2:
+	return over - Vector2(0.0, FwHandCard.CARD_PX * 0.5)
+
+
+## The shaft's points: from the sticker to just short of the tip, and over the card if there is one.
 func shaft() -> PackedVector2Array:
+	if not over.is_finite():
+		return _bowed(start_point(), tip)
+	var pts := _bowed(start_point(), _card_edge(), 0.0)
+	pts.append_array(_bowed(_card_edge(), tip))
+	return pts
+
+
+## A bowed stroke from `a` to `short` (kit px; under 0: the kit's own) before `to`, with a seeded wobble (the wax is not a ruler).
+func _bowed(a: Vector2, to: Vector2, short: float = -1.0) -> PackedVector2Array:
 	var g: Dictionary = FwNf44.data("fight_guide")["arrow"]
-	var stop_short: float = float(g["stop_short_px"]) * FwNf44.K
+	var stop_short: float = (float(g["stop_short_px"]) if short < 0.0 else short) * FwNf44.K
 	var bow_k: float = float(g["bow"])
-	var a: Vector2 = start_point()
-	var d: Vector2 = tip - a
+	var d: Vector2 = to - a
 	var len: float = d.length()
 	var pts := PackedVector2Array()
 	if len < stop_short * 2.0:
@@ -294,17 +372,17 @@ func _refresh_arrow() -> void:
 	_head.rotation = (end - pts[pts.size() - 2]).angle()
 
 
-## Every line of tools/proto_web/export_fourwedge/data/guide.json as a code literal, so the text export puts it in strings.csv (the key is the English);
-## the sticker shows it through TextDb.ui. test_fwb36_guide checks this list equals the guide data's lines (a line changed in the export fails there).
+## Every line of tools/proto_web/export_fourwedge/data/guide.json as a code literal.
+## test_fwb36_guide checks this list equals the guide data's lines (a line changed in the export fails there).
 static func words() -> PackedStringArray:
 	return PackedStringArray([
-		TextDb.mark("Play AMP on your ATTACK wedge."),
-		TextDb.mark("This is what will happen."),
-		TextDb.mark("SEND IT."),
-		TextDb.mark("The wheel turned. Under a needle, a wedge acts twice."),
-		TextDb.mark("Play AMP on it."),
-		TextDb.mark("At 0 it is yours."),
-		TextDb.mark("This is what the corp will do."),
-		TextDb.mark("Your DEFEND wedges block."),
-		TextDb.mark("Take every wedge."),
+		"Play AMP on your ATTACK wedge.",
+		"This is what will happen.",
+		"SEND IT.",
+		"The wheel turned. Under a needle, a wedge acts twice.",
+		"Play AMP on it.",
+		"At 0 it is yours.",
+		"This is what the corp will do.",
+		"Your DEFEND wedges block.",
+		"Take every wedge.",
 	])

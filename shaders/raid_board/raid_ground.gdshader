@@ -69,9 +69,8 @@ void fragment() {
 	}
 	if (UV2.x < 2.5) col = mix(rb_floor(col, at.xz, rc_time(TIME)), col, stuff);
 	float torch = rb_torch(at.xz);
-	vec2 edge = rb_dark_edge(at.xz) * stuff;
-	col = rb_night(col, rb_dark(at.xz) * stuff) * (1.0 + 1.5 * edge.x) + vec3(0.10, 0.22, 0.34) * edge.y;
-	col = col * mix(1.0, 0.25, rb_dark(at.xz) * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(12.5, 13.0, 12.5) : torch > 0.9 ? vec3(5.6, 5.9, 6.4) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz);
-	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * 0.4, rb_burning(col, at.xz, rc_time(TIME)), stuff);
-	ALBEDO += (min(col, vec3(0.2)) * 3.0 + 0.05) * rb_struck(at, vec3(0.0, 1.0, 0.0)) * stuff;
+	col = rb_night(col, rb_dark(at.xz) * stuff) * (1.0 + 1.5 * stuff * rb_dark_next(at.xz));
+	col = col * mix(1.0, 0.14, rb_dark(at.xz) * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(13.0, 12.6, 11.0) : torch > 0.9 ? vec3(6.0, 5.8, 5.2) : (torch > 0.4 ? vec3(3.3, 3.2, 3.0) : vec3(1.5, 1.45, 1.4)), step(0.1, torch) * stuff) * rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz);
+	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * 0.4, rb_burning(col, at.xz, normalize(INV_VIEW_MATRIX[2].xz), 0.0, rc_time(TIME)), stuff);
+	ALBEDO += (min(col, vec3(0.2)) * 3.0 + 0.05) * rb_struck_street(at.xz, normalize(INV_VIEW_MATRIX[2].xz), 0.0) * stuff;
 }

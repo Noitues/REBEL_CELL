@@ -25,13 +25,13 @@ const NET := &"net"
 ## The edges that begin over a lost fight.
 const FROM_FIGHT: Array[StringName] = [DOWN, NET]
 
-const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN", NET: "DOWN"} # TR
+const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN", NET: "DOWN"}
 ## What is there instead of the word once somebody was caught.
 const CAUGHT := "SAFETY NET USED"
-const VERB := "TO THE CITY" # TR
+const VERB := "TO THE CITY"
 const WORD_OFF := Tween.TRANS_QUAD
 const WORD_OFF_EASE := Tween.EASE_IN
-const VERB_WAIT := "CONTINUE" # TR
+const VERB_WAIT := "CONTINUE"
 
 var edge: StringName = TAKEN
 ## The street behind it, or null: the picture behind then only goes dark.
@@ -65,6 +65,8 @@ var _late := false
 var _sheet_at := 0.0
 ## A page of its own comes over this edge once it is at rest: there is no verb, and the edge is read a moment first.
 var page_next := false
+## The campaign has seen a run end before: the same beats, more of them at once.
+var again := false
 ## How far photo, word and Heat line have made room for a page (`step_aside`), and the dark over the street meanwhile.
 var _aside := 0.0
 var _under: ColorRect = null
@@ -348,12 +350,13 @@ func _input(event: InputEvent) -> void:
 
 ## The timetable: the edge's own, or the one its place needs (a run that ends in a room has a way out of it).
 func _row() -> StringName:
-	return place.row() if place != null else edge
+	var row := place.row() if place != null else edge
+	return _look.row_again(row) if again else row
 
 
 ## When the edge is at rest (s).
 func _end_at() -> float:
-	return _look.length(_row()) + (_look.page_after if page_next else 0.0)
+	return _look.length(_row()) + ((_look.page_after_again if again else _look.page_after) if page_next else 0.0)
 
 
 func _instant() -> bool:
@@ -387,7 +390,7 @@ func _build_person(who: Dictionary) -> void:
 	add_child(photo)
 	word = VinylSticker.new()
 	word.name = "RunEndWord"
-	word.text = tr(WORDS[edge])
+	word.text = String(WORDS[edge])
 	word.fill = VinylSticker.Fill.YELLOW if edge == TAKEN else VinylSticker.Fill.RED
 	word.font_step = roundi(_look.word_px)
 	word.tilt_deg = _look.word_tilt

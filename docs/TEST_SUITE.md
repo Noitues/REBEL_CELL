@@ -37,17 +37,26 @@ nearly the same, not always (what is loaded beside the game takes its own time),
 
 - `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
   `--steps`, `--jobs` (two on a small machine), `--brisk` looks into few pages, `--campaigns 2` begins a new one after an end, `--save <file>` goes on from a save.
+- `--everywhere` goes home to the title once from every kind of page and continues. LEFT FROM, at the end of a log, counts them (0 = that page was seen and
+  not left); CAME BACK says which signs are gone or new after it (to be read by hand: a page may still be building).
 - `--window` (about five presses a minute without a graphics card): a picture of each find; NOT SEEN is a sign that takes presses and is not in the picture (it is taken
   away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
 - NO ANSWER, at the end of a log: pressed more than once, and never was anything different.
-- It tells STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
-  left in the middle starts over), COVERED, OUTSIDE and CUT OFF, each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+- It tells DIED AT QUITTING (the exit code is not 0), STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
+  left in the middle starts over), COVERED, OUTSIDE, CUT OFF and INNER NAME (a word like CT_STATIC on a page), each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+- A raid that is left has to come back with the same moves and the same picture (ANOTHER RAID if not); the log says in which phase it was left and after how many real seconds
+  it stood again. `before_the_end.save` in a run's folder leads to the campaign's end again in a few presses.
 - To repeat a find from its save: `res://tools/playtest/mouse/mouse_play.tscn -- --save=<file> --seed=N --steps=20 --out=<folder>`. A run that did not
   finish leaves its save in its folder, and one that stands still for 150 s says FROZEN with the script's backtrace.
 - What it does not see: whether a picture is right, and what only the keyboard does. Most fights are won for it after three turns (`--helped`), since chance does not win many.
 - A new board that finds its places itself (no buttons) has to be told to `MouseEyes`, else nothing on it is ever pressed.
 
-The short version is a test: `tests/integration/test_play_by_mouse.gd` (one run left and continued, one raid; tier full).
+- `--seams all` (or names, see `MouseSeam`) sets a state up by moves (`dev:hq:1`, `dev:crew:3`) and by the raid's evidence (8 = won, 150 = lost), and only the way from it is
+  played: a raid won, lost, left in its phases, the HQ falls, the last site, the campaign won. NOT THERE says that it did not come out where it has to.
+  `--seams whole` is one campaign through all doors with won fights. `--pictures` keeps a picture of each press (with `--window`).
+- A save made under `--seams` replays only with the same evidence: it cannot be looked at outside of them.
+
+The short version is a test: `tests/integration/test_play_by_mouse.gd` (every seam, three at a time; tier full).
 
 ## Windowed checks (quiet)
 
@@ -736,3 +745,8 @@ matters. "After" is the final branch, one process, the command in CLAUDE.md.
 | 0.0 | 3 | unit/test_respin_action.gd |
 | 0.0 | 4 | unit/test_boss_telegraph.gd |
 
+## The state is set up, never played for (designer, 2026-12-31)
+- A test that needs a won raid, a late campaign, a hurt HQ or a rich shop **makes** that state and starts there. It never waits for a bot to play well enough, and never searches seeds until one fits.
+- Ways to do it: a fixture or saved state, the campaign's own moves (`BCampaignSession`), numbers in a copy of the rules given back in `after_each` (`test_raid_by_hand`: 8 evidence is won, 150 is lost), the lab keys.
+- Clicking through a screen is tested with as few moves as reach every part of it.
+- A bot that plays whole campaigns measures how well it gets through them (balance). It proves no screen and blocks no merge.

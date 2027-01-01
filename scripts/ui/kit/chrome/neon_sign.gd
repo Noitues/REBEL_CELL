@@ -42,7 +42,6 @@ static func board_size() -> Vector2:
 func _init() -> void:
 	name = "NeonSign"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	custom_minimum_size = board_size()
 	var n: int = (meta().get("states", []) as Array).size()
 	for i in n:

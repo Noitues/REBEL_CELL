@@ -2,7 +2,7 @@ class_name AbandonDialog
 extends ConfirmDialog
 ## ART-10 4C (ART_BIBLE v2 §4.13 "Abandon dialog", round 33 `abandon_dialog.jpg`): the confirm
 ## for losing something for good, on 2D's ConfirmDialog / HudDialogPanel (`> CONFIRM // TITLE`,
-## CANNOT UNDO in HARM, yellow CANCEL with the default focus, the pink verb). Under the question
+## CANNOT UNDO in HARM, white CANCEL with the default focus, the pink verb). Under the question
 ## its body in Plex, then the costs (terminal CAPS names, live numbers, two pairs a row), the
 ## Heat line in HARM and what stays in GAIN. View only: the caller says what the costs are and
 ## what a confirm does.
@@ -39,12 +39,12 @@ var kept_label: Label = null
 
 
 ## `costs` = [[name key, value], ...] (names translated here, values shown as given); `heat`
-## (translated) is the Heat the loss adds, in HARM; `kept` (translated) says what stays, in GAIN.
+## is the Heat the loss adds, in HARM; `kept` says what stays, in GAIN.
 ## The rest as ConfirmDialog: `question` and `body` come translated, the answers and the title
 ## are keys, `yes_note` / `no_note` are the captions under the stickers.
 func _init(question: String, yes_text: String, title: String, body: String = "", costs: Array = [], heat: String = "",
 		kept: String = "", yes_note: String = "", no_note: String = "") -> void:
-	super(question, yes_text, "CANCEL", title, body, true, yes_note, no_note) # TR
+	super(question, yes_text, "CANCEL", title, body, true, yes_note, no_note)
 	var box := _box
 	var rule_at := box.get_child_count() - 2  # the rule over the stickers' row
 	var body_label := box.find_child("Body", false, false) as Label
@@ -60,11 +60,10 @@ func _init(question: String, yes_text: String, title: String, body: String = "",
 		costs_grid.add_theme_constant_override(&"h_separation", roundi(PAIR_GAP * Settings.text_scale))
 		for c in costs:
 			var pair: Array = c
-			var n := Chrome.caps_label(tr(String(pair[0])).to_upper(), COST_STEP, Palette.TEXT_MID)
+			var n := Chrome.caps_label(String(pair[0]).to_upper(), COST_STEP, Palette.TEXT_MID)
 			n.custom_minimum_size.x = maxf(n.custom_minimum_size.x, NAME_W * Settings.text_scale)
 			costs_grid.add_child(n)
 			var v := Chrome.caps_label(str(pair[1]), COST_STEP, Palette.TEXT_HI)
-			v.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			costs_grid.add_child(v)
 		extra.append(costs_grid)
@@ -82,27 +81,26 @@ func _init(question: String, yes_text: String, title: String, body: String = "",
 		box.move_child(extra[i], rule_at + i)
 
 
-## The answers are abandon.py's own stickers (baked by tools/art/bake_menus_r33.py: `dialog_cancel`,
-## `dialog_delete`, `dialog_burn_it`, focus is the curl, A-217), tilted as abandon.py places
+## The verb is abandon.py's own sticker (baked by tools/art/bake_menus_r33.py: `dialog_delete`, `dialog_burn_it`, focus is the curl, A-217), tilted as abandon.py places
 ## them, with the terminal caption under each. A word with no baked art (or a translated one) is
 ## the kit's vinyl sticker in the same fill.
 func _sticker(row: Container, word: String, note: String, paint: Color) -> Button:
-	var safe := paint == HudSkin.VINYL_YELLOW
-	var shown := tr(word)
+	var safe := paint == HudSkin.VINYL_SAFE
+	var shown := String(word)
 	var key := ART_PREFIX + word.to_lower().replace(" ", "_")
-	var art := key if shown == word and ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png") else ""
-	var s := VerbSticker.new(shown, VerbSticker.Fill.YELLOW if safe else VerbSticker.Fill.PINK,
+	var art := key if not safe and shown == word and ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png") else ""
+	var s := VerbSticker.new(shown, VerbSticker.Fill.WHITE if safe else VerbSticker.Fill.PINK,
 		STICKER_PX, SAFE_TILT if safe else VERB_TILT, art)
 	s.pre_translated = true
 	s.name = "Sticker"
-	UiTip.note(s, tr(note) if note != "" else "")
+	UiTip.note(s, String(note) if note != "" else "")
 	s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var col := VBoxContainer.new()
 	col.name = "SafeAnswer" if safe else "VerbAnswer"
 	col.add_theme_constant_override(&"separation", 2 + (roundi(CAPTION_ROOM * Settings.text_scale) if note != "" else 0))
 	col.add_child(s)
 	if note != "":
-		var c := Chrome.caps_label(tr(note), UiTheme.CAPTION, Palette.TEXT_MID if safe else Palette.STICKER_PINK)
+		var c := Chrome.caps_label(String(note), UiTheme.CAPTION, Palette.TEXT_MID if safe else Palette.STICKER_PINK)
 		c.name = "Caption"
 		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

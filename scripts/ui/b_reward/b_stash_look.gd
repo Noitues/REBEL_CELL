@@ -146,7 +146,7 @@ static func box(word: String = "STASH") -> Control:
 	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	front.draw.connect(func() -> void:
 		var font: Font = Palette.display()
-		var text: String = TranslationServer.translate(word)
+		var text: String = String(word)
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PRINT_PX).x
 		var base: float = front.size.y + float(PRINT_PX) * PRINT_CUT * 0.5
 		front.draw_string(font, Vector2((front.size.x - w) * 0.5, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, PRINT_PX,

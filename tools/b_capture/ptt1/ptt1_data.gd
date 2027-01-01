@@ -16,7 +16,7 @@ static func pool(gs: BCampaignSession, o: BOperativeState) -> Array[Dictionary]:
 	for id in ids:
 		var t: BTalentData = gs.RK.talents[id]
 		var b: bool = gs.cell != null and not gs.cell.bench_of(String(id)).is_empty()
-		var leaf := {"id": String(id), "name": TextDb.t(t, "display_name").to_upper(), "bench": b,
+		var leaf := {"id": String(id), "name": ContentText.t(t, "display_name").to_upper(), "bench": b,
 			"tag": "WAR" if t.class_id == o.cls else "INFO", "own": t.class_id == o.cls}
 		if t.class_id == o.cls:
 			own.append(leaf)

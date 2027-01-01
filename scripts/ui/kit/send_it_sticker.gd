@@ -123,11 +123,13 @@ func _init(p_text: String = "SEND IT", p_hint: String = "", p_color: Color = Hud
 		resized.connect(_place_art)
 
 
-## The kit sticker's fill for this button's paint: yellow for the safe choice, white for a
+## The kit sticker's fill for this button's paint: yellow to take, white for the safe answer and a
 ## lost fight's JACK OUT, else the Cell's pink.
 func kit_fill() -> VinylSticker.Fill:
 	if paint == HudSkin.VINYL_YELLOW:
 		return VinylSticker.Fill.YELLOW
+	if paint == HudSkin.VINYL_SAFE:
+		return VinylSticker.Fill.WHITE
 	if paint == Palette.PAPER:
 		return VinylSticker.Fill.WHITE
 	return VinylSticker.Fill.PINK
@@ -229,7 +231,7 @@ static func face() -> Font:
 
 
 func shown_lettering() -> Array:
-	var shown := String(TranslationServer.translate(tag_text))
+	var shown := String(String(tag_text))
 	var room := lettering_room()
 	var fs := font_size
 	var floor_size := maxi(1, roundi(font_size * FIT_MIN_SHARE))
@@ -239,7 +241,7 @@ func shown_lettering() -> Array:
 
 
 func lettering_room() -> float:
-	var shown := String(TranslationServer.translate(tag_text))
+	var shown := String(String(tag_text))
 	var floor_size := maxi(1, roundi(font_size * FIT_MIN_SHARE))
 	return maxf(face().get_string_size(tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x,
 		face().get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, floor_size).x)
@@ -277,7 +279,7 @@ func system_word_cover() -> float:
 
 
 func _system_w() -> float:
-	return HudSkin.mono().get_string_size(String(TranslationServer.translate(system_word)), HORIZONTAL_ALIGNMENT_LEFT, -1, _system_px()).x
+	return HudSkin.mono().get_string_size(String(String(system_word)), HORIZONTAL_ALIGNMENT_LEFT, -1, _system_px()).x
 
 
 ## Where the lettering starts (px from the left edge).
@@ -296,9 +298,9 @@ func _system_y() -> float:
 ## The terminal line under the sticker ("> turn_resolve.exe [Space]") as drawn.
 func _line_words() -> String:
 	# At big text the line keeps the key only (the room is the hand's).
-	var line := String(TranslationServer.translate(system_line)) if Settings.text_scale <= LINE_FULL_UP_TO else ""
+	var line := String(String(system_line)) if Settings.text_scale <= LINE_FULL_UP_TO else ""
 	if disabled and system_line != "":
-		line = String(TranslationServer.translate("RESOLVING..."))
+		line = "RESOLVING..."
 	return ("%s %s" % [line, key_hint]).strip_edges()
 
 
@@ -343,7 +345,7 @@ func _draw() -> void:
 	var base := _base()
 	var tw := f.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	# The machine underneath: the system word, mono, scanlined, washed out.
-	var sys := String(TranslationServer.translate(system_word))
+	var sys := String(String(system_word))
 	var sp := _system_px()
 	var sys_base := Vector2(0.0, _system_y())
 	_draw_plate(sys)
@@ -429,7 +431,7 @@ const PLATE_ALPHA := 0.72
 func _draw_with_art() -> void:
 	_sync_art_words()
 	_sync_art_state()
-	var sys := String(TranslationServer.translate(system_word))
+	var sys := String(String(system_word))
 	var sp := _system_px()
 	var sys_base := Vector2(0.0, _system_y())
 	_draw_plate(sys)

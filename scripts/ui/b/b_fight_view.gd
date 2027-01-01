@@ -323,7 +323,7 @@ func _build_page(s: TakeoverState) -> void:
 	var shown: TakeoverState = shown_state()
 	var page := HandPage.new()
 	page.position = PAGE_POS
-	page.heading = tr("STICKERS")  # PTS1 CB5: the word sits at the centre of the page's header
+	page.heading = "STICKERS"  # PTS1 CB5: the word sits at the centre of the page's header
 	page.loaded_text = ""  # PTS1 CB6: no "LOADED . KEYS 1-5" line
 	page.piles_text = ""  # PTH1 CB7: the deleted count is the page's top-right dog-ear tab
 	add_child(page)
@@ -350,12 +350,12 @@ func _build_page(s: TakeoverState) -> void:
 	page.refresh_ink()
 	if replay == null:
 		var corner: Rect2 = HandPage.page_rect()
-		var stack := DogEarTab.new(tr("Slap Stack"), false)  # CB8: every sticker in the deck
+		var stack := DogEarTab.new("Deck", false)  # CB8: every sticker in the deck
 		stack.name = "SlapStackTab"
 		stack.position = corner.position
 		stack.pressed.connect(open_sheet.bind(SHEET_STACK))
 		page.add_child(stack)
-		var gone := DogEarTab.new(tr("Deleted %d") % shown.deck.exh.size(), true)  # CB7: the deleted stickers
+		var gone := DogEarTab.new("Deleted %d" % shown.deck.exh.size(), true)  # CB7: the deleted stickers
 		gone.name = "DeletedTab"
 		gone.position = Vector2(corner.end.x - gone.size.x, corner.position.y)
 		gone.pressed.connect(open_sheet.bind(SHEET_DELETED))
@@ -604,7 +604,7 @@ func _build_sheet() -> void:
 	var sh := StickerSheet.new()
 	sh.position = Vector2(PAGE_POS.x, SHEET_TOP)
 	sh.size = Vector2(HandPage.BOARD_SIZE.x, maxf(size.y - SHEET_TOP, SHEET_MIN_H))
-	sh.setup(tr("Deleted") if _sheet_mode == SHEET_DELETED else tr("Slap Stack"), sheet_entries(_sheet_mode), _sheet_page)
+	sh.setup("Deleted" if _sheet_mode == SHEET_DELETED else "Deck", sheet_entries(_sheet_mode), _sheet_page)
 	sh.back_pressed.connect(close_sheet)
 	sh.page_turned.connect(func(p: int) -> void: _sheet_page = p)
 	add_child(sh)
@@ -789,7 +789,7 @@ func _talent_list() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "TalentList"
 	box.add_theme_constant_override("separation", 2)
-	box.add_child(_mono(make_label(tr("ACTIVE FROM TALENTS"), UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)))
+	box.add_child(_mono(make_label("ACTIVE FROM TALENTS", UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)))
 	for r in rows:
 		# VP1 (3A): a pictogram and the sticker's name; the netrun line is the hover
 		var l: BIconRow = BIconRow.of_talent(String(r["id"]), gs.RK, false, INK, UiTheme.font_px(UiTheme.CAPTION))
@@ -818,7 +818,7 @@ func talent_rows() -> Array:
 ## PTS1 CB18: UNDO is a vinyl sticker in the bottom-left corner (SEND IT's kit piece, yellow, a smaller word), greyed
 ## while there is nothing to undo. Same move (`undo`) and button name (`Move_undo`) as before; Z still undoes.
 func _build_undo() -> void:
-	var b := SendItSticker.new(tr("UNDO"), "", HudSkin.VINYL_YELLOW, UiTheme.font_px(UiTheme.HEADING))
+	var b := SendItSticker.new("UNDO", "", HudSkin.VINYL_YELLOW, UiTheme.font_px(UiTheme.HEADING))
 	b.name = "Move_undo"
 	b.system_word = ""
 	b.system_line = ""
@@ -826,7 +826,7 @@ func _build_undo() -> void:
 	b._fit_size()
 	b.position = UNDO_POS
 	b.disabled = fs.history.is_empty()
-	UiTip.note(b, tr("Nothing to undo.") if b.disabled else tr("UNDO [Z]"))
+	UiTip.note(b, "Nothing to undo." if b.disabled else "UNDO [Z]")
 	b.pressed.connect(func() -> void: intent.emit("undo"))
 	add_child(b)
 
@@ -837,14 +837,14 @@ func _schedule_plate(s: TakeoverState) -> Control:
 	box.name = "Schedule"
 	# critic fight r1 (G2): one SCHEDULE caption (with the plan part when there is one), never two
 	var part: String = _plan_part_word(s)
-	box.add_child(_mono(make_label(part if part != "" else tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	box.add_child(_mono(make_label(part if part != "" else "SCHEDULE", UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	for k in 3:
-		var tag: String = tr("NOW") if k == 0 else "T+%d" % k
+		var tag: String = "NOW" if k == 0 else "T+%d" % k
 		box.add_child(_ticket("%s  %s" % [tag, _schedule_name(s, s.turn + k)], k))
 	var armed: PackedStringArray = []
 	for t in TakeoverRules.armed_types(s.copy(), fs.C):
 		armed.append(String(t))
-	box.add_child(_mono(make_label(tr("ARMED  %s") % (", ".join(armed) if not armed.is_empty() else "-"), UiTheme.font_px(UiTheme.CAPTION), INK)))
+	box.add_child(_mono(make_label("ARMED  %s" % (", ".join(armed) if not armed.is_empty() else "-"), UiTheme.font_px(UiTheme.CAPTION), INK)))
 	if not s.cs.is_empty():
 		box.add_child(_mono(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 	return _plaque(box)
@@ -861,8 +861,8 @@ func _schedule_name(s: TakeoverState, t: int) -> String:
 	var a: int = s.intent[t - 1]
 	var b: int = s.intent2[t - 1] if t <= s.intent2.size() else 0
 	if b != 0:
-		return tr("SPIN %s THEN %s") % [TextDb.signed(a), TextDb.signed(b)]
-	return tr("SPIN %s") % TextDb.signed(a)
+		return "SPIN %s THEN %s" % [ContentText.signed(a), ContentText.signed(b)]
+	return "SPIN %s" % ContentText.signed(a)
 
 
 ## A glass plaque (the Hud card's glass, the teal edge) round `c`.
@@ -900,7 +900,7 @@ func _card_face(hi: int, c: TakeoverCardState, live: bool = true) -> Control:
 	b.toggle_mode = true
 	b.flat = true
 	b.button_pressed = live and hi == held
-	UiTip.note(b, BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)]), BCardText.glossary()))
+	UiTip.note(b, BCardText.plain(ContentText.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)]), BCardText.glossary()))
 	if not w.is_empty():
 		UiTip.note(b, UiTip.noted(b) + "\n" + BWords.why(w))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -1031,22 +1031,22 @@ func _plan_part_word(s: TakeoverState) -> String:
 	# NAME_MAP E (SY5): the page's "enrage" is ESCALATION here (ENRAGE is a wheel status)
 	match String(pp["part"]):
 		TakeoverPlan.PART_OPENING:
-			return tr("SCHEDULE: opening %d/%d") % [int(pp["i"]), int(pp["n"])]
+			return "SCHEDULE: opening %d/%d" % [int(pp["i"]), int(pp["n"])]
 		TakeoverPlan.PART_ENRAGE:
-			return tr("SCHEDULE: escalation")
-	return tr("SCHEDULE: loop, escalation next turn") if String(pp["next"]) == TakeoverPlan.PART_ENRAGE else tr("SCHEDULE: loop")
+			return "SCHEDULE: escalation"
+	return "SCHEDULE: loop, escalation next turn" if String(pp["next"]) == TakeoverPlan.PART_ENRAGE else "SCHEDULE: loop"
 
 ## The title block (top right): the corp's drawing of its own wheel: its name and fight kind, the turn and where
 ## ESCALATION starts.
 func _build_title(s: TakeoverState) -> void:
 	var wd: BWheelData = fs.C.wheels.get(s.cfg.arch, null)
-	var wname: String = TextDb.t(wd, "display_name") if wd != null else s.cfg.arch
-	var kind: String = tr("ELITE") if s.cfg.elite else (tr("BOSS") if s.cfg.boss else tr("FIGHT"))
+	var wname: String = ContentText.t(wd, "display_name") if wd != null else s.cfg.arch
+	var kind: String = "ELITE" if s.cfg.elite else ("BOSS" if s.cfg.boss else "FIGHT")
 	var box := VBoxContainer.new()
 	var title := make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.HEADING), TEAL)
 	title.add_theme_font_override("font", Palette.display())
 	box.add_child(title)
-	box.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
+	box.add_child(_mono(make_label("TURN %d    ESCALATION from turn %d" % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
 	# FX1: the corp's strength on the session's own wheel: its segments and their integrity
 	var segs: int = 0
 	var integrity: int = 0
@@ -1054,7 +1054,7 @@ func _build_title(s: TakeoverState) -> void:
 		if not g.is_ours():
 			segs += 1
 			integrity += g.hp
-	box.add_child(_mono(make_label(tr("CORP  %d segments  integrity %d") % [segs, integrity], UiTheme.font_px(UiTheme.LABEL), TEAL)))
+	box.add_child(_mono(make_label("CORP  %s  integrity %d" % [Counted.of(segs, "segment"), integrity], UiTheme.font_px(UiTheme.LABEL), TEAL)))
 	var plate := _plaque(box)
 	plate.name = "Title"
 	plate.position = TITLE_POS
@@ -1091,14 +1091,14 @@ func _build_corp(s: TakeoverState) -> void:
 		return
 	# PTS1 CB15: the commit forecast panel is not shown; its labels stay (the forecast data is core's, CB14 draws it on the wheel)
 	hud.visible = false
-	var head := _mono(make_label(tr("COMMIT FORECAST"), UiTheme.font_px(UiTheme.LABEL), PENCIL_YELLOW))
+	var head := _mono(make_label("COMMIT FORECAST", UiTheme.font_px(UiTheme.LABEL), PENCIL_YELLOW))
 	head.name = "ForecastHead"
 	h.add_child(head)
-	h.add_child(_mono(make_label(tr("exact"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
-	var owned := make_label(tr("OWNED  %d / 12  →  %d") % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.HEADING), INK)
+	h.add_child(_mono(make_label("exact", UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	var owned := make_label("OWNED  %d / 12  →  %d" % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.HEADING), INK)
 	owned.add_theme_font_override("font", Palette.display())
 	h.add_child(owned)
-	var totals := _mono(make_label(tr("+%d taken  -%d lost\nhealth %d → %d") % [int(fc["taken"]),
+	var totals := _mono(make_label("+%d taken  -%d lost\nIntegrity %d → %d" % [int(fc["taken"]),
 		int(fc["lost"]), int(fc["hp_before"]), int(fc["hp_after"])], UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
 	totals.name = "Totals"
 	# FX1: the exact second read in the display face at a readable size (UiTheme)
@@ -1124,7 +1124,7 @@ func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
 	if s.outcome == "" or replay != null:
 		# One SEND IT for the view's life (its vinyl bakes once): kept across rebuilds like the pencil layer.
 		if _commit == null:
-			_commit = SendItSticker.new(tr("SEND IT"), "[SPACE]", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
+			_commit = SendItSticker.new("SEND IT", "[SPACE]", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
 			_commit.name = "Commit"
 			# CO2-b7 (A-210): the corner shows the one verb of the step, SEND IT and its key; no ghost COMMIT word, no END TURN line
 			(_commit as SendItSticker).system_word = ""
@@ -1154,12 +1154,12 @@ func _glass_box(edge: Color) -> GlassPanel:
 ## run health kept (CO2-b1: the result word says it; no second sentence).
 func _result_card(h: VBoxContainer, s: TakeoverState) -> void:
 	var won: bool = s.outcome == "won"
-	h.add_child(_mono(make_label(tr("RESULT"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
-	var w := make_label(tr("FIGHT WON") if won else tr("FIGHT LOST"), UiTheme.font_px(UiTheme.HEADING), PENCIL_YELLOW if won else PENCIL_RED)
+	h.add_child(_mono(make_label("RESULT", UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	var w := make_label("FIGHT WON" if won else "FIGHT LOST", UiTheme.font_px(UiTheme.HEADING), PENCIL_YELLOW if won else PENCIL_RED)
 	w.name = "ResultWord"
 	w.add_theme_font_override("font", Palette.display())
 	h.add_child(w)
-	h.add_child(_mono(make_label(tr("health %d / %d kept for the street") % [s.rhp, s.cfg.rhp_max] if won else tr("health %d") % s.rhp,
+	h.add_child(_mono(make_label("Integrity %d / %d kept for the street" % [s.rhp, s.cfg.rhp_max] if won else "Integrity %d" % s.rhp,
 		UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 
 
@@ -1193,7 +1193,7 @@ func _build_outcome(s: TakeoverState) -> void:
 	o.name = "Outcome"
 	o.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(o)
-	var b := SendItSticker.new(tr("CONTINUE"), "", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
+	var b := SendItSticker.new("CONTINUE", "", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
 	b.name = "Move_continue"
 	b.system_word = ""
 	b.system_line = ""
@@ -1216,8 +1216,8 @@ func _update_hud() -> void:
 		var done: PackedStringArray = []
 		for e in replay.played():
 			done.append(String(e["n"]))
-		_hud_aim.text = tr("COMMIT REPLAY  step %s of %d") % [String(hub.get("n", "-")), replay.trace.size()] + "\n" + tr("any key: skip the replay")
-		_hud_steps.text = tr("done %s") % " ".join(done)
+		_hud_aim.text = "COMMIT REPLAY  step %s of %d" % [String(hub.get("n", "-")), replay.trace.size()] + "\n" + "any key: skip the replay"
+		_hud_steps.text = "done %s" % " ".join(done)
 		return
 	if held >= 0:
 		# CO2-b1 (A-210): no instruction line; a refusal is the pencil's circle-and-slash alone (never a second box).
@@ -1232,7 +1232,7 @@ func _update_hud() -> void:
 		for e in fc["trace"]:
 			if int(e["target"]) == hover:
 				lines.append("%s  %s  %s %s" % [e["n"], e["label"], e["kind"], str(e["amount"])])
-		_hud_steps.text = tr("Wedge %d: nothing changes it.") % hover if lines.is_empty() else "\n".join(lines)
+		_hud_steps.text = "Wedge %d: nothing changes it." % hover if lines.is_empty() else "\n".join(lines)
 
 
 # ---------------------------------------------------------------- input
@@ -1563,12 +1563,12 @@ func _draw_wheel() -> void:
 				if TakeoverBoss1.on(s) and TakeoverEffects.is_sealed(s, i):
 					# BV1: your own wedge under the quarantine: the enamel lid's steel frame over the vinyl and its own word
 					_wheel.draw_polyline(_wedge_outline(i, R_IN + 6, R_OUT - 6), look.enamel_steel, 3.0, true)
-					_wheel.draw_string(mono, mid + Vector2(-40, -30), TextDb.ui_text("B_B1_QUARANTINED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
+					_wheel.draw_string(mono, mid + Vector2(-40, -30), ContentText.ui_text("B_B1_QUARANTINED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
 						UiTheme.font_px(UiTheme.CAPTION), look.ink_on_vinyl)
 			DefaceMarks.WEDGE_SEALED:
 				_wheel.draw_colored_polygon(poly, look.enamel_lid)
 				_wheel.draw_polyline(_wedge_outline(i, R_IN + 6, R_OUT - 6), look.enamel_steel, 2.0, true)
-				_wheel.draw_string(mono, mid + Vector2(-40, -30), TextDb.ui_text("B_WEDGE_SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
+				_wheel.draw_string(mono, mid + Vector2(-40, -30), ContentText.ui_text("B_WEDGE_SEALED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
 					UiTheme.font_px(UiTheme.CAPTION), look.enamel_rim)
 			_:
 				_wheel.draw_colored_polygon(poly, look.enamel_corp.lightened(0.12) if hot else look.enamel_corp)
@@ -1960,7 +1960,7 @@ func _lay_send_forecast(s: TakeoverState) -> void:
 	for e in f["strike"]:
 		var i: int = int(e["seg"])
 		var delta: int = int(e["to"]) - int(e["from"])
-		var wd: String = TextDb.signed(delta)
+		var wd: String = ContentText.signed(delta)
 		var side: float = 1.0 if _num_at(i).x >= CENTER.x else -1.0
 		var w: float = PencilSet.word_size(wd, look.fc_value_step).x
 		var at: Vector2 = _num_at(i) + Vector2(side * (look.fc_value_dx + w * 0.5), 0.0)

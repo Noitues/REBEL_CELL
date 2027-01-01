@@ -55,6 +55,9 @@ const TOLD_H := 38.0
 const TOLD_H_UNIQUE := 66.0
 const FOOT_GAP := 31.0
 const REROLL_X := 150.0
+## Three rows leave no room for REROLL at the page's foot: then it hangs from the page's edge, beside the row it is for.
+const REROLL_LOWEST := 640.0
+const REROLL_BESIDE := Vector2(1046.0, 226.0)
 const ROW_Y := 212.0
 ## A four-wedge sticker's box: as large as the page is wide for so many, smaller when other rows lie under them. Its face has air round it: boxes of a
 ## row stand FACE_STEP of their width apart.
@@ -62,6 +65,9 @@ const FACE_BOX := 182.0
 const FACE_ROW_Y := 188.0
 const FACE_BOX_ROWS := 150.0
 const FACE_STEP := 0.96
+const FACE_BOX_ALL := 124.0  # programs, implant and uniques on one page
+const UNIQUE_SIZE_ALL := Vector2(130, 95)
+const ROW_GAP_ALL := 28.0
 const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
 const ROW_WORD_DY := -20.0
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
@@ -134,6 +140,10 @@ const STASH_PICKER_AT := Vector2(752.0, 78.0)
 ## EV1: where a data event's page stands (frame px), and the page itself.
 const EVENT_PAGE_AT := Vector2(330.0, 110.0)
 var _event_page: BEventPage = null
+## This page lies over the World's street (an event) and not in a room.
+var over_street := false
+## How far under the picture a page that slides in begins, in pictures.
+const SLIDE_FROM := 1.05
 const STASH_PICKER := Vector2(340.0, 440.0)
 const STASH_TARGET := Vector2(88, 64)
 ## The hand stamp's foot under the page head's top (px), clear of the head's note.
@@ -435,7 +445,7 @@ func pending_moves() -> PackedStringArray:
 func confirm() -> void:
 	var moves: PackedStringArray = pending_moves()
 	if moves.is_empty():
-		refused.emit(tr("Pick one first, or SKIP."))
+		refused.emit("Pick one first, or SKIP.")
 		return
 	if _flying:
 		return
@@ -480,6 +490,7 @@ func _start_flight(ctls: Array[Control]) -> void:
 	if _fly_tw == null:
 		_carry()
 		return
+	_fly_tw.set_speed_scale(NotebookLook.shared().pick_pace)
 	_fly_tw.finished.connect(_carry, CONNECT_ONE_SHOT)
 
 
@@ -490,6 +501,7 @@ func _carry() -> void:
 	if _fly_tw == null:
 		_land_flight()
 		return
+	_fly_tw.set_speed_scale(NotebookLook.shared().pick_pace)
 	_fly_tw.finished.connect(_land_flight, CONNECT_ONE_SHOT)
 
 
@@ -570,10 +582,32 @@ func _leave_legal() -> bool:
 	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and not gs.c.offer.ev_new and gs.ss.stash_leave_why().is_empty()
 
 
+## The stash holds one thing only: it is chosen from the start, TAKE IT takes it. "" where there is a choice.
+func _only_thing() -> String:
+	if gs.c.offer == null or kind() != K_TERMINAL or gs.c.offer.ev_new or not gs.c.fw_goods:
+		return ""
+	var there := PackedStringArray()
+	if gs.c.offer.imp != "":
+		there.append("implant")
+	if gs.c.street.hp < gs.c.street.max_hp:
+		there.append("heal")
+	return there[0] if there.size() == 1 else ""
+
+
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
 func _press_leave() -> void:
 	sel_term = "leave"
 	confirm()
+
+
+## `k` of the way of a page that slides in over the street from below it; its shade comes with it.
+func lay_in(k: float) -> void:
+	if _page == null:
+		return
+	_page.position.y = roundf(REF_H * SLIDE_FROM * pow(1.0 - clampf(k, 0.0, 1.0), 3.0))
+	for c in get_children():
+		if c is GlassScrim:
+			(c as GlassScrim).modulate.a = clampf(k * 2.0, 0.0, 1.0)
 
 
 func _rebuild() -> void:
@@ -595,7 +629,7 @@ func _rebuild() -> void:
 		sel_card = ""
 		sel_imp = ""
 		sel_uq = ""
-		sel_term = ""
+		sel_term = _only_thing()
 		sel_upg = 0
 		_pix = &""
 	if c.offer == null:
@@ -603,7 +637,7 @@ func _rebuild() -> void:
 	var scrim := GlassScrim.full_screen()
 	var won := not kind() in [K_TERMINAL, K_LOST]
 	# An event is a paper over the street (C4): the street gave up its light but for the event's own window, and that is to be seen.
-	var over_street: bool = kind() == K_TERMINAL and bool(get_meta(&"room_behind", false))
+	over_street = kind() == K_TERMINAL and bool(get_meta(&"room_behind", false))
 	scrim.dim_alpha = BRewardLook.STORE_DIM if won else BRewardLook.EVENT_DIM if over_street else BRewardLook.BACKDROP_DIM
 	scrim.blur_px = BRewardLook.STORE_BLUR if won else BRewardLook.EVENT_BLUR if over_street else -1.0
 	scrim.sync()
@@ -707,7 +741,7 @@ func _confirm_at() -> Vector2:
 func _bottom_of(n: Control, base: float) -> float:
 	var top: float = base + n.position.y
 	var low: float = 0.0
-	if n.anchor_right < 1.0 and (n is Control) and not (n is Label and (n as Label).text == ""):
+	if n.anchor_right < 1.0 and (n is Control) and not (n is Label and (n as Label).text == "" and n.custom_minimum_size.y <= 0.0):  # a line kept free for words counts
 		low = top + maxf(n.size.y, n.get_combined_minimum_size().y)
 	for ch in n.get_children():
 		var c := ch as Control
@@ -737,15 +771,15 @@ func _runner() -> BOperativeState:
 
 ## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
 func _build_confirm(k: StringName) -> void:
-	var word: String = tr("CONTINUE")
+	var word: String = "CONTINUE"
 	if k == K_TERMINAL:
-		word = tr("TAKE IT")
+		word = "TAKE IT"
 	elif k == K_LOST:
-		word = tr("CITY")
+		word = "CITY"
 	var font_step: int = UiTheme.HEADING
 	var skipping: bool = skip_mode()  # PTR1 RW11: SKIP until every reward is resolved, then CONTINUE slaps down over it
 	if skipping:
-		word = tr("SKIP")
+		word = "SKIP"
 	var fill: int = VerbSticker.Fill.YELLOW if k == K_TERMINAL else (VerbSticker.Fill.WHITE if skipping else VerbSticker.Fill.PINK)
 	var b := VerbSticker.new(word, fill, float(UiTheme.font_px(font_step)) / maxf(Settings.text_scale, 1.0) + CONFIRM_STICKER_PLUS,
 		BNotebookLook.VERB_TILT)  # CO2-b5: the kit verb sticker, not a plain rect
@@ -763,7 +797,6 @@ func _build_confirm(k: StringName) -> void:
 	b.position = home + (CONFIRM_SIZE - b.size) * 0.5
 	var moves: PackedStringArray = pending_moves()
 	b.disabled = moves.is_empty() and not skipping
-	b.lock_outside = true
 	b.set_meta("move", "skip_rest" if skipping else (moves[0] if moves.size() == 1 else "confirm"))
 	b.pressed.connect(_press_continue)
 	if not skipping:
@@ -771,7 +804,7 @@ func _build_confirm(k: StringName) -> void:
 			buttons[m] = b
 	_page.add_child(b)
 	_confirm = b
-	var key := BRewardLook.text("[%s]" % tr("SPACE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	var key := BRewardLook.text("[%s]" % "SPACE", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
 	key.name = "SpaceHint"
 	if k == K_TERMINAL:  # a lit shop front may stand behind it
 		key.add_theme_color_override(&"font_outline_color", Palette.INK)
@@ -785,17 +818,12 @@ func _build_confirm(k: StringName) -> void:
 func _build_left(k: StringName) -> void:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
-	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var beaten := _beaten()
 	var log_l: Label = BNotebookLook.word(beaten, UiTheme.font_px(UiTheme.TITLE)) if beaten != "" else \
-		BNotebookLook.small((tr("loot log") if k == K_TERMINAL else tr("hacker's log")), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+		BNotebookLook.small(("loot log" if k == K_TERMINAL else "hacker's log"), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	log_l.name = "LootLog"
 	log_l.position = Vector2(BNotebookLook.LEFT_X, LOG_Y)
 	_left.add_child(log_l)
-	if n != null and beaten == "":
-		var at: Label = BNotebookLook.small(tr("- node %d, %s") % [n.layer, BWords.node_word(n.type).to_lower()], UiTheme.font_px(UiTheme.BODY))
-		at.position = log_l.position + Vector2(log_l.get_minimum_size().x + UiTheme.SP_S, 4.0)
-		_left.add_child(at)
 	_build_pocket(k)
 	var y: float = _build_checklist(k, CHECK_Y) if k == K_TERMINAL else _build_hacker_log(_build_print(HLOG_Y))
 	if k == K_RACK_MID or k == K_RACK_FINAL:
@@ -803,7 +831,7 @@ func _build_left(k: StringName) -> void:
 		if k == K_RACK_MID:
 			_build_rack_heal(y)
 	elif k == K_TERMINAL:
-		var dp: Label = BNotebookLook.label(tr("DISPATCH  //  a %s maintenance port, still logged in. take one thing and go.") % c.corp,
+		var dp: Label = BNotebookLook.label("DISPATCH  //  a %s maintenance port, still logged in. take one thing and go." % c.corp,
 			BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK, true)
 		dp.name = "Dispatch"
 		dp.position = Vector2(BNotebookLook.LEFT_X, y + UiTheme.SP_S)
@@ -862,7 +890,7 @@ func _build_hacker_log(y0: float) -> float:
 	if stolen(c) > 0:
 		rows.append(["stolen", "credits stolen", "+$%d" % stolen(c), Palette.CELL_ACID])
 	if int(rec.get("heat", 0)) > 0:
-		rows.append(["heat", tr("heat raised"), TextDb.signed(int(rec["heat"])), Palette.HARM_INK])
+		rows.append(["heat", "heat raised", ContentText.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
 	if lost > 0:
 		var took: Label = BNotebookLook.small("%d health lost" % lost, UiTheme.font_px(UiTheme.LABEL), Palette.INK)
@@ -911,7 +939,7 @@ func _build_pocket(k: StringName) -> void:
 	_anchors["deck"] = p
 	p.set_meta("count", n)  # HOOK: art's DeckPocket (set_count / mouth / pulse) takes this node and count
 	var ink: Color = Palette.KRAFT_INK
-	var cap: Label = BNotebookLook.word(tr("DECK"), UiTheme.font_px(UiTheme.TITLE), ink)
+	var cap: Label = BNotebookLook.word("DECK", UiTheme.font_px(UiTheme.TITLE), ink)
 	cap.position = Vector2(UiTheme.SP_M, UiTheme.SP_M)
 	p.add_child(cap)
 	var under := ColorRect.new()
@@ -927,16 +955,16 @@ func _build_pocket(k: StringName) -> void:
 	if o != null and k != K_TERMINAL:
 		if o.card_taken and sel_card != "" and sel_card != "skip":
 			taken_in += 1
-			names.append(tr("+%d %s") % [1, _card_word(sel_card)])
+			names.append("+%d %s" % [1, _card_word(sel_card)])
 		if not o.uq.is_empty() and bool(o.uq["done"]) and sel_uq != "" and sel_uq != "skip":
 			taken_in += 1
-			names.append(tr("+%d %s") % [1, _card_word(sel_uq)])
+			names.append("+%d %s" % [1, _card_word(sel_uq)])
 	for m in pending_moves():
 		if (m.begins_with("card:") or m.begins_with("uniq:")) and not m.ends_with(":skip"):
 			adds += 1
 			if not _move_inked(o, m):
 				pencil += 1
-			names.append(tr("+%d %s") % [1, _card_word(m.get_slice(":", 1))])
+			names.append("+%d %s" % [1, _card_word(m.get_slice(":", 1))])
 	adds += taken_in
 	var base: int = n - taken_in
 	var line := Control.new()
@@ -945,14 +973,14 @@ func _build_pocket(k: StringName) -> void:
 	var hpx: int = UiTheme.font_px(UiTheme.HEADING)
 	if k == K_TERMINAL or adds == 0:
 		line.name = "DeckCount"
-		line.add_child(BNotebookLook.word(tr("%d PAYLOADS") % n, hpx, ink))
+		line.add_child(BNotebookLook.word(Counted.of(n, "STICKER"), hpx, ink))
 	else:
 		var eq := HBoxContainer.new()
 		eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		eq.add_theme_constant_override("separation", 0)
 		if pencil > 0:  # SC5i: still a selection: pencil, with a question mark
 			line.name = "DeckPencil"
-			eq.add_child(BNotebookLook.word(tr("%d + %d ?") % [base, adds], hpx, Color(ink, DeckPocket.PENCIL_ALPHA)))
+			eq.add_child(BNotebookLook.word("%d + %d ?" % [base, adds], hpx, Color(ink, DeckPocket.PENCIL_ALPHA)))
 		else:  # final: ink, the total in red
 			line.name = "DeckInked"
 			eq.add_child(BNotebookLook.word("%d + %d = " % [base, adds], hpx, ink))
@@ -961,7 +989,7 @@ func _build_pocket(k: StringName) -> void:
 	p.add_child(line)
 	var chip_text: String = ""
 	if k == K_TERMINAL and sel_term == "upgrade" and sel_upg > 0:
-		chip_text = tr("1 PAYLOAD UPGRADED")
+		chip_text = "1 STICKER UPGRADED"
 	elif not names.is_empty():
 		chip_text = "  ".join(names)
 	if chip_text != "":
@@ -999,7 +1027,7 @@ func _build_pocket(k: StringName) -> void:
 	_pocket.visible = false
 	p.visible = false
 	var mouth_in_p: Vector2 = _pocket.position + Vector2(_pocket.size.x * 0.5, _pocket.size.y - NotebookLook.shared().pocket_size.y)
-	var tab := DogEarTab.new(tr("Slap Stack"), false)
+	var tab := DogEarTab.new("Deck", false)
 	tab.name = "SlapStackTab"
 	tab.position = STACK_TAB_AT
 	tab.pressed.connect(open_stack)
@@ -1034,7 +1062,7 @@ func _build_stack_sheet(op: BOperativeState, book: NotebookBook) -> void:
 		sh.size = pg.size
 		sh.mouse_filter = Control.MOUSE_FILTER_PASS
 		_stack_page = clampi(_stack_page, 0, maxi(1, ceili(float(ents.size()) / float(StickerSheet.FLAT_COLS * StickerSheet.FLAT_ROWS * 2))) - 1)
-		sh.setup_flat(tr("Slap Stack"), ents, _stack_page * 2 + side, side == 0)
+		sh.setup_flat("Slap Stack", ents, _stack_page * 2 + side, side == 0)
 		sh.back_pressed.connect(close_stack)
 		sh.page_turned.connect(func(sp: int) -> void:
 			_stack_page = sp
@@ -1048,36 +1076,36 @@ func _card_word(key: String) -> String:
 	var d: BCardData = gs.K.card(key)
 	if d == null and FwContent.shared().cards.has(key):   # FWB15b: a four-wedge card is named from its own content
 		return (FwContent.shared().cards[key] as FwCardData).display_name
-	return TextDb.t(d, "display_name") if d != null else key
+	return ContentText.t(d, "display_name") if d != null else key
 
 
 ## THIS PAGE: the checklist of what the page asks (rows tick as picks are made). Returns the y under it.
 func _build_checklist(k: StringName, y0: float) -> float:
 	var o: StreetOfferState = gs.c.offer
 	var s: StreetState = gs.c.street
-	_left.add_child(BNotebookLook.section(tr("THIS PAGE"), Vector2(BNotebookLook.LEFT_X, y0)))
+	_left.add_child(BNotebookLook.section("THIS PAGE", Vector2(BNotebookLook.LEFT_X, y0)))
 	var y: float = y0 + 36.0
 	var rows: Array[Array] = []  # [text, suffix, ticked]
 	if k == K_TERMINAL:
-		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
-		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
-		rows.append([tr("upgrade 1 payload"), "", sel_term == "upgrade"])
+		var imp_name: String = implant_name(o.imp) if o.imp != "" else "none"
+		rows.append(["implant: %s" % imp_name, "", sel_term == "implant"])
+		rows.append(["upgrade 1 sticker", "", sel_term == "upgrade"])
 		if s.hp < s.max_hp:
-			rows.append([tr("restore: +%d run health") % gs.ss.heal_gives(gs.K.lv("termHeal")), "", sel_term == "heal"])
-		rows.append([tr("no fight: no Heat"), "", true])
+			rows.append(["restore: +%d Integrity" % gs.ss.heal_gives(gs.K.lv("termHeal")), "", sel_term == "heal"])
+		rows.append(["no fight: no Heat", "", true])
 	else:
 		var sfx: String = ""
 		if not o.card_taken and not o.power_pick:
-			sfx = tr("or skip / reroll $%d") % PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
+			sfx = "or skip / reroll $%d" % PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 		elif not o.card_taken:
-			sfx = tr("or skip")
-		rows.append([tr("peel 1 payload"), sfx, _card_inked(o)])
+			sfx = "or skip"
+		rows.append(["peel 1 sticker", sfx, _card_inked(o)])
 		if not o.imps.is_empty() and not o.imp_taken:
-			rows.append([tr("take 1 implant"), tr("next page"), _imp_inked(o)])
+			rows.append(["take 1 implant", "next page", _imp_inked(o)])
 		if not o.uq.is_empty() and not bool(o.uq["done"]):
-			rows.append([tr("take 1 unique payload"), tr("next page"), _uq_inked(o)])
+			rows.append(["take 1 unique sticker", "next page", _uq_inked(o)])
 		if k != K_ROUTER and k != K_ELITE:
-			rows.append([tr("credits + raid assets banked"), "", true])
+			rows.append(["credits + raid assets banked", "", true])
 	for r in rows:
 		_left.add_child(BNotebookLook.check_row(String(r[0]), String(r[1]), bool(r[2]), Vector2(BNotebookLook.LEFT_X, y)))
 		y += CHECK_STEP
@@ -1094,12 +1122,11 @@ func _build_bank(y: float) -> float:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(p)
 	items["bank"] = p
-	p.add_child(BNotebookLook.section(tr("SERVER RACK  >  BANK"), Vector2.ZERO))
-	var amt: Label = BNotebookLook.word(tr("%d CREDITS") % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
+	var amt: Label = BNotebookLook.word(Counted.of(s.unb_credits, "CREDIT"), UiTheme.font_px(UiTheme.DISPLAY))
 	amt.text = amt.text.to_upper()
 	amt.position = Vector2(0, 24)
 	p.add_child(amt)
-	var st: Control = HandStamp.new("BANKED", tr("BANKED"))  # A2 art: the green hand stamp
+	var st: Control = HandStamp.new("BANKED", "BANKED")  # A2 art: the green hand stamp
 	st.position = Vector2(amt.get_minimum_size().x + UiTheme.SP_L, 30)
 	p.add_child(st)
 	return y + p.size.y + UiTheme.SP_M
@@ -1117,9 +1144,9 @@ func _build_rack_heal(y: float) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(p)
 	items["heal"] = p
-	var l: Label = BNotebookLook.word(tr("RESTORE %d") % gain if gain > 0 else tr("HEALTH FULL"), UiTheme.font_px(UiTheme.LABEL), BRewardLook.PINK)
+	var l: Label = BNotebookLook.word("RESTORE %d" % gain if gain > 0 else "INTEGRITY FULL", UiTheme.font_px(UiTheme.LABEL), BRewardLook.PINK)
 	p.add_child(l)
-	var r: Label = BNotebookLook.small(tr("run health %d > %d / %d") % [now, now + gain, _integrity(s.max_hp)], UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	var r: Label = BNotebookLook.small("Integrity %d > %d / %d" % [now, now + gain, _integrity(s.max_hp)], UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	r.position = Vector2(l.get_minimum_size().x + UiTheme.SP_M, 2.0)
 	p.add_child(r)
 
@@ -1163,11 +1190,11 @@ func _move_inked(o: StreetOfferState, m: String) -> bool:
 
 func _stamp_word(k: StringName) -> String:
 	match k:
-		K_ELITE: return tr("ELITE DOWN")
-		K_RACK_MID: return tr("RACK TAKEN")
-		K_RACK_FINAL: return tr("SITE CLAIMED")
-		K_TERMINAL: return tr("no fight").to_upper()
-	return tr("ROUTER CLEARED")
+		K_ELITE: return "ELITE DOWN"
+		K_RACK_MID: return "RACK TAKEN"
+		K_RACK_FINAL: return "SITE CLAIMED"
+		K_TERMINAL: return "no fight".to_upper()
+	return "ROUTER CLEARED"
 
 
 const STAMP_ROUTER := "ROUTER CLEARED"
@@ -1225,9 +1252,9 @@ func _on_pick_flown() -> void:
 
 func _page_title(id: StringName) -> String:
 	match id:
-		P_IMPS: return tr("IMPLANT")
-		P_UNIQ: return tr("UNIQUE")
-	return tr("PAYLOADS")
+		P_IMPS: return "IMPLANT"
+		P_UNIQ: return "UNIQUE"
+	return "STICKERS"
 
 
 ## A right page's head: the marker title, its print-hand sub-line, the stamp and its note at the right.
@@ -1278,7 +1305,7 @@ func _controls_bar(pg: Control, back: StringName, rule_y: float = BNotebookLook.
 
 
 func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
-	var o: Label = BNotebookLook.small(tr("or"), UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	var o: Label = BNotebookLook.small("or", UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	o.position = Vector2(BNotebookLook.RIGHT_X, y + 6.0)
 	pg.add_child(o)
 
@@ -1286,7 +1313,7 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 ## PTR1 RW7 / RW8: one reward sticker in a box of `box`, nothing under it, no tooltip (the Slap Stack holds the text).
 func _reward_sticker(pg: Control, key: String, at: Vector2, box: Vector2 = STICKER_SIZE) -> BRewardSticker:
 	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
-	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty()
+	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty() and UniqueCard.card_of(key) == ""  # a unique finds its card by its data
 	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box, FwContent.of_campaign(gs.c))
 	st.position = at
 	pg.add_child(st)
@@ -1331,27 +1358,26 @@ func _build_reward(k: StringName) -> void:
 	pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_right.add_child(pg)
 	if pages.is_empty():
-		_page_head(pg, tr("PAYLOADS"), tr("payload pick settled"), k, "")
+		_page_head(pg, "STICKERS", "sticker pick settled", k, "")
 		return
 	var note: String = ""
 	if o.power_pick:
-		note = tr("POWER payloads")
-	elif o.rich:
-		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
+		note = "POWER stickers"
 	# SV1 (SY29 SUPPLY LINES): the page before the first node says who takes the payload; the ordinary moves (card:K / card:skip / reroll) stand
 	# AV1: the sentence sits on the note line under the head (on the head's own line it ran off the page)
 	if o.supply:
-		var supply: String = tr("SUPPLY LINES: %s takes one payload before the netrun starts") % o.for_cs
+		var supply: String = "SUPPLY LINES: %s takes one sticker before the netrun starts" % o.for_cs
 		note = supply if note == "" else supply + "  -  " + note
-	_page_head(pg, "TAKE ONE" if pages.has(P_CARDS) else tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
+	_page_head(pg, "TAKE ONE" if pages.has(P_CARDS) else "STICKERS", "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
+	var gap := ROW_GAP if pages.size() < 3 else ROW_GAP_ALL
 	if pages.has(P_CARDS):
-		y = _build_cards_row(pg, o) + ROW_GAP
+		y = _build_cards_row(pg, o) + gap
 	if pages.has(P_IMPS):
-		y = _build_imps_row(pg, o, y) + ROW_GAP
+		y = _build_imps_row(pg, o, y) + gap
 	if pages.has(P_UNIQ):
-		y = _build_uniq_row(pg, o, y) + ROW_GAP
-	_build_foot(pg, o, y - ROW_GAP + FOOT_GAP)
+		y = _build_uniq_row(pg, o, y) + gap
+	_build_foot(pg, o, y - gap + FOOT_GAP)
 
 
 ## What the sticker under the mouse does (empty without one), and REROLL under it.
@@ -1366,7 +1392,7 @@ func _build_foot(pg: Control, o: StreetOfferState, y: float) -> void:
 		pg.add_child(_told)
 		y += high
 	if _pages_now(o).has(P_CARDS):
-		_build_reroll(pg, o, y)
+		_build_reroll(pg, o, Vector2(BNotebookLook.RIGHT_X + REROLL_X, y) if y <= REROLL_LOWEST else REROLL_BESIDE)
 
 
 ## While the mouse is on `st`, the foot of the page tells what its sticker does.
@@ -1402,19 +1428,19 @@ func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 func _card_box(o: StreetOfferState) -> Vector2:
 	if o.loot.is_empty():
 		return STICKER_SIZE
-	var side := minf(FACE_BOX if _pages_now(o).size() == 1 else FACE_BOX_ROWS, BNotebookLook.RIGHT_W / (FACE_STEP * maxf(1.0, o.cards.size())))
+	var side := minf([FACE_BOX, FACE_BOX_ROWS, FACE_BOX_ALL][clampi(_pages_now(o).size(), 1, 3) - 1], BNotebookLook.RIGHT_W / (FACE_STEP * maxf(1.0, o.cards.size())))
 	return Vector2(side, side)
 
 
 ## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price struck out when it is not covered.
-func _build_reroll(pg: Control, o: StreetOfferState, y: float) -> void:
+func _build_reroll(pg: Control, o: StreetOfferState, at: Vector2) -> void:
 	if o.power_pick:
 		return
 	var pr: int = PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 	var rr := BTakeTag.new("REROLL", pr, {} if gs.c.purse() >= pr else {"why": StreetSession.WHY_CREDITS}, 0)
 	rr.name = "Move_reroll"
 	rr.set_meta("move", "reroll")
-	rr.hang_at(Vector2(BNotebookLook.RIGHT_X + REROLL_X, y))
+	rr.hang_at(at)
 	rr.disabled = rr.disabled or _card_inked(o) or sel_card != ""
 	rr.pressed.connect(func() -> void: intent.emit("reroll"))
 	pg.add_child(rr)
@@ -1466,7 +1492,7 @@ func _implant_chip(id: String, px: float, on: bool, beside: float = 0.0) -> Butt
 ## The implant chips' row (IM1 / IM2: a post-it and tape tags on each); returns the y under it.
 func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var n: int = o.imps.size()
-	_row_word(pg, tr("IMPLANT"), y)  # PTD1 RW14: no "take 1 of N"; an OR in grease pen sits between the options
+	_row_word(pg, "IMPLANT", y)  # PTD1 RW14: no "take 1 of N"; an OR in grease pen sits between the options
 	var w: float = BNotebookLook.RIGHT_W / float(maxi(1, n))
 	for i in n:
 		var id: String = o.imps[i]
@@ -1476,7 +1502,7 @@ func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 		pg.add_child(chip)
 		items["imp:" + id] = chip
 		if i > 0:
-			BPenNote.attach(pg, "ImpOr%d" % i, PackedStringArray([tr("or").to_upper()]),
+			BPenNote.attach(pg, "ImpOr%d" % i, PackedStringArray(["or".to_upper()]),
 				Vector2(BNotebookLook.RIGHT_X + float(i) * w, y + IMP_CHIP * IMP_OR_DY), IMP_OR_STEP)
 	return y + (IMP_CHIP if n == 1 else IMP_ROW_H)
 
@@ -1484,14 +1510,15 @@ func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 ## A tier 3 site's UNIQUE pick (RewardRules.unique_roll): the options as stickers; returns the y under the row.
 func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var opts: Array = o.uq["opts"]
-	_row_word(pg, tr("UNIQUE  -  pick 1 of %d") % opts.size(), y)
+	_row_word(pg, "UNIQUE", y)
 	var n: int = opts.size()
-	var step: float = _row_step(n, STICKER_SIZE.x)
-	var x: float = _row_x(n, step, STICKER_SIZE.x)
+	var box := STICKER_SIZE if _pages_now(o).size() < 3 else UNIQUE_SIZE_ALL
+	var step: float = _row_step(n, box.x)
+	var x: float = _row_x(n, step, box.x)
 	var row: Array[BRewardSticker] = []
 	for i in n:
 		var key: String = String(opts[i])
-		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, y))
+		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, y), box)
 		_tells(st)
 		st.name = "Unique_" + key
 		st.set_selected(sel_uq == key)
@@ -1499,7 +1526,7 @@ func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 		items["uniq:" + key] = st
 		row.append(st)
 	_cap_row(row, step)
-	return y + STICKER_SIZE.y
+	return y + box.y
 
 
 # ---------------------------------------------------------------- STASH (was the terminal)
@@ -1556,7 +1583,7 @@ func _build_terminal() -> void:
 	if sel_term == "upgrade":
 		_stash_picker(scene)
 	if _leave_legal():
-		var lv: VerbSticker = BVerb.sticker(tr("LEAVE"), VerbSticker.Fill.WHITE, float(UiTheme.font_px(UiTheme.HEADING)))
+		var lv: VerbSticker = BVerb.sticker("LEAVE", VerbSticker.Fill.WHITE, float(UiTheme.font_px(UiTheme.HEADING)))
 		lv.name = "Move_leave"
 		lv.set_meta("move", "leave")
 		lv.position = STASH_TAKE_AT + STASH_LEAVE_OFF + (CONFIRM_SIZE - lv.size) * 0.5
@@ -1597,7 +1624,7 @@ func _stash_button(host: Control, id: String, r: Rect2, tilt: float, why: String
 func _stash_chip(box: Control, o: StreetOfferState) -> void:
 	var why: String = BWords.code_word(StreetSession.WHY_NO_IMPLANT) if o.imp == "" else ""
 	var r := Rect2(BStashLook.MOUTH.position + STASH_CHIP_AT, Vector2.ONE * STASH_CHIP_BOX)
-	var b: Button = _stash_button(box, "implant", r, 0.0, why, PackedStringArray([tr("Implant")]))
+	var b: Button = _stash_button(box, "implant", r, 0.0, why, PackedStringArray(["Implant"]))
 	if o.imp == "":
 		return
 	var d: BImplantData = gs.K.implants.get(o.imp) as BImplantData
@@ -1628,11 +1655,11 @@ func _stash_page(box: Control) -> void:
 	if not gs.ss.stash_upgrade_why("").is_empty():
 		why = BWords.why(gs.ss.stash_upgrade_why(""))
 	var r := Rect2(BStashLook.MOUTH.position + STASH_PAGE_AT, STASH_PAGE)
-	var b: Button = _stash_button(box, "upgrade", r, deg_to_rad(BStashLook.PAGE_LEAN), why, PackedStringArray([tr("Upgrade")]))
+	var b: Button = _stash_button(box, "upgrade", r, deg_to_rad(BStashLook.PAGE_LEAN), why, PackedStringArray(["Upgrade"]))
 	var page: Control = BStashLook.torn_page(STASH_PAGE, 1)
 	page.rotation = 0.0
 	b.add_child(page)
-	var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE, STASH_TAG_PX, STASH_TAG_TILT)
+	var tag: VerbSticker = BVerb.sticker("UPGRADE", VerbSticker.Fill.BLUE, STASH_TAG_PX, STASH_TAG_TILT)
 	tag.name = "UpgradeSticker"
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.position = Vector2((STASH_PAGE.x - tag.size.x) * 0.5, STASH_PAGE.y * STASH_TAG_Y)
@@ -1642,7 +1669,7 @@ func _stash_page(box: Control) -> void:
 ## The first-aid kit, lower left in the box: heal Integrity.
 func _stash_kit(box: Control, s: StreetState) -> void:
 	var r := Rect2(BStashLook.MOUTH.position + STASH_KIT_AT, STASH_KIT)
-	var _b: Button = _stash_button(box, "heal", r, deg_to_rad(BStashLook.KIT_TILT), "", PackedStringArray([tr("Heal Integrity")]))
+	var _b: Button = _stash_button(box, "heal", r, deg_to_rad(BStashLook.KIT_TILT), "", PackedStringArray(["Heal Integrity"]))
 	var kit: Control = BStashLook.medkit(STASH_KIT)
 	kit.rotation = 0.0
 	_b.add_child(kit)
@@ -1656,7 +1683,7 @@ func _stash_picker(scene: Control) -> void:
 	sheet.rotation = 0.0
 	sheet.position = STASH_PICKER_AT
 	scene.add_child(sheet)
-	var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+	var tag: VerbSticker = BVerb.sticker("UPGRADE", VerbSticker.Fill.BLUE)
 	tag.name = "UpgradeSticker"
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.position = Vector2((STASH_PICKER.x - tag.size.x) * 0.5, UiTheme.SP_S)

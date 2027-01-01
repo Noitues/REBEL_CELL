@@ -31,20 +31,19 @@ static func orient(s: StreetState) -> String:
 	var here: StreetNodeState = s.node(s.pos) if s.pos >= 0 else null
 	if here != null:
 		parts.append(BWords.node_word(here.type))
-	var ways_word: String = _t(TranslationServer.translate("%d way on")) if ways == 1 else _t(TranslationServer.translate("%d ways on"))
-	parts.append(ways_word % ways)
+	parts.append(Counted.of(ways, "way on", "ways on"))
 	if fin != null:
-		parts.append(_t(TranslationServer.translate("target %s")) % BWords.node_word(fin.type).to_lower())
+		parts.append(_t("target %s") % BWords.node_word(fin.type).to_lower())
 	return ", ".join(parts)
 
 
 ## The strength word of a fight node: only regular versus elite shows (boss: its own).
 static func strength_word(n: StreetNodeState) -> String:
 	if n.type == StreetNodeState.T_BOSS:
-		return _t(TranslationServer.translate("boss"))
+		return _t("boss")
 	if n.is_elite():
-		return _t(TranslationServer.translate("elite"))
-	return _t(TranslationServer.translate("regular"))
+		return _t("elite")
+	return _t("regular")
 
 
 ## Raid assets held by the street's unbanked fights (what a rack banks along with the credits).
@@ -79,21 +78,21 @@ static func card(gs: BCampaignSession, n: StreetNodeState) -> Dictionary:
 	var rows: Array[String] = []
 	var mid_rack: bool = n.type == StreetNodeState.T_RACK and n.layer < s.depth
 	if n.is_fight():
-		rows.append(_t(TranslationServer.translate("Fight at %s strength.")) % strength_word(n))
+		rows.append(_t("Fight at %s strength.") % strength_word(n))
 		if n.type == StreetNodeState.T_RACK:
-			rows.append(_t(TranslationServer.translate("Win: BANK %d credits and %d raid assets.")) % [s.unb_credits, unbanked_assets(s)])
+			rows.append(_t("Win: BANK %s and %s.") % [Counted.of(s.unb_credits, "credit"), Counted.of(unbanked_assets(s), "raid asset")])
 		elif n.type != StreetNodeState.T_BOSS:
-			rows.append(_t(TranslationServer.translate("Win: pick 1 of %d payloads.")) % StreetSession.OFFER_CARDS)
+			rows.append(_t("Win: pick 1 of %d stickers.") % StreetSession.OFFER_CARDS)
 		if mid_rack:
-			rows.append(_t(TranslationServer.translate("+%d run health, not over the max.")) % roundi(K.lv("rackHeal") * FwStreetAdapter.integrity_per_health(s)))
+			rows.append(_t("+%d Integrity, not over the max.") % roundi(K.lv("rackHeal") * FwStreetAdapter.integrity_per_health(s)))
 		if n.is_elite():
-			rows.append(_t(TranslationServer.translate("IMPLANT  .  PICK 1 OF %d")) % StreetSession.IMP_CHOICES)
+			rows.append(_t("IMPLANT  .  PICK 1 OF %d") % StreetSession.IMP_CHOICES)
 		if n.type == StreetNodeState.T_ELITE or mid_rack:
-			rows.append(_t(TranslationServer.translate("Heat +%d.")) % K.lv("heatElite"))
+			rows.append(_t("Heat +%d.") % K.lv("heatElite"))
 	elif n.type == StreetNodeState.T_SHOP:
-		rows.append(_t(TranslationServer.translate("Spend credits on payloads, implants and upgrades.")))
+		rows.append(_t("Spend credits on stickers, implants and upgrades."))
 	elif n.type == StreetNodeState.T_EVENT:
-		rows.append(_t(TranslationServer.translate("+%d run health, not over the max, or an implant, or an upgrade.")) % roundi(K.lv("termHeal") * FwStreetAdapter.integrity_per_health(s)))
+		rows.append(_t("+%d Integrity, not over the max, or an implant, or an upgrade.") % roundi(K.lv("termHeal") * FwStreetAdapter.integrity_per_health(s)))
 	var place: String = n.place.to_upper()
 	var fin: StreetNodeState = final_node(s)
 	var out: Dictionary = {"title": BWords.node_word(n.type), "sub": place, "rows": rows, "onward": onward_kinds(s, n)}
@@ -111,11 +110,11 @@ static func final_note(gs: BCampaignSession) -> Dictionary:
 		return {}
 	var rows: Array[String] = []
 	if fin.is_fight():
-		rows.append(_t(TranslationServer.translate("%s-strength fight.")) % strength_word(fin).capitalize())
-	rows.append(_t(TranslationServer.translate("Ends the street.")))
+		rows.append(_t("%s-strength fight.") % strength_word(fin).capitalize())
+	rows.append(_t("Ends the street."))
 	var site: Dictionary = gs.c.site(s.site_id)
 	var heat: int = gs.clear_heat(site) if not site.is_empty() else -1
-	return {"title": _t(TranslationServer.translate("FINAL TARGET  %s")) % BWords.node_word(fin.type), "rows": rows,
+	return {"title": _t("FINAL TARGET  %s") % BWords.node_word(fin.type), "rows": rows,
 		"heat": heat}
 
 

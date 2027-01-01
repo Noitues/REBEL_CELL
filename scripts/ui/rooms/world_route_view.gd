@@ -22,7 +22,19 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	_words = RoomWords.new(overlay)
 	overlay.add_child(_words)
 	overlay.covers = ground().boards_px
+	overlay.signs = ground().signs_px
 	node_confirmed.connect(_words.take)
+	_offer(options)
+
+
+func _offer(options: Array) -> void:
+	ground().offered = Array(options.map(func(id: Variant) -> String: return String(data.rooms()[id]["bay"])), TYPE_STRING, &"", null)
+
+
+## Kinds of rooms the player has not been in yet: kind -> a line under their word.
+func new_to_player(notes: Dictionary) -> void:
+	_words.notes.assign(notes)
+	_words.queue_redraw()
 
 
 ## The rooms say what they are on stickers (`RoomWords`), not on tags.
@@ -53,7 +65,25 @@ func _sync_toggle() -> void:
 
 
 func _make_rig() -> RouteRig:
-	return WorldRouteRig.new()
+	var out := WorldRouteRig.new()
+	out.pose_changed.connect(_spread_signs)
+	return out
+
+
+## How far the camera is from the choice to the whole run (0 to 1): the signs and the light of the street go with it.
+func _spread_signs() -> void:
+	if overlay == null or _dec_state.is_empty() or passage_active:
+		return
+	var near: float = (_dec_state["stand"] as WorldPose).wide
+	var far: float = (data.overview_state()["stand"] as WorldPose).wide
+	overlay.spread = smoothstep(0.0, 1.0, inverse_lerp(near, maxf(far, near * 1.05), ground().world.shown().wide))
+	ground().over = overlay.spread
+	var too: Array[String] = []
+	if base_view == StreetRouteRules.View.OVERVIEW:
+		for id: String in data.rooms():
+			if StreetRouteRules.node_state(data.run_graph, id, _state["current"], _state["visited"], _state["options"]) != StreetRouteRules.STATE_CUT:
+				too.append(id)
+	ground().shown_too = too
 
 
 ## The rig as what it is.
@@ -61,9 +91,30 @@ func ground() -> WorldRouteRig:
 	return rig as WorldRouteRig
 
 
+## Who waits in the plain fights: room -> name, small under its FIGHT.
+func name_enemies(names: Dictionary[String, String]) -> void:
+	_words.names = names
+
+
 ## The hall the camera is in or on its way to or from; null in the street.
 func room_now() -> WorldRoom:
 	return ground().hall if is_instance_valid(ground().hall) else null
+
+
+var _level := 1.0
+
+
+## In a hall its own material takes the light away, so that the one lit thing of the room keeps it (`RoomStory.HERO`).
+func stand_in_light(level: float) -> void:
+	_level = level
+	var room := room_now()
+	if room != null:
+		room.set_still(level)
+	super(1.0 if room != null else level)
+
+
+func light_now() -> float:
+	return _level
 
 
 ## True while there is a room round the camera or before it: it does not have to go in again.
@@ -75,6 +126,7 @@ func set_run_state(current: String, visited: Array, options: Array, animate: boo
 	_fit()
 	super(current, visited, options, animate)
 	ground().asks = not options.is_empty()
+	_offer(options)
 
 
 func _on_resized() -> void:
@@ -158,6 +210,7 @@ func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:
 		return
 	_at = u
+	ground().inside = smoothstep(0.35, 0.9, u)
 	# Without a hall the whole way is from one stand in the street to another.
 	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"]) if room_now() != null else 1.0))
 

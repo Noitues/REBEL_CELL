@@ -8,7 +8,7 @@ display_name = "JAMMED HAND"
 holder = "runner"
 side = "debuff"
 icon = "JMD"
-text = "You draw 1 fewer payload next turn per stack."
+text = "You draw 1 fewer sticker next turn per stack."
 ops = {
 "base": [{
 "on": "turn.energy",

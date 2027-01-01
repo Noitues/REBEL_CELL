@@ -42,6 +42,8 @@ const RIM_PX := 2.0
 const SCALE_MAX := 1.5
 ## Disabled: greyscale share (§4.13: disabled greyscale 80 %).
 const DISABLED_GREY := 0.8
+## Locked, the pale fills are so much darker, too: grey alone leaves white as it was.
+const LOCKED_DARK := 0.4
 ## The glitch: the light split at rest (px at size 44) and the burst's band offsets (shares
 ## of the size), and the frames of the 48-frame loop the bursts cover (round 33: 9-10, 27-28).
 const SPLIT_SHARE := 0.045
@@ -62,8 +64,11 @@ var base_size: float = 40.0
 var tilt: float = 0.0
 ## The letter index drawn as the red rebel fist (-1: none).
 var fist_at: int = -1
-## A small sticker: its lock hangs on the die-cut's corner, off the letters.
-var lock_outside := false
+## Why it cannot be pressed, in a word or three ("$6 SHORT"): on a paper strip under it while it is disabled.
+var why := "":
+	set(v):
+		why = v
+		queue_redraw()
 ## The label is already translated.
 var pre_translated := false
 
@@ -118,12 +123,6 @@ var _hovered: bool = false
 const CURL_BACK_LIGHTEN := 0.35
 ## The flap's soft shadow below the fold (px).
 const CURL_SHADOW_PX := 3.0
-## The disabled lock badge's seat on the die-cut's top right corner: its centre this share of its ring in from the cut
-## (the rest of the ring over the cut's edge: it sits on the sticker's corner, clear of the lettering, never off the
-## image's corner) and its ring's own radius down from the die-cut's top.
-const LOCK_SEAT_SHARE := 0.45
-## How far past the corner the lock of a small sticker (`lock_outside`) is centred, in badge radii.
-const LOCK_HANG := 0.5
 
 
 ## The baked art key for a screen-title word ("OPTIONS" -> "title_options"), or "" when the
@@ -238,7 +237,7 @@ func _ready() -> void:
 		vinyl.ambient_sweep = ambient_sweep
 		vinyl.sweep_primary = sweep_primary
 		vinyl.seed = hash(text) % 997
-		vinyl.show_behind_parent = true  # sweep 5: the state marks (the lock badge) draw over the vinyl, not under its word
+		vinyl.show_behind_parent = true  # sweep 5: the state marks (why it is locked) draw over the vinyl, not under its word
 		add_child(vinyl)
 		_fit()
 	pressed.connect(func() -> void: if vinyl != null: vinyl.slam())   # STFX6: a verb stays on screen: slam only, no dissolve
@@ -283,9 +282,9 @@ func _gui_input(event: InputEvent) -> void:
 		blocked_pressed.emit()
 
 
-## The lettering as drawn (translated unless given).
+## The lettering as drawn.
 func shown_text() -> String:
-	return text if pre_translated else tr(text)
+	return text if pre_translated else String(text)
 
 
 ## Lettering size now (px): the base size grown with the text scale up to SCALE_MAX.
@@ -570,7 +569,7 @@ func _draw() -> void:
 	var drawn_body := Rect2(Vector2(origin.x - edge, top - edge), Vector2(w + ext + edge * 2.0, cap + ext + edge * 2.0))
 	var drawn_edge := func(y_rel: float) -> float: return rounded_right_edge(drawn_body, edge, y_rel)
 	_draw_curl(drawn_body, drawn_edge, Palette.STICKER_DIE_CUT)
-	_draw_state(drawn_body, drawn_edge)
+	_draw_state(drawn_body)
 
 
 ## The concept art: its disabled state follows the Button's; hover is the kit sticker's own curl (A-217: no halo, no
@@ -579,8 +578,8 @@ func _draw_kit_frame() -> void:
 	var want := VinylSticker.State.DISABLED if disabled else vinyl.state
 	if vinyl.state != want or (vinyl.state == VinylSticker.State.DISABLED and not disabled):
 		vinyl.set_state.call_deferred(want if disabled else VinylSticker.State.REST)
-	var body := kit_body()
-	_draw_state(body, func(y_rel: float) -> float: return rounded_right_edge(body, vinyl.corner_radius, y_rel))
+	vinyl.modulate = Palette.NO_TINT.darkened(LOCKED_DARK) if disabled and fill in [Fill.YELLOW, Fill.WHITE] else Palette.NO_TINT
+	_draw_state(kit_body())
 
 
 ## The concept art: rest, hover (the curl), the sweep's frame, the glitch's burst frame; centred.
@@ -596,7 +595,7 @@ func _draw_art() -> void:
 	var body := Rect2(origin_px + _art_body.position * k, _art_body.size * k)
 	var art_edge := func(y_rel: float) -> float: return origin_px.x + _art_right_edge(int(_art_body.position.y + y_rel / k)) * k
 	_draw_curl(body, art_edge, _art_edge_colour())
-	_draw_state(body, art_edge)
+	_draw_state(body)
 
 
 ## The kit sticker's die-cut body in this button's px (the vinyl's body rect where the vinyl sits).
@@ -606,30 +605,14 @@ func kit_body() -> Rect2:
 	return Rect2(vinyl.position + vinyl.body_rect.position, vinyl.body_rect.size)
 
 
-## The state marks over the sticker: the disabled lock badge seated on the die-cut `body` (lock_badge_at), the other
+## The state marks over the sticker: locked it is grey, its word stays readable, and a strip under its die-cut `body` says why; the other
 ## states' marks over the button (KitState.draw_frame).
-func _draw_state(body: Rect2, right_edge: Callable) -> void:
+func _draw_state(body: Rect2) -> void:
 	var st := state()
 	if st == KitState.DISABLED:
-		KitState.draw_lock_badge(self, lock_corner_of(body) if lock_outside else lock_badge_at(body, right_edge))
+		KitState.draw_reason(self, body, why)
 	else:
 		KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st)
-
-
-## Where the lock of a small sticker hangs: past the top right corner of its die-cut `body`.
-static func lock_corner_of(body: Rect2) -> Vector2:
-	return Vector2(body.end.x, body.position.y) + Vector2(1.0, -1.0) * KitState.BADGE_R * LOCK_HANG
-
-
-## Where the disabled lock badge (radius `r`, its ring 1 px past) centres on a sticker whose die-cut is `body`
-## (`right_edge(y_rel)`: the die-cut's right edge, x px, on the row y_rel px below the body's top): seated on the
-## die-cut's top right corner, its centre on the vinyl LOCK_SEAT_SHARE of its ring in from the cut on the row a ring
-## below the top (the badge rides the white edge, clear of the letters; it hung off the button rect's corner).
-static func lock_badge_at(body: Rect2, right_edge: Callable, r: float = KitState.BADGE_R) -> Vector2:
-	var ring := r + 1.0
-	var cy := body.position.y + ring
-	var cut := minf(float(right_edge.call(ring)), body.end.x)
-	return Vector2(maxf(cut - ring * LOCK_SEAT_SHARE, body.get_center().x), cy)
 
 
 ## The hover curl for the drawn and baked stickers (A-219: no UI focus): the top right corner peels back (a paper-backed

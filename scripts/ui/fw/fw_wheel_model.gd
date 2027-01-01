@@ -65,8 +65,8 @@ static func corp_change_words(wedge: Dictionary) -> String:
 	if String(wedge.get("side", "")) != "ours" or not bool(wedge.get("forced", false)):
 		return ""
 	if String(wedge["type"]) == FwResolver.NULL_TYPE:
-		return TextDb.mark("NULL this turn: the corp disabled it, it does nothing. A mode card on it ends this.")
-	return TextDb.mark("The corp changed it to %s this turn (a mode card on it ends this).") % String(wedge["type"])
+		return "NULL this turn: the corp disabled it, it does nothing. A mode card on it ends this."
+	return "The corp changed it to %s this turn (a mode card on it ends this)." % String(wedge["type"])
 
 
 ## The tags of a wedge of theirs that is not under a needle, by wheel position: they are not drawn on the wheel.

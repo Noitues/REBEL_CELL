@@ -557,3 +557,57 @@ func _board_at(raid: String, i: int) -> RaidBoardView:
 	view.size = Vector2(1280, 720)
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, _book), i)
 	return view
+
+
+func test_an_hq_that_stands_has_not_fallen_in_any_raid() -> void:
+	var order := RaidBOrder.new()
+	order.world = RaidBWorld.new()
+	order.world.home = 4
+	order.streets = RaidBStreets.new()
+	order.streets.target = 4
+	assert_true(RaidLiveAfter.holds(order, 91), "they came for our HQ")
+	assert_false(RaidLiveAfter.holds(order, 0), "nothing is left of it")
+	order.streets.target = 2
+	assert_false(RaidLiveAfter.holds(order, 91), "they came for another place")
+	order.streets.last = true
+	assert_true(RaidLiveAfter.holds(order, 91), "the last raid ends at our HQ")
+
+
+func test_whoever_stayed_is_caught_in_their_own_time_and_the_rest_goes_faster() -> void:
+	var look := RaidBoardEndings.LOOK
+	var takes: Dictionary[int, float] = {}
+	for raid: int in [1, 3]:
+		var view := RaidBoardView.new()
+		add_child_autofree(view)
+		view.size = Vector2(1920, 1080)
+		var model := _model("stay")
+		model.data["raid"] = raid
+		view.open(model)
+		view.show_frame(5, true)
+		var ends: RaidBoardEndings = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardEndings)[0]
+		view.show_frame(6)
+		var soon := look.person_goes + look.person_burns
+		takes[raid] = ends.ending_seconds(view._frame) + look.report_told / maxf(ends._pace(), look.report_again if raid > 1 else 1.0)
+		assert_almost_eq(ends._seconds(soon), soon, 0.001, "the catch keeps its time")
+		assert_lt(ends._seconds(ends._lasts_for), ends._lasts_for)
+	assert_lt(takes[1], 2.0, "a first raid")
+	assert_lt(takes[3], takes[1], "a later one")
+
+
+func test_a_play_that_may_stay_lies_clear_of_the_bar_and_the_signs() -> void:
+	var s := RaidBoardSpoils.new(RaidBoardView.LOOK)
+	add_child_autofree(s)
+	s.size = Vector2(1920, 1080)
+	var bar := Rect2(560, 0, 800, 60)
+	var sign_ := Rect2(900, 60, 90, 90)
+	s.clear_of = func() -> Array[Rect2]: return [Rect2(Vector2.ZERO, s.size), bar, sign_]
+	var places := [Vector2(940, 50), Vector2(945, 90), Vector2(300, 700)]
+	var plays: Array = range(3).map(func(i: int) -> Dictionary: return {"kind": "GRID", "piece": "", "corner": i, "street": -1, "all": [[i, -1]]})
+	s.open(plays, func(_kind: String, id: int) -> Vector2: return places[id], true)
+	for i in 3:
+		var box := RaidBoardSpoils._box(s.seat(i))
+		assert_false(box.intersects(bar) or box.intersects(sign_), "play %d can be seen and pressed" % i)
+		assert_true(Rect2(Vector2.ZERO, s.size).encloses(box))
+		assert_eq(s.at(s.seat(i)), i)
+	assert_eq(s.seat(2), places[2], "one that lies free stays where it is")
+	assert_lt(s.seat(0).distance_to(places[0]), 200.0, "near its place")

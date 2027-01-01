@@ -100,8 +100,6 @@ func waits(before: Dictionary, frame: Dictionary) -> Dictionary:
 	if before.is_empty() or before["routes"] == frame["routes"]:
 		return {}
 	match frame["did"]:
-		"roadblock":
-			return {"line": _n(&"LINE_AFTER")}
 		"moved":
 			return {"line": _n(&"WALL_DRIVE") + _n(&"LINE_AFTER")}
 		"taken_back":

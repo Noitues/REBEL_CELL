@@ -133,7 +133,7 @@ func _init(p_facts: DossierFacts, p_photos: Array[Dictionary] = []) -> void:
 
 # --- Words -----------------------------------------------------------------------------------
 
-## The house's name as the file prints it (translated).
+## The house's name as the file prints it.
 func house() -> String:
 	return style.name_shown(facts.corporation_name)
 
@@ -151,9 +151,9 @@ func audit_number() -> int:
 	return maxi(1, facts.cell_number)
 
 
-## The verdict the stamp says (translated): CASE CLOSED for a lost campaign, AT LARGE for a won one.
+## The verdict the stamp says: CASE CLOSED for a lost campaign, AT LARGE for a won one.
 func stamp_word() -> String:
-	return tr("AT LARGE") if facts.won else tr("CASE CLOSED")
+	return "AT LARGE" if facts.won else "CASE CLOSED"
 
 
 ## A typed field with its leader dots ("SUBJECT ....... value").
@@ -162,34 +162,34 @@ static func field(name_text: String, value: String) -> String:
 	return "%s %s %s" % [name_text, ".".repeat(dots), value]
 
 
-## The report's typed lines (translated), top to bottom; "" is a blank line.
+## The report's typed lines, top to bottom; "" is a blank line.
 func report_lines() -> PackedStringArray:
 	var f := facts
 	var out := PackedStringArray()
-	out.append(field(tr("SUBJECT"), tr("REBEL_CELL  (cell %02d)") % audit_number()))
-	out.append(field(tr("OPERATIONS"), tr("%d netruns") % f.runs_started))
+	out.append(field("SUBJECT", "REBEL_CELL  (cell %02d)" % audit_number()))
+	out.append(field("OPERATIONS", Counted.of(f.runs_started, "netrun")))
 	if f.won:
-		out.append(field(tr("STATUS"), tr("AT LARGE  (%s offline)") % f.boss_name))
+		out.append(field("STATUS", "AT LARGE  (%s offline)" % f.boss_name))
 	elif f.abandoned:
-		out.append(field(tr("STATUS"), tr("STOOD DOWN  (operations abandoned)")))
+		out.append(field("STATUS", "STOOD DOWN  (operations abandoned)"))
 	else:
-		out.append(field(tr("STATUS"), "%s  (%s)" % [tr(style.verb), facts.closed_by if facts.closed_by != "" else "HQ LOST"]))
+		out.append(field("STATUS", "%s  (%s)" % [String(style.verb), facts.closed_by if facts.closed_by != "" else "HQ LOST"]))
 	out.append("")
-	out.append(tr("ACTIVITY"))
-	out.append("  " + field(tr("netruns"), "%d   (%d of the crew lost)" % [f.runs_started, f.deaths]))
-	out.append("  " + field(tr("raids"), _raids()))
-	out.append("  " + field("hacks", tr("%d / %d extracted") % [f.exploits_held, f.exploits_total]))
+	out.append("ACTIVITY")
+	out.append("  " + field("netruns", "%d   (%d of the crew lost)" % [f.runs_started, f.deaths]))
+	out.append("  " + field("raids", _raids()))
+	out.append("  " + field("hacks", "%d / %d extracted" % [f.exploits_held, f.exploits_total]))
 	if f.schematics != DossierFacts.NOT_KEPT:
-		out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
+		out.append("  " + field("schematics", "%d held" % f.schematics))
 	out.append("")
 	out.append(SITES)
 	if f.down == DossierFacts.NOT_KEPT:
 		out.append("  held %d   taken %d" % [f.held, f.taken])
 	else:
-		out.append("  " + tr("held %d   down %d   taken %d") % [f.held, f.down, f.taken])
+		out.append("  " + "held %d   down %d   taken %d" % [f.held, f.down, f.taken])
 	out.append("  HQ  %d / %d" % [f.home_now, f.home_max])
 	out.append("")
-	out.append(tr("HEAT (subject's exposure), at closure %d:") % f.heat)
+	out.append("HEAT (subject's exposure), at closure %d:" % f.heat)
 	return out
 
 
@@ -204,21 +204,21 @@ func has_annex() -> bool:
 	return not facts.raid_log.is_empty() or not facts.beats.is_empty() or facts.next_ice != DossierFacts.NOT_KEPT
 
 
-## The auditor's notes (translated), in the order they land.
+## The auditor's notes, in the order they land.
 func note_words() -> PackedStringArray:
 	var f := facts
 	var out := PackedStringArray()
 	var who := String(f.most_troublesome.get("name", ""))
-	out.append(tr("MOST TROUBLESOME -> %s") % who.to_upper() if who != "" else tr("no names. who ran this cell?"))
+	out.append("MOST TROUBLESOME -> %s" % who.to_upper() if who != "" else "no names. who ran this cell?")
 	var free := f.at_large()
-	out.append(tr("%d still at large.") % free if free > 0 else tr("none left at large."))
+	out.append("%d still at large." % free if free > 0 else "none left at large.")
 	if f.won:
-		out.append(tr("%s is offline. who signed off on this?") % f.boss_name)
+		out.append("%s is offline. who signed off on this?" % f.boss_name)
 	elif f.abandoned:
-		out.append(tr("they walked away at heat %d. nobody walks away.") % f.heat)
+		out.append("they walked away at heat %d. nobody walks away." % f.heat)
 	else:
-		out.append(tr("heat reached %d. why weren't we told?") % f.heat)
-	out.append("they'll be back." if f.next_ice == DossierFacts.NOT_KEPT else tr("they'll be back. flag ICE %d.") % f.next_ice)
+		out.append("heat reached %d. why weren't we told?" % f.heat)
+	out.append("they'll be back." if f.next_ice == DossierFacts.NOT_KEPT else "they'll be back. flag ICE %d." % f.next_ice)
 	return out
 
 
@@ -275,14 +275,14 @@ func _build() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override(&"separation", roundi(UiTheme.SP_L * s))
 	column.add_child(buttons)
-	main_menu_button = VinylButton.new(TextDb.mark("Main menu"), VinylSticker.Fill.YELLOW, UiTheme.LABEL)
+	main_menu_button = VinylButton.new("Main menu", VinylSticker.Fill.YELLOW, UiTheme.LABEL)
 	main_menu_button.name = "MainMenu"
-	main_menu_button.tooltip_text = UiTip.fold(tr("Back to the title screen."))
+	main_menu_button.tooltip_text = UiTip.fold("Back to the title screen.")
 	main_menu_button.pressed.connect(func() -> void: main_menu_pressed.emit())
 	buttons.add_child(main_menu_button)
-	new_campaign_button = VinylButton.new(TextDb.mark("New campaign"), VinylSticker.Fill.PINK, UiTheme.TITLE)
+	new_campaign_button = VinylButton.new("New campaign", VinylSticker.Fill.PINK, UiTheme.TITLE)
 	new_campaign_button.name = "NewCampaign"
-	new_campaign_button.tooltip_text = UiTip.fold(tr("Start a new campaign."))
+	new_campaign_button.tooltip_text = UiTip.fold("Start a new campaign.")
 	new_campaign_button.pressed.connect(func() -> void: new_campaign_pressed.emit())
 	buttons.add_child(new_campaign_button)
 	var right_room := Control.new()
@@ -312,7 +312,6 @@ func _build() -> void:
 func _typed(t: String, step: int = UiTheme.BODY, bold: bool = false, col: Color = Palette.END_TYPE_INK) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # translated where built
 	l.add_theme_font_override(&"font", EndFaces.typed_bold() if bold else EndFaces.typed())
 	l.add_theme_font_size_override(&"font_size", UiTheme.font_px(step))
 	l.add_theme_color_override(&"font_color", PaperInk.text(col))
@@ -354,7 +353,7 @@ func _build_personnel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
 	personnel.add_child(col)
-	col.add_child(_typed(tr("PERSONNEL  //  IDENTIFIED OPERATIVES"), UiTheme.BODY, true))
+	col.add_child(_typed("PERSONNEL  //  IDENTIFIED OPERATIVES", UiTheme.BODY, true))
 	col.add_child(_rule(Palette.END_TYPE_INK))
 	for r in facts.crew:
 		var row := HBoxContainer.new()
@@ -380,18 +379,18 @@ func _build_personnel() -> void:
 		if not alive:
 			head.draw.connect(_strike.bind(head))
 		names.add_child(head)
-		names.add_child(_typed(tr("%s, %d runs") % [String(r["class_name"]), int(r["runs"])], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT))
+		names.add_child(_typed("%s, %s" % [String(r["class_name"]), Counted.of(int(r["runs"]), "run")], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT))
 		var fate := ""
 		if not alive:
-			fate = tr("DECEASED")
+			fate = "DECEASED"
 		elif r.get("caught", false):
 			fate = "CAPTURED"
 		elif r.get("seen", "") != "":
 			fate = "AT LARGE (last seen: %s)" % r["seen"]
 		elif String(r["post"]) != "":
-			fate = tr("AT LARGE (stationed: %s)") % String(r["post"])
+			fate = "AT LARGE (stationed: %s)" % String(r["post"])
 		else:
-			fate = tr("AT LARGE")
+			fate = "AT LARGE"
 		var fate_label := _typed(fate, FIELD_PX, false, Palette.END_STAMP_RED if not alive else Palette.END_TYPE_INK)
 		fate_label.name = "Fate"
 		fate_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -464,11 +463,11 @@ func _build_annex() -> void:
 	var risk := VBoxContainer.new()
 	risk.name = "ProfileFacts"
 	risk.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
-	risk.add_child(_typed(tr("ANNEX B  //  RESIDUAL RISK"), UiTheme.BODY, true))
+	risk.add_child(_typed("ANNEX B  //  RESIDUAL RISK", UiTheme.BODY, true))
 	risk.visible = facts.next_ice != DossierFacts.NOT_KEPT
-	var best := tr("none") if facts.best_ice < 0 else "%d" % facts.best_ice
-	var lines := [tr("subject's record: %d campaigns won, %d lost, best ICE %s.") % [facts.campaigns_won, facts.campaigns_lost, best],
-		tr("the next %s campaign may start up to ICE %d.") % [facts.corporation_name, facts.next_ice]]
+	var best := "none" if facts.best_ice < 0 else "%d" % facts.best_ice
+	var lines := ["subject's record: %s won, %d lost, best ICE %s." % [Counted.of(facts.campaigns_won, "campaign"), facts.campaigns_lost, best],
+		"the next %s campaign may start up to ICE %d." % [facts.corporation_name, facts.next_ice]]
 	for line: String in lines:
 		var l := _typed(line, FIELD_PX)
 		UiWrap.whole_words(l)  # whole words, never mid-word (ART-0 F)
@@ -480,7 +479,7 @@ func _build_annex() -> void:
 	story.name = "EndStory"
 	story.add_theme_constant_override(&"separation", roundi(UiTheme.SP_XS * s))
 	col.add_child(story)
-	story.add_child(_typed(tr("ANNEX A  //  RECOVERED INTERCEPTS"), UiTheme.BODY, true))
+	story.add_child(_typed("ANNEX A  //  RECOVERED INTERCEPTS", UiTheme.BODY, true))
 	# END-03 (the build's STORY UNCOVERED paper, ported from art-m13-final
 	# `campaign_end_stage.gd` `_story`, 5c077bc1): every intercept's title and its words, typed,
 	# then annex B; past the sheet's room they scroll inside it (MORE BELOW).
@@ -552,20 +551,18 @@ func _build_report() -> void:
 	var corp_line := Label.new()
 	corp_line.name = "LetterheadName"
 	corp_line.text = letterhead()
-	corp_line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	corp_line.add_theme_font_override(&"font", Palette.body_medium())
 	corp_line.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.TITLE))
 	corp_line.add_theme_color_override(&"font_color", PaperInk.text(ink))
 	names.add_child(corp_line)
 	var div := Label.new()
-	div.text = tr("%s  //  AUDIT %d") % [tr(style.division), audit_number()]
-	div.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	div.text = "%s  //  AUDIT %d" % [String(style.division), audit_number()]
 	div.add_theme_font_override(&"font", Palette.body())
 	div.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.BODY))
 	div.add_theme_color_override(&"font_color", PaperInk.text(Palette.END_TYPE_SOFT))
 	names.add_child(div)
 	col.add_child(_rule(ink, LETTERHEAD_RULE))
-	var title := _typed(tr("AUDIT REPORT"), UiTheme.TITLE, true)
+	var title := _typed("AUDIT REPORT", UiTheme.TITLE, true)
 	title.name = "Title"
 	col.add_child(title)
 	var lines := _typed("\n".join(report_lines()), FIELD_PX)
@@ -582,14 +579,13 @@ func _build_report() -> void:
 	var filed := HBoxContainer.new()
 	filed.add_theme_constant_override(&"separation", roundi(UiTheme.SP_M * s))
 	col.add_child(filed)
-	var by := _typed(tr("filed by: %s, AUDIT %d") % [style.auditor, audit_number()], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT)
+	var by := _typed("filed by: %s, AUDIT %d" % [style.auditor, audit_number()], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT)
 	by.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	by.size_flags_vertical = Control.SIZE_SHRINK_END
 	filed.add_child(by)
 	var sign := Label.new()
 	sign.name = "Signature"
 	sign.text = style.auditor.capitalize()
-	sign.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	sign.add_theme_font_override(&"font", EndFaces.ballpoint())
 	sign.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.TITLE))
 	sign.add_theme_color_override(&"font_color", PaperInk.text(Palette.END_BALLPOINT))
@@ -927,7 +923,7 @@ func _draw_folder() -> void:
 	_manila(folder, tab, Palette.NO_TINT)
 	var f := EndFaces.typed_bold()
 	var fs := UiTheme.font_px(UiTheme.BODY)
-	var tab_text := tr("CELL-%02d / %s") % [audit_number(), tr("AT LARGE") if facts.won else tr("CLOSED")]
+	var tab_text := "CELL-%02d / %s" % [audit_number(), "AT LARGE" if facts.won else "CLOSED"]
 	HighContrast.draw_text(folder, f, Vector2(tab.position.x + UiTheme.SP_M * s, tab.position.y + (tab.size.y + f.get_ascent(fs)) * 0.5 - 2.0), tab_text, HORIZONTAL_ALIGNMENT_LEFT, tab.size.x - UiTheme.SP_M * s, fs, PaperInk.text(Palette.END_TYPE_SOFT))
 	_manila(folder, r, Palette.NO_TINT)
 	if not spread.vertical:
@@ -960,7 +956,7 @@ func _draw_cover() -> void:
 	var label := Rect2(r.size.x * COVER_LABEL_LEFT, r.size.y * COVER_LABEL_TOP, r.size.x * COVER_LABEL_WIDTH, fs * COVER_LABEL_LINES)
 	cover.draw_rect(label, PaperInk.opaque(Palette.PAPER))
 	var y := label.position.y + fs * 1.3
-	for t in [tr("%s  //  AUDIT %d") % [house().to_upper(), audit_number()], tr("SUBJECT: REBEL_CELL"), tr("CELL %02d  //  %d RUNS") % [audit_number(), facts.runs_started]]:
+	for t in ["%s  //  AUDIT %d" % [house().to_upper(), audit_number()], "SUBJECT: REBEL_CELL", "CELL %02d  //  %s" % [audit_number(), Counted.of(facts.runs_started, "RUN")]]:
 		HighContrast.draw_text(cover, f, Vector2(label.position.x + UiTheme.SP_S * s, y), t, HORIZONTAL_ALIGNMENT_LEFT, label.size.x - UiTheme.SP_M * s, fs, PaperInk.text(Palette.END_TYPE_INK))
 		y += fs * 1.25
 	CorpSeal.draw_seal(cover, Vector2(r.size.x * 0.5, r.size.y * COVER_SEAL_Y), minf(r.size.x, r.size.y) * COVER_SEAL_RADIUS, style.corp_id, letterhead_ink(), house())

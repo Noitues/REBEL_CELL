@@ -41,7 +41,7 @@ static func of_block(s: RaidBState, e: int, pass_by: Array[RaidBPassing]) -> Rai
 		return a
 	for u in a._on:
 		if u.kind == Kind.BIKE and not u.back and a._near(u, e) <= s.rules.soon + _EARLY and a._goes_through(u, e):
-			a._add("SPILL", "too early, the bike has to be %d blocks away or less." % s.rules.soon)
+			a._add("SPILL", "too early, the bike has to be %s away or less." % RaidBNames.blocks(s.rules.soon))
 	return a
 
 

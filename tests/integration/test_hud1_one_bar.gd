@@ -70,9 +70,10 @@ func _check_card(where: String) -> void:
 	assert_false(game.hud.visible, "%s: no bar in a netrun" % where)
 	assert_eq(game.card.visible, not game.view is FwFightScreen, "%s: the runner's card" % where)
 	assert_eq((game.card.find_child("Integrity", true, false) as Label).text, str(int(game.gs.run_health()["hp"])), "%s: integrity" % where)
-	var c := game.gs.c
-	var told := [BRunnerCard.NO_FIGURE if c.offer.kind == StreetOfferState.K_REWARD and BRewardScreen.stolen(c) > 0 else c.purse(), 0] if c.screen == BCampaignState.SCREEN_REWARD else [c.credits, c.street.unb_credits]  # the page there tells the gain
-	assert_eq([game.card._credits, game.card._loose], told, "%s: credits" % where)
+	if game.gs.c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT, BCampaignState.SCREEN_REWARD]:
+		assert_eq([game.card._credits, game.card._loose], [game.gs.c.purse(), 0], "%s: one sum where a price is paid, all of it can be spent" % where)
+	else:
+		assert_eq([game.card._credits, game.card._loose], [game.gs.c.credits, game.gs.c.street.unb_credits], "%s: credits" % where)
 
 
 ## Asserts the bar of the shown screen: visible, the Heat gauge shows the session's Heat, each fact present with the session's value.

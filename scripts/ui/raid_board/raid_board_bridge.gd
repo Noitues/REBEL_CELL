@@ -145,6 +145,10 @@ func _put() -> void:
 
 
 ## Their glyphs on the map: one that is up has peeled off and counts its steps, one that has been up is crossed out.
+func beats(layer: StringName) -> int:  # one that would catch somebody
+	return RaidBoardLayer.BEATS if layer == &"pieces" and (_now.get("reaches", []) as Array).any(func(q: Dictionary) -> bool: return q.has("feature")) else RaidBoardLayer.SETTLES
+
+
 func draws(layer: StringName, on: Control) -> void:
 	if layer != &"pieces" or _now.is_empty() or view.stage.near() >= 0.5:
 		return

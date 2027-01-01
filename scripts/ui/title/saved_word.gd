@@ -15,7 +15,6 @@ var _tween: Tween
 static func on(under: Node, screen: Vector2) -> SavedWord:
 	var w := SavedWord.new()
 	w.name = "Saved"
-	w.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	w.text = "> SAVED"
 	w.add_theme_font_override(&"font", Palette.mono())

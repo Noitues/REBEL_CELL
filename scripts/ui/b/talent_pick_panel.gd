@@ -155,7 +155,7 @@ func _build() -> void:
 	left.custom_minimum_size = Vector2(_list_w(), 0.0)
 	left.add_theme_constant_override("separation", 10)
 	row.add_child(left)
-	var head: Label = NotebookPieces.pen("%s: %s" % [tr("TALENT"), String(rec.get("cs", "")).to_upper()], 20, _list_w())
+	var head: Label = NotebookPieces.pen("%s: %s" % ["TALENT", String(rec.get("cs", "")).to_upper()], 20, _list_w())
 	left.add_child(head)
 	var es: Array = entries()
 	for i in es.size():
@@ -180,26 +180,31 @@ func _build() -> void:
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(sp)
-	var in_order: VerbSticker = BVerb.sticker(_padded(tr("IN ORDER")), VerbSticker.Fill.WHITE, 14.0, 0.0)
+	var in_order: VerbSticker = BVerb.sticker(_padded("IN ORDER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	in_order.name = "InOrderSticker"
 	in_order.pressed.connect(func() -> void: wheel.place_in_order())
 	left.add_child(in_order)
-	_confirm = BVerb.sticker(_padded(tr("CONFIRM")), VerbSticker.Fill.YELLOW, 16.0, 0.0)
+	_confirm = BVerb.sticker(_padded("CONFIRM"), VerbSticker.Fill.YELLOW, 16.0, 0.0)
 	_confirm.name = "ConfirmSticker"
 	_confirm.pressed.connect(func() -> void:
 		var m: String = move_text()
 		if m != "":
 			intent.emit(m))
 	left.add_child(_confirm)
+	var last := HBoxContainer.new()  # side by side: under one another LATER fell out of the picture
+	last.add_theme_constant_override("separation", 10)
+	left.add_child(last)
 	if skip_move() != "":  # SY17: a sheet for a full ring may be thrown away (the whole offer; the wheel stays as it is)
-		var discard: VerbSticker = BVerb.sticker(_padded(tr("DISCARD")), VerbSticker.Fill.WHITE, 14.0, 0.0)
+		var discard: VerbSticker = BVerb.sticker(_padded("DISCARD"), VerbSticker.Fill.WHITE, 14.0, 0.0)
 		discard.name = "DiscardSticker"
 		discard.pressed.connect(func() -> void: intent.emit(skip_move()))
-		left.add_child(discard)
-	var later: VerbSticker = BVerb.sticker(_padded(tr("LATER")), VerbSticker.Fill.WHITE, 14.0, 0.0)
+		last.add_child(discard)
+	var later: VerbSticker = BVerb.sticker(_padded("LATER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	later.name = "LaterSticker"
 	later.pressed.connect(func() -> void: closed.emit())
-	left.add_child(later)
+	last.add_child(later)
+	for b: Control in last.get_children():
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wheel = TalentWheelView.new()
 	wheel.name = "Wheel"
 	wheel.custom_minimum_size = Vector2(_card().x - _list_w() - PAD * 3.0, _card().y - PAD * 2.0)
@@ -253,7 +258,7 @@ func _name(id: String) -> String:
 	if _w2():
 		return TalentW2Text.name_of(id)
 	var t: BTalentData = content.talents.get(id) as BTalentData
-	return TextDb.t(t, "display_name") if t != null else id
+	return ContentText.t(t, "display_name") if t != null else id
 
 
 func _unhandled_key_input(e: InputEvent) -> void:

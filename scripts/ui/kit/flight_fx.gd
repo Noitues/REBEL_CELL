@@ -254,7 +254,7 @@ func _end(f: Dictionary) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# ANIM-R1 (MotionSkip): a press (key, click or pad button) ends the flights and stamps
+	# ANIM-R1 (MotionSkip): a press (key or click) ends the flights and stamps
 	# and is consumed; it does nothing else.
 	if flights.is_empty():
 		return

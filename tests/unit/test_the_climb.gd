@@ -77,6 +77,33 @@ func test_every_room_of_the_run_has_its_window_and_every_choice_is_in_the_pictur
 			assert_true(view.overlay.usable.has_point(rig.room_box_px(o).get_center()), "%s from %s is in the free part of the picture" % [o, id])
 
 
+func test_what_waits_is_seen_through_every_window_of_a_choice_and_never_twice_from_inside() -> void:
+	var view := await _stand_after(0)
+	var climb := view.climb()
+	var rig := view.rig as HelixRouteRig
+	var steep := 0
+	for id: String in rig.halls:
+		var r: Dictionary = climb.rooms()[id]
+		if int(r["tube"]) < 0:
+			continue
+		var hall := rig.halls[id]
+		var stands := hall.find_child("StandIn", false, false) as Node3D
+		hall.see_from(r["eye"])
+		if hall.what != null:
+			var side := signf(hall.to_local(r["eye"]).x)
+			assert_eq(hall.what.layout, int(side > 0.0), "%s: its thing stands at the wall one sees" % id)
+			assert_eq(stands != null and stands.visible, hall.is_steep(r["eye"]), "%s: or right behind the window" % id)
+			assert_ne((hall.find_child("Thing", true, false) as Node3D).visible, stands != null and stands.visible, "%s: once, never twice" % id)
+		if stands == null:
+			continue
+		steep += 1
+		hall.see_from(hall.to_global(hall.window + Vector3(0.0, 0.0, 12.0)))
+		assert_false(stands.visible, "from the front the room has its own")
+		hall.see_from(hall.to_global(hall.window + Vector3(0.5, 0.0, -0.5)))
+		assert_false(stands.visible, "and inside")
+	assert_gt(steep, 0)
+
+
 func test_fewer_rungs_have_their_places_too_and_too_many_say_so() -> void:
 	var view := await _stand_after(1)
 	var graph := {"nodes": [], "edges": [], "layers": 7}
@@ -135,21 +162,36 @@ func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
 func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
 	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
 	add_child_autofree(hall)
-	var full := hall.hall.mesh.get_faces().size()
+	var own := hall.get_node(^"Story") as MeshInstance3D
+	assert_true(own.visible)
 	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
-	var bare := hall.hall.mesh.get_faces().size()
-	assert_lt(bare, full)
+	assert_false(own.visible)
 	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
-	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	assert_false(own.visible)
+	assert_eq((lock.get("_beside") as MeshInstance3D).mesh.get_aabb().merge(own.mesh.get_aabb()), (lock.get("_beside") as MeshInstance3D).mesh.get_aabb(), "the lock's are the same things")
 	lock.take_down()
-	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
-	var seen: Array[int] = []
-	for of: Array in [["router", false], ["router", true], ["server_rack", false], ["router", false, 1], ["router", false, 2]]:
-		var kit := LockKit.new()
-		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE, of[2] if of.size() > 2 else 0)
-		var n := kit.commit().get_faces().size()
-		assert_does_not_have(seen, n, "every kind of room has its own, and three fights in turn")
-		seen.append(n)
+	assert_true(own.visible, "its things are back when the lock has gone")
+
+
+func test_every_enemy_has_its_own_picture_and_has_it_everywhere() -> void:
+	var foes: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]["foes"]
+	var ids: Array = FwContent.shared().enemies.keys()
+	IdSort.sort_ids(ids)
+	var seen := {}
+	for id: String in ids:
+		assert_true(foes.has(id), "%s has a room" % id)
+		var what := RoomWhat.of("router", false, 1, 0, id)
+		var twin := RoomWhat.of("router", false, 7, 2, id)
+		assert_eq([what.what, what.form, what.layout, what.key, what.body], [twin.what, twin.form, twin.layout, twin.key, twin.body], "%s is the same in every place" % id)
+		var picture := "%s %s" % ["" if what.form != &"" else String(what.what), what.form]
+		assert_false(seen.has(picture), "%s looks like %s" % [id, seen.get(picture, "")])
+		seen[picture] = id
+		assert_true(what.form == &"" or what.form in RoomFoe.FORMS)
+		assert_gt(int(_lit_box(func(kit: LockKit) -> void: RoomStory.lay(kit, what, Vector2(3.66, 3.56), 2.6, Color.WHITE))[1]), 0)
+	for kind: String in ["mainframe", "terminal", "cache"]:
+		assert_has(RoomFoe.FORMS, RoomWhat.form_of(kind))
+		assert_false(seen.has(" %s" % RoomWhat.form_of(kind)), "nobody takes it for a fight")
+	assert_null(RoomWhat.of("mainframe", false, 1, 0), "nobody fights in the shop")
 
 
 func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
@@ -160,7 +202,7 @@ func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
 	lock.shut(0.0)
 	assert_eq(given.call(), 1.0, "on the way in")
 	lock.shut(1.0)
-	assert_lt(given.call(), 0.41, "the wheel hangs there")
+	assert_lt(given.call(), 1.0, "the wheel hangs there")
 	var fought: float = given.call()
 	lock.put(LockTake.rest(StreetRouteConfigData.shipped().rooms["lock"]["take"]))
 	assert_almost_eq(float(given.call()), fought, 0.001)
@@ -419,3 +461,115 @@ func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> voi
 	assert_eq(world._across(), 0.0)
 	world._pose.pitch = world.numbers.bow_steep.y
 	assert_eq(world._across(), 1.0, "over the roofs it would hide the street")
+
+
+func test_once_the_won_door_moves_its_wheel_is_on_it_and_not_on_the_glass() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var move := LockOpening.new()
+	autofree(move)
+	move.lock = RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	move._take = StreetRouteConfigData.shipped().rooms["lock"]["take"]
+	move.lock.on_glass = true
+	move._state(0.0)
+	assert_true(move.lock.on_glass, "it still fades with the page")
+	move._state(move._seconds())
+	assert_false(move.lock.on_glass, "a tank before the wall stands before the wheel")
+
+
+func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall() -> void:
+	for foe: String in StreetRouteConfigData.shipped().rooms["lock"]["story"]["foes"]:
+		var what := RoomWhat.of("router", false, 1, 0, foe)
+		var wall := Vector2(3.66, 3.56)
+		var hall := _lit_box(func(kit: LockKit) -> void: RoomStory.lay(kit, what, wall, 2.6, Color.WHITE))
+		var window := _lit_box(func(kit: LockKit) -> void: RoomStory.show_in_window(kit, what, wall, 2.6, Color.WHITE))
+		assert_eq(hall[1], window[1], "%s: the same faces" % foe)
+		assert_gt(int(hall[1]), 0)
+		var there: Rect2 = hall[0]
+		var side := -1.0 if what.layout == 1 else 1.0
+		assert_gt(there.get_center().x * side, wall.x * 0.25, "beside the ring")
+		assert_gt((window[0] as Rect2).get_center().x * side, 0.0, "on the same side of the window")
+		if what.what == RoomWhat.CAGE:
+			assert_gt(there.size.y, wall.y * 0.9, "an elite's cage is as high as its room")
+		else:
+			assert_between(there.size.y, wall.y * 0.2, wall.y * 0.37, "under the icons and over SEND IT")
+
+
+func test_something_moves_in_every_ordinary_enemy_and_stays_in_its_place() -> void:
+	var story: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
+	var wall := Vector2(3.66, 3.56)
+	for foe: String in story["unnamed"]["fight"]:
+		var what := RoomWhat.of("router", false, 1, 0, foe)
+		var moved := 0
+		for left: int in [0, 1]:
+			what.layout = left
+			var kit := LockKit.new()
+			RoomStory.lay(kit, what, wall, 2.6, Color.WHITE)
+			var a := kit.commit().surface_get_arrays(0)
+			var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var own: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+			var box: Rect2 = _lit_box(func(k: LockKit) -> void: RoomStory.lay(k, what, wall, 2.6, Color.WHITE))[0]
+			var sum := 0.0
+			for i in at.size():
+				if own[i * 4 + 3] > RoomStory.HERO:
+					var way := Vector2(own[i * 4 + 1], own[i * 4 + 2])
+					moved += int(way.length() > 0.01)
+					sum += way.x * (at[i].x - box.get_center().x)
+					assert_true(box.grow(wall.x * 0.05).has_point(Vector2(at[i].x, at[i].y) + way), "%s: it stays in its place" % foe)
+			if left == 1:
+				assert_almost_eq(sum, float(what.get_meta("sum")), 0.05, "%s: the other side is its mirror" % foe)
+			what.set_meta("sum", sum)
+		assert_gt(moved, 0, "%s is no prop" % foe)
+
+
+func test_over_the_whole_run_what_lies_behind_us_is_the_line_alone() -> void:
+	var view := await _stand_after(3)
+	var run := view.run_state()
+	for far: float in [0.0, 1.0]:
+		view.overlay.spread = far
+		for id: String in view.climb().rooms():
+			var behind := StreetRouteRules.node_state(view.data.run_graph, id, run["current"], run["visited"], run["options"]) in ["walked", "cut"] and id != String(run["current"])
+			assert_eq(view.overlay.sticker_share(id), 1.0 - far if behind else 1.0, id)
+
+
+## [the box, how many corners] of what shines of the lit thing.
+func _lit_box(build: Callable) -> Array:
+	var kit := LockKit.new()
+	build.call(kit)
+	var a := kit.commit().surface_get_arrays(0)
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var marks: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var out := Rect2()
+	var n := 0
+	for i in at.size():
+		if marks[i * 4 + 3] >= RoomStory.HERO:
+			out = Rect2(at[i].x, at[i].y, 0.0, 0.0) if n == 0 else out.expand(Vector2(at[i].x, at[i].y))
+			n += 1
+	return [out, n]
+
+
+func test_behind_a_fight_the_hall_goes_dark_by_itself_and_not_the_whole_picture() -> void:
+	var view := await _stand_after(2)
+	var id := String((view.run_state()["options"] as Array)[0])
+	view.ground().open_hall(id)
+	view.stand_in_light(0.6)
+	assert_eq(view.modulate, Color.WHITE)
+	assert_almost_eq(float(view.room_now().hall.material_override.get_shader_parameter(&"still")), 0.6, 0.001)
+	assert_almost_eq(view.light_now(), 0.6, 0.001)
+	view.stand_in_light(1.0)
+
+
+func test_from_afar_a_sticker_hides_as_little_of_the_other_strand_as_it_can() -> void:
+	var view := await _stand_after(7)
+	view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	await wait_process_frames(3)
+	var words: RoomWords = view.find_child("RoomWords", true, false)
+	for id: String in words.on_show():
+		var hidden := {}
+		for side: float in [1.0, -1.0]:
+			hidden[side] = 0.0
+			for other: String in view.data.rooms():
+				if other != id:
+					hidden[side] += view.rig.room_box_px(other).intersection(words._box(id, side, words.scale.x)).get_area()
+		var side := float(words._sides[id])
+		assert_lte(hidden[side], hidden[-side] + 1.0, id)

@@ -58,11 +58,34 @@ func test_people_hq_and_who_is_where() -> void:
 	for q in s.crew:
 		assert_has(kinds, q.kind)
 	assert_eq(s.locks, {c.crew[0].cs: d} as Dictionary[String, int], "whoever is at our HQ is free")
-	assert_eq(s.talents[c.crew[0].cs], c.crew[0].tal)
+	assert_eq(s.talents[c.crew[0].cs], RaidBCampaign.talents_of(c.crew[0]))
+	assert_true(Array(c.crew[0].tal).all(func(k: String) -> bool: return s.talents[c.crew[0].cs].has(k)))
 	assert_true(s.pack)
 	assert_gt(s.hq, 0, "as long as it stands, something is left")
 	c.bench.append(c.crew[0].id)
 	assert_eq(_reads.stand(c).crew.size(), c.crew.size() - 1, "the bench does not fight")
+
+
+func test_the_signature_everybody_is_drafted_with_works_in_a_raid() -> void:
+	var rules := load(RaidBData.CONFIG_PATH) as RaidBData
+	var known := 0
+	for number in range(1, 5):
+		var c := BCampaignSession.new_campaign(number, null, null, BCitySource.maker()).c
+		var s := _reads.stand(c)
+		for o in c.crew + c.cand:
+			var signature: String = o.wheel["core"]
+			assert_ne(signature, "", o.cs)
+			assert_eq(Array(o.tal).count(signature), 0, "only the wheel knows it")
+			assert_eq(Array(RaidBCampaign.talents_of(o)).count(signature), 1, o.cs)
+			var rule := rules.talent_of(signature)
+			known += 1 if rule != null and rule.signature else 0
+		for o in c.crew:
+			assert_has(s.talents[o.cs], o.wheel["core"], o.cs)
+	assert_gt(known, 0)
+	var o := BOperativeState.new()
+	o.wheel = {"core": "W_GHOST"}
+	o.tal = PackedStringArray(["W_GHOST", "PACK"])
+	assert_eq(RaidBCampaign.talents_of(o), o.tal, "taken by hand: once")
 
 
 func test_what_the_last_raid_left_stays() -> void:

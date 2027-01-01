@@ -2,7 +2,8 @@ extends Control
 ## A whole run through a street of the World in the real game (`BGame`, `BStage`), room after room as a player goes, for Movie Maker: a line for every thing that
 ## happens (its second in the film), and for every way in and out how long it takes and how long the camera stood still in it. The street is the first of the
 ## seeds from --seed on whose first netrun has a way through a fight, an event, a shop and an elite. User args: --seed=<n>; --rooms=<n>: only so many rooms;
-## --hold=<s>: how long the player looks at each page (1.2); --dry=1: only finds the street. Dev tool.
+## --lose=<n>: the fight of that room is lost (the dev move); --hold=<s>: how long the player looks at each page (1.2); --dry=1: only finds the street;
+## --shots=<dir>: a picture without anything on it of every choice, its overview, each room at its window and as the camera stands in it, and its page. Dev tool.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
 const KINDS: Array[String] = [StreetNodeState.T_FIGHT, StreetNodeState.T_EVENT, StreetNodeState.T_SHOP, StreetNodeState.T_ELITE]
@@ -106,12 +107,29 @@ func _walk() -> void:
 		var kind := _game.gs.c.street.node(_path[i]).type
 		_mark("choice before room %d (%s)" % [i + 1, kind])
 		_game.stage.view.select(str(_path[i]))
+		if _args.has("shots"):
+			_game.stage.view.select("")
+			await _wait(0.6)
+			await _shot("%d_choice" % (i + 1))
+			_game.stage.view.set_base_view(StreetRouteRules.View.OVERVIEW)
+			await _wait(2.6)
+			await _shot("%d_overview" % (i + 1))
+			_game.stage.view.set_base_view(StreetRouteRules.View.DECISION)
+			await _wait(2.6)
+			_game.stage.view.select(str(_path[i]))
 		await _wait(0.6)
 		_begin("%d %s in" % [i + 1, kind])
 		_game.stage.view.select(str(_path[i]))
+		if _args.has("shots"):
+			for at: float in [0.5, 1.0]:
+				await _wait(at - (_now - _from))
+				if _game.stage.moving():
+					await _shot("%d_%s_%03d" % [i + 1, kind, roundi(at * 100.0)])
 		await _rest()
 		_end()
 		await _wait(hold)
+		if _args.has("shots"):
+			await _shot("%d_%s_page" % [i + 1, kind])
 		while _game.gs != null and _game.gs.c.screen != BCampaignState.SCREEN_NETRUN:
 			var screen := _game.gs.c.screen
 			if not screen in BCampaignSession.STREET_SCREENS:
@@ -119,6 +137,8 @@ func _walk() -> void:
 				await _wait(3.0)
 				return
 			var move := _pilot.next_move(BJumpDriver.NETRUN_BOSS)
+			if move == BJumpDriver.DEV_WIN and int(_args.get("lose", "0")) == i + 1:
+				move = BJumpDriver.DEV_LOSE
 			_begin("%d %s %s" % [i + 1, kind, move])
 			_game.apply_intent(move)
 			await _rest()
@@ -151,6 +171,13 @@ func _rest() -> void:
 
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+
+
+func _shot(as_name: String) -> void:
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(_args["shots"])
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_args["shots"], as_name])
+	print("WALK draws %s %d" % [as_name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 
 
 func _mark(what: String) -> void:

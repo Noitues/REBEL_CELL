@@ -1,7 +1,7 @@
 class_name ConfirmDialog
 extends Control
 ## A confirm: a terminal panel (`> CONFIRM // <TITLE>`, ART_BIBLE v2 §4.13, round 33
-## `abandon_dialog`) with the question and its body, a yellow vinyl sticker for the safe
+## `abandon_dialog`) with the question and its body, a white vinyl sticker for the safe
 ## answer (CANCEL) and a pink one for the committing verb (§2.10: two-sticker
 ## choice), each with its small terminal caption. Emits confirmed or cancelled and frees
 ## itself. Used for quitting, deleting saves and abandoning campaigns.
@@ -49,9 +49,9 @@ const FIT_SLACK := 2.0
 
 
 ## `question` comes translated (H24 S4: the dialog shows its words as given); the answers,
-## the title and the captions are keys, translated here. `body` (translated) goes under the
+## the title and the captions are keys, translated here. `body` goes under the
 ## question; `destructive` marks the panel CANNOT UNDO in HARM.
-func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL", title: String = "ARE YOU SURE?", # TR
+func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL", title: String = "ARE YOU SURE?",
 		body: String = "", destructive: bool = false, yes_note: String = "", no_note: String = "") -> void:
 	question_words = question
 	yes_word = yes_text
@@ -59,8 +59,7 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	var s := Settings.text_scale
 	custom_minimum_size = Vector2(DIALOG_W * minf(s, MAX_SCALE), 0)
 
-	TextDb.shown_as_given(self)
-	panel = _make_panel(tr(title), destructive)
+	panel = _make_panel(String(title), destructive)
 	add_child(panel)
 	panel.custom_minimum_size.x = custom_minimum_size.x  # W0 SCREENSFIX: the panel is as wide as the dialog, so centering the dialog centers the panel
 	panel.resized.connect(func() -> void: size = panel.size)  # the dialog is as big as its panel
@@ -107,7 +106,7 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", BUTTON_GAP)
 	room.add_child(row)
-	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_YELLOW)
+	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_SAFE)
 	no_button.name = "No"
 	no_button.pressed.connect(decline)
 	yes_button = _sticker(row, yes_text, yes_note, HudSkin.VINYL_PINK)
@@ -135,7 +134,7 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 	b.system_line = note
 	b.caption_room = CAPTION_ROOM * Settings.text_scale if note != "" else 0.0
 	b.tilt = -2.0
-	UiTip.note(b, tr(note) if note != "" else "")
+	UiTip.note(b, String(note) if note != "" else "")
 	b._fit_size()
 	row.add_child(b)
 	return b
@@ -226,8 +225,7 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	b.name = "Yes"
-	b.text = ("%s  %s" % [tr(word), key_hint]).strip_edges()
-	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.text = ("%s  %s" % [String(word), key_hint]).strip_edges()
 	b.theme_type_variation = UiTheme.TERMINAL_BUTTON
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UiTip.note(b, b.text)

@@ -37,11 +37,11 @@ func test_the_plan_step_names_the_target_and_the_next_stop() -> void:
 	var l: RaidStopMarksLayer = autofree(RaidStopMarksLayer.new())
 	var st: Array[Dictionary] = _st([RaidStopMarks.CUR, RaidStopMarks.NEXT, RaidStopMarks.HQ_END], [true, true, true])
 	l.name_stops = true
-	assert_eq(l.label_word(st[0]), tr("TARGET") + " A3", "TARGET A3")
-	assert_eq(l.label_word(st[1]), tr("THEN") + " C1", "THEN C1")
-	assert_eq(l.label_word(st[2]), tr("END . HQ"), "our HQ keeps END . HQ")
+	assert_eq(l.label_word(st[0]), "TARGET" + " A3", "TARGET A3")
+	assert_eq(l.label_word(st[1]), "THEN" + " C1", "THEN C1")
+	assert_eq(l.label_word(st[2]), "END . HQ", "our HQ keeps END . HQ")
 	l.name_stops = false
-	assert_eq(l.label_word(st[0]), tr("TARGET"), "other steps keep the role word")
+	assert_eq(l.label_word(st[0]), "TARGET", "other steps keep the role word")
 
 
 func test_a_lane_chip_sits_out_from_the_board_past_its_entry() -> void:

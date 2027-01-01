@@ -17,4 +17,4 @@ static func text(r: Dictionary) -> String:
 
 ## `fmt` translated, then filled with `args` (the translated format keeps its %d / %s).
 static func tr_fmt(fmt: String, args: Array) -> String:
-	return TranslationServer.translate(fmt) % args
+	return String(fmt) % args
