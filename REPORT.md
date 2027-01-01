@@ -5,7 +5,7 @@
 **Points 1 to 5:** foam in broad planes away from machines; walker in CAR FIRE with plates and hard steps of light; crust in plates with glowing cracks; dust of a ram ahead of the bumper in the street's colours; its sparks back past the truck, shorter and of uneven width, with a higher bounce.
 **Flash** (light / red, limit 25 %): FOAM 1.5 / 0, FLASHOVER 11.2 / 1.5, CAR FIRE 4.2 / 0.5, CRUSH 11.9 / 0.1, BOOMERANG 0.3 / 0.1. All measured at 24, films of 559e1f117.
 **Weak points I see:** in burning_1 the troopers stand waist-deep and no leg shows below (the foam is deeper there than what is drawn nearer). In sparks_carfire there are few sparks at that moment.
-**Raid set on 559e1f117:** running, the result follows above this entry. Frame time on a graphics card: not measured (none here).
+**Raid set on 559e1f117:** 22 scripts, 352 tests, 0 failing. Frame time on a graphics card: not measured (none here).
 
 # CONTACT, second round: 8f9461eea (on hub 33, 4e4bc53d4) - A and B are mended, clock can take it
 
