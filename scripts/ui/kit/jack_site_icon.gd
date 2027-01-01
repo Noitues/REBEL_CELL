@@ -8,6 +8,9 @@ extends Control
 const PIPS_SHARE := 0.22
 const PIP_SCALE_PER_PX := 0.03
 
+## `CityMapOverlay`, asked for when it draws: Fx has this icon from the start, the map is not needed for the title.
+const MAP := "res://scripts/ui/kit/city_map_overlay.gd"
+
 var tier: int = 0
 var color: Color = Palette.NET_CYAN
 
@@ -32,5 +35,6 @@ func _draw() -> void:
 	var side := minf(size.x, size.y)
 	var pips := side * PIPS_SHARE
 	var r := (side - pips) * 0.5
-	CityMapOverlay.draw_icon(self, CityMapOverlay.KIND_TIER, Vector2(size.x * 0.5, r), r, color, CityMapOverlay.tier_text(tier))
-	CityMapOverlay.draw_tier(self, Vector2(size.x * 0.5, side - pips * 0.4), tier, color, side * PIP_SCALE_PER_PX)
+	var map: Variant = load(MAP)
+	map.draw_icon(self, map.KIND_TIER, Vector2(size.x * 0.5, r), r, color, map.tier_text(tier))
+	map.draw_tier(self, Vector2(size.x * 0.5, side - pips * 0.4), tier, color, side * PIP_SCALE_PER_PX)

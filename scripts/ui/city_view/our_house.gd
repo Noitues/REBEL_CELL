@@ -186,9 +186,9 @@ func _inside() -> ArrayMesh:
 		k.box(at.call(w - 0.6, y, 0.3), at.call(w, y + 0.07, 3.4), s.PROP, look.dark * 1.6)
 		for i in 5:
 			var z := 0.45 + 0.58 * i
-			var tall := 0.22 + 0.34 * RaidBoardEffects.luck(roundi(y * 10.0) + i)
-			if RaidBoardEffects.luck(roundi(y * 7.0) + i * 3 + 1) > 0.25:
-				k.box(at.call(w - 0.5, y + 0.07, z), at.call(w - 0.1, y + 0.07 + tall, z + 0.42), s.PROP, (look.cloth if i % 2 == 0 else look.crate) * (0.8 + 0.7 * RaidBoardEffects.luck(i + 40)))
+			var tall := 0.22 + 0.34 * CityLuck.of(roundi(y * 10.0) + i)
+			if CityLuck.of(roundi(y * 7.0) + i * 3 + 1) > 0.25:
+				k.box(at.call(w - 0.5, y + 0.07, z), at.call(w - 0.1, y + 0.07 + tall, z + 0.42), s.PROP, (look.cloth if i % 2 == 0 else look.crate) * (0.8 + 0.7 * CityLuck.of(i + 40)))
 	k.box(at.call(w - 1.2, 0.95, 4.4), at.call(w, 1.03, 6.8), s.PROP, look.crate)
 	for z: float in [4.5, 6.6]:
 		k.box(at.call(w - 1.1, 0.0, z), at.call(w - 1.0, 0.95, z + 0.1), s.PROP, look.dark)

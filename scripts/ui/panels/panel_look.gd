@@ -3,6 +3,9 @@ extends Resource
 ## Look of the panels always within reach (docs/storyboards/transitions/group_panels.md). Pixels are those of a 1280 x 720 screen. How
 ## long they take is in ui_motion.tres (panel_open, panel_switch, panel_close).
 
+## The group every `PanelLayer` is in: for who has to find them without knowing the class (Fx, RunManager).
+const LAYERS := &"panel_layers"
+
 @export_group("Tabs")
 ## The fixed place of the three stickers, proven free in every mode.
 @export var tabs_at := Rect2(926, 0, 152, 52)

@@ -69,7 +69,7 @@ func draws(layer: StringName, on: Control) -> void:
 		var told := marks._told_trap(t)
 		if not (t["twin"] or t["wired"]) or told.get("hide", false):
 			continue
-		var at: Vector2 = marks._at(n) + told.get("by", Vector2.ZERO)
+		var at: Vector2 = marks.fan.at(n) + told.get("by", Vector2.ZERO)
 		on.draw_set_transform(at * Vector2(0.0, 1.0 - flat), 0.0, Vector2(1.0, flat))
 		var r := view.look.trap_px * marks.k()
 		if layer == &"over":

@@ -29,7 +29,7 @@ const STOP_R := 13.0
 const NEXT_R := 17.0
 const STOPS_OFF := 1.4
 ## Past a sign it does not go to it makes a bow, so far off its middle (in its size).
-const BOW := 1.45
+const BOW := 2.05
 ## So far (px) its point stays off the plate under the site's sign.
 const PLATE_OFF := 12.0
 
@@ -432,9 +432,21 @@ func enters(t: int) -> Vector2:
 
 ## How far (px) `p` is from the nearest way they still have before them on the map; INF without one.
 func off(p: Vector2) -> float:
-	var out := INF
+	return off_lines(p, ahead())
+
+
+## The ways they still have before them on the map (px). Whoever asks for many places reads them once.
+func ahead() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
 	for q in _lines:
-		var px := at_sign(_pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"]))), int((q["way"] as Array).back()) if not (q["way"] as Array).is_empty() else -1)
+		out.append(at_sign(_pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"]))), int((q["way"] as Array).back()) if not (q["way"] as Array).is_empty() else -1))
+	return out
+
+
+## How far (px) `p` is from the nearest of `lines`; INF without one.
+static func off_lines(p: Vector2, lines: Array[PackedVector2Array]) -> float:
+	var out := INF
+	for px in lines:
 		for i in range(1, px.size()):
 			out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, px[i - 1], px[i])))
 	return out

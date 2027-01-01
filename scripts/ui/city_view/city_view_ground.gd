@@ -89,7 +89,7 @@ func _init(p_look: CityViewLookData) -> void:
 ## spot as grey level less 1 (0: nobody's), laid over the square `from` to `to` (metres).
 func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2) -> void:
 	camera.viewport = screen
-	CityMeshes.of_session().open(path, RaidBoardView.LOOK)
+	CityMeshes.of_session().open(path, load(RaidBoardLookData.CONFIG_PATH) as RaidBoardLookData)
 	var far := CityMeshes.of_session().borrow_far()
 	var meshes := {"soil": far.soil, "road": far.road}
 	_map = map.get_image()
@@ -180,8 +180,8 @@ func set_places(model: CityViewModel) -> void:
 	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])
-			var turn := RaidBoardEffects.luck(i + 5) * TAU
-			p += Vector2.from_angle(turn) * lerpf(120.0, 480.0, RaidBoardEffects.luck(i + 61))
+			var turn := CityLuck.of(i + 5) * TAU
+			p += Vector2.from_angle(turn) * lerpf(120.0, 480.0, CityLuck.of(i + 61))
 			at.append(Vector3(p.x, p.y, 0.4))
 	_smoke.multimesh.instance_count = 0
 	GlLight.fill(_smoke.multimesh, at.size())
@@ -194,7 +194,7 @@ func set_places(model: CityViewModel) -> void:
 		if at[i].z == FIRE:  # its foot is not the middle of the picture of it: that leans
 			foot += face.x * look.smoke_size.x * look.metre * k * LEANS - Vector3.UP * 34.0 * look.metre
 		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), foot))
-		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), minf(at[i].z, 1.0), 1.0 if at[i].z == FIRE else 0.0, 0))
+		_smoke.multimesh.set_instance_custom_data(i, Color(CityLuck.of(i + 3), minf(at[i].z, 1.0), 1.0 if at[i].z == FIRE else 0.0, 0))
 
 
 ## How much of the scar of place `id` and of the smoke over it is there, 0 to 1 (`set_places` shows all of it).
@@ -209,7 +209,7 @@ func set_scar(id: int, share: float) -> void:
 
 ## How large the thick column of smoke number `i` is.
 func _thick(i: int) -> float:
-	return lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * 1.5
+	return lerpf(0.6, 1.0, CityLuck.of(i + 17)) * 1.5
 
 
 ## How much of what only the map shows is there: our quarters' hues, the line round our ground, the scars (0 to 1).

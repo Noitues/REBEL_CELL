@@ -7,7 +7,7 @@ The camera and the map stay. While the card burns, whoever it ends **rises out o
 | -0.1 to 0.2 | A bolt from the burning card into its chest |
 | 0.0 | Its visor and its sign go out |
 | 0.15 to 0.4 | Its knees give |
-| 0.68 | It lies; the map jumps |
+| 0.68 | It lies, beside the sign of the trap: its shadow has run out under it, dust shoots out flat on both sides, the map jumps. Until now the card has been burning in the picture |
 | 0.78 | Only now it breaks into 0s and 1s, and their red way passes on to the next machine, which grows |
 
 With reduced motion there is none of it.

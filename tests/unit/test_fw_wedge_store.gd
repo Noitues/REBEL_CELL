@@ -69,3 +69,33 @@ func test_a_wheel_leaves_the_kits_own_picture_as_it_was() -> void:
 	for w in FwWedgeStore.ours(wheel.state):
 		w["angle_deg"] = float(w["angle_deg"]) + 30.0
 	assert_eq(var_to_str(FwKit.still_state("idle")), before)
+
+
+func test_the_blurred_icon_is_the_sheet_times_its_strength() -> void:
+	FwWedgePaint._mists.erase("HEAL")
+	FwWedgePaint.mist_ahead("HEAL")
+	var got := FwWedgePaint._mist("HEAL").get_image()
+	assert_true(FwWedgePaint.is_mist_ready("HEAL"))
+	var px := FwKit.pixels("textures/mist_HEAL.png")
+	var k := float((FwKit.json("textures/mist.json")["sprites"]["HEAL"] as Dictionary)["alpha_scale"])
+	assert_eq(Vector2i(got.get_width(), got.get_height()), Vector2i(px["w"], px["h"]))
+	var data := got.get_data()
+	var off := 0
+	for i in int(px["w"]) * int(px["h"]):
+		off += int(data[i * 4 + 3] != roundi(float((px["d"] as PackedByteArray)[i * 4]) * k) or data[i * 4] != 255)
+	assert_eq(off, 0)
+	assert_null(FwWedgePaint._mist("NO_SUCH_TYPE"))
+
+
+func test_one_ring_under_two_names_is_drawn_once() -> void:
+	var svg := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"8\"><rect width=\"8\" height=\"8\" fill=\"#fff\"/></svg>"
+	for named: String in ["test_a", "test_b"]:
+		FwKit.generated["vector/wheel/%s/hub.svg" % named] = svg
+	FwKit.generated["vector/wheel/test_c/hub.svg"] = svg.replace("#fff", "#f00")
+	var one := FwKit.layer("test_a", "hub")
+	assert_not_null(one)
+	assert_eq(FwKit.layer("test_b", "hub"), one)
+	assert_ne(FwKit.layer("test_c", "hub"), one, "another ring is another picture")
+	for named: String in ["test_a", "test_b", "test_c"]:
+		FwKit.generated.erase("vector/wheel/%s/hub.svg" % named)
+		FwKit.prune_generated("vector/wheel/%s/" % named)

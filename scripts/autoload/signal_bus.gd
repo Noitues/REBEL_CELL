@@ -1,5 +1,5 @@
 extends Node
-## SignalBus autoload: global event bridge only (TECH_SPEC §3). It holds no state.
+## SignalBus autoload: global event bridge only (TECH_SPEC §3). It holds no state of the game.
 ## Views connect here to animate what the core reports; core code never touches it.
 
 ## Campaign Heat changed (CampaignState is the source of truth; this is a notification).
@@ -19,3 +19,6 @@ signal scene_change_requested(scene_path: String)
 ## SaveService wrote or failed to write a file.
 signal save_completed(path: String)
 signal save_failed(path: String, error: int)
+
+## When the game's first line ran: milliseconds after the program began (`StartTimes`).
+var began := Time.get_ticks_msec()

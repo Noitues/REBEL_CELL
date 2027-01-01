@@ -18,8 +18,8 @@ const NOTE_AT := Vector2(180.0, 26.0)
 const NOTE_W := 210.0
 const NOTE_PAD := 11.0
 const NOTE_LEAST := 104.0
-const NOTE_MOST := 216.0
-const NOTE_STEPS := 5
+const NOTE_MOST := 250.0
+const NOTE_STEPS := 2
 const LIFT := 1.12
 const TILT := 0.05
 ## The tag's knot under the one for sale: from its foot on the left.
@@ -154,7 +154,7 @@ func _write(p: Panel, s: Dictionary, less: int) -> float:
 	var y := NOTE_PAD
 	var title: String = s["title"]
 	var says: String = s["text"]
-	for row: Array in [[title, UiTheme.LABEL + 2, Palette.INK], [says, UiTheme.CAPTION + 1, Palette.INK], [s.get("foot", ""), UiTheme.CAPTION, Palette.PAPER_INK_SOFT]]:
+	for row: Array in [[title, UiTheme.LABEL + 2, Palette.INK], [says, UiTheme.BODY, Palette.INK], [s.get("foot", ""), UiTheme.BODY, Palette.PAPER_INK_SOFT]]:
 		if String(row[0]) == "":
 			continue
 		var px := UiTheme.font_px(row[1]) - less

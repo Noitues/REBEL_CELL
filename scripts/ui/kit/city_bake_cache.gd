@@ -161,6 +161,10 @@ static func clear() -> void:
 	_keep.clear()
 
 
+static func _static_init() -> void:
+	ExitJobs.add(shutdown, true)
+
+
 ## ANIM-R2 R10: the game is quitting (or a test resets): every running build is told to stop
 ## and joined (its slices end within a few lots), its painter, slices and viewport freed;
 ## queued bakes are dropped; then `clear()`. Safe to call twice.

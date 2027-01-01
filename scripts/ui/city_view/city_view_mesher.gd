@@ -130,7 +130,7 @@ func _cut(poly: PackedVector2Array, salt: int, deep: int) -> Array[PackedVector2
 	var area := absf(_area(poly))
 	if area < SCRAP:
 		return out
-	var luck := RaidBoardEffects.luck(salt * 7 + deep * 131)
+	var luck := CityLuck.of(salt * 7 + deep * 131)
 	if deep > 7 or area < lerpf(LEAST, MOST, luck * luck):
 		out.append(poly)
 		return out
@@ -139,7 +139,7 @@ func _cut(poly: PackedVector2Array, salt: int, deep: int) -> Array[PackedVector2
 	for p in poly:
 		box = box.expand(_in(p, d))
 	var far := box.size.length() + 10.0
-	var share := lerpf(0.36, 0.64, RaidBoardEffects.luck(salt * 11 + deep * 17 + 5))
+	var share := lerpf(0.36, 0.64, CityLuck.of(salt * 11 + deep * 17 + 5))
 	var one: Rect2
 	var two: Rect2
 	if box.size.x > box.size.y:
@@ -176,28 +176,28 @@ func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> bool:
 		return false  # a yard, a square
 	IdSort.sort_ids(found)
 	var tall := found[int(found.size() * 0.8)] / 60.0
-	var up := 12.0 + 24.0 * tall * lerpf(0.45, 1.5, RaidBoardEffects.luck(n + 9))
+	var up := 12.0 + 24.0 * tall * lerpf(0.45, 1.5, CityLuck.of(n + 9))
 	var crowd := 0.0
 	for p in SKYLINES:
 		crowd = maxf(crowd, 1.0 - box.get_center().distance_to(p) / SKYLINE)
 	up = minf(up, LOW if crowd <= 0.0 else TOWER - 1.0)
 	var heart := CityQuarters.build().heart(box.get_center())
 	if heart.x > 0.0:
-		up = maxf(up, lerpf(HEARTS.x, HEARTS.y, heart.y * heart.y) * lerpf(0.55, 1.0, heart.x) * lerpf(0.6, 1.15, RaidBoardEffects.luck(n + 9)))
+		up = maxf(up, lerpf(HEARTS.x, HEARTS.y, heart.y * heart.y) * lerpf(0.55, 1.0, heart.x) * lerpf(0.6, 1.15, CityLuck.of(n + 9)))
 		if box.get_center().distance_to(GenomeCore.SITE) < CORE_CLEAR.x:
 			up = minf(up, CORE_CLEAR.y)
-	if tall > 1.25 and RaidBoardEffects.luck(n + 41) < (TOWERS.x if crowd > 0.0 else TOWERS.y):
-		up = minf(TALLEST, 80.0 * tall * lerpf(0.9, 1.4, RaidBoardEffects.luck(n + 9)))
+	if tall > 1.25 and CityLuck.of(n + 41) < (TOWERS.x if crowd > 0.0 else TOWERS.y):
+		up = minf(TALLEST, 80.0 * tall * lerpf(0.9, 1.4, CityLuck.of(n + 9)))
 	for poly in Geometry2D.offset_polygon(_turned(piece), -GAP, Geometry2D.JOIN_MITER):
 		if absf(_area(poly)) < SCRAP * 0.6:
 			continue
 		_whose(poly, up, n)
 		if up < TOWER:
 			_box(poly, 0.0, up)
-			if up > 26.0 and RaidBoardEffects.luck(n + 77) < 0.5:
-				_set_back(poly, up, up + lerpf(9.0, 24.0, RaidBoardEffects.luck(n + 3)), 0.24)
+			if up > 26.0 and CityLuck.of(n + 77) < 0.5:
+				_set_back(poly, up, up + lerpf(9.0, 24.0, CityLuck.of(n + 3)), 0.24)
 			continue
-		var foot := lerpf(18.0, 38.0, RaidBoardEffects.luck(n + 31))
+		var foot := lerpf(18.0, 38.0, CityLuck.of(n + 31))
 		_box(poly, 0.0, foot)
 		var slim := _set_back(poly, foot, up, 0.2)
 		if slim.size() > 2 and up > 140.0:

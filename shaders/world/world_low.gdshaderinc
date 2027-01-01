@@ -96,7 +96,7 @@ vec3 wl_house(vec3 col, vec2 uv, vec2 size, vec2 mid, float wide, float wl_up, f
 		if (core > 0.15 && two > 0.6 && wide > 14.0) now = mix(now, teal * 0.9, wl_cross(mid, wide * 0.5) * core);
 		else if (core > 0.15) now += teal * 0.35 * core * step(uv.x, 1.6) * step(0.45, one);
 	}
-	return mix(col, now, low_eye) * (1.0 + core_ours.x * core_ours.y * power);
+	return mix(col, now, min(low_eye, 1.0 - on_map)) * (1.0 + core_ours.x * core_ours.y * power * (1.0 - on_map)); // a won city from afar is lit as on the map
 }
 
 // A road: `uv` metres along, -1 to 1 across; `p` world x, z; `eye` world x, z.
@@ -121,5 +121,5 @@ vec3 wl_road(vec3 col, vec2 uv, vec2 p, vec2 eye, float seed, float big, vec3 hu
 	now += vec3(1.0, 0.9, 0.7) * some * (pair * smoothstep(soft, 0.0, abs(f - 13.9)) * 1.6 + 0.32 * smoothstep(0.42, 0.1, lane) * step(14.2, f) * smoothstep(28.0, 14.0, f));
 	now += vec3(1.0, 0.09, 0.05) * some * (pair * smoothstep(soft, 0.0, abs(f - 8.8)) * 1.5 + 0.28 * smoothstep(0.36, 0.1, lane) * step(f, 8.6) * smoothstep(1.0, 8.6, f));
 	now = mix(now, col * 0.5, smoothstep(2.5, 9.0, m)); // too far off for lamps
-	return mix(col, now, low_eye) * (1.0 + core_ours.x * core_ours.y * power);
+	return mix(col, now, min(low_eye, 1.0 - on_map)) * (1.0 + core_ours.x * core_ours.y * power * (1.0 - on_map)); // a won city from afar is lit as on the map
 }

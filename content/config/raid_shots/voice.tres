@@ -6,7 +6,7 @@
 ; BLACKOUT on the map. DARK_MAP: seconds until it is at the first of them, DARK_ON_MAP to its edge; DARK_BLOCK: metres of a block that goes at once, DARK_HOUSE: the same from close. SIGN_TORCH, SIGN_WIDE: the torch of a sign (px at 1080, radians), SIGN_SWEEP so far to each side, SIGN_SWEEPS seconds there and back.
 ; STRAY_AFTER: seconds after the first torch one walks into another, STRAY_TAKES; STRAY_KNOCK: px that one is knocked, STRAY_REACH: px they may stand apart, STRAY_BURST; the others sway STRAY_SWAY px for STRAY_ALL.
 ; BOX_FITS: seconds from one fit of the burning box to the next, BOX_LIGHT, BOX_REACH, BOX_LIT_HIGH: how strong, how far (metres), from how high; BOX_STREET: the same light on the road; BOX_BACK: metres it starts back.
-; TORCH_LIT: how much its own torch lights it, TORCH_SWINGS (radians) every TORCH_SWEEP seconds; TORCH_MISSES: from how straight at us on it flares, from TORCH_SMALL to TORCH_FLARE metres; TORCH_LONG, TORCH_FALLS, TORCH_BEAM: its beam; TORCH_PALE, TORCH_HOT: its colour. FEEL_STOOP: radians it bends.
+; TORCH_LIT: how much its own torch lights it, TORCH_SOON: from close the others have theirs on so long after the dark is over them; TORCH_SWINGS (radians) every TORCH_SWEEP seconds; TORCH_MISSES: from how straight at us on it flares, from TORCH_SMALL to TORCH_FLARE metres; TORCH_LONG, TORCH_FALLS, TORCH_BEAM: its beam; TORCH_PALE, TORCH_HOT: its colour. FEEL_STOOP: radians it bends.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -385,6 +385,7 @@ numbers = Dictionary[StringName, float]({
 &"DARK_ON": 0.25,
 &"BLACK": 0.3,
 &"TORCH_APART": 0.15,
+&"TORCH_SOON": 0.06,
 &"TORCH_ALL": 0.4,
 &"TORCH_ON": 0.12,
 &"TORCH_LIT": 0.35,
