@@ -699,7 +699,7 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 			assert_gt((view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]), 20.0, "it has run at the commander")
 			assert_true(part._broke and not part._shield.up(), "its shield has burst before the name is there")
 			assert_true(view.stage.figures.blows.struck(6), "and the shot strikes home")
-			if part._t > part._fires() + part._n(&"SHIELD_HOLDS") + part._n(&"REAR_TAKES"):
+			if part._t > part._fires() + part._home() + part._n(&"REAR_TAKES"):
 				assert_gt(part._rearing(), 0.99, "it has shied back")
 				back = true
 			assert_eq(star, 1.0, "its star is hollow")
@@ -737,6 +737,8 @@ func test_the_shield_of_a_mutiny_stands_between_them_until_it_bursts() -> void:
 			var at := part._shield.struck_at()
 			assert_between((at - gun).dot((star - gun).normalized()) / gun.distance_to(star), 0.1, 0.9, "it stands between them")
 			assert_false(part._broke)
+		if part._t < INF and (part._shield.up() or part._broke and not part._holed):
+			assert_eq(view.stage.figures.blows.hole(6), Vector3.INF, "its hull is whole until the shield has burst")
 	assert_gt(held, 10)
 	assert_eq(view.stage.near(), 0.0)
 	assert_false(part._shield.up() or part._shield.burst(), "nothing of it is left on the map")

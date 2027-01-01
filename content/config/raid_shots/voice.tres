@@ -229,6 +229,7 @@ numbers = Dictionary[StringName, float]({
 &"SPARK_EVERY": 0.22,
 &"SHIELD_COMES": 0.15,
 &"SHIELD_HOLDS": 0.42,
+&"HOME_AFTER": 0.06,
 &"SHIELD_FLASH": 0.45,
 &"SHIELD_SHARD": 0.9,
 &"SHIELD_OUT": 1.6,
