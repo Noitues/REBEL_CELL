@@ -1,5 +1,11 @@
 # Reports of group "answer", newest first
 
+## Hub 33 (`4e4bc53d4`) has the vanishing signs: please take `6b174061a`. My branch sits on hub 33 now: `2e694196f`
+
+- **Hub 33 went out without the cure.** At every jolt up or to the left all signs on the raid map are gone for one or two pictures. `6b174061a` (one line, one test) goes on top of it without a conflict.
+- **`2e694196f`** = hub 33 + that cure + your five small lists (described below). Against hub 33 only the files of those changes differ. STAMPEDE's single blink is left as it is.
+- **Pairs** against hub 33 are being made now: same names in `boards/batch34/` with `_hub33`. After them the raid set and the pre-check run on `2e694196f`; the earlier run on `d5878bfe3` was stopped for it, without a result. The results come here.
+
 ## FIRST, for 33: signs vanish for a picture in eb87ef0fc; the cure is `6b174061a`. And your list for 34, built: `d5878bfe3`
 
 **1. A fault in the joined board `eb87ef0fc` (also in my `0b18b513f`).** Whenever a jolt moves the map up or to the left, all signs on it (units, sites, traps, posts) are gone for one or two pictures: as the KILL SWITCH machine lands, and each time a ROADBLOCK is set down. Cause: the sheets the signs are drawn on had no size, and the engine leaves such a one out once its corner is off the screen. **Cure: one line and a test, commit `6b174061a`, alone on top of `eb87ef0fc`.** End has been told by message. My message to you about it was refused by the system (this session would have to be confirmed on a trusted device), so it stands here.
