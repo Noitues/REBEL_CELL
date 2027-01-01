@@ -6,7 +6,7 @@ extends RefCounted
 ## Its clock comes from RaidBoardHold; without it, and with less motion, everything is as it ends.
 
 const BEAD := Vector2(6.5, 17.0)
-## Beads on the map: how far apart, how big, and their dark rim (px).
+## Beads on the map: how far apart, how big, and their pale rim (px): never a dark ground under them.
 const APART := 10.0
 const ROUND := 4.2
 const RIM := 6.0
@@ -38,9 +38,9 @@ const TICK_WIDE := 0.66
 const TICK_GAP := 0.38
 ## Who stands this near to the line it points along (radii) is in its way, and its tip stays so far from the middle of the next one.
 const TICK_CLEAR := 1.2
-const TICK_OFF := 1.3
+const TICK_OFF := 2.1
 ## With less room than this (radii) there is no point.
-const TICK_LEAST := 0.2
+const TICK_LEAST := 0.4
 ## The second point, which POWER adds, comes out so far (radii) behind the first one.
 const TICK_AGAIN := 0.62
 const BAR_THICK := 0.24
@@ -320,7 +320,7 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 	var flick := late >= 0.0 and late < look.number(&"HOLD_POWER_LIGHT")
 	if shown > most:
 		var grown := COUNTED * (_come(new) if fresh and pops else 1.0) * (1.25 if popping or flick else 1.0)
-		on.draw_circle(at, rim * grown, Palette.VINYL_INK, true, -1.0, true)
+		on.draw_circle(at, rim * grown, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		on.draw_circle(at, big * grown * 1.15, c, true, -1.0, true)
 		var font := Palette.display()
 		var px := maxi(1, roundi(big * grown * 2.0))
@@ -340,7 +340,7 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 			s = _come(late) * (1.25 if flick else 1.0)
 		if s <= 0.0:
 			continue
-		on.draw_circle(p, rim * s, Palette.VINYL_INK, true, -1.0, true)
+		on.draw_circle(p, rim * s, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		on.draw_circle(p, big * s, c, true, -1.0, true)
 		if i == n - 1 and flick:
 			_bolt(on, p, big, late)
@@ -439,13 +439,7 @@ func under_models(on: CanvasItem) -> void:
 		if int(held["hold"]) <= 0:
 			_burst(on, _was[id], at, BEAD.y * 0.46 * k, BEAD.x * 0.56 * k, _free_since(u))
 			continue
-		var n := mini(int(look.number(&"HOLD_BEADS")), int(held["hold"]))
-		if n == int(held["hold"]):
-			var pill := Vector2((n - 1) * BEAD.y * 0.23, 0) * k
-			for end: Vector2 in [-pill, pill]:
-				on.draw_circle(at + end, BEAD.x * k, Palette.VINYL_INK, true, -1.0, true)
-			on.draw_line(at - pill, at + pill, Palette.VINYL_INK, BEAD.x * 2.0 * k)
-		_row(on, u, held, at, BEAD.y * 0.46 * k, BEAD.x * 0.56 * k, BEAD.x * 0.8 * k, true)
+		_row(on, u, held, at, BEAD.y * 0.46 * k, BEAD.x * 0.56 * k, BEAD.x * 0.78 * k, true)
 
 
 ## The commander's order: a red ring that runs from its star to those it frees, and no further.

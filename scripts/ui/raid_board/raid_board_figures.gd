@@ -82,7 +82,6 @@ const ACT_TAKES := 0.12
 const PLAYS_FAST := 20.0
 const SHOP_FAST := 3.0
 ## So much of the light of a shop is the night's own on a machine in a BLACKOUT.
-const NIGHT := 0.7
 const CARRIES := "CARRIES"
 const WATCHES := "WATCHES"
 ## How far (radians) a unit turns to a danger at most, and how near (its own heights) one is that is under its own foot.
@@ -223,6 +222,18 @@ func muzzle(id: int) -> Vector3:
 	return (_bodies[id].get_node("Model/arm") as Node3D).global_transform * MUZZLE
 
 
+## The ankle (world) of foot `i` of unit `id` as it stands now (as in RaidBoardRig.FEET); Vector3.INF when it has none.
+func ankle(id: int, i: int) -> Vector3:
+	if not _bodies.has(id):
+		return Vector3.INF
+	var feet: Array = RaidBoardRig.FEET.get(_states[id]["kind"], [])
+	var shin := "shin%d" % i
+	var rest: Dictionary = _states[id]["rest"]
+	if i >= feet.size() or not rest.has(shin):
+		return chest(id) * Vector3(1.0, 0.3, 1.0)
+	return (_bodies[id].get_node("Model/" + shin) as Node3D).global_transform * ((feet[i] as Vector3) - (rest[shin] as Vector3)).lerp(Vector3.ZERO, 0.45)
+
+
 ## The middle (world) of unit `id` as it stands now; Vector3.INF when it has no model.
 func chest(id: int) -> Vector3:
 	return (_bodies[id].get_node("Model/body") as Node3D).global_position if _bodies.has(id) else Vector3.INF
@@ -283,18 +294,22 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _where(st, "lamp", q["at"], _lamp_by))
 		mat.set_shader_parameter(&"fire_spots", fires)
-		mat.set_shader_parameter(&"strike", strike)
+		mat.set_shader_parameter(&"strike", Vector4(strike.x, strike.y, strike.z, strike.w * float(q.get("heeds", 1.0))))
 		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
 		var shop := _shop_by(id, st, int(u["corner"]) if u.has("corner") else id, u["dark"], delta)
 		mat.set_shader_parameter(&"shop", shop)
-		if glows:
-			mat.set_shader_parameter(&"door_at", glow_at)
-			mat.set_shader_parameter(&"door_color", Vector3(glow_color.r, glow_color.g, glow_color.b))
+		if glows or q.has("glow_at") or st.get("own_glow", false):  # a light of its own goes before the one in the street
+			var tone: Color = q.get("glow_color", glow_color)
+			mat.set_shader_parameter(&"door_at", q.get("glow_at", glow_at))
+			mat.set_shader_parameter(&"door_color", Vector3(tone.r, tone.g, tone.b))
+			st["own_glow"] = q.has("glow_at")
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
 		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else float(q.get("dim", 1.0)) * float(q.get("dims", 1.0)))
+		if q.has("blind"):  # its visor and its lamps are out
+			mat.set_shader_parameter(&"dark", q["blind"])
 		st["soot"] = maxf(st["soot"], float(q.get("soot", 0.0)))
 		if st["soot"] > 0.0:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")).lerp(look.soot_stain, float(q.get("charred", 0.0))), st["soot"]))
@@ -716,9 +731,9 @@ func _shop_by(id: int, st: Dictionary, corner: int, dark: bool, delta: float) ->
 	var by := corner if corner >= 0 else id
 	var tone: Color = look.tubes[floori(RaidBoardEffects.luck(by * 7 + 3) * look.tubes.size()) % look.tubes.size()].srgb_to_linear()
 	if dark:
-		tone = look.dark.srgb_to_linear() * NIGHT
+		tone = Color(Palette.VINYL_INK, 1.0).darkened(1.0)  # the tubes are out
 	var to := Vector4(tone.r, tone.g, tone.b, 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
-	st["shop"] = (st["shop"] as Vector4).lerp(to, 1.0 if st["new"] else 1.0 - exp(-delta * SHOP_FAST)) if st.has("shop") else to
+	st["shop"] = (st["shop"] as Vector4).lerp(to, 1.0 if st["new"] or dark else 1.0 - exp(-delta * SHOP_FAST)) if st.has("shop") else to
 	var on: Vector4 = st["shop"]
 	return Vector4(on.x, on.y, on.z, on.w * low)
 
@@ -813,10 +828,16 @@ func _shone_on(at: Vector2, shine: PackedVector4Array) -> float:
 	return most
 
 
+## Where the head of unit `id` is in the world and how it is turned; the identity when it has none.
+func head_of(id: int) -> Transform3D:
+	var head := (_bodies[id] as Node3D).get_node_or_null("Model/head") as Node3D if _bodies.has(id) else null
+	return head.global_transform if head != null else Transform3D.IDENTITY
+
+
 ## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
 func _torch(q: Dictionary, near: float) -> void:
 	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and q.get("torch", q["look"]) != Vector2.ZERO and near > 0.5 and torches.size() < 12:
-		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22 * (1.0 - float(q.get("lit", 0.0))))
+		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * (0.0 if q.has("torch") else 0.22))
 		torches.append(Vector4(q["at"].x * look.metre, q["at"].y * look.metre, d.x, d.y))
 
 

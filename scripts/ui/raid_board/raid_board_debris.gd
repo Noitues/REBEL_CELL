@@ -62,6 +62,8 @@ static var _meshes: Dictionary[PackedScene, Mesh] = {}  # `mesh_of`
 var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0
+## The blow stays as it is (its light, its sparks): a name stands on it.
+var still := false
 var _clouds: Array[Dictionary] = []  # {node, mat, t}
 var _flashes: Array[Dictionary] = []  # the same
 var _showers: Array[Dictionary] = []  # of sparks, the same
@@ -141,8 +143,9 @@ func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3
 	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds})  # it is there with the blow
 
 
-## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment.
-func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
+## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment. With `to` (the way to the camera, 1 long) it stands
+## upright before what it lights.
+func flash(at: Vector3, share: float, tone: Color = look.impact, to: Vector3 = Vector3.ZERO) -> void:
 	if Settings.reduce_effects:
 		return
 	var node := MeshInstance3D.new()
@@ -153,6 +156,10 @@ func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FLASH
 	mat.render_priority = CRACK_ORDER
+	if to != Vector3.ZERO:
+		var right := Vector3.UP.cross(to).normalized()
+		node.basis = Basis(right, to, right.cross(to))
+		mat.render_priority = DUST_ORDER + 1
 	mat.set_shader_parameter(&"tone", tone)
 	node.material_override = mat
 	add_child(node)
@@ -161,7 +168,7 @@ func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 
 
 ## Foam is thrown up at world point `at` (on the street), where something runs into it or falls on it `along` (zero: straight down), `share` of a
-## machine's height wide and high; it leaps at once, stands `stays` seconds and sinks. With `stays` as long as the name it stands under the name.
+## machine's height wide and high; it leaps at once, stands `stays` seconds, and as long as the name does, and sinks.
 func splash(at: Vector3, share: float, along: Vector3 = Vector3.ZERO, stays: float = look.number(&"SPLASH_STAYS")) -> void:
 	if Settings.reduce_effects:
 		return
@@ -349,19 +356,30 @@ func heal(key: int) -> void:
 		_cracks.erase(key)
 
 
+## How fast `q`, which is `age` old (share of its life), goes on: all but still while a name stands on it, unless it was past its height before.
+func pace(q: Dictionary, age: float) -> float:
+	if not still:
+		q.erase("held")
+		return 1.0
+	if age < look.peak_age:
+		q["held"] = true
+		return 1.0
+	return look.peak_pace if q.has("held") else 1.0
+
+
 func advance(delta: float) -> void:
 	for crown in _splashes.duplicate():
-		if not crown.advance(delta):
+		if not crown.advance(delta, still):
 			_splashes.erase(crown)
 			crown.queue_free()
 	for q in _flashes:
-		q["t"] += delta
+		q["t"] += delta * pace(q, float(q["t"]) / FLASHING)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / FLASHING)
 		if float(q["t"]) >= FLASHING:
 			(q["node"] as Node).queue_free()
 	_flashes = _flashes.filter(func(q: Dictionary) -> bool: return float(q["t"]) < FLASHING)
 	for q in _showers:
-		q["t"] += delta
+		q["t"] += delta * pace(q, float(q["t"]) / SPARKING)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", q["t"])
 		if float(q["t"]) >= SPARKING:
 			(q["node"] as Node).queue_free()
@@ -377,13 +395,16 @@ func advance(delta: float) -> void:
 			q["t"] += delta
 			(q["mat"] as ShaderMaterial).set_shader_parameter(&"grown", clampf(float(q["t"]) / CRACKING, 0.0, 1.0))
 	for q in _stones:
-		q["t"] += delta
+		var step := delta
+		if q.has("born"):
+			step *= pace(q, (float(q["t"]) - float(q["born"])) / (LIE - float(q["born"])))
+		q["t"] += step
 		var b: Node3D = q["node"]
 		var low: float = float(q["size"]) * float(q["rest"]) + float(q["floor"])
 		if (q["v"] as Vector3) != Vector3.ZERO:
-			q["v"] += Vector3.DOWN * GRAVITY * delta
-			b.position += q["v"] * delta
-			b.rotation += q["spin"] * delta
+			q["v"] += Vector3.DOWN * GRAVITY * step
+			b.position += q["v"] * step
+			b.rotation += q["spin"] * step
 			if b.position.y < low and q["v"].y < 0.0:
 				b.position.y = low
 				q["v"] = Vector3.ZERO if absf(q["v"].y) < 24.0 else Vector3(q["v"].x * 0.5, -q["v"].y * BOUNCE, q["v"].z * 0.5)

@@ -52,9 +52,9 @@ func _init(look: RaidBoardLookData, big: float, along: Vector3, stays: float) ->
 	advance(0.0)
 
 
-## It goes on by `delta` seconds; false once it is gone.
-func advance(delta: float) -> bool:
-	_t += delta
+## It goes on by `delta` seconds, but does not sink while a name stands on it (`held`); false once it is gone.
+func advance(delta: float, held: bool = false) -> bool:
+	_t = minf(_t + delta, maxf(_t, _stays)) if held else _t + delta
 	var leaps := clampf(_t / _look.number(&"SPLASH_LEAPS"), 0.0, 1.0)
 	var up := 1.0 - pow(1.0 - leaps, 3.0)
 	var sunk := clampf((_t - _stays) / _look.number(&"SPLASH_SINKS"), 0.0, 1.0)

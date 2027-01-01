@@ -5,6 +5,8 @@ extends RefCounted
 
 ## A roadblock that a site covers is tried every so many metres along its street, and lies so far from its ends at least.
 const STEP := 12.0
+## It keeps so clear (px) of the sign and plate of a site.
+const GAP := 14.0
 
 var _stage: RaidBoardStage
 var _look: RaidBoardLookData
@@ -78,7 +80,7 @@ func _box(e: int) -> Rect2:
 
 func _find(e: int) -> Array[Vector2]:
 	var m := _model.middle(e)
-	var clear := (_look.site_px + _look.barrier_px * 0.5) * _k
+	var clear := (_look.site_px + _look.barrier_px * 0.5 + GAP) * _k
 	var most := minf(off_sites(_stage.pixel(m[0])), clear)
 	if most < clear:
 		var line := _model.course(e)

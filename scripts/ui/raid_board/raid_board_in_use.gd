@@ -48,8 +48,8 @@ func _init(p_model: RaidBoardModel) -> void:
 
 
 ## Works out `light` and `far` for frame `f`. `way`, `turning`, `ours`: the light of a street on their way, of one off it, of one with a piece
-## of ours. The street from each of them to its next stop has all of it.
-func see(f: Dictionary, way: float, turning: float, ours: float) -> void:
+## of ours. The street from each of them to its next stop has all of it, but one under the red line (`red`) no more than that.
+func see(f: Dictionary, way: float, turning: float, ours: float, red: float = 1.0) -> void:
 	light.fill(0.0)
 	far.clear()
 	if f.is_empty():
@@ -83,6 +83,11 @@ func see(f: Dictionary, way: float, turning: float, ours: float) -> void:
 	for u: Dictionary in f["units"]:
 		if not u["out"] and int(u["corner"]) >= 0 and int(u["hold"]) <= 0:
 			_shine(_next_street(u, ends, f), 1.0)
+	for q: Array in f["routes"]:
+		for i in range(1, q.size()):
+			var e := model.street_between(int(q[i - 1]), int(q[i]))
+			if e >= 0:
+				light[e] = minf(light[e], red)
 
 
 ## The street unit `u` takes next; -1: none. While we plan nobody has said it yet: then the first one of its way.

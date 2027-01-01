@@ -118,6 +118,10 @@ func test_foam_is_thrown_up_stands_and_goes() -> void:
 	debris.advance(0.9)
 	assert_eq(crown._mat.get_shader_parameter(&"up"), 1.0, "it has leapt up")
 	assert_eq(crown._mat.get_shader_parameter(&"sunk"), 0.0, "and stands as long as it was told to")
+	debris.still = true
+	debris.advance(5.0)
+	assert_eq(crown._mat.get_shader_parameter(&"sunk"), 0.0, "and as long as a name stands on it")
+	debris.still = false
 	debris.advance(0.2)
 	assert_gt(crown._mat.get_shader_parameter(&"sunk") as float, 0.0)
 	debris.advance(LOOK.number(&"SPLASH_SINKS"))

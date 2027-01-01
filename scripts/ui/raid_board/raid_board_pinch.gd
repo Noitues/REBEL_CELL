@@ -1,8 +1,8 @@
 class_name RaidBoardPinch
 extends RaidBoardPart
 ## A JAM alone, seen from close: it is about one of those it holds. The cars before and behind that one rush in on the green light; the one behind
-## takes its legs, the one before it stops at its knees with the headlights in its face, and between the two bumpers it beats on the hood. The rest
-## of the traffic is RaidBoardJam's. Its lists and times are in content/config/raid_shots/hold.tres. View only.
+## takes its legs, the one before it stops at its knees with the headlights in its face, and between the two bumpers it beats on the hood. Behind
+## each the next ones close up bumper to bumper, and the camera draws back to that queue. The rest of the traffic is RaidBoardJam's. Its lists and times are in content/config/raid_shots/hold.tres. View only.
 
 const FACED := "TROOPER"
 ## A car's lamps, in its lengths: how far to the side, how high, how far before its middle.
@@ -125,10 +125,14 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	_spot = view.marks.spots().get(_who, _at(u))
 	var street := _street(u)
 	var long := view.look.car_long * view.look.low_bulk
-	for q: Array in [[-1.0, 0.0, _n(&"PINCH_BEHIND")], [1.0, _n(&"PINCH_SECOND"), _n(&"PINCH_BEFORE")]]:
+	var line: Array[Array] = [[-1.0, 0.0, _n(&"PINCH_BEHIND")], [1.0, _n(&"PINCH_SECOND"), _n(&"PINCH_BEFORE")]]
+	for i in int(_n(&"PINCH_QUEUE")):
+		for k in 2:
+			line.append([line[k][0], float(line[k][1]) + _n(&"PINCH_CLOSES") * (i + 1), float(line[k][2]) + long * _n(&"PINCH_APART") * (i + 1)])
+	for q: Array in line:
 		var way := -street * float(q[0])
 		var to := _spot + street * float(q[0]) * (long * 0.5 + float(q[2]))
-		var node := view.stage.props.jam.stand_still([[to, way.rotated(_n(&"PINCH_SKEW") * float(q[0])), 20.0, RaidBoardJam.UP]] as Array[Array])
+		var node := view.stage.props.jam.stand_still([[to, way.rotated(_n(&"PINCH_SKEW") * float(q[0]) * (1.0 if _cars.size() < 2 else RaidBoardEffects.luck(_cars.size()) - 0.5)), 20.0, RaidBoardJam.UP]] as Array[Array])
 		node.multimesh.set_instance_custom_data(0, RaidBoardJam.told([to, way, 20.0, RaidBoardJam.UP], int(_n(&"PINCH_PAINT")) * (_cars.size() + 1)))
 		view.stage.add_to_city(node)
 		_cars.append({"node": node, "to": to, "way": way, "after": q[1]})
@@ -140,8 +144,9 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 
 ## No other car of the jam stands or comes through where these do.
 func _clear_the_way(street: Vector2, long: float) -> void:
-	var a := _spot - street * long * 1.6
-	var b := _spot + street * long * 1.6
+	var far := long * (1.1 + _n(&"PINCH_QUEUE") * _n(&"PINCH_APART"))
+	var a := _spot - street * far
+	var b := _spot + street * far
 	for q: Dictionary in view.stage.props.jam.piles.values():
 		var mm := (q["node"] as MultiMeshInstance3D).multimesh
 		for i in mm.instance_count:
@@ -188,9 +193,8 @@ func _drive() -> void:
 		node.visible = left < 1.0
 		if on >= 0.0 and i >= _touched:
 			_touched = i + 1
-			var at := (q["to"] as Vector2) + way * long * 0.5
-			view.stage.props.debris.sparks(view.stage.props.world(at, long * 0.2), SPARKS, Vector3(way.x, 0.4, way.y))
-			view.stage.props.debris.dust(view.stage.props.world(at), _n(&"PINCH_DUST"))
+			if i < 2:  # no dust: nothing may hide where they have it
+				view.stage.props.debris.sparks(view.stage.props.world((q["to"] as Vector2) + way * long * 0.5, long * 0.2), SPARKS, Vector3(way.x, 0.4, way.y))
 		if left >= 1.0:
 			continue
 		var mid := (q["to"] as Vector2) + by
@@ -205,7 +209,7 @@ func _drive() -> void:
 	var from: Vector2 = front["to"]
 	var on := smoothstep(-_n(&"PINCH_COMES"), 0.0, t - float(front["after"]))
 	view.stage.figures.glow_at = Vector4(from.x * view.look.metre, _n(&"PINCH_LIT_HIGH") * view.look.metre, from.y * view.look.metre, _n(&"PINCH_REACH") * view.look.metre)
-	view.stage.figures.glow_color = view.look.lamp.srgb_to_linear() * _n(&"PINCH_LIGHT") * on
+	view.stage.figures.glow_color = view.look.lamp.srgb_to_linear() * _n(&"PINCH_LIGHT") * on * lerpf(1.0, 0.4, smoothstep(0.0, 0.3, t))  # its legs keep their ink
 
 
 ## It has seen them come; its legs go from under it, over the hood before it; then it beats on that.
@@ -218,9 +222,10 @@ func stands(units: Dictionary, _delta: float) -> void:
 	q["at"] = _spot + street * _n(&"PINCH_SHOVES") * (1.0 - exp(-maxf(0.0, t) * 14.0))
 	q["look"] = street
 	q["aims"] = true
-	q["white"] = t >= 0.0 and t < view.look.hit_hold
 	if q["unit"]["kind"] != FACED:
+		q["white"] = t >= 0.0 and t < view.look.hit_hold  # one with legs keeps their ink: the light of the hit is enough
 		return
+	q["heeds"] = _n(&"PINCH_HEEDS")
 	if t < 0.0:
 		q["does"] = "DAZZLED"
 		q["since"] = maxf(0.0, t + _n(&"PINCH_SEES"))

@@ -28,7 +28,7 @@ const LOOP_PAST := 0.45
 ## The loop goes over the top of a container that is so high (own heights).
 const LOOP_OVER := 1.0
 ## Foam is blown off the road so far round one that comes down on machines (own heights), under this name.
-const BARE := 3.6
+const BARE := 2.3
 const BLOWN := &"crush"
 ## Who stands behind the truck is so dark: the truck is what is looked at.
 const BEHIND_IT := 0.62

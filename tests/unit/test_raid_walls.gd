@@ -851,7 +851,7 @@ func test_no_roadblock_lies_under_the_large_sign() -> void:
 			if marks.aimed_at(i) < 0:
 				continue
 			for e: float in marks.frame()["roadblocks"]:
-				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i), "%s: bar %d is free of the sign" % [q[0], e])
+				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i) * 1.3, "%s: bar %d is free of the sign and its crosshair" % [q[0], e])
 	assert_gt(moved, 0, "one has to")
 
 
@@ -938,13 +938,80 @@ func test_the_sign_of_the_site_keeps_its_place() -> void:
 				if marks.aimed_at(i) < 0 or marks.frame()["phase"] in ["crew", "done"] or marks._over_now or marks.site_r(i) <= marks.look.site_px * marks.k() * 1.01:
 					continue
 				var by := marks.off_corner(i)
-				assert_lte(maxf(absf(by.x), absf(by.y)), marks.ring_r(i) * 2.0 + 0.1, "%s %d" % [q[0], f])
+				assert_lte(maxf(absf(by.x), absf(by.y)), marks.ring_r(i) * 2.0 * RaidBoardSignPlace.MOST + 0.1, "%s %d" % [q[0], f])
 				by /= marks.k()  # all signs grow with the map
 				places[i] = places.get(i, by)
 				assert_almost_eq(by, places[i], Vector2.ONE * 0.1, "%s %d: it does not wander" % [q[0], f])
 		assert_gt(places.size(), 0)
 		on += int(places.values().has(Vector2.ZERO))
 	assert_gt(on, 0, "mostly it stands on its corner")
+
+
+## The red line ends before a roadblock at the site, not on it; the plate of the site keeps off the cards in the hand.
+func test_the_red_line_stops_before_a_roadblock() -> void:
+	var ends := 0
+	for raid: String in ["late", "middle", "last"]:
+		var view := _view(raid, 1)
+		view.event.off = true
+		var marks := view.marks
+		for f in range(1, view.model.frames.size(), 3):
+			view.show_frame(f, true)
+			if marks.frame()["phase"] in ["crew", "done"]:
+				continue
+			for way: Array in marks.frame()["routes"]:
+				var px := marks.route.at_sign(marks.route._pixels(way), int(way[-1])) if way.size() > 1 else PackedVector2Array()
+				if PencilShapes.length_of(px) < RaidBoardRoute.HEAD * 4.0 * marks.k():
+					continue
+				ends += 1
+				for e: float in marks.frame()["roadblocks"]:
+					assert_gt(px[-1].distance_to(marks.bar_at(int(e))[0]), RaidBoardRoute.HEAD * 0.4 * marks.k(), "%s %d: roadblock %d" % [raid, f, int(e)])
+			for i in (view.model.data["sites"] as Array).size():
+				var called: String = view.model.data["sites"][i]["name"]
+				if marks.aimed_at(i) >= 0 and marks.heaps.life_px(called) > 0.0 and marks.later.has_area() and not marks._over_now:
+					assert_false(marks.heaps.name_box(marks.site_pixel(i), called).intersects(marks.later.grow(4.0)), "%s %d: the plate is off the cards" % [raid, f])
+	assert_gt(ends, 5)
+
+
+## The place of the site's sign is looked for over several pictures: it is the one it would find at once, and then the sign goes there.
+func test_the_sign_looks_for_its_place_over_several_pictures() -> void:
+	var view := _view("last", 37)
+	var marks := view.marks
+	var i := range((view.model.data["sites"] as Array).size()).filter(func(n: int) -> bool: return marks.aimed_at(n) >= 0 and marks.off_corner(n) != Vector2.ZERO)[0] as int
+	var at_once := marks.off_corner(i)
+	marks._placed.clear()
+	marks._glides = true  # as when the camera comes down
+	assert_eq(marks.off_corner(i), Vector2.ZERO, "not found yet: on its corner")
+	var turns := 0
+	while not marks._placed.has(i) and turns < 100:
+		marks._process(0.02)
+		marks.off_corner(i)
+		turns += 1
+	assert_between(turns, 2, 20)
+	for n in 60:
+		marks._process(0.02)
+	assert_almost_eq(marks.off_corner(i), at_once, Vector2.ONE * 0.1)
+
+
+## No sign lies on another, neither in a crowd nor from one crossing to the next: they stand beside each other, or a number says how many.
+func test_no_sign_lies_on_another() -> void:
+	for raid: String in ["late", "middle", "last", "panic", "marketday", "fell"]:
+		var view := _view(raid, 0)
+		view.event.off = true
+		var marks := view.marks
+		for f in range(1, view.model.frames.size(), 4):
+			view.show_frame(f, true)
+			if marks.frame()["phase"] in ["crew", "done"]:
+				continue
+			marks.heaps.advance(1.0)
+			var laid := RaidBoardHeaps.laid(marks, (marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+			var shapes: Array[PackedVector2Array] = []
+			for c: int in laid:
+				for q: Array in laid[c]:
+					shapes.append(RaidBoardGlyphs.unit_shape(q[0]["kind"], marks.heaps.at(c) + q[2], marks.look.unit_px * marks.k() * q[3] * marks._size_of(q[0])))
+			for a in shapes.size():
+				for b in range(a + 1, shapes.size()):
+					for over in Geometry2D.intersect_polygons(shapes[a], shapes[b]):
+						assert_lt(PencilShapes.bounds(over).get_area(), 4.0, "%s %d" % [raid, f])
 
 
 ## Two kinds that have no room along the street stand side by side, both whole, where a place is free: off all other heaps and off what is yours.

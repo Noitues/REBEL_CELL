@@ -22541,3 +22541,27 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The sign of the site** stands on its corner. Only where its plate, whoever holds it, a trap, a roadblock or a crossing of their way would have no room it stands beside it, at most as far as it is wide, for the whole raid; seen from as far off as the camera goes it has one second place. Their line runs down its street to the end and never bends to the sign.
 - **Dots** on the red line: the end of their next step and the end of each of their turns. That is our reading of "real stops"; corners they only pass have none.
 - **LAST TURN** stands at the top before the count of the pages.
+
+## 2026-12-31: The raid's map, six small things after batch 32 (group walls)
+- **The red line** is the widest and brightest line on the map: 1.6 times as wide as before, with a dark edge; the streets under it and beside it are dimmer. Its point stops before a roadblock.
+- **The site's sign** may stand up to one and a half times its width from its corner (before: once), clear of the roadblocks, with the pointer to its corner. Its plate keeps a gap to the cards in the hand.
+- **No sign lies on another**, neither within a crowd nor between two crossings: they stand beside each other or a number says how many. Where even that would hide a piece of ours, the first of them is no larger than the others.
+- **LAST TURN** is half as large again and bolder, in the same place. Away from the game the city keeps more of its colour, not of its light.
+## 2026-12-31: ONE HAND, the shared buttons (orchestrator said yes to all four of ONE_HAND.md section 5)
+- A button's look comes from what it is for: `BVerb.button(word, use, in_row)`; three fills, three sizes (66 / 45 / 27 at 1080).
+- The safe answer of a dialog is **white**, no longer yellow (ART_BIBLE 2.10 changed). LEAVE loses its rainbow. ISSUE becomes TAKE.
+- A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
+- Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
+
+## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
+- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
+- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
+- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
+
+## 2027-01-01: Five raid moments after the blind pairs (group answer, for batch 33)
+Ordered by the orchestrator from the blind comparison; the pictures are described in `docs/storyboards/raid/` (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`).
+- **BLACKOUT**: whole houses go dark, from close and on the map; the blue ring is gone in both. On the map the houses beside the dark have all their lights on: that is its reach. Lamps sit on heads and shine where these look.
+- **JAM**: after the hit the camera draws back to the queue. 0.7 s longer the first time, 0.6 s later.
+- **KILL SWITCH**: bolt, visor, knees, ground, and only then 0s and 1s. The large machine gets smaller rather than hide a sign, a site or a trap.
+- **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
+- **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.

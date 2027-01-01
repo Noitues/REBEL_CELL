@@ -8,6 +8,8 @@ const UNDER := preload("res://shaders/raid_board/raid_pool.gdshader")
 ## So many shadows of what still hangs over the street are there at once.
 const SHADES := 2
 const SPARKS_ON := 14
+const HIT_DUST := 0.18  # where a truck strikes it
+const SCRAPES_ON := 0.55  # the light where one comes to lie on machines
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
 const HOP_HIGH := 2.5
@@ -250,6 +252,7 @@ func _struck(e: int, q: Dictionary, force: float) -> void:
 		_props.debris.throw(nose + aside * side * high * 0.3, int(look.chunks * 0.25 * force), "RAM", aside * side)
 	if force >= 1.0:
 		_props.debris.flash(nose, 1.2)
+		_props.debris.dust(Vector3(nose.x, 0.0, nose.z), HIT_DUST)
 	q["bulge"] = force
 
 
@@ -308,6 +311,12 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 	if not q.has("struck") and up <= 0.0:
 		q["struck"] = true
 		_props.debris.sparks(node.position + to.x * _size(q).x * 0.42, SPARKS_ON, to.z, 1.2)
+	if not q.has("scraped") and shut > 0.0:  # its edge scrapes over their armour
+		q["scraped"] = true
+		var edge := node.position - to.x * _size(q).x * 0.4 + to.z * _size(q).y * 0.5 + Vector3.UP * high * 0.25
+		_props.debris.flash(edge + _props.facing.z * high * 1.6 - _props.facing.y * high * 0.5, SCRAPES_ON, look.impact, _props.facing.z)
+		_props.debris.sparks(edge, SPARKS_ON, to.z - to.x * 0.4, 1.0)
+		_props.debris.sparks(edge + to.z * _size(q).y * 0.3, SPARKS_ON / 2, to.z, 0.6)
 	if not q.has("fallen") and shut >= 1.0:
 		q["fallen"] = true
 		var middle := _props.world(spot(e))

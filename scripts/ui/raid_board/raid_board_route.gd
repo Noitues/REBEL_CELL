@@ -12,16 +12,21 @@ const WAVES := Vector2(390.0, 1050.0)
 const ROUTE_GRAIN := 0.6
 ## How far round a model (share of its height) the pencil keeps off.
 const MODEL_R := 0.62
-const HEAD := 28.0
+const HEAD := 38.0
 ## So wide it is (in the pencil's own width).
-const WIDE := 0.75
+const WIDE := 1.2
+## Under it a dark edge, so wide on each side (px).
+const EDGE := 4.0
 ## Its point stays so far off the sign (in its ring).
 const OFF_RING := 1.42
 ## Its point is so wide (half, in HEAD).
 const HEAD_WIDE := 0.62
+## A roadblock counts for its point so far back from it, and it stops so far before that (in HEAD).
+const BAR_NEAR := 3.0
+const BAR_OFF := 0.55
 ## A dot on it where they stop, so large (px, half), the next one larger; none so near to the point of the arrow (in HEAD).
-const STOP_R := 9.0
-const NEXT_R := 13.0
+const STOP_R := 13.0
+const NEXT_R := 17.0
 const STOPS_OFF := 1.4
 ## Past a sign it does not go to it makes a bow, so far off its middle (in its size).
 const BOW := 1.45
@@ -33,9 +38,10 @@ var _broken: Array[PackedVector2Array] = []
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
 var drawn := -1.0
-## So long (seconds) the new part waits once the wrong one is wiped: the line looks for its way first (RaidBoardSlam).
-var pause := 0.0
 var _flat: Array[Dictionary] = []  # their points and dots: line, from (its share), and head, or at and r (px)
+## What has just come down on the wrong part (RaidBoardSlam): {at, gap, kick (px at 1080p): it breaks there, its ends spring apart, stays: seconds they lie there}. The new part is written at
+## once then. Empty: it is wiped first.
+var cut: Dictionary = {}
 var _marks: RaidBoardMarks
 ## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
 ## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
@@ -130,11 +136,16 @@ func advance(delta: float) -> void:
 		_change()
 	for q in _lines:
 		q["t"] = float(q["t"]) + delta
-		if float(q["t"]) >= look.route_wipe + pause + look.route_write:
+		if float(q["t"]) >= _changes():
 			q["old"] = []
 		if int(q["passes"]) > 0 and not _marks.walking():
 			q["gone"] = int(q["gone"]) + int(q["passes"])
 			q["passes"] = 0
+
+
+## Seconds a change takes.
+func _changes() -> float:
+	return look.route_wipe + look.route_write if cut.is_empty() else maxf(look.route_write, float(cut["stays"]) + look.route_wipe)
 
 
 ## All of it is there at once.
@@ -188,13 +199,19 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			strokes[0] = PencilShapes.trim(shaft, here.y, long)
 		if kept.x > 1:
 			strokes.push_front(PencilShapes.trim(shaft, 0.0, here.x))
-		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe - pause) / look.route_write, 0.0, 1.0))
+		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - (look.route_wipe if cut.is_empty() else 0.0)) / look.route_write, 0.0, 1.0))
 		var opx := at_sign(_pixels(old), int(old[-1])) if on_map else _pixels(old)
 		var olong := PencilShapes.length_of(opx) - stop
 		if olong > maxf(stop, HEAD * _marks.k()) and not q["whole"]:
 			var before := by_hand(PencilShapes.trim(opx, 0.0, olong), i)
 			var there := _middle(old, kept, olong) * PencilShapes.length_of(before)
-			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+			var wrong := PencilShapes.trim(before, there.x, there.y)
+			if cut.is_empty():
+				_lay(pencil, "route%d_old" % i, [wrong] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+			else:
+				var ends := _torn(wrong)
+				for e in ends.size():
+					_lay(pencil, "route%d_end%d" % [i, e], [ends[e]] as Array[PackedVector2Array], i, 1.0, clampf((t - float(cut["stays"])) / look.route_wipe, 0.0, 1.0))
 	if strokes.is_empty():
 		return
 	var line := _lay(pencil, "route%d" % i, strokes, i, drawn if drawn >= 0.0 else (1.0 if q["whole"] else PencilSet.AUTO))
@@ -210,6 +227,7 @@ func _lay_flat(way: Array, shaft: PackedVector2Array, line: GreasePencilMark) ->
 	var d := RaidBoardMarks.along(shaft, long - HEAD * _marks.k()).direction_to(tip)
 	var foot := tip - d * HEAD * _marks.k()
 	var side := d.orthogonal() * HEAD * HEAD_WIDE * _marks.k()
+	_flat.append({"line": line, "shaft": PencilShapes.trim(shaft, 0.0, long - HEAD * 0.7 * _marks.k())})
 	_flat.append({"line": line, "from": 0.98, "head": PackedVector2Array([tip, foot + side, foot - side])})
 	if _marks.walking():
 		return  # the dots come with the next frame
@@ -217,15 +235,27 @@ func _lay_flat(way: Array, shaft: PackedVector2Array, line: GreasePencilMark) ->
 		_flat.append({"line": line, "from": at.z / way.size(), "at": Vector2(at.x, at.y), "r": (NEXT_R if at.z == 1.0 else STOP_R) * _marks.k()})
 
 
+## Draws on `ci` the dark edge under the ways, as far as they are written and not yet walked.
+func draw_bed(ci: CanvasItem) -> void:
+	for q in _flat:
+		if q.has("shaft") and is_instance_valid(q["line"]):
+			var line := q["line"] as GreasePencilMark
+			var long := PencilShapes.length_of(q["shaft"])
+			var part := PencilShapes.trim(q["shaft"], long * line.wiped_share, long * line.progress)
+			if part.size() > 1:
+				ci.draw_polyline(part, Palette.VINYL_EXTRUDE, line.width() + EDGE * 2.0 * _marks.k(), true)
+
+
 ## Draws on `ci` the dots, or (`heads`) the points of the ways.
 func draw_flat(ci: CanvasItem, heads: bool) -> void:
 	for q in _flat:
-		if q.has("head") != heads or not is_instance_valid(q["line"]) or (q["line"] as GreasePencilMark).progress < float(q["from"]):
+		if q.has("shaft") or q.has("head") != heads or not is_instance_valid(q["line"]) or (q["line"] as GreasePencilMark).progress < float(q["from"]):
 			continue
 		if heads:
 			RaidBoardGlyphs.outline(ci, q["head"], Palette.VINYL_EXTRUDE, 5.0 * _marks.k())
 			ci.draw_colored_polygon(q["head"], Palette.PENCIL_THREAT)
 		else:
+			ci.draw_circle(q["at"], float(q["r"]) + EDGE * _marks.k(), Palette.VINYL_EXTRUDE, true, -1.0, true)
 			ci.draw_circle(q["at"], q["r"], Palette.PENCIL_THREAT, true, -1.0, true)
 
 
@@ -295,6 +325,36 @@ func _bowed(px: PackedVector2Array, goal: int) -> PackedVector2Array:
 	return out
 
 
+## `line` (px) as it lies when it is broken at `cut`: its two ends, each from the break on, sprung aside.
+func _torn(line: PackedVector2Array) -> Array[PackedVector2Array]:
+	var at: Vector2 = cut["at"]
+	var gap := float(cut["gap"]) * _marks.k()
+	var long := PencilShapes.length_of(line)
+	var there := 0.0
+	var best := INF
+	var step := gap * 0.25
+	for i in ceili(long / step) + 1:
+		var off := RaidBoardMarks.along(line, minf(long, i * step)).distance_to(at)
+		if off < best:
+			best = off
+			there = minf(long, i * step)
+	var out: Array[PackedVector2Array] = []
+	if best > gap * 2.0:  # it did not go through here
+		return [line]
+	for side: float in [-1.0, 1.0]:
+		var end := PencilShapes.trim(line, 0.0, there - gap) if side < 0.0 else PencilShapes.trim(line, there + gap, long)
+		if end.size() < 2:
+			continue
+		if side < 0.0:
+			end.reverse()
+		var whole := by_hand(end, 1)
+		var off := (whole[0] - at).normalized().orthogonal() * float(cut["kick"]) * _marks.k()
+		for i in whole.size():
+			whole[i] += off * pow(maxf(0.0, 1.0 - whole[i].distance_to(whole[0]) / (gap * 4.0)), 2.0) if i > 0 else off
+		out.append(whole)
+	return out
+
+
 ## From where to where (shares of its first `long` px) route `way` is not what the other one is: past the `kept.x` corners they share at the
 ## start, before the `kept.y` at the end.
 func _middle(way: Array, kept: Vector2i, long: float) -> Vector2:
@@ -339,10 +399,26 @@ func at_sign(px: PackedVector2Array, n: int) -> PackedVector2Array:
 			if into != INF:
 				var out := px.slice(0, i)
 				out.append(a.move_toward(px[i], into))
-				return out
+				return _before_bars(out)
 		var inside := px[-1].distance_to(mid) < ring or plate.has_point(px[-1])
 		return PackedVector2Array([px[0], px[0]]) if inside else px  # they stand at it: there is no way to draw
 	return px
+
+
+## `px` up to the first roadblock on its last piece: its point never lies on one.
+func _before_bars(px: PackedVector2Array) -> PackedVector2Array:
+	var long := PencilShapes.length_of(px)
+	var end := long
+	for e: float in _marks.frame()["roadblocks"]:
+		var bar := _marks.bar_at(int(e))[0]
+		var past := 0.0
+		for i in range(1, px.size()):
+			var p := Geometry2D.get_closest_point_to_segment(bar, px[i - 1], px[i])
+			var at := past + px[i - 1].distance_to(p)
+			if p.distance_to(bar) < look.barrier_px * 0.4 * _marks.k() and at > long - HEAD * BAR_NEAR * _marks.k():
+				end = minf(end, at - HEAD * BAR_OFF * _marks.k())
+			past += px[i - 1].distance_to(px[i])
+	return px if end >= long or end <= HEAD * 2.0 * _marks.k() else PencilShapes.trim(px, 0.0, end)
 
 
 ## Where (px) a way of theirs comes to the sign of target `t`; INF: none does.

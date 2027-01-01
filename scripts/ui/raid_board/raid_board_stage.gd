@@ -365,20 +365,22 @@ func freeze(on: bool) -> void:
 
 
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
-## Foam stands deep round those of them that are in `tall`.
-func stand_in(spots: Array, tall: Array = []) -> void:
+## Foam stands deep round those of them that are in `tall`. At the spots `bare` only the lamp posts make room.
+func stand_in(spots: Array, tall: Array = [], bare: Array = []) -> void:
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", _standing(bare + spots, tall))
+	var out := _standing(spots, tall)
+	effects.stand_in(out, near() > 0.5)
+	props.keep_off(out)
+	_shade_by_fire(out if near() > 0.5 else PackedVector4Array())
+
+
+func _standing(spots: Array, tall: Array) -> PackedVector4Array:
 	var out := PackedVector4Array()
 	for p: Vector2 in spots.slice(0, SPOTS):
 		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
-	var bare := PackedVector4Array()
-	for p in bared.slice(0, SPOTS):
-		bare.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
-	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", bare + out.slice(0, SPOTS - bare.size()))
-	effects.stand_in(out, near() > 0.5)
-	props.keep_off(out)
-	_shade_by_fire(out if near() > 0.5 else PackedVector4Array())
+	return out
 
 
 ## Who of `stands` (world x, z, reach) is near a fire throws a shadow on the street, away from the one that lights them most.
@@ -782,7 +784,7 @@ func _lit(at: Vector3, reach: float, tone: Color, seconds: float) -> void:
 func _fade_strike(delta: float) -> void:
 	if _strike.w <= 0.0:
 		return
-	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades)
+	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades * (look.peak_pace if props.debris.still and _strike.w < 1.0 - look.peak_age else 1.0))
 	_all(&"strike", _strike)
 	figures.strike = _strike
 
@@ -807,6 +809,7 @@ func _process(delta: float) -> void:
 	_turn_light(delta / look.use_seconds)
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
+	gunfire.still = props.debris.still
 	gunfire.advance(delta)
 	_fade_strike(delta)
 	if _hush_kept:
@@ -854,13 +857,14 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"dark_block", look.number(&"DARK_BLOCK") * look.metre)
+	_all(&"dark_house", look.number(&"DARK_HOUSE") * look.metre)
 	_all(&"dark_runs", float((f.get("dark", []) as Array).any(func(z: Dictionary) -> bool: return props.dark_told.has(int(z["at"])) and props.dark_front(int(z["at"])) < reach_of(z))))
 	figures.fires = _glow(f.get("fires", []))
 	_all(&"fire_spots", figures.fires)
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
-		in_use.see(f, look.use_way, look.use_turning, look.use_ours)
+		in_use.see(f, look.use_way, look.use_turning, look.use_ours, look.use_red)
 		var last := model.last_stand(f)
 		_floor.see(in_use.light, last)
 		dusk = look.floor_last if not last.is_empty() else 0.0
@@ -881,7 +885,7 @@ func _turn_light(step: float) -> void:
 		return
 	for i in _shine.size():
 		_shine[i] = move_toward(_shine[i], in_use.light[i], step)
-		_shine_image.set_pixel(i, 0, Color(_shine[i], 0, 0))
+		_shine_image.set_pixel(i, 0, Color(_shine[i] * look.use_all, 0, 0))
 	_shine_map.update(_shine_image)
 
 

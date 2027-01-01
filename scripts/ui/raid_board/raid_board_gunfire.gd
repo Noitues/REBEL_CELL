@@ -26,6 +26,10 @@ var _shooters: Dictionary = {}  # key -> {from, to: world points, left: seconds,
 var _facing := Basis.IDENTITY
 
 
+## The shot stands as it is: a name stands on it.
+var still := false
+
+
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
 	name = "Gunfire"
@@ -71,7 +75,7 @@ func lights() -> PackedVector4Array:
 func advance(delta: float) -> void:
 	for key: int in _shooters.keys():
 		var q: Dictionary = _shooters[key]
-		q["t"] = float(q["t"]) + delta
+		q["t"] = float(q["t"]) + delta * (look.peak_pace if still else 1.0)
 		q["left"] = float(q["left"]) - delta
 		if float(q["left"]) <= 0.0:
 			_drop(key)
