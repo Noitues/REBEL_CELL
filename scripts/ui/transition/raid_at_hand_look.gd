@@ -64,7 +64,7 @@ extends Resource
 @export var cross: Vector2 = Vector2(60, 27)
 @export var name_under: float = 54.0
 ## Or over it, where their line comes from below.
-@export var name_over: float = -40.0
+@export var name_over: float = -48.0
 @export var name_px: int = 17
 @export var name_edge: int = 7
 ## The ring of the knock grows from, to.

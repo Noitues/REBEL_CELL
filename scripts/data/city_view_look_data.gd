@@ -172,7 +172,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## So much lower at our HQ, whose health is between.
 @export var wanted_home: float = 13.0
 ## The same over the ring, where their way comes from below.
-@export var wanted_over: Vector2 = Vector2(0, -38)
+@export var wanted_over: Vector2 = Vector2(0, -48)
 ## The ring round a place they want, and how much larger the last one's is when they want several; those ways keep so far off each other, our HQ and the other places (metres).
 @export var wanted_ring: Vector2 = Vector2(34, 27)
 @export var wanted_last: float = 1.35

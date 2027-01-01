@@ -56,6 +56,10 @@ func _ready() -> void:
 		await _known()
 		await _still("2_last_raid")
 		await _to_the_posts("2_last_raid_posts")
+		_page().raid.trip.coming.hand.verb.pressed.emit()
+		for i in 4:
+			await _still("2_last_raid_down_%d" % i, 0.6)
+		await _still("2_last_raid_board")
 	get_tree().quit()
 
 
