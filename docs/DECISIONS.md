@@ -22499,7 +22499,7 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **Limbs in foam** sink in again, nobody stands on it in cuffs. Who only stands in it while a blow is on its way shows its thighs and no feet (SEAT, SEAT_SUNK, SEAT_DRAGS in hold.tres); the dent round a tall machine is as wide as its stance, with its lip.
 - **CRUSH:** a small star beside the container's edge; sparks longer, all one way along that edge: neither lies over the commander's sign.
 - **Who turns round in foam** (BOOMERANG) shows all of itself (SEAT_TURNED): no limb lies apart where nobody was hit.
-- **Shop signs** are no longer mirrored in the puddle under a machine: dull pink there read as blood.
+- **Shop signs** are no longer mirrored in the puddle under a machine: dull pink there read as blood. Nor does its symbol light the road down in the street: that was a round red disc. A torn dark shadow holds it to the road.
 - **A house that is cut down:** what stands on its roof sinks into it while it comes down (it faded on the board's own city and was gone in one picture in the World, which leaves things out by their corners).
 - **Print** takes its ink unevenly, with gaps. SKIP and KEEP NOTHING are 54, between a page's ways and its act. A combo's name keeps clear of raised arms and then hangs lower, clear of the evidence.
 
