@@ -45,8 +45,11 @@ func _ready() -> void:
 	var raid := _arg("part", "run") == "raid"
 	while not _starts(gs, raid):
 		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
-	if _arg("later", "0") == "1":  # as any run but the campaign's first is shown
+	if _arg("later", "0") == "1":  # as any run and raid but the campaign's first are shown
 		gs.streets_started += 1
+		if gs.c.raid_b == null:
+			gs.c.raid_b = RaidBStand.new()
+		gs.c.raid_b.raids += 1
 	_game.gs = gs
 	_game.refresh()
 	await _run(int(_arg("rooms", "99")))

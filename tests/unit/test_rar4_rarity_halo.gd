@@ -170,3 +170,17 @@ func test_the_nf50_band_is_gone() -> void:
 	v.free()
 	for c in ProjectSettings.get_global_class_list():
 		assert_ne(String(c["class"]), "RarityBand")
+
+
+func test_a_spray_beside_a_neighbour_is_narrower_not_cut() -> void:
+	var st := BRewardSticker.new()
+	add_child_autofree(st)
+	var layer := RarityHaloLayer.new().setup("rare", "X", Vector2(148.0, 108.0))
+	st.add_child(layer)
+	var free := layer.spray_size()
+	assert_eq(free, RarityHalo.canvas_px(layer.box))
+	layer.set_cap(56.0, -1.0)
+	assert_almost_eq(layer.spray_size().x * RarityHaloLayer.SPRAYED, 112.0, 0.01, "its paint ends half way to the neighbour")
+	assert_eq(layer.spray_size().y, free.y)
+	layer.set_cap(-1.0, 1000.0)
+	assert_eq(layer.spray_size(), free)

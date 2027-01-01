@@ -79,9 +79,9 @@ static func lines(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, ref
 	var head: String = "AUTOCLAVE  PHASE %d" % s.bp
 	var out: PackedStringArray = []
 	if s.bp < 3:
-		out.append("You hold %d wedges. Phase %d begins at %d." % [s.owned(), s.bp + 1, int(at[s.bp - 1])])
+		out.append("You hold %s. Phase %d begins at %d." % [Counted.of(s.owned(), "wedge"), s.bp + 1, int(at[s.bp - 1])])
 	else:
-		out.append("You hold %d wedges." % s.owned())
+		out.append("You hold %s." % Counted.of(s.owned(), "wedge"))
 	var bars: Array = Boss1Pen.barrier_slots(s, C)
 	out.append("BARRIERS  %d: a wedge carried across one is wiped clean." % bars.size())
 	var outs: Array = Boss1Pen.outlines(s, C)
@@ -116,10 +116,10 @@ static func lines(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, ref
 static func rows(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refuse: String) -> Array:
 	var out: Array = []
 	var at: Array = TakeoverBoss1.phase_at(s, C)
-	var hold_tip: String = "You hold %d wedges." % s.owned()
+	var hold_tip: String = "You hold %s." % Counted.of(s.owned(), "wedge")
 	if s.bp < 3:
 		var need: int = int(at[s.bp - 1])
-		hold_tip = "You hold %d wedges. Phase %d begins at %d." % [s.owned(), s.bp + 1, need]
+		hold_tip = "You hold %s. Phase %d begins at %d." % [Counted.of(s.owned(), "wedge"), s.bp + 1, need]
 		out.append({"key": "pnl_held", "line": "Hold %d of %d" % [s.owned(), need],
 			"tip": hold_tip, "pips": [mini(s.owned(), need), need]})
 	else:

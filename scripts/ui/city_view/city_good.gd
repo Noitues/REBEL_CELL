@@ -56,6 +56,4 @@ static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: b
 	while px > lk.text_small and Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > s.x - 8.0:
 		px -= 1
 	ci.draw_string(Palette.display(), Vector2(0, s.y - 32.0), word, HORIZONTAL_ALIGNMENT_CENTER, s.x, px, Palette.TEXT_HI.darkened(1.0 - dim))
-	ci.draw_string(Palette.display(), Vector2(0, s.y - 10.0), "$%d" % int(g["price"]), HORIZONTAL_ALIGNMENT_CENTER, s.x, lk.text_name, Palette.CELL_ACID.darkened(1.0 - dim))
-	var slash := [PackedVector2Array([Vector2(s.x * 0.24, s.y - 9.0), Vector2(s.x * 0.76, s.y - 23.0)])] if is_poor else []
-	PencilSet.show_on(ci, slash, GreasePencilMark.Ink.THREAT, 4)
+	ci.draw_string(Palette.display(), Vector2(0, s.y - 10.0), "$%d" % int(g["price"]), HORIZONTAL_ALIGNMENT_CENTER, s.x, lk.text_name, Palette.TEXT_LO if is_poor else Palette.CELL_ACID.darkened(1.0 - dim))  # too dear: grey, and still to be read

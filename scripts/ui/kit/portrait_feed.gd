@@ -380,7 +380,7 @@ func _draw_chrome() -> void:
 		Mode.DEAD:
 			_draw_dead(c, s, a)
 		Mode.RECRUIT:
-			var words := "HIRE: %d SCHEMATICS" % hire_cost if hire_cost >= 0 else "HIRE"
+			var words := "HIRE: %s" % Counted.of(hire_cost, "SCHEMATIC") if hire_cost >= 0 else "HIRE"
 			_draw_stamp(c, Vector2(s.x * 0.62, h * 0.8), words, Palette.RESIST_GOLD, a)
 		Mode.VOICE:
 			if fs > 0:

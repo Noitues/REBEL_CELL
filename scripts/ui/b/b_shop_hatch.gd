@@ -91,7 +91,10 @@ func _lay(s: Dictionary, r: Rect2) -> void:
 	b.size = r.size
 	b.pivot_offset = r.size * 0.5
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_child((s["chip"] as Callable).call(r.size.x, Vector2.ZERO))
+	var chip := (s["chip"] as Callable).call(r.size.x, Vector2.ZERO) as Control
+	if s.get("dark", false):
+		chip.modulate = BOfferView.dimmed(BOfferView.TOO_DEAR)
+	b.add_child(chip)
 	add_child(b)
 	var tag := s["button"] as BTakeTag
 	if tag != null:

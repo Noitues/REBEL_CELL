@@ -80,6 +80,11 @@ func finale() -> bool:
 	return raid.is_empty() and free.has(THEIRS)
 
 
+## The place that is shown as won just now: none while a raid is at hand or their HQ waits, for then one other thing counts.
+func newest() -> int:
+	return fresh if raid.is_empty() and not finale() else NOWHERE
+
+
 ## Whether a run can go to place `id` now.
 func can_take(id: int) -> bool:
 	return raid.is_empty() and free.has(id)

@@ -167,7 +167,7 @@ func report_lines() -> PackedStringArray:
 	var f := facts
 	var out := PackedStringArray()
 	out.append(field("SUBJECT", "REBEL_CELL  (cell %02d)" % audit_number()))
-	out.append(field("OPERATIONS", "%d netruns" % f.runs_started))
+	out.append(field("OPERATIONS", Counted.of(f.runs_started, "netrun")))
 	if f.won:
 		out.append(field("STATUS", "AT LARGE  (%s offline)" % f.boss_name))
 	elif f.abandoned:
@@ -379,7 +379,7 @@ func _build_personnel() -> void:
 		if not alive:
 			head.draw.connect(_strike.bind(head))
 		names.add_child(head)
-		names.add_child(_typed("%s, %d runs" % [String(r["class_name"]), int(r["runs"])], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT))
+		names.add_child(_typed("%s, %s" % [String(r["class_name"]), Counted.of(int(r["runs"]), "run")], UiTheme.CAPTION, false, Palette.END_TYPE_SOFT))
 		var fate := ""
 		if not alive:
 			fate = "DECEASED"
@@ -466,7 +466,7 @@ func _build_annex() -> void:
 	risk.add_child(_typed("ANNEX B  //  RESIDUAL RISK", UiTheme.BODY, true))
 	risk.visible = facts.next_ice != DossierFacts.NOT_KEPT
 	var best := "none" if facts.best_ice < 0 else "%d" % facts.best_ice
-	var lines := ["subject's record: %d campaigns won, %d lost, best ICE %s." % [facts.campaigns_won, facts.campaigns_lost, best],
+	var lines := ["subject's record: %s won, %d lost, best ICE %s." % [Counted.of(facts.campaigns_won, "campaign"), facts.campaigns_lost, best],
 		"the next %s campaign may start up to ICE %d." % [facts.corporation_name, facts.next_ice]]
 	for line: String in lines:
 		var l := _typed(line, FIELD_PX)
@@ -956,7 +956,7 @@ func _draw_cover() -> void:
 	var label := Rect2(r.size.x * COVER_LABEL_LEFT, r.size.y * COVER_LABEL_TOP, r.size.x * COVER_LABEL_WIDTH, fs * COVER_LABEL_LINES)
 	cover.draw_rect(label, PaperInk.opaque(Palette.PAPER))
 	var y := label.position.y + fs * 1.3
-	for t in ["%s  //  AUDIT %d" % [house().to_upper(), audit_number()], "SUBJECT: REBEL_CELL", "CELL %02d  //  %d RUNS" % [audit_number(), facts.runs_started]]:
+	for t in ["%s  //  AUDIT %d" % [house().to_upper(), audit_number()], "SUBJECT: REBEL_CELL", "CELL %02d  //  %s" % [audit_number(), Counted.of(facts.runs_started, "RUN")]]:
 		HighContrast.draw_text(cover, f, Vector2(label.position.x + UiTheme.SP_S * s, y), t, HORIZONTAL_ALIGNMENT_LEFT, label.size.x - UiTheme.SP_M * s, fs, PaperInk.text(Palette.END_TYPE_INK))
 		y += fs * 1.25
 	CorpSeal.draw_seal(cover, Vector2(r.size.x * 0.5, r.size.y * COVER_SEAL_Y), minf(r.size.x, r.size.y) * COVER_SEAL_RADIUS, style.corp_id, letterhead_ink(), house())
