@@ -1,5 +1,12 @@
 # Reports of group "answer", newest first
 
+## Raid set passed. One lint failure of mine is in the merged `d5878bfe3`: please take `c775a8758` for 34
+
+- **Raid set on `2e694196f`** (hub 33 + my changes): 626 of 627 passed, 1 pending, none failed.
+- **The pre-check failed there on `test_visual_lint_static`**: the paint of JAM's pale car was written as a literal colour in `raid_board_pinch.gd`. Since `d5878bfe3` is merged for 34, the same test will fail there.
+- **Cure: `c775a8758`**, four lines in that one file, the picture is the same. On it: pre-check passed (78 tests), visual lint 8 of 8, `test_raid_hold` 25 of 25. The raid set was not run again after these four lines; the full suite not at all.
+- The pairs against hub 33 are in `boards/batch34/` (`*_hub33.jpg`).
+
 ## Hub 33 (`4e4bc53d4`) has the vanishing signs: please take `6b174061a`. My branch sits on hub 33 now: `2e694196f`
 
 - **Hub 33 went out without the cure.** At every jolt up or to the left all signs on the raid map are gone for one or two pictures. `6b174061a` (one line, one test) goes on top of it without a conflict.
