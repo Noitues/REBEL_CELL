@@ -18,9 +18,9 @@
 ; GIFT: seconds from the click until what they bring is in the hand, GIFT_FLY of them on its way, GIFT_SHOWS its card keeps its colour. CREW_READY runs after the last one: `posts_dark` what nobody took goes out in POST_OUT, `wake` the cards take colour WAKE_APART one after another, `ready` START.
 ; EXTRAS. TWIN_SLAP: DOUBLE UP comes down on the trap, TWIN_SLIDE its twin slides out. PEG: seconds a peg of a tripwire takes, WIRE_SNAP the wire, which is white WIRE_FLASH longer and hums WIRE_HUM, WIRE_SWING px far. GATE_LINE, BRIDGE_LINE: their line answers so long after a gate or a bridge.
 ; BURNED. ASH_BURN: seconds the card burns, ASH_FLY its ash is on its way; ASH_READY, ASH_HUSH: how far the city steps back while it stands ready and while it burns. ASH_WAVE: from the first it reaches to the last.
-; SPIKE_OPEN: a strip snaps open, SPIKE_WHITE it shines, SPIKE_JOLT its symbol hops SPIKE_HOP px; SPIKE_STEPS: they are looked for so many frames back. FLIP: FALSE ALARM turns one round. KILL_DARK: its light is out, KILL_SHADE so dark, then it breaks for KILL_BITS and their line answers after KILL_LINE. CURL_APART: from trap to trap, REWIRE_CURL so far their corners stand up.
+; SPIKE_OPEN: a strip snaps open, SPIKE_WHITE it shines, SPIKE_JOLT its symbol hops SPIKE_HOP px; SPIKE_STEPS: they are looked for so many frames back. FLIP: FALSE ALARM turns one round. KILL_BOLT: the bolt from the card stands; its light is out, KILL_SHADE so dark, after KILL_FALLS it lies (KILL_KNOCK: the map jumps), after KILL_DARK it breaks for KILL_BITS and their line answers after KILL_LINE. CURL_APART: from trap to trap, REWIRE_CURL so far their corners stand up.
 ; POWERS. POWER_FLASH: the light of whoever did it answers from foot to top, and fades in POWER_FADES; POWER_STILL: with reduced motion it is lit so long. BADGE_TURN: the FIXER's spanner turns, then the sticker slaps; BADGE_HOME: it flies back to their light, BADGE_OFF: the other badges go.
-; KILL_LARGE: the picture of whom it ends, as a share of the screen's height, below KILL_UNDER px; it begins to rise after KILL_RISES and takes KILL_RISE seconds; KILL_DIGITS it breaks into, KILL_DIGIT_HIGH of their usual size; KILL_SPARKS: how much larger the blow is.
+; KILL_LARGE: the picture of whom it ends, at most, as a share of the screen's height (smaller where it would hide a sign); it begins to rise after KILL_RISES and takes KILL_RISE seconds; KILL_DIGITS it breaks into, KILL_DIGIT_HIGH of their usual size; KILL_SPARKS: how much larger the blow is.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -133,14 +133,16 @@ numbers = Dictionary[StringName, float]({
 &"SPIKE_HOP": 9.0,
 &"SPIKE_STEPS": 4.0,
 &"FLIP": 0.3,
-&"KILL_DARK": 0.3,
+&"KILL_DARK": 0.78,
+&"KILL_FALLS": 0.68,
+&"KILL_BOLT": 0.3,
+&"KILL_KNOCK": 0.5,
 &"KILL_SHADE": 0.75,
 &"KILL_LINE": 0.15,
 &"KILL_BITS": 0.95,
 &"KILL_DIGITS": 340.0,
 &"KILL_DIGIT_HIGH": 0.5,
 &"KILL_LARGE": 0.74,
-&"KILL_UNDER": 60.0,
 &"KILL_RISES": 0.12,
 &"KILL_RISE": 0.3,
 &"KILL_SPARKS": 3.0,

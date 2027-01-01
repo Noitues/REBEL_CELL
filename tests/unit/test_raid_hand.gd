@@ -235,10 +235,10 @@ func test_a_burned_card_acts_where_its_ash_lands() -> void:
 		assert_eq(view.marks.frame(), before, "%s: the board waits for the ash" % q[0])
 		assert_false(view.go.visible)
 		assert_gt(ash._targets.size(), 0)
-		for i in 8:
+		for i in ceili((ash.contact() + (_n(&"KILL_DARK") if q[1] == "KILL" else 0.0)) / 0.15) + 1:
 			view._process(0.15)
 		assert_eq(view.marks.frame(), now, "%s: it has landed" % q[0])
-		for i in 14:
+		for i in ceili((ash._ends() + RaidBoardAsh.HIT_SECONDS) / 0.1) + 1:
 			view._process(0.1)
 		assert_eq(ash._id, "", "%s is over" % q[0])
 		assert_true(view.go.visible)
@@ -319,12 +319,19 @@ func test_kill_switch_shows_whom_it_ends_large_over_the_map() -> void:
 			Settings.reduce_motion = false
 			continue
 		assert_not_null(ash._looms)
-		assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(ash._looms.position, ash._looms.size)), "all of it is on the board")
+		var takes := RaidBoardLooming.room_of(ash._looms._foot, ash._looms._tall, ash._looms._falls)
+		assert_true(Rect2(Vector2.ZERO, view.size).encloses(takes), "all of it is on the board")
+		for at in ash._signs(int(ash._dies["id"])):
+			assert_false(at.intersects(takes), "it hides no other sign, standing or as it lies")
 		while ash._hit < -0.05:
 			view._process(0.05)
 		assert_almost_eq(ash._looms.scale.x, 1.0, 0.1, "it stands there before it is struck")
 		assert_false(ash._looms._broken)
 		assert_eq(view.stage.near(), 0.0)
+		assert_eq(ash._looms._struck(0.0, 1.0).get("hip", Vector3.ZERO), Vector3.ZERO)
+		assert_lt((ash._looms._struck(0.6, 1.0)["hip"] as Vector3).y, -0.3, "its knees give")
+		assert_gt(absf((ash._looms._struck(1.0, 1.0)["whole"] as Vector3).z), 1.3, "it lies")
+		assert_lt(ash._n(&"KILL_FALLS"), ash._n(&"KILL_DARK"), "and only then it breaks")
 		if how == "press":
 			ash.pressed()
 			assert_null(ash._looms)

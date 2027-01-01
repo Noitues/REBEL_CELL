@@ -31,6 +31,9 @@ const DIGITS_FAR := 4.2
 const DIGITS_RISE := 2.2
 const DIGIT_HOT := 0.09
 const DIGIT_FLIP := 0.12
+## The bolt of KILL SWITCH: of so many pieces, that go so far aside (px).
+const BOLT := 9
+const BOLT_WILD := 46.0
 
 var _id := ""  # the card that burns
 var _pressed_id := ""  # what the player has set alight, before its frame comes
@@ -137,7 +140,7 @@ func contact() -> float:
 	return _n(&"ASH_BURN") + _n(&"ASH_FLY")
 
 
-## The frame waits until the ash is there; KILL SWITCH puts the light out first. Their line answers after that.
+## The frame waits until the ash is there; whom KILL SWITCH strikes falls first. Their line answers after that.
 func waits(before: Dictionary, frame: Dictionary) -> Dictionary:
 	if before.is_empty() or frame["did"] != "burned":
 		return {}
@@ -187,11 +190,31 @@ func _aim(before: Dictionary, frame: Dictionary) -> void:
 			_dies = u
 			_died_at = marks.beads._seen.get(int(u["id"]), _targets[0]["at"])
 			var k := view.size.y / 1080.0
-			_looms = RaidBoardLooming.new(view.look, u, _died_at, view.size.y * _n(&"KILL_LARGE"), Rect2(Vector2(0.0, _n(&"KILL_UNDER") * k), view.size - Vector2(0.0, _n(&"KILL_UNDER") * k)))
+			var safe := view.look.safe * k
+			var room := Rect2(Vector2(safe.x, safe.y), view.size - Vector2(safe.x + safe.z, safe.y + safe.w))
+			_looms = RaidBoardLooming.new(view.look, u, _died_at, RaidBoardLooming.place(_died_at, view.size.y * _n(&"KILL_LARGE"), room, _signs(int(u["id"])), RaidBoardLooming.TRIED * k))
 			_looms.show_behind_parent = true  # the ash flies before it
 			_top.add_child(_looms)
 			_targets[0]["at"] = _looms.chest()
-			_looms.play(0.0, _hit, _n(&"KILL_DARK"), _n(&"KILL_BITS"), 0.0)
+			_looms.play(0.0, _hit, _n(&"KILL_FALLS"), _n(&"KILL_DARK"), _n(&"KILL_BITS"), 0.0)
+
+
+## Every sign on the map but that of unit `but` (px), and where the card that burns is: nothing may hide them.
+func _signs(but: int) -> Array[Rect2]:
+	var marks := view.marks
+	var k := marks.k()
+	var out: Array[Rect2] = [_card]
+	for id: int in marks.beads._seen:
+		var u := RaidBoardRams.unit_of(marks.frame(), id)
+		if id != but and not u.is_empty() and not u["out"]:
+			out.append(Rect2(marks.beads._seen[id], Vector2.ZERO).grow(view.look.unit_px * k))
+	for i in (view.model.data["sites"] as Array).size():
+		out.append(Rect2(marks.site_pixel(i), Vector2.ZERO).grow(marks.ring_r(i) * 1.5))
+	for t: Dictionary in marks.frame()["traps"]:
+		out.append(Rect2(marks._at(int(t["corner"])), Vector2.ZERO).grow(view.look.trap_px * k))
+	for e: float in marks.frame()["roadblocks"]:
+		out.append(Rect2(marks.bar_at(int(e))[0], Vector2.ZERO).grow(view.look.barrier_px * 0.5 * k))
+	return out
 
 
 ## The flame at the end of their paper, on the screen.
@@ -242,7 +265,9 @@ func advance(delta: float) -> void:
 		_hit += delta
 		_flip()
 		if _looms != null:
-			_looms.play(RaidBoardBazaar.sprung((_t - _n(&"KILL_RISES")) / _n(&"KILL_RISE")), _hit, _n(&"KILL_DARK"), _n(&"KILL_BITS"), delta)
+			_looms.play(RaidBoardBazaar.sprung((_t - _n(&"KILL_RISES")) / _n(&"KILL_RISE")), _hit, _n(&"KILL_FALLS"), _n(&"KILL_DARK"), _n(&"KILL_BITS"), delta)
+			if _hit >= _n(&"KILL_FALLS") and _hit - delta < _n(&"KILL_FALLS"):
+				view.marks.hits.knock(Vector2(0.0, 1.0), _n(&"KILL_KNOCK"))  # it hits the ground
 		if _go_waits and _hit >= _ends() and view.phase == &"run":
 			_go_waits = false
 			view.go.visible = view._lets_next(view.phase)
@@ -407,6 +432,7 @@ func _draw_top() -> void:
 			share = share * share * (3.0 - 2.0 * share)
 			at = _along(from, q["at"], side, share, k)
 		_flake(at, _along(from, q["at"], side, minf(1.0, share + 0.03), k) - at, i, 1.0 - 0.35 * share, k)
+	_draw_blow(k)
 	_draw_digits(k)
 	var large := _n(&"KILL_SPARKS") if _looms != null else 1.0
 	for q in _targets:
@@ -418,6 +444,32 @@ func _draw_top() -> void:
 			var far := HIT_FAR * k * large * (1.0 - pow(1.0 - gone, 2.0)) * lerpf(0.6, 1.1, RaidBoardEffects.luck(i + 3))
 			var a: Vector2 = q["at"] + way * far
 			_top.draw_line(a, a - way * SPARK * k * large * (1.0 - gone), Palette.RESIST_GOLD if i % 2 else Palette.HEAT_FLAGGED, 3.0 * k, true)
+
+
+## What ties the large one to its sign, and what strikes it: one bolt from the card that burns into its chest, white inside, that stands for KILL_BOLT seconds.
+func _draw_blow(k: float) -> void:
+	if _looms == null:
+		return
+	var feet := _looms.feet()
+	var out := clampf((_t - _n(&"KILL_RISES")) / _n(&"KILL_RISE"), 0.0, 1.0) * (1.0 - smoothstep(0.0, 1.0, (_hit - _n(&"KILL_DARK")) / (_n(&"KILL_BITS") * 0.4)))
+	if out > 0.0:
+		for foot in feet:
+			_top.draw_line(_died_at, _died_at.lerp(foot, out), Color(view.look.enemy, 0.55 * out), 3.0 * k, true)
+	var share := (_hit + _n(&"KILL_BOLT") * 0.3) / _n(&"KILL_BOLT")
+	if share < 0.0 or share >= 1.0:
+		return
+	var from := Vector2(_card.get_center().x, _card.position.y)
+	var to := _looms.chest()
+	var side := (to - from).normalized().orthogonal()
+	var line := PackedVector2Array()
+	var reach := minf(1.0, share / 0.25)
+	for i in BOLT + 1:
+		var s := i / float(BOLT) * reach
+		var off := (RaidBoardEffects.luck(i * 5 + 3) * 2.0 - 1.0) * sin(s * PI) if i > 0 and i < BOLT else 0.0
+		line.append(from.lerp(to, s) + side * off * BOLT_WILD * k)
+	var fades := 1.0 - smoothstep(0.7, 1.0, share)
+	for q: Array in [[34.0, Palette.HEAT_FLAGGED, 0.35], [16.0, Palette.RESIST_GOLD, 0.9], [7.0, Palette.STICKER_DIE_CUT, 1.0]]:
+		_top.draw_polyline(line, Color(q[1], float(q[2]) * fades), float(q[0]) * k * lerpf(1.0, 0.5, share), true)
 
 
 ## It breaks into 0s and 1s, over the trap or the wall that may be where it stood.
