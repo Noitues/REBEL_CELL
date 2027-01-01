@@ -22486,3 +22486,5 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The loot page with programs, an implant and uniques at once** (last fight of a tier 3 site): REROLL hung below the picture and the uniques said U_PLAGUE. Now the rows sit closer, REROLL
   hangs from the page's edge beside the programs, a unique has the face and the words of its card, and the row is headed UNIQUE.
 - **The talent pick with a full wheel**: DISCARD and LATER lie side by side; under one another LATER fell out of the picture.
+- **The crash at quitting** ("corrupted size vs. prev_size", every time after a first JACK IN): `BCityPage._run`, a static, held the whole campaign when the engine took the scripts down.
+  It is let go at `root.tree_exiting`. Rule: a static that holds a running campaign (or anything that holds one) lets go there, as `FwWedgeStore` does.

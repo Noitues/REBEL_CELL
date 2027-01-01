@@ -42,7 +42,7 @@ nearly the same, not always (what is loaded beside the game takes its own time),
 - `--window` (about five presses a minute without a graphics card): a picture of each find; NOT SEEN is a sign that takes presses and is not in the picture (it is taken
   away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
 - NO ANSWER, at the end of a log: pressed more than once, and never was anything different.
-- It tells STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
+- It tells DIED AT QUITTING (the exit code is not 0), STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
   left in the middle starts over), COVERED, OUTSIDE, CUT OFF and INNER NAME (a word like CT_STATIC on a page), each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
 - A raid that is left has to come back with the same moves and the same picture (ANOTHER RAID if not); the log says in which phase it was left and after how many real seconds
   it stood again. `before_the_end.save` in a run's folder leads to the campaign's end again in a few presses.
