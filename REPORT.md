@@ -43,7 +43,7 @@ All eight would **cost 0 and draw 1 card when played**, and also:
 | AMPLIFIER | Your statuses +1 | +2 | 65 | 73 |
 | DEEPSCAN | Shows where the needles land next turn | and 1 more card each turn | 59 | 70 |
 
-- **The bigger number alone does next to nothing** (tested: 0 to 4 points, but for CAPACITOR). Cost 0 is worth about 9 points, drawing a card 2 to 4 more.
+- **The bigger number alone** gave CAPACITOR 19 points, DEEPSCAN 10, SIDE EFFECT 8 and the other five 4 or less (±6). Cost 0 is worth about 9 points, drawing a card 2 to 4 more.
 - **Today each of them makes the deck worse** than not having it, by 5 to 11 points.
 - Good as they are, leave them: WIDEBAND, FOCUS, REFLECT, OVERDRAW, BLAST, NUDGE, BELT, BATTERY, MARK.
 - Left out: SOLDER, LIFELINE, FEEDBACK. They stay at or under 70% even so.
@@ -66,7 +66,7 @@ A player who takes sensibly stands higher than this bot: 67% at level 1 already 
 
 ### What I would do
 1. Level 1: elites and racks 2 less health on the first street of a campaign.
-2. The eight goods: cost 0 and draw 1, and the "Would" column only for CAPACITOR. That is one rule instead of eight, and it takes away the trap that the dearest ware harms. I have not measured this exact mix.
+2. The eight goods: cost 0 and draw 1, and the "Would" column only for CAPACITOR, DEEPSCAN and SIDE EFFECT. That is one rule instead of eight, and it takes away the trap that the dearest ware harms. I have not measured this exact mix.
 3. Not chase 8 to 10 points in the shop. A street brings about one good purchase into a deck of 12 to 25 cards, so single goods cannot carry that much.
 
 ### For you to decide
