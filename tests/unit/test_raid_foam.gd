@@ -170,3 +170,19 @@ func _board(raid: String, at: int) -> RaidBoardView:
 	view.event.off = true
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
+
+## The board has the body worked out in another thread while the camera goes down: it is the one that would be made on the spot.
+func test_worked_out_ahead_it_is_the_same_body() -> void:
+	var road := _street()
+	var takes := func(far: float) -> float: return far * 0.01
+	var here := RaidBoardFoamShape.new(LOOK, road[0], road, takes)
+	here.make()
+	var ahead := RaidBoardFoamShape.new(LOOK, road[0], road, takes)
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(ahead.make))
+	assert_gt(here.knots.size(), 0)
+	assert_eq(ahead.knots, here.knots)
+	assert_eq(ahead.faces, here.faces)
+	assert_eq(ahead.spots, here.spots)
+	assert_eq(ahead.places, here.places)
+	assert_eq(ahead.told, here.told)
+	assert_eq(ahead.arrays(), here.arrays())
