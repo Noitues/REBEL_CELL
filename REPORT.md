@@ -1,6 +1,34 @@
 # Reports of group "end", newest first
 
-## 45ae12b10: done, raid set still running. A raid cannot get stuck; and the signs no longer vanish
+## 2faa7b226: FINISHED, the page of a fight is made while the camera flies in
+
+Sits on 45ae12b10 (below), so it holds that and the street's jerks too: **take this hash.**
+
+**What changed.** The fight's page used to be built, filled and drawn for the first time in one single picture. Now it is made in about ten pieces, one in a picture, while the camera flies into the room. It lies there unseen and takes no mouse and no keys until it is due. Who skips the way gets the rest at once.
+
+The game's own time (ms), walking into a fight, no graphics card, two runs each:
+
+| | before | after |
+|---|---|---|
+| The picture in which the page is due, window 160 x 90 | 147 / 153 | 51 / 45 |
+| The same, 640 x 360 | 118 / 127 | 54 / 56 |
+| The other pieces | - | each under 34 |
+
+**The rest in that picture is most likely this machine.** It draws about 8 pictures a second here, so three to five small steps are still waiting when the page is due, and are then done together. Handing over the page itself takes 1 to 2 ms. I have not seen it on a real card: `python tools/card_minute.py` on the designer's computer decides.
+
+**Same picture:** three fights (training, purge, autoclave), the page made at once against the page made ahead, pixel by pixel: only the film grain differs (2/255 at most). The first picture shown is already the finished one. The comparison found a fault of mine (the pen's arrows too thin); it is mended and has a test.
+
+**Files:** in `b_game.gd` only `_show_fw`. Also `fight_page_ahead.gd` (new), `b_stage.gd`, `room_passage.gd`, `fw_fight_screen.gd`, `fw_fight_view.gd`, `fw_wheel_view.gd`, `fw_end_stamp.gd` (one shader compiled three times for every fight: now once).
+
+**Tests:** the check before a commit passes; the new test (5) and twelve fight, street and campaign scripts pass. Not run again on this hash: the raid set (no raid file changed since 45ae12b10) and the full suite.
+
+**Seen, not touched:** in a window other than 1920 x 1080 the pen's arrows on a fight's first ring are thicker than on every later ring. It was so before. Should they be alike, and which?
+
+**Next, if you want it:** the longest jerk left on this way is the ring coming onto the door, about 130 to 150 ms in one picture, early in the walk; it was there before. It can be spread the same way, but that changes how `fw_wheel_view.gd` draws. May I, or is somebody in that file?
+
+No row of CURRENT.md changes.
+
+## 45ae12b10: FINISHED. A raid cannot get stuck; and the signs no longer vanish
 
 **Your question, campaign 3: it was only my tool.** In its third raid everybody was posted, and nobody at the site they come for. The player that plays raids for my tool looked only at people without a post, found none and gave up. In the game one posts somebody at that site and goes on. The tool does so now, and campaign 3 runs to its end (626 moves, four raids, HQ lost).
 
@@ -17,7 +45,7 @@ The sites and people of those come from one campaign (number 3). The two by mous
 
 **The signs:** answer's 6b174061a is in (all signs were gone for a picture whenever a jolt moved the map up or to the left).
 
-**Tests:** the three hand tests and the plain rules pass; the raid set is running, its result follows here.
+**Tests:** the three hand tests and the plain rules pass; the raid set (63 scripts, 628 tests) passes: 0 failing, 1 pending.
 
 It holds the street's jerks (e2e15d255, below) too: take this hash for 34.
 
