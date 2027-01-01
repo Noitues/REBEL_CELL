@@ -134,8 +134,8 @@ void fragment() {
 			paint += vec3(1.0, 0.42, 0.1) * 1.4 * dent.y * step(0.35, dent.x);
 		}
 		float burn = rb_burned(hull, fine.y);
-		if (burn > 0.0) { // a shot went in: a black hole, its edge still glows, soot round it in torn steps
-			paint = burn > 0.8 ? vec3(0.006) : (burn > 0.72 ? mix(vec3(0.3, 0.06, 0.02), vec3(1.5, 0.6, 0.12), dent.y) : (burn > 0.34 ? vec3(0.022, 0.017, 0.016) : paint * vec3(0.3, 0.26, 0.24)));
+		if (burn > 0.0) { // a shot went in: a black hole, its edge glows on, torn metal bent up round it, soot in torn steps
+			paint = burn > 0.8 ? vec3(0.006) : (burn > 0.71 ? mix(vec3(0.95, 0.36, 0.05), vec3(1.7, 0.95, 0.35), dent.y) : (burn > 0.58 && fine.x > 0.35 ? bare * (fine.y > 0.4 ? 1.9 : 0.6) + 0.07 : burn > 0.34 ? vec3(0.019, 0.019, 0.022) : paint * vec3(0.27, 0.27, 0.29)));
 		}
 		paint *= dim;
 		paint += (bare * 1.1 + 0.05) * rb_struck(at, way) + (bare * 0.8 + 0.25) * rb_struck_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))));
