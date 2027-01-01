@@ -148,7 +148,7 @@ func _down() -> void:
 ## The city gets its own back when the board has gone, not before: both look through one camera, and the board still has the picture.
 func _leave() -> void:
 	over.emit(live.after.aftermath)
-	_round.free.connect(queue_free, CONNECT_ONE_SHOT)
+	_round.free.connect(_go, CONNECT_ONE_SHOT)
 	var give_back := coming.let_go.bind(_round.view.model)
 	if CityRound.fallen(RaidOverRecord.of(board.model, {})):  # this board is not left
 		give_back.call()
@@ -157,6 +157,11 @@ func _leave() -> void:
 	_round.raid_on(board, _id, _city_after, not _first)
 	live.let_go()
 	board.go_pressed.emit()
+
+
+func _go() -> void:
+	WorldPanels.left(coming.hand)  # the city has the screen at once
+	PutAway.of(self, [live.model.frames])
 
 
 ## Their order, without its stamp.

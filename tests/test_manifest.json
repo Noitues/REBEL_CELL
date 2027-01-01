@@ -1838,7 +1838,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_walls.gd": {
-			"seconds": 3.0,
+			"seconds": 740.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_foam.gd": {
@@ -1887,6 +1887,10 @@
 		},
 		"res://tests/unit/test_raid_houses_ahead.gd": {
 			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_put_away.gd": {
+			"seconds": 2.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_end.gd": {

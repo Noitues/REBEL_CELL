@@ -139,7 +139,7 @@ func _raid_left(record: RaidOverRecord, board: RaidBoardView, raid: String, afte
 	add_child(over)
 	over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	over.ended.connect(func() -> void:
-		board.queue_free()
+		PutAway.of(board)
 		over.queue_free()
 		over = null
 		free.emit(), CONNECT_ONE_SHOT)

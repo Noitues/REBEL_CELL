@@ -22629,3 +22629,7 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **White verbs (the ways out) never shine**; pink and yellow ones do in passing only.
 - **What costs nothing says $0** on the stolen goods' page too.
 - Blind pairs: contact 12 of 14 for the seven combos in the last round; foam, fire and dust decided by eye after five rounds.
+
+## 2027-01-01: A raid that is over is put away in pieces (group end)
+- The city's first picture after a raid was long because all of the old raid was freed in it: the recorded states, the board, the hand with the order (62 of 84 ms here). `PutAway` takes what a player no longer sees out of sight at once and frees it a few milliseconds in each picture. Without animation it goes at once, as before.
+- The one picture in which a container falls into a street stays as it is: what is left of it is the red way, laid at the size of the street over its whole length; laying less of it would change the line.
