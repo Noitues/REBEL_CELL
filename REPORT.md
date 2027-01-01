@@ -1,5 +1,42 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## FLASH LIMIT SETTLED, AND THE SHARED BUTTON: add5c252b (stands on batch 31; batch 32 is NOT merged in)
+**To take for 33:** add5c252b. It holds the button and the measure on top of 447c6a4dd. End already has 447c6a4dd in its join; the two together conflict in one test file only (test_raid_voice.gd).
+
+**1. Flash limit: it is the camera.** The same moments at 24 pictures a second, the camera held still, all else equal, the old measure, limit 25 %:
+| | camera moves | camera held |
+|---|---|---|
+| FLASHOVER, held from 3.3 s | 68.4 % | **2.8 %** |
+| FOAM, held from 0.6 s | 25.1 % | **0.1 %** |
+| FOAM, held from 1.2 s | 13.6 % | **8.6 %** |
+
+My first try gave 45 % and 34 % with the camera "held". It was not: the picture jumped between two places. The count showed roofs flickering, which cannot be. Mended, then measured anew; the table is from after that. Films: `films/flash/`.
+So the measure softens the picture to 1/40 of its width, as you allowed; the limit stays. A test with made-up pictures shows that a flash just over the limit, a weak one and one on a surface full of detail are still found. Not done: 60 pictures a second.
+
+By the new measure, light / red:
+| Film | light | red |
+|---|---|---|
+| all twelve combos (clock's round4/twelve_first) | 19.7 % | 7.7 % |
+| six combos, later (clock's round3/six_later) | 19.7 % | 0.3 % |
+| FLASHOVER, mine | 8.4 % | 2.2 % |
+| FOAM, WALL, CAR FIRE, mine | 0.9, 0.7, 3.8 % | 0.5 % at most |
+| the burning site | 0.0 % | 0.1 % |
+
+The film of all twelve is from before my new foam and light and before clock's last changes. It should be measured once more on the joined raid. Clock has been told.
+
+**2. The shared button** (`shared_button.png`: left free, right locked, on dark and on paper)
+- `BVerb.button(word, use, in_row)`: `Use.ACT` pink, `Use.CHOOSE` yellow, `Use.WAY` white; letters 66 / 45 / 27 at 1080.
+- `BVerb.lock(sticker, "$6 SHORT")`: grey, the reason on a paper strip under it; "" unlocks. No black circle any more.
+- Dialogs: the safe answer is white. The art bible's line is changed and logged. Stamps as print: the `RubberStamp` we have.
+- **WHEN JOINING: `lock_outside` is gone from VerbSticker.** A branch that still sets it does not compile there. The five old places are removed in mine; a line somebody adds anew must be deleted.
+- NOT DONE: the pages do not use the two functions yet; each session changes its own places, by the table in ONE_HAND.md section 4 (fight has been sent its lines). `StickerButton` and `KitState.draw_frame` still draw the lock in a dark circle. In the dialog picture the key hints [ESC], [ENTER] lie on the stickers; I have not checked whether they did before.
+
+**Tests:** 13 scripts that touch buttons and dialogs: 111 tests, 0 failing, 1 pending. After the merge of batch 31: 16 raid scripts, 276 tests, 0 failing. Smoke and content check pass with the same 9 script errors as before. The raid scripts were not run again after the button, and no fast tier on this hash.
+
+**3. The screens after the clean-up, looked at (27 pictures, whole_game.py):** start, netrun, fight, shop, reward, city, crew, HQ, pause, raid, its end, campaign file. No missing text, no translation keys, no gamepad hints. Seen on others' pages: LEAVE still rainbow in the shop; START yellow at the first operative; a locked PATCH is a grey price tag without a reason; FREE LOSSES is tiny on the run's card.
+
+**Next:** CONTACT, in your order (foam, then fire, then dust), on end's join. Its 132eba053 is still marked WIP: I build on it locally and push only once end gives the finished hash.
+
 ## FOAM, SPARKS, DUST, LIGHT, and your two small notes: 447c6a4dd (stands on batch 29 and the clean-up 545dca6da; batch 30 is NOT merged in yet)
 **Pairs for the judges:** `pairs/<name>_before.png` and `_after.png`, 1280x720, no captions, same moment: foam_1, foam_2, foam_boomerang_1, foam_boomerang_name, burning_1, burning_name, sparks_dust_wall_1, sparks_dust_wall_2, sparks_carfire, dust_crush, light_carfire, light_carfire_later.
 Two things about the pairs: the camera of burning_* stands a little farther off in the after picture (your note about the loop), and the before pictures of foam_*, burning_* were made before batch 29 was merged.
@@ -21,7 +58,7 @@ Two things about the pairs: the camera of burning_* stands a little farther off 
 At 12 a second FLASHOVER is 11 % (13 % before). So it is not worse than before, but by the rule's letter it is over, and the game runs faster than 24. In most of these frames about as many points get brighter as darker, so I take it for detail that passes under a moving camera, not for a flash; I have not proved that. My proposal: leave the picture, and have the tool count a point only where its surroundings turn the same way. I do not change the measure without your yes.
 NOT MEASURED: frame time.
 
-**Joiner's files touched:** raid_board_look_data.gd, raid_board_figures.gd (`fires`), shared.tres (camera of FLASHOVER). Also raid_board_stage.gd, raid_board_arrows.gd, raid_board_boomerang.gd, raid_board_debris.gd, voice.tres.
+**Joiner's files touched:** raid_board_marks.gd (8 lines), raid_board_look_data.gd, raid_board_figures.gd (`fires`), shared.tres (camera of FLASHOVER). Also raid_board_stage.gd, raid_board_arrows.gd, raid_board_boomerang.gd, raid_board_debris.gd, voice.tres.
 **Next:** batch 30 merged in, then the kit's shared button.
 
 ## THE CLEAN-UP'S FAST TIER, ALL FOUR QUARTERS: 545dca6da, nothing broken by it
