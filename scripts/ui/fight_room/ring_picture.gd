@@ -5,8 +5,48 @@ extends SubViewport
 const PX := 750
 
 
+## At least one piece in a picture, and more until this is used up (ms).
+const TIME_MS := 8.0
+
+var _ring: FwWheelView = null
+
+
 ## `wheel`: a `FwWheelView` model. `named`: what its layers are kept under (`FwKit`); two different rings under one name take each other's away.
 static func of(wheel: Dictionary, named: String) -> RingPicture:
+	var out := _empty(wheel)
+	out._ring.build_model(wheel, named)
+	return out
+
+
+## The same picture, made under `host` piece after piece while others are shown; it stands under `host` when it is whole. Null: `host` went meanwhile, or
+## `wanted` said that nobody waits for it any more.
+static func bit_by_bit(wheel: Dictionary, named: String, host: Node, wanted: Callable) -> RingPicture:
+	var out := _empty(wheel)
+	out._ring.begin_model(wheel, named)
+	var tree := host.get_tree()
+	var left := true
+	while left:
+		var until := Time.get_ticks_usec() + int(TIME_MS * 1000.0)
+		while left and Time.get_ticks_usec() < until:
+			left = out._ring.next_piece()
+		await tree.process_frame
+		if not is_instance_valid(host) or not host.is_inside_tree() or not (wanted.is_valid() and wanted.call()):
+			out.free()
+			return null
+	out._ring.visible = DisplayServer.get_name() == "headless"  # its numbers are sprayed first
+	host.add_child(out)
+	while not out._ring.visible:
+		await tree.process_frame
+		if not is_instance_valid(out):
+			return null
+		if not is_instance_valid(host) or not (wanted.is_valid() and wanted.call()):
+			out.queue_free()
+			return null
+		out._ring.visible = out._ring.is_sprayed()
+	return out
+
+
+static func _empty(wheel: Dictionary) -> RingPicture:
 	var out := RingPicture.new()
 	out.size = Vector2i(PX, PX)
 	out.transparent_bg = true
@@ -15,7 +55,7 @@ static func of(wheel: Dictionary, named: String) -> RingPicture:
 	var ring := FwWheelView.new()
 	ring.clear = true
 	out.add_child(ring)
-	ring.build_model(wheel, named)
+	out._ring = ring
 	var g: Dictionary = wheel["geometry"]
 	var k := PX * 0.5 / float(g["R1"])
 	ring.scale = Vector2(k, k)

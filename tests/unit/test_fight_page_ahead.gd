@@ -102,6 +102,7 @@ func test_the_pen_is_as_wide_on_every_ring_and_in_every_window() -> void:
 	await wait_process_frames(2)
 	assert_eq(_pen(first), pen, "the page fitted to the window changes nothing")
 	first.view.show_wheel(first.controller.model())
+	await wait_process_frames(2)  # the marks of the ring before are gone
 	assert_eq(_pen(first), pen, "a later ring of the fight")
 	_body.size = Vector2(1920, 1080)
 	var large := _at_once(fight)

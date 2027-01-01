@@ -342,9 +342,9 @@ func _hang_ring(ring: Dictionary) -> void:
 		if not is_inside_tree() or not is_instance_valid(on) or lock != on:
 			return
 		painted = FwWedgeStore.is_ready(ring)
-	var picture := RingPicture.of(ring, "door")
-	on.add_child(picture)
-	on.face = picture.get_texture()
+	var picture := await RingPicture.bit_by_bit(ring, "door", on, func() -> bool: return lock == on)
+	if picture != null:
+		on.face = picture.get_texture()
 
 
 func _bake_faces(ids: Array) -> void:

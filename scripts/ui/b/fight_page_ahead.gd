@@ -1,6 +1,6 @@
 class_name FightPageAhead
 extends Node
-## The page of the next fight, made while the camera is still on its way into the room: one piece in a picture, in its place in the frame but unseen and deaf,
+## The page of the next fight, made while the camera is still on its way into the room: a piece or two in a picture, in its place in the frame but unseen and deaf,
 ## so that nothing is left to do in the picture in which it is due. `BStage` starts it, `BGame` takes it. Whoever comes too early gets it whole all the
 ## same: the pieces that are left are done at once. View only.
 
@@ -62,7 +62,9 @@ func drop() -> void:
 
 
 func _process(_delta: float) -> void:
-	_one()
+	var until := Time.get_ticks_usec() + int(RingPicture.TIME_MS * 1000.0)
+	while not _left.is_empty() and Time.get_ticks_usec() < until:
+		_one()
 	if _left.is_empty():
 		set_process(false)
 

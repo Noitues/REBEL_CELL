@@ -64,6 +64,15 @@ func setup(px: Vector2i, origin: Vector2, unit_px: float, overspray: float, patc
 		_drawers.append(d)
 
 
+## What `setup` reads, one by one, for who wants it read before.
+static func pieces() -> Array[Callable]:
+	var out: Array[Callable] = []
+	for v in FwSpraySplit.VARIANTS:
+		for tex: String in [TEX_PATCH, TEX_ROUGH, TEX_SPECK]:
+			out.append(FwKit.texture.bind(tex % v))
+	return out
+
+
 ## Points the three variants at their spray documents and renders once. `rels_by_variant` = [[rels of variant 0], [variant 1], [variant 2]]
 ## (kit-relative rels; "" entries are skipped; an empty array clears the stage).
 func set_docs(rels_by_variant: Array) -> void:
