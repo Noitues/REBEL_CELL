@@ -106,6 +106,11 @@ var city_quality: int = -1
 const CITY_QUALITY_MAX := 2
 
 
+## The playtest bridge, and what switches it on (`PlaytestBridge.ENV`).
+const BRIDGE := "res://scripts/ui/kit/playtest_bridge.gd"
+const BRIDGE_ENV := "REBEL_PLAYTEST_ACTIONS"
+
+
 func _ready() -> void:
 	GlLight.all()  # before any scene draws
 	process_mode = Node.PROCESS_MODE_ALWAYS  # options and key hints work while the game stands under a panel
@@ -117,7 +122,8 @@ func _ready() -> void:
 	if path != PATH:
 		DirAccess.remove_absolute(path)
 	add_runtime_actions()
-	PlaytestBridge.install(self)  # A1: action mode, only when REBEL_PLAYTEST_ACTIONS is set
+	if OS.get_environment(BRIDGE_ENV) != "":  # A1: action mode. Asked for by name: the bridge knows the whole game, and no player's start needs it.
+		(load(BRIDGE) as GDScript).call(&"install", self)
 	load_settings()
 	apply_keybinds()
 	free_own_keys()

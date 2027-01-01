@@ -143,7 +143,7 @@ func _ask(folders: Array) -> void:
 		for file in ResourceLoader.list_directory(folder):
 			if file.get_extension() == "gdshader":
 				_want(folder.path_join(file))
-	for key: String in RaidBoardStage.SHADERS if last else {}:
+	for key: String in RaidBoardShaders.ALL if last else {}:
 		_parts.append("raid_" + key)
 	for key in DRAWN:
 		if key.get_base_dir() in folders or last and not key.get_base_dir() in TURNS[0]:

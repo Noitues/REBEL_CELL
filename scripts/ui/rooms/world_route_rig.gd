@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 	if shutters != null:
 		shutters.roll(minf(delta, LONGEST_FRAME), _instant())
 		bloom.creep(minf(delta, LONGEST_FRAME), _instant())
-		var fronts := world.street.fronts if world.street != null else null
+		var fronts: WorldStreetBuilder = world.street.fronts if world.street != null else null
 		var back := float(asks)
 		if fronts != null and fronts.over() != over:
 			fronts.stand_over(over)

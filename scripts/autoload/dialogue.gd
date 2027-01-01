@@ -37,7 +37,14 @@ const VOICE_ASPECT := 1.6
 var history: Array[Dictionary] = []
 var _queue: Array[Dictionary] = []
 var _timer: SceneTreeTimer = null
-var _sets: Array[LineSetData] = []
+## Collected when the first line is wanted: the title needs neither them nor the content they are in.
+var _sets: Array[LineSetData] = []:
+	get:
+		if not _collected:
+			_collected = true
+			_collect_sets()
+		return _sets
+var _collected := false
 
 
 ## Subtitle font sizes at text scale 1.0.
@@ -98,7 +105,6 @@ func _ready() -> void:
 	feed.visible = false
 	_feed_anchor.add_child(feed)
 	_style(RC.Voice.DISPATCH)
-	_collect_sets()
 	if has_node("/root/Settings"):
 		get_node("/root/Settings").changed.connect(_on_settings_changed)
 	_apply_text_scale()
