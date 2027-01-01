@@ -1,5 +1,25 @@
 # Reports of group "answer", newest first
 
+## FIRST, for 33: signs vanish for a picture in eb87ef0fc; the cure is `6b174061a`. And your list for 34, built: `d5878bfe3`
+
+**1. A fault in the joined board `eb87ef0fc` (also in my `0b18b513f`).** Whenever a jolt moves the map up or to the left, all signs on it (units, sites, traps, posts) are gone for one or two pictures: as the KILL SWITCH machine lands, and each time a ROADBLOCK is set down. Cause: the sheets the signs are drawn on had no size, and the engine leaves such a one out once its corner is off the screen. **Cure: one line and a test, commit `6b174061a`, alone on top of `eb87ef0fc`.** End has been told by message. My message to you about it was refused by the system (this session would have to be confirmed on a trusted device), so it stands here.
+
+**2. Your list for 34**, on `eb87ef0fc`, hash **`d5878bfe3`** (contains the cure). Stills 1920x1080 in `boards/batch34/`:
+
+| | Now | Stills |
+|---|---|---|
+| BLACKOUT | The edge of the dark is soft over about one house and uneven. Two lamps are lit in the black picture; the one it is about has its lamp last now, it was dazzled | `blackout_1.90`, `_2.15`, `_2.90` |
+| JAM | The car before the legs is pale, and the legs are clear of it. The dots have no black ground (clock's) | `jam_1.66`, `_2.20`, `_3.00` |
+| KILL SWITCH | Shadow and a short burst of dust where it hits the ground; it lies beside the trap's sign; the card burns in the picture until then | `kill_switch_1.45`, `_1.95`, `_2.10` |
+| FALSE ALARM | Beam a third stronger, clean edge; whom it touches throws up an arm, then turns | `false_alarm_1.45`, `_1.60`, `_2.75` |
+| ROADBLOCK | More dust and jolt at the landing; the broken red line lies there 0.3 s longer | `roadblock_0.70`, `_0.80`, `_1.20` |
+
+**The common rule** (flash short and before the name, damage uncovered under it): looked at in BUSY HANDS, BACKFIRE and STAMPEDE. All three keep it already; nothing changed.
+
+- **Flashes** (hold's measure, limit 25 %), light: BLACKOUT 9.6 %, JAM 9.1 %, the other three 0.1 % or less. Red: 0.2 % at most.
+- **Tests:** `test_raid_voice` 38 of 38; two of its tests stated the old order of the lamps and now state the new one. The raid set and the pre-check are running on `d5878bfe3`; the result comes here. Full suite not run.
+- One thing to know: the shadow under the KILL SWITCH machine is hard to see, because the night map is dark there. The dust and the jolt carry the landing.
+
 ## The raid set on 0b18b513f: one failure, a bug of mine, mended in `207ebf185`
 
 - **Raid set on `0b18b513f`: 567 of 569**, 1 pending, 1 failed: `test_a_raid_is_lost_by_hand`. Pre-check passed (134 tests). Full suite not run.
