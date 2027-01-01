@@ -31,6 +31,8 @@ const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
 const HAND_GAP := 9
+## So many cards to burn can lie at the lower edge.
+const BURN_MOST := 3
 ## An upgrade you carry, beside the map (px).
 const CARRIED := 40.0
 const CARRIED_GAP := 6
@@ -1130,6 +1132,7 @@ func land() -> void:
 
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
+	fuse.lost = model.lost(_frame).has((model.data["targets"] as Array).size() - 1)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
 	for kind: String in cards:
@@ -1274,6 +1277,8 @@ func _build_hud() -> void:
 func _keep_clear() -> void:
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(_hand_at, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
+	var most := BURN_MOST * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
+	marks.later = Rect2((size.x - most) * 0.5, size.y - RaidBurnRow.OUT.z, most, RaidBurnRow.OUT.z)
 	var wide := burn.cards.size() * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
 	if wide > 0.0:
 		marks.keep_clear.append(Rect2((size.x - wide) * 0.5, size.y - RaidBurnRow.OUT.z, wide, RaidBurnRow.OUT.z))

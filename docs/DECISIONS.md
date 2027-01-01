@@ -22153,6 +22153,14 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
   puts them together for whoever has to look at each.
 - From 650 to 780 m up (`WorldLookData.houses_to`) the houses round the street go back to masses: in the climb's overview they were specks and cost most. The test
   that asked for them there was changed on purpose. Overview: 178 000 triangles instead of 559 000.
+
+### 2026-12-31: the raid board costs what the street costs (world)
+- What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
+- Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+
+### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
+
+- Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds` (a street is in play or it is not: those they walk and those with a piece of ours shine, the rest keeps `heed_least`), `front_size`, `tail_size`, `tail_dark`, `count_size` (only the first of them is large and lit; equal ones are one sign with a number), `site_big`, `site_beside` (the site they come for is the large one, whoever holds it stands beside its sign), `floor_quiet`, `floor_ours`, `floor_alarm`, `floor_beat` and the three `floor_*_reach` (the city is dark along the streets in play, light round our places, red at the site in their last turn), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
 - One city from two (orchestrator, 2026-12-31): the light of the far city keeps together by ONE map, `CityQuarters` (group world: lit hearts, dark ground between, a warm and a neon colour, quiet round each place); `cv_blocks` reads it too, the city's two noise patterns are gone. On the map (`on_map`) ground that is not ours has the city group's light (green quarter, neon quarters, main roads as guides) and each district of ours its leading hue (`CityHues`, was `CityQuarters` in e3b407d0f); from low down all is world's. The shaders of the far city belong to the group city.
 - rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
 - On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
@@ -22503,3 +22511,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Dust is thin, dark at its foot, torn, lit by the shops beside it, and never before what was hit.
 - Light on the street is broken by the wet asphalt and drawn out towards the camera; on a machine it comes round the edges. The machines had never had the fires at all (`fire_spots` went to the city only); now they do.
 - BOOMERANG: the trap's own sticker comes back only as the camera leaves; a bent violet arrow on the foam says that they were sent back. FLASHOVER: the camera stays a little farther off, so that the loop crosses nobody.
+## 2026-12-31: The raid's map after the blind reading: who comes, where next (group walls, for batch 32)
+- **Signs** keep the outline they have in the order, whole and upright. Their way is a chevron of its own beside them, a gap off, on the side they go. (Orchestrator: they are the designer's own and must be told apart at a glance.)
+- **Light follows the game:** away from the ways in use and the site the city is a third darker and less coloured; along them it is brighter and warm, round the site brightest. No raised houses: one city, no second model of it.
+- **The sign of the site** stands on its corner. Only where its plate, whoever holds it, a trap, a roadblock or a crossing of their way would have no room it stands beside it, at most as far as it is wide, for the whole raid; seen from as far off as the camera goes it has one second place. Their line runs down its street to the end and never bends to the sign.
+- **Dots** on the red line: the end of their next step and the end of each of their turns. That is our reading of "real stops"; corners they only pass have none.
+- **LAST TURN** stands at the top before the count of the pages.

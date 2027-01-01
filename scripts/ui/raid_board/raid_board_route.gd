@@ -13,17 +13,27 @@ const ROUTE_GRAIN := 0.6
 ## How far round a model (share of its height) the pencil keeps off.
 const MODEL_R := 0.62
 const HEAD := 28.0
-## Its last piece runs straight at the sign, from so far off its ring (in HEAD); its point stays so far off the sign (in its ring).
-const RUN_IN := 2.4
-const OFF_RING := 1.3
-## Half the stroke across it where a turn ends (px).
-const TURN_R := 17.0
+## So wide it is (in the pencil's own width).
+const WIDE := 0.75
+## Its point stays so far off the sign (in its ring).
+const OFF_RING := 1.42
+## Its point is so wide (half, in HEAD).
+const HEAD_WIDE := 0.62
+## A dot on it where they stop, so large (px, half), the next one larger; none so near to the point of the arrow (in HEAD).
+const STOP_R := 9.0
+const NEXT_R := 13.0
+const STOPS_OFF := 1.4
+## Past a sign it does not go to it makes a bow, so far off its middle (in its size).
+const BOW := 1.45
+## So far (px) its point stays off the plate under the site's sign.
+const PLATE_OFF := 12.0
 
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
 var drawn := -1.0
 ## So long (seconds) the new part waits once the wrong one is wiped: the line looks for its way first (RaidBoardSlam).
 var pause := 0.0
+var _flat: Array[Dictionary] = []  # their points and dots: line, from (its share), and head, or at and r (px)
 var _marks: RaidBoardMarks
 ## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
 ## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
@@ -132,6 +142,7 @@ func finish() -> void:
 
 ## Lays the routes of the frame in `pencil`.
 func write(pencil: PencilSet) -> void:
+	_flat.clear()
 	for i in _lines.size():
 		_write(pencil, i, _lines[i])
 
@@ -160,6 +171,8 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 	var shaft := by_hand(PencilShapes.trim(px, minf(from, (total - stop) * 0.5), total - stop), i)
 	var long := PencilShapes.length_of(shaft)
 	var strokes := PencilShapes.arrow(shaft, HEAD * _marks.k(), i + 1)
+	if on_map:  # its point lies on it, flat
+		strokes = [PencilShapes.trim(shaft, 0.0, long - HEAD * 0.7 * _marks.k())]
 	var old: Array = q["old"]
 	if not old.is_empty():
 		var kept: Vector2i = q["kept"]
@@ -180,34 +193,115 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			var before := by_hand(PencilShapes.trim(opx, 0.0, olong), i)
 			var there := _middle(old, kept, olong) * PencilShapes.length_of(before)
 			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
-	if _marks.stage.near() <= 0.5 and _next_in <= 0.0 and old.is_empty():
-		_write_turns(pencil, i, way.slice(ahead), walked)
 	if strokes.is_empty():
 		return
 	var line := _lay(pencil, "route%d" % i, strokes, i, drawn if drawn >= 0.0 else (1.0 if q["whole"] else PencilSet.AUTO))
 	line.wiped_share = clampf(walked / (total - stop) * long / maxf(1.0, line.total_length()), 0.0, 1.0)
+	if on_map and _next_in <= 0.0 and old.is_empty():
+		_lay_flat(way.slice(ahead), shaft, line)
+
+
+## The point of the way they walk, that goes along `shaft` (px), and the dots on it: flat, on its middle. Each is there once `line` has got to it.
+func _lay_flat(way: Array, shaft: PackedVector2Array, line: GreasePencilMark) -> void:
+	var long := PencilShapes.length_of(shaft)
+	var tip := shaft[-1]
+	var d := RaidBoardMarks.along(shaft, long - HEAD * _marks.k()).direction_to(tip)
+	var foot := tip - d * HEAD * _marks.k()
+	var side := d.orthogonal() * HEAD * HEAD_WIDE * _marks.k()
+	_flat.append({"line": line, "from": 0.98, "head": PackedVector2Array([tip, foot + side, foot - side])})
+	if _marks.walking():
+		return  # the dots come with the next frame
+	for at in stops(way, shaft):
+		_flat.append({"line": line, "from": at.z / way.size(), "at": Vector2(at.x, at.y), "r": (NEXT_R if at.z == 1.0 else STOP_R) * _marks.k()})
+
+
+## Draws on `ci` the dots, or (`heads`) the points of the ways.
+func draw_flat(ci: CanvasItem, heads: bool) -> void:
+	for q in _flat:
+		if q.has("head") != heads or not is_instance_valid(q["line"]) or (q["line"] as GreasePencilMark).progress < float(q["from"]):
+			continue
+		if heads:
+			RaidBoardGlyphs.outline(ci, q["head"], Palette.VINYL_EXTRUDE, 5.0 * _marks.k())
+			ci.draw_colored_polygon(q["head"], Palette.PENCIL_THREAT)
+		else:
+			ci.draw_circle(q["at"], q["r"], Palette.PENCIL_THREAT, true, -1.0, true)
+
+
+## Where on `shaft` (px) who walks `way` stops: x, y, z after how many streets. That is the end of their next step, and wherever a turn of theirs ends;
+## the corners they only pass have none, nor has the site.
+func stops(way: Array, shaft: PackedVector2Array) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var f := _marks.frame()
+	var turn := maxi(0, int(f["round"]) - (1 if f["phase"] == "run" else 0))
+	var left := _marks.stage.in_use.turn_long(turn) - (float(f["step"]) if f["phase"] == "run" else 0.0)
+	var long := PencilShapes.length_of(shaft)
+	var gone := 0.0
+	for n in range(1, way.size() - 1):
+		gone += _marks.stage.in_use.cost(int(way[n - 1]), int(way[n]))
+		var ends := gone >= left
+		while gone >= left:
+			turn += 1
+			left += _marks.stage.in_use.turn_long(turn)
+		if n > 1 and not ends:
+			continue
+		var corner := _marks.stage.pixel(_marks.model.corners[int(way[n])])
+		var best := INF
+		var at := corner
+		var past := 0.0
+		var far := 0.0
+		for j in range(1, shaft.size()):
+			var p := Geometry2D.get_closest_point_to_segment(corner, shaft[j - 1], shaft[j])
+			if p.distance_to(corner) < best - 0.01:
+				best = p.distance_to(corner)
+				at = p
+				far = past + shaft[j - 1].distance_to(p)
+			past += shaft[j - 1].distance_to(shaft[j])
+		if far < long - HEAD * STOPS_OFF * _marks.k():
+			out.append(Vector3(at.x, at.y, n))
+	return out
+
+
+## `px` with a bow round every sign of ours it passes and does not go to: the shorter way round.
+func _bowed(px: PackedVector2Array, goal: int) -> PackedVector2Array:
+	var sites: Array = _marks.model.data["sites"]
+	var out := px
+	for i in sites.size():
+		var t := _marks.aimed_at(i)
+		if t >= 0 and int(_marks.model.data["targets"][t]["corner"]) == goal:
+			continue
+		var mid := _marks.site_pixel(i)
+		var r := _marks.site_r(i) * BOW
+		if out.size() < 2 or out[0].distance_to(mid) <= r or out[-1].distance_to(mid) <= r:
+			continue
+		var into := -1
+		var from := -1
+		for j in range(1, out.size()):
+			if Geometry2D.get_closest_point_to_segment(mid, out[j - 1], out[j]).distance_to(mid) < r - 0.1:
+				into = j if into < 0 else into
+				from = j
+		if into < 0:
+			continue
+		var a := out[into - 1].lerp(out[into], maxf(0.0, Geometry2D.segment_intersects_circle(out[into - 1], out[into], mid, r)))
+		var b := out[from].lerp(out[from - 1], maxf(0.0, Geometry2D.segment_intersects_circle(out[from], out[from - 1], mid, r)))
+		var turn := wrapf((b - mid).angle() - (a - mid).angle(), -PI, PI)
+		var way := out.slice(0, into)
+		var n := maxi(2, ceili(absf(turn) / 0.3))
+		for j in n + 1:
+			way.append(mid + (a - mid).rotated(turn * j / n))
+		way.append_array(out.slice(from))
+		out = way
+	return out
 
 
 ## From where to where (shares of its first `long` px) route `way` is not what the other one is: past the `kept.x` corners they share at the
 ## start, before the `kept.y` at the end.
-## A short stroke across way `i` wherever a turn ends for who walks it: as many as they still need turns, less one.
-func _write_turns(pencil: PencilSet, i: int, way: Array, walked: float) -> void:
-	if walked > 0.0 and _marks.walking():
-		return  # they come with the next frame
-	for k in _marks.stage.in_use.turns_on(way, _marks.frame()):
-		var n := int(way[k])
-		var at := _marks.stage.pixel(_marks.model.corners[n])
-		var on := (_marks.stage.pixel(_marks.model.corners[int(way[k + 1])]) - _marks.stage.pixel(_marks.model.corners[int(way[k - 1])])).normalized().orthogonal() * TURN_R * _marks.k()
-		pencil.stroke("turn%d_%d" % [i, n], [PackedVector2Array([at - on, at + on])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, i + n)
-
-
 func _middle(way: Array, kept: Vector2i, long: float) -> Vector2:
 	return (Vector2(_length(way, maxi(0, kept.x - 1)), _length(way, way.size() - maxi(1, kept.y))) / long).clamp(Vector2.ZERO, Vector2.ONE)
 
 
 func _lay(pencil: PencilSet, key: String, strokes: Array[PackedVector2Array], i: int, progress: float = PencilSet.AUTO, wiped: float = 0.0) -> GreasePencilMark:
 	strokes = strokes.filter(func(s: PackedVector2Array) -> bool: return s.size() > 1)
-	var line := pencil.stroke(key, round_models(strokes), GreasePencilMark.Ink.THREAT, progress, wiped, false, i + 1, i == 0)
+	var line := pencil.stroke(key, round_models(strokes), GreasePencilMark.Ink.THREAT, progress, wiped, false, i + 1, i == 0, WIDE)
 	line.edge_grain = ROUTE_GRAIN  # wax, as our own yellow is
 	line.core_break = ROUTE_GRAIN
 	return line
@@ -218,29 +312,44 @@ func _sent_back(n: int) -> bool:
 	return (_marks.frame()["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["corner"]) == n and not u["out"] and int(u["back"]) > 0)
 
 
-## The way `px`, that goes to corner `n`, up to the ring of the site there: past a round bend it runs straight at the sign, however short its last street is.
-## Without a target there it is as it was; one that begins at the ring has no length.
+## The way `px`, that goes to corner `n`: straight down its street to the site there, up to the ring of its sign or its plate, whichever it meets first; where the
+## sign stands beside, into the corner itself. Without a target there it is as it was.
 func at_sign(px: PackedVector2Array, n: int) -> PackedVector2Array:
+	px = _bowed(px, n)
 	var targets: Array = _marks.model.data["targets"]
 	for t in targets.size():
 		if int(targets[t]["corner"]) != n or px.size() < 2:
 			continue
 		var mid := _marks.target_pixel(t)
 		var ring := look.site_px * look.site_big * RaidBoardMarks.CROSS_R * OFF_RING * _marks.k()
-		var from := ring + HEAD * RUN_IN * _marks.k()
-		var last := px.size() - 1
-		while last > 0 and px[last].distance_to(mid) <= from:
-			last -= 1
-		var out := px.slice(0, last + 1)
-		if last < px.size() - 1 and px[last].distance_to(mid) > from:
-			var share := Geometry2D.segment_intersects_circle(px[last], px[last + 1], mid, from)
-			if share > 0.0:
-				out.append(px[last].lerp(px[last + 1], share))
-		var enter := out[-1]
-		if enter.distance_to(mid) > ring:
-			out.append(mid + (enter - mid).normalized() * ring)
-		return out
+		var plate := _marks.heaps.name_box(mid, targets[t]["name"]).grow(PLATE_OFF * _marks.k()) if _marks.heaps.life_px(targets[t]["name"]) > 0.0 else Rect2()
+		for i in range(1, px.size()):
+			var a := px[i - 1]
+			var into := INF
+			var share := Geometry2D.segment_intersects_circle(a, px[i], mid, ring)
+			if share >= 0.0:
+				into = share * a.distance_to(px[i])
+			var ends := [plate.position, Vector2(plate.end.x, plate.position.y), plate.end, Vector2(plate.position.x, plate.end.y)]
+			for j in 4 if plate.has_area() else 0:
+				var hit: Variant = Geometry2D.segment_intersects_segment(a, px[i], ends[j], ends[(j + 1) % 4])
+				if hit != null:
+					into = minf(into, a.distance_to(hit))
+			if into != INF:
+				var out := px.slice(0, i)
+				out.append(a.move_toward(px[i], into))
+				return out
+		var inside := px[-1].distance_to(mid) < ring or plate.has_point(px[-1])
+		return PackedVector2Array([px[0], px[0]]) if inside else px  # they stand at it: there is no way to draw
 	return px
+
+
+## Where (px) a way of theirs comes to the sign of target `t`; INF: none does.
+func enters(t: int) -> Vector2:
+	for q in _lines:
+		var way: Array = q["way"]
+		if way.size() > 1 and int(way[-1]) == int(_marks.model.data["targets"][t]["corner"]):
+			return at_sign(_pixels(way), int(way[-1]))[-1]
+	return Vector2.INF
 
 
 ## How far (px) `p` is from the nearest way they still have before them on the map; INF without one.

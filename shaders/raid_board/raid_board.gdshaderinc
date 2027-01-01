@@ -413,25 +413,31 @@ vec3 rb_quarter_stone(vec2 p, float one) {
 	return mix(mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)), quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
 }
 
-// The light on the city under the raid's map (RaidBoardFloor): red: near a street in play, green: round our places, blue: the site they come for in their last turn.
+// The light on the city under the raid's map (RaidBoardFloor): red: near a street in play or the site, green: round our places, blue: the site they come for in their last turn.
 uniform sampler2D floor_map : filter_linear, repeat_disable;
 uniform vec4 floor_box = vec4(0.0); // where it lies: x, z, how far (world units; z 0: there is none)
-uniform vec4 floor_strong = vec4(0.0); // how dark it is by a street in play, how light by us, how red at the end, and how that beats
+uniform vec4 floor_strong = vec4(0.0); // how dark it is away from the game, how light by us, how red at the end, and how that beats
+uniform float floor_play = 1.0; // so bright it is in the streets in play and round the site
+uniform float floor_last = 0.0; // so much less light all of it has in their last turn
 uniform vec3 floor_ours : source_color = vec3(0.78, 1.0, 0.1);
 uniform vec3 floor_alarm : source_color = vec3(1.0, 0.27, 0.2);
 
-// So much of the roofs' own colour is seen under the map at `p`: least by the streets in play.
-uniform float map_hues = 1.0;
+uniform vec4 floor_warm : source_color = vec4(1.0, 0.6, 0.27, 0.0); // the lamps in the streets in play, a: how strong
+
+// So much of the roofs' own colour is seen under the map at `p`: most by the streets in play (x), least away from them (y).
+uniform vec2 map_hues = vec2(1.0);
 float rb_hues(vec2 p) {
-	return floor_box.z <= 0.0 ? 0.0 : map_hues * (1.0 - texture(floor_map, (p - floor_box.xy) / floor_box.zw).r);
+	return floor_box.z <= 0.0 ? 0.0 : mix(map_hues.y, map_hues.x, min(texture(floor_map, (p - floor_box.xy) / floor_box.zw).r * 2.0, 1.0));
 }
 
 vec3 rb_floor(vec3 col, vec2 p, float time) {
 	if (floor_box.z <= 0.0) return col;
 	vec3 f = texture(floor_map, (p - floor_box.xy) / floor_box.zw).rgb;
-	float tone = dot(col, vec3(0.3, 0.5, 0.2));
-	col *= 1.0 - floor_strong.x * f.r * (1.0 - f.g);
-	return col + (floor_ours * f.g * floor_strong.y + floor_alarm * f.b * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.012 + tone * 2.0);
+	float tone = dot(col, vec3(0.3, 0.5, 0.2)), red = f.b * (1.0 - 0.8 * f.r); // clear of the streets in play: their pencil is red too
+	float near = min(f.r * 2.0, 1.0);
+	col *= mix(1.0 - floor_strong.x, floor_play, near) * (1.0 - floor_last);
+	col += floor_warm.rgb * floor_warm.a * f.r * f.r * (0.006 + tone * 0.8);
+	return col + (floor_ours * f.g * (1.0 - min(f.b * 1.6, 1.0)) * floor_strong.y + floor_alarm * red * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.004 + tone * 2.4);
 }
 
 // From above the lights of a city stand together: a few lively blocks, and dark between them.

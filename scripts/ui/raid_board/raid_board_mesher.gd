@@ -902,7 +902,7 @@ func plan(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 				kind = Ribbon.PLAN_DECK
 			"works", "dead":
 				kind = Ribbon.PLAN_SHUT
-		var half := look.plan_half * (0.7 if s["kind"] == "alley" else 1.0)
+		var half := look.plan_half * look.plan_bed * (0.7 if s["kind"] == "alley" else 1.0)
 		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i, i + 1)
 	return _mesh()
 
@@ -911,7 +911,7 @@ func plan(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 func lit(lines: Array[PackedVector2Array]) -> ArrayMesh:
 	_clear()
 	for i in lines.size():
-		_ribbon(lines[i], look.plan_half, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN, i)
+		_ribbon(lines[i], look.plan_half * look.plan_bed, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN, i)
 	return _mesh()
 
 
@@ -919,7 +919,7 @@ func lit(lines: Array[PackedVector2Array]) -> ArrayMesh:
 func shut(lines: Array[PackedVector2Array]) -> ArrayMesh:
 	_clear()
 	for i in lines.size():
-		_ribbon(lines[i], look.plan_half, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN_BARRED, i)
+		_ribbon(lines[i], look.plan_half * look.plan_bed, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN_BARRED, i)
 	return _mesh()
 
 

@@ -30,7 +30,12 @@ const NAME_AT := 1.75
 ## And off the last of their way: so far back from the site (in the size of its sign).
 const WAY_CLEAR := 7.0
 ## The hearts under it are so far apart (px).
-const LIFE := 24.0
+const LIFE := 36.0
+## The plate with the name and the hearts of the site they come for: it stands so far under the sign (in the site's size), has so much room round them (px), and
+## stays so far from the picture's edge.
+const PLATE_AT := 1.85
+const PLATE_PAD := Vector2(10, 5)
+const PLATE_EDGE := 6.0
 ## A name under a panel cannot be read at all: that counts so many times.
 const PANELS := 10.0
 ## The sides of a site its name may stand on, the first one first.
@@ -40,6 +45,11 @@ const NAME_WAYS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Ve
 const LAMP := Vector2(0.8, 1.75)
 ## The COMMANDER is so many times as large as the others.
 const STAR_BIG := 1.33
+## A symbol that stands for more than one is so many times as large, where it has room.
+const MORE_BIG := 1.22
+## Where a second kind may stand beside the first, whole, when the street has no room: so far apart (in the radius of each), the first free one.
+const BESIDE := 1.4
+const BESIDE_WAYS: Array[Vector2] = [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]
 ## And takes so many times their length of a street, its row of marks so many times as low.
 const STAR_LONG := 1.45
 const STAR_AT := 1.2
@@ -60,6 +70,8 @@ const KNOT := 1.4
 var goes: Dictionary = {}
 ## Corners where even that is not enough for kinds side by side.
 var tight: Dictionary = {}
+## Corners where a symbol for more than one is no larger than the others: there is no room.
+var plain: Dictionary = {}
 ## Name of a site they are after -> the side of its sign it is written on.
 var names: Dictionary = {}
 var _from: Dictionary = {}  # the same as the frame came
@@ -131,12 +143,14 @@ static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 		boxes[c] = marks.heaps._boxes(out[c]).map(func(q: Rect2) -> Rect2: return Rect2(q.position + marks._at(c), q.size))
 	for c: int in stacks:
 		if (kinds[c] as Array).size() > 1 and (marks.heaps.tight.has(c) or not _room(c, boxes)):
-			out[c] = _pile(marks, c, kinds[c], r)
+			var beside := _beside(marks, c, kinds[c], r, boxes)
+			out[c] = beside if not beside.is_empty() else _pile(marks, c, kinds[c], r)
+			boxes[c] = marks.heaps._boxes(out[c]).map(func(q: Rect2) -> Rect2: return Rect2(q.position + marks._at(c), q.size))
 	return out
 
 
-static func _big(q: Array) -> float:
-	return STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0
+static func _big(marks: RaidBoardMarks, c: int, q: Array) -> float:
+	return (STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0) * (MORE_BIG if q.size() > 1 and not marks.heaps.plain.has(c) else 1.0)
 
 
 ## The kinds `l` of corner `c` one behind another along the street the first of them came by.
@@ -150,7 +164,7 @@ static func _file(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 	for i in l.size():
 		if i > 0:
 			far += (_half_of(l[i - 1]) + _half_of(l[i])) * r
-		out.push_front([l[i][0], l[i].size(), Vector2.ZERO if i == 0 else _on(line, far), _big(l[i]), l[i]])
+		out.push_front([l[i][0], l[i].size(), Vector2.ZERO if i == 0 else _on(line, far), _big(marks, c, l[i]), l[i]])
 	return out
 
 
@@ -182,6 +196,35 @@ static func _back(marks: RaidBoardMarks, c: int, u: Dictionary) -> PackedVector2
 	return best
 
 
+## Two kinds `l` of corner `c` side by side, the second one as large as ever, at the first place that is free of the other heaps (`boxes`: corner -> where they
+## are, px), of what is yours and of the first one's way on. Empty: there is none, or there are more of them.
+static func _beside(marks: RaidBoardMarks, c: int, l: Array, r: float, boxes: Dictionary) -> Array:
+	if l.size() != 2:
+		return []
+	var ahead := Vector2.ZERO
+	if int(l[0][0]["next"]) >= 0:
+		ahead = marks._at(c).direction_to(marks._at(int(l[0][0]["next"]))) * (-1.0 if int(l[0][0]["back"]) > 0 else 1.0)
+	var taken := marks.heaps.ours()
+	for t in (marks.model.data["targets"] as Array).size():
+		taken.append(marks.heaps.name_box(marks.target_pixel(t), marks.model.data["targets"][t]["name"]))
+	for i in (marks.model.data["sites"] as Array).size():
+		taken.append(_square(marks.site_pixel(i), marks.ring_r(i)))
+	for o: int in boxes:
+		if o != c:
+			taken.append_array(boxes[o])
+	for way in BESIDE_WAYS:
+		if way.dot(ahead) > DOWN:
+			continue
+		var first := _big(marks, c, l[0]) * marks._size_of(l[0][0]) * (HELD_STEP if way == Vector2.DOWN and int(l[0][0]["hold"]) > 0 else 1.0)
+		var far := BESIDE * r * (first + _big(marks, c, l[1]) * marks._size_of(l[1][0]))
+		var second := [l[1][0], l[1].size(), way * far, _big(marks, c, l[1]), l[1]]
+		var box := marks.heaps._boxes([second])[0]
+		box.position += marks._at(c)
+		if Rect2(Vector2.ZERO, marks.size).encloses(box) and not taken.any(func(q: Rect2) -> bool: return q.intersects(box)):
+			return [second, [l[0][0], l[0].size(), Vector2.ZERO, _big(marks, c, l[0]), l[0]]]
+	return []
+
+
 ## The kinds `l` of corner `c` where they have no room: the first as large as ever, the others small.
 static func _pile(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 	var heap: Array = []
@@ -200,7 +243,7 @@ static func _pile(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 			first_at = Vector2(MARK_BESIDE * star * r, 0.0)  # or beside it
 	for i in range(1, l.size()):
 		heap.append([l[i][0], l[i].size(), first_at + Vector2((i - 1) * MARK_STEP * MARK * r, 0.0), MARK, l[i]])
-	heap.append([l[0][0], l[0].size(), Vector2.ZERO, _big(l[0]), l[0]])
+	heap.append([l[0][0], l[0].size(), Vector2.ZERO, _big(marks, c, l[0]), l[0]])
 	return heap
 
 
@@ -219,7 +262,7 @@ static func beacons(marks: RaidBoardMarks) -> Array[Rect2]:
 	var sites: Array = marks.model.data["sites"]
 	for i in sites.size():
 		if RaidBoardModel.who_at(marks.frame(), i) != "":
-			var foot := marks.foot_of(i, marks.stage.pixel(Vector2(sites[i]["x"], sites[i]["y"])))
+			var foot := marks.foot_of(i, marks.site_pixel(i))
 			var scale := marks.look.beacon_px * marks.k()
 			var lean := float(marks.lamp_leans.get(i, 0.0))
 			var beside := 0.0
@@ -344,6 +387,7 @@ func _settle() -> void:
 	goes = {}
 	var units := (_marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and not _marks._told(u).has("at"))
 	tight.clear()
+	plain.clear()
 	var heaps := laid(_marks, units)
 	var order := heaps.keys()
 	IdSort.sort_ids(order)
@@ -360,7 +404,9 @@ func _settle() -> void:
 	for c: int in order:  # with its kinds side by side it still covers something: then as one symbol with marks
 		if (heaps[c] as Array).size() > 1 and float(left[c]) > FREE * _marks.k():
 			tight[c] = true
-	if not tight.is_empty():
+		if float(left[c]) > FREE * _marks.k():
+			plain[c] = true
+	if not tight.is_empty() or not plain.is_empty():
 		heaps = laid(_marks, units)
 		_place(heaps, order, mine)
 	for c: int in order:  # where a heap still lies on a name, the name makes way
@@ -412,9 +458,9 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 	return out
 
 
-## Where the name of a site they are after is written on the map (px), its sign at `at`.
+## Where the name of a site they are after is written on the map (px), its sign at `at`: the plate of the one the raid is about always under it.
 func name_box(at: Vector2, text: String) -> Rect2:
-	return _name_on(at, text, names.get(text, Vector2.DOWN))
+	return _plate_on(at, text) if life_px(text) > 0.0 else _name_on(at, text, names.get(text, Vector2.DOWN))
 
 
 ## How high the row of hearts under the name of site `text` is (px), as far apart as they stand: only the one the raid is about has it.
@@ -426,17 +472,25 @@ func life_px(text: String) -> float:
 func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 	var r := _marks.look.site_px * _marks.k() * _marks.look.site_big
 	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
-	wide.y += life_px(text)
-	wide.x = maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS)
-	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * (NAME_AT * r + life_px(text) * 0.5))
+	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * NAME_AT * r)
 	return Rect2(mid - wide * 0.5, wide)
 
 
-## Every name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
+## The plate of site `text` under its sign at `at` (px).
+func _plate_on(at: Vector2, text: String) -> Rect2:
+	var k := _marks.k()
+	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * k))
+	var room := Vector2(maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS), wide.y + life_px(text)) + PLATE_PAD * 2.0 * k
+	return Rect2(at + Vector2(-room.x * 0.5, PLATE_AT * _marks.look.site_px * _marks.look.site_big * k), room)
+
+
+## Every other name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
 func _set_names(things: Array[Rect2]) -> void:
 	var room := Rect2(Vector2.ZERO, _marks.size)
 	for t in (_marks.model.data["targets"] as Array).size():
 		var g: Dictionary = _marks.model.data["targets"][t]
+		if life_px(g["name"]) > 0.0:
+			continue
 		var at := _marks.target_pixel(t)
 		var least := INF
 		for way: Vector2 in NAME_WAYS:

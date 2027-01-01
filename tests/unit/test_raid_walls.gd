@@ -392,7 +392,7 @@ func test_nothing_hides_a_roadblock_on_the_map() -> void:
 				if marks._at(int(t["corner"])).distance_to(at) < view.look.trap_px * marks.k():
 					assert_true(rams.covered(int(e)), "%s: bar %d lies over the tile" % [q[0], e])
 			assert_eq(marks.hands._street(at), int(e), "it is taken where it is seen")
-	assert_eq(under, 1, "one street, at the CRANE YARD, is under its sign from end to end")
+	assert_eq(under, 0, "no street is under the sign from end to end")
 
 
 ## Heaps used to lie on the power box and on the cars of a JAM: they make way along a street of their corner, stay nearer to it than to the next, and what they made way for stays.
@@ -685,27 +685,158 @@ func test_the_nearest_is_never_a_small_mark() -> void:
 
 
 ## The name of a site they are after goes to a free side of it when a crowd stands under it.
-func test_a_name_makes_way_for_a_crowd() -> void:
+func test_the_plate_of_the_site_stays_under_it_and_a_crowd_makes_way() -> void:
 	var view := _view("fell", 5)
 	view.event.off = true
 	view.show_frame(5, true)
 	view.marks.heaps.advance(0.0)
 	var heaps := view.marks.heaps
-	assert_eq(heaps.names["HQ"], Vector2.DOWN, "nothing stands there")
-	heaps._set_names([heaps.name_box(view.marks._at(int(view.model.data["targets"][-1]["corner"])), "HQ")] as Array[Rect2])
-	assert_ne(heaps.names["HQ"], Vector2.DOWN, "somebody does")
+	var hq := view.marks.target_pixel((view.model.data["targets"] as Array).size() - 1)
+	heaps._set_names([heaps.name_box(hq, "HQ")] as Array[Rect2])
+	assert_gt(heaps.name_box(hq, "HQ").position.y, hq.y, "always under it, whoever stands there")
 	view.show_frame(5, true)
 	heaps.advance(0.0)
 	var units := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
 	var laid := RaidBoardHeaps.laid(view.marks, units)
-	for g: Dictionary in view.model.data["targets"]:
-		var box := heaps.name_box(view.marks._at(int(g["corner"])), g["name"])
+	for t in (view.model.data["targets"] as Array).size():
+		var called: String = view.model.data["targets"][t]["name"]
+		var box := heaps.name_box(view.marks.target_pixel(t), called)
 		for c: int in laid:
 			for b: Rect2 in heaps._boxes(laid[c]):
-				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [g["name"], c])
+				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [called, c])
 
 
-## The large sign of the site they come for stands off its corner where a roadblock would else lie under it: every bar on the map is free of it.
+## The site they come for has one fixed layout: its plate under it and whoever holds it at its upper side are in the picture and clear of every roadblock
+## and panel, and the arrow comes to the ring past the plate.
+func test_the_site_has_its_own_ground() -> void:
+	var seen := 0
+	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["late", 56], ["late", 65], ["orders", 8]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		var what := "%s %d" % q
+		var t := (view.model.data["targets"] as Array).size() - 1
+		var at := marks.target_pixel(t)
+		var plate := marks.heaps.name_box(at, view.model.data["targets"][t]["name"])
+		assert_gt(plate.position.y, at.y + marks.site_r(0), what)
+		assert_true(Rect2(Vector2.ZERO, view.size).encloses(plate), "%s: all of the plate is in the picture" % what)
+		for p in marks.keep_clear:
+			assert_false(p.intersects(plate.grow(-6.0 * marks.k())), "%s: no panel lies on it: %s" % [what, p.intersection(plate)])
+		for e: float in marks.frame()["roadblocks"]:
+			var bar := marks.bar_at(int(e))[0]
+			assert_false(plate.has_point(bar), "%s: nor a roadblock" % what)
+			var home := marks._at(int(view.model.data["targets"][t]["corner"]))
+			if home.distance_to(at) > 1.0:
+				assert_gt(Geometry2D.get_closest_point_to_segment(bar, home, at).distance_to(bar), marks.look.barrier_px * marks.k() * 0.5, "%s: the way to the sign goes through none" % what)
+		for way: Array in marks.frame()["routes"]:
+			if way.size() < 2 or int(way[-1]) != int(view.model.data["targets"][t]["corner"]):
+				continue
+			var px := marks.route.at_sign(marks.route._pixels(way), int(way[-1]))
+			seen += 1
+			for i in range(1, 60):
+				assert_false(plate.has_point(RaidBoardMarks.along(px, PencilShapes.length_of(px) * i / 60.0)), "%s: their arrow does not run under it" % what)
+		for i in (view.model.data["sites"] as Array).size():
+			if marks.aimed_at(i) != t or RaidBoardModel.who_at(marks.frame(), i) == "":
+				continue
+			var foot := marks.foot_of(i, at)
+			assert_lt(foot.y, at.y, "%s: whoever holds it stands at its upper side" % what)
+			assert_gt(absf(foot.x - at.x), marks.site_r(i), "%s: beside it, not over it" % what)
+			assert_true(Rect2(Vector2.ZERO, view.size).encloses(marks._post_box(i, at, signf(foot.x - at.x))), "%s: and is in the picture" % what)
+	assert_gt(seen, 3)
+
+
+## Their way makes a bow round a sign of ours it only passes.
+func test_the_way_goes_round_our_other_signs() -> void:
+	var view := _view("late", 56)
+	var marks := view.marks
+	for i in (view.model.data["sites"] as Array).size():
+		if marks.aimed_at(i) >= 0:
+			continue
+		var mid := marks.site_pixel(i)
+		var far := Vector2(300, 0) * marks.k()
+		var px := marks.route._bowed(PackedVector2Array([mid - far, mid, mid + far]), -1)
+		assert_eq([px[0], px[-1]], [mid - far, mid + far], "from and to the same places")
+		for j in range(1, px.size()):
+			assert_gt(Geometry2D.get_closest_point_to_segment(mid, px[j - 1], px[j]).distance_to(mid), marks.site_r(i) * 1.3, "round it")
+		var by := PackedVector2Array([mid + Vector2(0, 200), mid + far + Vector2(0, 200)])
+		assert_eq(marks.route._bowed(by, -1), by, "one that does not touch it stays")
+		return
+	fail_test("no other site of ours")
+
+
+## A dot where their next step ends and where each of their turns does, on the line, in the order they are walked: none at a corner they only pass, nor at the site.
+func test_a_dot_marks_each_stop() -> void:
+	var seen := 0
+	var bare := 0
+	for q: Array in [["late", 56], ["late", 58], ["late", 60], ["middle", 3], ["middle", 43], ["first", 0], ["first", 5]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		var f := marks.frame()
+		for way: Array in f["routes"]:
+			if way.size() < 3:
+				continue
+			var px := marks.route.at_sign(marks.route._pixels(way), int(way[-1]))
+			var got := marks.route.stops(way, px)
+			var last := 0
+			var turn := maxi(0, int(f["round"]) - (1 if f["phase"] == "run" else 0))
+			var left := view.stage.in_use.turn_long(turn) - (float(f["step"]) if f["phase"] == "run" else 0.0)
+			var ends: Array[int] = []
+			var gone := 0.0
+			for n in range(1, way.size() - 1):
+				gone += view.stage.in_use.cost(int(way[n - 1]), int(way[n]))
+				if gone >= left:
+					ends.append(n)
+				while gone >= left:
+					turn += 1
+					left += view.stage.in_use.turn_long(turn)
+			for s in got:
+				seen += 1
+				assert_gt(int(s.z), last, "in order")
+				last = int(s.z)
+				assert_true(last == 1 or ends.has(last), "%s: they stop there" % [q])
+				var off := INF
+				for j in range(1, px.size()):
+					off = minf(off, Vector2(s.x, s.y).distance_to(Geometry2D.get_closest_point_to_segment(Vector2(s.x, s.y), px[j - 1], px[j])))
+				assert_lt(off, 0.5, "on the middle of the line")
+			bare += way.size() - 2 - got.size()
+			assert_lte(last, way.size() - 2, "none at the site")
+	assert_gt(seen, 4)
+	assert_gt(bare, 10, "most corners have none")
+
+
+## LAST TURN is said once, in their last turn alone, at the top before the count: under no panel, far from the site; the city has less light then.
+func test_the_last_turn_is_said_at_the_top() -> void:
+	var view := _view("late", 6)
+	assert_true(view.model.last_stand(view.marks.frame()).is_empty())
+	assert_eq(view.stage.dusk, 0.0)
+	for q: Array in [["late", 56], ["middle", 43]]:
+		view = _view(q[0], q[1])
+		assert_false(view.model.last_stand(view.marks.frame()).is_empty())
+		assert_eq(view.stage.dusk, view.look.floor_last)
+		var half := PencilSet.word_size(RaidBoardMarks.LAST_WORD, RaidBoardMarks.LAST_STEP) * view.marks.k() * 0.5
+		var word := Rect2(view.marks.last_at(), Vector2.ZERO).grow_individual(half.x, half.y, half.x, half.y)
+		assert_true(Rect2(Vector2.ZERO, view.size).encloses(word))
+		for p in view.marks.keep_clear.slice(0, 2):
+			assert_false(p.intersects(word), "not under a panel")
+		assert_gt(view.marks.last_at().x - half.x, RaidBoardView.PAPER_W * view.marks.k(), "beside their paper")
+
+
+## A heart in the bar is whole until the site has fallen.
+func test_the_hearts_break_only_when_the_site_falls() -> void:
+	var view := _view("late", 56)
+	assert_false(view.fuse.lost)
+	var fell := -1
+	for i in view.model.frames.size():
+		if view.model.lost(view.model.frames[i]).has((view.model.data["targets"] as Array).size() - 1):
+			fell = i
+			break
+	if fell >= 0:
+		view.show_frame(fell, true)
+		assert_true(view.fuse.lost)
+	view.show_frame(56, true)
+	assert_false(view.fuse.lost, "and back")
+
+
+## The large sign of the site they come for stands beside its corner where a roadblock would else have no place: every bar on the map is free of it.
 func test_no_roadblock_lies_under_the_large_sign() -> void:
 	var moved := 0
 	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["gatebreak", 1], ["late", 65], ["crush", 5]]:
@@ -724,11 +855,14 @@ func test_no_roadblock_lies_under_the_large_sign() -> void:
 	assert_gt(moved, 0, "one has to")
 
 
-## The red way ends on the ring of the site and points at its middle, however short its last street is.
-func test_the_red_way_points_at_the_site() -> void:
+## The red way runs straight down its street to the site: it never leaves the street for the sign, and ends where it meets the ring or the plate, or, with the sign
+## beside its corner, in the corner itself.
+func test_the_red_way_runs_down_its_street_to_the_site() -> void:
 	var seen := 0
+	var on_ring := 0
 	for q: Array in [["late", 56, 67], ["middle", 20, 45], ["fell", 1, 6], ["crush", 1, 6]]:
 		var view := _view(q[0], q[1])
+		view.event.off = true
 		var marks := view.marks
 		for f in range(q[1], q[2]):
 			view.show_frame(f, true)
@@ -738,11 +872,123 @@ func test_the_red_way_points_at_the_site() -> void:
 				for t in (view.model.data["targets"] as Array).size():
 					if int(view.model.data["targets"][t]["corner"]) != int(way[-1]):
 						continue
+					var street := marks.route._bowed(marks.route._pixels(way), int(way[-1]))
 					var px := marks.route.at_sign(marks.route._pixels(way), int(way[-1]))
-					if PencilShapes.length_of(px) < RaidBoardRoute.HEAD * marks.k():
-						continue
+					if px[0] == px[-1]:
+						continue  # they stand at it
 					seen += 1
+					var what := "%s %d" % [q[0], f]
 					var mid := marks.target_pixel(t)
-					assert_gt((px[-1] - px[-2]).normalized().dot((mid - px[-1]).normalized()), 0.999, "%s %d: it points at it" % [q[0], f])
-					assert_almost_eq(px[-1].distance_to(mid), view.look.site_px * view.look.site_big * RaidBoardMarks.CROSS_R * RaidBoardRoute.OFF_RING * marks.k(), 0.5, "%s %d: on its ring" % [q[0], f])
+					var ring := view.look.site_px * view.look.site_big * RaidBoardMarks.CROSS_R * RaidBoardRoute.OFF_RING * marks.k()
+					assert_eq(px.slice(0, -1), street.slice(0, px.size() - 1), "%s: it is the street's own line" % what)
+					var a := street[px.size() - 2]
+					assert_lt(Geometry2D.get_closest_point_to_segment(px[-1], a, street[px.size() - 1]).distance_to(px[-1]), 0.5, "%s: to its end" % what)
+					assert_gt(px[-1].distance_to(mid), ring - 0.5, "%s: outside of the ring" % what)
+					on_ring += int(absf(px[-1].distance_to(mid) - ring) < 0.5)
 	assert_gt(seen, 20)
+	assert_gt(on_ring, 5)
+
+
+## A symbol that stands for more than one is larger.
+func test_a_stack_is_one_larger_piece() -> void:
+	var marks := _view("late", 56).marks
+	marks.heaps.plain = {7: true}
+	var two := [{"kind": "CAR"}, {"kind": "CAR"}]
+	assert_gt(RaidBoardHeaps._big(marks, 3, two), RaidBoardHeaps._big(marks, 3, [two[0]]))
+	assert_eq(RaidBoardHeaps._big(marks, 7, two), RaidBoardHeaps._big(marks, 7, [two[0]]), "where it has no room it is as large as the others")
+
+
+## A sign is the one of their order, whole; which way it goes is a chevron of its own beside it, with a gap between their white edges.
+func test_the_way_of_a_sign_is_a_chevron_beside_it() -> void:
+	var view := _view("late", 56)
+	var kinds := {}
+	for i in range(56, 67):
+		view.show_frame(i, true)
+		for u: Dictionary in view.marks.frame()["units"]:
+			if u["out"] or int(u["corner"]) < 0:
+				continue
+			var at := view.marks._at(int(u["corner"]))
+			var r := view.look.unit_px * view.marks.k()
+			var point := view.marks.beads.point(u, at, r, PackedVector2Array(), PackedVector2Array())
+			if point.is_empty():
+				continue
+			kinds[u["kind"]] = true
+			var ring := RaidBoardGlyphs.unit_shape(u["kind"], at, r)
+			var gap := INF
+			for p in RaidBoardGlyphs.chevron(point):
+				assert_false(Geometry2D.is_point_in_polygon(p, ring), "%s: off it" % u["kind"])
+				for j in ring.size():
+					gap = minf(gap, p.distance_to(Geometry2D.get_closest_point_to_segment(p, ring[j], ring[(j + 1) % ring.size()])))
+			assert_gt(gap, r * RaidBoardGlyphs.RIM, "%s: their white edges do not touch" % u["kind"])
+			assert_lt(gap, r * 0.8, "%s: and yet by it" % u["kind"])
+	assert_gt(kinds.size(), 2)
+
+
+## The sign of the site keeps its place for the whole raid, at most as far from its corner as it is wide; where nothing is in its way it stands on it.
+func test_the_sign_of_the_site_keeps_its_place() -> void:
+	var on := 0
+	for q: Array in [["late", 1, 67], ["middle", 1, 46], ["last", 1, 38], ["first", 1, 27]]:
+		var view := _view(q[0], q[1])
+		view.event.off = true
+		var marks := view.marks
+		var places := {}
+		for f in range(q[1], q[2]):
+			view.show_frame(f, true)
+			for i in (view.model.data["sites"] as Array).size():
+				if marks.aimed_at(i) < 0 or marks.frame()["phase"] in ["crew", "done"] or marks._over_now or marks.site_r(i) <= marks.look.site_px * marks.k() * 1.01:
+					continue
+				var by := marks.off_corner(i)
+				assert_lte(maxf(absf(by.x), absf(by.y)), marks.ring_r(i) * 2.0 + 0.1, "%s %d" % [q[0], f])
+				by /= marks.k()  # all signs grow with the map
+				places[i] = places.get(i, by)
+				assert_almost_eq(by, places[i], Vector2.ONE * 0.1, "%s %d: it does not wander" % [q[0], f])
+		assert_gt(places.size(), 0)
+		on += int(places.values().has(Vector2.ZERO))
+	assert_gt(on, 0, "mostly it stands on its corner")
+
+
+## Two kinds that have no room along the street stand side by side, both whole, where a place is free: off all other heaps and off what is yours.
+func test_a_second_kind_stands_beside_the_first() -> void:
+	var seen := 0
+	for q: Array in [["middle", 43], ["late", 56], ["late", 65], ["panic", 6], ["marketday", 5], ["last", 37]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		var units: Array = (marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+		var laid := RaidBoardHeaps.laid(marks, units)
+		for c: int in laid:
+			if (laid[c] as Array).size() != 2:
+				continue
+			var l := [laid[c][1][4], laid[c][0][4]]
+			var alone := RaidBoardHeaps._beside(marks, c, l, marks.look.unit_px * marks.k(), {})
+			if alone.is_empty():
+				continue
+			seen += 1
+			assert_false(RaidBoardHeaps.is_mark(alone[0][3]), "it is no small mark")
+			var box: Rect2 = marks.heaps._boxes([alone[0]])[0]
+			box.position += marks._at(c)
+			assert_true(Rect2(Vector2.ZERO, view.size).encloses(box))
+			for o in marks.heaps.ours():
+				assert_false(o.intersects(box), "%s %d: not on what is yours" % q)
+			var full := {}
+			for way in 4:
+				full[1000 + way] = [Rect2(marks._at(c) - Vector2.ONE * 300.0, Vector2.ONE * 600.0)]
+			assert_true(RaidBoardHeaps._beside(marks, c, l, marks.look.unit_px * marks.k(), full).is_empty(), "no place, then it is a mark as before")
+	assert_gt(seen, 0)
+
+
+## Who holds a site at the upper edge stands beside its sign, all of them in the picture under the bar.
+func test_a_light_at_the_upper_edge_stands_beside_its_sign() -> void:
+	var view := _view("late", 56)
+	var marks := view.marks
+	var other := -1
+	for i in (view.model.data["sites"] as Array).size():
+		if marks.aimed_at(i) < 0:
+			other = i
+			break
+	assert_gte(other, 0)
+	var mid := view.size * 0.5
+	assert_almost_eq(marks.foot_of(other, mid).x, mid.x, 0.01, "over it, where there is room")
+	var high := Vector2(mid.x, marks._post_room().position.y + 20.0 * marks.k())
+	var foot := marks.foot_of(other, high)
+	assert_gt(absf(foot.x - high.x), marks.site_r(other))
+	assert_gte(foot.y - marks.look.beacon_px * marks.k() * RaidBoardHeaps.LAMP.y, marks._post_room().position.y - 0.01, "none of it is under the bar")

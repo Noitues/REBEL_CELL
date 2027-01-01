@@ -254,7 +254,7 @@ func test_the_extra_pieces_go_where_the_rules_let_them() -> void:
 	at.call("container")
 	f = view.marks.frame()
 	view._hold("YARD")
-	assert_true(view.press(view.stage.pixel(view.model.middle(int(f["extras"]["yard"]["streets"][0]))[0])))
+	assert_true(view.press(view.marks.bar_at(int(f["extras"]["yard"]["streets"][0]))[0]))
 	assert_eq(said.call(), {"do": "container", "street": int(f["extras"]["yard"]["streets"][0]), "off": -1})
 	at.call("rerouted")
 	var q: Array = view.marks.frame()["extras"]["reroute"]["from"][0]
