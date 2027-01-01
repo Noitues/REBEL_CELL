@@ -770,11 +770,38 @@ func _put_name() -> void:
 		for p in parts:
 			if p.loop_leans() and p.named_over(c) != Vector2.INF:  # under the one it is about, on the lower edge
 				goes = Vector2(stage.pixel(p.named_over(c)).x - _named.size.x * 0.5, loop.end.y - _named.size.y * 0.6)
+	goes = _clear_of_arms(Rect2(goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position)), _named.size), c, room) if stage.near() > 0.5 else goes
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge
 		return
 	_named.position = stays
+
+
+## The arms of who turned round go up so far, from its chest (its own heights).
+const ARMS := Rect2(-0.5, -1.15, 1.0, 0.95)
+
+
+## Where (px) the name at `name_at` goes so that no raised arm of who turned round in combo `c` is under it: the nearest free place. Beside
+## them it hangs lower, clear of the evidence.
+func _clear_of_arms(name_at: Rect2, c: Dictionary, room: Rect2) -> Vector2:
+	var body := stage.px(look.body_high * stage.bulk)
+	var arms: Array[Rect2] = []
+	for u: Dictionary in _now["units"]:
+		if int(u["back"]) > 0 and not u["out"] and _spots.has(int(u["id"])) and ((c["us"] as Array).has(u["id"])):
+			var chest := stage.pixel(_spots[int(u["id"])] + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - Vector2(0, body * 0.4)
+			arms.append(Rect2(chest + ARMS.position * body, ARMS.size * body))
+	var tries := PackedFloat32Array([name_at.position.x])
+	for r in arms:
+		tries.append_array([r.position.x - name_at.size.x, r.end.x])
+	var best := name_at.position
+	var least := INF
+	for x in tries:
+		var there := Rect2(Vector2(x, name_at.position.y + (name_at.size.y * 0.5 if x != name_at.position.x else 0.0)), name_at.size)
+		if absf(x - name_at.position.x) < least and x >= room.position.x and there.end.x <= room.end.x and not arms.any(func(r: Rect2) -> bool: return r.intersects(there)):
+			least = absf(x - name_at.position.x)
+			best = there.position
+	return best
 
 
 ## How far (metres) a unit that turned round will have run when its combo is read: the loop waits for it there.

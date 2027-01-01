@@ -6,6 +6,7 @@
 ; PINCH_BEHIND, PINCH_BEFORE: metres from it to each bumper; PINCH_SECOND: the car before it touches so much later; they come from PINCH_FROM metres in PINCH_COMES seconds, turned by PINCH_SKEW, and jerk PINCH_JERK metres; no other car within PINCH_CLEAR of their lengths; PINCH_PAINT which paint, PINCH_PALE that of the car before it (the seed of raid_car.gdshader; pale under 0.35).
 ; PINCH_LAMP, PINCH_LIGHT, PINCH_REACH, PINCH_LIT_HIGH: their headlights and that light on it; PINCH_SEES: it sees them so long before; PINCH_SHOVES: metres it is pushed; PINCH_FALLS: seconds until it is up and beats; PINCH_HEEDS: so much of the light of the hit is on it. PINCH_QUEUE: so many more behind each, PINCH_CLOSES seconds later, PINCH_APART of their length on.
 ; CLINGS and CLINGS_SCOUT, _TRUCK, _BIKE: so high (shares of its height) the foam hangs on a machine that stands in it, there CLINGS_AFTER seconds after it came, gone CLINGS_BURNS after fire took it, and only CLINGS_BARE of it where a way was cleared
+; SEAT: who stands in foam while a blow is on its way is drawn so much nearer (world units), and left out below SEAT_SUNK (shares of its height), with foam dragged up to about SEAT_DRAGS of that
 ; SOOT_HIGH: so high fire blackens who stands in it, within SOOT_AFTER seconds
 ; FIRE_SHADE_LONG, _WIDE: the shadow of who stands by a fire, in shares of the room it takes and of its height; FIRE_SHADE_LEAST: none where less of its light comes
 ; RIM_WIDE, RIM_BIG: how far the dust round something heavy that came down rolls and how big its clouds are (shares of other dust)
@@ -68,7 +69,10 @@ lists = Dictionary[StringName, Array]({
 ]
 })
 numbers = Dictionary[StringName, float]({
-&"CLINGS": 0.32,
+&"CLINGS": 0.38,
+&"SEAT": 2.0,
+&"SEAT_SUNK": 0.27,
+&"SEAT_DRAGS": 0.95,
 &"CLINGS_SCOUT": 0.3,
 &"CLINGS_TRUCK": 0.24,
 &"CLINGS_BIKE": 0.3,

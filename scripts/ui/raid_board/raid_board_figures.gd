@@ -325,15 +325,20 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		if u["by"] == "FIRE" and int(u["hold"]) > 0 and not free:  # who burns has no foam on any more
 			on_it = Vector2(0.0, maxf(on_it.y, smoothstep(0.0, look.number(&"SOOT_AFTER"), float(st["since"]))) if low > 0.5 else 0.0)
 		st["charred"] = maxf(st.get("charred", 0.0), on_it.y)
+		mat.set_shader_parameter(&"foamed", on_it.x * look.number(CLINGS.get(u["kind"], &"CLINGS")))
 		mat.set_shader_parameter(&"charred", float(st["charred"]) * look.number(&"SOOT_HIGH"))
 		mat.set_shader_parameter(&"foam_tone", look.foam_body)
 		var over: Vector4 = _where(st, "deck", q["at"], _deck_by) if low > 0.5 else Vector4.ZERO
+		var waits: bool = free and on_it.x > 0.0 and u["kind"] != "SCOUT"  # the blow is on its way, and it stands in foam: thighs, and no feet
+		var sunk: float = look.number(&"SEAT_SUNK") * on_it.x if waits else sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0
 		for m: ShaderMaterial in [mat, mat.next_pass]:
-			m.set_shader_parameter(&"foamed", on_it.x * look.number(CLINGS.get(u["kind"], &"CLINGS")))
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
-			m.set_shader_parameter(&"sunk", sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
+			m.set_shader_parameter(&"sunk", sunk)
+			m.set_shader_parameter(&"seat", look.number(&"SEAT") * on_it.x if waits else 0.0)
+		if waits:  # only tongues of foam drag up where it goes in
+			mat.set_shader_parameter(&"foamed", sunk * look.number(&"SEAT_DRAGS"))
 		var pool: MeshInstance3D = b.get_node("Pool")
 		var mid: Vector3 = model.transform * MIDDLE if q.has("place") else model.position  # in the air its foot is anywhere
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(mid.x, 0.0, mid.z))
@@ -429,9 +434,10 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	for m: ShaderMaterial in [mat, mat.next_pass]:
 		m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 		m.set_shader_parameter(&"sunk", -100.0)
-		m.set_shader_parameter(&"foamed", 0.0)  # the blow shook it off
+		m.set_shader_parameter(&"seat", 0.0)
 	mat.set_shader_parameter(&"blink", 1.0)
 	mat.set_shader_parameter(&"flash", 0.0)
+	mat.set_shader_parameter(&"foamed", 0.0)  # the blow shook it off
 	mat.set_shader_parameter(&"sign_color", tint)
 	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for, "pin": p, "age": 0.0})
 	pins.erase(id)

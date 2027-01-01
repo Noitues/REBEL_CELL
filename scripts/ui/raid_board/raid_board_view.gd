@@ -1321,6 +1321,8 @@ func _place_go() -> void:
 
 ## Words of the big sticker that take nothing: white and smaller (ONE HAND).
 const WAYS: Array[String] = ["SKIP", "KEEP NOTHING"]
+## How big they are (px): smaller than the act, larger than a page's other ways.
+const WAY_SIZE := 54
 
 
 ## The big sticker's word, in our pink where it is the page's act (red is theirs): a sticker is printed once, so another word is another sticker.
@@ -1332,7 +1334,7 @@ func _say_go(word: String) -> void:
 	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
-	go = RaidSticker.new(word, UiTheme.HEADING if word in WAYS else UiTheme.DISPLAY, fill)
+	go = RaidSticker.new(word, WAY_SIZE if word in WAYS else UiTheme.DISPLAY, fill)
 	go.visible = shows
 	go.modulate.a = light
 	go.name = "Go"

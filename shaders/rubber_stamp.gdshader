@@ -10,6 +10,7 @@ uniform float seed = 1.0;
 // The least and most ink a spot keeps, and the grain's cell (px).
 uniform float ink_min = 0.35;
 uniform float ink_max = 1.0;
+uniform float gaps = 0.0; // how much of it took no ink (0: none, 0.3: a good part)
 uniform float grain = 2.0;
 // Over the city (RaidPrint): full ink, worn only in hard bites, most of them at its edge; its size (px), 0 = on paper.
 uniform vec2 whole = vec2(0.0);
@@ -40,5 +41,8 @@ void fragment() {
 		float worn = vnoise(px / 3.2) * 0.65 + vnoise(px / 11.0) * 0.35 + 0.34 * smoothstep(0.0, 7.0, min(to_edge.x, to_edge.y));
 		ink = step(0.42, worn);
 	}
+	// uneven: here and there it took no ink, and it is thinner round that
+	float took = vnoise(px / 2.6) * 0.5 + vnoise(px / 9.0 + 40.0) * 0.5;
+	ink *= step(gaps, took) * (took < gaps + 0.07 ? 0.72 : 1.0);
 	COLOR.a *= clamp(ink, 0.0, 1.0);
 }

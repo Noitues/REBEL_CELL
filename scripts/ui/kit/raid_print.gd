@@ -7,7 +7,9 @@ extends RaidSticker
 const ON_CITY := Palette.VINYL_INK
 
 ## The least ink a spot of it keeps on paper: it has to be read at once.
-const ON_PAPER := 0.96
+const ON_PAPER := 0.9
+## So much of it took no ink.
+const GAPS := 0.2
 
 var stamp: RubberStamp
 var _goes: Tween = null
@@ -23,6 +25,7 @@ func _init(p_text: String = "", p_ink: Color = Palette.PENCIL_PLAN, p_ground: Co
 		(stamp.material as ShaderMaterial).set_shader_parameter(&"whole", stamp.size)
 	else:
 		(stamp.material as ShaderMaterial).set_shader_parameter(&"ink_min", ON_PAPER)
+	(stamp.material as ShaderMaterial).set_shader_parameter(&"gaps", GAPS)
 	stamp.name = "Print"
 	add_child(stamp, false, Node.INTERNAL_MODE_FRONT)
 	_fit()
