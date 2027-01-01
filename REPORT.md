@@ -1,5 +1,22 @@
 # Report: city (newest first)
 
+# FOR 34: fabeb4ef3, the won city in the map's colours (built on 55235dc2f)
+
+Film `films/34_won_city.mp4` (1280x720, 24 pictures a second). Pair, same campaign and camera: `films/pairs/34_won_before.jpg`, `34_won_after.jpg` (1280x720, the size the film gives).
+
+- **Last view:** our gold over all ground, home the one pink quarter, no green. Blue and violet only in the small groups where no district is: two or three, far back on the right.
+- **The wave:** when the camera rests, the gold runs out from the tower's foot over all that was not ours, about 1.5 s. What was ours is gold already as we draw back. In this campaign that is a lot, so the wave shows mostly behind and to the left of the tower. Say so if it should also run over our own quarters; they would then be dark before it.
+- **No flash:** measured over the wave at 24 pictures a second, no spot goes up and down twice within a second; the mean brightness rises from 0.33 to 0.35.
+- **Then** the crew and OVERTHROWN, each 0.75 s earlier than before.
+- **Reduced motion:** gold at once (tested as the end state, not filmed).
+- **Their file** keeps the same gold. On the flight down to the title it changes to the title's own colours, in well under a second. The title itself is as it was.
+
+**Files of others touched, few lines each:** `scripts/ui/hq_edge/hq_won.gd`, `hq_case_file.gd`, their look data, `scripts/ui/world/world.gd` (`set_won`), `world_look_data.gd`, `shaders/world/world_low.gdshaderinc`.
+
+**Tests:** 58 scripts chosen by the change against 55235dc2f: 614 tests, 0 failing, 8 pending. New checks in `test_hq_edges.gd`. Fast tier, full suite and cost: not run.
+
+Batch 33 is not on a branch I can see yet; I merge it when it is out.
+
 # FOR 33: 55235dc2f (replaces 2e394c8d9), and the three looks in motion
 
 Films in `films/`, 1280x720, 12 pictures a second. I judged them from single pictures taken out of the films, not by watching them run, so I say nothing about smoothness.
