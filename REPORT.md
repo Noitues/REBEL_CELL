@@ -1,5 +1,17 @@
 # Report of group runend (newest first)
 
+## Report 26: one of a thing is singular — f7f7e931aa
+
+**f7f7e931aa** on claude/helper-runend: one commit, for 33. It stands on a merge of your 77bced6a3 with my e7e08c02fc (report 25); it also applies alone on 77bced6a3.
+
+- The helper: `Counted.of(n, "run")` in `scripts/core/counted.gd`. Capitals stay capitals; a plural without an s is given ("way on", "ways on"). One test over it, `test_counted`.
+- The end page: "CELL 02 // 1 RUNS" → "CELL 02 // 1 RUN"; "Sapper, 1 runs" → "Sapper, 1 run"; also "1 netrun", "1 campaign won".
+- The same everywhere else the game counts: credits, stickers, cards, wedges, turns, segments, slots, sites, hacks, weapons, devices, stars, sectors, schematics, entries, raid assets; in the raid blocks, steps, units, corners, pieces, roadblocks, traps, credits.
+- "health lost" and "3 of 12" have no plural to mend. Left alone: texts of the old raid that no screen shows, and raid_b.tres / the combo cards, where the number is fixed in the data and is never 1.
+- It touches words only, in six files of `scripts/core/raid_b`; nothing in `scripts/ui/raid_board`.
+
+Import and parse_check clean on the merged tree. The tests picked for the whole difference to 77bced6a3 (116 scripts) are running; their line comes here.
+
 ## Report 25: e7e08c02fc for batch 33, wide check green
 
 **e7e08c02fc**, on batch 32 (9cb1183fc). **Wide check against it:** parse and smoke clean (no content file touched, so no content check); the quick step 57 tests, then 130 tests in 8 batches; 0 failing, 0 pending.
