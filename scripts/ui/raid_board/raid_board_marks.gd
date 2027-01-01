@@ -32,6 +32,10 @@ const CROSS_R := 1.34
 const OFF_STEPS := 12
 ## At most so far (in its width with the ring).
 const MOST_OFF := 1.5
+## The lines of the crosshair reach so far (in its ring), with half a roadblock's depth.
+const CROSS_LONG := 1.45
+## Hiding the place of a roadblock that does not lie yet costs so much a pixel.
+const MAY_COST := 4.0
 ## What a px of plate or person outside the picture or under a panel costs, against a px of way.
 const CUT_COSTS := 40.0
 ## A crowd at a crossing is so much wider than one unit: the plate leaves room for it.
@@ -1131,15 +1135,10 @@ func _make_way(i: int) -> Vector2:
 	var at := stage.pixel(Vector2(q["x"], q["y"]))
 	var called: String = q["name"] if heaps.life_px(q["name"]) > 0.0 else ""
 	var out := Vector2.ZERO
-	var near: Array[PackedVector2Array] = []  # the streets with a roadblock, in px
-	for e: float in _now["roadblocks"]:
-		var line := PackedVector2Array()
-		for p in model.course(int(e)):
-			line.append(stage.pixel(p))
-		near.append(line)
+	var near := _bar_places(at, ring_r(i) * (1.0 + MOST_OFF * 2.0))
+	if _place_costs(i, at, called, near.filter(func(q: Array) -> bool: return q[0] == CUT_COSTS)) <= 0.0:
+		return out  # nothing that lies there is in its way; what may come yet moves only one that has to go
 	var least := _place_costs(i, at, called, near)
-	if least <= 0.0:
-		return out
 	var step := ring_r(i) * 2.0 * MOST_OFF / OFF_STEPS
 	for y in range(-OFF_STEPS, OFF_STEPS + 1):
 		for x in range(-OFF_STEPS, OFF_STEPS + 1):
@@ -1151,9 +1150,30 @@ func _make_way(i: int) -> Vector2:
 	return out
 
 
+## Every street nearer to `at` (px) than `most` a roadblock lies in, or may yet: [what it costs to hide its place, the places (px) it has there].
+func _bar_places(at: Vector2, most: float) -> Array[Array]:
+	var out: Array[Array] = []
+	var streets: Array = model.data["streets"]
+	for e in streets.size():
+		var lies: bool = (_now["roadblocks"] as Array).has(float(e))
+		if not lies and RaidBoardInUse.CLOSED.has(String(streets[e]["kind"])):
+			continue
+		var line := model.course(e)
+		var places := PackedVector2Array()
+		for i in range(1, line.size()):
+			var parts := maxi(1, ceili(line[i - 1].distance_to(line[i]) / RaidBoardBars.STEP))
+			for n in parts + 1:
+				var p := line[i - 1].lerp(line[i], float(n) / parts)
+				if minf(p.distance_to(line[0]), p.distance_to(line[-1])) >= RaidBoardBars.STEP:
+					places.append(stage.pixel(p))
+		if not places.is_empty() and Array(places).all(func(p: Vector2) -> bool: return p.distance_to(at) < most):
+			out.append([CUT_COSTS if lies else MAY_COST, places])
+	return out
+
+
 ## How badly (px, 0: it is free) site `i`, `called` so on its plate ("": it has none), lies with its sign at `at` (px): plate or keeper out of the picture or
-## under a panel, the cards to burn that may come too; plate on a trap or a crossing of their way; or a street with a roadblock (`barred`, px) hidden so far that its bar has no place left.
-func _place_costs(i: int, at: Vector2, called: String, barred: Array[PackedVector2Array]) -> float:
+## under a panel, the cards to burn that may come too; plate on a trap or a crossing of their way; or a street (`barred`, as `_bar_places` has them) hidden so far that its roadblock has no place left.
+func _place_costs(i: int, at: Vector2, called: String, barred: Array[Array]) -> float:
 	var panels := keep_clear.duplicate()
 	if later.has_area():
 		panels.append(later.grow(HAND_OFF * k()))
@@ -1169,14 +1189,12 @@ func _place_costs(i: int, at: Vector2, called: String, barred: Array[PackedVecto
 		for t: Dictionary in _now["traps"]:
 			var over := plate.intersection(Rect2(_at(int(t["corner"])), Vector2.ZERO).grow(look.trap_px * k())).size
 			out += minf(over.x, over.y) * CUT_COSTS
-	for line in barred:
-		var free := 0.0
-		for j in range(1, line.size()):
-			var parts := maxi(1, ceili(line[j - 1].distance_to(line[j]) / (RaidBoardBars.STEP * k())))
-			for n in parts + 1:
-				var p := line[j - 1].lerp(line[j], float(n) / parts)
-				free = maxf(free, minf(p.distance_to(at) - ring_r(i), p.distance_to(p.clamp(plate.position, plate.end))))
-		out += maxf((look.barrier_px * 0.5 + RaidBoardBars.GAP) * k() - free, 0.0) * CUT_COSTS
+	var reach := ring_r(i) * CROSS_LONG
+	for q: Array in barred:
+		var free := -INF
+		for p: Vector2 in q[1]:
+			free = maxf(free, minf(p.distance_to(at) - reach, p.distance_to(p.clamp(plate.position, plate.end)) - look.barrier_px * 0.5 * k()))
+		out += maxf(RaidBoardBars.GAP * k() - free, 0.0) * float(q[0])
 	return out + minf(_hidden(_post_box(i, at, 1.0), _post_room(), panels), _hidden(_post_box(i, at, -1.0), _post_room(), panels))
 
 

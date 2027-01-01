@@ -851,7 +851,7 @@ func test_no_roadblock_lies_under_the_large_sign() -> void:
 			if marks.aimed_at(i) < 0:
 				continue
 			for e: float in marks.frame()["roadblocks"]:
-				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i), "%s: bar %d is free of the sign" % [q[0], e])
+				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i) * 1.3, "%s: bar %d is free of the sign and its crosshair" % [q[0], e])
 	assert_gt(moved, 0, "one has to")
 
 
