@@ -1,5 +1,42 @@
 # Report: fight (newest first)
 
+## Both decisions are built: `ef59471c1` on `claude/helper-fight` (two commits on `2b36451e7`, which you have in 33)
+
+Hub 33 was not out when I pushed, so this is not merged with it yet.
+
+**1 First street.** Elites and racks have 2 less health on each wedge on the first street of a campaign. From the second street on, and for later recruits, nothing changes. One number: `first_street_elite_hp` in `fw_seam_config.tres`. The wheel shows the smaller numbers from the start.
+
+**2 The eight goods.** They cost 0 and draw 1. CAPACITOR also gives 1 energy each turn, DEEP SCAN 1 card each turn, SIDE EFFECT deals 2. One switch: `card_changes`; the numbers and words are in `fw_card_changes.tres`. Pictures: `states/shop_eight`, `states/shop_eight_book`.
+
+**Measured first, as you asked:** exactly this mix, one of the eight in the deck, levels 1 and 2, the same 360 streets each. Each difference is right to about 2.5 points.
+
+| In the deck | Streets won | Against none |
+|---|---|---|
+| none of them | 62% | |
+| CAPACITOR | 78% | +16 |
+| SIDE EFFECT | 71% | +9 |
+| DEEP SCAN | 68% | +6 |
+| MOMENTUM | 65% | +3 |
+| DEADLINE | 65% | +3 |
+| AMPLIFIER | 65% | +3 |
+| CARRIER | 64% | +2 |
+| INCUBATE | 64% | +1 |
+
+- **Your limit of 70 does not fit these streets.** It was the deck without any of the eight in my first 112 streets; over 360 streets that deck wins 62%. I took your sentence as meant, "worse than not having it". None of them is, so I built all eight.
+- **Five of them are only as good as not having them.** They are no longer a trap, but at $18 no good buy either. If you want more, a lower price would be the next thing to try. I changed no price.
+
+**Your conditions**
+- **New campaigns only:** two added keys in the save, `firstEliteHp` and `cardChanges`, no new format. Without them a campaign has neither. One save recorded with the code from before is added (an elite on the first street, CAPACITOR in play) and replays unchanged.
+- **Export and golden runs:** untouched. The changes lie over copies.
+- **Words and faces:** each text is one or two short sentences; the sticker shows 0, SIDE EFFECT a 2.
+- DECISIONS has the figures, GDD 4.3 the rule.
+
+**Files of other groups, one or two lines each** (the stickers need to know the campaign): `b_stage.gd`, `b_event_page.gd`, `b_dossier_screen.gd`, `sticker_sheet.gd`. At a merge: `BRewardSticker.setup` has a fifth, optional argument; leave it in.
+
+**Tests:** the wide run is green but for `test_playtest_tools`, which needs Windows. The schema check is green.
+
+**Next:** name me hub 33 and I merge it, with ONE HAND where it is in there.
+
 ## Stronger goods for the shop, and level 1: the table (nothing changed)
 
 **In short**
