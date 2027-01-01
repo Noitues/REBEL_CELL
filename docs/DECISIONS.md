@@ -22646,7 +22646,7 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - MOVE IN and BACK TO hang beside the place just won, whose name stands there; of eight sides the one that hides least. A raid that is due shows no ring, no name and no dark before the answer, and is
   no news of the run any more (it was told before the question until now); what opened with the run still stays untold until that raid is over.
 - The last raid: before DEFEND all three places have the red ring, HQ's the largest, and a thin dashed line each, apart from each other, never over our HQ or a name. After it the
-  same lines stay instead of three broad arrows, and the order on the map reads as the board's (RAID ORDER, then all three, HQ last). The lines are the map's own sketch along
-  the streets: only start and ends are the rules'. A raid on one place keeps its broad arrow. A name their line would cross stands over the ring instead of under it.
-- The raid's cards on the map count all the board will begin with, not only what was bought. Only what was bought can be given back.
+  same lines stay instead of broad arrows, and the order on the map reads as the board's (RAID ORDER, then all three, HQ last). The lines are the map's own sketch along
+  the streets: only start and ends are the rules'. A raid on one place has the same thin dashed line, after DEFEND too: one look for one thing. A name their line would cross stands over the ring instead of under it.
+- The raid's cards on the map say the board's own first numbers, not only what was bought; the free trap of our RADIO MAST counts too. Only what was bought can be given back.
 - Prices of the market's cards: red grease pencil with a $, also where a card cannot be bought.

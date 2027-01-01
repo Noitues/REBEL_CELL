@@ -53,8 +53,10 @@ func test_the_line_keeps_its_ends_and_ends_in_the_streets() -> void:
 			off = minf(off, p.distance_to(Geometry2D.get_closest_point_to_segment(p, way[i], way[i + 1])))
 		assert_lt(off, 0.1, "every point is in a street")
 	var px := line.at(0.0)
-	assert_false(RaidLine.strokes(px, 0.0, LOOK.clear, LOOK.dash, LOOK.head).has("come"), "only known: dashes")
-	assert_eq(RaidLine.strokes(px, 1.0, LOOK.clear, LOOK.dash, LOOK.head).keys(), ["come"], "real: one stroke")
+	assert_true(RaidLine.dashes(px, 0.0, LOOK.clear, LOOK.thin_dash, LOOK.thin_head).is_empty())
+	var all := RaidLine.dashes(px, 1.0, LOOK.clear, LOOK.thin_dash, LOOK.thin_head)
+	assert_gt(all.size(), 3, "one place or three: thin dashes")
+	assert_gt(all[-1].size(), all[0].size(), "the last has the head")
 
 
 func _view() -> RaidAtHandView:
@@ -74,6 +76,8 @@ func test_headless_shows_the_end_and_the_verb_goes_on() -> void:
 	assert_signal_emit_count(v, "ready_to_go", 1)
 	assert_true(v.order.visible and v.verb.visible)
 	assert_eq(v.order.stamp_word, RaidPaper.STAMP_INTERCEPTED)
+	assert_true(v._pencil._used.has("thin3_0"), "one place: the same thin line as of three")
+	assert_false(v._pencil._used.has("come_0"))
 	assert_false(v.motion_running())
 	v.verb.pressed.emit()
 	assert_signal_emit_count(v, "to_the_posts", 1)

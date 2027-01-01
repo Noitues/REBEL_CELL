@@ -1,8 +1,7 @@
 class_name RaidLine
 extends RefCounted
-## The one red line of a raid on its way to a place, in city metres (docs/storyboards/transitions/group_cityraid.md): dashed while it is only known, solid
-## once it is real, one stroke over the city, and laid down into the streets they will walk when the camera tips over them. Pure maths; `strokes` gives what a
-## pencil draws. A line is never changed after it is made.
+## The one red line of a raid on its way to a place, in city metres (docs/storyboards/transitions/group_cityraid.md): thin dashes, one stroke over the
+## city, and laid down into the streets they will walk when the camera tips over them. Pure maths; `dashes` gives what a pencil draws. A line is never changed after it is made.
 
 const PIECES := 48
 ## How far the one stroke bows aside, as a share of its length.
@@ -33,29 +32,7 @@ func at(laid: float) -> PackedVector2Array:
 	return out
 
 
-## What the pencil draws, by key: the solid part ("come", with its head once all of it is solid) and the dashes of the rest ("dash0" ...). `px` = the line on
-## the screen; `solid` 0 to 1; the ends keep `clear` px (x at the start, y at the target); `dash` = its length and the step to the next.
-static func strokes(px: PackedVector2Array, solid: float, clear: Vector2, dash: Vector2, head: float) -> Dictionary:
-	var out := {}
-	var line := PencilShapes.trim(px, clear.x, PencilShapes.length_of(px) - clear.y)
-	var long := PencilShapes.length_of(line)
-	if solid >= 1.0:
-		out["come"] = PencilShapes.arrow(line, head, 5)
-		return out
-	var run := solid * long
-	if solid > 0.0:
-		var done: Array[PackedVector2Array] = [PencilShapes.trim(line, 0.0, run)]
-		out["come"] = done
-	var n := 0
-	while run + dash.x * 0.33 < long:
-		var one: Array[PackedVector2Array] = [PencilShapes.trim(line, run, minf(run + dash.x, long))]
-		out["dash%d" % n] = one
-		run += dash.y
-		n += 1
-	return out
-
-
-## The thin dashes of one way among several: the first `share` of them, the last with its head once all are there. `dash` = its length and the step to the next.
+## What the pencil draws, thin dashes: the first `share` of them, the last with its head once all are there. `dash` = its length and the step to the next.
 static func dashes(px: PackedVector2Array, share: float, clear: Vector2, dash: Vector2, head: float) -> Array[Array]:
 	var line := PencilShapes.trim(px, clear.x, PencilShapes.length_of(px) - clear.y)
 	var long := PencilShapes.length_of(line)

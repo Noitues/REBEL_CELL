@@ -83,7 +83,7 @@ func trap_words() -> Dictionary:
 	return trip.live.model.data.get("trap_words", {}) if trip != null else {}
 
 
-## What the board's hand begins with, by kind (`RaidBShop.ROADBLOCK` and the traps), with what is bought and chosen by now; empty until its streets are found.
+## What the board's cards say at first, by kind (`RaidBShop.ROADBLOCK` and the traps), with what is bought and chosen by now; empty until its streets are found.
 func hand() -> Dictionary:
 	if trip == null:
 		return {}
@@ -93,8 +93,13 @@ func hand() -> Dictionary:
 		var order := _scout.order().copy()
 		RaidBShop.hand_over(now.stand, order)
 		var s := RaidB.open(order, _scout.next.ground, RULES).state
-		_hand = s.kit.duplicate()
-		_hand[RaidBShop.ROADBLOCK] = RaidBPlacing.left(s)
+		var f := {"phase": RaidBPicture.PHASES[s.phase], "stock": {"roadblocks": RaidBPlacing.left(s), "traps": s.kit}, "used_up": {"roadblock": false, "trap": false}}
+		var corners := RaidBLaying.corners_by_kind(s)
+		if not corners.is_empty():
+			f["trap_corners"] = corners
+		_hand = {}
+		for c: Array in RaidBoardView.CARDS:
+			_hand[c[0]] = RaidBoardHands.count(f, c[0])
 	return _hand
 
 

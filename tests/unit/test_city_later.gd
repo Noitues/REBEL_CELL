@@ -237,6 +237,9 @@ func test_the_pile_says_what_the_board_will_give() -> void:
 func test_and_before_the_last_raid() -> void:
 	_open(OURS, LOST, POSTS, 96)
 	await _call_raid(100)
+	var jam := _page()._pieces.card_of("JAM")
+	assert_eq(jam._count, 1, "the free trap of our RADIO MAST")
+	assert_eq(jam.mouse_filter, Control.MOUSE_FILTER_IGNORE, "nobody can give it back")
 	_same_as_the_board()
 
 
@@ -246,9 +249,9 @@ func _same_as_the_board() -> void:
 	for kind: String in pile._pile:
 		seen[kind] = pile.card_of(kind)._count if pile.card_of(kind).visible else 0
 	_page().sign_of(&"raid").pressed.emit()
-	var stock: Dictionary = _page().raid.trip.live.model.frames[0]["stock"]
+	var first: Dictionary = _page().raid.trip.live.model.frames[0]
 	for kind: String in seen:
-		assert_eq(int(seen[kind]), int(stock["roadblocks"] if kind == RaidBShop.ROADBLOCK else stock["traps"].get(kind, 0)), kind)
+		assert_eq(int(seen[kind]), RaidBoardHands.count(first, kind), kind)
 
 
 func test_a_price_is_red_grease_pencil() -> void:

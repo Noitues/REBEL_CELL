@@ -47,15 +47,11 @@ extends Resource
 @export var slap_from: float = 1.35
 
 @export_group("Marks (px)")
-## The line keeps so far from their sign and from the place; a dash and the step to the next; the arrow's head.
+## The line keeps so far from their sign and from the place; a dash and the step to the next; its head.
 @export var clear: Vector2 = Vector2(22, 46)
-@export var dash: Vector2 = Vector2(22, 56)
-@export var head: float = 46.0
-## The line and its head, in widths of the kit's hero stroke: it is the news. Laid into the streets (F2) it is one width, as the board has it.
-@export var bold: float = 2.0
-## When they want several places each has a thin dashed line instead: dash and step, its head; the last one's crosshair is so much larger.
 @export var thin_dash: Vector2 = Vector2(15, 33)
 @export var thin_head: float = 22.0
+## Of several places the last one's crosshair is so much larger.
 @export var last_cross: float = 1.35
 ## Its name is so much lower: it is our HQ, and its health is between.
 @export var last_name: float = 13.0
@@ -84,8 +80,8 @@ func validate() -> PackedStringArray:
 			errors.append("Raid at hand: %s must end after it starts." % key)
 	if ends < maxf(verb, stamp) or later_ends < maxf(later_verb, later_stamp):
 		errors.append("Raid at hand: it must not end before the verb and the stamp are there.")
-	if won_takes < maxf(won.y, near.y) or later_won_takes < later_won.y or near_wide <= 0.0 or bold <= 0.0:
-		errors.append("Raid at hand: what was won must be lit before F1 starts; near_wide and bold must be above 0.")
-	if dash.y <= dash.x or slap <= 0.0 or next < 0.0:
+	if won_takes < maxf(won.y, near.y) or later_won_takes < later_won.y or near_wide <= 0.0:
+		errors.append("Raid at hand: what was won must be lit before F1 starts; near_wide must be above 0.")
+	if thin_dash.y <= thin_dash.x or slap <= 0.0 or next < 0.0:
 		errors.append("Raid at hand: dashes need gaps, slap must be above 0, next not below.")
 	return errors

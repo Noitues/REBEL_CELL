@@ -20,7 +20,7 @@ signal to_the_posts
 var pixel := Callable()
 ## The raid's mark on the Heat line (px), or nowhere.
 var mark_at := Vector2.INF
-## The city has shown this raid and its way before: the line that is there goes solid, no other is drawn.
+## The city has shown this raid and its way before: the line that is there stays where it is.
 var said := false
 ## How far the line has gone down into the streets (F2).
 var laid := 0.0
@@ -153,27 +153,13 @@ func _draw_pencil() -> void:
 		var px := PackedVector2Array()
 		for p in _lines[i].at(laid):
 			px.append(pixel.call(p))
-		var big := 1.0
-		if _targets.size() > 1:
-			var thin := RaidLine.dashes(px, _state["lines"][i], LOOK.clear, LOOK.thin_dash, LOOK.thin_head)
-			for k in thin.size():
-				var one: Array[PackedVector2Array] = []
-				one.assign(thin[k])
-				_pencil.stroke("thin%d_%d" % [k, i], one, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
-			_over.append(thin.any(func(one: Array) -> bool: return RaidLine.meets(one, _name_at(i, LOOK.name_under).grow(4.0))))
-			big = LOOK.last_cross if i == _targets.size() - 1 else 1.0
-			_aim(i, big)
-			continue
-		var parts := RaidLine.strokes(px, _state["lines"][i], LOOK.clear, LOOK.dash, LOOK.head)
-		for key: String in parts:
-			var drawn: Array[PackedVector2Array] = []
-			drawn.assign(parts[key])
-			if key == "come":
-				_over.append(RaidLine.meets(drawn, _name_at(i, LOOK.name_under).grow(LOOK.bold * 4.0)))
-			_pencil.stroke("%s_%d" % [key, i], drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true).width_share = lerpf(LOOK.bold, 1.0, laid)
-		_aim(i, big)
-		if _over.size() <= i:
-			_over.append(false)
+		var thin := RaidLine.dashes(px, _state["lines"][i], LOOK.clear, LOOK.thin_dash, LOOK.thin_head)
+		for k in thin.size():
+			var one: Array[PackedVector2Array] = []
+			one.assign(thin[k])
+			_pencil.stroke("thin%d_%d" % [k, i], one, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
+		_over.append(thin.any(func(one: Array) -> bool: return RaidLine.meets(one, _name_at(i, LOOK.name_under).grow(4.0))))
+		_aim(i, LOOK.last_cross if _targets.size() > 1 and i == _targets.size() - 1 else 1.0)
 	var rung: float = _state["knock"]
 	if rung > 0.0 and rung < 1.0 and mark_at != Vector2.INF:
 		_pencil.circle("knock", mark_at, Vector2.ONE * lerpf(LOOK.ring.x, LOOK.ring.y, rung), GreasePencilMark.Ink.THREAT, 3, 1.0, true)
