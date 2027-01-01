@@ -1,3 +1,13 @@
+# THE HASH FOR 35: 17cab459f (your two mends; it replaces 9121ec94f)
+
+**Stills:** `last/boomerang_name.png`, `last/crush.png` (17cab459f, 24 frames a second).
+1. **BOOMERANG:** who turns round in foam shows all of itself: shins, feet and guns belong to their machines, as in dd6834a1a. This holds from the moment they turn, so foam_boomerang_1, which won, now shows whole legs too.
+2. **CRUSH:** the star is back where b45dd7fcc had it, half the size. The sparks fly off along the container's edge, to the left; the commander's sign is clear.
+3. **The dark red streaks** were light: the pink shop sign, mirrored in the puddle under each machine. I took that mirror away under all machines, since any dull pink there reads as blood. The street's own reflections stay.
+
+**Tests** on 17cab459f: raid_hold, raid_foam, raid_board_event, raid_above, raid_blast, raid_look, suite_integrity: 128 tests, 0 failing. Not the full suite. **Flash** CRUSH 12.6 / 0.1 (limit 25); the others not measured again.
+**Files:** `raid_board_figures.gd` (joiner's), `raid_board_boxes.gd` (clock's: star's place and size, the two sparks are one now), `raid_pool.gdshader`, `hold.tres`.
+
 # THE HASH FOR 35: 9121ec94f (last round; hub 34, 79815c8e0, is merged in)
 
 **Pairs** (`pairs/`, 1280x720, 24 frames a second): all twelve new sides are fresh from 9121ec94f; old sides as before (b45dd7fcc; 447c6a4dd for the three CAR FIRE ones). `roadblock_for_good` is not taken again (e6a8d111a). `one_hand/`: five new sides, taken just before the last change to the foam, which those pages do not show.
