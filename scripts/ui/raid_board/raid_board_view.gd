@@ -1319,16 +1319,20 @@ func _place_go() -> void:
 	go.position = Vector2(size.x - EDGE - maxf(RaidBoardCard.SIZE.x + HAND_GAP * 0.5 + go.size.x * 0.5, go.size.x), size.y - EDGE * 1.5 - go.size.y)
 
 
-## The big sticker's word, always in our pink (red is theirs): a sticker is printed once, so another word is another sticker.
+## Words of the big sticker that take nothing: white and smaller (ONE HAND).
+const WAYS: Array[String] = ["SKIP", "KEEP NOTHING"]
+
+
+## The big sticker's word, in our pink where it is the page's act (red is theirs): a sticker is printed once, so another word is another sticker.
 func _say_go(word: String) -> void:
-	var fill := RaidSticker.WHITE if _is_bare() and not _was_there else RaidSticker.PINK
+	var fill := RaidSticker.WHITE if word in WAYS or _is_bare() and not _was_there else RaidSticker.PINK
 	if go != null and go.text == word and (go.fill == fill or go.button_pressed):  # never taken away under a press
 		return
 	var shows := go == null or go.visible or go.text != word
 	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
-	go = RaidSticker.new(word, UiTheme.DISPLAY, fill)
+	go = RaidSticker.new(word, UiTheme.HEADING if word in WAYS else UiTheme.DISPLAY, fill)
 	go.visible = shows
 	go.modulate.a = light
 	go.name = "Go"

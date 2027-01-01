@@ -127,6 +127,7 @@ func test_the_last_report_names_every_person_and_target() -> void:
 	assert_eq(_values(r), ["47", "-25%", "CAUGHT", "STAYED BEHIND", "LOST", "HELD OUT"], "no word of a place they did not go for")
 	assert_string_contains(((r._rows[1]["row"] as Control).get_child(0) as Label).text, "5%", "what the HQ won back is said")
 	assert_eq(r.sticker.text, "CELL HOLDS")
+	assert_true(r.sticker is RaidPrint, "stamped on the paper, no button (ONE HAND)")
 	await wait_process_frames(3)  # its words wrap once they are laid out
 	assert_true(Rect2(Vector2.ZERO, r.size).encloses(Rect2(r._home, r.paper.size)), "all of it is on the screen")
 

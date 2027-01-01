@@ -706,14 +706,14 @@ func _show_name() -> void:
 	_lay_pencil()
 
 
-## A combo's name slaps on as a sticker over the units it caught.
+## A combo's name is stamped over the units it caught.
 func _name_combo(jump: bool) -> void:
 	var word := String(_circled().get("word", ""))
 	if word == "":
 		return
 	if _named != null:
 		_named.queue_free()
-	_named = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.YELLOW, -5.0).stamp_only()
+	_named = RaidPrint.new(word, Palette.PENCIL_PLAN, RaidPrint.ON_CITY)
 	_named.name = "ComboName"
 	_name_by = -1
 	add_child(_named)

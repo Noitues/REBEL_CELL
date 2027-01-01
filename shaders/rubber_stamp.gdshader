@@ -11,6 +11,13 @@ uniform float seed = 1.0;
 uniform float ink_min = 0.35;
 uniform float ink_max = 1.0;
 uniform float grain = 2.0;
+// Over the city (RaidPrint): full ink, worn only in hard bites, most of them at its edge; its size (px), 0 = on paper.
+uniform vec2 whole = vec2(0.0);
+varying vec2 own; // where on the stamp: its ink goes with it when it moves
+
+void vertex() {
+	own = VERTEX;
+}
 
 float h(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed * 5.31) * 43758.5453);
@@ -24,9 +31,14 @@ float vnoise(vec2 p) {
 }
 
 void fragment() {
-	vec2 px = FRAGCOORD.xy;
+	vec2 px = own;
 	float blotch = vnoise(px / 18.0) * 0.6 + vnoise(px / 5.0) * 0.4;
 	float fine = h(floor(px / grain));
 	float ink = mix(ink_min, ink_max, smoothstep(0.25, 0.75, blotch)) * mix(0.75, 1.0, fine);
+	if (whole.x > 0.0) {
+		vec2 to_edge = min(own, whole - own);
+		float worn = vnoise(px / 3.2) * 0.65 + vnoise(px / 11.0) * 0.35 + 0.34 * smoothstep(0.0, 7.0, min(to_edge.x, to_edge.y));
+		ink = step(0.42, worn);
+	}
 	COLOR.a *= clamp(ink, 0.0, 1.0);
 }

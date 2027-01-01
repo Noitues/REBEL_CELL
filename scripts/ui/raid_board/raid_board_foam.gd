@@ -13,8 +13,8 @@ const REACH := 2.1
 ## So many things may have gone through it.
 const WAYS := 6
 ## Of a street's every point: so many bubbles at the edge, and of spray.
-const AT_EDGE := 5
-const SPRAY := 6
+const AT_EDGE := 3
+const SPRAY := 4
 ## Where the bubbles lie, past the middle (shares of its width), and how big they and the drops are (metres, least and most).
 const EDGE := Vector2(1.0, 1.5)
 const BUBBLE := Vector2(0.45, 1.5)
