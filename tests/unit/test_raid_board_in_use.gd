@@ -119,3 +119,19 @@ func test_a_container_on_a_bend_lies_across_its_street_too() -> void:
 	for e in m.data["streets"].size():
 		for inside: float in [14.0, 60.0, 200.0]:
 			assert_almost_eq(RaidBoardDrops.way(m, e, inside).length(), 1.0, 0.01, "street %d has a way at %d m" % [e, int(inside)])
+
+
+## The red line is the brightest on the map: a street under it has no more light than it is given, however soon it is walked.
+func test_a_street_under_the_red_line_is_dimmer() -> void:
+	var model := _model("late")
+	var use := RaidBoardInUse.new(model)
+	var seen := 0
+	for f: Dictionary in model.frames:
+		use.see(f, 0.5, 0.0, 0.3, 0.1)
+		for way: Array in f["routes"]:
+			for i in range(1, way.size()):
+				var e := model.street_between(int(way[i - 1]), int(way[i]))
+				if e >= 0:
+					seen += 1
+					assert_lte(use.light[e], 0.1001)
+	assert_gt(seen, 0)

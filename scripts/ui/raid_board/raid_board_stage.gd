@@ -808,7 +808,7 @@ func set_light(f: Dictionary) -> void:
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
-		in_use.see(f, look.use_way, look.use_turning, look.use_ours)
+		in_use.see(f, look.use_way, look.use_turning, look.use_ours, look.use_red)
 		var last := model.last_stand(f)
 		_floor.see(in_use.light, last)
 		dusk = look.floor_last if not last.is_empty() else 0.0
@@ -816,7 +816,7 @@ func set_light(f: Dictionary) -> void:
 		aimed.emit()
 		if opened or Settings.reduce_motion:
 			_turn_light(1.0)
-	_all(&"use_share", 1.0 - _ways_share)  # with a piece in hand the turn is about where it may go
+	_all(&"use_share", look.use_all * (1.0 - _ways_share))  # with a piece in hand the turn is about where it may go
 	var least := lerpf(look.heed_least, _ways_least, _ways_share)
 	_all(&"heed_least", least)
 	if _ways != null:

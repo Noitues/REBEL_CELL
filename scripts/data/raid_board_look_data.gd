@@ -307,7 +307,10 @@ const ZONES := 3
 @export var turn_most: Vector2 = Vector2(150, 110)
 ## On the map a street is in play or it is not. All light has the one somebody walks in the next step; so much every other on their way, a turning off it, one
 ## with a piece of ours. They change over so many seconds; the others keep heed_least of their line.
-@export_range(0.0, 1.0) var use_way: float = 0.58
+@export_range(0.0, 1.0) var use_way: float = 0.45
+## The red line leads: the streets under it have at most so much, and all of them so much of theirs.
+@export_range(0.0, 1.0) var use_red: float = 0.16
+@export_range(0.0, 1.0) var use_all: float = 0.8
 @export_range(0.0, 1.0) var use_turning: float = 0.0
 @export_range(0.0, 1.0) var use_ours: float = 0.3
 @export var use_seconds: float = 0.35
@@ -394,10 +397,10 @@ const ZONES := 3
 ## In the World: the city round the raid's own quarters. Our own are the brightest of all.
 @export_range(0.0, 1.0) var map_round: float = 0.47
 ## So much of the roofs' own colours is seen under the map along the streets in play and round the site (x), and away from them (y).
-@export var map_hues: Vector2 = Vector2(1.0, 0.45)
+@export var map_hues: Vector2 = Vector2(1.0, 0.8)
 ## Under the map the light follows the game: away from the streets in play and the site the city is so much darker, in those streets and round it so much brighter, and so warm. It is so much
 ## lighter round our places and so much redder round the site in their last turn; how far each reaches (metres), and how much of the red comes and goes.
-@export_range(0.0, 1.0) var floor_away: float = 0.33
+@export_range(0.0, 1.0) var floor_away: float = 0.38
 @export var floor_warm: Color = Color("#ff9a45")
 @export var floor_warmth: float = 3.6
 @export var floor_play: float = 1.9

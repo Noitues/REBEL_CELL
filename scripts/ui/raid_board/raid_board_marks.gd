@@ -29,13 +29,18 @@ const FIRST_GROWS := 0.1
 ## The crosshair on the site (its radii); in the last turn it beats so fast (radians a second), and rings come in on it from so far.
 const CROSS_R := 1.34
 ## A sign off its corner is tried in so many steps to each side.
-const OFF_STEPS := 8
+const OFF_STEPS := 12
+## At most so far (in its width with the ring), and clear of a roadblock by so much (px).
+const MOST_OFF := 1.5
+const BAR_GAP := 14.0
 ## What a px of plate or person outside the picture or under a panel costs, against a px of way.
 const CUT_COSTS := 40.0
 ## A crowd at a crossing is so much wider than one unit: the plate leaves room for it.
 const CROWD_ROOM := 1.6
 ## What a px of it there costs: less than a roadblock without a place.
 const CROWD_COSTS := 6.0
+## The plate keeps so far (px) off the cards in the hand.
+const HAND_OFF := 18.0
 ## Seen from so much farther off than when its place was found it has another one; that one is kept under so much more than its number.
 const WIDER := 0.85
 const WHOLE := 1000
@@ -49,8 +54,8 @@ const LAST_PULSE := 5.0
 const LAST_RING := 1.7
 ## What stands beside it then, how large, how far from its plate (px), how it leans.
 const LAST_WORD := "LAST TURN" # TR
-const LAST_STEP := UiTheme.HEADING
-const LAST_GAP := 16.0
+const LAST_STEP := 46
+const LAST_GAP := 0.0
 const LAST_TILT := -0.06
 ## So many hearts a raid can cost; each so large (its share of the room it has).
 const HEARTS := 5
@@ -1064,7 +1069,7 @@ func ring_r(i: int) -> float:
 
 
 ## So far (px) from its corner the sign of the site they come for stands on the map: not at all, unless its plate or whoever holds it would be out of the picture
-## or under a panel there; then no further to the side than it is wide with its ring, nor up or down than it is high. It is found once, as soon as the camera stands over the map, and stays for the whole raid;
+## or under a panel there; then no further to the side or up and down than one and a half times its width with the ring. It is found once, as soon as the camera stands over the map, and stays for the whole raid;
 ## with the camera as far off as it goes, the whole raid in the picture, there is one more.
 func off_corner(i: int) -> Vector2:
 	if stage.near() >= 0.5 or _now["phase"] in ["crew", "done"] or _over_now or site_r(i) <= look.site_px * k() * 1.01:
@@ -1100,7 +1105,7 @@ func _make_way(i: int) -> Vector2:
 	var least := _place_costs(i, at, called, near)
 	if least <= 0.0:
 		return out
-	var step := ring_r(i) * 2.0 / OFF_STEPS
+	var step := ring_r(i) * 2.0 * MOST_OFF / OFF_STEPS
 	for y in range(-OFF_STEPS, OFF_STEPS + 1):
 		for x in range(-OFF_STEPS, OFF_STEPS + 1):
 			var by := Vector2(x, y) * step
@@ -1116,7 +1121,7 @@ func _make_way(i: int) -> Vector2:
 func _place_costs(i: int, at: Vector2, called: String, barred: Array[PackedVector2Array]) -> float:
 	var panels := keep_clear.duplicate()
 	if later.has_area():
-		panels.append(later)
+		panels.append(later.grow(HAND_OFF * k()))
 	var out := _hidden(heaps.name_box(at, called), Rect2(Vector2.ZERO, size).grow(-heaps.PLATE_EDGE * k()), panels) if called != "" else 0.0
 	var plate := heaps.name_box(at, called) if called != "" else Rect2(at, Vector2.ZERO)
 	if called != "":
@@ -1136,7 +1141,7 @@ func _place_costs(i: int, at: Vector2, called: String, barred: Array[PackedVecto
 			for n in parts + 1:
 				var p := line[j - 1].lerp(line[j], float(n) / parts)
 				free = maxf(free, minf(p.distance_to(at) - ring_r(i), p.distance_to(p.clamp(plate.position, plate.end))))
-		out += maxf(look.barrier_px * 0.5 * k() - free, 0.0) * CUT_COSTS
+		out += maxf((look.barrier_px * 0.5 + BAR_GAP) * k() - free, 0.0) * CUT_COSTS
 	return out + minf(_hidden(_post_box(i, at, 1.0), _post_room(), panels), _hidden(_post_box(i, at, -1.0), _post_room(), panels))
 
 
@@ -1440,7 +1445,7 @@ func lay() -> void:
 func _lay_last() -> void:
 	if stage.near() >= 0.5 or model.last_stand(_now).is_empty() or missing.has(ROUTES) or keep_clear.is_empty():
 		return
-	_pencil.word("last", LAST_WORD, last_at(), LAST_STEP, GreasePencilMark.Ink.THREAT, k(), PencilSet.AUTO, 0.0, LAST_TILT)
+	_pencil.word("last", LAST_WORD, last_at(), LAST_STEP, GreasePencilMark.Ink.THREAT, k(), PencilSet.AUTO, 0.0, LAST_TILT, true)
 
 
 ## The middle (px) of that word: left of the bar, which is the first of the panels.
@@ -1698,6 +1703,8 @@ func _draw_under() -> void:
 		return
 	var tilt := sin(deg_to_rad(look.pitch_deg))
 	if stage.near() < 0.5:
+		if not missing.has(ROUTES):
+			route.draw_bed(_under)
 		_works()
 	for z: Dictionary in _now["dark"]:
 		_dark(z, tilt)
@@ -1873,7 +1880,7 @@ func _find_bar(e: int) -> Array[Vector2]:
 	if _grounds.is_empty():
 		_grounds = _site_grounds()
 	var m := model.middle(e)
-	var clear := (look.site_px + look.barrier_px * 0.5) * k()
+	var clear := (look.site_px + look.barrier_px * 0.5 + BAR_GAP) * k()
 	var most := minf(_off_grounds(stage.pixel(m[0]), _grounds), clear)
 	if most < clear:
 		var line := model.course(e)
@@ -2395,7 +2402,7 @@ func _tint(u: Dictionary) -> Color:
 
 ## How large the symbol of `u` is drawn on the map: the first of them is large, the rest small. A part may ask for its own size on top.
 func _size_of(u: Dictionary) -> float:
-	return float(sizes.get(int(u["id"]), 1.0)) * (look.tail_size if int(u["id"]) != first else look.front_size / (RaidBoardHeaps.STAR_BIG if u["kind"] == "COMMANDER" else 1.0) ** 0.7)
+	return float(sizes.get(int(u["id"]), 1.0)) * (look.tail_size if int(u["id"]) != first or heaps.cramped.has(int(u["corner"])) else look.front_size / (RaidBoardHeaps.STAR_BIG if u["kind"] == "COMMANDER" else 1.0) ** 0.7)
 
 
 ## Whether unit `u` is seen turned round and walks the wrong way: its symbol is hollow. Whoever has not heard the order yet is not.
