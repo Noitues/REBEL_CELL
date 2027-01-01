@@ -66,7 +66,7 @@ thread; then `BGame` takes over and the World stays as it is. The game's content
   end before the program does, constants both sides need in a small file of their own (`RaidBoardShaders`, `CityLuck`, `OpenModals`, `BSlotFiles`).
 - `World.street`, `.raid` and `.hall` are therefore typed `Node3D`; give a local variable its type by hand (`var plan: WorldStreetPlan = world.street.plan`).
 - `tests/unit/test_start_is_small.gd` counts those lines and says by which way a heavy class came in.
-- Times stand in the log after `START`. `-- --at-once` starts without the city before the game, for comparison.
+- Each start leaves a line with its times in `user://start_times.txt`. `-- --at-once` starts without the city before the game, for comparison.
 
 ## 4. Randomness
 - One campaign seed. Core code receives the RNG it needs as a parameter; it never calls global `randi()` / `randf()`.

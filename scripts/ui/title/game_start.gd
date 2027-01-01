@@ -6,13 +6,16 @@ extends Control
 
 const GAME := "res://scenes/b/b_game.tscn"
 ## The game is wanted for something else than its title: it is read at once, without a city before it. `-- --at-once` does the same for the title, to
-## compare the two (the times stand in the log, after START).
+## compare the two (`TIMES`).
 const STRAIGHT: Array[String] = ["--jump=", "--boss1=", "--at-once"]
 ## Pictures of the city before the reading begins: what the main thread itself still has to load would wait for the whole of it.
 const FIRST := 2
 ## The reading hands textures and shaders to this thread, which takes them once a picture: where pictures are slow, that is most of the time it
 ## needs. So much of each picture's time goes into taking them more often (at 60 pictures a second 4 ms).
 const SHARE := 0.25
+## One line for each start: what was there after how long.
+const TIMES := "user://start_times.txt"
+const WORDS := "title's words"
 
 var city: TitleCity
 var _reads := false
@@ -33,7 +36,7 @@ func _ready() -> void:
 	city.open(self)
 	for i in FIRST:
 		await RenderingServer.frame_post_draw
-	_say("the city is seen")
+	_say("city")
 	_last = Time.get_ticks_usec()
 	_reads = ResourceLoader.load_threaded_request(GAME) == OK
 	if _reads:
@@ -62,20 +65,26 @@ func _process(_delta: float) -> void:
 		RenderingServer.force_sync()
 		OS.delay_usec(100)
 	set_process(false)
-	_say("the game is read")
+	_say("game read")
 	_go_on()
 
 
-## The title's words stand (`BTitleView`).
+## The title's words stand (`BTitleView`): the start is over, its times go into `TIMES`.
 static func words_stand() -> void:
-	_say("the title's words are seen")
+	if _said.has(WORDS) or DisplayServer.get_name() == "headless":
+		return
+	_say(WORDS)
+	var f := FileAccess.open(TIMES, FileAccess.READ_WRITE if FileAccess.file_exists(TIMES) else FileAccess.WRITE)
+	if f == null:
+		return
+	f.seek_end()
+	f.store_line("%s  %s, %s: %s" % [Time.get_datetime_string_from_system(false, true), RenderingServer.get_video_adapter_name(),
+		RenderingServer.get_current_rendering_method(), ", ".join(_said.keys().map(func(what: String) -> String: return "%s after %d ms" % [what, _said[what]]))])
 
 
-## Once in a session: how long after the program began.
+## How long after the program began.
 static func _say(what: String) -> void:
-	if not _said.has(what) and DisplayServer.get_name() != "headless":
-		_said[what] = true
-		print("START %6d ms  %s" % [Time.get_ticks_msec(), what])
+	_said[what] = Time.get_ticks_msec()
 
 
 func _go_on() -> void:
