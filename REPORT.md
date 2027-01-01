@@ -1,3 +1,64 @@
+# A later evening on hub 35, played by hand: the list
+
+**Work tip: `0ba4a5a98`**, on hub 35 (`b348d7921`). Three small mends are in it (below). **Nothing else is built: the list is yours to choose from.**
+
+**Played:** a campaign in its middle, set up by state (6 places, Heat 70, four people, two at level 2): level-ups, WAR CHEST, a tier 3 run from end to end, the third raid to its report, the map after it, the last raid up to its second round, the run at Solace's HQ, and the boss's first two turns.
+**Not really played:** most fights were won with the lab key, and the rooms in the middle of their HQ were settled without a picture. So this says nothing about how hard anything is. I did not see the end of the last raid or of the boss.
+**Two sites:** the third raid comes for one place by the rules. Only the last one (Heat 100) comes for two and then our HQ, so I set that one up too.
+
+Pictures: `films/start/evening35/`, 1920x1080, without captions. "Small" = a plain mend; "needs you" = a choice about looks or words first.
+
+## The list, the worst first
+
+| # | Kind | What | Picture | Size |
+|---|---|---|---|---|
+| 1 | lies | **Last raid: our HQ stands in the wrong place.** As soon as somebody is posted at RAVEN MAST, HQ's sign jumps away from its corner, onto the roadblock and their way, with a white spike back to where it belongs. RAVEN MAST's sign covers two of its hearts. It stays so for the whole raid (`raid_board_sign_place.gd`) | `02_hq_sign_thrown_off_before`, `_after` | raid group |
+| 2 | not said | **Last raid: the city speaks of HQ only.** Before DEFEND only HQ is ringed, and the order on the map says HQ. Down on the board it is RAVEN MAST, PEPPER MARKET, then HQ. By then nobody can be moved and nothing bought. The three arrows on the map are one red tangle over HQ and a name | `03_last_raid_before_defend`, `03_last_raid_says_only_hq` | needs you |
+| 3 | lies | **SKIP takes the chip.** After an elite the implant is ringed already; SKIP leaves the stickers and puts the implant in. The word says the opposite | `01_skip_takes_the_chip` | small, a word |
+| 4 | vanishes | **A hand of eight cannot be read.** The cost of a card lies on the card before it, its arrow beside the next one's cost, BREACH is half under OVERCLOCK. Turn 2 against the boss | `05_hand_of_eight` | fight group |
+| 5 | lies | **Places we can take back look forbidden.** ANCHOR HARBOR, and DYNAMO STATION after the raid, carry the same red slash as IRON YARD, which is LOST. They say TIER 2 / TIER 3, not that they were ours | `04_red_slash` | needs you |
+| 6 | not said | **Three of four open tier 3 places are not on the map.** It shows only what somebody reaches from where they stand now. That moving somebody opens them is said nowhere; pressing one of our places does nothing | `06_open_places_not_on_the_map` | needs you |
+| 7 | vanishes | **Our sixth place lies under the photos.** RAVEN MAST is hidden by the fourth photo as soon as there are four people | `06_...` too, lower left | small to middle |
+| 8 | vanishes | **The CONTAINER card lies on the hearts** of the place they come for, once the raid walks. The fifth heart is gone | `08_container_on_the_hearts` | raid group |
+| 9 | not said | **Posts far away bring no traps in the last raid.** The hand shrinks the moment Tallow is posted (fire 3 to 1, jam 3 to 2, foam 2 to 1), without a word. I take it for the rule that a post outside the three places brings none; the rules also say that the page tells so before | `02_..._before`, `_after`, right edge | needs you |
+| 10 | lies | **MOVE IN points at the wrong place.** After SILK MARKET is won the sticker stands under DYNAMO STATION, which wears the raid's red ring. SILK MARKET has no name there. Pointed at, RUNS START HERE is printed across DYNAMO STATION | `10_move_in` | small to middle |
+| 11 | lies | **ENERGY 8 / 3 with three dots.** More energy than three never shows in the dots | `05_...` too, lower left | small |
+| 12 | lies | **DEFLECT changes nothing.** The Heat strokes always fill the whole card: 70 and 65 look the same, and no raid line stands on it | `12_deflect_70`, `12_deflect_65` | small |
+| 13 | vanishes | **The page where a level is chosen.** LATER is cut by the lower edge, its three stickers end in empty white stubs, the chosen set carries no mark, one talent's words scroll in a small box. Opened from a photo, the pointer already lies on a word of the page, and the yellow note covers IN ORDER and CONFIRM | `13_level_page`, `13_level_page_note` | middle |
+| 14 | not said | **POSTS with seven places.** Words end in the middle ("MORE TRAPS ON THEIR", "A CONTAINER SHUTS A"), RUN stands at one place only, and every GO is grey for Ursa without saying why (who ran last stays) | `14_posts` | middle |
+| 15 | not said | **Levels.** Six waited; the number stands only in a tooltip. In ROSTER the sign on the wheel looks pressable and is not: one has to press the photo | `15_wheel_sign_is_dead` | small |
+| 16 | not said | **BENCH ASSIST** gives three classes and never what each does; that comes in a grey engine tooltip, or after pressing | `16_bench_assist` | small, words |
+| 17 | not said | **Refusals in a fight** ("Pick a wedge for it.") are thin red machine type, half under the wheel. BREACH can be picked up with no wedge to go on | `17_refused` | small |
+| 18 | not said | **An empty stash** says "No implant here." in dark red under the junk | `18_empty_stash` | small |
+| 19 | lies | **NEXT on the raid's report looks switched off:** the dark over the street lies over it too | `19_next_looks_off` | small |
+| 20 | vanishes | **Boss:** the BARRIER label lies over what the left needle will do | `20_barrier_over_the_needle` | fight group |
+| 21 | lies | **Their HQ:** TARGET is written twice, one over the other | `21_target_twice` | small |
+| 22 | not said | **REPAIR THE HQ** among the stolen goods: an empty note, no amount | `22_repair_the_hq` | small |
+| 23 | vanishes | TO THE POSTS covers PISTON GARAGE. The map says ROADBLOCK 1, JAM 1 (only what was bought), the board then 4 and 3 | `23_to_the_posts` | small |
+| 24 | not said | PAUSE shows four of seven places without a "+3"; ROSTER two of seven | `24_pause_four_of_seven`, `15_...` | small |
+| 25 | lies | The raid shop on the map has its prices in lime. Costs are red everywhere else | `25_raid_shop_prices` | small |
+| 26 | not said | Two rooms with the same name and picture side by side; nothing tells them apart | `26_two_rooms_alike` | rules decide, perhaps nothing |
+
+## What I would do next
+1, 2 and 9 together: the last raid is the one that ends a campaign, and it is the one that explains itself worst. Then 3, 11, 12, 18, 19, 22 and 25 in one go: small, and each one is simply untrue or unreadable today. 5, 6 and 10 need your word on how a place we lost, and a place nobody reaches yet, should look.
+
+## What was good
+GET OUT / STAY shows its price when pointed at (Tallow crossed out, the gain on the bar). A raid left in the middle goes on at the same step. The map after a raid tells everything without words: smoke, the lost place, the burning HQ. TOO FAR FROM HQ. The climb at their HQ, and the boss's file that fills in turn by turn.
+
+## Mended already (each with a test that fails without the mend)
+| | |
+|---|---|
+| **It stopped the game** | CREW, HQ and PAUSE opened **with the mouse** did not hear a single sticker, not even BACK. Only the keys helped. The panel was keeping back every release of the mouse, not just that of the press that opened it (`panel_layer.gd`, group panels) |
+| The level signs of the first two photos opened HQ and MARKET | Those stickers' buttons reached down over the signs. They now hear only the sticker as drawn. Same press on Bram's sign: `m_level_sign_before` (MARKET), `_after` (his level) |
+| RAID AT 100 at Heat 100, and a run to their HQ "BRINGS A RAID" | After the last raid Heat brings none any more. The map now announces none. `m_no_raid_before`, `_after` |
+
+## Checks
+Long selection against hub 35: 570 tests, 0 failing, 0 pending. Parse, smoke and content exit 0; lints 18, 0 failing. Only the log entry was added after it. The second and third mend were also tried in the running game; the first has its test only, and I did not play on with it.
+
+`docs/CURRENT.md`: no row changes. Logged in DECISIONS under "A later evening on batch 35 by hand". No new words.
+
+---
+
 # Points a to f, on top of the seven
 
 **Ready for 35. Tip: `2265d38c5`**, with hub 34 (`79815c8e0`), the evening by hand and the seven points in it.
