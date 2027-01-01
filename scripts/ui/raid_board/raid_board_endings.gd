@@ -14,6 +14,8 @@ const PAPER_AT := Vector2(0.25, 0.52)
 const DIGIT_SEED := 900
 
 var houses: Dictionary = {}  # target -> RaidBoardHouse
+## The houses of the raid that opens next, if somebody has begun to make them.
+var ahead: RaidHousesAhead
 var spoils: RaidBoardSpoils
 var _lots: Dictionary = {}  # target -> RaidBoardLot
 var _target := 0  # the one the frame is about
@@ -63,8 +65,10 @@ func opening(model: RaidBoardModel) -> void:
 	var targets: Array = model.data["targets"]
 	_lasts = targets.size() - 1
 	_target = _lasts
+	if ahead == null or not ahead.is_for(model):
+		ahead = RaidHousesAhead.new(model, view.look)
 	for i in targets.size():
-		var lot := RaidBoardLot.find(model, int(targets[i]["corner"]), view.look, RaidBoardHouse.ground_of(targets[i]["kind"]), LOOK.set_back)
+		var lot := ahead.lot(i)
 		if lot != null:
 			_lots[i] = lot
 			free.append(lot.free)
@@ -99,13 +103,9 @@ func _join_layers() -> void:
 
 
 func built(stage: RaidBoardStage) -> void:
-	var yaw := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
 	for i: int in _lots:
 		var lot: RaidBoardLot = _lots[i]
-		var site: Dictionary = view.model.data["targets"][i]
-		var house := RaidBoardHouse.new()
-		house.build(site["kind"], site["name"], signf(Vector2(lot.out.y, -lot.out.x).dot(Vector2(-cos(yaw), sin(yaw)))))
-		house.transform = lot.place(view.look.metre)
+		var house := ahead.give(i)
 		stage.add_to_city(house)
 		houses[i] = house
 		var skins := house._skins()
@@ -113,6 +113,7 @@ func built(stage: RaidBoardStage) -> void:
 		for n in skins.size():
 			stage.add_material(StringName("house%d_%d" % [i, n]), skins[n])
 		view.marks.houses[i] = {"middle": lot.middle(), "roof": house.global_transform * Vector3(0, house.size.y, -house.size.z * 0.5)}
+	ahead = null
 
 
 func takes(what: StringName) -> bool:

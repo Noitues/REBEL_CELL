@@ -22,6 +22,8 @@ var _id := ""
 var _site := 0
 var _sites: Array[int] = []
 var _ways: Array[PackedVector2Array] = []
+var _near: CityNear = null  # the raid's own city, from `_set_up` to `_down`
+var _houses: RaidHousesAhead  # made while the city is in the picture
 var _first := false  # the campaign has had no raid before
 ## What the campaign has seen in raids before (`BCampaignSession.raid_seen`).
 var seen: Array[String] = []
@@ -52,6 +54,8 @@ func prepare(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: Ra
 	var model := live.model
 	_id = "live %d %d" % [stand.raids, order.seed_number]
 	CityMeshes.of_session().prepare_near(_id, model)
+	_houses = RaidHousesAhead.new(model, RaidBoardView.LOOK)
+	set_process(true)
 	var sites: Array[int] = []
 	for g: Dictionary in model.data["targets"]:
 		sites.append(int(g["id"]))
@@ -60,6 +64,10 @@ func prepare(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: Ra
 	_ways = []
 	for way: Array in model.frames[0]["routes"]:
 		_ways.append(model.path(way))
+
+
+func _process(_delta: float) -> void:
+	set_process(_houses != null and not _houses.step())
 
 
 ## Where they go and how, as the map shows a raid (CityViewModel.raid).
@@ -78,7 +86,7 @@ func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewMode
 	coming.hand.said = won == CityViewModel.NOWHERE and heat >= city.heat
 	coming.set_raid(city, model.corners[int(model.data["entry"])], _sites, _ways, _paper(model))
 	coming.ready_to_go.connect(ready_to_go.emit)
-	coming.to_the_posts.connect(_down, CONNECT_ONE_SHOT)
+	coming.to_the_posts.connect(_to_the_posts, CONNECT_ONE_SHOT)
 	coming.play(first, heat, won)
 
 
@@ -88,11 +96,25 @@ func resume(city: CityViewModel, first: bool) -> void:
 	coming.hand.complete_motion()
 	if board == null:
 		coming.to_the_posts.emit()
+	if posts == null:
+		_down()
 	posts.complete_motion()
 
 
-## The map tips until it is the raid's table.
-func _down() -> void:
+## The board is set up, and a picture later the map tips until it is the raid's table: both in one are a picture that waits.
+func _to_the_posts() -> void:
+	_set_up()
+	if not Motion.animating():
+		_down()
+		return
+	board.hide()
+	board.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().process_frame.connect(func() -> void:
+		if posts == null:
+			_down(), CONNECT_ONE_SHOT)
+
+
+func _set_up() -> void:
 	board = RaidBoardView.new()
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -102,21 +124,31 @@ func _down() -> void:
 	var press := RaidBoardPress.new()
 	press.learns = _first
 	board.join(press)
-	var near := CityMeshes.of_session().borrow_near(_id)
+	for p in board.parts():
+		if p is RaidBoardEndings:
+			(p as RaidBoardEndings).ahead = _houses
+	_houses = null
+	_near = CityMeshes.of_session().borrow_near(_id)
 	if not _first and not seen.has(String(RaidBoardOpening.OPENING)):  # only the campaign's first raid is laid out slowly, though an older save does not say so
 		seen.append(String(RaidBoardOpening.OPENING))
-	live.show_on(board, near, seen)
+	live.show_on(board, _near, seen)
+
+
+## The map tips until it is the raid's table.
+func _down() -> void:
+	board.show()
 	posts = RaidToPosts.new()
 	add_child(posts)
 	posts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	posts.ended.connect(at_the_posts.emit)
-	posts.play(coming, board, near, _round.view.stage.at(_site))
+	posts.play(coming, board, _near, _round.view.stage.at(_site))
+	_near = null
 
 
 ## The city gets its own back when the board has gone, not before: both look through one camera, and the board still has the picture.
 func _leave() -> void:
 	over.emit(live.after.aftermath)
-	_round.free.connect(queue_free, CONNECT_ONE_SHOT)
+	_round.free.connect(func() -> void: get_tree().process_frame.connect(queue_free, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)  # a picture after the board: both are much to put away
 	var give_back := coming.let_go.bind(_round.view.model)
 	if CityRound.fallen(RaidOverRecord.of(board.model, {})):  # this board is not left
 		give_back.call()
