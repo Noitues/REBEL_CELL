@@ -1,5 +1,12 @@
 # Report: city (newest first)
 
+# The two endings you asked for (no code changed: 0b9e6fe86 stands)
+
+1. **Nobody left** (`films/pairs/34_nobody_left.jpg`): this is the new camera, just before the file lands. The city is theirs, teal and violet, smoke where our places were; none of our gold or pink is left. No fault seen, also not on the way to the file and the title.
+2. **Stopped campaign** (`films/pairs/34_stopped.jpg`): it never goes to the new camera; it stays over the map, where our ground goes out around home, and the new campaign starts there. Nothing changed by my move. No fault seen.
+
+Judged from stills twice a second; no script or shader error in either run. I merge hub 33 when you name it; otherwise I am free.
+
 # FOR 34: 0b9e6fe86 (replaces fabeb4ef3)
 
 `films/34_won_city.mp4` and `films/pairs/34_won_after.jpg` are new; `34_won_before.jpg` is still the look of 55235dc2f.
