@@ -3,7 +3,7 @@
 One page that says which version of everything counts today, where it is, and what it replaced.
 **Read this before any other document, plate or screen.** When another document disagrees with this page, this page wins and the other one gets fixed.
 
-Last checked: 2026-12-31 with batch 32 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
+Last checked: 2027-01-01 with batch 33 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
 
 ## How it is kept true
 1. **The newest word of the designer wins**, whatever file it is in. Then this page, then the browser build (rules only), then the newest approved plate (look only), then everything else.
@@ -68,6 +68,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | City: the campaign's map | The city between runs IS the map: CONTINUE, a place, a person, JACK IN, home again, quit, all in one camera. Switch `city_view_look.tres`, `on`. NETWORK, the sticker to the old map, is gone (31 Dec): nothing a player needs was left there. Raids of this campaign are played on the raid board, called here (DEFEND) | 30 Dec | `city_campaign.gd`, `city_campaign_map.gd`, `storyboards/transitions/city_campaign.md` | in the game |
 | City: ground that is not ours | Not dark: cold teal-white windows, cold side streets, few small signs (`their_life`); all that is warm is ours | 30 Dec | `shaders/city_view/` | orchestrator, from the designer's words |
 | Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road; a terminal's event stands over the same street with its room live on the CAM | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
+| Netrun: who waits | **One enemy, one picture**: 18 objects by enemy id, the same in the window, in the hall and in the fight; each ordinary one has one moving part, each room a hue of its own; an elite beats in red light and the window says its name | 1 Jan | `scripts/ui/fight_room/room_foe.gd`, `room_story.gd` | in the game |
 | Netrun: GRID VIEW | The camera rises from the street to the city view (YOUR RUN, the site, our HQ) and dives back on BACK TO THE STREET, a click or Esc; no page, no cut | 31 Dec | `scripts/ui/world/`, `city_view/` | in the game |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 31 Dec | `EndWorld`, `city_view` | in the game, won and lost, no cut |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the game: H1, the climb, H3, H5, H6 and the way home |
