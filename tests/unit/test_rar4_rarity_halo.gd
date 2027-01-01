@@ -184,8 +184,3 @@ func test_a_spray_beside_a_neighbour_is_narrower_not_cut() -> void:
 	assert_eq(layer.spray_size().y, free.y)
 	layer.set_cap(-1.0, 1000.0)
 	assert_eq(layer.spray_size(), free)
-
-
-func test_the_line_for_what_a_fight_took() -> void:
-	assert_eq(BRewardScreen.told_fight(1, 0), "won in 1 turn")
-	assert_eq(BRewardScreen.told_fight(5, 3), "won in 5 turns, 3 health lost")

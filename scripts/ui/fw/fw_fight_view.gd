@@ -24,10 +24,10 @@ const HAND_OVER := -2
 const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's sticker (1640, 960), as wide as its tilted quad
 const END_LETTERS := 84.0  ## of the sticker under the stamp (px of the frame)
 const END_RECT := Rect2(1420, 885, 440, 150)   ## the button after a fight: where SEND IT was
-## A fight that is over: the word lies under the ring, past its edge at the left, so large; the room behind is dark. The button comes END_WAIT s
+## A fight that is over: the word lies under the ring, so large; the room behind is dark. The button comes END_WAIT s
 ## later, for it lies where SEND IT was. A lost ring goes out wedge by wedge, OUT_STEP s each.
-const END_WORD_AT := Vector2(800.0, 902.0)
-const END_WORD_SCALE := 0.74
+const END_WORD_AT := Vector2(960.0, 960.0)
+const END_WORD_SCALE := 0.51
 const END_DUSK := 0.66
 const END_WAIT := 0.5
 const OUT_STEP := 0.12
@@ -216,6 +216,7 @@ func _build_panels() -> void:
 	end_panel.add_child(endv)
 	var again := VerbSticker.new(TextDb.mark("NEW FIGHT"), VerbSticker.Fill.PINK, END_LETTERS, BNotebookLook.VERB_TILT)
 	again.name = "NewFight"
+	again.ambient_sweep = false  # the shine cut its letters
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.focus_mode = Control.FOCUS_NONE
 	again.pressed.connect(func() -> void: new_fight_pressed.emit())
