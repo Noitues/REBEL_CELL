@@ -1,5 +1,9 @@
 # Reports of group "rooms", newest first
 
+## 2027-01-01, point 7 on hub 33 (`4e4bc53d4`): FINE, nothing to mend
+
+The x2 at the top needle is whole, looked at in two fights (FIREBREAK and SEPSIS CLUSTER, seed 1, 1920x1080, before the first spin): `stills/hub33_top_needle.png`. Other window sizes and other fights were not looked at. The rooms' own work looks right on the hub in these two fights. No new commit on `claude/helper-rooms`; it stays at `cb5da2253`. No tests run on the hub.
+
 ## 2027-01-01, FINISHED for batch 34: six of the seven points and the climb's lines: `cb5da225342cc4bf5887e912b76af18b430db9ae` (built on `2569e84e8`)
 
 1. **Signs of life.** Each ordinary enemy has one moving thing: FIREBREAK's iris opens and shuts, INTAKE's coil turns and its eye lights, a crack in SEPSIS's large egg opens and shuts, PURGE's ice grows, the syringes empty and fill. In the street's windows, the hall and the fight. Still when effects are reduced. `stills/b34_signs_of_life.png`: six moments, 0.8 s apart.
