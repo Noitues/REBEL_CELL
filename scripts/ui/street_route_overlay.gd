@@ -947,7 +947,11 @@ func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k() if said.is_empty() else 0.0))
 	rooms.append_array(said)
 	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
-	var boards: Array[Rect2] = []
+	var boards: Array[Rect2] = []  # and the windows nobody can go to now
+	for id: String in data.rooms():
+		var window := rig.room_box_px(id)
+		if not (state["options"] as Array).has(id) and window.has_area() and window.position.is_finite():
+			boards.append(window)
 	for from: Callable in [covers, signs]:
 		if from.is_valid():
 			for board: PackedVector2Array in from.call():
