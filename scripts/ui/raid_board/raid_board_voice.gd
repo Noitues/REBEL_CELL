@@ -609,7 +609,7 @@ func _light_up() -> void:
 		view.sink_before(view.model.corners[int(u["corner"])], 0.0)  # the cars stay in sight when the pack has gone
 	_glare.bulk(view.stage.bulk, view.stage.props.low, view.stage.figures.facing.z)
 	var since := _t - _n(&"PACK_FIRST") if _t < INF and not _pack.is_empty() else -1.0
-	var share := 0.0 if since < 0.0 else (1.0 if since > _n(&"GLARE_BLINKS") * 2.0 or fposmod(since, _n(&"GLARE_BLINKS")) < _n(&"GLARE_BLINKS") * 0.6 else 0.25)
+	var share := 0.0 if since < 0.0 else (1.0 if since > _n(&"GLARE_BLINKS") or since < _n(&"GLARE_BLINKS") * 0.6 else 0.25)
 	_glare.flare(share)
 	_glare.lurch(_n(&"LURCH_FAR") * smoothstep(0.0, _n(&"LURCH_TAKES"), _t - turned()) if since > 0.0 else 0.0)
 	view.stage.props.jam.glare = _glare.shine

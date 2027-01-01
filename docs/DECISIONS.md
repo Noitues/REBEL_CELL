@@ -22562,3 +22562,11 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **KILL SWITCH**: bolt, visor, knees, ground, and only then 0s and 1s. The large machine gets smaller rather than hide a sign, a site or a trap.
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
+
+## 2027-01-01: What the raid board costs the processor (orchestrator's order, for batch 33)
+- **Marks on the map are drawn again only when they changed.** `RaidBoardLayer` keeps each on a sheet of its own: STILL (laid again only as another), SETTLES (while something happens), BEATS (always). A part that moves by itself while all else rests says so with `beats(layer)`, or calls `marks.stir(seconds)` when it begins. Without a word it is drawn while something happens and rests after it.
+- **A part draws on what it is handed** (`on`), never on the layer itself.
+- **Foam is worked out ahead in another thread** when the event begins (`RaidBoardFoamShape`), from the same numbers: the same body. That was the picture of 100 ms.
+- Measure with `tools/raid_board_lab/raid_cost.tscn`. `--shots` with and without `--afresh` gives the same stills with sheets kept and with everything drawn anew; `tools/dev/same_picture.py` counts the pixels that differ. It has to be 0.
+- **A trap's card never says how many the RADIO MAST still gives** (changes an entry of 31 December): its free traps are for all kinds together, so with ten of them left JAM, FOAM, CAR FIRE and BLACKOUT each said 10 as soon as none was in hand, and it looked like forty. Such a card stays lit and says 1; the mast's own cards say how many there are. The rules gave the right number all along.
+- **STAMPEDE: the jam's headlights blink once, not twice, before they stay on.** Measured on the joined board at 24 pictures a second the two blinks right after the camera's dive lit 25.4 % of the worst window; the limit is 25 %.
