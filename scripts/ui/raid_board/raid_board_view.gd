@@ -82,6 +82,7 @@ var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nob
 var _rests := 0.0  # seconds since the last frame played out
 var _wipes := 0.0  # seconds until the pencil is wiped and the camera may go
 var _go_dim := false
+var _was_there := false  # the pointer has been to START
 var _in := 0.0  # how far it is there
 var _goal := 0.0
 ## Where what stands before the event is cut away (city metres), INF: nowhere.
@@ -1044,12 +1045,19 @@ func _light_panels(delta: float) -> void:
 		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
 
 
-## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same.
+## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same:
+## from then on it is as always.
 func _tell_first() -> void:
-	var bare: bool = _frame["phase"] == "plan" and (_frame["roadblocks"] as Array).is_empty() and (_frame["traps"] as Array).is_empty()
-	go.dress(RaidSticker.WHITE if bare and not go.is_hovered() else RaidSticker.PINK)
+	var bare := _is_bare()
+	_was_there = _was_there or bare and go.is_hovered()
+	_say_go(go.text)
 	for kind: String in cards:
 		(cards[kind] as RaidBoardCard).awaited = bare and marks.hands.held == ""
+
+
+## Nothing has been placed on the board yet.
+func _is_bare() -> bool:
+	return _frame["phase"] == "plan" and (_frame["roadblocks"] as Array).is_empty() and (_frame["traps"] as Array).is_empty()
 
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
@@ -1287,12 +1295,15 @@ func _place_go() -> void:
 
 ## The big sticker's word, always in our pink (red is theirs): a sticker is printed once, so another word is another sticker.
 func _say_go(word: String) -> void:
-	if go != null and go.text == word:
+	var fill := RaidSticker.WHITE if _is_bare() and not _was_there else RaidSticker.PINK
+	if go != null and go.text == word and (go.fill == fill or go.button_pressed):  # never taken away under a press
 		return
+	var shows := go == null or go.visible or go.text != word
 	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
-	go = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.PINK)
+	go = RaidSticker.new(word, UiTheme.DISPLAY, fill)
+	go.visible = shows
 	go.modulate.a = light
 	go.name = "Go"
 	go.pressed.connect(func() -> void:

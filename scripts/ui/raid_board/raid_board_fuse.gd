@@ -194,7 +194,7 @@ func _draw() -> void:
 		if p.y > 0.0:
 			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)
 	var font := Palette.display()
-	draw_string(font, Vector2(0, HEIGHT + 2.0 + UiTheme.font_px(UiTheme.LABEL)), NAME, HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	draw_string(font, Vector2(-NUMBER_ROOM, HEIGHT + 2.0 + UiTheme.font_px(UiTheme.LABEL)), NAME, HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM * 2.0 - 10, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	draw_string(font, Vector2(0, HEIGHT + 2), str(ceili(_shown) if _pace > 0.0 else _left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
 
 

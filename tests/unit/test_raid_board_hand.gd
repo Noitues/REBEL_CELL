@@ -36,6 +36,10 @@ func test_start_waits_white_until_something_was_placed() -> void:
 	view._hold("FOAM")
 	view._process(0.1)
 	assert_false(view.cards["FOAM"].awaited, "one is in hand")
+	var white := view.go
+	view._was_there = true
+	view._process(0.1)
+	assert_eq([view.go.fill, view.go.visible, view.go == white], [RaidSticker.PINK, true, false], "whoever goes there may go")
 	view._hold("")
 	view.show_frame(_frame_with(view.model, plan.bind(false)), true)
 	view._process(0.1)

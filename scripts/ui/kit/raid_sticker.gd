@@ -38,7 +38,7 @@ func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringNam
 	vinyl = VinylSticker.new()
 	vinyl.name = "Vinyl"
 	vinyl.shape = VinylSticker.Shape.WORD
-	vinyl.fill = _vinyl_fill()
+	vinyl.fill = {YELLOW: VinylSticker.Fill.YELLOW, WHITE: VinylSticker.Fill.WHITE}.get(p_fill, VinylSticker.Fill.PINK)
 	vinyl.font_step = p_step
 	vinyl.tilt_deg = p_tilt
 	vinyl.rotation_degrees = p_tilt
@@ -56,17 +56,6 @@ func _ready() -> void:
 	if vinyl.text != shown_text():
 		vinyl.text = shown_text()
 	_fit.call_deferred()
-
-
-func _vinyl_fill() -> VinylSticker.Fill:
-	return {YELLOW: VinylSticker.Fill.YELLOW, WHITE: VinylSticker.Fill.WHITE}.get(fill, VinylSticker.Fill.PINK)
-
-
-## The same sticker on other vinyl.
-func dress(p_fill: StringName) -> void:
-	if p_fill != fill:
-		fill = p_fill
-		vinyl.fill = _vinyl_fill()
 
 
 ## A sticker that takes no input (CELL HOLDS on the report).
