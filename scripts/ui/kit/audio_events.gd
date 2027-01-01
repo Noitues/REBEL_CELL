@@ -130,6 +130,8 @@ static func music_for_screen(screen: String, director: Node = null) -> void:
 	if ctx == "" or d == null:
 		return
 	d.call("play_music", ctx)
+	if d.has_method("prewarm_music"):
+		d.call("prewarm_music", MUSIC.values())  # the other pages' too, beside the picture: a page that starts it does not wait for it
 
 
 ## Clears the repeat gaps (tests).

@@ -88,12 +88,12 @@ func _sign_at(foot: Vector2, scale: float, lean: float) -> Vector2:
 	return foot + Vector2(0, -(RaidBeaconLayer.PAD_PX.y - (RaidBoardBeacon.SIGN_TOP + RaidBoardBeacon.CONE_TOP) * 0.5) * scale).rotated(lean)
 
 
-## How far the light over `foot` has to lean so that its sign is not on the way they take: not at all, to the right, to the left.
-func _wants_lean(foot: Vector2) -> float:
+## How far the light over `foot` has to lean so that its sign is not on the `ways` they take: not at all, to the right, to the left.
+func _wants_lean(foot: Vector2, ways: Array[PackedVector2Array]) -> float:
 	var k := view.marks.k()
 	var lean := deg_to_rad(_n(&"POST_LEAN"))
 	for a: float in [0.0, lean, -lean]:
-		if view.marks.route.off(_sign_at(foot, view.look.beacon_px * k / 100.0, a)) >= _n(&"POST_LEAN_CLEAR") * k:
+		if RaidBoardRoute.off_lines(_sign_at(foot, view.look.beacon_px * k / 100.0, a), ways) >= _n(&"POST_LEAN_CLEAR") * k:
 			return a
 	return 0.0
 
@@ -101,9 +101,10 @@ func _wants_lean(foot: Vector2) -> float:
 func _lean_all(delta: float) -> void:
 	if view.stage.near() > 0.5:
 		return  # the way is not seen down there
+	var ways := view.marks.route.ahead()
 	for q in _posts():
 		if q["who"] != "":
-			var wants := _wants_lean(view.marks.foot_of(q["i"], q["at"]))
+			var wants := _wants_lean(view.marks.foot_of(q["i"], q["at"]), ways)
 			view.marks.lamp_leans[q["i"]] = wants  # the crowds keep off it
 			_leans[q["i"]] = wants if Settings.reduce_motion or not _leans.has(q["i"]) else move_toward(_leans[q["i"]], wants, deg_to_rad(_n(&"POST_LEAN")) * delta / _n(&"POST_LEAN_SECONDS"))
 

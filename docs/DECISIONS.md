@@ -22660,3 +22660,10 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - The stash: the implant's note lies beside the ring, STASH whole on its flap.
 - YOU CARRY and its empty places come with the first upgrade.
 - **In a campaign's first raid the roadblock asks alone**; once one stands the other cards carry the sign, until one of them lies there. Whoever goes to START first is asked nothing more. No words.
+
+## 2027-01-01: Nothing of a raid waits for one thread for long (group end)
+- What the campaign makes of a raid (`RaidBVerdict`) is worked out beside the picture while the board still shows how it ended; the campaign's move takes it over if it is about the very same moves, else it works it out at once as before. The result is the same either way. Nothing of it is saved.
+- The houses of the sites are made one a picture while the order lies over the city (`RaidHousesAhead`), with the folded bonnets of a truck in a container. The board is set up in one picture and the map begins to tip in the next.
+- START no longer works out what the best roadblock of a planning would have gained: nothing of a roadblock stays after a raid, so nobody read it. `RaidB.start()` still does for whoever compares with the browser build.
+- The board waits a picture or two for foam that is still being shaped beside the picture, instead of shaping it a second time at once.
+- The first music makes the other pages' beds beside the picture as well.

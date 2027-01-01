@@ -48,6 +48,8 @@ var _early_ticket := 0
 var _early: Shown = null
 ## The number of the question the board waits for, 0: none.
 var _awaited := 0
+## An answer that is in while the board still gets ready for it, a picture or two (`RaidBoardEffects.expect`); null: none.
+var _arrives: Shown = null
 ## NEXT was pressed and it is not known yet which plays may stay.
 var _asks_on := false
 var _has_left := false
@@ -233,7 +235,7 @@ func play(move: Dictionary) -> void:
 
 ## Whether the board does not yet show how the raid stands.
 func is_busy() -> bool:
-	return _awaited > 0
+	return _awaited > 0 or _arrives != null
 
 
 ## Whether they walk on by themselves.
@@ -245,14 +247,30 @@ func _process(_delta: float) -> void:
 	if _asks_on and after.is_ready():
 		_asks_on = false
 		_offer()
+	if _arrives != null and view.stage.effects.is_ready():
+		var shown := _arrives
+		_arrives = null
+		_put(shown)
+		return
 	var a := _aside.take()
 	if a == null:
 		return
 	if a.ticket == _early_ticket:
 		_early = a.value
+		view.stage.effects.expect(_early.frame)
 	elif a.ticket == _awaited:
 		_awaited = 0
-		_put(a.value)
+		_arrive(a.value)
+
+
+## The board shows `shown` as soon as it has ready what takes long of it.
+func _arrive(shown: Shown) -> void:
+	if not shown.frame.is_empty():
+		view.stage.effects.expect(shown.frame)
+	if view.stage.effects.is_ready():
+		_put(shown)
+	else:
+		_arrives = shown
 
 
 ## The board shows `shown`.
@@ -344,7 +362,7 @@ func _note_after(phase: String, more: Dictionary) -> void:
 func _go(on: bool) -> void:
 	match raid.state.phase:
 		Phase.PLAN:
-			var no := raid.start()
+			var no := raid.start(false)
 			if no != "":
 				refused.emit(no)
 				return
@@ -383,7 +401,7 @@ func _step() -> void:
 	else:
 		var shown := _early
 		_forget()
-		_put(shown)
+		_arrive(shown)
 
 
 ## Works the next step out while they still walk this one. What is done meanwhile makes it void.

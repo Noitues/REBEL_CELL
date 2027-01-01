@@ -22,6 +22,16 @@ func _init(p_model: RaidBoardModel, from: int, course: PackedVector2Array, speed
 	_far.resize(p_model.corners.size())
 	_far.fill(INF)
 	_far[from] = 0.0
+	var ends: Array[PackedInt32Array] = []  # corner -> the streets that end there, the lower number first
+	ends.resize(p_model.corners.size())
+	var long := PackedFloat64Array()
+	for i in (p_model.data["streets"] as Array).size():
+		var s: Dictionary = p_model.data["streets"][i]
+		long.append(0.0 if shut.has(i) else PencilShapes.length_of(p_model.course(i)))
+		if not shut.has(i):
+			ends[int(s["a"])].append(i)
+			if int(s["b"]) != int(s["a"]):
+				ends[int(s["b"])].append(i)
 	var open: Array[int] = [from]
 	while not open.is_empty():
 		var n := open[0]
@@ -29,12 +39,10 @@ func _init(p_model: RaidBoardModel, from: int, course: PackedVector2Array, speed
 			if _far[c] < _far[n] or (_far[c] == _far[n] and c < n):
 				n = c
 		open.erase(n)
-		for i in (p_model.data["streets"] as Array).size():
+		for i in ends[n]:
 			var s: Dictionary = p_model.data["streets"][i]
-			if shut.has(i) or (int(s["a"]) != n and int(s["b"]) != n):
-				continue
 			var to := int(s["b"]) if int(s["a"]) == n else int(s["a"])
-			var far := _far[n] + PencilShapes.length_of(p_model.course(i))
+			var far := _far[n] + long[i]
 			if far < _far[to]:
 				_far[to] = far
 				if not open.has(to):

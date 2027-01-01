@@ -134,11 +134,13 @@ func undo() -> String:
 	return RaidBPlacing.undo(state)
 
 
-## They walk again.
-func start() -> String:
+## They walk again. `counts`: what the best roadblock of this planning gains us is told in the raid's plays. That looks ahead once for each of them,
+## and only who compares with the browser reads it: nothing of a roadblock stays after a raid (`RaidBAfter.best_of`).
+func start(counts: bool = true) -> String:
 	if state.phase != Phase.PLAN:
 		return NOT_NOW
-	RaidBPlaying.plan(state)
+	if counts:
+		RaidBPlaying.plan(state)
 	# from now on the wired trap stays the wired one
 	if RaidBTraps.wired(state) != null:
 		state.traps = RaidBTraps.changed(state.traps, func(t: RaidBTrap) -> RaidBTrap: return t.as_live() if t.wired else t)

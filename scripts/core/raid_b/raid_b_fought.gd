@@ -1,17 +1,12 @@
 class_name RaidBFought
 extends RefCounted
 ## A raid that was played, as one input of the campaign: only what the player did in it (`RaidBInput`). The campaign opens the raid it is waiting for itself,
-## plays it again, closes it (`RaidBAfter`), lets the kept works stay (`RaidBKeep`) and goes on. The picture never hands over a result.
+## plays it again, closes it, lets the kept works stay (`RaidBVerdict`) and goes on. The picture never hands over a result.
 
 ## The move of the campaign that hands it over (`BCampaignSession.move`): this, a colon and the list of moves as JSON.
 const MOVE := "raid_b"
 const CITY := "res://content/city/city.json"
-const KEEP := "keep"
-const NOTHING := "nothing"
 const WHY_NONE := "No raid is waiting."
-const WHY_NO_WAY := "No way leads to us."
-const WHY_NOT_OVER := "The raid is not over."
-const WHY_AFTER := "This is not said after a raid."
 
 static var _ground: RaidBGround = null
 static var _city: RaidBWorld = null
@@ -43,63 +38,56 @@ static func moves_of(text: String) -> Array[Dictionary]:
 	return out
 
 
+## The waiting raid of `gs` was played with these moves and is over: what the campaign will make of it is worked out beside the picture, so that it is there
+## when the player leaves. It changes nothing; who takes the raid with other moves, or never asked, gets the same as without it.
+static func look_ahead(gs: BCampaignSession, moves: Array[Dictionary]) -> void:
+	var verdict := _verdict(gs, moves)
+	if verdict == null:
+		return
+	if gs.raid_beside == null:
+		gs.raid_beside = RaidBAside.new()
+	gs.raid_beside.take()  # an older answer is out of date, and as long as it lies there the next question waits
+	gs.raid_beside.ask(func() -> RaidBVerdict: return verdict.judge())  # this holds it, its method alone would not
+
+
 ## Plays the waiting raid of `gs` with these moves and takes it into the campaign. Returns why not, or "". When not, nothing is changed.
 static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
-	var next := RaidBNext.new(ground())
-	var last := next.rules.last_kind
-	var reads := RaidBCampaign.in_the_city()
-	var now := reads.waiting(gs, last)
-	if now == null:
+	var verdict := _verdict(gs, moves)
+	if verdict == null:
 		return WHY_NONE
-	var w := city()
-	var order := next.order(w, now.stand, now.kind, now.hard)
-	if order == null:
-		return WHY_NO_WAY
-	RaidBShop.hand_over(now.stand, order)
-	var rules := load(RaidBData.CONFIG_PATH) as RaidBData
-	var raid := RaidB.open(order, ground(), rules)
-	var no := RaidBInput.replay(raid, moves)
-	if no != "":
-		return no
-	if raid.state.phase != RaidBState.Phase.DONE:
-		return WHY_NOT_OVER
-	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
-	var kept: Array[String] = []
-	for move in moves:
-		if move["do"] == KEEP:
-			kept.append(move["work"]["kind"])
-	RaidBAfter.count(numbers, raid.state, kept)
-	var after := RaidBAfter.close(next, numbers, now.stand, raid.state, now.is_extra)
-	# with nothing kept and no wreck there is nothing that could stay: then nobody need ask what the raid after this one would be like
-	if not after.is_over() and not (kept.is_empty() and after.wrecks.is_empty()):
-		var then := reads.following(gs, last)
-		var following := next.order(w, after.stand, then.kind, then.hard)
-		if following != null:
-			no = _keep(RaidBKeep.new(ground(), numbers, rules, after, following, 0, raid.state.map), moves)
-			if no != "":
-				return no
-	reads.take(gs, now.stand, after)
+	var ahead := _worked_out(gs, verdict.asked)
+	verdict = ahead if ahead != null else verdict.judge()
+	if verdict.why != "":
+		return verdict.why
+	var last := ground().rules.last_kind
+	var reads := RaidBCampaign.in_the_city()
+	reads.take(gs, reads.waiting(gs, last).stand, verdict.after)
 	gs.raid_left = {}
 	if gs.c.screen != BCampaignState.SCREEN_END:
-		RaidBGains.won_raid(gs, after.result, reads.following(gs, last).kind)
+		RaidBGains.won_raid(gs, verdict.after.result, reads.following(gs, last).kind)
 		gs.raid.after_done()
 	return ""
 
 
-## What the player let stay, after the raid itself.
-static func _keep(keep: RaidBKeep, moves: Array[Dictionary]) -> String:
-	var from := moves.find_custom(func(q: Dictionary) -> bool: return q["do"] in RaidBInput.AFTER)
-	for move in moves.slice(from) if from >= 0 else ([] as Array[Dictionary]):
-		match move["do"]:
-			KEEP:
-				var no := keep.keep(move["work"])
-				if no != "":
-					return no
-			NOTHING:
-				keep.nothing()
-			_:
-				return WHY_AFTER
-	return ""
+## The question to the raid that waits; null when none does.
+static func _verdict(gs: BCampaignSession, moves: Array[Dictionary]) -> RaidBVerdict:
+	var last := ground().rules.last_kind
+	var reads := RaidBCampaign.in_the_city()
+	var now := reads.waiting(gs, last)
+	if now == null:
+		return null
+	var rules := load(RaidBData.CONFIG_PATH) as RaidBData
+	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
+	return RaidBVerdict.new(ground(), city(), rules, numbers, now, reads.following(gs, last), moves)
+
+
+## The newest answer of `look_ahead`, waited for, if that was `asked`; it serves once.
+static func _worked_out(gs: BCampaignSession, asked: String) -> RaidBVerdict:
+	var newest: RaidBVerdict = null
+	while gs.raid_beside != null and gs.raid_beside.is_busy():
+		newest = gs.raid_beside.finish().value
+	gs.raid_beside = null
+	return newest if newest != null and newest.asked == asked else null
 
 
 static func _whole(of: Variant) -> Variant:
