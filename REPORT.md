@@ -1,5 +1,22 @@
 # Report: fight (newest first)
 
+## Your six last things are built: `2b36451e7` on `claude/helper-fight`, one commit on `698f7e752`
+
+| Point | Now |
+|---|---|
+| 1 tally | Nothing at one turn, strokes from two on (`states/jammed`) |
+| 2 virus and its number | White edge on our wedges (`states/turn_2_hand`) |
+| 3 VICTORY | Under the wheel, centred on it, covers no wedge. No shine runs over CONTINUE (`states/victory`) |
+| 4 shop | What is too dear stands in the dark: sticker, spray, tag and the chip on the right. The grey price can still be read (`states/shop`, $14) |
+| 5 page | "won in N turns" is gone; only "2 health lost" when there is any. A sticker with a spray has a wider white rim (`states/page_hurt`) |
+| 6 turn 1 with cards | `states/turn_1_hand` |
+
+**In the dark, not see-through:** at half transparency the layers of a sticker showed through each other.
+**Tests:** the fight, page, shop, tag and lint groups: green. I did not repeat the wide run for this commit; it was green on `698f7e752` and only drawing changed.
+**ONE HAND** (raid package 4): its sizes for FREE LOSSES and ENERGY, and CONTINUE as NEXT, are not in here. I take them from the hub once it is there.
+
+**Still running:** the table for stronger goods and level 1.
+
 ## The critic's small points are built: `698f7e752` on `claude/helper-fight` (for 32 if it still fits, else 33)
 
 It lies on `b18919c40`, still on the hub as of batch 30. One commit.
