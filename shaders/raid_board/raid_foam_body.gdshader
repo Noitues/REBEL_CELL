@@ -142,7 +142,24 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * seen;
 }
 
+// Plates with cracks between them: x = the plate's own number, y = how far `p` is from its crack.
+vec2 plates(vec2 p) {
+	vec2 cell = floor(p);
+	float a = 9.0, b = 9.0, id = 0.0;
+	for (int i = 0; i < 9; i++) {
+		vec2 c = cell + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
+		float l = distance(p, c + 0.1 + 0.8 * vec2(rb_hash(c + 5.0), rb_hash(c + 27.0)));
+		if (l < a) { b = a; a = l; id = rb_hash(c + 41.0); } else b = min(b, l);
+	}
+	return vec2(id, b - a);
+}
+
 void fragment() {
+	float by = 9.0; // how far the next machine is (1: at its hollow's edge)
+	for (int i = 0; i < 12; i++) {
+		if (stands[i].z > 0.0) by = min(by, distance(at.xz, stands[i].xy) / stands[i].z);
+	}
+	float calm = smoothstep(1.0, 1.8, by) * close; // away from them it lies in broad planes
 	vec2 p = lies * metre, eye = normalize(INV_VIEW_MATRIX[2].xz);
 	float ran = front - UV2.x - late(lies) * close, t = inside(lies, UV.x, close, relief(lies, close).z).x;
 	if (ran <= 0.0) discard;
@@ -153,7 +170,7 @@ void fragment() {
 	float own = rb_hash(mid * 37.0), r = mix(0.26, 0.5, own), rim = smoothstep(0.13, 0.0, t) * step(own, 0.86);
 	bool bubble = rim > 0.0 && length(off) < r * (0.55 + 0.6 * rim) && t > -0.16 * own - 0.02;
 	if (t <= 0.0 && !bubble) discard;
-	float e = mix(3.0, 1.5, close), here = height(lies, UV.x, close), aside = UV.x, high = mix(map_top, top, close);
+	float e = mix(mix(3.0, 1.5, close), 6.0, calm), here = height(lies, UV.x, close), aside = UV.x, high = mix(map_top, top, close);
 	vec2 side = vec2(dFdx(UV.x), dFdy(UV.x)); // how the distance to the middle changes, on the screen; in the street:
 	vec2 mx = dFdx(lies), my = dFdy(lies);
 	float det = mx.x * my.y - mx.y * my.x;
@@ -166,7 +183,7 @@ void fragment() {
 	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.52 ? vec3(0.76, 0.87, 0.89) : (lit > 0.2 ? vec3(0.37, 0.52, 0.57) : vec3(0.1, 0.18, 0.23)))); // three flat tones, and the dark under a lip
 	// between the lumps it is open: wet and dark, its edge drawn in ink
 	vec4 heap = relief(lies, close);
-	float gap = min(heap.y * 1.1, heap.x - 0.06) + grain * 0.06 + 0.25 * (1.0 - smoothstep(0.05, 0.3, ran)); // fresh foam has none yet
+	float gap = min(heap.y * 1.1, heap.x - 0.06) + grain * 0.06 + 0.25 * (1.0 - smoothstep(0.05, 0.3, ran)) + 0.2 * calm; // fresh foam has none yet
 	if (close > 0.5 && !bubble && gap < 0.26) col = gap < 0.1 ? tone * vec3(0.13, 0.22, 0.26) : (gap < 0.17 ? ink * 0.6 : tone * vec3(0.3, 0.45, 0.5));
 	// its skin: small bubbles, seen where the light turns
 	float pore = length(off) / r;
@@ -178,7 +195,7 @@ void fragment() {
 	float dirt = relief(lies * 1.4 + 60.0, 1.0).z;
 	col *= dirt > 0.66 && lit < 0.8 ? vec3(0.82, 0.8, 0.76) : vec3(1.0);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
-	col += (beside > 0.0 ? vec3(1.0, 0.2, 0.3) : rb_neon(0.6)) * 0.16 * step(0.42, abs(beside)) * step(0.45, rb_noise(p * 0.12 + 5.0)) * (1.0 - rb_dark(p));
+	col += (beside > 0.0 ? vec3(1.0, 0.2, 0.3) : rb_neon(0.6)) * mix(0.16, 0.05, calm) * step(0.42, abs(beside)) * step(0.45, rb_noise(p * 0.12 + 5.0)) * (1.0 - rb_dark(p));
 	float young = 1.0 - smoothstep(0.05, 0.4, ran);
 	col = mix(col, tone * (lit > 0.6 ? 1.15 : (lit > 0.2 ? 0.7 : 0.34)), young * 0.7); // fresh foam is wet and bright
 	// fire
@@ -198,6 +215,13 @@ void fragment() {
 			float ash = rb_noise(lies * 1.1 + 31.0), lives = step(0.75 * smoothstep(0.35, 0.85, heat), rb_noise(lies * 0.3 + 17.0)); // what has burnt is dull and flaky, and glows on only here and there
 			crust = mix(crust, ash > 0.62 ? vec3(0.15, 0.125, 0.115) : (ash > 0.4 ? vec3(0.075, 0.058, 0.052) : vec3(0.03, 0.022, 0.02)), smoothstep(0.5, 0.8, heat));
 			col = hole < 0.9 ? (ash > 0.55 ? vec3(0.05, 0.036, 0.032) : vec3(0.02, 0.014, 0.014)) : (hole < 1.0 && lives > 0.5 ? mix(vec3(1.3, 0.5, 0.05), vec3(0.42, 0.06, 0.01), smoothstep(0.3, 0.95, heat)) : crust);
+			if (heat > 0.5 + 0.25 * ragged) { // what has burnt breaks into plates, and glows in the cracks
+				vec2 plate = plates((lies + (vec2(rb_noise(lies * 0.5), rb_noise(lies * 0.5 + 9.0)) - 0.5) * 2.5) / 7.5);
+				float glowing = rb_noise(lies * 0.07 + 17.0);
+				col = plate.y > 0.13 ? (plate.x > 0.66 ? vec3(0.088, 0.07, 0.066) : (plate.x > 0.33 ? vec3(0.05, 0.038, 0.036) : vec3(0.026, 0.019, 0.02))) * (plate.y < 0.2 ? 1.7 : (ash > 0.66 ? 1.35 : 1.0))
+					: (glowing > 0.4 ? (plate.y < 0.06 ? vec3(1.35, 0.6, 0.08) : vec3(0.75, 0.16, 0.02)) : vec3(0.008, 0.005, 0.006));
+				hole = 1.0;
+			}
 			if (heat > 0.93 && hole < 0.62) discard;
 			float hot = q.y > 0.0 ? 0.05 : 0.055;
 			if (eaten < hot * 3.4) col = lit > 0.45 ? vec3(1.3, 0.56, 0.06) : vec3(0.85, 0.2, 0.014);
@@ -224,6 +248,7 @@ void fragment() {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 	}
 	if (near + grain * 0.5 < 1.35) col *= near + grain * 0.5 < 0.9 ? vec3(0.42, 0.5, 0.54) : vec3(0.68, 0.74, 0.77); // pressed in by who stands there, in its shadow
+	else if (near + grain * 0.6 < 1.62 && lit > 0.2 && glows <= 0.0) col = mix(col, tone * 1.16, 0.6); // and the lip it has pushed up
 	col += tone * rb_struck(at, way) * 0.5;
 	ALBEDO = col * mix(rb_hush(p), 1.0, glows) * mix(1.0, 0.45, rb_dark(p)) * rb_dropped(p);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

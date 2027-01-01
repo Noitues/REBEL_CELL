@@ -8,10 +8,10 @@ render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_nev
 #include "raid_board.gdshaderinc"
 const float POOL = 0.0, SHOP = 1.0, SIGN = 2.0, LAMP = 3.0;
 const float CUT_MOST = 200.0;
-const float GIVES = 9.0;
 uniform vec4 shows[12]; // units where they are drawn: the houses before them have sunk
 uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float metre = 0.1;
+#include "raid_foot.gdshaderinc"
 uniform float road_half = 18.0;
 uniform float walk_half = 27.0;
 uniform float smear = 8.0; // metres the wet draws it out past its own height
@@ -35,17 +35,11 @@ void vertex() {
 	vec2 out_of = NORMAL.xz, d = vec2(-out_of.y, out_of.x);
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float lit = step(0.01, stuff) * (1.0 - step(0.5, rb_out(p.xz)));
-	if (CUSTOM1.z > 0.0 && open_at.w > 0.0) { // a house that was taken out of the way has no light either
-		vec2 back = -e.xz / e.y * max(0.0, CUSTOM1.w - COLOR.a * CUT_MOST * metre), o = open_at.xy - CUSTOM1.xy;
-		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
-		lit *= 1.0 - step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
-	}
-	if (CUSTOM1.z > 0.0) { // and one that sank because a unit came behind it, as in raid_building.gdshader
-		vec2 back = -e.xz / e.y * max(0.0, CUSTOM1.w - COLOR.a * CUT_MOST * metre);
-		for (int i = 0; i < 12; i++) {
-			vec2 o = shows[i].xy - CUSTOM1.xy;
-			float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0), reach = shows[i].z + CUSTOM1.z * 0.62;
-			lit *= 1.0 - (1.0 - smoothstep(reach, reach + GIVES * metre, distance(o, back * along))) * step(0.12, along) * step(0.0001, shows[i].z) * stuff;
+	if (CUSTOM1.z > 0.0) { // of a house that was cut down shines what is left of it (raid_foot.gdshaderinc)
+		vec2 foot = rb_foot(vec4(CUSTOM1.xyz, max(0.0, CUSTOM1.w - COLOR.a * CUT_MOST * metre)), e, stuff);
+		if (foot.y > 0.0) {
+			if (what.x == SIGN) lit *= step(what.w * metre, foot.x);
+			else what.w = min(what.w, foot.x / metre);
 		}
 	}
 	if (what.x == SIGN) {

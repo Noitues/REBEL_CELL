@@ -57,6 +57,9 @@ void vertex() {
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	far = CUSTOM0 / vec4(vec3(high), 1.0);
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * pushed;
+	vec4 place = VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
+	place.z += rb_limb_over(foamed);
+	POSITION = PROJECTION_MATRIX * place;
 }
 
 vec3 hash3(vec3 p) {
@@ -78,18 +81,21 @@ vec2 patches(vec3 p) {
 }
 
 // Paint `c` with the foam that clings there: lumps that climb higher on what looks up, torn and inked where they end, wet metal over them.
-vec3 clung(vec3 c) {
+vec3 clung(vec3 c, vec3 eye) {
 	vec2 lump = patches(own * vec3(11.0, 9.0, 11.0) + 1.3);
 	float top = foamed * (0.45 + 0.8 * rb_noise(own.xz * 6.0 + own.y * 2.0) + 0.35 * lump.x + 0.25 * step(0.55, way.y));
 	float over = up - top, thin = max(0.015, fwidth(up) * 2.0);
 	if (over > thin) return over < thin + 0.07 * lump.x ? c * 0.5 : c;
 	if (over > 0.0) return foam_tone * vec3(0.05, 0.1, 0.13);
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42))) + (lump.x - 0.5) * 0.5;
-	return foam_tone * (lit > 0.55 ? vec3(1.12, 1.12, 1.1) : (lit > 0.05 ? vec3(0.66, 0.79, 0.82) : vec3(0.27, 0.41, 0.46))) * (over > -0.03 ? 0.8 : 1.0);
+	if (over > -0.05 - 0.04 * lump.x) return foam_tone * (way.y > -0.2 ? vec3(1.2, 1.2, 1.17) : vec3(0.5, 0.64, 0.68)); // the lip it has pushed up round itself
+	if (over > -0.09 - 0.05 * lump.x) return foam_tone * vec3(0.3, 0.44, 0.49); // and that one's shadow
+	if (abs(dot(way, eye)) < 0.3) return foam_tone * vec3(0.42, 0.57, 0.62); // the limb under it: a soft edge
+	return foam_tone * (lit > 0.55 ? vec3(1.12, 1.12, 1.1) : (lit > 0.05 ? vec3(0.66, 0.79, 0.82) : vec3(0.27, 0.41, 0.46)));
 }
 
 void fragment() {
-	if (up < sunk || (seen < 1.0 && rb_unseen(FRAGCOORD.xy, seen)) || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
+	if (up < rb_limb_ends(sunk, foamed) || (seen < 1.0 && rb_unseen(FRAGCOORD.xy, seen)) || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
 	float left = rb_left(fig, gone_way) - gone;
 	if (gone > 0.0 && left < 0.0) discard;
 	vec3 col;
@@ -111,9 +117,10 @@ void fragment() {
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
 		paint *= mix(vec3(1.0), vec3(0.4, 0.46, 0.62), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0) * (1.0 - 0.75 * hot) * step(dot(flames, vec3(1.0)), 0.01)); // beside a fire what it does not reach is dark and stays cold
 		float by_it = flames.r / max(fire_color.r, 0.001); // in three steps: who stands at the back gets little of it
+		vec3 cel = lit > 0.62 ? vec3(1.1, 1.05, 1.0) : (lit > 0.0 ? vec3(0.74, 0.66, 0.62) : vec3(0.36, 0.3, 0.34)); // it keeps its plates and its hard edges
 		flames *= by_it > 0.9 ? 1.0 : (by_it > 0.5 ? 0.6 : 0.5);
 		paint *= mix(vec3(1.0), vec3(0.5, 0.42, 0.36), clamp(by_it, 0.0, 1.0)); // the night's own light goes under in it: orange, never white
-		paint += min((bare + 0.05) * flames * 2.4, vec3(0.8, 0.41, 0.13) * (0.5 + bare)) + (bare * 1.2 + 0.3) * rb_fire_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))), rc_time(TIME)) * (1.0 - hot);
+		paint += min((bare + 0.05) * flames * 2.4, vec3(0.85, 0.43, 0.14) * (0.5 + bare)) * cel * (0.8 + 0.35 * fine.x) + (bare * 1.2 + 0.3) * rb_fire_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))), rc_time(TIME)) * (1.0 - hot);
 		if (door_at.w > 0.0) {
 			vec3 to = door_at.xyz - at;
 			float near = 1.0 - length(to.xz) / door_at.w, face = dot(way, normalize(to));
@@ -142,6 +149,7 @@ void fragment() {
 		paint = mix(paint, vec3(1.0, 0.4, 0.07) * (0.5 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by an orange rim
 		if (charred > 0.0) { // black from the feet up, torn where it ends, a dull brown edge over it
 			float over = up - charred * (0.5 + 0.9 * rb_noise(own.xz * 7.0 + own.y * 5.0 + 3.0)) - 0.06 * fine.x;
+			if (big.x > 0.55 && fine.x > 0.3 && up < charred * 2.3) over = min(over, fine.y > 0.12 ? -0.01 : 0.02); // where flames sit on it it is scorched higher up
 			if (over < 0.05) paint = over < 0.0 ? paint * (fine.x > 0.72 ? 0.3 : 0.12) + 0.004 : paint * vec3(0.55, 0.42, 0.34);
 		}
 		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (1.0 + 0.9 * hollow) * (0.3 + bright);
@@ -158,7 +166,7 @@ void fragment() {
 		}
 		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6) * (1.0 - abs(shop.w));
 		paint += tube * (0.03 + min(bare, vec3(0.12)) * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * 0.6 * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
-		if (foamed > 0.0) paint = clung(paint);
+		if (foamed > 0.0) paint = clung(paint, normalize(INV_VIEW_MATRIX[2].xyz));
 		col = mix(paint, paint * 0.95 + bare * 0.06 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 		vec3 eye = INV_VIEW_MATRIX[2].xyz;
 		vec3 beyond = normalize(vec3(-eye.x, 0.55 * length(eye.xz), -eye.z)); // who burns has the fire behind it: a warm rim on what looks away from us

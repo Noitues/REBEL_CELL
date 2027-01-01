@@ -32,3 +32,13 @@ float rb_burned(vec3 p, float rough) {
 	}
 	return most;
 }
+
+// What stands in foam is drawn so much nearer (world units), all of it alike: where its limbs go in they show as swellings, not as stumps.
+float rb_limb_over(float foamed) {
+	return 0.9 * smoothstep(0.0, 0.12, foamed);
+}
+
+// From here down (shares of its height) a figure that stands in foam is left out.
+float rb_limb_ends(float sunk, float foamed) {
+	return sunk - 0.3 * step(0.02, foamed);
+}
