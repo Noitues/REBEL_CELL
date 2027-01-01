@@ -386,7 +386,7 @@ func _crew_cards() -> void:
 		p.add_theme_stylebox_override("panel", BHqLook.glass(Palette.TEXT_LO, Color(BMapLook.GLASS, 0.5)))
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		var l1: Label = _txt("%d SLOTS" % free, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+		var l1: Label = _txt(Counted.of(free, "SLOT"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 		l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var l2: Label = _txt("recruit at HQ", UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true)
 		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -967,7 +967,7 @@ func _build_pocket(k: StringName) -> void:
 	var hpx: int = UiTheme.font_px(UiTheme.HEADING)
 	if k == K_TERMINAL or adds == 0:
 		line.name = "DeckCount"
-		line.add_child(BNotebookLook.word("%d STICKERS" % n, hpx, ink))
+		line.add_child(BNotebookLook.word(Counted.of(n, "STICKER"), hpx, ink))
 	else:
 		var eq := HBoxContainer.new()
 		eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1117,7 +1117,7 @@ func _build_bank(y: float) -> float:
 	_left.add_child(p)
 	items["bank"] = p
 	p.add_child(BNotebookLook.section("SERVER RACK  >  BANK", Vector2.ZERO))
-	var amt: Label = BNotebookLook.word("%d CREDITS" % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
+	var amt: Label = BNotebookLook.word(Counted.of(s.unb_credits, "CREDIT"), UiTheme.font_px(UiTheme.DISPLAY))
 	amt.text = amt.text.to_upper()
 	amt.position = Vector2(0, 24)
 	p.add_child(amt)

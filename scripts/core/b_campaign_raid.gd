@@ -1648,7 +1648,7 @@ func retake_bar(reached: bool) -> String:
 		if String(s["state"]) == "claimed" and String(s["id"]) != BCampaignState.HQ:
 			n += 1
 	if n - 1 < rl("retakeFloor"):
-		return "it would leave fewer than %d claimed sites (you hold %d)" % [rl("retakeFloor"), n]
+		return "it would leave fewer than %s (you hold %d)" % [Counted.of(rl("retakeFloor"), "claimed site"), n]
 	return ""
 
 
