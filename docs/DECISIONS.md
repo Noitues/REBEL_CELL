@@ -539,31 +539,6 @@ as well as for areas without buildings" (design note `docs/design/campaign_b/REA
   usually lies a street over). `run_own_first` true puts it there in 54 of 153 (0.9 fewer frontage buildings a run). Should
   the netrun end in the site's building on screen? **Answered** (designer 2026-11-16 "End at or adjacent to the site"; RC4).
 
-### 2026-11-16 — Campaign B port: port synced to prototype v46, weapon merges at any time (slice SY6, part 1)
-- **Base:** game-v2 53d7ec44 (v46-1: page cfee7660, export 53d7ec44; designer 2026-11-16 "weapon merges anytime").
-  Page build `v46-2` = v46-1 + the export hooks. Hook proof (plain v46 page vs the hooked page): 102 files, 12388
-  steps, 0 differences. Campaigns re-recorded (`--record-campaigns 2,3,4`): 2867 / 2614 / 3011 moves, the same as v45
-  (the bot's new `botLkMerge` finds no legal locker set in these three runs), seed 4 still stops on the map.
-- **Rule (campaign lever `mergeAnytime` 1; 0 = v45 exactly):** `BCampaignMerge` (new, `scripts/core/b_campaign_merge.gd`):
-  page lkState / lkPlan / lkWhy / lkApply / lkMove / lkMoves on the raid-setup rule `RaidPlan.merge_plan` over a stand-in
-  `BRaidState` (the armory's stub: raid levers with the workshop's, the campaign kit) holding one operative's weapons
-  in raid-start order (equipped locker entries, starters, spare locker entries, the shared carry, the bought weapon
-  last). A carry copy never survives; mods: the survivor's, else the first consumed one, the rest lost. Move
-  `lmerge:OPID:KEY:STAR` (session map dispatch); the armory's `arm:w:ST:I@OP:m` (`BCampaignArmory.parse` flag `mg`,
-  `why(..., mg)`, `_why_merge`): the bought weapon is never stored, so a full locker does not refuse it. Refusals carry
-  the page's sentence (`text`) and a rule code for BWords (`merge_refused`, armory `no_merge`). No save field (the merge
-  edits `keep`, `sst`, `smod`, `carry`); the page's `C.cSpent.merge` stat is not ported (no port stat reads it).
-  Schema (rule 8): the importer adds the generated lever field `BCampaignConfigData.merge_anytime` (mergeAnytime);
-  the shipped-config smoke check (one field per lever) covers it. Importer: campaign.json key `merge_anytime` (a note).
-- **Probes, not a golden:** the prototype covers v46 with node assertions only, so `tools/proto_web/export/
-  merge_fixture.js` (read only, as SY4d's armory probes) writes `tests/fixtures/b_campaign/merge.json`: on every new city
-  map state of the three campaign goldens, the lkMoves list and crafted cases (starter survivor, equipped survivor,
-  carry consumed / carry-only refused, star 3 -> 4 with and without the fee, mods on both sides, top star, bad ids, a
-  weapon name for the key, the lever off, buy-and-merge with a full locker, a device `:m`). Test `test_city_merge`
-  (fast) compares results, refusal sentences and the end state, plus unit cases for both lever settings.
-- **View (minimum, B-107 draws it later):** `b_map_view.gd` armory panel: a "+MERGE" buy button when legal and one MERGE
-  button per weapon and star of the picked operative (refusal in words). Words in `b_words.gd` via tr().
-
 ### 2026-11-16 — Art: the game's netrun screen draws the plate view on RC3's gs.street_run() (view-side)
 `BStreetView` (with `zr_net_plate_on`, default true) drives the netrun street from `gs.street_run()`: the plate camera on
 `center_lot` (`BStreetStage.run_pose`; the zoom from the city lands on it), the section at build's curb grade, frontage rooms
@@ -21531,22 +21506,6 @@ Open questions for the designer:
 - Words come at the spot in two cases: why they stopped, and why the rules refused a move. They go with the next move. What an act of ours did (`RaidBReport`) is not written on the board, because of "no hints in the raid"; open for the designer.
 - A click on the street ends the close picture of an event when all of it has been told.
 
-## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
-
-- `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
-- Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
-- Slice 3: roadblocks (held ones, those of the MARKET, a SAPPER's and a GUNNER's own in the last raid), moving them, STEEL GATES, taking back, the reason why not, SPILL, SLAMMED SHUT and GATE JAM. The 30 combos are `content/raid_b/combo_*.tres` (new schema `RaidBComboData`); how the others happen follows with the traps.
-- STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
-- The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
-- Slices 4 to 7: the five traps, scouts, commanders, bridges, containers, cards, all 30 combos and all upgrades. `RaidBTargets.why` is the one rule for what can be used; RUN's stops and TRIPWIRES ask the same. New numbers in `RaidBData` (groups Traps and Upgrades), the browser's.
-- Slice 8, talents: the 12 signatures and 16 major talents are `content/raid_b/talent_*.tres` (new schema `RaidBTalentData`), what minor ones add is in `RaidBData` (`minors`, `minor_more`, `minor_texts`), the numbers in its group Talents. Whether two talents of one kind meet at a corner is settled by the nearer post. The browser's retired talents do nothing there and are not taken over.
-- Slice 9, what RUN stops for (`RaidBHalt`, `RaidBWatch`): each thing is told once, `RaidBState.notes` holds what was told. The numbers are in `RaidBData`, group What RUN stops for; the twelve combos the player reads by name have a `hint` in `RaidBComboData`.
-- Looking ahead runs on a worker (`RaidBAside`) over `RaidB.beside()`, a copy with a map of its own; `RaidB.take()` brings back what was told.
-- Slice 10, what an act of ours did, in words (`RaidBReport`, made by `RaidBPlaying.says`; `RaidBTales`, `RaidBMisses`), and which talent just worked (`RaidBWorked`). The sentences stand in the code in plain English, like the refusals.
-- Slice 11, the raid as the board draws it (`RaidBPicture`): the ground once, a frame after every move, in the form `RaidBoardModel` reads. New in `RaidBData`: `trap_upgrades` and `upgrade_titles`, for what a trap's corner says of itself; validation asks for both.
-- The raid board plays a live raid (`RaidLive`): moves of `RaidBoardView` go to `RaidB`, the next frame and what RUN stops for are made on the worker, one move waits meanwhile; while they walk a step the next is worked out early, and an act makes that void. GO lets them walk until something is worth a stop, GO again stops them. A frame goes through JSON once, so the board gets the same form as from a recorded raid. Until the join only the lab `tools/raid_b/raid_live_lab.tscn` opens it.
-- Lists of a raid are replaced, never changed in place (`Array.assign` changes in place): a look ahead shares them. `test_raid_b_raid.gd` holds that after every move.
-
 ## 2026-12-31 - What stays after a raid, and the pieces bought for one (group "runend")
 
 - `RaidBAfter.close` takes a finished raid into the campaign: ground, HQ, people, the newest upgrade, pieces nobody used, works on lost ground. `RaidBKeep` offers the best plays and leaves them as lasting works (`RaidBBuild` says what one takes and whether it can stand). `RaidBShop` has the prices and the bag. All of them change a `RaidBStand` only; no page shows them yet.
@@ -22282,14 +22241,6 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
 - The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
 
-### The shop sells for the deck the fights are played with (2026-12-31; orchestrator's order of 14:39)
-- `FwSeamConfigData.shop_goods` (on): the MAINFRAME offers three stickers of the four-wedge deck (`FwLoot.roll_shop`, seeded campaign stream, content id ties), and a bought one goes into the runner's `fw_cards`. Until now everything it sold went into the old Takeover deck, which no netrun fight uses.
-- **Odds** are those after an elite (30 / 45 / 25), because the old shop used the richer row too. **Prices** are today's: $8 / $12 / $18 by rarity (`PriceRules.fw_card_price`).
-- UPGRADE, CALIBRATE and REMOVE of old cards and the implants' UPGRADE are refused and not shown: the four-wedge engine knows no upgrades. Whether REMOVE comes back for won stickers is the orchestrator's decision.
-- **Saves:** an added key `shopGoods` (from which input on the shop is the new one), no new format number. An older save replays under the old rules and has the new shop from loading on; a shop that is open at that moment keeps its implant and MED PATCH and has no stickers.
-- **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
-- **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
-
 ## 2026-12-31 - Every fight room is one thing in one light, and the whole run from nearer (storyboard group "rooms", orchestrator's order of 16:32)
 
 - `RoomWhat`: from a room's step and lane follow the one large thing in it (tanks, lockers, eggs; an elite's cage; the target's samples), which of two layouts it has (mirrored, something else broken), what the store behind its door keeps (crates, drums, machines) and its key colour (`rooms.lock.story.rooms`: green, ice blue, amber, red, violet). Rooms of one step never look alike, nor does a room look like any of the step before. It says nothing about WHO waits there: the enemy's sign stays unshown.
@@ -22625,18 +22576,16 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **ROADBLOCK**: more dust and jolt as it lands; the broken line lies there 0.3 s longer.
 - **Common rule for named combos** (the flash is short and before the name, under it the damage stands uncovered): looked at in BUSY HANDS, BACKFIRE and STAMPEDE, kept already.
 
-## 2027-01-01: Batch 33 (orchestrator)
-- Joined: panels, cityraid, doors, rooms, runend, fight, city, helper 1, firstnight, end (with answer, hold, clock and walls). What each group changed stands in its own entry above.
-- **One enemy, one picture**: 18 objects by enemy id, the same one in the window, in the hall and on the wheel's back door; each ordinary one has one moving part. The windows say beforehand which elite or rack waits.
-- **The first hour**: a newcomer's first raid upgrades are plain ones, one of the stolen goods is always within reach, the guided fight has the health of every other fight. New campaigns only (`plainStart`).
-- **The campaign remembers its raids**: what it has shown once it shows shorter later. Pictures only.
-- **A card says what is in the hand**, not what the RADIO MAST has in store: the counts of 10 are gone.
-- **The reward's ring no longer draws every frame** after the first fight of a run (since batch 32).
-- **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
-- Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
-
 ## 2027-01-01: The page of a fight is made while the camera flies in (group end)
 - It was built, filled and drawn for the first time in the one picture in which it was due (118 to 153 ms here). `FightPageAhead` makes it in about ten pieces, one in a picture, as soon as the way into the room begins; it lies in its frame unseen and deaf until `BGame._show_fw` takes it. Who comes earlier (a press that skips the way) gets the rest done at once; with reduced effects nothing is made ahead.
 - The guide of the first fight begins to speak only when the page is shown.
 - The pen on the ring takes its width from the scale at which it is laid. The first ring of a fight has always been laid before the page was fitted to the window, and is so here too: the picture is the same. In any window other than 1920 x 1080 every later ring has a thinner pen than the first; that was so before and is not touched.
 - The end stamp's shader is made once, not three times for every fight.
+
+## 2027-01-01: Batch 34 (orchestrator)
+- Joined: helper 1 (saves from the middle), walls (the raid's map, finished), city (the won city in gold), end (the papers tell who was caught; the street's jerks; the fight's page made while the camera flies in; no raid gets stuck), fight (first street, eight goods, ONE HAND in fight and shop), world (the start in smaller steps), answer (five raid moments).
+- **The first street of a new campaign**: elites and racks have 2 less health on each wedge. **The eight goods** that harmed a deck cost 0 and draw 1; CAPACITOR, DEEP SCAN and SIDE EFFECT do more. Both only in campaigns that begin now (`firstEliteHp`, `cardChanges`).
+- **The five weak goods stay at $18**: a lower price lets more people buy them and wins nobody a street (measured over 1,440 streets).
+- **A fight saved in its middle** opens even when its rules have changed since, perhaps with other numbers; refusing the save would be worse.
+- **The start that loads on a thread stays off** (`city_first`): without a card the city comes 18 s sooner and the words 29 s later. `python tools/start_minute.py` on the designer's computer decides.
+- Blind pairs: a newcomer's first hour 11 of 11. The contact of traps (hold, clock) won 8 of 12 and 9 of 14 and waits for batch 35: what lost is mended first. Damage never looks like a wound: no round hole with a glowing rim.
