@@ -1,7 +1,7 @@
 class_name ConfirmDialog
 extends Control
 ## A confirm: a terminal panel (`> CONFIRM // <TITLE>`, ART_BIBLE v2 §4.13, round 33
-## `abandon_dialog`) with the question and its body, a yellow vinyl sticker for the safe
+## `abandon_dialog`) with the question and its body, a white vinyl sticker for the safe
 ## answer (CANCEL) and a pink one for the committing verb (§2.10: two-sticker
 ## choice), each with its small terminal caption. Emits confirmed or cancelled and frees
 ## itself. Used for quitting, deleting saves and abandoning campaigns.
@@ -106,7 +106,7 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", BUTTON_GAP)
 	room.add_child(row)
-	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_YELLOW)
+	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_SAFE)
 	no_button.name = "No"
 	no_button.pressed.connect(decline)
 	yes_button = _sticker(row, yes_text, yes_note, HudSkin.VINYL_PINK)

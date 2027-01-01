@@ -785,7 +785,6 @@ func _build_confirm(k: StringName) -> void:
 	b.position = home + (CONFIRM_SIZE - b.size) * 0.5
 	var moves: PackedStringArray = pending_moves()
 	b.disabled = moves.is_empty() and not skipping
-	b.lock_outside = true
 	b.set_meta("move", "skip_rest" if skipping else (moves[0] if moves.size() == 1 else "confirm"))
 	b.pressed.connect(_press_continue)
 	if not skipping:

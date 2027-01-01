@@ -163,6 +163,7 @@ func _break(q: Dictionary) -> void:
 	for n in _stood.get_children():
 		(n as Node3D).visible = false
 	_broken = RaidBoardBrokenStall.new(view.look)
+	view.sink_before(q["wall"], _n(&"SPILL_SINKS"))  # no roof before the stall
 	view.stage.add_to_city(_broken)
 	var way: Vector2 = q["way"]
 	var near := way.orthogonal()
@@ -172,6 +173,7 @@ func _break(q: Dictionary) -> void:
 func _unbreak() -> void:
 	if _broken != null:
 		_broken.queue_free()
+		view.sink_before(Vector2.INF, 0.0)
 		view.stage.lamps.erase(&"broken")
 		if is_instance_valid(_stood):
 			_stood.mesh = _stood_mesh
@@ -225,7 +227,7 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies and what it lies before
 	if _run["stall"]:  # round its front wheel, the cloth on it and the post
-		return PackedVector2Array([at, at + _run["way"] * _high() * _n(&"SPILL_LOOP")])
+		return PackedVector2Array([at - _run["way"] * _high() * 0.45, at + _run["way"] * _high() * _n(&"SPILL_LOOP")])
 	return PackedVector2Array([at - _run["way"] * _high() * 0.35, view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
 
 
@@ -323,6 +325,9 @@ func advance(delta: float) -> void:
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.6)
 	if t >= _lay.gives() and _once("gives"):  # it breaks
 		debris.throw(wheel, CRATES, "RAM", along)
+		var to: Vector3 = view.stage.figures.facing.z  # before the cloth, that comes down over it
+		debris.flash(wheel + to * _high() * view.look.metre, HITS * 0.65, view.look.impact, to)
+		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.9)
 		view.stage.figures.hit(_run["id"], wheel, -along, 0.7, false, along)
 	if t >= _lay.brakes and t < _lay.strikes() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
 		_sparked = t

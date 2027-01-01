@@ -254,7 +254,7 @@ func test_the_extra_pieces_go_where_the_rules_let_them() -> void:
 	at.call("container")
 	f = view.marks.frame()
 	view._hold("YARD")
-	assert_true(view.press(view.stage.pixel(view.model.middle(int(f["extras"]["yard"]["streets"][0]))[0])))
+	assert_true(view.press(view.marks.bar_at(int(f["extras"]["yard"]["streets"][0]))[0]))
 	assert_eq(said.call(), {"do": "container", "street": int(f["extras"]["yard"]["streets"][0]), "off": -1})
 	at.call("rerouted")
 	var q: Array = view.marks.frame()["extras"]["reroute"]["from"][0]
@@ -413,12 +413,12 @@ func test_with_none_of_a_kind_left_the_mast_still_gives_its_free_traps() -> void
 	var f: Dictionary = view.model.frames[0].duplicate(true)
 	f["phase"] = "plan"
 	f["stock"]["traps"]["FOAM"] = 0
-	f["extras"] = {"radio": {"left": 2}}
+	f["extras"] = {"radio": {"left": 10}}
 	f["trap_corners"] = {"FOAM": [3.0], "JAM": []}
 	view.model.frames[0] = f
 	view.show_frame(0, true)
 	assert_false(view.cards["FOAM"].disabled, "one of it can still be laid")
-	assert_eq(view.cards["FOAM"]._count, 2, "as many as the mast gives")
+	assert_eq(view.cards["FOAM"]._count, 1, "and not ten: those are for all kinds together, the mast's own cards count them")
 	view.marks.hands.hold("FOAM")
 	assert_eq(view.marks.hands.corners(f), [3] as Array[int], "only where the mast allows it")
 	assert_true(view.cards["JAM"].disabled, "nobody brings it")

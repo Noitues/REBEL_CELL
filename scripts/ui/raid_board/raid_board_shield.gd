@@ -85,11 +85,13 @@ func advance(delta: float) -> void:
 			mat.set_shader_parameter(&"struck", Vector2.ZERO)
 			mat.set_shader_parameter(&"cracks", clampf(_hit / look.number(&"SHIELD_HOLDS"), 0.0, 1.0))
 	for q in _shards:
+		if q.has("down"):  # it lies: asked by its height it would rise and fall for ever, by a rounding
+			continue
 		var node: MeshInstance3D = q["node"]
 		if node.position.y <= 0.03 * _high and q["v"].y <= 0.0:
 			node.position.y = 0.03 * _high
 			node.basis = Basis(Vector3.RIGHT, -PI * 0.5).rotated(Vector3.UP, float(q["lies"])).scaled(Vector3.ONE * _high)
-			q["v"] = Vector3.ZERO
+			q["down"] = true
 			continue
 		q["v"] += Vector3.DOWN * FALLS * _high * delta
 		node.position += q["v"] * delta

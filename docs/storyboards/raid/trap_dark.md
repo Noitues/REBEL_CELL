@@ -3,14 +3,14 @@ Drawn: `trap_dark.jpg`. Facts: `raid_dark.json` frames 0-3. Metres = picture wid
 
 ## 0. As built from close (31 Dec 2026)
 It is about **one** of them (`RaidBoardDark.subject`): the nearest trooper to the power box, else the nearest of all. It stands foremost at its corner, facing the box; the camera looks over the box into its face, 22 degrees from the side.
-1. The box blows before it: a hard cold light by fits and starts, an arm before its eyes, a step back. The street behind it goes out house by house.
+1. The box blows before it: a hard cold light by fits and starts, an arm before its eyes, a step back. The street behind it goes out house by house: each goes as one, its stretch of road with it, no ring and no edge of light; neon burns only beyond. As the dark reaches a machine the tubes' light leaves it: visor and chest sign stay.
 2. Black for 0.3 s. The camera creeps in on that one, in one move, no cut.
-3. **Its torch is the first to come on, and swings into our eyes** (`RaidBoardTorches`: a star that grows as it turns to us, a beam before it). Then those of the others, one after another. Bent low, a hand before it, it feels its way a step toward us.
+3. **A lamp on each head** (`RaidBoardDark.LAMPS`), that shines where the head looks. Its own comes on first, then those of the others, one after another; the camera stays wide enough for several that search. Bent low, a hand before it, it feels its way a step toward us. The street between the beams is dark, not blue.
 
 3.7 s the first time in a raid, 2.9 s later. Shots 1 to 5 below are replaced by this.
 
 **On the map** (what is mostly seen: second trap of a turn, or nobody near the box):
-1. Block after block, from the box outward, flares up and is out; its streets go to half their light, the plan of them stays (0 to 1.1 s). What stays is a dark quarter with a ragged edge, no longer a black disc; the houses are still to be made out. The dashed ring is the reach, as before.
+1. Block after block, from the box outward, flares up and is out; its streets go to half their light, the plan of them stays (0 to 1.1 s). What stays is a dark quarter with a ragged edge, no longer a black disc; the houses are still to be made out. There is no ring: the houses right beside the dark have all their lights on, and that is the reach.
 2. Each sign in it stops, and its torch flickers on (from 0.9 s).
 3. The two that stand nearest to each other: one walks into the other, both start back, a burst of short white strokes (at 1.65 s). With one alone, or none near enough, they only sway.
 4. As long as it is dark, every sign in it looks about with its torch. With reduced motion the torch is still, straight ahead.

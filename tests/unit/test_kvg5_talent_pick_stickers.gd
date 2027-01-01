@@ -46,27 +46,25 @@ func test_an_offer_tile_holds_one_sticker_per_talent() -> void:
 	assert_true(p.choice == 0 and t.on, "the chosen tile is lifted")
 
 
-func test_no_verb_sticker_word_is_covered_by_the_lock_badge() -> void:
-	var p: TalentPickPanel = _panel()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var found: int = 0
-	for n in p.find_children("*", "VerbSticker", true, false):
-		var s: VerbSticker = n as VerbSticker
-		if s.vinyl == null:
-			continue
-		found += 1
-		s.disabled = true  # every verb of the panel may grey out: its lock badge must clear the word
-		var v: VinylSticker = s.vinyl
+func test_a_locked_sticker_says_why_under_it() -> void:
+	var fills := {}
+	for use: BVerb.Use in [BVerb.Use.ACT, BVerb.Use.CHOOSE, BVerb.Use.WAY]:
+		var s := BVerb.button("PATCH", use, use == BVerb.Use.WAY)
+		add_child_autofree(s)
 		await get_tree().process_frame
-		var body := Rect2(v.position + v.body_rect.position, v.body_rect.size)
-		var badge: Vector2 = VerbSticker.lock_badge_at(body, func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(body, v.corner_radius, y_rel))
-		var badge_left: float = badge.x - KitState.BADGE_R - 1.0
-		var blank: int = v.text.length() - v.text.rstrip(" ").length()  # trailing spaces are room, not letters
-		var space_w: float = VinylSticker.art_font().get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(v.font_step)).x + VinylSticker.TRACK_PX
-		var word_end: float = body.end.x - v.edge() - v.keyline() - float(blank) * space_w
-		assert_gte(badge_left, word_end - 0.5, "%s: the lock badge clears the last letter (%s vs %s)" % [s.name, badge_left, word_end])
-	assert_gte(found, 3, "IN ORDER, CONFIRM and LATER are all checked")
+		fills[s.fill] = s.base_size
+		assert_false(s.disabled)
+		var was := s.size
+		BVerb.lock(s, "$6 SHORT")
+		await get_tree().process_frame
+		assert_true(s.disabled)
+		assert_eq(s.size, was, "the strip takes no room of the page's")
+		var word := s.kit_body().grow(-s.vinyl.edge())
+		assert_false(KitState.reason_rect(s.kit_body(), s.why).intersects(word), "the strip leaves the word alone")
+		BVerb.lock(s, "")
+		assert_true(not s.disabled and s.why == "")
+	assert_eq(fills, {VerbSticker.Fill.PINK: 44.0, VerbSticker.Fill.YELLOW: 30.0, VerbSticker.Fill.WHITE: 18.0})
+
 
 
 func test_with_a_full_wheel_every_verb_is_still_in_the_picture() -> void:

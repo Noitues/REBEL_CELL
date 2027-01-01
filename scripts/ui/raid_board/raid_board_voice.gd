@@ -5,7 +5,7 @@ extends RaidBoardPart
 ## content/config/raid_shots/voice.tres. View only.
 
 ## Combos for which another part turns the camera (`behind`).
-const OTHERS: Array[String] = [RaidBoardMutiny.WORD, "SPILL"]
+const OTHERS: Array[String] = [RaidBoardMutiny.WORD, "SPILL", PANIC, "WIPEOUT"]
 const ORDERS := "ORDERS"
 const TRUCK := "TRUCK"
 const PANIC := "BLIND PANIC"
@@ -26,6 +26,7 @@ var _shove := INF  # seconds since the one in front shoved at what is in its way
 var _panics := false  # it is dark where they are: they do not know where it comes from
 var _glances := -1  # whose torch swings aside before the order, and since when
 var _glance := INF
+var _trod := false  # the next one has its foot on the one that fell
 var _burst := false  # the crowd has broken loose
 var _sign := -1  # the corner of the sign that gives the order, as long as it is lit up
 var _aside := 0.0  # where it stands (_sign_at)
@@ -55,6 +56,7 @@ func _rest() -> void:
 	_stride.clear()
 	_shove = INF
 	_burst = false
+	_trod = false
 	view.stage.figures.glow_at = Vector4.ZERO
 	view.stage.lamps.erase(&"loose")
 	_panics = false
@@ -155,11 +157,11 @@ func swing(id: int, since: float) -> float:
 func facts() -> Dictionary:
 	if _t == INF:
 		return {}
-	return {"turned": turned() - _t} if _pack.is_empty() else {"turned": turned() - _t, "settled": falls_at() + _n(&"FALL_TAKES") - _t}
+	return {"turned": turned() - _t} if _pack.is_empty() else {"turned": turned() - _t, "settled": falls_at() + _n(&"FALL_TAKES") + _n(&"FALL_NAMED") - _t}
 
 
 func takes(what: StringName) -> bool:
-	return what == RUNS and _panics or what == CROWD and running()
+	return what == RUNS and _panics or what == CROWD and running() or what == STIRS and view.at_event() and not _pack.is_empty()
 
 
 ## Whether such a crowd is on the run.
@@ -171,17 +173,27 @@ func running() -> bool:
 func ran(id: int, t: float) -> float:
 	var i := _pack.find(id)
 	var since := t - (_pack.size() - 1 - i) * _n(&"RUN_APART")  # whoever is the farthest from the block has the road before it
-	if since <= 0.0:
+	if t <= 0.0 or since <= 0.0 and i != 0 and i != _next():
 		return 0.0
-	if i == 0:
-		var down := falls_at() - turned()
-		since = minf(t, down) - (_pack.size() - 1) * _n(&"RUN_APART") + maxf(0.0, t - down - _n(&"FALL_LIES"))
+	if i != 0 and i != _next():  # they are out of the picture when it is named
+		since += _n(&"RUN_OUT") * smoothstep(0.2, 0.8, since) * minf(since, 1.0)
+	if i == 0 or i == _next():
+		var down := falls_at() - turned() + (0.0 if i == 0 else _n(&"TRIP_AFTER"))
+		since = minf(t, down) + maxf(0.0, t - down - _n(&"FALL_LIES" if i == 0 else &"TRIP_LIES"))
 	return _n(&"RUN_SPEED") * (since - _n(&"RUN_STARTS") * (1.0 - exp(-since / _n(&"RUN_STARTS"))))
 
 
-## Seconds after the order at which the last one goes down.
+## Which of the pack comes right behind the one that falls, and stumbles over it: the nearest that is no commander; -1: nobody.
+func _next() -> int:
+	for i in range(1, _pack.size()):
+		if not _is_wide(view.marks.frame(), _pack[i]):
+			return i
+	return -1
+
+
+## Seconds after the order at which the one before the cars goes down: they lurch at it as all break loose, and the next one shoves it.
 func falls_at() -> float:
-	return turned() + (_pack.size() - 1) * _n(&"RUN_APART") + _n(&"FALL_AFTER")
+	return turned() + _n(&"FALL_AFTER")
 
 
 ## "maker": what is in the way of the crowd of a STAMPEDE, half way down the street they cannot take.
@@ -340,12 +352,12 @@ func _sign_at() -> float:
 
 
 
-## The loop of a STAMPEDE holds the first cars of the jam and the one that lies in their light: what did it and whom it has.
+## The loop of a STAMPEDE holds the first cars of the jam, the one that lies in their light and the one that stumbles over it.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if combo["word"] != CROWDED or _pack.is_empty():
 		return PackedVector2Array()
 	var first := RaidBoardRams.unit_of(view.marks.frame(), _pack[0])
-	return PackedVector2Array([view.model.corners[int(first["corner"])] + _block_way(first) * _n(&"LOOP_TO"), _lies()])
+	return PackedVector2Array([view.model.corners[int(first["corner"])] + _block_way(first) * _n(&"LOOP_TO"), _lies(), _trips() - _block_way(first) * _n(&"FALL_REACHES") * 0.6])
 
 
 func loop_leans() -> bool:
@@ -357,6 +369,12 @@ func named_over(combo: Dictionary) -> Vector2:
 	return _lies() if combo["word"] == CROWDED and not _pack.is_empty() else Vector2.INF
 
 
+## Where the feet of the one are that stumbles over it (city).
+func _trips() -> Vector2:
+	var block := _block_way(RaidBoardRams.unit_of(view.marks.frame(), _pack[0]))
+	return _runs_at(_pack[0], ran(_pack[0], falls_at() - turned())) - block * _n(&"TRIP_FAR") + block.orthogonal() * _n(&"TRIP_ASIDE")
+
+
 ## Where the last one lies (city): its chest, as it fell away from the light.
 func _lies() -> Vector2:
 	var block := _block_way(RaidBoardRams.unit_of(view.marks.frame(), _pack[0]))
@@ -366,6 +384,12 @@ func _lies() -> Vector2:
 func cue(q: Dictionary) -> void:
 	if q.get("what", "") == "SHOVE" and not Settings.reduce_motion:
 		_shove = 0.0
+		for pack in packs(view.model, view.marks.coming()).slice(0, 1):  # no lamp post stands in the crowd
+			var first := RaidBoardRams.unit_of(view.marks.coming(), pack[0])
+			var ahead := _seen_along(first)
+			for far: float in [0.0, 14.0, 28.0]:
+				for near: float in [12.0, 28.0]:
+					view.stage.bared.append(view.model.corners[int(first["corner"])] - _block_way(first) * far - ahead * near)
 	if q.get("what", "") == "GLANCE" and not Settings.reduce_motion:
 		_glance = 0.0
 		for u: Dictionary in view.marks.frame()["units"]:  # the first of those who walk into it
@@ -447,7 +471,10 @@ func lanes(pack: Array, now: Dictionary) -> Dictionary:
 func _runs_at(id: int, gone: float) -> Vector2:
 	var spot: Vector2 = view.marks.spots().get(id, _run_way[0])
 	var place: Vector2 = _file[id]
-	return spot.lerp(_on_way(_run_way, Vector2(place.x + gone, place.y)), smoothstep(0.0, _n(&"RUN_JOINS"), gone))
+	var to := _on_way(_run_way, Vector2(place.x + gone, place.y)) - spot
+	var down := to.project(_heads(_run_way, place.x + gone))
+	var joined := smoothstep(0.0, _n(&"RUN_JOINS"), gone)
+	return spot + (to - down) * (1.0 - pow(1.0 - joined, 2.0)) + down * joined * joined  # into the street first, then down it: nobody cuts the corner
 
 
 ## Puts the units `pack` of frame `now` on `way` (city), the first at its beginning, one behind another and a little to the left and the right in
@@ -579,16 +606,19 @@ func _light_up() -> void:
 		_glare = RaidBoardGlare.new()
 		_glare.raise(view.look, view.stage.props.jam, view.model.corners[int(u["corner"])], _block_way(u), (now["jams"] as Array).any(func(z: Dictionary) -> bool: return (z["area"] as Array).has(float(u["next"]))))
 		view.stage.add_to_city(_glare)
+		view.sink_before(view.model.corners[int(u["corner"])], 0.0)  # the cars stay in sight when the pack has gone
 	_glare.bulk(view.stage.bulk, view.stage.props.low, view.stage.figures.facing.z)
 	var since := _t - _n(&"PACK_FIRST") if _t < INF and not _pack.is_empty() else -1.0
 	var share := 0.0 if since < 0.0 else (1.0 if since > _n(&"GLARE_BLINKS") * 2.0 or fposmod(since, _n(&"GLARE_BLINKS")) < _n(&"GLARE_BLINKS") * 0.6 else 0.25)
 	_glare.flare(share)
+	_glare.lurch(_n(&"LURCH_FAR") * smoothstep(0.0, _n(&"LURCH_TAKES"), _t - turned()) if since > 0.0 else 0.0)
 	view.stage.props.jam.glare = _glare.shine
 
 
 func _end_glare() -> void:
 	if _glare == null:
 		return
+	view.stage.bared = PackedVector2Array()
 	_glare.give_back()
 	_glare.queue_free()
 	_glare = null
@@ -610,7 +640,6 @@ func _break_loose() -> void:
 		return
 	_burst = true
 	var runs := _heads(_run_way, 0.0)
-	view.stage.props.debris.dust(view.stage.props.world(corner), _n(&"LOOSE_DUST"))
 	view.stage.props.debris.throw(view.stage.props.world(corner), int(_n(&"LOOSE_LITTER")), "RAM", Vector3(runs.x, 0.0, runs.y))
 
 
@@ -681,6 +710,8 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 	var gone := ran(id, t)
 	var u: Dictionary = q["unit"]
 	var block := _block_way(RaidBoardRams.unit_of(view.marks.frame(), _pack[0]))
+	if id != _pack[0] and _pack.find(id) != _next() and view.at_event():  # the light is on the two this is about
+		q["dims"] = lerpf(1.0, _n(&"PACK_DIMS"), smoothstep(-0.25, 0.0, t))
 	if gone <= 0.0:
 		view.marks.crept_to(id, Vector2.ZERO)
 		q["at"] = spot
@@ -703,7 +734,21 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 	if i == 0 and _t >= falls_at() and _t < falls_at() + _n(&"FALL_LIES") and view.at_event():
 		_lies_in_it(q, _t - falls_at(), block)
 		return
+	if i == _next() and view.at_event():
+		var since := _t - falls_at() - _n(&"TRIP_AFTER")
+		var held := smoothstep(-_n(&"TRIP_AFTER"), 0.0, since) * (1.0 - smoothstep(_n(&"TRIP_LIES"), _n(&"TRIP_LIES") + _n(&"TRIP_UP"), since))
+		q["at"] = at.lerp(_trips(), held)
+		view.marks.crept_to(id, (q["at"] as Vector2) - spot)
+		if held > 0.0 and since >= 0.0:
+			if not _trod:  # its foot comes down on the one that lies there
+				_trod = true
+				view.marks.hits.knock(Vector2(0.3, 1.0), _n(&"TRIP_KNOCK"))
+			_stumbles(q, since, block)
+			return
 	q["runs"] = 1.0
+	if i == 0 and _t < falls_at():  # it is pushed off its feet from the side
+		q["pose"] = {"turn": Vector3(-0.2, 0.3, 0.5) * smoothstep(0.0, _n(&"FALL_AFTER"), t), "gun": Vector3(-0.8, 0.6, 0.0)}
+		return
 	var beat := t * _n(&"JOSTLE_FAST") + i * PI
 	var shoves := pow(maxf(0.0, sin(beat)), 3.0)  # shoulder against shoulder, by turns
 	if big:
@@ -714,10 +759,21 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 	if steps > int(_stride.get(id, 0)) and i > 0:  # nothing between us and the last one
 		_stride[id] = steps
 		var on := Vector3(at.x, 0.0, at.y) * view.look.metre
-		view.stage.props.debris.dust(on, _n(&"WAKE_BIG") if big else _n(&"WAKE"))
+		if not view.at_event():  # from close its clouds look like rocks
+			view.stage.props.debris.dust(on, _n(&"WAKE_BIG") if big else _n(&"WAKE"))
 		if big:
 			var way: Vector2 = q["look"]
 			view.stage.props.debris.throw(on, int(_n(&"LITTER")), "RAM", Vector3(-way.x, 0.0, -way.y))
+
+
+## `since` seconds after it struck its feet on the one that lies there: it pitches over it, catches itself and scrambles, its back to the light.
+func _stumbles(q: Dictionary, since: float, block: Vector2) -> void:
+	var down := RaidBoardBazaar.sprung(since / _n(&"FALL_TAKES")) * (1.0 - smoothstep(_n(&"TRIP_LIES"), _n(&"TRIP_LIES") + _n(&"TRIP_UP"), since))
+	var pulls := sin(since * 11.0) * down
+	q["look"] = -block
+	q["aims"] = true
+	q["pose"] = {"whole": Vector3(_n(&"TRIP_BENT"), 0.0, 0.0) * down, "hip": Vector3(0.0, -0.2, 0.12) * down, "turn": Vector3(0.35, 0.2 * pulls, 0.15) * down, "rear": Vector3(0.0, 0.12 + 0.1 * pulls, -0.3) * down, "lead": Vector3(0.05, 0.1 - 0.08 * pulls, 0.3) * down,
+		"gun": Vector3(-0.9, 0.3 * pulls, 0.0) * down, "head": Vector3(-0.5, 0.0, 0.0) * down}
 
 
 ## `since` seconds after it fell: on its back, its feet to the light and its eyes in it, its arm before its eyes; it shrinks from it now and then.

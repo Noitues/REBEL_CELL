@@ -40,16 +40,33 @@ const FLASH := preload("res://shaders/raid_board/raid_flash.gdshader")
 const BOUNCE := 0.32
 ## Broken pieces are lined this much thinner than what they broke off.
 const LINE_SHARE := 0.6
-const SPARKING := 0.3
-const SPARK := 1.0
-## Hard streaks in three flat tones: hardly any of it blooms.
-const SPARK_LIGHT: Array[float] = [1.15, 0.8, 0.45]
+const SPLINTERING := 0.3
+const SPARK := preload("res://shaders/raid_board/raid_spark.gdshader")
+## Seconds the longest spark flies, how wide one is, how far and how high they are thrown (world units, a second; least and most), at full size.
+const SPARKING := 0.95
+const SPARK_WIDE := 0.5
+const SPARK_FAR := Vector2(18.0, 150.0)
+const SPARK_UP := Vector2(12.0, 95.0)
+## Bends of one's arc.
+const SPARK_BENDS := 9
+## Metres round it that a single spark lights, and seconds that light takes to go.
+const SPARK_LIGHT := 5.0
+const SPARK_FADES := 0.28
+## Metres round a flash of share 1 that it lights.
+const FLASH_LIGHT := 70.0
 
+## Something here shines: round world point `at`, `reach` metres far, for `seconds`.
+signal lit(at: Vector3, reach: float, tone: Color, seconds: float)
+
+static var _meshes: Dictionary[PackedScene, Mesh] = {}  # `mesh_of`
 var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0
+## The blow stays as it is (its light, its sparks): a name stands on it.
+var still := false
 var _clouds: Array[Dictionary] = []  # {node, mat, t}
 var _flashes: Array[Dictionary] = []  # the same
+var _showers: Array[Dictionary] = []  # of sparks, the same
 var _stones: Array[Dictionary] = []  # {node, v, spin, t, size, rest: where its middle lies, floor: the street, as high as it was thrown from}
 var _cracks: Dictionary = {}  # key -> {node, mat, t}
 
@@ -64,20 +81,22 @@ func clear() -> void:
 		c.queue_free()
 	_clouds.clear()
 	_flashes.clear()
+	_showers.clear()
 	_stones.clear()
 	_cracks.clear()
 
 
 ## The mesh of a model that is one piece.
 static func mesh_of(scene: PackedScene) -> Mesh:
-	var root := scene.instantiate()
-	var mesh := (root.get_child(0) as MeshInstance3D).mesh
-	root.free()
-	return mesh
+	if not _meshes.has(scene):
+		var root := scene.instantiate()
+		_meshes[scene] = (root.get_child(0) as MeshInstance3D).mesh
+		root.free()
+	return _meshes[scene]
 
 
-## Dust rolls out from world point `at`; `share` = how much of a container's.
-func dust(at: Vector3, share: float = 1.0) -> void:
+## Dust rolls out from world point `at`; `share` = how much of a container's; of another `tone` it is smoke.
+func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color) -> void:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	var mm := MultiMesh.new()
@@ -92,7 +111,7 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DUST
 	mat.render_priority = DUST_ORDER
-	mat.set_shader_parameter(&"tone", look.dust_color)
+	mat.set_shader_parameter(&"tone", tone)
 	mat.set_shader_parameter(&"wide", look.dust_wide * bulk * share * look.metre)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
@@ -103,8 +122,9 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds})  # it is there with the blow
 
 
-## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment.
-func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
+## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment. With `to` (the way to the camera, 1 long) it stands
+## upright before what it lights.
+func flash(at: Vector3, share: float, tone: Color = look.impact, to: Vector3 = Vector3.ZERO) -> void:
 	if Settings.reduce_effects:
 		return
 	var node := MeshInstance3D.new()
@@ -115,10 +135,15 @@ func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FLASH
 	mat.render_priority = CRACK_ORDER
+	if to != Vector3.ZERO:
+		var right := Vector3.UP.cross(to).normalized()
+		node.basis = Basis(right, to, right.cross(to))
+		mat.render_priority = DUST_ORDER + 1
 	mat.set_shader_parameter(&"tone", tone)
 	node.material_override = mat
 	add_child(node)
 	_flashes.append({"node": node, "mat": mat, "t": 0.0})
+	lit.emit(at, FLASH_LIGHT * bulk * share, tone, FLASHING)
 
 
 ## A push of air runs out over the street from world point `at`, `wide` world units far: a ring of dust.
@@ -207,30 +232,41 @@ func plate(at: Vector3, along: Vector3, big: float, up: float = 1.0) -> void:
 	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * up * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
 
 
-## `count` sparks fly from world point `at`, most of them `along`, the less `fan` is the closer.
-func sparks(at: Vector3, count: int, along: Vector3, fan: float = 2.4) -> void:
-	if Settings.reduce_effects:
+## `count` sparks fly from world point `at`, where something was struck, most of them `along`, and light what stands round it; the less `fan` is the
+## closer they fly together (less than 0: as it is usual).
+func sparks(at: Vector3, count: int, along: Vector3, fan: float = -1.0) -> void:
+	if Settings.reduce_effects or count <= 0:
 		return
-	var tones: Array[StandardMaterial3D] = []
-	for t in SPARK_LIGHT.size():
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = [look.lamp, look.fire, look.fire][t] * SPARK_LIGHT[t]
-		mat.render_priority = DUST_ORDER + 1
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		tones.append(mat)
-	var bar := BoxMesh.new()
-	bar.size = Vector3(0.16, 0.16, 4.2)
+	var strip := QuadMesh.new()
+	strip.size = Vector2.ONE
+	strip.subdivide_width = SPARK_BENDS
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = strip
+	GlLight.fill(mm, count)
+	var spread := fan if fan >= 0.0 else 2.0 if along.is_zero_approx() else 1.3
 	for i in count:
-		var b := MeshInstance3D.new()
-		b.mesh = bar
-		b.material_override = tones[i % tones.size()]
-		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * fan).normalized()
-		var v := way * lerpf(40.0, 95.0, RaidBoardEffects.luck(i + 7)) * bulk + Vector3.UP * lerpf(20.0, 70.0, RaidBoardEffects.luck(i + 13)) * bulk
-		b.basis = Basis.looking_at(v.normalized())
-		b.position = at + Vector3.UP * 0.6
-		add_child(b)
-		_stones.append({"node": b, "v": v, "spin": Vector3.ZERO, "t": LIE - SPARKING * lerpf(0.4, 1.0, RaidBoardEffects.luck(i + 3)), "size": SPARK * bulk, "rest": 0.1, "floor": at.y})
+		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * spread).normalized()
+		var v := way * lerpf(SPARK_FAR.x, SPARK_FAR.y, pow(RaidBoardEffects.luck(i + 7), 2.0)) * bulk + Vector3.UP * lerpf(SPARK_UP.x, SPARK_UP.y, RaidBoardEffects.luck(i + 13)) * bulk
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(v.x, v.y, v.z, RaidBoardEffects.luck(i + 3)))
+	var mat := ShaderMaterial.new()
+	mat.shader = SPARK
+	mat.render_priority = DUST_ORDER + 1
+	mat.set_shader_parameter(&"tone", look.lamp)
+	mat.set_shader_parameter(&"ember", look.fire)
+	mat.set_shader_parameter(&"life", SPARKING)
+	mat.set_shader_parameter(&"fall", GRAVITY)
+	mat.set_shader_parameter(&"wide", SPARK_WIDE * bulk)
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.material_override = mat
+	node.position = at
+	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	add_child(node)
+	_showers.append({"node": node, "mat": mat, "t": 0.0})
+	lit.emit(at, SPARK_LIGHT * bulk * sqrt(count), look.lamp, SPARK_FADES)
 
 
 ## `count` splinters of a car's windows fly from world point `at`, most of them `along`, turning as they go.
@@ -251,7 +287,7 @@ func glass(at: Vector3, count: int, along: Vector3) -> void:
 		var way := (along + Vector3(RaidBoardEffects.luck(i + 2) - 0.5, 0.0, RaidBoardEffects.luck(i + 37) - 0.5) * 2.6).normalized()
 		b.position = at
 		add_child(b)
-		_stones.append({"node": b, "v": (way * lerpf(20.0, 62.0, RaidBoardEffects.luck(i + 5)) + Vector3.UP * lerpf(26.0, 72.0, RaidBoardEffects.luck(i + 19))) * bulk, "spin": Vector3(way.z, 1.0, way.x) * lerpf(6.0, 16.0, RaidBoardEffects.luck(i + 23)), "t": LIE - SPARKING * lerpf(1.2, 2.2, RaidBoardEffects.luck(i + 3)), "size": SPARK * bulk, "rest": 0.1, "floor": at.y})
+		_stones.append({"node": b, "v": (way * lerpf(20.0, 62.0, RaidBoardEffects.luck(i + 5)) + Vector3.UP * lerpf(26.0, 72.0, RaidBoardEffects.luck(i + 19))) * bulk, "spin": Vector3(way.z, 1.0, way.x) * lerpf(6.0, 16.0, RaidBoardEffects.luck(i + 23)), "t": LIE - SPLINTERING * lerpf(1.2, 2.2, RaidBoardEffects.luck(i + 3)), "size": bulk, "rest": 0.1, "floor": at.y})
 
 
 ## The street is broken at world point `at`, for as long as `key` is not healed; `at_once` without its cracking.
@@ -288,13 +324,30 @@ func heal(key: int) -> void:
 		_cracks.erase(key)
 
 
+## How fast `q`, which is `age` old (share of its life), goes on: all but still while a name stands on it, unless it was past its height before.
+func pace(q: Dictionary, age: float) -> float:
+	if not still:
+		q.erase("held")
+		return 1.0
+	if age < look.peak_age:
+		q["held"] = true
+		return 1.0
+	return look.peak_pace if q.has("held") else 1.0
+
+
 func advance(delta: float) -> void:
 	for q in _flashes:
-		q["t"] += delta
+		q["t"] += delta * pace(q, float(q["t"]) / FLASHING)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / FLASHING)
 		if float(q["t"]) >= FLASHING:
 			(q["node"] as Node).queue_free()
 	_flashes = _flashes.filter(func(q: Dictionary) -> bool: return float(q["t"]) < FLASHING)
+	for q in _showers:
+		q["t"] += delta * pace(q, float(q["t"]) / SPARKING)
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", q["t"])
+		if float(q["t"]) >= SPARKING:
+			(q["node"] as Node).queue_free()
+	_showers = _showers.filter(func(q: Dictionary) -> bool: return float(q["t"]) < SPARKING)
 	for q in _clouds:
 		q["t"] += delta
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / look.dust_seconds)
@@ -306,13 +359,16 @@ func advance(delta: float) -> void:
 			q["t"] += delta
 			(q["mat"] as ShaderMaterial).set_shader_parameter(&"grown", clampf(float(q["t"]) / CRACKING, 0.0, 1.0))
 	for q in _stones:
-		q["t"] += delta
+		var step := delta
+		if q.has("born"):
+			step *= pace(q, (float(q["t"]) - float(q["born"])) / (LIE - float(q["born"])))
+		q["t"] += step
 		var b: Node3D = q["node"]
 		var low: float = float(q["size"]) * float(q["rest"]) + float(q["floor"])
 		if (q["v"] as Vector3) != Vector3.ZERO:
-			q["v"] += Vector3.DOWN * GRAVITY * delta
-			b.position += q["v"] * delta
-			b.rotation += q["spin"] * delta
+			q["v"] += Vector3.DOWN * GRAVITY * step
+			b.position += q["v"] * step
+			b.rotation += q["spin"] * step
 			if b.position.y < low and q["v"].y < 0.0:
 				b.position.y = low
 				q["v"] = Vector3.ZERO if absf(q["v"].y) < 24.0 else Vector3(q["v"].x * 0.5, -q["v"].y * BOUNCE, q["v"].z * 0.5)

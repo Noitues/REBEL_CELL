@@ -19,6 +19,7 @@ const NAME := &"NAME"
 const TRAP := &"TRAP"
 const WALL := &"WALL"
 const BOX := &"BOX"
+const CARD := &"CARD"
 ## The first time in a campaign; later; the same name again in one raid, on the map.
 enum Length {FIRST, LATER, AGAIN}
 
@@ -71,13 +72,16 @@ static func names(p_look: RaidBoardLookData, now: Dictionary) -> Array[Dictionar
 	return out
 
 
-## What frame `now` is about, as it follows on `before`; empty when it is a plain step. what: NAME, TRAP, WALL or BOX; name: the combo's, or the
+## What frame `now` is about, as it follows on `before`; empty when it is a plain step. what: NAME, TRAP, WALL, BOX or CARD; name: the combo's, or the
 ## trap's kind; length: FIRST in a campaign, LATER, AGAIN in this raid; dives: whether the camera goes down for it; list: the cue list; trap: the
 ## corner whose trap went off, -1; corner: that, or the one a combo is at; street: that of the container or the wall, -1; place: where it is; cause: what did it.
 ## A named combo goes before everything. A trap that catches nobody has the camera only the first time. Without a name only the first trap or broken wall of a turn has the camera, and none after a name; the last event of a raid always has it.
+## A burned card has it once a raid, and only FALSE ALARM: those it turns are worth a look (RaidBoardAlarm).
 func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if off or before.is_empty() or _model == null:
 		return {}
+	if now["did"] == "burned":
+		return _of_card(before, now)
 	var trap := sprung_corner(before, now)
 	var street := RaidBoardMarks.fresh_box(before, now)
 	var named := names(look, now)
@@ -137,6 +141,15 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	return q
 
 
+## The same for a burned card.
+func _of_card(before: Dictionary, now: Dictionary) -> Dictionary:
+	var us := RaidBoardAlarm.group(before, now)
+	if us.is_empty() or _told.has(RaidBoardAlarm.WORD):
+		return {}
+	var n := int(RaidBoardRams.unit_of(now, us[0])["corner"])
+	return {"what": CARD, "name": RaidBoardAlarm.WORD, "length": Length.FIRST, "dives": true, "list": RaidBoardAlarm.WORD, "trap": -1, "corner": n, "street": -1, "place": _model.corners[n], "cause": _model.corners[n]}
+
+
 ## Whether somebody stands in the close picture of event `q`.
 func _has_somebody(q: Dictionary, now: Dictionary) -> bool:
 	var box := room(q, now)
@@ -160,9 +173,9 @@ func _from_where(f: Dictionary, e: int) -> Vector2:
 
 ## Event `q` of frame `now` is shown: it counts from now on.
 func took(q: Dictionary, now: Dictionary) -> void:
-	if q["what"] == NAME:
+	if q["what"] in [NAME, CARD]:
 		_told[q["name"]] = true
-	if q["dives"] or q["what"] == NAME:
+	if q["what"] != CARD and (q["dives"] or q["what"] == NAME):
 		_spent = int(now["round"])
 	learn(String(q["name"]))
 
