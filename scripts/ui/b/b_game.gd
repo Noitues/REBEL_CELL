@@ -1097,12 +1097,18 @@ func _show_fw() -> void:
 	if view == null or not is_instance_valid(view) or view.get_meta("mounted", "") != FW_MOUNT:
 		if view != null:
 			BView.bury(view)
-		view = (_res(FW_FIGHT_PATH) as PackedScene).instantiate()
-		view.set("bound", true)
+		view = stage.page_ahead.take(gs.ss.fw.state)  # made while the camera went in
+		var made := view != null
+		if not made:
+			view = (_res(FW_FIGHT_PATH) as PackedScene).instantiate()
+			view.set("bound", true)
+			_body.add_child(view)
 		view.set_meta("mounted", FW_MOUNT)
-		_body.add_child(view)
 		_view_script = null
 		view.connect("intent", func(m: String) -> void: apply_intent(m))
+		if made:
+			(view as FwFightScreen).view.show_name(_runner_name())
+			return
 	view.call("bind", gs.ss.fw.state, gs.ss.fw.content)
 	(view as FwFightScreen).view.show_name(_runner_name())
 

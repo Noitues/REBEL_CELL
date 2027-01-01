@@ -313,6 +313,11 @@ func _lay_left(near: float) -> void:
 	_left.modulate.a = smoothstep(float(out[1]), float(out[0]), near)
 
 
+## The page of the room has been asked for.
+func has_sent_page() -> bool:
+	return _page_sent
+
+
 func _send_page() -> void:
 	if _page_sent:
 		return
