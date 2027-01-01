@@ -258,6 +258,7 @@ func _ready() -> void:
 func _build_top() -> void:
 	_top = HBoxContainer.new()
 	_top.name = "TopBar"
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE  # empty as it mostly is, it lay over the raid's cards and ate their presses
 	_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_top.offset_bottom = BODY_TOP
 	_top.add_theme_constant_override("separation", 10)

@@ -27,6 +27,12 @@ func _hidden_names() -> Array[String]:
 	return out
 
 
+
+## The raid's upper cards lie under this bar.
+func test_the_empty_bar_takes_no_press() -> void:
+	assert_eq((game.get_node("TopBar") as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
 func test_dev_strip_defaults_from_the_config_and_f3_toggles_it() -> void:
 	var cc: CampaignConfigData = load("res://content/config/campaign_config.tres")
 	assert_eq(game.dev_strip, cc.b_dev_strip, "starts from the config")

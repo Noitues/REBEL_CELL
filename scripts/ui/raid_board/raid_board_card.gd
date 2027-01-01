@@ -72,6 +72,7 @@ func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	flat = true
 	set_process(false)
 	toggle_mode = true
+	action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS  # in hand at once, so that it can be dragged
 	custom_minimum_size = SIZE
 	focus_mode = Control.FOCUS_ALL
 	for key in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
