@@ -1,5 +1,17 @@
 # Reports of the raid-clock helper, newest first
 
+## For batch 36: the rust-red blotches, finished at `cd2f13cc1`
+
+**`cd2f13cc1`** = `aa57a4c62` and one commit, one shared file (a hook): `shaders/raid_board/raid_board.gdshaderinc`, `rb_burning`.
+
+**Where they came from:** light in the wet, not grime. A muzzle flash, a stall's lamps and a fire are all mirrored far off in the puddles, and the weakest step of that light was a dark red.
+
+**What changed:** only that far reflection in the wet is a grey brown now. The dark red ring close round a real fire stays.
+
+**Seen:** SPILL and MUTINY have no red left on the asphalt. I also filmed FLASHOVER, the big fire, with and without the change: it looks the same. Stills in `films/round8/before` and `films/round8/after`. Other moments with a fire or a shot use the same function; I did not film those.
+
+**Checks:** the quick check on this commit: parse clean, 16 tests, 0 failing. It tests no colours. The whole raid set was not run again for it; it passed on `aa57a4c62`. FLASHOVER's flash: 9.4 % light, 1.8 % red, limit 25 %. SPILL and MUTINY were not measured again.
+
 ## Batch 35: finished at `aa57a4c62`
 
 **`aa57a4c62`** = hub 34 (`79815c8e0`) + hold's last hash (`17cab459f`) + mine. Whole raid set on it: 790 tests, 0 failing, 1 pending. Import and parse check clean.
