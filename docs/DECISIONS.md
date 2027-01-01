@@ -22483,3 +22483,34 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **No sentences as hints in the raid** (designer's ruling of 29 December, confirmed against three lines the orchestrator had ordered by mistake): the bar gets its name, EVIDENCE, and signs, nothing else (batch 33).
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
 - **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
+
+### 2026-12-31: One enemy, one picture (group "rooms", ordered by the orchestrator for batch 33)
+- **Every enemy has one fixed object**, chosen by its id (`content/config/street_route.tres`, `rooms.lock.story.foes`), never by seed, place or lane. It stands in the window in the street and in the room alike. 18 enemies, 18 objects:
+
+| Enemy | Object |
+|---|---|
+| INTAKE DAEMON | tank with a worm, green |
+| PURGE WARD | ice locker, blue |
+| SEPSIS CLUSTER | golden pods |
+| FIREBREAK | blade iris over fire, orange-red |
+| PREVENTATIVE CARE | three giant syringes, pink |
+| LIFE SUPPORT (elite, cage) | coiled worm with eyes, green |
+| QUARANTINE WARDEN (elite, cage) | one amber eye |
+| CRASH CART (elite, cage) | two coils with flashes, cyan |
+| SEDATION WARD (elite, cage) | jellyfish, violet |
+| CONTRAINDICATION (elite, cage) | two wound snakes, yellow and cyan |
+| SCAR TISSUE (elite, cage) | sewn lump, pink |
+| SURGICAL SUITE (rack) | arms with blades |
+| STERILE FIELD (rack) | UV tubes |
+| DEFIB BANK (rack) | yellow batteries |
+| ISOLATION UNIT (rack) | teal glass ball |
+| DIALYSIS LOOP (rack) | figure-eight pipe, red-pink |
+| AUTOCLAVE (boss) | drum door |
+| TRAINING WHEEL | small wheel |
+
+- Shop: a board of goods. Event: a large screen. Stash: an open box. None of these is an enemy's.
+- **The street therefore knows beforehand who waits**, elites and racks too (`StreetSession.foe_of`, the same draw the fight makes; no random number more or fewer). Plain fights already said so by name; elites now do too. **To confirm:** that an elite and a rack may be recognised before the door.
+- **A fight's sticker shows the name and the sword;** the verb FIGHT comes only on the one pointed at or chosen.
+- **No room is of one hue:** a cool second light lies over the side where nothing stands; the key colour falls off before it.
+- **Overview:** rooms behind us and closed rooms keep their icon, dim; later rooms are evenly dimmer than what can be chosen; the walked way is thinner than the next step.
+- A shut window shows nothing of its room (the object used to poke through the shutter).
