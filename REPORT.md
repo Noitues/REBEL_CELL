@@ -1,5 +1,27 @@
 # Reports of group "answer", newest first
 
+## Evening 35, the raid's four points: built, `60d34f0e3` (on `0ba4a5a98`). Raid set and pre-check are running, results follow here
+
+Pairs (left before, right now) in `films/evening35/`. Stills, no films.
+
+| | Now | Pair |
+|---|---|---|
+| **1** | A sign never leaves its place, and there is no spike. The hearts and the name look for room round it. Roadblocks in a street under the large sign lie at its edge, traps beside it with their pin. RAVEN MAST can be seen again | `1_signs_two_places`, `1_signs_three_places` |
+| **8** | CONTAINER stands at the right edge, the map keeps 40 px more off the hand, and the hearts keep off its row | `8_container_off_the_hearts` |
+| **9** | A photo held over a place: on each card that would change the old number is struck out and the new one stands beside it, red for less, lime for more. Worked out by the rules on a copy, so it is what happens | `9_sent_far_off_jam_5_to_3`, `9_sent_to_hq_roadblock_3_to_4` |
+| **2b** | Red pencil 1, 2, 3 before the names, in the order of the paper | `2b_numbers` |
+
+**Point 9, is the rule meant so? Yes.** `RAID_RULES.md` line 429: other sites keep their ability, "but a post outside the three places brings no traps. The page says so before you confirm." The city's words for a site promise only its ability, which a far post keeps: no contradiction. But nothing in the game said that the person's own traps are lost; the struck numbers say it now.
+**Why it came so suddenly:** until the last one was posted everybody's traps counted, then all losses came at once. Now each loss comes with its own post. What is brought in the end is the same.
+
+**What you should know**
+- **New, not good yet:** the yellow note on a site can lie over HQ's name while you point there, since the hearts now stand above the sign (right half of `9_sent_far_off_jam_5_to_3`). It goes when the pointer leaves. I would let the note keep off the hearts; say so if you want it in this batch.
+- The numbers are small; the 1 is the weakest. The map also has the red circled 2 (where the second group comes in). Circled and not circled, they did not confuse me, but look at it.
+- Point 8's pair: recorded raid CRUSH, its container put into the hand by me, as that raid had none. The old board fails the new test there and in one more raid.
+- `test_no_small_mark_lies_on_a_beacon` fails on `0ba4a5a98` too: its recorded pictures no longer show the case. Not mended.
+- A hidden class is renamed: `RaidBoardSignPlace` is `RaidBoardPlatePlace`; the tree must be imported again after the merge.
+- `docs/CURRENT.md`: no row changes. `docs/DECISIONS.md` has the entry.
+
 ## Raid set passed. One lint failure of mine is in the merged `d5878bfe3`: please take `c775a8758` for 34
 
 - **Raid set on `2e694196f`** (hub 33 + my changes): 626 of 627 passed, 1 pending, none failed.
