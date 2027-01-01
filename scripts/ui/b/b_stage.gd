@@ -333,15 +333,9 @@ func _bake_hand(gs: BCampaignSession) -> void:
 			page_ahead.start(fw.state, fw.content)
 
 
-## The ring comes on the door as soon as it is painted: the camera is still far away.
+## The ring comes on the door as soon as it is painted and made: the camera is still far away.
 func _hang_ring(ring: Dictionary) -> void:
 	var on := lock
-	var painted := false
-	while not painted:
-		await get_tree().process_frame
-		if not is_inside_tree() or not is_instance_valid(on) or lock != on:
-			return
-		painted = FwWedgeStore.is_ready(ring)
 	var picture := await RingPicture.bit_by_bit(ring, "door", on, func() -> bool: return lock == on)
 	if picture != null:
 		on.face = picture.get_texture()

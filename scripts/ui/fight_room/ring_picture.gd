@@ -5,8 +5,9 @@ extends SubViewport
 const PX := 750
 
 
-## At least one piece in a picture, and more until this is used up (ms).
-const TIME_MS := 8.0
+## What is made ahead takes at least one piece in a picture, and more until this is used up (ms): more when a picture takes long anyway, or it would come late.
+const TIME_MS := Vector2(8.0, 20.0)
+const SHARE := 0.15
 
 var _ring: FwWheelView = null
 
@@ -24,15 +25,16 @@ static func bit_by_bit(wheel: Dictionary, named: String, host: Node, wanted: Cal
 	var out := _empty(wheel)
 	out._ring.begin_model(wheel, named)
 	var tree := host.get_tree()
+	FwWedgeStore.ahead([wheel])
 	var left := true
 	while left:
-		var until := Time.get_ticks_usec() + int(TIME_MS * 1000.0)
-		while left and Time.get_ticks_usec() < until:
-			left = out._ring.next_piece()
 		await tree.process_frame
 		if not is_instance_valid(host) or not host.is_inside_tree() or not (wanted.is_valid() and wanted.call()):
 			out.free()
 			return null
+		var until := until_us(host)
+		while left and Time.get_ticks_usec() < until and not out._ring.waits_for_paint():
+			left = out._ring.next_piece()
 	out._ring.visible = DisplayServer.get_name() == "headless"  # its numbers are sprayed first
 	host.add_child(out)
 	while not out._ring.visible:
@@ -44,6 +46,11 @@ static func bit_by_bit(wheel: Dictionary, named: String, host: Node, wanted: Cal
 			return null
 		out._ring.visible = out._ring.is_sprayed()
 	return out
+
+
+## Until when pieces may be made in this picture (us).
+static func until_us(node: Node) -> int:
+	return Time.get_ticks_usec() + int(clampf(node.get_process_delta_time() * 1000.0 * SHARE, TIME_MS.x, TIME_MS.y) * 1000.0)
 
 
 static func _empty(wheel: Dictionary) -> RingPicture:

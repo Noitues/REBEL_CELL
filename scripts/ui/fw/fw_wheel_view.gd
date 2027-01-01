@@ -37,6 +37,7 @@ var _r1: float = 372.0
 var spin_deg: float = 0.0
 var drip_k: float = 1.0
 var _todo: Array[Callable] = []   ## what is left of `begin_model`
+var _painted_last := 0  ## so many pieces at its end need the paint of the wedges
 var _parts: FwWheelParts = null   ## what stands on the wedges, piece by piece; made when a turn begins
 ## No ground of its own: the wheel hangs in a room that is seen round it.
 var clear := false:
@@ -69,9 +70,10 @@ func begin_model(model: Dictionary, p_name: String) -> void:
 	still_name = p_name
 	state = model
 	layer_source = "gen"
-	_todo = [_generate_first]
-	_todo.append_array(FwSprayStage.pieces())
+	_painted_last = 0
+	_todo = FwSprayStage.pieces()
 	_todo.append(FwKnockHalo.sprite)
+	_todo.append(_generate_first)
 
 
 ## Does one piece of what `begin_model` began. False: that was the last one.
@@ -80,13 +82,21 @@ func next_piece() -> bool:
 	return not _todo.is_empty()
 
 
+## True when the next piece needs the paint of the wedges and the workers are still at it.
+func waits_for_paint() -> bool:
+	return _todo.size() <= _painted_last and not FwWedgeStore.is_ready(state)
+
+
 func _generate_first() -> void:
 	_generate_layers()
 	for rel in _drawn_rels():
 		_todo.append(_read_layer.bind(rel))
+	_todo.append(_setup_spray)
+	var before := _todo.size()
 	for w in FwWedgeStore.ours(state):
 		_todo.append(FwWedgePaint.make_mist.bind(String(w["type"])))
-	_todo.append_array([_setup_spray, _lay_paint, _lay_over] as Array[Callable])
+	_todo.append_array([_lay_paint, _lay_over] as Array[Callable])
+	_painted_last = _todo.size() - before
 
 
 func _read_layer(rel: String) -> void:

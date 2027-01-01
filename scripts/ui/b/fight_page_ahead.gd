@@ -62,7 +62,7 @@ func drop() -> void:
 
 
 func _process(_delta: float) -> void:
-	var until := Time.get_ticks_usec() + int(RingPicture.TIME_MS * 1000.0)
+	var until := RingPicture.until_us(self)
 	while not _left.is_empty() and Time.get_ticks_usec() < until:
 		_one()
 	if _left.is_empty():
