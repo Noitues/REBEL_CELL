@@ -2,6 +2,49 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `8aabed6ca`: every old save is played on by a test, signatures measured, GHOST pair (base: hub `9cb1183fc`, with `1ed323f75`)
+**Signatures: none is worse than nothing that I can see, and all together they hardly change the second raid.** Same 60 second raids, same pieces, same bot: with all signatures off 23 are held, with all on 22. The mean change in evidence left is -0.1, give or take 1.3.
+
+Each pair is off / on. File: `measurements/signatures_same_60_raids.jsonl`, script `measurements/signatures.js`.
+
+| | raids | held | two thirds burned | evidence left | raids with less / same / more left |
+|---|---|---|---|---|---|
+| **all on** | 60 | 23 / 22 | 48 / 48 | 13.1 / 13.0 | 14 / 30 / 16 |
+| CQB alone | 26 | 11 / 11 | 21 / 22 | 12.2 / 12.0 | 2 / 22 / 2 |
+| HAGGLE alone | 16 | 5 / 5 | 13 / 13 | 12.9 / 13.5 | 1 / 13 / 2 |
+| OVERSEER alone | 19 | 9 / 10 | 16 / 16 | 11.2 / 10.1 | 1 / 18 / 0 |
+| RANGEFINDER alone | 23 | 7 / 7 | 16 / 16 | 16.1 / 16.3 | 2 / 16 / 5 |
+| SHRAPNEL alone | 16 | 6 / 7 | 14 / 14 | 13.1 / 11.7 | 3 / 12 / 1 |
+| STATIC alone | 22 | 6 / 5 | 16 / 18 | 15.0 / 15.6 | 4 / 14 / 4 |
+| SWARMTAC alone | 25 | 12 / 12 | 22 / 22 | 12.1 / 12.3 | 2 / 22 / 1 |
+| VETHANDS alone | 22 | 9 / 9 | 18 / 18 | 12.0 / 12.0 | 0 / 22 / 0 |
+| DEADSHOT alone | 15 | 7 / 8 | 14 / 14 | 10.1 / 7.7 | 3 / 11 / 1 |
+| FOREMAN alone | 25 | 9 / 9 | 19 / 19 | 14.8 / 13.6 | 3 / 21 / 1 |
+| GHOST alone | 13 | 5 / 5 | 10 / 10 | 11.9 / 12.3 | 0 / 11 / 2 |
+| WRECK alone | 18 | 6 / 5 | 13 / 12 | 14.4 / 16.2 | 0 / 16 / 2 |
+
+- I measured each one alone, not only the suspicious ones. With 13 to 26 raids each, a small harm or help would not show. The largest loss, WRECK, is two raids, one of them 0 to 30 left. I have not looked into that raid.
+- HAGGLE pays credits, which this does not count. VETHANDS changed none of its 22 raids.
+- **What this cannot say:** most signatures change one kind of trap. The bot bought only BLACKOUT in these raids, which only STATIC changes, so the others could work only through traps dealt to the hand or left standing from the first raid. A player who buys for the signature may get more out of it.
+
+**A test opens every campaign save in the repo** (`test_saves_go_on`, 26 s, fast tier): it finds them by itself under `tests/fixtures`, opens each as the game does, makes one more move, saves and opens again. Eight are there; the one of format 6 has to be refused as too old, and is. Counter-check: with the save fix taken out it fails on the saves of batch 30 and 31.
+- New: a save of today (`saved_in_batch_32_mended.json`) and the tool that records one: `godot --headless --path . -s tools/raid_b/record_save.gd -- saved_in_batch_<n>`. Your rule for everybody is in DECISIONS and in `docs/process/agent_rules/rules.md`.
+- It knows only the saves we have: none stands in the middle of a run or a fight.
+
+**A raid taken up again has the side street that was chosen:** now tested in `test_raid_sides`, by the moves a save holds.
+
+**GHOST's side street for the critic:** `stills/pairs/ghost_{1_laid,2_chosen,3_they_walk}_{before,after}.jpg`, 1920x1080, no captions. Same raid and camera; before = `9cb1183fc`, where nothing can be pressed, so its 1 and 2 show the same. Where I am least sure: three marks close around one trap, and the chevrons point up whichever way the street goes.
+
+**Where the numbers of the report below come from.** I read them all again from the files; they stand:
+- 26 in whole campaigns (22 of 60 held, 48 of 60 two thirds, first raid 57, third 1 of 11) and the row "today": `measurements/campaigns_n1.jsonl`, the lines with `upgrades: true`.
+- 5 traps a raid: `campaigns_p1.jsonl`. Each only 5 dearer: `campaigns_p2.jsonl`.
+- The table of pieces: `pieces_same_60_raids.jsonl`. Raw, held / two thirds of 60: nothing 15 / 39, today 22 / 47, 6 roadblocks and 2 traps 21 / 48, 5 traps 25 / 55, 3 roadblocks and 5 traps 29 / 56.
+- 17% before the change (10 of 60): `campaigns_g1.jsonl`.
+- "About 4 raids either way" is calculated, not measured: the spread of 22 in 60.
+- **Wrong in DECISIONS, corrected:** there are 12 signatures, not 16.
+
+**Checked:** `check.py pre` against the hub (19 tests) and the save, upgrade and side street scripts (28 tests): 0 failing. No rule or number of the game changed since `1ed323f75`.
+
 ## `1ed323f75`: old saves open again, GHOST's side street, what makes pieces worth it (base: hub batch 32 `9cb1183fc`)
 **First: batch 32 refuses campaigns saved in batch 30 or 31 once they have a raid behind them.** I tried four real saves in `9cb1183fc`: all four say "The save no longer replays to the same campaign". A save replays its moves, and both the signatures (my fault, I missed it) and 62 → 26 change the raids in it. This hash opens them. **If 32 is not out yet, take the save fix with it. If it is, 33 should come soon**; I did not find that the refused saves are changed, but I did not check that either.
 - Raids already fought are replayed as they were; every raid after loading is a new one. The save now says so (`raidsFrom`), no new format number.
