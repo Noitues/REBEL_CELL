@@ -830,7 +830,7 @@ func set_light(f: Dictionary) -> void:
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
-		in_use.see(f, look.use_way, look.use_turning, look.use_ours)
+		in_use.see(f, look.use_way, look.use_turning, look.use_ours, look.use_red)
 		var last := model.last_stand(f)
 		_floor.see(in_use.light, last)
 		dusk = look.floor_last if not last.is_empty() else 0.0
@@ -851,7 +851,7 @@ func _turn_light(step: float) -> void:
 		return
 	for i in _shine.size():
 		_shine[i] = move_toward(_shine[i], in_use.light[i], step)
-		_shine_image.set_pixel(i, 0, Color(_shine[i], 0, 0))
+		_shine_image.set_pixel(i, 0, Color(_shine[i] * look.use_all, 0, 0))
 	_shine_map.update(_shine_image)
 
 

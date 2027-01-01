@@ -20,7 +20,7 @@ func _slow_bar(m: RaidBoardMarks, e: int) -> Vector2:
 		return m._site_grounds().reduce(func(least: float, g: Array) -> float: return minf(least, minf((g[0] as Vector2).distance_to(p) - float(g[1]), p.distance_to(p.clamp(g[2].position, g[2].end)) + m.look.site_px * m.k() if (g[2] as Rect2).has_area() else INF)), INF)
 	var mid := m.model.middle(e)
 	var at := mid[0]
-	var clear := (m.look.site_px + m.look.barrier_px * 0.5) * m.k()
+	var clear := (m.look.site_px + m.look.barrier_px * 0.5 + RaidBoardBars.GAP) * m.k()
 	var most := minf(off_sites.call(m.stage.pixel(at)), clear)
 	var best := 0.0
 	var line := m.model.course(e)

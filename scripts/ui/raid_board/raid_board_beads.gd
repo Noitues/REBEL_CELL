@@ -38,9 +38,9 @@ const TICK_WIDE := 0.66
 const TICK_GAP := 0.38
 ## Who stands this near to the line it points along (radii) is in its way, and its tip stays so far from the middle of the next one.
 const TICK_CLEAR := 1.2
-const TICK_OFF := 1.3
+const TICK_OFF := 2.1
 ## With less room than this (radii) there is no point.
-const TICK_LEAST := 0.2
+const TICK_LEAST := 0.4
 ## The second point, which POWER adds, comes out so far (radii) behind the first one.
 const TICK_AGAIN := 0.62
 const BAR_THICK := 0.24

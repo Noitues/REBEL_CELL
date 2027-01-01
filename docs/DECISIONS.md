@@ -22524,3 +22524,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The sign of the site** stands on its corner. Only where its plate, whoever holds it, a trap, a roadblock or a crossing of their way would have no room it stands beside it, at most as far as it is wide, for the whole raid; seen from as far off as the camera goes it has one second place. Their line runs down its street to the end and never bends to the sign.
 - **Dots** on the red line: the end of their next step and the end of each of their turns. That is our reading of "real stops"; corners they only pass have none.
 - **LAST TURN** stands at the top before the count of the pages.
+
+## 2026-12-31: The raid's map, six small things after batch 32 (group walls)
+- **The red line** is the widest and brightest line on the map: 1.6 times as wide as before, with a dark edge; the streets under it and beside it are dimmer. Its point stops before a roadblock.
+- **The site's sign** may stand up to one and a half times its width from its corner (before: once), clear of the roadblocks, with the pointer to its corner. Its plate keeps a gap to the cards in the hand.
+- **No sign lies on another**, neither within a crowd nor between two crossings: they stand beside each other or a number says how many. Where even that would hide a piece of ours, the first of them is no larger than the others.
+- **LAST TURN** is half as large again and bolder, in the same place. Away from the game the city keeps more of its colour, not of its light.
