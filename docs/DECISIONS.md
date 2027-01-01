@@ -22579,4 +22579,4 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 
 ## 2027-01-01: Saves from the middle (orchestrator; helper 1, on hub 33)
 - `test_saves_go_on` also has a save in the middle of a run, of a fight and of a raid, and at their HQ with three hacks. `tools/raid_b/record_middle.gd` sets these states up; nobody has to play well for them.
-- Open question for the designer: a save does not notice when the fight it stands in comes out otherwise under changed rules; it opens, and a card that is refused now is passed over. Left as it is, since the other way would be to refuse the save. The test says when a recorded card is refused.
+- A save does not notice when the fight it stands in comes out otherwise under changed rules: it opens, and a card that is refused now is passed over. Decided (orchestrator): it stays so, since refusing the save would be worse; what changes a fight's rules gets its own key in the save (as `firstEliteHp`, `cardChanges`). The test says when a recorded card is refused.
