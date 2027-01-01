@@ -22613,3 +22613,14 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 
 ## 2027-01-01: Can a raid get stuck? No (group end)
 - A played campaign stopped in a raid because the tool that played it gave up when everybody was posted and nobody was at the site they come for. A player posts somebody there and goes on; with everybody tied to other sites the raid begins without a holder. Both are played with the real mouse in `test_raid_by_hand`.
+## 2027-01-01: what is not a combo, last touches, and signs that vanished for a picture
+
+Asked for by the orchestrator after the round. View only, no rule touched.
+
+- **All signs on the map were gone for one or two pictures whenever a jolt moved it up or to the left** (KILL SWITCH, a ROADBLOCK set down). The sheets of `RaidBoardLayer` had no size; the engine leaves such a one out as soon as its corner is off the screen. They are as large as their layer now.
+- **BLACKOUT** (changes the entry of 31 December: "its torch is the first"): the edge of the dark is soft over about the depth of a house; the others search as soon as the dark has gone over them, and the one it is about, dazzled, has its lamp last.
+- **JAM**: the car before its legs is pale and stands clear of them.
+- **KILL SWITCH**: shadow and dust where it hits the ground; it lies beside the sign of the trap; the card burns in the picture until then.
+- **FALSE ALARM**: a beam a third stronger with a clean edge; whom it touches throws up an arm before it turns.
+- **ROADBLOCK**: more dust and jolt as it lands; the broken line lies there 0.3 s longer.
+- **Common rule for named combos** (the flash is short and before the name, under it the damage stands uncovered): looked at in BUSY HANDS, BACKFIRE and STAMPEDE, kept already.

@@ -14,6 +14,8 @@ const LAMP_AT := 0.86
 ## Its beam: how wide at its end (share of its length), how high over the road; it touches one so far (radians) before its middle is there, and begins so far
 ## before the last of them.
 const SPREAD := 0.24
+## Across it (-1 to 1): how strong it is there. A clean edge, not a line.
+const ACROSS: Array[Vector2] = [Vector2(-1.0, 0.0), Vector2(-0.8, 0.7), Vector2(-0.35, 1.0), Vector2(0.35, 1.0), Vector2(0.8, 0.7), Vector2(1.0, 0.0)]
 const OVER_ROAD := 0.5
 const TOUCHES := 0.14
 const BEGINS := 0.75
@@ -26,6 +28,8 @@ const RAINS := 3
 const RAIN_FAST := 14.0
 ## How one runs from it, and stands as it has run into another.
 const FLEES := {"turn": Vector3(0.34, 0.0, 0.0), "gun": Vector3(-0.3, 0.2, 0.0)}
+## How one throws up an arm as the light is on it, before it turns.
+const STARTS := {"turn": Vector3(-0.25, 0.2, 0.0), "head": Vector3(-0.15, 0.5, 0.0), "gun": Vector3(0.35, 0.0, 0.0), "hip": Vector3(0.0, -0.05, 0.0), "free": 1.0, "hand": Vector3(0.42, 1.5, 0.3)}
 const HITS := {"turn": Vector3(-0.4, 0.0, 0.12), "hip": Vector3(0.0, -0.04, -0.16), "gun": Vector3(-0.8, 0.5, 0.0), "head": Vector3(-0.3, 0.0, 0.0)}
 
 var siren := MeshInstance3D.new()
@@ -288,7 +292,7 @@ func stands(units: Dictionary, delta: float) -> void:
 		q["look"] = ahead
 		q["aims"] = false
 		q["tint"] = (q["tint"] as Color).darkened(_n(&"ALARM_DIMS")) if q.has("tint") else view.look.enemy.darkened(_n(&"ALARM_DIMS"))
-		var turns := touched(i) + (_n(&"ALARM_THINKS") if i == 0 else 0.0)
+		var turns := touched(i) + _n(&"ALARM_THINKS" if i == 0 else &"ALARM_STARTS")
 		q["pose"] = {}  # it stands on both feet
 		_paint(q, us[i], t, touched(i))
 		var goes := _meets() + (0.12 if i == 0 else 0.0)
@@ -302,7 +306,7 @@ func stands(units: Dictionary, delta: float) -> void:
 				q.erase("pose")  # it walks
 			if since > 0.0 and t < turns:  # the head first, the gun after it
 				var share := smoothstep(0.0, 1.0, since / _n(&"ALARM_THINKS"))
-				q["pose"] = {"head": Vector3(0.0, 1.1 * share, 0.0), "turn": Vector3(-0.08, 0.5 * share * share, 0.0), "gun": Vector3(-0.3 * share, 0.4 * share, 0.0)}
+				q["pose"] = {"head": Vector3(0.0, 1.1 * share, 0.0), "turn": Vector3(-0.08, 0.5 * share * share, 0.0), "gun": Vector3(0.3 * share, 0.0, 0.0), "free": share, "hand": STARTS["hand"]}
 			var meets := smoothstep(0.0, 1.0, (t - turns - _n(&"ALARM_TURNS")) / maxf(0.01, _meets() - turns - _n(&"ALARM_TURNS")))
 			var to := _stand(1) + ahead * high * 0.42
 			at = at.lerp(to, meets * meets)
@@ -316,6 +320,8 @@ func stands(units: Dictionary, delta: float) -> void:
 				goes = INF
 			if meets > 0.0 and t < _meets():
 				q["pose"] = FLEES
+		elif t > touched(i) and t < turns:
+			q["pose"] = RaidBoardActs.blend({}, STARTS, 1.0 - exp(-(t - touched(i)) * 18.0))
 		if t >= turns:
 			q["look"] = -ahead
 			if i > 0:  # it starts as the light hits it
@@ -509,7 +515,7 @@ func _siren() -> ArrayMesh:
 static func _beam() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var across := RaidBoardTorches.ACROSS
+	var across := ACROSS
 	var along := RaidBoardTorches.LONG
 	for way: float in [1.0, -1.0]:
 		for k in along.size() - 1:
