@@ -233,7 +233,7 @@ func _shoot() -> void:
 			view.stage.props.debris.flash(to, _n(&"SHIELD_FLASH"), view.look.lamp)
 			figures.hit(_star, middle - way * high * STRUCK_AT, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"))
 	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing, false, high * _n(&"FIRE_ENDS"))
-	if since >= _sparked * _n(&"SPARK_EVERY"):
+	if since >= _sparked * _n(&"SPARK_EVERY") and (_sparked == 0 or not view.stage.props.debris.still):  # the blow stands still under its name
 		_sparked += 1
 		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized(), _n(&"SPARK_FAN"))
 
@@ -328,7 +328,7 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 	if aims <= 0.0:
 		return
 	var fires := _t - _fires()
-	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
+	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects or view.stage.props.debris.still else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
 	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP") - 0.1 * kick, -_n(&"AIM_ROUND"), 0.0) * aims, "hip": Vector3(0.0, -0.1, 0.02 - 0.05 * kick) * aims,
 		"turn": Vector3(_n(&"AIM_BENT") - 0.1 * kick, 0.0, 0.0) * aims, "lead": Vector3(0.06, 0.0, 0.2) * aims, "rear": Vector3(0.08, 0.0, -0.22) * aims, "head": Vector3(-0.05, 0.0, 0.0)}
 
