@@ -2,6 +2,9 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `556e5d7dc`: your decision on fight saves is in DECISIONS (one line on `7f48fe819`, text only)
+It stood there as an open question. Nothing else changed; no tests run for it. Nothing of mine is open.
+
 ## `7f48fe819`: saves from the middle (one commit on hub 33 `4e4bc53d4`)
 **All four open and go on**, by the rules in `test_saves_go_on` and in the real game (looked at once, 1280x720):
 - **Run:** in the third room of a street. Next move: on to the next door.
