@@ -1,5 +1,30 @@
 # Reports of group "end", newest first
 
+## The joined raid board: hub 1ed323f75 + answer f0b4e6a22 + hold 447c6a4dd + walls eff451274 + its cost (tests still running)
+
+Hash so far: **132eba053 (lab on top)** on `claude/helper-end`. **Where I stand (01:45 UTC):** four of five joined, measured, pixel-compared; 68 scripts of the raid set ran on it without a failure. Left: hold add5c252b, clock b3c8f83d5, walls 7284e792e (walls' own newest, in place of c6b44f722), answer 0b18b513f, then tests once, flash and stills of the twelve, the hand's counts. About 3 hours on this machine, most of it runs. I push each step.
+
+**Cost, both columns from the same base** (`joined-before` = the same four hashes without my work), windowed, one after the other, ms a picture of the raid's own work on the main thread:
+
+| Stand | before: usual / 1 in 100 / longest | now: usual / 1 in 100 / longest |
+|---|---|---|
+| map at rest | 16.6 / 18.4 / 18.4 | **5.2** / 7.3 / 7.3 |
+| planning | 11.0 / 12.6 / 12.6 | **4.1** / 5.6 / 5.6 |
+| down in the street | 18.9 / 27.7 / 27.7 | **9.7** / 14.2 / 14.2 |
+| a turn is played | 24.5 / 37.8 / 37.8 | **8.6** / 12.1 / 12.1 |
+| WIPEOUT | 19.4 / 29.9 / **116** | **9.0** / 16.6 / **33** |
+| a container comes down | 43.9 / 222 / **316** | **10.8** / 26.5 / **47** |
+
+The aim of a third is met on the map, in a turn and while planning nearly; **down in the street it is half, not a third**: I go on there.
+
+**The picture is the same**: stills of both versions at the same moments, pixel by pixel, 0 pixels different: wipeout (10 moments), drop (9), busy (9), dark (9), wipeout with reduced motion (map, plan, event, end). On the way this found two faults of mine (a sign one picture behind, a sign that stayed away), mended before this hash. Reduced motion is compared too, and the raid's end.
+
+**Foam from another thread** is the same body: it is worked out by the same lines from the same numbers, no randomness; the stills of WIPEOUT lie in the middle of it.
+
+**What the joining needed by hand**: two tables of where roadblocks lie (cityraid's `RaidBoardBars`, walls' `_bars`) are one now, with walls' rule (a plate takes room too) in cityraid's class; `sparks()` has hold's shower and clock's `fan`; "dim" (clock) and "dims" (answer) both count.
+
+**For a part of its own**: whoever draws on the map's layers draws on the sheet it is handed (`on`), and says with `beats(layer)` if it moves by itself all the time; without a word it is drawn while something happens and rests after it.
+
 ## Raid board, cost on the processor: what costs what, and where it stands (WIP, not to be joined yet)
 
 Hash so far: `c0fc1ae80` on `claude/helper-end`, marked WIP: hub b568aae30 (batch 31) + raid-hold 1ccac8503. Still to come: pictures laid over each other, the raid set of tests, the table windowed on the final hash.
