@@ -1,0 +1,1 @@
+{"lab": {"free": ["CAPACITOR", "MOMENTUM", "SIDEEFFECT", "INCUBATE", "CARRIER", "DEADLINE", "DEEPSCAN", "AMPLIFIER"], "draw": ["CAPACITOR", "MOMENTUM", "SIDEEFFECT", "INCUBATE", "CARRIER", "DEADLINE", "DEEPSCAN", "AMPLIFIER"], "grow": true, "carry": 1, "cap": 1, "scan": 1}, "cfg": {"momentum": 3, "side_effect": 2, "deadline": 2, "amplifier": 2}}

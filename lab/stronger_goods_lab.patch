@@ -1,0 +1,286 @@
+diff --git a/scripts/core/four_wedge/fw_fight.gd b/scripts/core/four_wedge/fw_fight.gd
+index a8a95305d..8e4a03ad5 100644
+--- a/scripts/core/four_wedge/fw_fight.gd
++++ b/scripts/core/four_wedge/fw_fight.gd
+@@ -281,7 +281,7 @@ static func advance(s: FwState, content: FwContent) -> void:
+ 	corp_buffs(s, content)
+ 	s.discard_pile.append_array(s.hand)
+ 	s.hand.clear()
+-	draw_n(s, content, FwPerks.hand_n(s, content) + s.draw_bonus)
++	draw_n(s, content, FwPerks.hand_n(s, content) + s.draw_bonus + (int(FwPlay.lab.get("scan", 0)) if s.powers.has("DEEPSCAN") else 0))
+ 	s.draw_bonus = 0
+ 	if s.recycle_card != "":
+ 		var x: int = s.discard_pile.find(s.recycle_card)
+@@ -294,7 +294,7 @@ static func advance(s: FwState, content: FwContent) -> void:
+ 		if x >= 0:
+ 			s.hand.append(s.recycle_card)
+ 		s.recycle_card = ""
+-	s.energy = cfg.energy - (cfg.first_strike_cut if s.powers.has("FIRSTSTRIKE") else 0) + s.spoils + (left if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
++	s.energy = cfg.energy - (cfg.first_strike_cut if s.powers.has("FIRSTSTRIKE") else 0) + s.spoils + (left + int(FwPlay.lab.get("cap", 0)) if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
+ 	s.spoils = 0
+ 	s.belt_used = 0
+ 	s.show_next = s.reveal
+diff --git a/scripts/core/four_wedge/fw_play.gd b/scripts/core/four_wedge/fw_play.gd
+index 0bba92fce..9c6eb8003 100644
+--- a/scripts/core/four_wedge/fw_play.gd
++++ b/scripts/core/four_wedge/fw_play.gd
+@@ -19,6 +19,7 @@ const SCRIPT_MODE_SD: Dictionary = {"WALLMODE": 1, "MEDIC": 2, "TURRET": 3, "SIG
+ ## Numbers of single cards that the export keeps in the card's code, not in its levers.
+ 
+ 
++static var lab: Dictionary = {}  # LAB ONLY
+ ## The card's cost before perks (SURGE X = all your energy, at least 1; the first OVERCLOCK of a turn is free with BELT FEED).
+ static func base_cost(s: FwState, c: FwContent, k: String) -> int:
+ 	var card: FwCardData = c.cards[k]
+@@ -26,6 +27,8 @@ static func base_cost(s: FwState, c: FwContent, k: String) -> int:
+ 		return maxi(1, s.energy)
+ 	if k == "OVERCLOCK" and s.powers.has("BELT") and s.belt_used == 0:
+ 		return 0
++	if lab.get("free", []).has(k):
++		return card.cost - 1
+ 	return card.cost
+ 
+ 
+@@ -229,6 +232,8 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
+ 			w.hw = true
+ 		else:
+ 			s.powers[k] = 1
++		if lab.get("draw", []).has(k):
++			FwFight.draw_n(s, c, 1)
+ 		if k == "LIFELINE":
+ 			s.integrity_shields += cfg.lifeline * FwPerks.pm(s)
+ 		# v21: ECHO CHAMBER after LIFELINE gives the missing shield now; FIRST STRIKE pays energy; the two "play" costs
+diff --git a/scripts/core/four_wedge/fw_resolver.gd b/scripts/core/four_wedge/fw_resolver.gd
+index 54031f139..cc9e37a9f 100644
+--- a/scripts/core/four_wedge/fw_resolver.gd
++++ b/scripts/core/four_wedge/fw_resolver.gd
+@@ -510,7 +510,7 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
+ 				var u: FwWedge = s.wedges[x]
+ 				if u.o != C:
+ 					continue
+-				u.st[VIRUS] = mini(cfg.st_max, int(u.st[VIRUS]) + v)
++				u.st[VIRUS] = mini(cfg.st_max, int(u.st[VIRUS]) + v + int(FwPlay.lab.get("carry", 0)))
+ 				side_fx(s, c, u, VIRUS)
+ 				take(s, c, x)
+ 	return true
+@@ -574,7 +574,7 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg:
+ 		d += cfg.mark_bonus
+ 		if own == P and s.powers.has("BRAND"):
+ 			pass  # SPREADING BRAND: your hits do not use the mark up
+-		elif own == P and s.powers.has("KILLLIST") and not s.kill_list_used:
++		elif own == P and s.powers.has("KILLLIST") and (not s.kill_list_used or FwPlay.lab.get("kill", false)):
+ 			s.kill_list_used = true
+ 		else:
+ 			t.st[MARK] = int(t.st[MARK]) - 1
+@@ -1096,6 +1096,8 @@ static func resolve(s: FwState, c: FwContent) -> Array:
+ 			w3.hp -= d
+ 			if not (w3.o == C and s.powers.has("INCUBATE")):
+ 				w3.st[VIRUS] = int(w3.st[VIRUS]) - 1
++			elif FwPlay.lab.get("grow", false):
++				w3.st[VIRUS] = mini(c.cfg.st_max, int(w3.st[VIRUS]) + 1)
+ 			ticked = true
+ 			take(s, c, j)
+ 		if int(w3.st[EXPOSED]) > 0:
+diff --git a/scripts/core/street_session.gd b/scripts/core/street_session.gd
+index 638a33fca..e4a025115 100644
+--- a/scripts/core/street_session.gd
++++ b/scripts/core/street_session.gd
+@@ -41,6 +41,7 @@ const OVER_CLEARED := "cleared"
+ const OVER_DEAD := "dead"
+ ## Page fight-config hacks of the HQ street (campaign.json hacks; their effects become data in slice S7).
+ ## The HQ hack effects (BCampaignRulesData.hack_effects: the lever each feeds -> the hack id; no hack id in code).
++static var lab_edge: Dictionary = {}
+ const HACK_POWER := "hackPower"
+ ## What a shop sells for the old fight only: no four-wedge fight knows an upgraded sticker or implant, nor the deck these change.
+ const OLD_DECK_WARES: Array[String] = ["upgrade", "transform", "impup"]
+@@ -395,7 +396,7 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
+ ## What the hacks take from the HQ's boss, as inputs of its fight: ARMOR its wedges' health, KILL the turn its enrage starts on.
+ func _stolen_edge(n: StreetNodeState) -> Dictionary:
+ 	if not c.fw_goods or n.type != StreetNodeState.T_BOSS:
+-		return {}
++		return lab_edge if not lab_edge.get("elites_only", false) or n.is_elite() else {}
+ 	return {"corp_hp_bonus": -K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0,
+ 		"enrage_shift": -K.lv("hackEsc") if c.hacks.has(hack_of(HACK_KILL)) else 0}
+ 
+diff --git a/tools/fw_lab/shop_goods_rates.gd b/tools/fw_lab/shop_goods_rates.gd
+index b37a37fb0..134c283cf 100644
+--- a/tools/fw_lab/shop_goods_rates.gd
++++ b/tools/fw_lab/shop_goods_rates.gd
+@@ -17,6 +17,8 @@ const PLACES: Array[String] = ["", "@034", "@156", "@278"]
+ 
+ var _pilot: GDScript
+ var _bought := 0
++var _rank := {}
++const WORTH := 14.0
+ var _spent := 0
+ var _buys := "dear"
+ var _here: StreetOfferState = null  ## the shop it bought in last
+@@ -30,7 +32,22 @@ func _initialize() -> void:
+ 	for a in OS.get_cmdline_user_args():
+ 		told[a.get_slice("=", 0)] = a.get_slice("=", 1)
+ 	_buys = told.get("--buys", _buys)
++	if told.has("--rank"):
++		_rank = JSON.parse_string(FileAccess.get_file_as_string(told["--rank"]))
++	if told.has("--strong"):
++		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(told["--strong"]))
++		FwPlay.lab = g.get("lab", {})
++		for f: String in g.get("cfg", {}):
++			FwContent.shared().cfg.set(f, int(g["cfg"][f]))
+ 	var out := FileAccess.open(told["--out"], FileAccess.WRITE)
++	if told.has("--arms"):
++		_arms = JSON.parse_string(FileAccess.get_file_as_string(told["--arms"]))
++		_levels = Array(String(told["--levels"]).split(",")).map(func(x: String) -> int: return int(x))
++		for n in range(int(told["--from"]), int(told["--to"]) + 1):
++			for o: BOperativeState in BCampaignSession.new_campaign(n).c.cand:
++				_arm_runs(n, o.cls, out)
++		quit()
++		return
+ 	for n in range(int(told["--from"]), int(told["--to"]) + 1):
+ 		for o: BOperativeState in BCampaignSession.new_campaign(n).c.cand:
+ 			for new: bool in ([false, true] if _buys == "dear" else [true]):
+@@ -38,6 +55,55 @@ func _initialize() -> void:
+ 	quit()
+ 
+ 
++var _arms: Array = []
++var _levels: Array = []
++
++
++func _arm_runs(n: int, cls: String, out: FileAccess) -> void:
++	var gs := _begun(n, true)
++	gs.guided_first = false
++	gs.move("op:" + cls)
++	gs.move("start")
++	for level in range(1, LEVELS + 1):
++		if _levels.has(level):
++			for arm: Dictionary in _arms:
++				_gift = arm
++				StreetSession.lab_edge = arm.get("edge", {})
++				FwPlay.lab = arm.get("lab", {})
++				var cfg := FwContent.shared().cfg
++				var was := {}
++				for f: String in arm.get("cfg", {}):
++					was[f] = cfg.get(f)
++					cfg.set(f, int(arm["cfg"][f]))
++				var row := {"seed": n, "cls": cls, "lv": level, "arm": arm["name"]}
++				_play(gs, n, true, row)
++				for f: String in was:
++					cfg.set(f, was[f])
++				FwPlay.lab = {}
++				out.store_line(JSON.stringify(row))
++				out.flush()
++			_gift = {}
++			StreetSession.lab_edge = {}
++		if level >= int(_levels.max()) or not _past(gs):
++			return
++
++
++var _gift: Dictionary = {}
++
++
++func _give(copy: BCampaignSession) -> void:
++	var o: BOperativeState = copy.c.crew[0]
++	for k: String in _gift.get("cards", []):
++		o.fw_cards.append(k)
++	for k: String in _gift.get("imps", []):
++		if not copy.c.imps.has(k):
++			copy.c.imps.append(k)
++	if _gift.has("sig"):
++		var f := FwSeamConfigData.shipped().family(String(FwStreetAdapter.loadout(o, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), copy.c.seed)["family"]))
++		for i in int(_gift["sig"]):
++			o.fw_cards.append(f.signature)
++
++
+ func _begun(n: int, new: bool) -> BCampaignSession:
+ 	var gs := BCampaignSession.new_campaign(n, null, null, Callable(), true, "", new)
+ 	gs.guided_first = false
+@@ -69,6 +135,7 @@ func _play(gs: BCampaignSession, n: int, new: bool, row: Dictionary) -> void:
+ 	var copy := _begun(n, new)
+ 	for m: Variant in gs.inputs:
+ 		copy.apply_input(m)
++	_give(copy)
+ 	var d := BJumpDriver.new()
+ 	d.gs = copy
+ 	var street: StreetState = null
+@@ -81,13 +148,20 @@ func _play(gs: BCampaignSession, n: int, new: bool, row: Dictionary) -> void:
+ 			break
+ 		var m := _own(copy)
+ 		if m == "":
+-			m = _pilot.call("next_move", d)
++			m = _hand(copy, d)
+ 		if m == "":
+ 			break
+ 		copy.move(m)
+ 	row["won"] = 1 if street != null and street.done and not street.dead else 0
+ 	row["left"] = street.hp if street != null else 0
+ 	row["tier"] = street.d_st if street != null else 0
++	if street != null and not _arms.is_empty():
++		row["max"] = street.max_hp
++		var fl: Array = []
++		for f: Dictionary in copy.c.fights.slice(gs.c.fights.size()):
++			fl.append([f.get("type"), (f.get("fw", {}) as Dictionary).get("enemy", ""), f["outcome"], f.get("turns", 0), (f.get("fw", {}) as Dictionary).get("integrity", -1)])
++		row["fights"] = fl
++		row["deck"] = FwStreetAdapter.shown_deck(copy.c, copy.c.crew[0]).size() if not copy.c.crew.is_empty() else 0
+ 
+ 
+ ## One more netrun behind them, and the level it gives. False when the campaign has come to an end.
+@@ -134,9 +208,15 @@ func _own(gs: BCampaignSession) -> String:
+ 			for k in o.buy:
+ 				if _buys.begins_with("fit") and not _fits(gs, k):
+ 					continue
++				if _buys.begins_with("wise"):
++					if float(_rank.get(k, 0.0)) < WORTH or not gs.ss.shop_why("buy", k).is_empty():
++						continue
++					if best == "" or float(_rank[k]) > float(_rank[best]):
++						best = k
++					continue
+ 				if gs.ss.shop_why("buy", k).is_empty() and (best == "" or way * (gs.ss.sticker_price(k) - gs.ss.sticker_price(best)) > 0):
+ 					best = k
+-			if _buys == "none" or (_buys == "one" and o == _here):
++			if _buys in ["none", "wisetake"] or (_buys == "one" and o == _here):
+ 				best = ""
+ 			if best == "":
+ 				return "leave"
+@@ -149,6 +229,12 @@ func _own(gs: BCampaignSession) -> String:
+ 
+ ## The first of `cards`; with "fits" the first that fits, if one does.
+ func _pick(gs: BCampaignSession, cards: Array) -> String:
++	if _buys in ["wise", "wisetake"]:
++		var top := String(cards[0])
++		for k: String in cards:
++			if float(_rank.get(k, 0.0)) > float(_rank.get(top, 0.0)):
++				top = k
++		return top
+ 	if _buys == "fits":
+ 		for k: String in cards:
+ 			if _fits(gs, k):
+@@ -167,3 +253,29 @@ func _fits(gs: BCampaignSession, k: String) -> bool:
+ 		if all.has(id) and (all[id] as FwCardData).family == family:
+ 			return true
+ 	return false
++
++
++const FIRST: Array[String] = ["BATTERY", "OVERDRIVE", "BOOTSTRAP"]
++const LEFT_OVER: Array[String] = ["PROBE", "BOMB"]
++const POWERS_UNTIL := 4
++
++
++## The scripted player looks one turn ahead: what pays later (a power, energy, cards) it never plays. This one plays these on sight.
++func _hand(gs: BCampaignSession, d: BJumpDriver) -> String:
++	var m: String = _pilot.call("next_move", d)
++	if _gift.get("blind", false) or gs.c.screen != BCampaignState.SCREEN_FIGHT or gs.ss == null or gs.ss.fw == null or gs.ss.fw.is_over():
++		return m
++	var a: FwStreetAdapter = gs.ss.fw
++	var t: FwState = a.state.copy()
++	FwResolver.end_turn(t, a.content)
++	if t.outcome == "win":
++		return m
++	for mv: Dictionary in FwPlay.moves(a.state, a.content):
++		var k := String(a.state.hand[int(mv["h"])])
++		if FIRST.has(k) or ((a.content.cards[k] as FwCardData).plays_as == "power" and a.state.turn <= POWERS_UNTIL):
++			return FwStreetAdapter.play_move(int(mv["h"]), int(mv["i"]))
++	if m == FwStreetAdapter.MOVE_SEND:
++		for mv: Dictionary in FwPlay.moves(a.state, a.content):
++			if LEFT_OVER.has(String(a.state.hand[int(mv["h"])])):
++				return FwStreetAdapter.play_move(int(mv["h"]), int(mv["i"]))
++	return m

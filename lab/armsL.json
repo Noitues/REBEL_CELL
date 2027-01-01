@@ -1,0 +1,1 @@
+[{"name": "base"}, {"name": "elites-1", "edge": {"corp_hp_bonus": -1, "elites_only": true}}, {"name": "elites-2", "edge": {"corp_hp_bonus": -2, "elites_only": true}}, {"name": "all-1", "edge": {"corp_hp_bonus": -1}}]

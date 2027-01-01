@@ -1,5 +1,80 @@
 # Report: fight (newest first)
 
+## Stronger goods for the shop, and level 1: the table (nothing changed)
+
+**In short**
+- **Level 1:** yes, it is the first evening of every campaign, and it is the hardest. One number helps: **on that first street, elites and racks have 2 less health on each of their wedges.** That lifts it from about 43% to about 60%.
+- **Stronger goods do not reach your 8 to 10 points.** With eight goods made much stronger, buying sensibly is worth **+4 ±1** over buying nothing; today it is +2 ±1.
+- **What is taken after a fight decides, not what is bought:** taking sensibly is worth **+13 ±2** today, and +20 at level 1.
+
+### Correction to my earlier table
+I had reported that buying makes no difference. Two things were wrong with that:
+- The bot looks one turn ahead, so it never played powers, energy or extra cards. About 30 goods were dead cards to it, and "the dearest first" bought mostly those. It now plays them when it draws them.
+- The result hangs on the campaign: level 1 was 36% in one set of campaigns and 48% in another. So everything below compares the same streets with each other.
+
+### 1 How one buys and takes: share of streets won
+75 campaigns, 3 operatives, 4 levels: 900 streets per row. In brackets: the difference to the first row.
+
+| | Level 1 | 2 | 3 | 4 | All | Bought |
+|---|---|---|---|---|---|---|
+| Buys nothing, takes the first | 48 | 76 | 91 | 94 | **77** | 0 |
+| Buys the dearest first | 40 | 73 | 88 | 96 | **74** (-3 ±2) | 3.7 |
+| Buys sensibly | 47 | 80 | 93 | 97 | **79** (+2 ±1) | 0.9 |
+| Takes sensibly, buys nothing | 67 | 96 | 99 | 100 | **91** (+13 ±2) | 0 |
+| Both sensibly | 69 | 94 | 99 | 100 | **90** (+13 ±2) | 0.9 |
+| *With the 8 stronger goods:* buys sensibly | 51 | 80 | 97 | 98 | **82** (+4 ±1) | 1.2 |
+| *With the 8 stronger goods:* both sensibly | 71 | 98 | 100 | 99 | **92** (+15 ±2) | 1.3 |
+
+"Sensibly" = by a list of how much each sticker helped in a test of its own, made on other campaigns than these. "Bought" is the running average per operative over the four streets.
+
+### 2 The eight goods
+All are rare powers at $18. They are weak for one reason: they cost a card and an energy, and the fight is over before that pays. Levels 1 and 2, about 112 streets each, the same ones; **without any of them: 70%.** Each figure is ±4.
+
+All eight would **cost 0 and draw 1 card when played**, and also:
+
+| Good | Now | Would | Won now | Won then |
+|---|---|---|---|---|
+| CAPACITOR | Unspent energy carries over | and +1 energy each turn | 60 | 79 |
+| MOMENTUM | FOLLOW-UP gives two more actions | three more | 59 | 74 |
+| SIDE EFFECT | Each status on a corp wedge deals 1 | deals 2 | 64 | 74 |
+| INCUBATE | Virus on corp wedges does not fade | grows by 1 each turn | 62 | 73 |
+| CARRIER | A breaking wedge passes its virus on | passes it on +1 | 63 | 73 |
+| DEADLINE | Late actions +1 | +2 | 61 | 73 |
+| AMPLIFIER | Your statuses +1 | +2 | 65 | 73 |
+| DEEPSCAN | Shows where the needles land next turn | and 1 more card each turn | 59 | 70 |
+
+- **The bigger number alone does next to nothing** (tested: 0 to 4 points, but for CAPACITOR). Cost 0 is worth about 9 points, drawing a card 2 to 4 more.
+- **Today each of them makes the deck worse** than not having it, by 5 to 11 points.
+- Good as they are, leave them: WIDEBAND, FOCUS, REFLECT, OVERDRAW, BLAST, NUDGE, BELT, BATTERY, MARK.
+- Left out: SOLDER, LIFELINE, FEEDBACK. They stay at or under 70% even so.
+
+### 3 Why level 1 is so hard
+- The deck is the bare starting one, there is no talent and no implant. At level 2 one street's stickers, its implants and a talent are there: 76%.
+- Most are lost in ordinary fights, above all FIREBREAK (44 of 263) and SEPSIS (21 of 264). But an elite or a rack is lost more often when it comes, up to 8 of 19 (ISOLATION).
+- By operative: GUNNER 38%, FIXER 47%, HACKER 52%, SAPPER 54%.
+
+| One number, first street only | 60 campaigns | 75 others | Together |
+|---|---|---|---|
+| As it is | 36 | 48 | **43** |
+| Elites and racks: 1 less health per wedge | 48 | 57 | **53** |
+| **Elites and racks: 2 less** | 57 | 62 | **60** |
+| Every fight: 1 less | 69 | 68 | **69** |
+| Enrage 2 turns later | 52 | - | - |
+| One more signature sticker in the deck / two | 47 / 56 | - | - |
+
+A player who takes sensibly stands higher than this bot: 67% at level 1 already without any change.
+
+### What I would do
+1. Level 1: elites and racks 2 less health on the first street of a campaign.
+2. The eight goods: cost 0 and draw 1, and the "Would" column only for CAPACITOR. That is one rule instead of eight, and it takes away the trap that the dearest ware harms. I have not measured this exact mix.
+3. Not chase 8 to 10 points in the shop. A street brings about one good purchase into a deck of 12 to 25 cards, so single goods cannot carry that much.
+
+### For you to decide
+- Shall the first-street help also hold for a recruit's first street later in the campaign? I measured only the first of a campaign.
+- Which of 1 and 2 shall I build?
+
+**How far to trust it:** this is a bot that looks one turn ahead and plays powers on sight, not a player. The order of the goods is firmer than the figures. To repeat it: `lab/` on this branch (a patch on `b18919c40`, lab only).
+
 ## Your six last things are built: `2b36451e7` on `claude/helper-fight`, one commit on `698f7e752`
 
 | Point | Now |
