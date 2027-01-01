@@ -28,7 +28,7 @@ uniform float burn_wide = 2.0; // the soot reaches so far (shares of the dent)
 float rb_burned(vec3 p, float rough) {
 	float most = 0.0;
 	for (int i = 0; i < DENTS; i++) {
-		if (dents[i].w > 0.0 && dent_ways[i].w > 1.5) most = max(most, 1.0 - distance(p, dents[i].xyz) / (dents[i].w * burn_wide * (0.6 + 0.6 * rough)));
+		if (dents[i].w > 0.0 && dent_ways[i].w > 1.5) most = max(most, 1.0 - distance(p, dents[i].xyz) / (dents[i].w * burn_wide * (0.88 + 0.24 * rough)));
 	}
 	return most;
 }

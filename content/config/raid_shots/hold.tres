@@ -87,7 +87,7 @@ numbers = Dictionary[StringName, float]({
 &"SPLASH_LEAPS": 0.16,
 &"SPLASH_STAYS": 2.2,
 &"SPLASH_SINKS": 0.9,
-&"BURN_WIDE": 2.0,
+&"BURN_WIDE": 1.6,
 &"SHY_MOST": 3.0,
 &"SHY_FROM": 64.0,
 &"SHY_DEEP": 32.0,
