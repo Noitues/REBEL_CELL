@@ -1,5 +1,16 @@
 # Reports of group "answer", newest first
 
+## For 37: `b24056d47`, your four points on top of `60d34f0e3`. Raid set and pre-check are running on it, results follow here
+
+All pairs in `films/evening35/` are new (left `0ba4a5a98`, right `b24056d47`), same names.
+
+- **a. The yellow note** keeps off the places they come for, their names and hearts, as long as another side of the site is free: `9_sent_far_off_jam_5_to_3`. A test points at every site of both raids.
+- **b. 1ST, 2ND, 3RD** in lighter red pencil, half as large again: `2b_numbers`. A bare number is now only the group that comes in.
+- **c. TALLOW is whole** on the photo (`9_sent_to_hq_roadblock_3_to_4`). A long name is written smaller; tested with every callsign of the roster.
+- **d. `test_no_small_mark_lies_on_a_beacon`** shows its case again and passes: three kinds without room are set on six corners whose lower side a light takes. It no longer depends on recorded moments.
+
+The wide run on `60d34f0e3` was stopped for this hash: 12 of 65 scripts done, no failure.
+
 ## Evening 35, the raid's four points: built, `60d34f0e3` (on `0ba4a5a98`). Raid set and pre-check are running, results follow here
 
 Pairs (left before, right now) in `films/evening35/`. Stills, no films.
