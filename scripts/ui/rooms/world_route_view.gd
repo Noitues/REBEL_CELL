@@ -22,12 +22,19 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	_words = RoomWords.new(overlay)
 	overlay.add_child(_words)
 	overlay.covers = ground().boards_px
+	overlay.signs = ground().signs_px
 	node_confirmed.connect(_words.take)
 	_offer(options)
 
 
 func _offer(options: Array) -> void:
 	ground().offered = Array(options.map(func(id: Variant) -> String: return String(data.rooms()[id]["bay"])), TYPE_STRING, &"", null)
+
+
+## Kinds of rooms the player has not been in yet: kind -> a line under their word.
+func new_to_player(notes: Dictionary) -> void:
+	_words.notes.assign(notes)
+	_words.queue_redraw()
 
 
 ## The rooms say what they are on stickers (`RoomWords`), not on tags.

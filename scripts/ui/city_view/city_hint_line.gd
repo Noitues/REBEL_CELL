@@ -12,6 +12,8 @@ const HIGH := 30.0
 const DEEP := 14.0
 const GAP := 8.0
 const CLEAR := 7.0
+## The arrow is broad and has a head: it goes so far round a name, if there is a way.
+const NAME_AIR := 14.0
 ## The arrow is at least so long.
 const SHORT := 24.0
 
@@ -20,10 +22,11 @@ const SHORT := 24.0
 ## `goals` are the coins that can be pointed at, `coins` all there are, `radius` how large one is; `signs`: what else may never be crossed;
 ## `names`: what is written beside the coins, kept clear of while it can be.
 static func lay(at: Vector2, wide: float, goals: Array[Vector2], coins: Array[Vector2], radius: float, names: Array[Rect2] = [], signs: Array[Rect2] = []) -> PackedVector2Array:
-	for strict: bool in [true, false]:
+	for air: float in [NAME_AIR, 0.0, -1.0]:
 		var kept := signs.duplicate()
-		if strict:
-			kept.append_array(names)
+		if air >= 0.0:
+			for n in names:
+				kept.append(n.grow(air))
 		for lift in LIFTS:
 			var here := at + Vector2(0, lift)
 			var text := Rect2(here.x, here.y - HIGH, wide, HIGH + DEEP)

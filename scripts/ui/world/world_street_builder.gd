@@ -390,7 +390,7 @@ func _sign(s: Dictionary) -> void:
 	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5 * bu
 	var tex: Dictionary = s["tex"]
 	signs.append({"id": String(s["id"]), "uid": key, "words": " ".join([tex.get("word", ""), tex.get("sub", ""), tex.get("ad", "")]).to_upper(), "u": at.x, "up": at.y,
-		"wide": half.x * 2.0, "high": half.y * 2.0, "node": hold.get_node("sign_" + String(s["id"]))})
+		"wide": half.x * 2.0, "high": half.y * 2.0, "shop": shop, "node": hold.get_node("sign_" + String(s["id"]))})
 	var tint := _color_of(s)
 	var told := _toned(tint, s, signs[-1]["words"])
 	((signs[-1]["node"] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(told, 0.0 if told == tint else 1.0))
@@ -438,6 +438,19 @@ func boards_at() -> Array[PackedVector3Array]:
 	var out: Array[PackedVector3Array] = []
 	for b: Array in boards:
 		out.append((b[0] as Node3D).global_transform * (b[1] as PackedVector3Array))
+	return out
+
+
+## The corners of every lit sign on a wall, in the world (the shops' own fronts are none).
+func signs_at() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	for s in signs:
+		var node := s["node"] as MeshInstance3D
+		if node == null or not node.is_inside_tree() or bool(s["shop"]):
+			continue
+		var box := node.get_aabb()
+		var z := box.get_center().z
+		out.append(node.global_transform * PackedVector3Array([Vector3(box.position.x, box.position.y, z), Vector3(box.end.x, box.position.y, z), Vector3(box.end.x, box.end.y, z), Vector3(box.position.x, box.end.y, z)]))
 	return out
 
 

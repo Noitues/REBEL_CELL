@@ -23,6 +23,8 @@ signal stands
 const LEFT_IN_ROOM: Array[String] = [BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE]
 ## The signs of the street come in once it stands (s).
 const SIGNS_S := 0.2
+## What an elite is, in a line at its window, until one was fought (its pay: `FwSeamConfigData.elite_win_credits`, an implant with the reward).
+const ELITE_NOTE := "Harder. More credits and an implant."
 
 var view: WorldRouteView = null
 var passage: RoomPassage = null
@@ -75,6 +77,7 @@ func show_run(gs: BCampaignSession) -> bool:
 		if not _open(now, key):
 			return false
 	run = now
+	view.new_to_player({CityMapOverlay.KIND_ELITE: ELITE_NOTE} if now.elite_new else {})
 	_left_screen = _screen
 	_screen = gs.c.screen
 	if not run.in_room:

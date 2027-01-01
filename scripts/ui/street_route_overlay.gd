@@ -25,6 +25,8 @@ const ARROW_TRIES := 41
 const ARROW_AIR := 8.0
 ## Kept free beside it for the word that says what it is (`RoomWords`), px.
 const ARROW_WORD := 180.0
+## A word that moves less than this is where it was (px): it only answers the pointer.
+const SAID_MOVES := 6.0
 const HEAD_PX := 20.0
 const SHAFT_PX := 64.0
 const WORD_BACK := 30.0
@@ -65,6 +67,8 @@ var lit_all := false
 var dots := false
 ## How far the whole run is in the picture (0 to 1): then the signs are larger.
 var spread := 0.0
+## What is written at the rooms (`RoomWords`), px: the arrow keeps clear of it.
+var said: Array[Rect2] = []
 ## The usable area (px in this control): the frame minus the HUD, legend and ROUTE window; the pencil clips to it and the arrow
 ## stands on its border. `avoid` are the UI rects the wax must keep clear of.
 var usable: Rect2 = Rect2()
@@ -100,6 +104,8 @@ var target_left := false
 var behind := Callable()
 ## Gives what hangs before the paths, as outlines in px: a line goes on behind them. None: nothing does.
 var covers := Callable()
+## Gives the lit signs on the walls, as outlines in px: the arrow lies on none while there is another place.
+var signs := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -878,6 +884,17 @@ func _lay_target() -> void:
 	_lay_arrow(tid, kk)
 
 
+## What is written at the rooms lies at `rects` now (px): the arrow makes room when that is somewhere else than before.
+func keep_clear_of(rects: Array[Rect2]) -> void:
+	var same := rects.size() == said.size()
+	for i in rects.size() if same else 0:
+		same = same and rects[i].position.distance_to(said[i].position) < SAID_MOVES and rects[i].size.distance_to(said[i].size) < SAID_MOVES
+	if not same:
+		said = rects
+		if _arrow_mark != null:
+			_lay_arrow(StreetRouteRules.target_of(data.run_graph), k())
+
+
 func _lay_arrow(tid: String, kk: float) -> void:
 	var show_it := _arrow_k > 0.001 and usable.size.x > 0.0 and not intro
 	var box := rig.room_box_px(tid)
@@ -893,9 +910,11 @@ func _lay_arrow(tid: String, kk: float) -> void:
 		e = TargetEdgeMarker.edge_point(usable, cc + d * usable.size.length(), margin)
 	var at: Vector2 = e["at"]
 	var dir: Vector2 = e["dir"]
-	var wsize := _arrow_word.global_rect().size
+	var written := _arrow_word.global_rect()
+	var wsize := written.size
+	var off := written.position - _arrow_word.global_position  # its letters do not begin where it stands
 	at += _clear_of_rooms(Rect2(at, Vector2.ZERO).expand(at - dir * (SHAFT_PX + WORD_BACK) * kk).grow_individual(0.0, wsize.y * 0.5, 0.0, wsize.y * 0.5)
-		.merge(Rect2(at - dir * (SHAFT_PX + WORD_BACK) * kk - wsize * 0.5, wsize)), absf(dir.x) >= absf(dir.y))
+		.merge(Rect2(at - dir * (SHAFT_PX + WORD_BACK) * kk - wsize * 0.5 + off, wsize)), absf(dir.x) >= absf(dir.y))
 	var tail := at - dir * SHAFT_PX * kk
 	_arrow_mark.clear()
 	for s in PencilShapes.arrow(PackedVector2Array([tail, tail.lerp(at, 0.5), at]), HEAD_PX * kk, ARROW_SEED):
@@ -909,18 +928,25 @@ func _lay_arrow(tid: String, kk: float) -> void:
 	_arrow_word.modulate.a = _arrow_k
 
 
-## How far the arrow with its word (`mark`) moves along its edge of the frame, up and down or (`upright` false) sideways, to lie on no room one can choose:
-## the shortest way, up or left first; zero when there is no free place.
+## How far the arrow with its word (`mark`) moves along its edge of the frame, up and down or (`upright` false) sideways, to lie on no room one can choose
+## and, where there is such a place, on no lit board either: the shortest way, up or left first; zero when there is no free place.
 func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 	var rooms: Array[Rect2] = []
 	for id: String in state["options"]:
-		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k()))
+		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k() if said.is_empty() else 0.0))
+	rooms.append_array(said)
 	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
-	for i in ARROW_TRIES:
-		var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
-		var there := Rect2(mark.position + by, mark.size)
-		if (i == 0 or usable.encloses(there)) and not rooms.any(func(b: Rect2) -> bool: return b.intersects(there)):
-			return by
+	var boards: Array[Rect2] = []
+	for from: Callable in [covers, signs]:
+		if from.is_valid():
+			for board: PackedVector2Array in from.call():
+				boards.append(_box_of(board))
+	for taken: Array[Rect2] in ([rooms + boards, rooms] as Array[Array]):
+		for i in ARROW_TRIES:
+			var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
+			var there := Rect2(mark.position + by, mark.size)
+			if (i == 0 or usable.encloses(there)) and not taken.any(func(b: Rect2) -> bool: return b.intersects(there)):
+				return by
 	return Vector2.ZERO
 
 

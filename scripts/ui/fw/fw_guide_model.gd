@@ -76,15 +76,16 @@ static func anchor(at: String, s: FwState, c: FwContent, centre: Vector2, r0: fl
 		"forecast":
 			return _struck(s, c, centre, lerpf(r0, r1, NUMBER_K))
 		"needle":
-			return Vector2(centre.x, centre.y - r1 - NEEDLE_R_PAD)
+			var on: Dictionary = FwGuide.step(s, c)  # the needle over the wedge the next line speaks of
+			return wedge_point(s.pos(int(on["i"]), c.cfg) if on.has("i") else 0, centre, r1 + NEEDLE_R_PAD)
 		"taken":
-			return _wedge_where(s, c, centre, mid_r, func(i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_PLAYER and _was_corp(s, c, i))
+			return _wedge_where(s, c, centre, mid_r, at, func(i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_PLAYER and _was_corp(s, c, i))
 		"corp":
-			return _wedge_where(s, c, centre, mid_r, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_CORP and w.t == "ATTACK")
+			return _wedge_where(s, c, centre, mid_r, at, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_CORP and w.t == "ATTACK")
 		"defend":
-			return _wedge_where(s, c, centre, mid_r, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_PLAYER and w.t == "DEFEND")
+			return _wedge_where(s, c, centre, mid_r, at, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_PLAYER and w.t == "DEFEND")
 		"wheel":  # one of theirs that is still to be taken, not the count in the hub
-			return _wedge_where(s, c, centre, mid_r, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_CORP)
+			return _wedge_where(s, c, centre, mid_r, at, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_CORP)
 	return centre
 
 
@@ -115,8 +116,14 @@ static func _was_corp(s: FwState, c: FwContent, i: int) -> bool:
 	return (c.enemies[s.enemy_id] as FwEnemyData).layout_owner[i] == FwFight.OWNER_CORP
 
 
-static func _wedge_where(s: FwState, c: FwContent, centre: Vector2, r: float, pred: Callable) -> Vector2:
+## Of the wedges `pred` takes the one nearest to the note: the pencil crosses as little of the wheel as it can.
+static func _wedge_where(s: FwState, c: FwContent, centre: Vector2, r: float, at: String, pred: Callable) -> Vector2:
+	var note := FwGuideOverlay.rect_for(at)
+	var from := Vector2(note.get_center().x, note.end.y)
+	var best := centre
 	for i in range(s.wedges.size()):
 		if pred.call(i, s.wedges[i]):
-			return wedge_point(s.pos(i, c.cfg), centre, r)
-	return centre
+			var there := wedge_point(s.pos(i, c.cfg), centre, r)
+			if best == centre or there.distance_to(from) < best.distance_to(from):
+				best = there
+	return best

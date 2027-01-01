@@ -34,6 +34,18 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — The first hour asks for nothing a newcomer cannot know or pay
+- **Why:** the first hour was played by mouse from the title to the doctrine after the first raid; the orchestrator ruled on the list that came of it.
+- **Rules, for a campaign in the city that begins now** (`BCampaignSession.plain_start`; the save says it as `plainStart`, a save without the word is played on as it was):
+  - The first choice of a raid upgrade offers only those in `RaidBAfterData.first_words`; there each says a plain sentence in place of its rule. Later choices are dealt and worded as before.
+  - One of the stolen goods at least costs no more than the cell has: when all are dearer, the cheapest goes for what there is. Somebody new does not count as goods.
+  - The guided fight begins with the health of every other fight (`FwSeamConfigData.integrity_scale`), practice too.
+- **Pages:** one thing in the stash is chosen from the start; goods that are too dear are grey and not struck; no ring on the counter's box; HQ and CREW are not there before the first operative is chosen; the raid's bar is called EVIDENCE.
+- **Words:** a place that was never ours says in one line what it brings (`CityCampaign.BRINGS`, after the raid's book), an elite in one line what it is, until one was fought. The deck is called DECK. Out: SLAP STACK, NODE 1 ROUTER, SERVER RACK > BANK, the line about the elite pool. TO THE POSTS stays.
+- **In the raid pictures only** ("no hints in the raid", 29 December; the orchestrator agreed): START is white until something was placed or the pointer goes to it, and until then the cards that can be taken carry the `ChoiceMark`; the sign of RUBBLE and GRIDLOCK, when one is kept, carries one of theirs with a bead for every step it is held there. A roadblock's sticker would be wrong: rubble gives none.
+- **Kept clear:** TARGET lies on no lit sign and no word at a room, the arrows from our house over no place's name; the top needle's ×2 stands beside the needle, not behind the screen's edge.
+- **Guide's note:** it lifts and takes a press only while a press goes on to a next line.
+
 ### 2026-12-31 — Raid board: foam that reads as foam
 - Foam is round bubbles in clusters on greater heads, pale mint on top, with flat tongues at its edges. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
 - It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
@@ -22470,6 +22482,13 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Rooms.** Goods on both sides again, darker. An elite's cage is as high as its room, with what is in it.
 - **HQ climb.** Rooms far off show a small sign instead of a white dot; a power's name moves up or down until it touches no window.
 - **Tests changed on purpose:** the sign on the window's edge (was: beside it), the sticker touching its own window (was: covering nothing), FIGHT after the first press (was: GO IN), the elite's cage height. New: the light of the choices, one sword where we are.
+## 2026-12-31: One pencil mark, one target (firstnight, after a blind critic)
+- New campaign: the red line from the ringed window ends on that part of the tower, with a short tick; the photo is taken from further away, so that it is seen to be the tower; the folder has a crease, worn edges and the ring of a cup.
+- Guided fight: a play's line goes over its card to the one wedge that is meant; the last line points at a wedge of theirs, not at the count; the mouse stands at the new card, touches it, and comes only when the lines are read.
+- While a card is held in free play the guide says nothing (SKIP GUIDE stays). In a forced step note and line stay, they say where the held card goes.
+- Wedges where a RANGE changes nothing have no outline and are less dark than those it cannot go on.
+- After a second hour with Ursa: the note stands right of the wheel for the needle, a wedge that was taken and DEFEND, left of it for what is theirs; its line goes to the matching wedge nearest to it. The needle's line points at the needle over the wedge the next line speaks of, no longer always at the top one.
+- FOR THIS RAID: how many roadblocks and traps are bought, and NOT ENOUGH CREDITS, stand right of the cards; before, they lay under the signs HQ, MARKET and CREW.
 ## 2026-12-31: English, mouse and keyboard only: translation and gamepad are out of the code (designer 2026-12-30)
 - "no gamepad support and no other language but english support". Taken out in one go by `tools/cleanup/english_keyboard.py`: the word list (`strings.csv`), `TextDb`, `tr()` and its marks, the Language tab, pad input, glyphs and prompts, their tests. Every word stands where it is said, as the player read it before; the content's words come from the content (`ContentText`), so the importer writes sticker and Integrity itself.
 - Keyboard keys, their hints and their rebinding stay. An old settings file may still hold a language or a glyph set: it is read without a complaint and not written again.

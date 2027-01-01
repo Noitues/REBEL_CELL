@@ -345,6 +345,16 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	_game.refresh()
 	view._buy(1)
 	assert_eq(RaidBBag.count(g, "JAM"), 0, "grey: not enough credits")
+	var says := pile.lines()
+	assert_eq(says[-1], "NOT ENOUGH CREDITS")
+	for i in says.size():
+		var at := pile.get_global_transform() * (pile.lines_at(says.size()) + Vector2(0.0, i * RaidPieces.LINE))
+		var line := Rect2(at - Vector2(0.0, view.look.text_name), Vector2(Palette.display().get_string_size(says[i], HORIZONTAL_ALIGNMENT_LEFT, -1, view.look.text_name).x, view.look.text_name))
+		for good in view.hand.goods:
+			assert_false(line.intersects(good.get_global_rect()), says[i])
+		for sign_name: StringName in [&"pieces", &"defend"]:
+			if _page().sign_of(sign_name) != null:
+				assert_false(line.intersects(_page().sign_of(sign_name).get_global_rect()), says[i])
 	pile.card_of(RaidBShop.ROADBLOCK).pressed.emit()
 	assert_eq(g.c.credits, cost)
 	assert_false(pile.card_of(RaidBShop.ROADBLOCK).visible)

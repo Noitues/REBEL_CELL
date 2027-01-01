@@ -20,9 +20,15 @@ const AFAR := 0.54
 ## Past the pencil's ring round the last room, in widths of its window.
 const AIR_TARGET := (StreetRouteOverlay.LOOP_AIR - 1.0) * 0.5
 const PAGE_H := 720.0
+## A line by hand under a sticker: its lettering in letters of the word, and its air to it.
+const NOTE := 0.62
+const NOTE_AIR := 0.25
+const RIM := 7
 
 ## Rooms that say something of their own: id -> word.
 var own: Dictionary[String, String] = {}
+## Kinds of rooms that are new to the player: kind -> a line under their sticker.
+var notes: Dictionary[String, String] = {}
 ## Who waits in a room: id -> name (`WorldRouteView.name_enemies`).
 var names: Dictionary[String, String] = {}
 var _overlay: StreetRouteOverlay = null
@@ -87,20 +93,65 @@ func _process(_delta: float) -> void:
 			seen.append(id)
 	var fits := _choose_sides(seen, k)
 	var worn: Dictionary[String, Rect2] = {}
+	var said: Array[Rect2] = []
 	for id in seen:
 		var s: VinylSticker = _words[id]
-		var box := _box(id, float(_sides[id]), k)
+		var box := _clear(_box(id, float(_sides[id]), k))
 		s.place_center(box.get_center() / k)
 		s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus or id in fits else 1.0 - _overlay.spread  # over the whole run a word without room is not said
 		if s.modulate.a > 0.5:
 			worn[id] = box
+			said.append(box)
+			var line := _note_of(id)
+			if line.has_area():
+				said.append(Rect2(line.position * k, line.size * k))
 	_overlay.wear(worn)
+	_overlay.keep_clear_of(said)
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
 		_hot = _overlay.focus
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.HOVER)
+	queue_redraw()
+
+
+## The lines under the words of rooms new to the player; none over the whole run.
+func _draw() -> void:
+	for id: String in _words:
+		var box := _note_of(id)
+		if box.has_area():
+			var px := _note_px()
+			var at := box.position + Vector2(0, px)
+			draw_multiline_string_outline(Palette.hand(), at, notes[_overlay.kind_name(id)], HORIZONTAL_ALIGNMENT_LEFT, box.size.x, px, -1, RIM, Palette.VINYL_EXTRUDE)
+			draw_multiline_string(Palette.hand(), at, notes[_overlay.kind_name(id)], HORIZONTAL_ALIGNMENT_LEFT, box.size.x, px, -1, Palette.STICKER_SAFE)
+
+
+func _note_px() -> int:
+	return roundi(LETTERS * _overlay.size.y / PAGE_H * NOTE)
+
+
+## Where the line under the word of room `id` is written, in this node's own px; without area where there is none. It never runs over the window.
+func _note_of(id: String) -> Rect2:
+	var s: VinylSticker = _words[id]
+	var note := String(notes.get(_overlay.kind_name(id), ""))
+	if note == "" or not s.visible or _overlay.spread > 0.5:
+		return Rect2()
+	var px := _note_px()
+	var box := s.get_transform() * s.body_rect
+	var at := Vector2(box.position.x, box.end.y + px * NOTE_AIR)
+	var wide := (_overlay.size.x if float(_sides.get(id, 1.0)) > 0.0 else _overlay.rig.room_box_px(id).position.x) / scale.x - at.x
+	return Rect2(at, Vector2(wide, Palette.hand().get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y))
+
+
+## `box` of a word, moved down until PAUSE, HQ and CREW are free.
+func _clear(box: Rect2) -> Rect2:
+	var tabs := WorldPanels.layer().tabs
+	if not tabs.is_visible_in_tree():
+		return box
+	var there := get_global_transform().affine_inverse() * tabs.get_global_rect()
+	there = Rect2(there.position * scale, there.size * scale)
+	return Rect2(Vector2(box.position.x, there.end.y), box.size) if box.intersects(there) else box
 
 
 ## Where the sticker of room `id` lies on `side` of its window, stickers `k` large (px).

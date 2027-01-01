@@ -840,7 +840,7 @@ func _deck_and_back(o: BOperativeState) -> void:
 	_back_sticker(true)
 	if not decks:
 		return
-	var dk: VerbSticker = BVerb.sticker("Slap Stack", VerbSticker.Fill.YELLOW, 15.0, 0.0)
+	var dk: VerbSticker = BVerb.sticker("Deck", VerbSticker.Fill.YELLOW, 15.0, 0.0)
 	dk.name = "DeckSticker"
 	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))
 	var oid: int = o.id

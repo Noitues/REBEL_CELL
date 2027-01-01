@@ -430,13 +430,14 @@ func bench_classes(op: BOperativeState) -> PackedStringArray:
 
 
 ## FWB36 (engine v25): the guided first fight on the four-wedge side, before the street's first room. The street was just made.
-func start_guided() -> Dictionary:
+## `whole`: with the health of every other fight, not with the engine's own for this one.
+func start_guided(whole: bool = false) -> Dictionary:
 	var op: BOperativeState = runner()
 	if fw_seam == null:
 		fw_seam = FwSeamConfigData.shipped()
 	if fw_content == null:
 		fw_content = FwContent.shared()
-	fw = FwStreetAdapter.start_guided(op, c.seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content)
+	fw = FwStreetAdapter.start_guided(op, c.seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, whole)
 	guided = true
 	c.fight = null
 	fs = null

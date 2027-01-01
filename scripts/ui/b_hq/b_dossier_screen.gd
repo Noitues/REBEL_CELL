@@ -900,7 +900,7 @@ func _cell_pages() -> void:
 		if String(s.get("state", "")) == "claimed":
 			claimed += 1
 	var ry: float = PAGE_PAD.y + HEAD_H
-	ry = _line(rp, "SLAP STACK: %s" % Counted.of(stack, "sticker"), ry)
+	ry = _line(rp, "DECK: %s" % Counted.of(stack, "sticker"), ry)
 	if not gs.old_raid_out:
 		ry = _line(rp, "ARMORY: %s" % Counted.of(weapons, "weapon"), ry)
 	_cell_wide(rp, ry + 10.0)

@@ -2061,6 +2061,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_plain_start.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_first_start.gd": {
 			"seconds": 30.0,
 			"tier": "fast"

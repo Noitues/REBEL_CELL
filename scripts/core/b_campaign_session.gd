@@ -96,6 +96,10 @@ var left_old_raid: bool = false
 ## pays them, talents that do nothing any more are not offered. Set by `RaidBAfterData.upgrades_won` for a campaign in the city that begins now; the save says
 ## it (format 15), and an older one is played on as it was.
 var old_raid_out: bool = false
+## The first hour asks for nothing a newcomer cannot know or pay: the first raid upgrades are plain ones, one of the stolen goods is within the cell's
+## credits, the guided fight has the health of every other one. On for a campaign in the city that begins now; the save says it, one without the word is
+## played on as it was.
+var plain_start: bool = false
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -182,6 +186,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
 		g.old_raid_out = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
+		g.plain_start = true
 	C.junk_glitch = g.cc.junk_glitch  # V58c: the fights of this session play its junkGlitch (apply_levers keeps it in step)
 	g.sync_talent_levers()
 	if g.paired():
@@ -797,6 +802,7 @@ func restart() -> Variant:
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
 	g2.old_raid_out = old_raid_out
 	g2.deal_power_hack(power_hack)
+	g2.plain_start = plain_start
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
 	g2.goods_step()
@@ -1630,7 +1636,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 		ss.supply_offer(o)
 	elif guided_first and not guided_done and fw_perks():  # FWB36: the first street only, the four-wedge fight only
 		guided_done = true
-		ss.start_guided()
+		ss.start_guided(plain_start)
 	return _ok()
 
 
@@ -1703,6 +1709,22 @@ func roll_netrun_reward() -> void:
 		cut[cut.size() - 1] = op_e
 	for e in cut:
 		c.nr.append(e)
+	if plain_start:
+		_within_reach()
+
+
+## One of the stolen goods at least costs no more than the cell has: when all are dearer, the cheapest (the first of them) goes for what there is. Somebody
+## new is no goods, unless there is nothing else.
+func _within_reach() -> void:
+	var goods: Array = c.nr.filter(func(e: Dictionary) -> bool: return String(e["kind"]) != "op")
+	if goods.is_empty():
+		goods = c.nr
+	var least: Dictionary = {}
+	for e: Dictionary in goods:
+		if least.is_empty() or int(e["price"]) < int(least["price"]):
+			least = e
+	if not least.is_empty() and int(least["price"]) > c.credits:
+		least["price"] = maxi(c.credits, 0)
 
 
 func _nr_entry(pool: String) -> Dictionary:
@@ -1811,8 +1833,11 @@ func _nr_move(a: String, b: String) -> Dictionary:
 				if not bool(r["ok"]):
 					return r
 			"upg":
+				var own: int = _ws_price(String(e["id"]).get_slice(":", 0), "")
+				c.credits += maxi(own - price, 0)  # the workshop takes its own price; the page may ask less
 				var r2: Dictionary = ws_move(String(e["id"]))
 				if not bool(r2["ok"]):
+					c.credits -= maxi(own - price, 0)
 					return r2
 		_close_nr()
 		return _ok()

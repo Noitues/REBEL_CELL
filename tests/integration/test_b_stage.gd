@@ -157,10 +157,9 @@ func test_nothing_lies_over_what_a_store_sells() -> void:
 	await _play_to("safe")
 	var v := _game.view as BOfferView
 	await get_tree().process_frame
-	var hit := (v.find_child("BoxHit", true, false) as Control).get_global_rect()
-	for b: Button in v.find_children("Move_*", "Button", true, false):
-		if b.is_visible_in_tree() and not v.get_node("SeamCounter").is_ancestor_of(b):
-			assert_false(hit.intersects(b.get_global_rect()), "%s can be pressed" % b.name)
+	var box := v.find_child("StashBox", true, false) as Control
+	for c: Control in [box] + box.find_children("*", "Control", true, false):
+		assert_eq(c.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the box is only looked at: %s" % c.name)
 
 
 ## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.

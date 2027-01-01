@@ -75,7 +75,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
-		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
+		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "plainStart": 1 if gs.plain_start else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
 		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from, "powerHack": 1 if gs.power_hack else 0}
 
 
@@ -142,6 +142,7 @@ static func _load(d: Variant, K: TakeoverContent, RK: RaidContent, city_maker: C
 			int(d.get("signatureDraft", 0)) == 1, nf, goods_from == 0)  # FWB14: a save without the key was played before drafting
 	gs.guided_first = int(d.get("guidedFirst", 0)) == 1  # FWB36: a save without the key had no guided fight
 	gs.old_raid_out = int(d["version"]) >= 15 and int(d.get("raidUpgrades", 0)) == 1
+	gs.plain_start = int(d.get("plainStart", 0)) == 1  # a save without the key began with any three upgrades, dear goods and 5 health in the guided fight
 	gs.fw_goods_from = goods_from
 	gs.deal_power_hack(int(d.get("powerHack", 1)) == 1)  # a save without the key had it
 	gs.c.fw_goods = false

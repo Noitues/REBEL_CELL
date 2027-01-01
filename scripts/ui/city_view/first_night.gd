@@ -24,6 +24,8 @@ const POWERS := 5
 ## Farther than any district (metres).
 const FAR := 9000.0
 const HAND_UNDER := 210.0
+## How an arrow to a place may be bent, the first that runs over no name.
+const BENDS: Array[float] = [1.0, 2.0, 0.0, -1.0]
 
 ## Tests and labs: played whatever the look data says.
 static var forced := false
@@ -362,11 +364,8 @@ func _ways_out() -> void:
 		_view.moves.put("lamp%d" % id, k)
 		lamps.append(Vector4(_stage.at(id).x, _stage.at(id).y, _stage.look.lamp_reach, k))
 		var to := _stage.pixel(_stage.at(id))
-		var way := home.direction_to(to)
-		var a := home + way * look.line_off
-		var b := to - way * look.line_off if way.x > 0.0 else to + look.line_over  # a place's name stands to its right: from there it comes in over it
 		if _gone(look.lines) > 0.0:
-			_pencil.stroke("way%d" % id, [_arrow(a, b)], GreasePencilMark.Ink.PLAN, _gone(look.lines), 0.0, false, id)
+			_pencil.stroke("way%d" % id, [_way(home, to, _view.marks.names())], GreasePencilMark.Ink.PLAN, _gone(look.lines), 0.0, false, id)
 	_view.marks.veiled = veiled
 	_view.marks.visible = true
 	_view.marks.queue_redraw()
@@ -387,12 +386,32 @@ func _ring_end() -> float:
 	return far
 
 
-## An arrow from `a` to `b`, bent upwards.
-func _arrow(a: Vector2, b: Vector2) -> PackedVector2Array:
+## The arrow from our house at `home` to the place at `to`. A place's name stands to its right: from there it comes in over it, or else under it, bent so
+## that it runs over none of the `names` if it can.
+func _way(home: Vector2, to: Vector2, names: Array[Rect2]) -> PackedVector2Array:
+	var way := home.direction_to(to)
+	var a := home + way * look.line_off
+	var ends: Array[Vector2] = [to - way * look.line_off]
+	if way.x <= 0.0:
+		ends = [to + look.line_over, to + look.line_over * Vector2(1, -1)]
+	var first := PackedVector2Array()
+	for b in ends:
+		for bend in BENDS:
+			var out := _arrow(a, b, bend)
+			if not names.any(func(n: Rect2) -> bool: return Array(out).any(func(p: Vector2) -> bool: return n.has_point(p))):
+				return out
+			if first.is_empty():
+				first = out
+	return first
+
+
+## An arrow from `a` to `b`, bent upwards, `bend` times as far as the look data says (below 0: downwards).
+func _arrow(a: Vector2, b: Vector2, bend: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var side := (b - a).orthogonal() * look.line_bend
 	if side.y > 0.0:  # upwards, off the names
 		side = -side
+	side *= bend
 	for i in 13:
 		var k := i / 12.0
 		out.append(a.lerp(b, k) + side * sin(k * PI))
