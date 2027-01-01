@@ -22610,4 +22610,4 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **White verbs (the ways out: LEAVE, OVERVIEW, SKIP, BACK) never shine**, not even in passing. Pink and yellow ones still do.
 - A photo at a place of ours hangs on the sign's left where a deeper site has its name on the right: a name wins.
 - A room in the street still wants two presses. In a campaign's first street the room that is chosen carries the sign of a choice, beating, until one was gone into.
-- Somebody new who costs nothing has $0 under TAKE. The first-aid kit gives no "+0": its heart is pale and the number is gone.
+- On the stolen goods' page whatever costs nothing says $0, somebody new too (orchestrator; until now what is given had no price there). The first-aid kit gives no "+0": its heart is pale and the number is gone.

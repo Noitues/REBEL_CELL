@@ -157,10 +157,11 @@ func test_the_netrun_complete_page_is_the_stolen_documents() -> void:
 	BView.free_buried()
 
 
-func test_the_stolen_goods_cost_red_dollars_and_what_is_given_has_no_price() -> void:
+func test_the_stolen_goods_cost_red_dollars_and_what_costs_nothing_says_0() -> void:
 	var g := _session()
 	g.c.credits = 500
 	g.roll_netrun_reward()
+	g.c.nr[0]["price"] = 0
 	var v := BNetrunRewardView.new()
 	v.size = Vector2(1280, 720)
 	add_child_autofree(v)
@@ -168,10 +169,7 @@ func test_the_stolen_goods_cost_red_dollars_and_what_is_given_has_no_price() -> 
 	for i in g.c.nr.size():
 		var price := int((g.c.nr[i] as Dictionary)["price"])
 		var shown := v.find_child("Offer_%d" % i, true, false).find_child("Price", true, false) as Label
-		if price > 0:
-			assert_eq(shown.text, "$%d" % price)
-		else:
-			assert_null(shown, "offer %d is given: no price" % i)
+		assert_eq(shown.text, "$%d" % price)
 	BView.free_buried()
 
 
