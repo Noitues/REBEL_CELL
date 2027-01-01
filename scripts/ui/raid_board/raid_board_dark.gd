@@ -189,6 +189,8 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			var there := _takes * clampf(on.distance_to(view.model.corners[_corner]) * EDGE / maxf(_far, 1.0), 1.0 / _n(&"DARK_STEPS"), 1.0) if not view.at_event() else _takes
 			view.marks.hits.meet(line[i], there, view.marks.spots().get(line[i], on))
 			_torches[line[i]] = _takes + _n(&"BLACK") + minf(_n(&"TORCH_APART"), _n(&"TORCH_ALL") / line.size()) * i
+		if view.at_event():
+			_search_early(line)
 		_line = [] if view.at_event() else line
 		_tell()
 		if view.at_event():
@@ -196,6 +198,20 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			view.stage.add_to_city(_lamps)
 			var at := view.stage.props.sign_at("DARK%d" % _corner)
 			view.stage.props.debris.sparks(at if at != Vector3.INF else view.stage.props.world(view.model.corners[_corner]), SPARKS, Vector3.ZERO)
+
+
+## From close the others have their lamps on as soon as the dark has gone over them, one a little after the other; the one it is about is still dazzled.
+func _search_early(line: Array) -> void:
+	var late := 0.0
+	for id: int in line:
+		if id == _feels:
+			continue
+		var on: Vector2 = view.marks.spots().get(id, view.model.corners[int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"])])
+		var t := 0.0
+		while t < _takes and run(t) < on.distance_to(view.model.corners[_corner]):
+			t += _takes / _n(&"DARK_STEPS")
+		_torches[id] = minf(t + _n(&"TORCH_SOON") + late, float(_torches[id]))
+		late += _n(&"TORCH_SOON")
 
 
 ## The power box at the trap's corner is large as long as it is about it, and white in the moment it blows.

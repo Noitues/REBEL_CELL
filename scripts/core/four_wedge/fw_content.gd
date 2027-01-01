@@ -15,6 +15,11 @@ var families: Dictionary = {}
 var guide: FwGuideData = null
 ## v26: the HQ boss rules and the bench assists (fw_boss.tres).
 var boss: FwBossData = null
+## What a campaign's fights play differently (FwCardChangesData): the cards a power draws when played (id -> n), the energy CAPACITOR and the cards DEEP SCAN
+## add each turn. The export has none of it.
+var draws: Dictionary[String, int] = {}
+var capacitor: int = 0
+var deep_scan: int = 0
 var status_ids: PackedStringArray = PackedStringArray()
 ## Status id -> FwStatusData.
 var statuses: Dictionary = {}
@@ -22,6 +27,7 @@ var _acting: Array[String] = []
 var _shared: bool = false
 
 static var _cache: FwContent = null
+static var _changed: FwContent = null
 
 
 ## The shipped content, loaded once.
@@ -29,6 +35,44 @@ static func shared() -> FwContent:
 	if _cache == null:
 		_cache = load_dir(FwConfigData.CONFIG_PATH.get_base_dir() + "/")
 	return _cache
+
+
+## The content campaign `c` plays its netrun fights with: the export's, or with the changes over it in a campaign begun since there are any.
+static func of_campaign(c: BCampaignState) -> FwContent:
+	return changed() if c != null and c.fw_changes else shared()
+
+
+## The shipped content with FwCardChangesData over it, made once; what the changes do not name is the export's own.
+static func changed() -> FwContent:
+	if _changed == null:
+		_changed = with_changes(shared(), FwCardChangesData.shipped())
+	return _changed
+
+
+## `of` with `by` over it: copies of what differs, never the loaded resources themselves.
+static func with_changes(of: FwContent, by: FwCardChangesData) -> FwContent:
+	var c := FwContent.new()
+	c.cfg = of.cfg.duplicate() as FwConfigData
+	c.cfg.side_effect = by.side_effect
+	c.enemies = of.enemies
+	c.cards = of.cards.duplicate()
+	c.perks = of.perks
+	c.families = of.families
+	c.guide = of.guide
+	c.boss = of.boss
+	c.status_ids = of.status_ids
+	c.statuses = of.statuses
+	c.capacitor = by.capacitor
+	c.deep_scan = by.deep_scan
+	for k in by.quick_powers:
+		var d := (of.cards[k] as FwCardData).duplicate() as FwCardData
+		d.cost = by.cost
+		d.rule_text = by.words[k]
+		d.face = d.face.duplicate()
+		d.face[FwCardData.FACE_CHANGES] = by.face_numbers.get(k, {})
+		c.cards[k] = d
+		c.draws[k] = by.draws
+	return c
 
 
 ## The status ids that count as statuses (reading 1): the ones a status card carries, sorted. Looked up once: a fight asks for them at every action.

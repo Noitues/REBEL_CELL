@@ -6,6 +6,7 @@ extends RefCounted
 
 const POWER_BULWARK: String = "BULWARK"
 const POWER_CAPACITOR: String = "CAPACITOR"
+const POWER_DEEP_SCAN: String = "DEEPSCAN"
 const TYPE_HEAL: String = "HEAL"
 const VIRUS: String = "VIRUS"
 const JAM: String = "JAM"
@@ -281,7 +282,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 	corp_buffs(s, content)
 	s.discard_pile.append_array(s.hand)
 	s.hand.clear()
-	draw_n(s, content, FwPerks.hand_n(s, content) + s.draw_bonus)
+	draw_n(s, content, FwPerks.hand_n(s, content) + s.draw_bonus + (content.deep_scan if s.powers.has(POWER_DEEP_SCAN) else 0))
 	s.draw_bonus = 0
 	if s.recycle_card != "":
 		var x: int = s.discard_pile.find(s.recycle_card)
@@ -294,7 +295,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 		if x >= 0:
 			s.hand.append(s.recycle_card)
 		s.recycle_card = ""
-	s.energy = cfg.energy - (cfg.first_strike_cut if s.powers.has("FIRSTSTRIKE") else 0) + s.spoils + (left if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
+	s.energy = cfg.energy - (cfg.first_strike_cut if s.powers.has("FIRSTSTRIKE") else 0) + s.spoils + (left + content.capacitor if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
 	s.spoils = 0
 	s.belt_used = 0
 	s.show_next = s.reveal

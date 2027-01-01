@@ -28,6 +28,11 @@ const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 ## FWB18: the corp-side elite levers, passed as the fight inputs corp_hp_bonus / enrage_shift (engine v22b). 0 = off (no numbers set yet).
 @export var elite_corp_hp_bonus: int = 0
 @export var elite_enrage_shift: int = 0
+## What each corp wedge of an elite or rack fight has more on the first street of a campaign (below 0: less): the first evening, with the bare deck, was
+## the hardest. New campaigns only; the save says it.
+@export var first_street_elite_hp: int = -2
+## FwCardChangesData is over the export in new campaigns. The save says it.
+@export var card_changes: bool = true
 ## FWB23 (designer 2026-12-09, "6 and 10"): the flat credits a WON four-wedge street fight pays (it reports no escape turn, so no fast or
 ## overkill credits): `win_credits` on a plain node, `elite_win_credits` on an elite or rack node. Boss nodes and losses pay 0.
 @export var win_credits: int = 6

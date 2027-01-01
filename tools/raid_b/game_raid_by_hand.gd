@@ -4,6 +4,8 @@ extends "res://tools/raid_b/city_raid_by_hand.gd"
 ##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--evidence=8] [--win=300] [--hurry=57]
 ##   --evidence: so much is there to burn, whatever the raid's own numbers say: few is a raid that is surely won, many one that is surely lost.
 ##   --win: it plays the best of so many raids tried in the rules first; with --look it only says how they went.
+##   --away=1: it first sends everybody to sites they do not come for, and has to find a way on from there.
+##   --tied=1: everybody lives at a site they do not come for, and may not leave it.
 ##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
 
 ## It is over, for a test, which says in `asked` what the command line says otherwise ({"seed": 8}).
@@ -62,6 +64,8 @@ func _ready() -> void:
 	_view = trip.board
 	await _until(func() -> bool: return arrived[1])
 	_say("at the posts")
+	if _number("--tied=", 0) > 0 and _live.raid.state.who == "" and _live.raid.state.phase == RaidBState.Phase.PLAN:
+		_say("NOBODY HOLDS IT")
 	if OS.get_cmdline_user_args().has("--quick"):
 		await _by_itself()
 	else:
@@ -75,6 +79,23 @@ func _ready() -> void:
 	through.emit()
 	if asked.is_empty():
 		get_tree().quit()
+
+
+## With --away whoever is free goes to a site they do not come for, as long as there is one; then as always.
+func _wish(refused: Array[Dictionary]) -> Dictionary:
+	var s := _live.raid.state
+	if _number("--away=", 0) > 0 and s.phase == RaidBState.Phase.CREW and refused.is_empty():
+		var free := s.crew.filter(func(q: RaidBPerson) -> bool: return not s.at.has(q.sign))
+		for i in s.order.held.size():
+			var d := s.order.held[i]
+			if not free.is_empty() and d != s.posts[0].district and s.posted(d).is_empty():
+				return {"do": "post", "sign": (free[0] as RaidBPerson).sign, "site": i + 1}
+		if free.is_empty() and s.who == "":
+			_say("EVERYBODY IS AWAY")
+			for q in s.crew:
+				if not s.locks.has(q.sign):
+					return {"do": "post", "sign": q.sign, "site": s.order.held.find(s.posts[0].district) + 1}
+	return super(refused)
 
 
 var _mast := false
@@ -131,10 +152,23 @@ func _campaign(seed_: int, sites: int, raid: int) -> void:
 		g.c.raid_q.clear()
 		g.heat_add(g.K.lv(g.cr.heat_mark_levers[i]) - g.c.heat)
 	g.maybe_raid()
+	if _number("--tied=", 0) > 0:
+		_tie(g)
 	var evidence := _number("--evidence=", 0)
 	if evidence > 0:
 		_set_evidence(g, evidence)
 	_game.refresh()
+
+
+## Everybody lives at a site of ours that the raid that waits does not want.
+func _tie(g: BCampaignSession) -> void:
+	var from := RaidBCampaign.in_the_city()
+	var next := RaidBNext.new(RaidBFought.ground())
+	var now := from.waiting(g, next.rules.last_kind)
+	var target := next.aim(RaidBFought.city(), now.stand)
+	var sites := g.c.sites.filter(func(q: Dictionary) -> bool: return q["id"] != BCampaignState.HQ and q["state"] == RaidBCampaign.CLAIMED and from.district_of.call(String(q["id"])) != target)
+	for i in g.c.crew.size():
+		g.c.stn_at[g.c.crew[i].id] = String(sites[i % sites.size()]["id"])
 
 
 ## The raid that waits has `evidence` to burn. The ground of the game gets a copy of its rules for it: the content stays, and picture and campaign

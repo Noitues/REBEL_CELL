@@ -4,7 +4,7 @@ extends RefCounted
 ## 2026-11-17, `critic/final/mainframe_reuse.md`): SC4b's plain painted shapes are replaced by the approved Campaign A
 ## MAINFRAME kit (ART-9 4A, round 34 `shop_v5`, sign v4) on SC4b's layout: the F1b facade with the sign v4 and its light
 ## (MainframeFacade), the baked pegboard and label-maker tapes (ShopPegboard), the concept's kraft tags, plates, clerk
-## face, recycle bin and LEAVE chevron (MainframeArt), the firmware die for implants, the holographic LEAVE sticker.
+## face, recycle bin and LEAVE chevron (MainframeArt), the firmware die for implants.
 ## Colors come from Palette; sizes at text 1.0 in the 1280 x 720 frame. View only.
 
 ## The facade behind the shop: moved left so the sign's plate stands in SC4b's sign column (the board starts right of it),
@@ -178,11 +178,6 @@ static func bin_button(b: Button) -> void:
 		if not b.disabled:
 			b.icon = MainframeArt.tex("bin_open"))
 	b.mouse_exited.connect(func() -> void: b.icon = MainframeArt.tex("bin_shut"))
-
-
-## The holographic LEAVE / THE MAINFRAME sticker (the concept's LEAVE).
-static func leave_sticker() -> HoloSticker:
-	return HoloSticker.new("LEAVE", "", 1.0)
 
 
 ## LEAVE's pink chevron (the concept's leave_sticker arrow); pressed it leaves too. No focus of its own.

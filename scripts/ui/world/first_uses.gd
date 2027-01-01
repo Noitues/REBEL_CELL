@@ -3,7 +3,8 @@ extends RefCounted
 ## What would otherwise happen in the frame in which something is shown for the first time, done before, a small piece in each frame in which the World's
 ## camera stands. Shaders are compiled when a material takes them, all of a raid's in the frame it opens; and the card's driver makes its program for each
 ## pair of a shader and a layout of mesh, all of a street's in the frame it appears (docs/handoff/raid_reintegration/WORLD_COST.md).
-## The files are read in the background. Each pair hangs in the World once, a HIDDEN triangle: for those the engine has the driver work in the background, too.
+## The files are read and compiled in the background: a picture waits for about half of what a shader takes then (the engine holds its lock for the rest),
+## and on the street there are some sixty of them, one after the other. Each pair hangs in the World once, a HIDDEN triangle: for those the engine has the driver work in the background, too.
 ## Never show them: whatever is drawn before its program is there makes the picture wait for it, up to five seconds on a real card. The engine
 ## makes the right program only when it knows how smooth the edges are (`PictureQuality.put`).
 
@@ -71,6 +72,7 @@ var _parts: Array[String] = []
 var _pairs: Array[Array] = []  # shader's name, layout
 var _hung: MeshInstance3D
 var _next_ms := 0
+var _task := -1  # the shader that is being compiled
 
 
 func _init(view: Node) -> void:
@@ -79,6 +81,10 @@ func _init(view: Node) -> void:
 
 ## One piece. True when nothing is left.
 func step() -> bool:
+	if _task >= 0:
+		if not WorkerThreadPool.is_task_completed(_task):
+			return false
+		_end_task()
 	if _files.is_empty() and _parts.is_empty() and _pairs.is_empty() and _turn < TURNS.size():
 		_ask(TURNS[_turn])
 		_turn += 1
@@ -90,11 +96,11 @@ func step() -> bool:
 		_files.pop_front()
 		var shader := ResourceLoader.load_threaded_get(file) as Shader
 		if shader != null:
-			shader.get_rid()  # this compiles it
 			_kept.append(shader)
+			_compile(shader)
 		return false
 	if not _parts.is_empty():
-		WorldShaders.of(_parts.pop_front()).get_rid()
+		_compile(WorldShaders.of(_parts.pop_front()))
 		return false
 	if Time.get_ticks_msec() < _next_ms:
 		return false
@@ -112,11 +118,23 @@ func step() -> bool:
 
 ## The game quits: what was asked for is taken all the same, or it leaks. Asked in turns: a load may need the thread that waits for it.
 func stop() -> void:
+	if _task >= 0:
+		_end_task()
 	for file in _files:
 		while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			OS.delay_msec(1)
 		ResourceLoader.load_threaded_get(file)
 	_files.clear()
+
+
+## Asking for its id compiles it. Whoever needs the shader before that is done waits for it, as for one that is not there yet.
+func _compile(shader: Shader) -> void:
+	_task = WorkerThreadPool.add_task(shader.get_rid, false, "FirstUses")
+
+
+func _end_task() -> void:
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
 
 
 func _ask(folders: Array) -> void:
@@ -125,7 +143,7 @@ func _ask(folders: Array) -> void:
 		for file in ResourceLoader.list_directory(folder):
 			if file.get_extension() == "gdshader":
 				_want(folder.path_join(file))
-	for key: String in RaidBoardStage.SHADERS if last else {}:
+	for key: String in RaidBoardShaders.ALL if last else {}:
 		_parts.append("raid_" + key)
 	for key in DRAWN:
 		if key.get_base_dir() in folders or last and not key.get_base_dir() in TURNS[0]:

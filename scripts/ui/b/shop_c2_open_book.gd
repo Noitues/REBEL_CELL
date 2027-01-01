@@ -22,8 +22,8 @@ var _lying := Vector2.ZERO
 var _lift: Tween = null
 
 
-## `cards`: what lies in it, [{k, up}], as many as there is room for; `content` gives each its card (BContent).
-func _init(cards: Array[Dictionary], card_of: Callable) -> void:
+## `cards`: what lies in it, [{k, up}], as many as there is room for; `card_of` gives each its card of the old fight, `of` holds those of the four-wedge one.
+func _init(cards: Array[Dictionary], card_of: Callable, of: FwContent = null) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -40,7 +40,7 @@ func _init(cards: Array[Dictionary], card_of: Callable) -> void:
 		var at := i % (COLUMNS * ROWS)
 		var free := Rect2((page.position + page.size * ON_PAGE.position) * SMALL, page.size * ON_PAGE.size * SMALL)
 		var cell := free.size / Vector2(COLUMNS, ROWS)
-		var st := BRewardSticker.new().setup(String(cards[i]["k"]), int(cards[i]["up"]), card_of.call(String(cards[i]["k"])), STICKER)
+		var st := BRewardSticker.new().setup(String(cards[i]["k"]), int(cards[i]["up"]), card_of.call(String(cards[i]["k"])), STICKER, of)
 		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		st.focus_mode = Control.FOCUS_NONE
 		st.position = free.position + cell * Vector2(at % COLUMNS, at / COLUMNS) + (cell - STICKER) * 0.5

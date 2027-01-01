@@ -495,7 +495,7 @@ func test_a_fight_says_who_waits_small_under_its_word() -> void:
 
 
 func test_only_what_can_be_chosen_throws_its_light_on_the_street() -> void:
-	var fronts := _view.ground().world.street.fronts
+	var fronts: WorldStreetBuilder = _view.ground().world.street.fronts
 	var options: Array = _view.run_state()["options"]
 	_view.ground()._process(0.0)
 	var at := fronts._thrown_at

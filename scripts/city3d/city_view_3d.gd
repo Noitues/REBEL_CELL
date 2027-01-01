@@ -176,6 +176,10 @@ static func streets_in(streets: Array[Dictionary], r: Rect2i) -> Array[Dictionar
 	return out
 
 
+static func _static_init() -> void:
+	ExitJobs.add(finish_jobs)
+
+
 ## QUIT1: joins and releases every async model build still in `_jobs` (the group task of the layout recordings, the
 ## layout-rules task). Called when the game exits (RunManager._exit_tree, beside CityPrewarm.finish_all): a quit
 ## with a build running or a finished task never released crashed the engine at exit (exit 139 / 0xC0000005).

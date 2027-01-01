@@ -48,6 +48,8 @@ static func is_ready(model: Dictionary) -> bool:
 		var job: Dictionary = _made.get(key_of(centre_of(model), w), {})
 		if not job.has("bake") and not (job.has("task") and WorkerThreadPool.is_task_completed(job["task"])):
 			return false
+		if not FwWedgePaint.is_mist_ready(String(w["type"])):
+			return false
 	return true
 
 
@@ -65,6 +67,7 @@ static func start(centre: Vector2, wedge: Dictionary) -> void:
 	var angle := float(wedge["angle_deg"])
 	var type := String(wedge["type"])
 	var kit := FwWedgePaint.sheets(type, place % 4, false)
+	FwWedgePaint.mist_ahead(type)
 	var box: Array[Dictionary] = []
 	_made[key] = {"box": box, "task": WorkerThreadPool.add_task(func() -> void:
 		FirstRun.run(&"wedge", func(_i: int) -> void: box.append(FwWedgePaint.paint(centre, angle, type, FwWheelView.SEED_BASE + place * 31, kit)), 0))}
@@ -95,6 +98,7 @@ static func _finished(bake: Dictionary, centre: Vector2, wedge: Dictionary) -> D
 static func clear() -> void:
 	for key: String in _made.keys():
 		_drop(key)
+	FwWedgePaint.drop_mists()
 
 
 static func _drop(key: String) -> void:

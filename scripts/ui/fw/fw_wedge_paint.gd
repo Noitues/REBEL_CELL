@@ -31,6 +31,7 @@ const BBOX_PAD := 4.0
 ## Number of wedge bakes run so far (the bake-on-change rule: tests watch it, a redraw must never move it).
 static var bake_count: int = 0
 static var _mists: Dictionary[String, Texture2D] = {}
+static var _mist_jobs: Dictionary[String, Dictionary] = {}  # type -> {box, task}
 
 
 ## Under-splat clusters (recipe 3.1) for one ours wedge, drawn under the paper: Array of {pos, r, col, a}.
@@ -326,19 +327,51 @@ static func draw_mist(on: CanvasItem, centre: Vector2, angle_deg: float, type_: 
 ## The icon of a type as white with its alpha.
 static func _mist(type_: String) -> Texture2D:
 	if not _mists.has(type_):
-		var px: Dictionary = FwKit.pixels("textures/mist_%s.png" % type_)
-		if px.is_empty():
+		mist_ahead(type_)
+		if not _mist_jobs.has(type_):
 			return null
-		var k: float = float((FwKit.json("textures/mist.json").get("sprites", {}).get(type_, {}) as Dictionary).get("alpha_scale", 0.42))
-		var w: int = px["w"]
-		var h: int = px["h"]
-		var rgba := PackedByteArray()
-		rgba.resize(w * h * 4)
-		rgba.fill(255)
-		for i in w * h:
-			rgba[i * 4 + 3] = roundi(float((px["d"] as PackedByteArray)[i * 4]) * k)
-		_mists[type_] = ImageTexture.create_from_image(Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, rgba))
+		var job: Dictionary = _mist_jobs[type_]
+		WorkerThreadPool.wait_for_task_completion(job["task"])
+		_mist_jobs.erase(type_)
+		_mists[type_] = ImageTexture.create_from_image((job["box"] as Array[Image])[0])
 	return _mists[type_]
+
+
+## Starts to work out the blurred icon of a type, once.
+static func mist_ahead(type_: String) -> void:
+	if _mists.has(type_) or _mist_jobs.has(type_):
+		return
+	var px: Dictionary = FwKit.pixels("textures/mist_%s.png" % type_)
+	if px.is_empty():
+		return
+	var k: float = float((FwKit.json("textures/mist.json").get("sprites", {}).get(type_, {}) as Dictionary).get("alpha_scale", 0.42))
+	var w: int = px["w"]
+	var h: int = px["h"]
+	var from: PackedByteArray = px["d"]
+	var box: Array[Image] = []
+	_mist_jobs[type_] = {"box": box, "task": WorkerThreadPool.add_task(func() -> void:
+		FirstRun.run(&"mist", func(_i: int) -> void: box.append(_mist_image(from, w, h, k)), 0))}
+
+
+## True when the blurred icon of a type is there, or there is none to wait for.
+static func is_mist_ready(type_: String) -> bool:
+	return not _mist_jobs.has(type_) or WorkerThreadPool.is_task_completed(_mist_jobs[type_]["task"])
+
+
+## The game ends: waits for what is still worked out.
+static func drop_mists() -> void:
+	for type_: String in _mist_jobs:
+		WorkerThreadPool.wait_for_task_completion(_mist_jobs[type_]["task"])
+	_mist_jobs.clear()
+
+
+static func _mist_image(from: PackedByteArray, w: int, h: int, k: float) -> Image:
+	var rgba := PackedByteArray()
+	rgba.resize(w * h * 4)
+	rgba.fill(255)
+	for i in w * h:
+		rgba[i * 4 + 3] = roundi(float(from[i * 4]) * k)
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, rgba)
 
 
 ## One speck (disc, optional ring) composited 'over' into a premultiplied float rgba buffer in bake space.

@@ -7,7 +7,7 @@ extends RaidBoardPart
 ## A car seen from above: half its width and half its length (shares of the bar), and how far its lamps shine.
 const CAR := Vector2(0.17, 0.33)
 const BEAM := 1.7
-const PUFFS := 14
+const PUFFS := 20
 const DEEP_ENOUGH := RaidBoardWallMarks.DEEP
 
 var _e := -1  # the street it came down on
@@ -136,7 +136,7 @@ func _draw_dust(on: Control, at: Vector2, way: Vector2, bar: float) -> void:
 		var across := (i / (PUFFS - 1.0) - 0.5) * 1.15
 		var far := lerpf(0.2, 0.55 + 0.5 * RaidBoardEffects.luck(i * 7 + _e), out)
 		var p := at + way.orthogonal() * bar * across * (1.0 + 0.25 * out) + way * side * bar * far
-		on.draw_circle(p, bar * (0.07 + 0.1 * RaidBoardEffects.luck(i * 3 + _e)) * (0.6 + 0.8 * out), Color(tone, 0.5 * pow(1.0 - t, 1.5)))
+		on.draw_circle(p, bar * (0.09 + 0.12 * RaidBoardEffects.luck(i * 3 + _e)) * (0.6 + 0.8 * out), Color(tone, 0.95 * pow(1.0 - t, 1.5)))
 	var shake := sin(t * 34.0) * exp(-t * 5.0) * bar * 0.09
 	for side: float in [-1.0, 1.0]:
 		var edge := PackedVector2Array()

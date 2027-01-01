@@ -84,3 +84,12 @@ func test_points_along_a_way_are_the_same_one_by_one_and_all_at_once() -> void:
 	var on := RaidBoardMarks.alongs(way, far)
 	for i in far.size():
 		assert_almost_eq(on[i], RaidBoardMarks.along(way, far[i]), Vector2.ONE * 0.001)
+
+
+## One without a size is left out of the picture once a jolt moves it up or to the left by a pixel: all signs were gone for that picture.
+func test_each_sheet_is_as_large_as_its_layer() -> void:
+	var layer: RaidBoardLayer = await _layer()
+	layer.size = Vector2(640, 360)
+	assert_eq(layer.get_child_count(), 3)
+	for sheet: Control in layer.get_children():
+		assert_eq(sheet.size, layer.size)

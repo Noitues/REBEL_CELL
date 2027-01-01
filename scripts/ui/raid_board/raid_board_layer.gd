@@ -35,6 +35,7 @@ func sheet(what: Callable, when: int = SETTLES, key: Variant = null) -> void:
 		var c := Control.new()
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # one without a size is left out of the picture as soon as a jolt moves the map up or to the left
 		c.draw.connect(_draw_sheet.bind(i))
 		_what.append(what)
 		_when.append(-1)

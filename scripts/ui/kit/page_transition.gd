@@ -357,13 +357,13 @@ func _exit_tree() -> void:
 ## change. Open modals are in MODAL_GROUP (the visual QA harness reads it).
 
 ## Open modals are in this group (open_modal); a closing one leaves it at once.
-const MODAL_GROUP := &"rc_modal"
+const MODAL_GROUP := OpenModals.GROUP
 ## A modal's scale when it starts to open (it grows to 1 while it fades in).
 const MODAL_FROM_SCALE := 0.96
 ## §10: the longest a modal takes to open or close (s).
 const MODAL_BUDGET := 0.22
 ## Meta on a modal that is closing (it no longer counts as open).
-const META_MODAL_CLOSING := &"modal_closing"
+const META_MODAL_CLOSING := OpenModals.META_CLOSING
 
 
 ## Opens modal `m` (already in the tree): it joins MODAL_GROUP and fades in while growing
@@ -425,14 +425,7 @@ static func _modal_closed(m: Variant, on_done: Callable) -> void:
 
 ## The open modals in `node`'s tree (in tree order; a closing one is not open).
 static func open_modals(node: Node) -> Array[Control]:
-	var out: Array[Control] = []
-	if node == null or not node.is_inside_tree():
-		return out
-	for n in node.get_tree().get_nodes_in_group(MODAL_GROUP):
-		if n is Control and is_instance_valid(n) and n.is_inside_tree() and not n.is_queued_for_deletion() \
-				and not bool(n.get_meta(META_MODAL_CLOSING, false)):
-			out.append(n as Control)
-	return out
+	return OpenModals.of(node)
 
 
 ## True while a modal is open in `node`'s tree.

@@ -244,7 +244,7 @@ func _warm_step() -> void:
 ## ANIM-R5 P17: and every resource a script's static variable caches (fonts, the terminal
 ## material, the chevron), so none is freed with its script after the servers are gone.
 func _exit_tree() -> void:
-	CityBakeCache.shutdown()
+	ExitJobs.finish(true)
 	Motion.use_config(null)
 	Palette.release_fonts()
 	UiTheme.release()
@@ -252,7 +252,7 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		CityBakeCache.shutdown()
+		ExitJobs.finish(true)
 
 
 func _process(_delta: float) -> void:
@@ -478,11 +478,11 @@ static func sticker_safe_rect(screen: Rect2) -> Rect2:
 
 ## B5c: whether `c` is a sticker (a verb or title on vinyl), not a sticker's own inner art.
 static func is_sticker(c: Node) -> bool:
-	if c is VerbSticker or c is HoloSticker or c is VinylButton or c is SendItSticker or c is RaidSticker or c is HudNameSticker:
+	if ScriptKind.is_any(c, STICKERS):
 		return true
 	if c is VinylSticker:
 		var p := c.get_parent()
-		return not (p is VerbSticker or p is HoloSticker or p is VinylButton or p is SendItSticker or p is RaidSticker or p is HudNameSticker)
+		return not ScriptKind.is_any(p, STICKERS)
 	return false
 
 
@@ -491,7 +491,7 @@ static func is_sticker(c: Node) -> bool:
 static func _in_top_bar(c: Node) -> bool:
 	var p := c.get_parent()
 	while p != null:
-		if p is HudBar:
+		if ScriptKind.is_a(p, &"HudBar"):
 			return true
 		p = p.get_parent()
 	return false
@@ -524,6 +524,13 @@ static func stickers_outside_safe(root: Node, screen: Rect2) -> Array:
 const SAVED_INNER_STEP := 40.0
 ## M14 12Q-MENUS: meta on a control the SAVED stamp never covers though it is no button.
 const META_SAVED_AVOID := &"saved_avoid"
+## Asked by name (`ScriptKind`): Fx is read before the title, these are not needed for it.
+const STICKERS: Array[StringName] = [&"VerbSticker", &"HoloSticker", &"VinylButton", &"SendItSticker", &"RaidSticker", &"HudNameSticker"]
+const AVOIDED: Array[StringName] = [&"MapLegend", &"RouteLegend", &"RaidSpeedStrip", &"RamBar", &"HudNameSticker", &"OnAirTicker"]
+const BORDERED: Array[StringName] = [&"HoloSticker", &"VerbSticker", &"MapLegend"]
+const PANELS: PanelLook = preload("res://content/config/panel_look.tres")
+## The tile of the city's grid (`NeonCity.TILE_A`, `TILE_B`).
+const JACK_TILE := Vector2(34.0, 17.0)
 
 
 ## Screen rects of the controls on screen under `root` the stamp must not cover: usable
@@ -532,9 +539,9 @@ const META_SAVED_AVOID := &"saved_avoid"
 func avoid_rects(root: Node) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	_collect_avoid(root, out)
-	for p in get_tree().get_nodes_in_group(PanelLayer.GROUP):
-		if (p as PanelLayer).tabs.is_visible_in_tree():
-			out.append(PanelLayer.LOOK.tabs_at)
+	for p in get_tree().get_nodes_in_group(PanelLook.LAYERS):
+		if (p.get(&"tabs") as Control).is_visible_in_tree():
+			out.append(PANELS.tabs_at)
 	return out
 
 
@@ -547,23 +554,23 @@ func _collect_avoid(node: Node, out: Array[Rect2]) -> void:
 		if child is Control:
 			var c := child as Control
 			var usable := (c is BaseButton and c.mouse_filter != Control.MOUSE_FILTER_IGNORE) or c is LineEdit or (c is Range and not (c is ScrollBar))
-			if c is HudBar:
+			if ScriptKind.is_a(c, &"HudBar"):
 				# PT-003 fix 6: the whole bar (its Heat gauge and every header line), not just its title and tags:
 				# the stamp sat on the Heat gauge.
 				var bar := _shown_rect(c)
 				if bar.has_area():
 					out.append(bar)
 				# ANIM-R3 B13: the screen's title (at 1.6 SAVED landed on "CITY GRID").
-				var tb: Control = (c as HudBar).title_box
+				var tb: Control = c.get(&"title_box")
 				if tb != null and tb.is_visible_in_tree():
 					out.append(tb.get_global_rect())
 			if c is Label and c.name == &"TerminalTitle":
 				# ANIM-R3 B13: and the windows' titles.
 				out.append(_shown_rect(c.get_parent() as Control))
-			if c is HudStats:
+			if ScriptKind.is_a(c, &"HudStats"):
 				# ANIM-R1 M12: the top bar's tags carry numbers (at 1.6 the stamp sat on CREW).
 				var xf := c.get_global_transform()
-				for r: Rect2 in (c as HudStats).tag_rects():
+				for r: Rect2 in c.call(&"tag_rects"):
 					out.append(Rect2(xf * r.position, r.size * xf.get_scale()))
 				# ANIM-R2 R13: and its captions (at 1.6 SAVED sat on CAMPAIGN).
 				var caps: Variant = c.get("_caption_rects")
@@ -576,17 +583,16 @@ func _collect_avoid(node: Node, out: Array[Rect2]) -> void:
 			# the RAM plate).
 			# M14 12Q-MENUS (QA matrix P3: SAVED sat on the title's ON AIR ticker): and the ticker, and whatever is marked
 			# META_SAVED_AVOID.
-			if usable or c is MapLegend or c is RouteLegend or c is RaidSpeedStrip or c is RamBar or c is HudNameSticker \
-					or c is OnAirTicker or c.has_meta(META_SAVED_AVOID):
+			if usable or ScriptKind.is_any(c, AVOIDED) or c.has_meta(META_SAVED_AVOID):
 				var r := _shown_rect(c)
-				if c is MapLegend and c.top_level:
+				if ScriptKind.is_a(c, &"MapLegend") and c.top_level:
 					# G2R-7: a top-level key (the raid setup's, in the top bar) is not under its page's scroll and draws
 					# as its folded chip: that chip's rect, not the scroll-clipped one.
-					r = Rect2(c.global_position, (c as MapLegend).fit_size())
+					r = Rect2(c.global_position, c.call(&"fit_size"))
 				if r.has_area():
 					# B5 (art director, D8): a sticker's die-cut border, shadow and tilt reach past its control rect
 					# (SAVED sat against CONTINUE): the stamp keeps a sticker's clearance from it.
-					if c is HoloSticker or c is VerbSticker or c is MapLegend:  # G2R-7: the MAP KEY chip too (its border and glow reach past the control)
+					if ScriptKind.is_any(c, BORDERED):  # G2R-7: the MAP KEY chip too (its border and glow reach past the control)
 						r = r.grow(SAVED_STICKER_CLEAR * Settings.text_scale)
 					out.append(r)
 				if usable:
@@ -1162,11 +1168,12 @@ func lights_out(on_dark: Callable) -> void:
 		on_dark.call()
 		return
 	hold_saved(true)  # the word stands in the middle, not in the corner
-	for asked in PageTransition.open_modals(self):
+	for asked in OpenModals.of(self):
 		asked.visible = false  # the question is answered: gone with the press
-	for panels: PanelLayer in get_tree().get_nodes_in_group(PanelLayer.GROUP):
-		if panels.page() != null:
-			panels.page().visible = false  # the dark picture under it stays
+	for panels: Node in get_tree().get_nodes_in_group(PanelLook.LAYERS):
+		var page: Control = panels.call(&"page")
+		if page != null:
+			page.visible = false  # the dark picture under it stays
 	for house: Node in get_tree().get_nodes_in_group(LIGHTS):
 		if house.put_out(on_dark):
 			return
@@ -1288,7 +1295,7 @@ func _transition(on_switch: Callable, seconds: float, id: StringName) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var m := jack_cover.material as ShaderMaterial
 	m.set_shader_parameter("screen", vp)
-	m.set_shader_parameter("tile", Vector2(NeonCity.TILE_A, NeonCity.TILE_B))
+	m.set_shader_parameter("tile", JACK_TILE)
 	m.set_shader_parameter("scan", Motion.amplitude(SCANLINE_MOTION))
 	m.set_shader_parameter("lattice", Palette.NET_CYAN)
 	# ANIM-R3 B5: a calm wave from the CRT (`jack_dissolve`), not scattered hard cells.
@@ -1366,7 +1373,7 @@ func _wait_arrival(tick: Callable = Callable()) -> void:
 ## other press while a jack runs, so the page under it (or arriving) takes no input.
 func _set_jacking(on: bool) -> void:
 	if on and not _leaving:
-		get_tree().call_group(PanelLayer.GROUP, &"close_now")
+		get_tree().call_group(PanelLook.LAYERS, &"close_now")
 	_jacking = on
 	# ANIM-R2 R3: the gate sees every press before the scene's own `_input` handlers.
 	if input_gate != null:

@@ -992,6 +992,63 @@ func test_the_sign_looks_for_its_place_over_several_pictures() -> void:
 	assert_almost_eq(marks.off_corner(i), at_once, Vector2.ONE * 0.1)
 
 
+## Stickers of ours that lie in a stack on the red line go beside it, off each other; each is taken where it is seen and on its corner. One that hides nothing stays.
+func test_a_stack_of_stickers_makes_way_for_the_red_line() -> void:
+	var view := _view("late", 1)
+	view.event.off = true
+	view.framing.whole = true  # where the crossings are closest
+	view.show_frame(1, true)
+	view.marks._process(0.1)
+	var marks := view.marks
+	var r := marks.look.trap_px * marks.k()
+	var way: Array = marks.frame()["routes"][0]
+	var stack: Array[int] = []
+	for n: float in way.slice(1, -1):
+		for o in view.model.corners.size():
+			if stack.is_empty() and o != int(n) and marks._at(o).distance_to(marks._at(int(n))) < r * RaidBoardFan.CLOSE and marks.route.off(marks._at(int(n))) < r:
+				stack = [int(n), o]
+	assert_eq(stack.size(), 2, "two crossings lie that close")
+	var f := marks.frame().duplicate()
+	f["traps"] = stack.map(func(n: int) -> Dictionary: return {"corner": float(n), "kind": "JAM", "cool": 0.0, "wired": false, "twin": false})
+	marks.show_frame(view.model, f, true)
+	assert_ne(marks.fan.off(stack[0]), Vector2.ZERO, "the one on the line goes aside")
+	assert_gt(marks.fan.at(stack[0]).distance_to(marks.fan.at(stack[1])), r * 2.0, "they lie off each other")
+	for n in stack:
+		assert_gt(marks.route.off(marks.fan.at(n)), r, "off the red line")
+		assert_lte(marks.fan.off(n).length(), r * 3.0)
+		assert_eq(marks.corner_at(marks.fan.at(n)), n, "it is taken where it is seen")
+		assert_eq(marks.spot_of(RaidBoardHands.target("corner", n)), marks.fan.at(n))
+	f = f.duplicate()
+	f["traps"] = [(f["traps"] as Array)[0]]
+	marks.show_frame(view.model, f, true)
+	assert_eq(marks.fan.off(stack[0]), Vector2.ZERO, "alone it lies on its corner")
+
+
+## Whoever holds the site stands clear: their light, picture and name cover neither the ring of its sign nor a roadblock, a sticker or the red line.
+func test_whoever_holds_the_site_covers_nothing() -> void:
+	var seen := 0
+	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["late", 65], ["gateplan", 1]]:
+		var view := _view(q[0], q[1])
+		view.show_frame(q[1], true)
+		var marks := view.marks
+		for i in (marks.model.data["sites"] as Array).size():
+			if marks.aimed_at(i) < 0 or RaidBoardModel.who_at(marks.frame(), i) == "":
+				continue
+			seen += 1
+			var at := marks.site_pixel(i)
+			var foot := marks.foot_of(i, at)
+			for box in marks._posts.boxes(i, foot, signf(foot.x - at.x)):
+				assert_gte(at.distance_to(at.clamp(box.position, box.end)), marks.ring_r(i) * 1.3, "%s: off the ring" % q[0])
+				for e: float in marks.frame()["roadblocks"]:
+					assert_false(box.grow(-2.0).intersects(marks.bar_box(int(e))), "%s: off roadblock %d" % [q[0], int(e)])
+				for t: Dictionary in marks.frame()["traps"]:
+					assert_false(box.grow(-2.0).has_point(marks.fan.at(int(t["corner"]))), "%s: behind no sticker" % q[0])
+				assert_gt(marks.route.off(box.get_center()), minf(box.size.x, box.size.y) * 0.4, "%s: off the red line" % q[0])
+			view.show_frame(q[1], true)
+			assert_almost_eq(marks.foot_of(i, at), foot, Vector2.ONE * 0.1, "%s: and stays there" % q[0])
+	assert_gt(seen, 2)
+
+
 ## No sign lies on another, neither in a crowd nor from one crossing to the next: they stand beside each other, or a number says how many.
 func test_no_sign_lies_on_another() -> void:
 	for raid: String in ["late", "middle", "last", "panic", "marketday", "fell"]:

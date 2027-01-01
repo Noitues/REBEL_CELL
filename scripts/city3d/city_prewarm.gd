@@ -148,6 +148,10 @@ static func _pier_task(cfg: CityConfig, model: CityModel, outer_bu: float) -> vo
 	CityWater.pier_geometry(cfg, CityPlan.for_seed(model.city_seed), model, outer_bu)
 
 
+static func _static_init() -> void:
+	ExitJobs.add(finish_all)
+
+
 ## Waits for every running job and releases its task (the jobs build plain arrays and never call the render server, so waiting is
 ## safe). Called when the game exits: a finished task that is never released keeps its bound objects alive past shutdown.
 static func finish_all() -> void:

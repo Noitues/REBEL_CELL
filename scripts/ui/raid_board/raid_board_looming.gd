@@ -12,10 +12,12 @@ const PITCH := 24.0
 const TURNED := 0.42
 const DISTANCE := 400.0
 ## The room it takes up (own heights round its feet: to each side, over them, under them), and as it lies, on the side it falls to (`FALLEN`: how far).
-const STANDS := Vector3(0.5, 1.35, 0.12)
+const STANDS := Vector3(0.62, 1.35, 0.24)
 const FALLEN := 1.35
 ## Places are tried so far apart (px at 1080p), and sizes from the largest one down.
 const TRIED := 30.0
+## So many streaks of dust as it hits the ground.
+const THUDS := 14
 const SIZES: Array[float] = [1.0, 0.85, 0.72, 0.6, 0.5]
 ## Struck, as its knees give, and on the ground, by kind; the last turn is to its left, for who falls to its right it is the other way.
 const JOLTS := {"turn": Vector3(-0.4, 0.15, 0.0), "head": Vector3(-0.5, 0.0, 0.0), "gun": Vector3(-0.7, 0.4, 0.0), "hip": Vector3(0.0, -0.04, -0.08), "free": 1.0, "hand": Vector3(0.6, 1.1, 0.1)}
@@ -34,6 +36,9 @@ var _tall := 0.0  # of the picture (px)
 var _foot := Vector2.ZERO  # of its picture (px)
 var _falls := 1.0  # the side it falls to: 1 right, -1 left
 var _broken := false
+var _floor := Control.new()  # what it throws on the ground, under it
+var _lies := 0.0  # 0 it stands to 1 it lies
+var _since := INF  # seconds since it hit the ground, less than 0: it has not
 
 
 ## Where (px) the feet of a figure stand that comes out of the sign at `sign_at`, so that it hides none of `keep` (px) and stays within `within`, standing and as it
@@ -93,6 +98,10 @@ func _init(look: RaidBoardLookData, u: Dictionary, sign_at: Vector2, there: Dict
 	_room.transparent_bg = true
 	_room.msaa_3d = Viewport.MSAA_4X
 	add_child(_room)
+	_floor.show_behind_parent = true
+	_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_floor.draw.connect(_draw_floor)
+	add_child(_floor)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	_eye.environment = env
@@ -128,6 +137,9 @@ func feet() -> PackedVector2Array:
 ## give, and after `falls` seconds it lies; after `breaks` it is in pieces for `lasts`.
 func play(rise: float, struck: float, falls: float, breaks: float, lasts: float, delta: float) -> void:
 	scale = Vector2.ONE * maxf(0.01, rise)
+	_lies = pow(clampf((struck - falls * 0.6) / (falls * 0.4), 0.0, 1.0), 2.0)
+	_since = struck - falls
+	_floor.queue_redraw()
 	if _broken:
 		_figures.place({}, 1.0, delta)
 		modulate.a = 1.0 - smoothstep(0.75, 1.0, (struck - breaks) / lasts)
@@ -148,6 +160,29 @@ func play(rise: float, struck: float, falls: float, breaks: float, lasts: float,
 	if struck >= breaks:
 		_broken = true
 		_figures.break_up(int(_unit["id"]), _unit["kind"], _look.enemy, 1.0, {"bits": int(_look.number(&"KILL_DIGITS")), "takes": lasts * 0.45, "lasts": lasts, "way": [Vector3(0.0, 1.4, 0.0), Vector3.ZERO], "to": Vector2.ZERO})
+
+
+## Its shadow on the ground, that runs out under it as it falls and is darkest where it lies, and the dust that shoots out flat on both sides as it hits.
+func _draw_floor() -> void:
+	var high := _tall / ROOM.y
+	var foot := _foot - position
+	var ends := [foot + Vector2(-_falls * 0.42, 0.03) * high, foot + Vector2(_falls * lerpf(0.42, FALLEN, _lies), 0.03) * high]
+	var thin := high * lerpf(0.07, 0.13, _lies)
+	var ring := PackedVector2Array()
+	for p: Vector2 in [Vector2(0.0, 0.1), Vector2(0.12, -0.9), Vector2(0.88, -1.0), Vector2(1.0, -0.1), Vector2(0.9, 0.9), Vector2(0.1, 1.0)]:
+		ring.append((ends[0] as Vector2).lerp(ends[1], p.x) + Vector2(0.0, p.y * thin))
+	_floor.draw_colored_polygon(ring, Color(Palette.VINYL_INK, lerpf(0.35, 0.75, _lies) * (0.0 if _broken else 1.0)))
+	var t := _since / _look.number(&"KILL_THUD")
+	if t < 0.0 or t >= 1.0:
+		return
+	var out := 1.0 - pow(1.0 - t, 3.0)
+	for i in THUDS:
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var end := 1 if (side > 0.0) == (_falls > 0.0) else 0
+		var from := (ends[end] as Vector2).lerp(ends[1 - end], 0.12)
+		var way := Vector2(side, -0.32 * RaidBoardEffects.luck(i + 5))
+		var far := high * (0.08 + 0.45 * RaidBoardEffects.luck(i * 3 + 1)) * out
+		_floor.draw_line(from + way * far, from + way * (far + high * 0.24 * (1.0 - t)), Color(Palette.STICKER_DIE_CUT, 1.0 - t), high * 0.034 * (1.0 - t * 0.6), true)
 
 
 ## Its pose `t` seconds after the blow, when it lies after `falls`: back from it, down on its knees, over.

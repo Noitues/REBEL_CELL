@@ -22,7 +22,7 @@ const HAND_AT := Vector2(690, 868)
 const HAND_W := 760.0
 const HAND_OVER := -2
 const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's sticker (1640, 960), as wide as its tilted quad
-const END_LETTERS := 84.0  ## of the sticker under the stamp (px of the frame)
+const END_LETTERS := BVerb.ACT_PX * 1.5  ## of the sticker under the stamp: the page's act, in px of the frame (1920 wide)
 const END_RECT := Rect2(1420, 885, 440, 150)   ## the button after a fight: where SEND IT was
 ## A fight that is over: the word lies under the ring, so large; the room behind is dark. The button comes END_WAIT s
 ## later, for it lies where SEND IT was. A lost ring goes out wedge by wedge, OUT_STEP s each.
@@ -54,7 +54,7 @@ var _who: Label = null  ## the runner's name on the plate
 var _send_ok: bool = true  ## PTFIX1 B2: false on a forced card step of the guided fight (SEND IT is not a legal press then)
 var hand_box: HBoxContainer = null
 var send_button: FwSendSticker = null
-## The end panel's button (NEW FIGHT on the lab screen; FWB9: CONTINUE when a street run drives the fight).
+## The end panel's button (NEW FIGHT on the lab screen; FWB9: NEXT when a street run drives the fight).
 var end_button: VerbSticker = null
 var end_panel: PanelContainer = null
 ## FWB19: the VICTORY / DEFEAT stencil stamp over the wheel.
@@ -393,6 +393,14 @@ func show_wheel(model: Dictionary) -> void:
 	overlay.r1 = float(g.get("R1", 372))
 
 
+## `show_wheel` for a page that is already fitted to the window but not shown yet. The pen takes its width from the scale it is laid at, and the first ring of a
+## fight is laid before the page is fitted: here too, or its arrows would be thinner.
+func show_first_wheel(model: Dictionary) -> void:
+	frame.scale = Vector2.ONE
+	show_wheel(model)
+	_fit()
+
+
 ## FWB8 Call Down: plays one SEND IT (the controller's FwSenditPlayback); input is locked until it lands (one press lands it at once).
 func play_send_it(pb: FwSenditPlayback) -> void:
 	overlay.legal_pos.clear()
@@ -528,7 +536,7 @@ func _show_hand(hand: Array, picked: int) -> void:
 		_faces[id] = null
 		if not FwCardView.has_art(id):
 			continue   # no kit art: the placeholder face stays
-		var tex: Texture2D = await FwCardView.baked_texture(self, id)
+		var tex: Texture2D = await FwCardView.baked_texture(self, id, row.get("card") as FwCardData)
 		_faces[id] = tex
 		_apply_face(id, tex)   # FWB20: always the hand shown NOW; a newer hand no longer drops the bakes still waiting
 

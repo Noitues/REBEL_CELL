@@ -36,7 +36,10 @@ const SEEKS := 80
 ## So near (`stage.near()`) the camera is still over the map.
 const OVER_MAP := 0.05
 ## Its stem, so wide at the sign (in its size).
-const STEM := 0.2
+const STEM := 0.34
+## At its corner it is so wide (px, half), with a dot so large.
+const STEM_END := 1.5
+const STEM_DOT := 7.0
 ## So far (in its ring) from the site no sign of the city's stands on the red way.
 const RUNS_IN := 2.2
 const LAST_PULSE := 5.0
@@ -51,7 +54,7 @@ const LAST_TILT := -0.06
 const HEARTS := 5
 const HEART := 0.42
 ## Whoever holds the site they come for stands at its upper side (its ring), their name so far (px) beside their light, so high on it (shares of it).
-const POST_AT := Vector2(1.15, -0.4)
+const POST_AT := Vector2(1.6, -0.45)
 const TAG_BESIDE := 6.0
 const TAG_HIGH := 1.2
 ## While the raid still runs the cross on a lost site is so much smaller: it strikes out the site, not who stands beside it.
@@ -200,11 +203,13 @@ var _bars_for: Array = []  # camera, frame and the sign's place they were asked 
 var _placed_px := 0.0  # so long 100 metres were then
 var _placed_t := -INF  # when it was found, and whether the camera came down before that: then it goes there
 var _glides := false
+var fan := RaidBoardFan.new(self)  # where the stickers of our traps lie
 var _seeks: Dictionary[int, RaidBoardSignPlace] = {}  # the searches for it, by place, and in which frame and size of the map
 var _seek_in: Array = []
 var _placed: Dictionary = {}  # site -> how far its sign stands off its corner (px at 1080), for the whole raid
 var _sides: Dictionary = {}  # site -> how far from its sign its light stands (px at 1080p)
-var _sided: Dictionary = {}  # the frame that is for
+var _posts := RaidBoardPostPlace.new(self)
+var _sided: Dictionary = {}  # for which frame and which map that is
 ## Where the pointer is (px).
 var pointer := Vector2.INF
 var _leans: Dictionary = {}  # the last loop round machines: its box, half its axes (px) and how it leans
@@ -333,6 +338,8 @@ func _at(corner: int) -> Vector2:
 func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> void:
 	if model != p_model:
 		_fronts.clear()
+		_sides.clear()
+		_sided.clear()
 		_faces.clear()
 	model = p_model
 	_before = _now
@@ -467,7 +474,7 @@ func _sticker_news(jump: bool) -> void:
 	for n in RaidBoardBeads.cut_through(_before, _now):
 		had.erase(n)
 	for n: int in had:
-		_peels.append({"kind": had[n], "corner": n, "t": 0.0})
+		_peels.append({"kind": had[n], "corner": n, "t": 0.0, "off": fan.last(n)})
 		if had[n] == "ORDERS":
 			stage.quiet(model.corners[n], look.effect_radius * 3.0)
 		for z: Dictionary in (_now["foams"] as Array) + (_now["fires"] as Array) + (_now["jams"] as Array) + (_now["dark"] as Array):
@@ -1165,8 +1172,8 @@ func _seek_on() -> void:
 
 
 ## Whoever holds site `i` with their name (px), on one `side` (1 right, -1 left) of its large sign at `at`, and where there is room for them: under the fuse.
-func _post_box(i: int, at: Vector2, side: float) -> Rect2:
-	var foot := at + Vector2(POST_AT.x * side, POST_AT.y) * site_r(i) * CROSS_R
+func _post_box(i: int, at: Vector2, side: float, by: Vector2 = POST_AT) -> Rect2:
+	var foot := at + Vector2(by.x * side, by.y) * site_r(i) * CROSS_R
 	var tall := look.beacon_px * k()
 	return Rect2(foot - Vector2(RaidBoardHeaps.LAMP.x * 0.5, RaidBoardHeaps.LAMP.y) * tall, RaidBoardHeaps.LAMP * tall).merge(_tag_box(i, foot, side, 0.0))
 
@@ -1184,6 +1191,13 @@ func target_pixel(t: int) -> Vector2:
 	return _at(int(model.data["targets"][t]["corner"]))
 
 
+## What the roadblock in street `e` takes of the picture (px).
+func bar_box(e: int) -> Rect2:
+	var bar := bar_at(e)
+	var half := (bar[1].orthogonal().abs() * 0.5 + bar[1].abs() * RaidBoardWallMarks.DEEP) * look.barrier_px * k()
+	return Rect2(bar[0] - half, half * 2.0)
+
+
 ## Where the light of whoever holds site `i` stands, its sign at `at` (px): on it; by the one they come for at its upper left
 ## or right: away from their arrow, where there is more room.
 func foot_of(i: int, at: Vector2) -> Vector2:
@@ -1191,32 +1205,11 @@ func foot_of(i: int, at: Vector2) -> Vector2:
 	if aimed_at(i) < 0 or _over_now or _now["phase"] == "crew" or stage.near() > 0.5:
 		var side := _aside_of(i, at)
 		return at - Vector2(0, look.site_px * k() * 0.6) if side == 0.0 else Vector2(at.x + side * (site_r(i) * 1.3 + look.beacon_px * k() * heaps.LAMP.x * 0.5), _low_foot(i, at))
-	if not is_same(_sided, _now):
-		_sided = _now
-		_sides.clear()
-	var tall := look.beacon_px * k()
-	if not _sides.has(i):
-		var most := -INF
-		var comes := route.enters(aimed_at(i))
-		for side: float in [1.0, -1.0]:
-			var by := Vector2(POST_AT.x * side, POST_AT.y) * r * CROSS_R
-			var foot := at + by
-			var box := _post_box(i, at, side)
-			var free := tall * 2.0
-			for p: Vector2 in [foot, foot - Vector2(0, tall * 0.6), foot - Vector2(0, tall * 1.2)]:
-				free = minf(free, route.off(p))
-				for e: float in _now["roadblocks"]:
-					free = minf(free, bar_at(int(e))[0].distance_to(p))
-				for u: Dictionary in _now["units"]:
-					if not u["out"] and int(u["corner"]) >= 0:
-						free = minf(free, _at(int(u["corner"])).distance_to(p))
-			if not _post_room().encloses(box) or keep_clear.any(func(q: Rect2) -> bool: return q.intersects(box)):
-				free -= tall * 4.0
-			if comes != Vector2.INF and (comes - at).x * side > r:
-				free -= tall * 2.0
-			if free > most + 1.0:
-				most = free
-				_sides[i] = by / k()
+	var seen := [roundf(stage.px(100.0)), at.round(), keep_clear.hash()]
+	var was: Array = _sided.get(i, [])
+	if was.is_empty() or not is_same(was[0], _now) or (still and was[1] != seen):  # once the camera rests they look again
+		_sided[i] = [_now, seen]
+		_sides[i] = _posts.find(i, at, (_sides[i] as Vector2) * k() if _sides.has(i) else Vector2.INF) / k()
 	return at + (_sides[i] as Vector2) * k()
 
 
@@ -1612,7 +1605,7 @@ func _ring_corner(key: String, n: int, seed: int, least: float) -> void:
 		box = box.merge(it) if full else it
 		full = true
 	if (_now["traps"] as Array).any(func(t: Dictionary) -> bool: return int(t["corner"]) == n):
-		box = box.merge(Rect2(at, Vector2.ZERO).grow(look.trap_px * RaidBoardHeaps.TILE * k()))
+		box = box.merge(Rect2(fan.at(n), Vector2.ZERO).grow(look.trap_px * RaidBoardHeaps.TILE * k()))
 	var half := box.size * 0.5
 	_rings.circle(key, box.get_center(), (half * lerpf(1.0, ROUND_CORNERS, clampf(minf(half.x, half.y) / maxf(half.x, half.y), 0.0, 1.0))).max(Vector2.ONE * look.unit_px * k()) + Vector2.ONE * RING_AIR * k(), GreasePencilMark.Ink.PLAN, seed)
 
@@ -1638,7 +1631,7 @@ func spot_of(t: Dictionary) -> Vector2:
 		"play":
 			return play_pixel(id)
 		"corner":
-			return _at(id)
+			return fan.at(id) if kind_at(id) != "" else _at(id)
 		"site":
 			return site_pixel(id)
 		"feature":
@@ -1699,7 +1692,7 @@ func corner_at(p: Vector2) -> int:
 	var best := -1
 	var reach := look.trap_px * 1.6 * k()
 	for n in model.corners.size():
-		var d := _at(n).distance_to(p)
+		var d := minf(_at(n).distance_to(p), fan.at(n).distance_to(p))  # its sticker may lie beside it
 		if d < reach:
 			reach = d
 			best = n
@@ -2065,7 +2058,7 @@ func _draw_over() -> void:
 		_over.sheet(func() -> void: sides.draw(_over.pen, _now), RaidBoardLayer.STILL, "sides")
 	_sites()
 	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road
-		_over.sheet(_trap.bind(t, armed), RaidBoardLayer.BEATS if armed.has(int(t["corner"])) or not hinted.is_empty() else RaidBoardLayer.SETTLES if _slaps.has(int(t["corner"])) or t.has("bites") else RaidBoardLayer.STILL, [t["corner"], _told_trap(t), _walked < 1.0])
+		_over.sheet(_trap.bind(t, armed), RaidBoardLayer.BEATS if armed.has(int(t["corner"])) or not hinted.is_empty() else RaidBoardLayer.SETTLES if _slaps.has(int(t["corner"])) or t.has("bites") else RaidBoardLayer.STILL, [t["corner"], _told_trap(t), _walked < 1.0, fan.off(int(t["corner"]))])
 	_over.sheet(_draw_edges, RaidBoardLayer.SETTLES, _edges.keys())
 	if not _taken(RaidBoardPart.AGAIN):
 		_over.sheet(_set_again)
@@ -2103,7 +2096,12 @@ func _trap(t: Dictionary, armed: Dictionary) -> void:
 	var told := _told_trap(t)
 	if told.get("hide", false):
 		return
-	var at: Vector2 = _at(int(t["corner"])) + told.get("by", Vector2.ZERO)
+	var at: Vector2 = fan.at(int(t["corner"])) + told.get("by", Vector2.ZERO)
+	var off := fan.off(int(t["corner"]))
+	if off != Vector2.ZERO:
+		for p: Array in [[Palette.VINYL_EXTRUDE, 9.0], [Palette.STICKER_DIE_CUT, 4.5]]:
+			_over.pen.draw_line(at, at - off, p[0], float(p[1]) * s, true)
+			_over.pen.draw_circle(at - off, float(p[1]) * 0.9 * s, p[0], true, -1.0, true)
 	_over.pen.draw_set_transform(at * Vector2(0.0, 1.0 - _tipped()), 0.0, Vector2(1.0, _tipped()))
 	if _eventful > 0.5 and at.y < look.trap_px * s + TOP_BAR * s:
 		return  # half under the fuse it says nothing
@@ -2130,7 +2128,7 @@ func _peeling() -> void:
 		var off := Vector2(-70, -150) * s * gone * gone
 		if stage.near() > 0.5:  # it is thrown aside: whoever set it off stays in sight
 			off = PEEL_FROM * look.trap_px * s * (1.0 + PEEL_ON * gone)
-		RaidBoardGlyphs.trap_sticker(_over.pen, q["kind"], _at(q["corner"]) + off, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
+		RaidBoardGlyphs.trap_sticker(_over.pen, q["kind"], _at(q["corner"]) + (q["off"] as Vector2) * s * (1.0 - stage.near()) + off, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
 
 
 ## What the pointer carries, and why it may not go there.
@@ -2346,11 +2344,12 @@ func _plate(box: Rect2, text: String, lost: bool) -> void:
 ## The stem of a sign of size `r` at `at` that stands off its corner `to` (px).
 func _stem(at: Vector2, to: Vector2, r: float) -> void:
 	var side := (to - at).normalized().orthogonal() * r * STEM
-	for p: Array in [[Palette.VINYL_EXTRUDE, 5.0], [Palette.STICKER_DIE_CUT, 2.5]]:
-		var wide := 1.0 + float(p[1]) * k() / side.length()
-		_over.pen.draw_colored_polygon(PackedVector2Array([at + side * wide, at - side * wide, to]), p[0])
-		_over.pen.draw_circle(to, (4.0 + float(p[1])) * k(), p[0], true, -1.0, true)
-	_over.pen.draw_circle(to, 4.0 * k(), look.enemy, true, -1.0, true)
+	var thin := side.normalized() * STEM_END * k()
+	for p: Array in [[Palette.VINYL_EXTRUDE, 6.5], [Palette.STICKER_DIE_CUT, 3.0]]:
+		var more := side.normalized() * float(p[1]) * k()
+		_over.pen.draw_colored_polygon(PackedVector2Array([at + side + more, at - side - more, to - thin - more, to + thin + more]), p[0])
+		_over.pen.draw_circle(to, (STEM_DOT + float(p[1])) * k(), p[0], true, -1.0, true)
+	_over.pen.draw_circle(to, STEM_DOT * k(), look.enemy, true, -1.0, true)
 
 
 ## The TARGET mark (A-161): a red crosshair.

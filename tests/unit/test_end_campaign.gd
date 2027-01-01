@@ -195,6 +195,38 @@ func test_a_raid_on_the_city_is_told_as_it_went() -> void:
 	assert_eq([d.raid_log[0]["words"], d.raids_lost], ["HQ LOST", 1])
 
 
+func test_a_raid_catches_another_than_the_last_runner() -> void:
+	var gs := FallenStand.campaign()
+	var ran := gs.c.crew[0]
+	var caught := BOperativeState.new()
+	caught.id = ran.id + 1
+	caught.cs = "Second"
+	caught.cls = ran.cls
+	gs.c.crew.append(caught)
+	gs.crew_book.sweep(gs)
+	gs.crew_book._runner = ran.id
+	gs.crew_book._place = "A1"
+	var rules := RaidBCampaign.in_the_city()
+	var before := rules.stand(gs.c, gs.c.raid_b)
+	var after := RaidBAftermath.new()
+	after.stand = before.copy()
+	after.result = RaidBResult.new()
+	after.result.left = 9
+	after.people = [caught.cs]
+	rules.take(gs, before, after)
+	gs.crew_book.sweep(gs)
+	assert_eq(_names(EndCampaign.lost(gs)), [caught.cs])
+	assert_eq(gs.crew_book.person(ran.id)["fate"], BCrewBook.HERE, "nobody lost them")
+	assert_eq(EndCampaign.hq(gs, _places()).fallen, [] as Array[Dictionary], "not up at their HQ")
+	var d := EndCampaign.file(gs, _places())
+	var row: Dictionary = d.crew.filter(func(r: Dictionary) -> bool: return r["name"] == caught.cs)[0]
+	assert_eq([row["alive"], row["caught"], row["lost"]], [true, true, false], "they have them: CAPTURED, not DECEASED")
+	assert_eq(AuditDossier.fate(row), "CAPTURED", "under the photo and on the sheet")
+	assert_eq(AuditDossier.fate(d.crew[0]), "AT LARGE")
+	assert_eq(AuditDossier.fate({"alive": false}), "DECEASED")
+	assert_eq([d.deaths, d.at_large()], [1, gs.c.crew.size()])
+
+
 func test_a_saved_campaign_remembers_them() -> void:
 	var gs := _play(_over, 2)
 	var again: Variant = BCampaignSave.load_save(BCampaignSave.from_text(BCampaignSave.to_text(BCampaignSave.save(gs))))

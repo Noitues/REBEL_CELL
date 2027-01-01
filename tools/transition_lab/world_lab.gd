@@ -238,7 +238,7 @@ func show_at(edge: String, t: float) -> void:
 			world.show_from(before)
 			world.set_dark(1.0)
 			var id := "r2_1"
-			var names := world.street.signs_with("SOLACE", id)
+			var names: Variant = world.street.signs_with("SOLACE", id)
 			print("NAMES ", names.map(func(s: Dictionary) -> String: return "%s at %d" % [s["words"], s["u"]]), " front ", world.street.front_of(id))
 			if not names.is_empty():
 				world.street.keep_sign(names[0]["id"], 0.0)

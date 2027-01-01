@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
 
 ; JAM from close. PINCH_FACED: metres a trooper may stand further off than the nearest and still be the one; PINCH_FACES: degrees the camera looks into its face; PINCH_HIGH, PINCH_ROOM: what is in the picture round it.
-; PINCH_BEHIND, PINCH_BEFORE: metres from it to each bumper; PINCH_SECOND: the car before it touches so much later; they come from PINCH_FROM metres in PINCH_COMES seconds, turned by PINCH_SKEW, and jerk PINCH_JERK metres; no other car within PINCH_CLEAR of their lengths; PINCH_PAINT which paint.
+; PINCH_BEHIND, PINCH_BEFORE: metres from it to each bumper; PINCH_SECOND: the car before it touches so much later; they come from PINCH_FROM metres in PINCH_COMES seconds, turned by PINCH_SKEW, and jerk PINCH_JERK metres; no other car within PINCH_CLEAR of their lengths; PINCH_PAINT which paint, PINCH_PALE that of the car before it (the seed of raid_car.gdshader; pale under 0.35).
 ; PINCH_LAMP, PINCH_LIGHT, PINCH_REACH, PINCH_LIT_HIGH: their headlights and that light on it; PINCH_SEES: it sees them so long before; PINCH_SHOVES: metres it is pushed; PINCH_FALLS: seconds until it is up and beats; PINCH_HEEDS: so much of the light of the hit is on it. PINCH_QUEUE: so many more behind each, PINCH_CLOSES seconds later, PINCH_APART of their length on.
 [resource]
 script = ExtResource("1")
@@ -85,7 +85,7 @@ numbers = Dictionary[StringName, float]({
 &"PINCH_HIGH": 1.35,
 &"PINCH_ROOM": 3.0,
 &"PINCH_BEHIND": -1.0,
-&"PINCH_BEFORE": 6.0,
+&"PINCH_BEFORE": 11.0,
 &"PINCH_SECOND": 0.16,
 &"PINCH_SKEW": 0.16,
 &"PINCH_CLEAR": 1.15,
@@ -93,6 +93,7 @@ numbers = Dictionary[StringName, float]({
 &"PINCH_FROM": 110.0,
 &"PINCH_JERK": 2.0,
 &"PINCH_PAINT": 3.0,
+&"PINCH_PALE": 0.045,
 &"PINCH_HEEDS": 0.4,
 &"PINCH_QUEUE": 2.0,
 &"PINCH_CLOSES": 0.14,
