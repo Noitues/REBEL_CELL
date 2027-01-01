@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 		if fronts != null and fronts.over() != over:
 			fronts.stand_over(over)
 			sky.show_at(over)
+			world.step_back(over)  # all but our street steps back in the overview
 		if fronts != null and fronts.back() != back:
 			fronts.windows_back(back if _instant() else move_toward(fronts.back(), back, minf(delta, LONGEST_FRAME) / world.numbers.window_back_seconds))
 	if moving():

@@ -297,10 +297,15 @@ func test_next_hangs_on_the_note_while_another_line_follows_and_ours_and_theirs_
 	assert_true(scr.controller.play(_h(scr.controller.state, "AMP"), 3))
 	assert_null(g.sides, "once")
 	assert_true(g.next.visible)
+	assert_false(g.sticker.disabled)
 	assert_false(">>" in g.sticker.text)
 	g.next.pressed.emit()
 	assert_eq(g.line, "SEND IT.")
 	assert_false(g.next.visible, "the last line has none")
+	assert_true(g.sticker.disabled, "and the note takes no press")
+	var lies := g._lift[0].position
+	g.sticker.mouse_entered.emit()
+	assert_eq(g._lift[0].position, lies, "nor lifts under the pointer")
 
 
 func test_a_mouse_teaches_the_right_press_at_the_first_new_card_until_it_was_done() -> void:

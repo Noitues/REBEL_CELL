@@ -211,6 +211,9 @@ func _ready() -> void:
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
+	stage.page_slides.connect(func(k: float) -> void:
+		if view is BRewardScreen:
+			(view as BRewardScreen).lay_in(k))
 	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
@@ -908,7 +911,7 @@ func refresh() -> void:
 		hud.stats.complete_motion()
 		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT]  # where a price is paid, what the run has not banked yet counts too
+	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT, BCampaignState.SCREEN_REWARD]  # where a price is paid, what the run has not banked yet counts too
 	var loose := c.street.unb_credits if c.street != null and not pays else 0
 	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.purse() - loose, loose)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
@@ -1005,6 +1008,8 @@ func _lay_page() -> void:
 	if sc != _view_script:
 		_set_view(sc)
 		view.set_meta(&"room_behind", true)
+		if c.screen == BCampaignState.SCREEN_REWARD and gs.ss != null and not c.last.is_empty():
+			view.set_meta(&"ring", stage.ring_print())
 	(view as BView).refresh(gs)
 	_show_card()
 
@@ -1021,6 +1026,8 @@ func _page_leaves(carried: bool) -> void:
 			if c is GlassScrim:
 				(c as GlassScrim).visible = false  # it darkened the room for reading: the things stay there, the dark does not
 		stage.passage.carry(view)
+	elif stage.moving() and view is BRewardScreen and (view as BRewardScreen).over_street:
+		stage.passage.slide_off(view)
 	else:
 		BView.bury(view)
 	view = null

@@ -2467,6 +2467,8 @@ func _drawn(out: Dictionary) -> Array[Vector2]:
 ## City points in the picture where foam, flames and lamp posts make room: the units, those who are about to be out, the containers.
 func _in_the_way() -> Array:
 	var all: Array = stage.props.boxes.ground() + _doomed.map(func(q: Dictionary) -> Vector2: return q["from"]) + _spots.values()
+	for p in parts:  # first: only so many find room
+		all = (p.keeps_clear() as Array) + all
 	var seen := stage.room().grow(stage.px(look.body_high * stage.bulk))
 	return all.filter(func(p: Vector2) -> bool: return seen.has_point(stage.pixel(p)))
 
@@ -2511,7 +2513,7 @@ func _stand(delta: float) -> void:
 				if stage.near() > 0.5 and not Settings.reduce_motion and (_word_wait <= 0.0 or _taken(RaidBoardPart.RUNS)) and int(u["hold"]) <= 0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
-						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps
+						if not _taken(RaidBoardPart.RUNS) and floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps
 							stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, CREEP_DUST)
 						var goes := (_run_goal(u, to) - at).normalized()
 						_crept[id] = ran + goes * delta * CREEP_SPEED

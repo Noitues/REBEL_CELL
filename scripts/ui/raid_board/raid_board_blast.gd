@@ -234,6 +234,7 @@ func advance(delta: float) -> void:
 			view.marks.hits.knock(Vector2(0.3, 1.0), _n(&"WIPE_LANDS") / (1.0 + (_run["us"] as Array).find(id)))
 			stage.props.debris.sparks(at, int(_n(&"WIPE_SPARKS")), along)
 			stage.props.debris.flash(at, LANDS_WIDE, view.look.lamp)
+			stage.figures.hit(id, at + (along * 0.45 + Vector3.UP * _n(&"WIPE_LIES_HIGH")) * _high() * view.look.metre, (Vector3.UP - along).normalized(), 1.0, false, along)
 			stage.strike(_end_of(_run, id) - way * _tumble.slide * _high(), _n(&"WIPE_LIGHT"), view.look.lamp, _n(&"STRIKE_FADES"))
 		_draw_track(id, _t - meets)
 

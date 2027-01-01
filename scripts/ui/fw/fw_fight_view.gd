@@ -1,7 +1,7 @@
 class_name FwFightView
 extends Control
 ## FWB7 (B3b): the four-wedge fight screen, laid out on the 1920x1080 frame of the kit stills (enemy panel top left, forecast legend
-## top right, operative bottom left, HAND + energy + cards bottom centre, SEND IT bottom right) and scaled to the window. Signal Up:
+## operative bottom left, HAND + energy + cards bottom centre, SEND IT bottom right) and scaled to the window. Signal Up:
 ## it emits what the player did (a card picked, a wedge clicked, a number key at the mouse, SEND IT, a new fight); Call Down: the
 ## screen hands it the wheel model (show_wheel) and the numbers (show_hud). It never reads or changes the fight.
 
@@ -17,22 +17,28 @@ signal assist_picked(cls: String)
 signal playback_finished
 
 const FRAME := Vector2(1920, 1080)
-const HAND_AT := Vector2(704, 878)
-const HAND_GAP := 12
+const HAND_AT := Vector2(690, 868)
+## The hand's room; the faces have air round them, so the boxes of a hand lie over one another by at least HAND_OVER.
+const HAND_W := 760.0
+const HAND_OVER := -2
 const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's sticker (1640, 960), as wide as its tilted quad
 const END_LETTERS := 68.0  ## of the sticker under the stamp (px of the frame)
-const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
+const END_RECT := Rect2(1420, 885, 440, 150)   ## the button after a fight: where SEND IT was
+## A fight that is over: the word lies over the ring's top, so large, above the hub with the count; the room behind is dark. The button comes END_WAIT s
+## later, for it lies where SEND IT was. A lost ring goes out wedge by wedge, OUT_STEP s each.
+const END_WORD_Y := 178.0
+const END_WORD_SCALE := 0.74
+const END_DUSK := 0.66
+const END_WAIT := 0.5
+const OUT_STEP := 0.12
 const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
 const ASSIST_HINT_MIN_PX: float = 10.0   ## NF44P: the hint shrinks (down to this, kit px) rather than run past its room on the sheet
 const PANEL_BORDER := 4
 
 var frame: Control = null
-## FWB42: the fight header (name, turn tab, corp ring, signature tape) and the wordless SEND IT legend.
+## FWB42: the fight header (name, turn tab, signature tape).
 var header: FwFightHeader = null
-var legend: FwFightLegend = null
-## Hover words of the wedges the corp changed, by wheel position (FwWheelModel.corp_change_words).
-var _tips: Dictionary = {}
 var wheel: FwWheelView = null
 var overlay: FwFightOverlay = null
 ## FWB8: plays SEND IT over the wheel (its fx drawn above it, the camera on both).
@@ -41,6 +47,9 @@ var player: FwSenditPlayer = null
 var _outcome: String = ""
 ## A card or a helper waits for its wedge.
 var _in_hand := false
+var _dusk: ColorRect = null
+var _over := false  ## what a fight leaves is shown
+var _end: Tween = null
 var _who: Label = null  ## the runner's name on the plate
 var _send_ok: bool = true  ## PTFIX1 B2: false on a forced card step of the guided fight (SEND IT is not a legal press then)
 var hand_box: HBoxContainer = null
@@ -59,6 +68,7 @@ var assist_buttons: Dictionary = {}
 var boss_panel: FwBossDoc = null
 var boss_abil_box: Control = null
 var _labels: Dictionary = {}
+var _calendar: Array = []  ## what the header shows once the turn has been played
 var _hand: Array[Dictionary] = []
 var _faces: Dictionary = {}   ## card id -> Texture2D (kit art) or null (placeholder)
 
@@ -66,6 +76,13 @@ var _faces: Dictionary = {}   ## card id -> Texture2D (kit art) or null (placeho
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	_dusk = ColorRect.new()
+	_dusk.name = "Dusk"
+	_dusk.color = Color(Palette.INK, END_DUSK)
+	_dusk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dusk.visible = false
+	add_child(_dusk)
 	frame = Control.new()
 	frame.name = "Frame"
 	frame.size = FRAME
@@ -173,15 +190,11 @@ func _build_panels() -> void:
 	overlay.heart_at = FwFightUi.vec(op.get("heart", {}).get("at", [102, 952]))
 	overlay.shields_at = FwFightUi.vec(op.get("shield", {}).get("at", [236, 960]))
 	overlay.shield_step = float(op.get("shield", {}).get("step", 52.0))
-	legend = FwFightLegend.new()
-	legend.name = "Legend"
-	frame.add_child(legend)
-	legend.setup(FRAME.x)
 	_build_boss_panels()
 	hand_box = HBoxContainer.new()
 	hand_box.name = "Hand"
 	hand_box.position = HAND_AT
-	hand_box.add_theme_constant_override("separation", HAND_GAP)
+	hand_box.add_theme_constant_override("separation", -HAND_OVER)
 	hand_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	frame.add_child(hand_box)
 	reason_label = _label("Reason", frame, 20, Color(String(wv["bad"])), "IBM Plex Mono", 700, Vector2(0, REASON_Y))
@@ -212,7 +225,8 @@ func _build_panels() -> void:
 	end_stamp.name = "EndStamp"
 	end_stamp.size = FRAME
 	frame.add_child(end_stamp)
-	frame.move_child(overlay, end_panel.get_index())
+	end_stamp.lay(END_WORD_Y, END_WORD_SCALE)
+	frame.move_child(overlay, end_panel.get_index() - 1)
 	frame.move_child(end_stamp, end_panel.get_index())   # the drawn pieces (heart, shields, pips, outlines) over the panels, under the end panel
 
 
@@ -370,11 +384,8 @@ func _show_boss(p: Dictionary, boss_name: String) -> void:
 ## Call Down: draws the wheel model (FwWheelModel.from_fight); the generated layers and pen re-bake only what changed.
 func show_wheel(model: Dictionary) -> void:
 	wheel.build_model(model, "live")
-	_tips.clear()
-	for w: Dictionary in model.get("wedges", []):
-		var tip: String = FwWheelModel.corp_change_words(w)
-		if tip != "":
-			_tips[int(w["slot"])] = tip
+	_over = false
+	overlay.tags = FwWheelModel.hidden_tags(model)
 	var g: Dictionary = model.get("geometry", {})
 	overlay.centre = Vector2(float(g.get("cx", 960)), float(g.get("cy", 468)))
 	overlay.r0 = float(g.get("R0", 146))
@@ -399,8 +410,8 @@ func is_playing() -> bool:
 
 func _on_playback_finished() -> void:
 	send_button.disabled = _outcome != "" or not _send_ok
-	end_panel.visible = _outcome != ""
-	_show_stamp()
+	header.show_state.callv(_calendar)
+	_show_end()
 	playback_finished.emit()
 
 
@@ -408,7 +419,9 @@ func _on_playback_finished() -> void:
 ## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""); FWB37: assists
 ## (FwBossModel.assist_rows), assist_picked (the class waiting for its wedge), boss (FwBossModel.boss_panel), marks (FwBossModel.marks).
 func show_hud(d: Dictionary) -> void:
-	header.show_state(String(d.get("enemy_name", "")), int(d.get("turn", 1)), int(d.get("corp_wedges", 0)), String(d.get("enemy_sig", "")))
+	_calendar = [String(d.get("enemy_name", "")), int(d.get("turn", 1)), int(d.get("corp_wedges", 0)), String(d.get("enemy_sig", ""))]
+	if not bool(d.get("hold", false)):
+		header.show_state.callv(_calendar)
 	(_labels["Integrity"] as Label).text = str(int(d.get("integrity", 0)))
 	(_labels["Energy"] as Label).text = "ENERGY %d / %d" % [int(d.get("energy", 0)), int(d.get("energy_max", 0))]
 	overlay.energy = int(d.get("energy", 0))
@@ -429,21 +442,55 @@ func show_hud(d: Dictionary) -> void:
 	_outcome = outcome
 	_send_ok = bool(d.get("send_ok", true))
 	send_button.disabled = outcome != "" or is_playing() or not _send_ok
-	end_panel.visible = outcome != "" and not is_playing()
-	_show_stamp()
+	_show_end()
 	overlay.queue_redraw()
 	_show_hand(d.get("hand", []), int(d.get("picked", -1)))
 
 
-## FWB19: the stamp plays once when the end shows (a fight that is not over, or a SEND IT still playing, shows none).
-func _show_stamp() -> void:
+## What a fight leaves: the word on its strip, the ring with its colours and nothing written on it, the count, the button. A fight that is not over, or whose
+## last SEND IT still plays, shows none of it.
+func _show_end() -> void:
 	var word: String = "" if _outcome == "" else ("VICTORY" if _outcome == "win" else "DEFEAT")
-	if word == "" or is_playing():
+	var over := word != "" and not is_playing()
+	overlay.resting = over
+	_dusk.visible = over
+	for n: CanvasItem in [hand_box, send_button, _labels["HandTitle"], _labels["Energy"], reason_label]:
+		n.visible = not over
+	if not over:
+		end_panel.visible = false
 		end_stamp.clear()
+		if _end != null:
+			_end.kill()
+			overlay.out.clear()
 		return
-	if end_stamp.visible and end_stamp.word == word:
+	if _over and end_stamp.word == word:
 		return
-	end_stamp.play(word, Motion.animating())
+	var rest := FwWheelModel.after_fight(wheel.painted_model())
+	wheel.build_model(rest, "live")
+	overlay.tags.clear()
+	_over = true
+	var moves := Motion.animating()
+	end_stamp.play(word, moves)
+	end_panel.visible = not moves
+	if not moves:
+		if _outcome == "lose":
+			wheel.build_model(FwWheelModel.gone_out(rest), "live")
+		return
+	_end = create_tween()
+	_end.tween_interval(END_WAIT)
+	_end.tween_callback(end_panel.show)
+	if _outcome == "lose":
+		for slot: int in FwWheelModel.ours_from_top(rest):
+			_end.tween_callback(overlay.put_out.bind(slot))
+			_end.tween_interval(OUT_STEP)
+		_end.tween_callback(func() -> void:
+			overlay.out.clear()
+			wheel.build_model(FwWheelModel.gone_out(rest), "live"))
+
+
+## An energy pip or more is missing: they shake.
+func shake_energy() -> void:
+	overlay.shake()
 
 
 func _show_hand(hand: Array, picked: int) -> void:
@@ -454,6 +501,10 @@ func _show_hand(hand: Array, picked: int) -> void:
 			_dissolve_away(played)   # STFX2: the played card slams and dissolves over the row, which rebuilds without it
 		else:
 			c.queue_free()
+	var over := HAND_OVER
+	if hand.size() > 1:
+		over = maxi(over, ceili(FwHandCard.CARD_PX - (HAND_W - FwHandCard.CARD_PX) / float(hand.size() - 1)))
+	hand_box.add_theme_constant_override("separation", -over)
 	for i in hand.size():
 		var row: Dictionary = hand[i]
 		var card := FwHandCard.new()
@@ -461,6 +512,7 @@ func _show_hand(hand: Array, picked: int) -> void:
 		var id: String = String(row["id"])
 		card.setup(i, id, String(row["name"]), int(row["cost"]), String(row.get("kind", "")), PackedStringArray(row.get("readings", [])),
 				i == picked, bool(row.get("playable", true)), _faces.get(id) as Texture2D)
+		card.is_awaited = card.face == null and FwCardView.has_art(id) and DisplayServer.get_name() != "headless"
 		card.pressed.connect(func(h: int) -> void:
 			if not is_playing():
 				card_picked.emit(h))
@@ -518,8 +570,7 @@ func _apply_face(id: String, tex: Texture2D) -> void:
 	for c in hand_box.get_children():
 		var hc := c as FwHandCard
 		if hc != null and hc.card_id == id and not hc.is_queued_for_deletion():
-			hc.face = tex
-			hc.queue_redraw()
+			hc.take_face(tex)
 
 
 ## The hand cards shown (tests / captures).
@@ -555,7 +606,6 @@ func _on_frame_input(event: InputEvent) -> void:
 		if hp != overlay.hover_pos:
 			overlay.hover_pos = hp
 			overlay.queue_redraw()
-			frame.tooltip_text = String(_tips.get(hp, ""))
 		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -570,7 +620,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or is_playing():
 		return
-	if k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
+	if k.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and end_panel.visible:
+		new_fight_pressed.emit()
+		get_viewport().set_input_as_handled()
+	elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
 		send_it_pressed.emit()
 		get_viewport().set_input_as_handled()
 	elif k.keycode == KEY_ESCAPE:

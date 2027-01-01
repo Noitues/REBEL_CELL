@@ -61,7 +61,7 @@ func _ready() -> void:
 	sticker = _clear_button("Sticker")
 	sticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sticker.pressed.connect(_on_sticker)
-	sticker.mouse_entered.connect(func() -> void: _hover(_lift, true))
+	sticker.mouse_entered.connect(func() -> void: _hover(_lift, more))  # on the last line there is nothing to press
 	sticker.mouse_exited.connect(func() -> void: _hover(_lift, false))
 	add_child(sticker)
 	skip_button = _clear_button("Skip")
@@ -195,6 +195,7 @@ func _apply() -> void:
 	next.position = from_rect.end + NEXT_OUT - next.size
 	sticker.position = from_rect.position
 	sticker.size = from_rect.size
+	sticker.disabled = not more
 	sticker.visible = true
 	skip_button.visible = true
 	_build_sticker()

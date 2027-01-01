@@ -2,14 +2,18 @@ class_name CityWays
 extends RefCounted
 ## Ways along the streets of the city: what a raid would take.
 
+## A corner that is kept off counts so many times its length.
+const SHUNNED := 30.0
+
 
 ## The way in `city` from the corner nearest to `from` to the one nearest to `to`, by its streets (metres), and on to `to` itself. No alleys.
-static func along(city: RaidBoardCity, from: Vector2, to: Vector2) -> PackedVector2Array:
+## `shuns`: func(corner: Vector2) -> bool; it goes a long way round to keep off those.
+static func along(city: RaidBoardCity, from: Vector2, to: Vector2, shuns: Callable = Callable()) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var net := AStar2D.new()
 	net.reserve_space(city.corners.size())
 	for i in city.corners.size():
-		net.add_point(i, city.corners[i])
+		net.add_point(i, city.corners[i], SHUNNED if shuns.is_valid() and shuns.call(city.corners[i]) else 1.0)
 	var course := {}
 	for i in city.ends.size():
 		var e := city.ends[i]

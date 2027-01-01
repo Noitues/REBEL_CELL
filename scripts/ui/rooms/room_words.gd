@@ -17,6 +17,9 @@ const LEAST := 0.5
 ## And none is larger than this while the whole run is seen.
 const AFAR := 0.62
 const AIR := 0.22
+## The name of who waits, small under the word: its letters at 1280x720 (px), and how far it lies on the word's paper, in its own heights.
+const NAME_LETTERS := 15
+const NAME_OVER := 0.28
 ## Past the pencil's ring round the last room, in widths of its window.
 const AIR_TARGET := (StreetRouteOverlay.LOOP_AIR - 1.0) * 0.5
 const PAGE_H := 720.0
@@ -29,8 +32,11 @@ const RIM := 7
 var own: Dictionary[String, String] = {}
 ## Kinds of rooms that are new to the player: kind -> a line under their word.
 var notes: Dictionary[String, String] = {}
+## Who waits in a room: id -> name (`WorldRouteView.name_enemies`).
+var names: Dictionary[String, String] = {}
 var _overlay: StreetRouteOverlay = null
 var _words: Dictionary = {}
+var _names: Dictionary = {}
 var _hot := ""
 ## Which side of its window each word is on: 1 right, -1 left.
 var _sides: Dictionary[String, float] = {}
@@ -72,6 +78,8 @@ func on_show() -> Array[String]:
 func take(id: String) -> void:
 	if _words.has(id):
 		(_words[id] as VinylSticker).slam()
+	if _names.has(id):
+		(_names[id] as VinylSticker).slam()
 
 
 func _process(_delta: float) -> void:
@@ -82,6 +90,8 @@ func _process(_delta: float) -> void:
 	_overlay.target_said = now.any(func(id: String) -> bool: return _overlay.kind_name(id) == "rack")
 	for id: String in _words.keys():
 		(_words[id] as Control).visible = id in now
+	for id: String in _names.keys():
+		(_names[id] as Control).visible = id in now
 	var k := _room_for(now)
 	scale = Vector2.ONE * k
 	var seen: Array[String] = []
@@ -94,14 +104,18 @@ func _process(_delta: float) -> void:
 	var said: Array[Rect2] = []
 	for id in seen:
 		var s: VinylSticker = _words[id]
-		s.place_center((_clear(_box(id, float(_sides[id]), k)).get_center() / k).round())
+		var box := _clear(_box(id, float(_sides[id]), k))
+		s.place_center((Vector2(box.get_center().x, box.position.y + s.body_rect.size.y * k * 0.5) / k).round())
 		s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus or id in fits else 1.0 - _overlay.spread  # over the whole run a word without room is not said
+		var who := _name(id)
+		if who != null:
+			who.visible = s.visible
+			who.modulate.a = minf(s.modulate.a, 1.0 - _overlay.spread)  # from afar it could not be read
+			who.place_center(Vector2(box.get_center().x, box.end.y - who.body_rect.size.y * k * 0.5) / k)
 		if s.modulate.a > 0.5:
-			var box := s.get_transform() * s.body_rect
-			said.append(Rect2(box.position * k, box.size * k))
-			var note := _note_of(id)
-			if note.has_area():
-				said.append(Rect2(note.position * k, note.size * k))
+			for r: Rect2 in [_written(id), _note_of(id)]:
+				if r.has_area():
+					said.append(Rect2(r.position * k, r.size * k))
 	_overlay.keep_clear_of(said)
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
@@ -134,10 +148,18 @@ func _note_of(id: String) -> Rect2:
 	if note == "" or not s.visible or _overlay.spread > 0.5:
 		return Rect2()
 	var px := _note_px()
-	var box := s.get_transform() * s.body_rect
+	var box := _written(id)
 	var at := Vector2(box.position.x, box.end.y + px * NOTE_AIR)
 	var wide := (_overlay.size.x if float(_sides.get(id, 1.0)) > 0.0 else _overlay.sign_box(id).position.x) / scale.x - at.x
 	return Rect2(at, Vector2(wide, Palette.hand().get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y))
+
+
+## The word of room `id` with the name under it, in this node's own px.
+func _written(id: String) -> Rect2:
+	var s: VinylSticker = _words[id]
+	var out := s.get_transform() * s.body_rect
+	var who := _name(id)
+	return out.merge(who.get_transform() * who.body_rect) if who != null and who.visible and _overlay.spread < 0.5 else out
 
 
 ## `box` of a word, moved down until PAUSE, HQ and CREW are free.
@@ -154,6 +176,9 @@ func _clear(box: Rect2) -> Rect2:
 func _box(id: String, side: float, k: float) -> Rect2:
 	var window := _overlay.rig.room_box_px(id)
 	var word := (_words[id] as VinylSticker).body_rect.size * k
+	var who := _name(id)
+	if who != null and _overlay.spread < 0.5:
+		word = Vector2(maxf(word.x, who.body_rect.size.x * k), word.y + who.body_rect.size.y * k * (1.0 - NAME_OVER))
 	var air := LETTERS * _overlay.size.y / PAGE_H * AIR
 	if _overlay.kind_name(id) == "rack":
 		air += window.size.x * AIR_TARGET
@@ -219,3 +244,20 @@ func _word(id: String) -> VinylSticker:
 	if out.text != word:
 		out.text = word
 	return out
+
+
+## The name of who waits in room `id`; null: nobody is named there.
+func _name(id: String) -> VinylSticker:
+	if not names.has(id) or own.has(id):
+		return null
+	if not _names.has(id):
+		var made := VinylSticker.new()
+		made.name = "Enemy"
+		made.fill = VinylSticker.Fill.WHITE
+		made.tilt_deg = LEAN
+		made.font_step = maxi(1, roundi(NAME_LETTERS * _overlay.size.y / PAGE_H))
+		made.text = names[id]
+		made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(made)
+		_names[id] = made
+	return _names[id]

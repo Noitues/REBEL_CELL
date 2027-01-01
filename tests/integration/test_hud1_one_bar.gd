@@ -70,7 +70,7 @@ func _check_card(where: String) -> void:
 	assert_false(game.hud.visible, "%s: no bar in a netrun" % where)
 	assert_eq(game.card.visible, not game.view is FwFightScreen, "%s: the runner's card" % where)
 	assert_eq((game.card.find_child("Integrity", true, false) as Label).text, str(int(game.gs.run_health()["hp"])), "%s: integrity" % where)
-	if game.gs.c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT]:
+	if game.gs.c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT, BCampaignState.SCREEN_REWARD]:
 		assert_eq([game.card._credits, game.card._loose], [game.gs.c.purse(), 0], "%s: one sum where a price is paid, all of it can be spent" % where)
 	else:
 		assert_eq([game.card._credits, game.card._loose], [game.gs.c.credits, game.gs.c.street.unb_credits], "%s: credits" % where)

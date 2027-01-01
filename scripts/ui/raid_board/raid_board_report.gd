@@ -47,6 +47,8 @@ var sticker: RaidSticker
 var lost: RaidUpgradeSticker
 ## The player has seen a report before: it goes faster.
 var again := false
+## So many times as fast it is told at least.
+var pace := 1.0
 ## Where the sheets come from and what stays lit beside the paper, in px (INF = the bar, and the half the paper is not in).
 var sheets_from := Vector2.INF
 var lit := Vector2.INF
@@ -259,7 +261,7 @@ func _process(delta: float) -> void:
 	if not motion_running():
 		return
 	var before := _age
-	_age += delta * (LOOK.report_again if again else 1.0)
+	_age += delta * maxf(pace, LOOK.report_again if again else 1.0)
 	if _age >= LOOK.report_told:
 		_end()
 		return

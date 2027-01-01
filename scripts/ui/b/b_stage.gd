@@ -14,6 +14,8 @@ signal page_leaves(carried: bool)
 signal ui_changed(k: float)
 ## The page of a won fight fades off the lock: `k` of it is there.
 signal page_fades(k: float)
+## The page over the street slides in: `k` of its way (`RoomPassage.page_slides`).
+signal page_slides(k: float)
 ## The state on show has to be shown once more: the street it waited for stands.
 signal stands
 
@@ -45,6 +47,7 @@ var _kept := false
 var _screen := ""
 var _in_room := false
 var _wheel: Dictionary = {}
+var _print: RingPicture = null
 var _fight: FwFightScreen = null
 var _pick := ""
 var _left_screen := ""
@@ -115,6 +118,9 @@ func _drop_kept() -> void:
 ## The fight on show is `fight`: it stands in the room and its ring is the lock.
 func stage_fight(fight: FwFightScreen) -> void:
 	fight.view.wheel.clear = true
+	if _print != null:
+		_print.queue_free()
+		_print = null
 	_wheel = fight.view.wheel.painted_model()
 	_fight = fight
 
@@ -147,6 +153,15 @@ func ring_picture() -> RingPicture:
 	return null if _wheel.is_empty() else RingPicture.of(_wheel, "live")
 
 
+## The picture of that ring for a page that tells of the fight (null: none). It is the stage's until the next fight.
+func ring_print() -> Texture2D:
+	if _print == null and not _wheel.is_empty():
+		_wheel = _ring_now()
+		_print = RingPicture.of(_wheel, "live")
+		add_child(_print)
+	return _print.get_texture() if _print != null else null
+
+
 ## The hub of that ring on the screen (px).
 func hub_box() -> Rect2:
 	if lock == null or _wheel.is_empty():
@@ -174,6 +189,8 @@ func _open(now: RunOnStreet, key: String) -> bool:
 	view.name = "Street"
 	add_child(view)
 	view.setup(route, null, now.current, now.visited, now.options)
+	if view is WorldRouteView:
+		(view as WorldRouteView).name_enemies(now.enemies)
 	if view is HelixRouteView:
 		(view as HelixRouteView).tell(now.facts())
 	view.node_selected.connect(_on_selected)
@@ -398,6 +415,7 @@ func _begin(way: String) -> void:
 		if lock != null:
 			lock.beat(k))
 	passage.page_shows.connect(func(k: float) -> void: page_fades.emit(k))
+	passage.page_slides.connect(func(k: float) -> void: page_slides.emit(k))
 	passage.ended.connect(func(_skipped: bool) -> void:
 		if passage.way == RoomPassage.Way.OUT:
 			_shut()

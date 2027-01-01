@@ -469,9 +469,11 @@ func test_before_its_name_a_backfire_shoots_from_the_car_under_the_truck() -> vo
 ## Wheels to the camera and saddle away it would look as if it stood: it always falls the other way.
 func test_a_fallen_bike_has_its_saddle_to_the_camera() -> void:
 	var lay := RaidBoardLaydown.new(RaidBoardView.LOOK)
-	var eye := Vector2(0.6, 0.8)
 	for k in 8:
 		var way := Vector2.RIGHT.rotated(k * PI * 0.25 + 0.1)
+		var right := RaidBoardSpill._right(way)
+		var eye := Vector2(-right.y, right.x)  # the camera stands beside the road, whichever way it goes
+		assert_lt(right.dot(way), -0.9, "it goes to the left")
 		var how := RaidBoardLaydown.fallen(way, eye)
 		var saddle := lay.place(lay.stops(), 0.0, how).basis * Vector3.UP
 		assert_gt((Vector2(way.y, -way.x) * saddle.x + way * saddle.z).dot(eye), 0.3, "%d" % k)
@@ -490,6 +492,8 @@ func test_a_bike_goes_down_on_its_side_and_never_leaves_the_road() -> void:
 		was = lay.left(t)
 	assert_almost_eq(lay.left(-0.01) - lay.left(0.01), lay.speed() * 0.02, 0.05, "without a jerk")
 	assert_eq(lay.at(lay.stops(), Vector2(3, 4), Vector2.RIGHT), Vector2(3, 4))
+	assert_almost_eq(lay.left(lay.strikes()), lay.goes, 0.01, "it has a little way to go when its wheel strikes")
+	assert_gt((lay.place(lay.gives()).basis * Vector3.UP).y, 0.6, "it hangs there")
 	assert_gt((lay.place(lay.stops(), 1.0).basis * Vector3.UP).y, 0.99, "it can get up again")
 
 
@@ -517,6 +521,33 @@ func test_spill_goes_from_the_roadblock_to_the_bike() -> void:
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
 		assert_true(view.stage.figures._bodies.has(25), "it is still there")
+
+
+## The stall it strikes stands in for the one that is there, bends, breaks and comes down, and all is as it was when the camera leaves.
+func test_the_stall_breaks_and_its_cloth_comes_down() -> void:
+	var view := _view("spill", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	var part: RaidBoardSpill = _part(view, RaidBoardSpill)
+	view.show_frame(8)
+	_run_until(view, func() -> bool: return part._broken != null)
+	var whole: MeshInstance3D = view.stage.props.walls.standing[36]
+	assert_null(whole.mesh, "one stall at a time")
+	var cloth := part._broken._cloth.mesh
+	_run_until(view, func() -> bool: return part._t - part._aim > part._lay.strikes() + 0.1)
+	assert_eq(part._broken._cloth.mesh, cloth, "the post bends first")
+	assert_gt(part._broken._low.rotation.x, 0.02)
+	_run_until(view, func() -> bool: return part._since() > 0.3)
+	assert_eq(part._broken._cloth.mesh, RaidBoardBrokenStall._cloths[-1])
+	assert_false(part._broken._high.visible)
+	assert_ne(_run_until(view, func() -> bool: return part._broken == null), -1.0, "it is away when the camera has left")
+	assert_not_null(whole.mesh)
+
+
+func test_the_cloth_lies_on_the_bike_and_hangs_on_the_other_side() -> void:
+	var post := RaidBoardBrokenStall.post()
+	assert_lt(RaidBoardBrokenStall.cloth_high(post.x, post.z, 1.0), RaidBoardBrokenStall.STANDS.y * 0.6)
+	assert_lt(RaidBoardBrokenStall.cloth_high(post.x, -post.z, 1.0), 0.2, "the next post sticks through it")
+	assert_gt(RaidBoardBrokenStall.cloth_high(-post.x, post.z, 1.0), RaidBoardBrokenStall.STANDS.y * 0.8)
 
 
 func test_the_bike_lies_as_long_as_it_is_held() -> void:

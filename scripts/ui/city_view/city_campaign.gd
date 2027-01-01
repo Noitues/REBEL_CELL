@@ -171,7 +171,7 @@ func _read(places: Dictionary, way: Callable) -> void:
 	_boss()
 	_ground()
 	_crew()
-	_free(way)
+	_free()
 	if not c.rctx.is_empty():
 		var sr: Variant = c.rctx.get("sr")
 		model.raid = _line(post_of(String(sr["target"])) if sr is Dictionary else CityViewModel.HOME, way)
@@ -192,6 +192,7 @@ func _boss() -> void:
 
 func _ground() -> void:
 	model.ours.append(CityViewModel.HOME)
+	var won_at := 0
 	for s in _rules.c.sites:
 		var id := String(s["id"])
 		var place := place_of(id).x
@@ -202,6 +203,9 @@ func _ground() -> void:
 			model.gone.append(place)
 		if String(s["state"]) == "claimed" and not place in model.ours:
 			model.ours.append(place)
+		if String(s["state"]) == "claimed" and int(s.get("claimedAt", 0)) > won_at:
+			won_at = int(s["claimedAt"])
+			model.fresh = place
 		if place != CityViewModel.THEIRS and not place in model.near:
 			model.near.append(place)
 	for place in lies:
@@ -212,6 +216,8 @@ func _ground() -> void:
 			if place in model.gone and not place in model.scars:
 				model.scars.append(place)
 	IdSort.sort_ids(model.scars)
+	if not model.scars.is_empty() or model.fresh in model.gone:
+		model.fresh = CityViewModel.NOWHERE
 	for place in model.gone:  # one of its sites is lost: the place is
 		model.ours.erase(place)
 	IdSort.sort_ids(model.ours)
@@ -227,7 +233,7 @@ func _crew() -> void:
 			"lost": false, "far": {}, "level": not o.offers.is_empty(), "pull_out": 0})
 
 
-func _free(way: Callable) -> void:
+func _free() -> void:
 	var c := _rules.c
 	model.open = _rules.site_state(c.site(HQ)) == "open"
 	var ids: Array = c.sites.map(func(s: Dictionary) -> String: return s["id"])
@@ -258,7 +264,7 @@ func _free(way: Callable) -> void:
 			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"]) if brings.is_empty() else String(brings[0])
 			model.sites[place]["note"] = "" if brings.is_empty() or model.sites[place]["gives"] != brings[0] or _had(String(model.sites[place]["kind"])) else String(brings[1])
 		var hit := raid_to(place, who)
-		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else _line(hit, way)}
+		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else {"to": hit, "way": PackedVector2Array()}}  # by which way is not known before the rules have found it
 		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)
 		if power >= 0:
 			gives.append("boss")

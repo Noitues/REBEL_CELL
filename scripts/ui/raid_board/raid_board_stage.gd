@@ -157,6 +157,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures.bits = bits
 	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
+	figures.blows.debris = props.debris
 	gunfire = RaidBoardGunfire.new(look)
 	_view.add_child(gunfire)
 	_view.add_child(bits)

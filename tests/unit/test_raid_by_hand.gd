@@ -1,22 +1,31 @@
 extends GutTest
 ## A whole raid of the campaign with real presses, from DEFEND over their order, the posts, the raid and its report back to the city: one that is won and
-## one that is lost. The mouse goes only where the player's can, so a sign that is there and takes no press is found here.
+## one that is lost. How they end is set up by how much there is to burn (`FEW`, `MANY`), never left to how well the hand plays. The mouse goes only where the player's can, so a sign that is there and takes no press is found here.
 
 const SCENE: PackedScene = preload("res://tools/raid_b/game_raid_by_hand.tscn")
 ## Seconds of game time a raid may take, and how much faster than for a player it goes.
 const PATIENCE := 400.0
 const PACE := 6.0
+## Evidence of a raid that is won whatever is done in it, and of one that is lost.
+const FEW := 8
+const MANY := 150
 ## What the hand says when the game does not let it.
 const NOS: Array[String] = ["DEAD CLICK", "STUCK", "NOT READY", "NOTHING TO CLICK", "NOT HOME", "REFUSED"]
 
 
 var _forced := false
+var _rules: RaidBGroundData
 
 
 func before_all() -> void:
 	_forced = BCityPage.forced
+	_rules = RaidBFought.ground().rules
 	Motion.force_live = true
 	Engine.time_scale = PACE
+
+
+func after_each() -> void:
+	RaidBFought.ground().rules = _rules
 
 
 func after_all() -> void:
@@ -26,13 +35,13 @@ func after_all() -> void:
 
 
 func test_a_raid_is_won_by_hand() -> void:
-	var hand := await _played({"seed": 8, "sites": 3, "raid": 1, "win": 500})
+	var hand := await _played({"seed": 8, "sites": 3, "raid": 1, "evidence": FEW})
 	assert_true(_said(hand, "OVER: 0 of"), "all the evidence is burned")
 	assert_eq(hand._game.gs.c.hq_hp, hand._game.gs.c.hq_max, "the HQ has lost nothing")
 
 
 func test_a_raid_is_lost_by_hand() -> void:
-	var hand := await _played({"seed": 2, "sites": 3, "raid": 1})
+	var hand := await _played({"seed": 2, "sites": 3, "raid": 1, "evidence": MANY})
 	assert_false(_said(hand, "OVER: 0 of"), "they found something")
 	assert_lt(hand._game.gs.c.hq_hp, hand._game.gs.c.hq_max, "and the HQ pays for it")
 

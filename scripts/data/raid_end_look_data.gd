@@ -134,6 +134,10 @@ extends Resource
 @export var person_burns: float = 0.4
 @export var person_goes: float = 0.5
 @export var person_takes: float = 1.5
+## Then all but the catch itself (`person_goes` and `person_burns` keep their time) goes so many times as fast: the camera's way there and back, the rest
+## of the scene, their report, the offers. x: the first time, y: when the player has seen a report before
+## (the camera's ways and the offers stay at x).
+@export var person_pace: Vector2 = Vector2(2.0, 5.0)
 ## Their light breaks up this far over the roof, this wide (radius), into digits this high (shares of a light's size).
 @export var person_up: float = 1.1
 @export var person_wide: float = 0.4
@@ -216,6 +220,8 @@ extends Resource
 @export var keep_px: float = 36.0
 @export var keep_ring: float = 19.0
 @export var keep_apart: float = 1.5
+## So far beside (their name) and over a site's sign whoever stands there reaches (in the sign's half): no sticker lies on them.
+@export var keep_person: Vector2 = Vector2(2.5, 5.0)
 ## The words under one: how large (px), and how much air is between it and them.
 @export var keep_word_px: int = 22
 @export var keep_word_air: float = 10.0
@@ -257,6 +263,8 @@ func validate() -> Array[String]:
 		out.append("keep times are not in order")
 	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > minf(hq_report, hq_falls) or hq_falls + hq_falling > hq_out - hq_blink.x or hq_out >= hq_over or burned_loop >= burned_report or held_loop >= held_report or late_loop >= late_report or fell_cross >= fell_stamp or fell_stamp + fell_lands > fell_over or lost_far.x < lost_up.y or maxf(maxf(lost_far.y, lost_light.y), lost_dark.y) > lost_over or leave_plan >= leave_planned or maxf(leave_panels, leave_planned) > leave_over:
 		out.append("ending times are not in order")
+	if person_pace.x < 1.0 or person_pace.y < person_pace.x:
+		out.append("person_pace")
 	if report_again < 1.0:
 		out.append("report_again")
 	return out
