@@ -1,5 +1,19 @@
 # Reports of group "doors" (newest first)
 
+# doors: the crash at quitting is found and mended — 3e133312c (1 Jan, 02:48 UTC)
+
+On top of 77bced6a3, one commit; for the next batch.
+
+- **It was our own, and on 9cb1183fc too.** From the title or the city the exit is clean; after a first JACK IN it died every time (6 of 6, old hub and new).
+- **No thread**: all workers are idle when it happens; the foam thread and the threaded loads have nothing to do with it.
+- **Cause**: `BCityPage._run`, a static variable, keeps the run that is open and with it the whole campaign. The engine takes the scripts down while those objects still hang on
+  them, and releases memory twice. It is let go now when the tree ends. After it: 12 of 12 clean, and six other kinds of start clean as well.
+- It came after everything was saved, so no save was ever in danger.
+- The seams test fails from now on if the program does not end cleanly; `play_by_mouse.py` says DIED AT QUITTING.
+- Rule written in DECISIONS: a static that holds a running campaign lets it go at `root.tree_exiting`. Seen in a window only once, before the mend; not run again there.
+
+**Checks**: the 12 scripts that name the city page (93 tests) and the seams test, none failing. Not the selected run, not the full suite. I am free until 33 is out.
+
 # doors: batch 32: every seam set up and gone through; one whole campaign by mouse, won; three faults mended — 77bced6a3 (1 Jan, 02:20 UTC)
 
 On hub 1ed323f75, merged. For the next batch: this hash.
