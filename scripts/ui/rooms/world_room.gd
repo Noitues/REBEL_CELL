@@ -168,7 +168,8 @@ func is_steep(eye: Vector3, into := false) -> bool:
 	var at: Array = StreetRouteConfigData.shipped().rooms["lock"]["story"]["key_at"]
 	var side := (-1.0 if what.layout == 1 else 1.0) if what != null else -signf(from.x)
 	var thing := _wall - window + Vector3(side * float(at[0]) * float(look["wide"]), 0.0, float(at[2]))
-	return absf(lerpf(from.x, thing.x, from.z / (from.z - thing.z))) > window_size.x * 0.5 * (_into if into else _steep)
+	var through := lerpf(from.x, thing.x, from.z / (from.z - thing.z)) / (window_size.x * 0.5)  # where the way to it goes through the window
+	return absf(through) > 1.0 or -side * through > (_into if into else _steep)  # past the edge, or near that the eye is on: the wall of the house is thick
 
 
 ## The eye is at `eye` (the World's) now; `into`: on its way into this room.
