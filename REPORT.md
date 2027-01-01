@@ -1,5 +1,46 @@
 # Reports of the raid-clock helper, newest first
 
+## Batch 35: the five lost ones and BLIND PANIC (WIP: the raid set is still running on `782159a5b`)
+
+**`782159a5b`** = hub 34 (`79815c8e0`) + hold's last hash (`17cab459f`) + mine. The pictures are final; the hash is not named finished until the raid set is through.
+
+**Pairs:** `films/round7/pairs/`, top row old, bottom row new; left the cause, right the result under the name. Single stills at 1280x720 in `films/round7/before` and `films/round7/after`. The old side is hold's `17cab459f` without my work of 34 and 35, filmed again today, so name plates, dust and foam are the same on both sides. MUTINY and MARKET DAY are there too. In BLIND PANIC the new cause still is .3 s before the contact and the old one .12 s, because the shot is shorter now.
+
+**Your seven points**
+1. CRUSH: the foam bank is about a third of what it was and lies behind the container. Crushed flank and dented container are uncovered. Star and sparks are hold's, untouched.
+2. ROADBLOCK FOR GOOD: the old staging is back, the truck drives into the container. The buckle is deeper, the dust is less than half, no sparks fly at the bystander. The camera stands steeper, so the front roof no longer covers the contact; the container's near end still stands over that roof's edge.
+3. WIPEOUT: bike, broken wheel and torn panel stand free in front, the crown of foam is behind them. No roof in front. No black holes any more (hold's foam shader).
+4. SPILL: the camera is back near its old angle and a little wider: whole stall, whole bike, both wheels round. The crates go on drifting under the name, with streaks and with shadows on the road. The name plate touches one crate at the right.
+5. BLIND PANIC: no round hole and no glowing rim. A plate is torn open, with bent steel, cut cables and small sparks on two cable ends. A small glow stays at the shooter's muzzle.
+6. MUTINY: the same torn plate. A thin thread of smoke hangs from the shooter to the hole. The shards scatter, but only one or two can be seen under the name. The shell is no longer lit white in the cause.
+7. MARKET DAY: the cable is one thin line with separate bulbs, its loops lie round the shin. The cart is lifted as it tips, so its wheel no longer sinks into the street.
+
+**Flash** (hold's measure, 24 pictures a second, light, limit 25 %; red at most 0.1 % in the first lengths):
+
+| Combo | old side, first | new, first | new, later |
+|---|---|---|---|
+| CRUSH | 12.5 % | 15.4 % | not measured |
+| ROADBLOCK FOR GOOD | 0.1 % | 0.0 % | not measured |
+| WIPEOUT | 10.5 % | 6.3 % | 10.2 % |
+| SPILL | 8.7 % | 3.5 % | 5.0 % |
+| BLIND PANIC | 15.5 % | 15.5 % | 12.2 % |
+| MUTINY | 5.0 % | 3.0 % | 2.5 % |
+| MARKET DAY | 17.2 % | 8.8 % | 6.9 % |
+
+The short "again" length is not measured: the combo film cannot play it.
+
+**Hooks (shared files)**
+- `5d32fc42b`: `blows`, `figures` (`hit` can strike without sparks, `joint`), shaders `raid_dent.gdshaderinc` and `raid_body.gdshader` (a burn is a dark torn opening); new helpers `raid_board_torn.gd` and `raid_board_after_shot.gd`. It also holds the return of `wreck`, `boxes` and `test_raid_above.gd` to hub 33: that belonged in the next commit.
+- `692f970dd`: `boxes` (dents of CRUSH), `for_good`. hold's `_ring` calls are kept.
+- `2350a8b69`: `blows`, `torn`.
+- In the merge of hub 34, `raid_board_stage.gd`: `SPOTS` comes from `RaidBoardShaders`, as in the hub, and `FIRE_SHADES` stays.
+
+**Tests**
+- `test_raid_above.gd` is back to the truck that drives in.
+- SPILL's crates: the test asked that they all but stand still; now it asks that they move slowly (.01 to .25) with streaks and a shadow, because you asked for motion.
+- New: what a shot tears open goes with the hull and is freed; glow and smoke after a shot go by themselves.
+- No test of its own yet for: the cable round the shin, the lifted cart, the scatter of the shards, a hit without sparks. I saw those in the films only.
+
 ## Batch 34: the contact belongs to its material, finished at `1172b216b`
 
 **`1172b216b`** = hub 33 (`4e4bc53d4`) + hold's second round (`8f9461eea`) + my seven. Whole raid set on it: 781 tests, 0 failing, 1 pending. Import and parse check clean.
