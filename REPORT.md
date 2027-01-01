@@ -1,5 +1,32 @@
 # Reports of group "doors" (newest first)
 
+# doors: batch 32: every seam set up and gone through; one whole campaign by mouse, won; three faults mended — 77bced6a3 (1 Jan, 02:20 UTC)
+
+On hub 1ed323f75, merged. For the next batch: this hash.
+
+**Faults a player can meet, mended** (each with a test that is red without it)
+1. **Something taken in an event, then at once to the title**: a script error for every room of the street, some fifty in a row (`world_route_rig.gd`).
+2. **The loot after the last fight of a tier 3 site** (programs, implant and uniques on one page; `b_reward_screen.gd`): REROLL hung three quarters below the picture, the uniques
+   were violet arrows called U_PLAGUE and U_DEAD and said nothing. Now all of it is in the picture, they have the face and the words of their cards, and REROLL hangs from the
+   page's edge beside the programs.
+3. **The talent pick with a full wheel** (`talent_pick_panel.gd`, panels'): DISCARD pushed LATER out of the picture. They lie side by side.
+
+**The seams**, each set up by moves and numbers, all through: first run, raid won / lost / left, the HQ falls, run won / lost, the last of the cell lost, last site, campaign
+won, boss lost. They are the test `test_play_by_mouse` now (about 2.5 minutes) and `play_by_mouse.py --seams all`. For it there are two more developer's moves, `dev:hq:N` and `dev:crew:N`,
+off in the shipped game.
+**The end page after a lost campaign, in a window**: GET OUT / STAY, the HQ falls, NEXT, the file closed, the report, NEW CAMPAIGN. All of it stands.
+**The one whole campaign**: title to victory and home by mouse, fights and raids forced: 2526 presses, nothing found. The whole runs before it, lost or cut off, found the faults above.
+WIPEOUT: in the code that is the raid's scene of a bike in FOAM, not an end, so I did not set it up. If you meant something else, tell me.
+
+**For others, not touched**
+- **Raid board (cityraid)**: whoever is still bound to a post from the last raid can be picked up all the same. Then START is gone, every other post says "Nell stays at the PISTON
+  GARAGE until this raid is over", and they stay in the hand; only a second press on their photo brings START back, and nothing says so. My mouse took 40 presses without finding it.
+  Proposal: whoever is bound cannot be picked up, or falls back to their post by themselves when another post refuses.
+- **End page**: "CELL 02 // 1 RUNS" and "Sapper, 1 runs".
+- **At quitting** the program sometimes dies with "corrupted size vs. prev_size" (about one run in seven, headless and in a window, here on Linux). It comes after everything is saved;
+  with memory checked on every release nothing is wrong before that. I did not find what causes it. To repeat: `play_by_mouse.py --seams whole --steps 12`.
+
+**Checks**: the tests that touch what changed against 1ed323f75: 154 scripts, 1127 tests, 0 failing, 3 pending. Not the full suite.
 # doors: batch 31: a raid that is left goes on; two faults of the first ten minutes — bef3b9eda (31 Dec, 23:10 UTC)
 
 On hub b568aae30 (branch moved there by fast-forward). For the next batch: this hash. Your message on batch 32 and the new rule came as this was done: 32 and the seams are next.
