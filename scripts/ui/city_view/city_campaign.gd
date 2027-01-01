@@ -30,6 +30,8 @@ const BRINGS := {
 const TOO_FAR := "TOO FAR FROM %s"
 const TAKEN_POST := "NOBODY STARTS FROM %s: IT IS TAKEN"
 const AND := " AND "
+## Where somebody would have to stand to go to an open place nobody reaches.
+const FROM := "FROM %s"
 const OURS_NAME := "HQ"
 const HEALTH_STEPS := 10
 
@@ -180,6 +182,7 @@ func _read(places: Dictionary, way: Callable) -> void:
 	elif not c.raid_q.is_empty() and c.street == null:  # due, and waits only for the answer where the runner stays
 		var hit: Variant = _rules.raid.route_for(c.raid_q[0]).get("sr")
 		model.raid = _line(post_of(String(hit["target"])) if hit is Dictionary else CityViewModel.HOME, way)
+		model.raid["waits"] = true
 	model.goods = [{"do": "repair", "price": _rules.ws_cost("repair"), "can": c.hq_hp < c.hq_max}]
 
 
@@ -251,9 +254,12 @@ func _free() -> void:
 		var who := whys.find_custom(func(w: Dictionary) -> bool: return w.is_empty())
 		if who < 0:
 			if not whys.is_empty() and String(whys[0]["why"]) == BCampaignSession.WHY_REACH and not model.far.has(place):
-				model.far[place] = _why_far(whys)
+				var via := _via(id)
+				model.far[place] = _why_far(whys) if via == CityViewModel.NOWHERE else FROM % name_of(via)
+				model.beyond[place] = {"tier": int(c.site(id)["tier"]), "via": via}
 			continue
 		model.far.erase(place)
+		model.beyond.erase(place)
 		runs[place] = id
 		for i in people.size():
 			if not whys[i].is_empty():
@@ -273,6 +279,17 @@ func _free() -> void:
 		if power >= 0:
 			gives.append("boss")
 			model.free[place]["power"] = power
+
+
+## The place somebody has to stand at to go to campaign site `id` (the rules' own neighbours; of several the first by id): one of ours, else one that was ours
+## and has to be won back first. NOWHERE: none.
+func _via(id: String) -> int:
+	var lost: Array = _rules.c.sites.filter(func(s: Dictionary) -> bool: return String(s["state"]) == "taken").map(func(s: Dictionary) -> String: return String(s["id"]))
+	IdSort.sort_ids(lost)
+	for from: String in _rules.claimed_ids() + [HQ] + lost:
+		if _rules.nbr_ids(from).has(id):
+			return post_of(from)
+	return CityViewModel.NOWHERE
 
 
 ## A place of this kind is ours, or was.

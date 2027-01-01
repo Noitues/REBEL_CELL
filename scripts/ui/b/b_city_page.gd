@@ -59,6 +59,8 @@ var _cover := Control.new()
 var _pieces: RaidPieces
 ## Raid upgrades are being chosen (null: none is due).
 var gains: RaidGainSheet
+## The side of the place just won the answers hang at (`CityAnswerSpot`).
+var _side := -1
 var _signs: Dictionary[StringName, RaidSticker] = {}
 
 
@@ -130,6 +132,7 @@ func _init() -> void:
 	_pieces = RaidPieces.new(round.view)
 	_pieces.intent.connect(intent.emit)
 	_pieces.words = func() -> Dictionary: return raid.trap_words() if raid != null else {}
+	_pieces.brings = func() -> Dictionary: return raid.hand() if raid != null else {}
 	round.view.bought.connect(func(what: String) -> void:
 		_pieces.fly(what)
 		intent.emit(what))
@@ -255,13 +258,16 @@ func _open() -> void:
 func _facts() -> CityCampaign:
 	var out := facts_of(gs)
 	if not out.model.raid.is_empty():
+		var waits: bool = out.model.raid.get("waits", false)
 		out.model.raid = raid.line() if raid != null and raid.waits != null else {"to": RaidOfCampaign.to_of(gs), "way": PackedVector2Array()}
+		out.model.raid["waits"] = waits
 	return out
 
 
 func _raid_known() -> void:
 	facts.model.raid = raid.line()
 	round.view.draw_way_again()
+	_pieces.show_pile(gs, gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling)
 
 
 ## The raid at hand has the city from now on: what else is open goes, and the page keeps the screen until it is told (`raid_done`).
@@ -368,6 +374,7 @@ func _deal() -> void:
 	round.view.hand.doors = false
 	_says.hide()
 	round.view.marks.loses = []
+	round.view.marks.asked = CityViewModel.NOWHERE
 	var buys := gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling
 	if not buys:
 		round.view.show_market(false)
@@ -443,6 +450,8 @@ func _ask(asks: Dictionary) -> void:
 		_says.reset_size()
 		sign_of(&"move_in").mouse_entered.connect(_foretell.bind(true))
 		sign_of(&"move_in").mouse_exited.connect(_foretell.bind(false))
+	round.view.marks.asked = int(asks["place"])
+	_side = -1
 	_sticker(&"back", BACK_TO % home, RaidSticker.YELLOW, 1.5, _answer.bind(false))
 	_put_answers()
 
@@ -460,18 +469,29 @@ func _answer(moves_in: bool) -> void:
 	intent.emit(CityCampaign.answer_move(moves_in))
 
 
-## The answers hang at the place just won, away from the photo, while the camera comes to rest.
+## The answers hang at the place just won, whose name stands there with them, while the camera comes to rest. The words of what MOVE IN does have their room over it.
 func _put_answers() -> void:
 	var look := round.view.look
-	var at := round.view.marks.px(facts.asks()["place"]) + look.stay_at
-	for id: StringName in [&"move_in", &"back"]:
-		var s := sign_of(id)
-		if s != null:
-			s.position = (at - Vector2(s.size.x, s.size.y * 0.5)).clamp(Vector2.ZERO, size - s.size)
-			at.y += s.size.y + look.stay_gap
-	var first := sign_of(&"move_in")
-	if first != null:
-		_says.position = (first.position - Vector2(0, _says.size.y + look.stay_gap)).clamp(Vector2.ZERO, size - _says.size)
+	var marks := round.view.marks
+	var place := marks.asked
+	var signs: Array[Control] = []
+	if sign_of(&"move_in") != null:
+		signs.assign([_says, sign_of(&"move_in")])
+	signs.append(sign_of(&"back"))
+	var all := Vector2(0, -look.stay_gap)
+	for s in signs:
+		all = Vector2(maxf(all.x, s.size.x), all.y + s.size.y + look.stay_gap)
+	var coins := marks.coins()
+	coins.erase(marks.spot(place))
+	var names := marks.names()
+	names.append(marks.name_under(place))
+	var found := CityAnswerSpot.find(marks.px(place), all, look.stay_at, coins, look.coin_ours, names, look.over_city(facts.model.crew.size(), false),
+			Rect2(8, look.heat_bar.end.y + 30.0, size.x - 16.0, size.y - look.heat_bar.end.y - 38.0), _side)
+	_side = found[1]
+	var y: float = found[0].y
+	for s in signs:
+		s.position = Vector2(found[0].x + (all.x - s.size.x) * 0.5, y)
+		y += s.size.y + look.stay_gap
 
 
 func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable, step: int = UiTheme.HEADING) -> RaidSticker:

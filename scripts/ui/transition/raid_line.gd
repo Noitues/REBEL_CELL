@@ -55,6 +55,25 @@ static func strokes(px: PackedVector2Array, solid: float, clear: Vector2, dash: 
 	return out
 
 
+## The thin dashes of one way among several: the first `share` of them, the last with its head once all are there. `dash` = its length and the step to the next.
+static func dashes(px: PackedVector2Array, share: float, clear: Vector2, dash: Vector2, head: float) -> Array[Array]:
+	var line := PencilShapes.trim(px, clear.x, PencilShapes.length_of(px) - clear.y)
+	var long := PencilShapes.length_of(line)
+	var out: Array[Array] = []
+	var many := maxi(1, floori((long - dash.x) / dash.y) + 1)
+	for i in ceili(share * many):
+		var to := long - (many - 1 - i) * dash.y  # the last one ends at the place
+		var one := PencilShapes.trim(line, maxf(to - dash.x, 0.0), to)
+		out.append(PencilShapes.arrow(one, head, 5) if i == many - 1 else [one])
+	return out
+
+
+## Whether one of `strokes` comes into `r`.
+static func meets(strokes: Array, r: Rect2) -> bool:
+	return strokes.any(func(s: PackedVector2Array) -> bool:
+		return range(s.size()).any(func(i: int) -> bool: return r.has_point(s[i]) or (i > 0 and r.has_point(s[i].lerp(s[i - 1], 0.5)))))
+
+
 ## `line` as PIECES + 1 points, evenly along it.
 static func even(line: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()

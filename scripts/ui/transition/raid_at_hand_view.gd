@@ -28,6 +28,8 @@ var order: RaidPaper
 var verb := RaidSticker.new(GO, UiTheme.DISPLAY, RaidSticker.PINK, LOOK.verb_tilt)
 var _targets: Array[Dictionary] = []
 var _lines: Array[RaidLine] = []
+## Whose name stands over the crosshair.
+var _over: Array[bool] = []
 var _plan: RaidAtHandPlan
 var _pencil: PencilSet
 var _state: Dictionary = {}
@@ -54,7 +56,7 @@ func set_raid(start: Vector2, targets: Array[Dictionary], p_order: RaidPaper) ->
 	_targets = targets
 	_lines.clear()
 	for q in targets:
-		_lines.append(RaidLine.new(start, q["at"], q.get("way", PackedVector2Array()), said))
+		_lines.append(RaidLine.new(start, q["at"], q.get("way", PackedVector2Array()), said or targets.size() > 1))
 	order = p_order
 	order.visible = false
 	_pencil = PencilSet.under(self)
@@ -146,22 +148,51 @@ func _finish() -> void:
 
 func _draw_pencil() -> void:
 	_pencil.begin()
+	_over.clear()
 	for i in _targets.size():
 		var px := PackedVector2Array()
 		for p in _lines[i].at(laid):
 			px.append(pixel.call(p))
+		var big := 1.0
+		if _targets.size() > 1:
+			var thin := RaidLine.dashes(px, _state["lines"][i], LOOK.clear, LOOK.thin_dash, LOOK.thin_head)
+			for k in thin.size():
+				var one: Array[PackedVector2Array] = []
+				one.assign(thin[k])
+				_pencil.stroke("thin%d_%d" % [k, i], one, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
+			_over.append(thin.any(func(one: Array) -> bool: return RaidLine.meets(one, _name_at(i, LOOK.name_under).grow(4.0))))
+			big = LOOK.last_cross if i == _targets.size() - 1 else 1.0
+			_aim(i, big)
+			continue
 		var parts := RaidLine.strokes(px, _state["lines"][i], LOOK.clear, LOOK.dash, LOOK.head)
 		for key: String in parts:
 			var drawn: Array[PackedVector2Array] = []
 			drawn.assign(parts[key])
+			if key == "come":
+				_over.append(RaidLine.meets(drawn, _name_at(i, LOOK.name_under).grow(LOOK.bold * 4.0)))
 			_pencil.stroke("%s_%d" % [key, i], drawn, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true).width_share = lerpf(LOOK.bold, 1.0, laid)
-		var shut: float = _state["aims"][i]
-		if shut > 0.0:
-			_pencil.stroke("aim_%d" % i, _cross(pixel.call(_targets[i]["at"]), lerpf(LOOK.cross.x, LOOK.cross.y, ease(shut, 0.4))), GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5)
+		_aim(i, big)
+		if _over.size() <= i:
+			_over.append(false)
 	var rung: float = _state["knock"]
 	if rung > 0.0 and rung < 1.0 and mark_at != Vector2.INF:
 		_pencil.circle("knock", mark_at, Vector2.ONE * lerpf(LOOK.ring.x, LOOK.ring.y, rung), GreasePencilMark.Ink.THREAT, 3, 1.0, true)
 	_pencil.end()
+
+
+## The crosshair on target `i`, `big` times as large as most.
+func _aim(i: int, big: float) -> void:
+	var shut: float = _state["aims"][i]
+	if shut > 0.0:
+		_pencil.stroke("aim_%d" % i, _cross(pixel.call(_targets[i]["at"]), big * lerpf(LOOK.cross.x, LOOK.cross.y, ease(shut, 0.4))), GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5)
+
+
+## Where the name of target `i` is written (px), its foot `under` px below the place.
+func _name_at(i: int, under: float) -> Rect2:
+	var wide := Palette.display().get_string_size(String(_targets[i]["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px).x
+	if _targets.size() > 1 and i == _targets.size() - 1 and under > 0.0:
+		under += LOOK.last_name
+	return Rect2((pixel.call(_targets[i]["at"]) as Vector2) + Vector2(-wide * 0.5, under - LOOK.name_px), Vector2(wide, LOOK.name_px + 4.0))
 
 
 ## Four arcs and four ticks round `c`.
@@ -186,6 +217,6 @@ func _draw() -> void:
 		if _state["aims"][i] <= 0.0:
 			continue
 		var says := String(_targets[i]["name"])
-		var at: Vector2 = pixel.call(_targets[i]["at"]) + Vector2(-font.get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px).x * 0.5, LOOK.name_under)
+		var at := _name_at(i, LOOK.name_over if _over[i] else LOOK.name_under).position + Vector2(0, LOOK.name_px)
 		draw_string_outline(font, at, says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px, LOOK.name_edge, Palette.VINYL_EXTRUDE)
 		draw_string(font, at, says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px, Palette.TEXT_HI)

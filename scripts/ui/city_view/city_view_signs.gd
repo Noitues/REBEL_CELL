@@ -8,6 +8,8 @@ const INKED := 3.0
 const TIER := "TIER %d"
 const THEIR_HQ := "SOLACE HQ"
 const LOST := "LOST"
+## Under the name of an open place that a raid has taken from us.
+const WAS_OURS := "WAS OURS"
 const NOTE_GAP := 8.0
 const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS LOSES"}
 
@@ -19,6 +21,11 @@ var picked := CityViewModel.NOWHERE
 ## The place under the pointer (or nearest to a photo in the air), and the one a raid would come for.
 var hot := CityViewModel.NOWHERE
 var hit := CityViewModel.NOWHERE
+## The other places that raid wants, and those of them all whose name stands over the ring: their way comes from below.
+var also: Array[int] = []
+var over: Array[int] = []
+## The place it is asked about whether its runner stays: its name stands there as long.
+var asked := CityViewModel.NOWHERE
 ## The place without a lamp under the pointer (`CityViewModel.far`).
 var hot_far := CityViewModel.NOWHERE
 ## Where the signs of what the picked place gives stand from its coin.
@@ -63,7 +70,7 @@ func px(id: int) -> Vector2:
 
 ## Where the disc of place `id` hangs: beside the foot of their tower when that can be taken, off our HQ while it burns, else on the place itself.
 func spot(id: int) -> Vector2:
-	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else look.home_lift if id == CityViewModel.HOME and hurt() else Vector2.ZERO)
+	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and (model.finale() or id in far()) else look.home_lift if id == CityViewModel.HOME and hurt() else Vector2.ZERO)
 
 
 ## How large our HQ's disc is.
@@ -79,7 +86,7 @@ func hurt() -> bool:
 ## Where every coin on the map hangs, whoever's it is (px).
 func coins() -> Array[Vector2]:
 	var out: Array[Vector2] = [spot(CityViewModel.HOME)]
-	for id: int in model.places() + model.ours + model.gone:
+	for id: int in model.places() + model.ours + model.gone + far():
 		out.append(spot(id))
 	return out
 
@@ -89,8 +96,34 @@ func names() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for id: int in model.places() + model.gone:
 		var wide := Palette.display().get_string_size(String(model.sites[id]["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
-		out.append(Rect2(spot(id) + Vector2(look.coin, -20.0), Vector2(wide + 14.0, 44.0)))
+		out.append(Rect2(spot(id) + Vector2(look.coin, -20.0), Vector2(wide + 14.0, 62.0 if model.was_ours(id) else 44.0)))
 	return out
+
+
+## All a raid would come for, as far as it is shown.
+func wanted() -> Array[int]:
+	var out: Array[int] = []
+	if hit != CityViewModel.NOWHERE:
+		out.append_array(also)
+		out.append(hit)
+	return out
+
+
+## The foot of the middle of the name of place `id`, which they want: under the ring, or `above` it (px).
+func name_foot(id: int, above: bool = false) -> Vector2:
+	return spot(id) + (look.wanted_over if above else look.wanted_at + Vector2(0, look.wanted_home if id == CityViewModel.HOME else 0.0))
+
+
+## Whether a way of the raid at hand comes into `r` (px).
+func _raid_in(r: Rect2) -> bool:
+	return model.raid_shows() and CityViewModel.wanted(model.raid).any(func(q: Dictionary) -> bool:
+		return RaidLine.meets([PackedVector2Array(Array(q.get("way", PackedVector2Array())).map(func(p: Vector2) -> Vector2: return stage.pixel(p)))], r))
+
+
+## The name that stands under place `id` (px).
+func name_under(id: int) -> Rect2:
+	var wide := Palette.display().get_string_size(String(model.sites[id]["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+	return Rect2(name_foot(id) - Vector2(wide * 0.5, look.text_name), Vector2(wide, look.text_name + 4.0))
 
 
 ## What no line may go over besides the coins: our HQ's health, and the picked place's name and what it gives (px).
@@ -120,11 +153,7 @@ func other_at(p: Vector2, reach: float) -> int:
 
 ## The places that are open but too far for everybody, by id: none while a raid is at hand.
 func far() -> Array[int]:
-	var out: Array[int] = []
-	if model.raid.is_empty():
-		out.assign(model.far.keys().filter(func(id: int) -> bool: return not model.free.has(id)))
-	IdSort.sort_ids(out)
-	return out
+	return model.out_of_reach()
 
 
 ## The one of them at `p`.
@@ -147,7 +176,7 @@ func _draw() -> void:
 	if model == null:
 		return
 	_border()
-	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
+	if (not model.open or CityViewModel.THEIRS in far()) and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, String(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_big, Palette.TEXT_HI)
 	for id in model.places():
 		if id in loses:
@@ -159,14 +188,11 @@ func _draw() -> void:
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
-			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id == hit else 0.0)), Palette.CELL_ACID)
+			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id in wanted() else 0.0)), Palette.CELL_ACID)
 	if not hq_away:
 		_home(spot(CityViewModel.HOME), px(CityViewModel.HOME))
-	for id in far():  # nobody can go there yet: no sign until it is pointed at, and then it says why
-		if id == hot_far and not (id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked):
-			_coin(id, px(id), look.coin_ours, Palette.DISABLED)
-			words(self, String(model.sites[id]["name"]), px(id) + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_MID)
-			words(self, model.far[id], px(id) + Vector2(look.coin_ours + 12.0, 18.0), look.text_small, Palette.STICKER_SAFE)
+	for id in far():  # open, and nobody can go there from where they stand: quieter, and what is missing when it is pointed at
+		_far(id, id == hot_far and picked == CityViewModel.NOWHERE)
 	for id in model.places():
 		var c := spot(id)
 		if _here(id) <= 0.0:
@@ -189,15 +215,23 @@ func _draw() -> void:
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
 			if _here(id) >= 1.0:
 				_label(id, c)
-	if hit != CityViewModel.NOWHERE and hit != picked:  # what they would come for: under the ring, their arrow comes from the side
-		words(self, String(model.sites[hit]["name"]), px(hit) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
+	for id in wanted():  # what they would come for
+		if id != picked:
+			words(self, String(model.sites[id]["name"]), name_foot(id, id in over), look.text_name, Palette.TEXT_HI, true)
+	if asked != CityViewModel.NOWHERE and asked != hit:
+		words(self, String(model.sites[asked]["name"]), px(asked) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
-		if not model.free.has(id) or _here(id) <= 0.0:
+		if not model.can_take(id) or _here(id) <= 0.0:
 			_coin(id, c, look.coin_ours, Palette.SIGN_RED.darkened(0.45))  # the view crosses it out in pencil
 			if picked == CityViewModel.NOWHERE:
-				words(self, String(model.sites[id]["name"]), c + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_HI)
-				words(self, LOST, c + Vector2(look.coin_ours + 12.0, 20.0), look.text_name, Palette.SIGN_RED)
+				var from := c + Vector2(look.coin_ours + 12.0, 0)
+				var wide := name_under(id).size.x
+				var left := _raid_in(Rect2(from - Vector2(0, look.text_name), Vector2(wide, look.text_name + 24.0)))  # where they start from there
+				if left:
+					from.x = c.x - look.coin_ours - 12.0 - wide
+				words(self, String(model.sites[id]["name"]), from, look.text_name, Palette.TEXT_HI)
+				words(self, LOST, from + Vector2(0, 20.0), look.text_name, Palette.SIGN_RED)
 	if picked != CityViewModel.NOWHERE:
 		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
 
@@ -242,8 +276,46 @@ func _label(id: int, c: Vector2) -> void:
 		return
 	words(self, String(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
 	words(self, String(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 21.0), look.text_name, Palette.STICKER_SAFE)
+	if model.was_ours(id):
+		words(self, WAS_OURS, c + Vector2(look.coin + 10.0, 37.0), look.text_small, Palette.TEXT_HI)
 	if model.free[id].has("power"):  # known from the start: which power of the boss it takes
 		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 76.0, 14.0), 8.0)
+
+
+## An open place nobody reaches from where they stand: a hollow thin ring with its sign, round our own sign where a deeper site of ours is meant; `told`: with
+## its name, its tier and the place of ours it is reached from.
+func _far(id: int, told: bool) -> void:
+	var at := spot(id)
+	if not _seen(at):
+		return
+	var lost := id in model.gone  # it has its own sign
+	if not lost:
+		var ink := Color(Palette.STICKER_SAFE, look.far_ring.w if told else look.far_ring.z)
+		var r := look.coin_ours + INKED + look.next_ring.x if id in model.ours else look.far_ring.x
+		draw_arc(at, r, 0, TAU, 48, Color(Palette.VINYL_EXTRUDE, ink.a), look.far_ring.y + 2.5, true)
+		draw_arc(at, r, 0, TAU, 48, ink, look.far_ring.y, true)
+		if id == CityViewModel.THEIRS:
+			_helix(at, r * 0.6, ink)
+		elif not id in model.ours:
+			RaidBoardGlyphs.site(self, model.sites[id]["kind"], at, r * 0.55, ink)
+	if not told:
+		return
+	if id == CityViewModel.THEIRS:  # its name is there already
+		words(self, model.far[id], px(id) + Vector2(24, 16), look.text_name, Palette.STICKER_SAFE)
+		return
+	var from := at + (Vector2(look.coin_ours + 12.0, 0.0) if lost else Vector2(look.coin + 10.0, 2.0))
+	if not lost:
+		words(self, String(model.sites[id]["name"]), from, look.text_name, Palette.TEXT_HI)
+		words(self, TIER % int(model.beyond.get(id, {}).get("tier", 1)), from + Vector2(0, 19), look.text_name, Palette.STICKER_SAFE)
+	words(self, model.far[id], from + Vector2(0, 37.0 if lost else 36.0), look.text_small, Palette.STICKER_SAFE)
+
+
+## The line to the place nobody reaches that is pointed at, from the place of ours that is next to it: round every sign (px; empty: none).
+func far_way() -> PackedVector2Array:
+	var via := int((model.beyond.get(hot_far, {}) as Dictionary).get("via", CityViewModel.NOWHERE)) if model != null and hot_far in far() and picked == CityViewModel.NOWHERE else CityViewModel.NOWHERE
+	if via == CityViewModel.NOWHERE or via == hot_far:
+		return PackedVector2Array()
+	return CityHintLine.between(spot(via), spot(hot_far), coins(), look.coin, names())
 
 
 ## True when a sign at `at` can be on the screen. Too far off it a polygon cannot be told from a line, and the engine complains.

@@ -447,18 +447,66 @@ func rest(model: CityViewModel) -> Vector3:
 	pts.append(pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.finale_room if model.finale() else look.tower_room))  # it stands clear of the Heat line
 	var box := PencilShapes.bounds(pts)
 	var wide := look.least_wide * maxf(1.0, maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y))
-	var pose := _on(box.get_center(), wide, look.room.get_center())
+	var pose := _clear(model, _on(box.get_center(), wide, look.room.get_center()))
 	if model.raid.is_empty() or (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
 		return pose
 	for i in 3:  # a raid at hand: where they start and the wanted place's name too, which keep their px when the picture grows
 		stand(pose)
-		pts = PackedVector2Array([pixel(model.raid["way"][0]) + Vector2(0, look.raid_room.x), pixel(at(int(model.raid["to"]))) + Vector2(0, look.raid_room.y),
+		pts = PackedVector2Array([pixel(model.raid["way"][0]) + Vector2(0, look.raid_room.x),
 			pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.finale_room if model.finale() else look.tower_room)])
 		for id in model.in_sight():
 			pts.append(pixel(at(id)))
+		pts.append_array(_wanted(model))
 		box = PencilShapes.bounds(pts)
 		pose = _on(box.get_center(), pose.z * maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y), look.room.get_center())
+	return _clear(model, pose)
+
+
+## `pose` moved, and if that is not enough wider, until no place lies under what hangs over the city: the photos with the row above them, and the raid's verb.
+func _clear(model: CityViewModel, pose: Vector3) -> Vector3:
+	var over := look.over_city(model.crew.size(), not model.raid.is_empty())
+	var ids := model.in_sight()
+	ids.erase(CityViewModel.THEIRS)
+	var high := look.finale_room if model.finale() else look.tower_room
+	for w in look.clear_widths:
+		var at := Vector3(pose.x, pose.y, pose.z * pow(look.clear_wider, w))
+		stand(at)
+		var pts := PackedVector2Array(ids.map(func(id: int) -> Vector2: return pixel(self.at(id))))
+		pts.append_array(_wanted(model))
+		var all := pts.duplicate()
+		all.append(pixel(self.at(CityViewModel.THEIRS)))
+		all.append(all[-1] - Vector2(0, high))
+		for p in _starts(model):
+			all.append(p)
+		var box := PencilShapes.bounds(all)
+		var best := Vector2.INF
+		for x in range(-look.clear_steps, look.clear_steps + 1):
+			for y in range(-look.clear_steps, look.clear_steps + 1):
+				var by := Vector2(x, y) * look.clear_step
+				if by.length_squared() >= best.length_squared() or (by != Vector2.ZERO and not look.room.grow(1.0).encloses(Rect2(box.position + by, box.size))):
+					continue
+				if not Array(pts).any(func(p: Vector2) -> bool: return over.any(func(r: Rect2) -> bool: return r.has_point(p + by))):
+					best = by
+		if best == Vector2.ZERO:
+			return at
+		if best.is_finite():
+			return _on(box.get_center(), at.z, box.get_center() + best)
 	return pose
+
+
+## The feet of the names under the places the raid at hand wants (px).
+func _wanted(model: CityViewModel) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for r in CityViewModel.wanted(model.raid):
+		for x: float in [-look.raid_names, look.raid_names]:
+			out.append(pixel(at(int(r["to"]))) + Vector2(x, look.raid_room.y))
+	return out
+
+
+## Where the raid at hand starts (px), if that is known.
+func _starts(model: CityViewModel) -> PackedVector2Array:
+	var way: PackedVector2Array = model.raid.get("way", PackedVector2Array())
+	return PackedVector2Array() if way.is_empty() else PackedVector2Array([pixel(way[0]) + Vector2(0, look.raid_room.x)])
 
 
 ## PICKED: place `id` from pose `from`, closer, and part of the way to the middle.

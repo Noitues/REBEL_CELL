@@ -165,10 +165,13 @@ func test_a_raid_that_is_due_stands_there_while_the_runner_is_asked_where_to_sta
 	_g.heat_add(_g.K.lv(_g.cr.heat_mark_levers[0]))
 	var shown := _now().model
 	assert_false(shown.raid.is_empty())
+	assert_true(bool(shown.raid["waits"]), "it is shown after the answer")
+	assert_false(shown.raid_shows())
 	assert_eq(shown.places(), [] as Array[int])
 	assert_true(bool(_g.move("advance:yes")["ok"]))
 	assert_eq(_g.c.screen, BCampaignState.SCREEN_BRIEF)
 	assert_eq(int(_now().model.raid["to"]), int(shown.raid["to"]))
+	assert_true(_now().model.raid_shows())
 
 
 func test_reading_changes_nothing() -> void:

@@ -1,7 +1,7 @@
 class_name RaidPieces
 extends Control
 ## Buying for the raid that waits, on the city: the hand holds roadblock and traps instead of the people (`goods`), beside them stands how many there may be,
-## and what is bought lies where the hand of the raid will lie. It shows and asks; the rules are `RaidBBag`.
+## and what the raid's hand will hold, all of it and not only what is bought, lies where that hand will lie. It shows and asks; the rules are `RaidBBag`.
 
 ## A move of the campaign: a piece on the pile is given back.
 signal intent(id: String)
@@ -17,6 +17,8 @@ const TIP_OVER := 76.0
 var gs: BCampaignSession
 ## What the raid that waits says of its traps, by kind (`RaidOfCampaign.trap_words`).
 var words := Callable()
+## How many of each kind the board will begin with (`RaidOfCampaign.hand`); empty until its streets are found: then only what was bought is known.
+var brings := Callable()
 var tip := RaidBoardTip.new()
 var _view: CityView
 var _pile: Dictionary[String, RaidBoardCard] = {}
@@ -52,13 +54,15 @@ static func goods(rules: BCampaignSession) -> Array[Dictionary]:
 ## The pile of the campaign of `rules`; `on`: something can be given back now.
 func show_pile(rules: BCampaignSession, on: bool) -> void:
 	gs = rules
+	var all: Dictionary = brings.call() if brings.is_valid() and visible else {}
 	for kind in _pile:
 		var card := _pile[kind]
-		var n := RaidBBag.count(gs, kind)
+		var bought := RaidBBag.count(gs, kind)
+		var n := int(all.get(kind, bought))
 		card.visible = n > 0
 		card.set_count(n, not is_visible_in_tree())
 		card.come_late(_view.look.buy_seconds)
-		card.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+		card.mouse_filter = Control.MOUSE_FILTER_STOP if on and bought > 0 else Control.MOUSE_FILTER_IGNORE
 	queue_redraw()
 
 

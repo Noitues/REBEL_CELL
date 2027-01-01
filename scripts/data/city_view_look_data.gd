@@ -23,7 +23,18 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var finale_room: float = 152.0
 ## With a raid at hand: room under the place they start from and under the wanted one, for their signs (px).
 @export var raid_room: Vector2 = Vector2(24, 60)
+## Half as wide as the names of the places they want (px).
+@export var raid_names: float = 56.0
 ## PICKED: closer by this share, the place this share of the way to that px.
+## No place lies under the photos of the crew, the row over them or the raid's verb: so far off them (px: beside, above), the row's right end, and that while a raid
+## is at hand, the verb; the picture is moved in such steps, so many each way, and made wider by so much, at most so often.
+@export var clear_of: Vector2 = Vector2(26, 34)
+@export var clear_row: Vector2 = Vector2(330, 500)
+@export var clear_verb: Rect2 = Rect2(970, 590, 310, 130)
+@export var clear_step: float = 20.0
+@export var clear_steps: int = 12
+@export_range(1.0, 1.2) var clear_wider: float = 1.05
+@export var clear_widths: int = 14
 @export_range(0.2, 1.0) var lean: float = 0.66
 @export_range(0.0, 1.0) var pull: float = 0.45
 @export var pull_to: Vector2 = Vector2(640, 340)
@@ -128,6 +139,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var coin_ours: float = 12.0
 ## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
 @export var next_ring: Vector2 = Vector2(6.0, 2.5)
+## An open place nobody reaches: its thin ring, its line, how strong, and how much so while it is pointed at; the line to it from the place of ours (share of the pencil's width).
+@export var far_ring: Vector4 = Vector4(16.0, 2.0, 0.85, 1.0)
+@export var far_line: float = 0.6
 @export var coin_home: float = 17.0
 ## Our HQ's health: one of its ten blocks, and the gap to the next; from so many tenths down it flickers: seconds red, seconds pink.
 @export var home_bar: Vector2 = Vector2(8, 12)
@@ -155,6 +169,14 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var sent_at: Vector2 = Vector2(100, 10)
 ## The name of the place they want, from its sign (px): its middle, under the ring.
 @export var wanted_at: Vector2 = Vector2(0, 53)
+## So much lower at our HQ, whose health is between.
+@export var wanted_home: float = 13.0
+## The same over the ring, where their way comes from below.
+@export var wanted_over: Vector2 = Vector2(0, -38)
+## The ring round a place they want, and how much larger the last one's is when they want several; those ways keep so far off each other, our HQ and the other places (metres).
+@export var wanted_ring: Vector2 = Vector2(34, 27)
+@export var wanted_last: float = 1.35
+@export var ways_clear: float = 420.0
 ## How far from the sign of the place they want their way ends (px): outside the ring round it.
 @export var way_short: float = 58.0
 ## A raid drawn on the map: dash and gap.
@@ -170,6 +192,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var text_small: int = 13
 @export var text_name: int = 17
 @export var text_big: int = 22
+## A price on a card of the market, in grease pencil.
+@export var text_price: int = 24
 @export var text_heat: int = 32
 ## A card's shadow; a portrait's light, and that of who is lost.
 @export var card_shade: Color = Color(0, 0, 0, 0.6)
@@ -211,8 +235,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var raid_at: Vector2 = Vector2(1256, 700)
 ## The sign FOR THIS RAID right of the row over the hand, and how high over the pieces it is said how many there may be.
 @export var pieces_gap: float = 16.0
-## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
-@export var stay_at: Vector2 = Vector2(-44, -20)
+## Where a runner stays who has just won: where the answers hang, the best first (`CityAnswerSpot.find`: px from the middle of the place, and which point of them that is, as shares
+## of their size), and the gap from one to the next.
+@export var stay_at: Array[Vector4] = [Vector4(0, 64, 0.5, 0), Vector4(-50, 64, 0, 0), Vector4(50, 64, 1, 0), Vector4(0, -72, 0.5, 1), Vector4(-50, -72, 0, 1), Vector4(50, -72, 1, 1),
+		Vector4(-66, 0, 1, 0.5), Vector4(92, 0, 0, 0.5)]
 @export var stay_gap: float = 8.0
 ## TO THE CITY on the old HQ page: its upper left corner.
 @export var to_city_at: Vector2 = Vector2(560, 74)
@@ -259,6 +285,18 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var buy_seconds: float = 0.30
 @export var gain_seconds: float = 0.20
 @export var shake_seconds: float = 0.25
+
+
+## What hangs over the city for a crew of `people` (px; 0: nothing), with the raid's verb when one is at hand.
+func over_city(people: int, raid: bool) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if people > 0:
+		var right := hand_at.x + (people - 1) * hand_step + card_size.x + clear_of.x
+		out.append(Rect2(-9999.0, hand_at.y - clear_of.y, right + 9999.0, 9999.0))
+		out.append(Rect2(-9999.0, doors_at.y - clear_of.y * 1.5, maxf(clear_row.y if raid else clear_row.x, right) + 9999.0, 9999.0))
+		if raid:
+			out.append(clear_verb)
+	return out
 
 
 ## What is wrong with these numbers, by name (empty when all is well).

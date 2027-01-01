@@ -48,7 +48,7 @@ func face() -> AtlasTexture:
 
 func _draw() -> void:
 	if not back.is_empty():
-		CityGood.paint(self, look, back, true, false, false)
+		CityGood.paint(self, look, back, true, false)
 		return
 	var lost: bool = person.get("lost", false)
 	var all := Rect2(Vector2.ZERO, size)

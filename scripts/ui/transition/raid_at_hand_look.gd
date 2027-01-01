@@ -53,10 +53,18 @@ extends Resource
 @export var head: float = 46.0
 ## The line and its head, in widths of the kit's hero stroke: it is the news. Laid into the streets (F2) it is one width, as the board has it.
 @export var bold: float = 2.0
+## When they want several places each has a thin dashed line instead: dash and step, its head; the last one's crosshair is so much larger.
+@export var thin_dash: Vector2 = Vector2(15, 33)
+@export var thin_head: float = 22.0
+@export var last_cross: float = 1.35
+## Its name is so much lower: it is our HQ, and its health is between.
+@export var last_name: float = 13.0
 @export var start_sign: float = 15.0
 ## The crosshair, wide and closed; the place's name under it.
 @export var cross: Vector2 = Vector2(60, 27)
 @export var name_under: float = 54.0
+## Or over it, where their line comes from below.
+@export var name_over: float = -40.0
 @export var name_px: int = 17
 @export var name_edge: int = 7
 ## The ring of the knock grows from, to.

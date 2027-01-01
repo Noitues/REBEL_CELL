@@ -87,8 +87,7 @@ func deal(p_model: CityViewModel, bought: Dictionary = {}) -> void:
 		goods[k].visible = k < model.goods.size()
 		if goods[k].visible:
 			goods[k].good = model.goods[k]
-			goods[k].poor = int(model.goods[k]["price"]) > model.money
-			goods[k].shut = goods[k].poor or not model.goods[k].get("can", true)
+			goods[k].shut = int(model.goods[k]["price"]) > model.money or not model.goods[k].get("can", true)
 
 
 ## Where each one's photo lies on the screen, by name: its middle, its width (px) and its turn (degrees).

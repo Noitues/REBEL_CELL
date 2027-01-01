@@ -22636,3 +22636,16 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
 - On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
 - When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
+
+## 2027-01-01: The city map in the later game says what is so (city; rulings of the orchestrator, the designer can overturn them)
+- The red slash and LOST are only for ground that cannot be taken now. Ground that was ours and can be won back looks like every open place, with the small line WAS OURS.
+- An open place nobody reaches from where they stand is shown quietly: a hollow thin yellow ring with its sign, no light. Pointed at or pressed it says its name, its tier and
+  FROM <the place somebody would have to stand at>, with a thin yellow line from there; no run starts. That place is the rules' own neighbour of it, of several the first by
+  id. Where only lost ground lies beside it, that is named: it has to be won back first. The long TOO FAR FROM ... stays only for one person who cannot go to a place others can.
+- No place lies under the photos, the row over them or the raid's verb: the map is moved, and if that is not enough made wider (`clear_*` in the city's look data).
+- MOVE IN and BACK TO hang beside the place just won, whose name stands there; of eight sides the one that hides least. A raid that is due shows no ring, no name and no dark before the answer.
+- The last raid: before DEFEND all three places have the red ring, HQ's the largest, and a thin dashed line each, apart from each other, never over our HQ or a name. After it the
+  same lines stay instead of three broad arrows, and the order on the map reads as the board's (RAID ORDER, then all three, HQ last). The lines are the map's own sketch along
+  the streets: only start and ends are the rules'. A raid on one place keeps its broad arrow. A name their line would cross stands over the ring instead of under it.
+- The raid's cards on the map count all the board will begin with, not only what was bought. Only what was bought can be given back.
+- Prices of the market's cards: red grease pencil with a $, also where a card cannot be bought.

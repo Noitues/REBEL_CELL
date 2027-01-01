@@ -1,16 +1,18 @@
 class_name CityGood
 extends Control
-## Something the market sells, held like a photo: its sign, its word, its price. A good with a `piece` is one for a raid: its glyph and its own `word`.
+## Something the market sells, held like a photo: its sign, its word, its price in red grease pencil like every cost. A good with a `piece` is one for a raid: its glyph and its own `word`.
 
 const WORDS := {"repair": "REPAIR", "recruit": "RECRUIT"}
 const SIGNS := {"repair": "HQ", "recruit": "RADIO"}
 
+## The ink of a price.
+const PRICE := Palette.PENCIL_THREAT
+
 var look: CityViewLookData
 var good: Dictionary = {}
 var lit := false
-## It cannot be bought now; `poor`: for want of money.
+## It cannot be bought now.
 var shut := false
-var poor := false
 
 
 func _init(p_look: CityViewLookData) -> void:
@@ -21,11 +23,11 @@ func _init(p_look: CityViewLookData) -> void:
 
 
 func _draw() -> void:
-	paint(self, look, good, lit, shut, poor)
+	paint(self, look, good, lit, shut)
 
 
 ## Draws good `g` on `ci`, as big as a card of `lk`.
-static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: bool, is_shut: bool, is_poor: bool) -> void:
+static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: bool, is_shut: bool) -> void:
 	var s := lk.card_size
 	var all := Rect2(Vector2.ZERO, s)
 	var dim := 0.45 if is_shut else 1.0
@@ -56,4 +58,4 @@ static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: b
 	while px > lk.text_small and Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > s.x - 8.0:
 		px -= 1
 	ci.draw_string(Palette.display(), Vector2(0, s.y - 32.0), word, HORIZONTAL_ALIGNMENT_CENTER, s.x, px, Palette.TEXT_HI.darkened(1.0 - dim))
-	ci.draw_string(Palette.display(), Vector2(0, s.y - 10.0), "$%d" % int(g["price"]), HORIZONTAL_ALIGNMENT_CENTER, s.x, lk.text_name, Palette.TEXT_LO if is_poor else Palette.CELL_ACID.darkened(1.0 - dim))  # too dear: grey, and still to be read
+	ci.draw_string(Palette.pencil(), Vector2(0, s.y - 7.0), BCostPen.credit_text(int(g["price"])), HORIZONTAL_ALIGNMENT_CENTER, s.x, lk.text_price, PRICE)  # also of what is shut: a price is there to be read

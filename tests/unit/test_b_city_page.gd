@@ -112,7 +112,7 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	var model := _page().round.view.model
 	for place in out:
 		assert_false(place in model.places())
-		assert_eq(model.far[place], "TOO FAR FROM %s" % _page().facts.name_of(won))
+		assert_eq(model.far[place], "FROM HQ", "from there it is reached")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
@@ -341,7 +341,8 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	assert_eq(g.c.credits, 100 - cost)
 	assert_true(view.choice.market, "the hand stays open")
 	assert_true(pile.card_of(RaidBShop.ROADBLOCK).visible)
-	assert_false(pile.card_of("JAM").visible)
+	var held := pile.card_of(RaidBShop.ROADBLOCK)._count
+	assert_eq(held, int(_page().raid.hand()[RaidBShop.ROADBLOCK]), "all the raid will have, with the one just bought")
 	g.c.credits = 0
 	_game.refresh()
 	view._buy(1)
@@ -358,7 +359,8 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 				assert_false(line.intersects(_page().sign_of(sign_name).get_global_rect()), says[i])
 	pile.card_of(RaidBShop.ROADBLOCK).pressed.emit()
 	assert_eq(g.c.credits, cost)
-	assert_false(pile.card_of(RaidBShop.ROADBLOCK).visible)
+	assert_eq(pile.card_of(RaidBShop.ROADBLOCK)._count, held - 1)
+	assert_eq(pile.card_of(RaidBShop.ROADBLOCK).mouse_filter, Control.MOUSE_FILTER_IGNORE, "the crew's own cannot be given back")
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_false(view.choice.market)
 

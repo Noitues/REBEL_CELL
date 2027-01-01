@@ -47,6 +47,20 @@ static func lay(at: Vector2, wide: float, goals: Array[Vector2], coins: Array[Ve
 	return PackedVector2Array()
 
 
+## A line from coin `from` to coin `to` that bends round every other coin, and round the `names` if it can.
+static func between(from: Vector2, to: Vector2, coins: Array[Vector2], radius: float, names: Array[Rect2] = []) -> PackedVector2Array:
+	var others := coins.filter(func(c: Vector2) -> bool: return not c.is_equal_approx(from) and not c.is_equal_approx(to))
+	var all: Array[Vector2] = []
+	all.assign(others)
+	for kept: Array[Rect2] in [names, [] as Array[Rect2]]:
+		for bend in BENDS:
+			var mid := from.lerp(to, 0.5) + (to - from).normalized().orthogonal() * bend
+			var way := PencilShapes.chaikin(PackedVector2Array([from.move_toward(mid, radius + 4.0), mid, to.move_toward(mid, radius + 4.0)]))
+			if _free(way, to, all, radius, kept, Rect2()):
+				return way
+	return PackedVector2Array()
+
+
 static func _way(from: Vector2, goal: Vector2, bend: float, radius: float) -> PackedVector2Array:
 	var out := (goal - from).normalized().orthogonal() * bend
 	var mid := Vector2(lerpf(from.x, goal.x, 0.55), from.y + 4.0) if bend == 0.0 else from.lerp(goal, 0.5) + out

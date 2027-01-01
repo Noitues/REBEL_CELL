@@ -38,6 +38,15 @@ var bought_traps: PackedStringArray = []
 var early: bool = false
 
 
+## The same order once more, to be given another bag (`RaidBShop.hand_over`) while a raid is made from this one.
+func copy() -> RaidBOrder:
+	var out := RaidBOrder.new()
+	for p in get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			out.set(p["name"], get(p["name"]))
+	return out
+
+
 ## Whether anybody has a talent.
 func has_talents() -> bool:
 	for sign in talents:

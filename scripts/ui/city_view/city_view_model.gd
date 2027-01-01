@@ -6,10 +6,12 @@ extends RefCounted
 ##   ours, gone   ids; gone: lost to a raid and not won back; scars: those of them that the last raid took
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
-##   far     id -> why nobody can go there now, in the player's words: open ground without a lamp
+##   far     id -> why nobody can go there now, in the player's words: open ground without a lamp; beyond: the same ids -> {tier, via}: the place of ours
+##           somebody would have to start from (NOWHERE: none)
 ##   crew    [{sign, cls, site (NOWHERE: free), lost, level (one waits to be chosen), pull_out (Heat)}]; from: the place they are posted at and start
 ##           from (HOME: none), far: id -> why this one cannot go there, asked: it is still to be said where they stay
-##   raid    {} or {to, way, told}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring
+##   raid    {} or {to, way, told, waits, all}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring;
+##           waits: something is to be answered first, so it is not shown yet; all: [{to, way}] when they want more than one place, `to` last
 ##   goods   [{do: "repair" | "recruit", price}]
 
 ## No place: 0 is a place's number too (the rules count from 0).
@@ -24,6 +26,7 @@ var sites: Dictionary = {}
 var ours: Array[int] = []
 var free: Dictionary = {}
 var far: Dictionary = {}
+var beyond: Dictionary = {}
 var gone: Array[int] = []
 var scars: Array[int] = []
 ## The place won last, while nothing has been lost since (NOWHERE: none).
@@ -87,6 +90,35 @@ func newest() -> int:
 	return fresh if raid.is_empty() and not finale() else NOWHERE
 
 
+## The open places nobody can go to from where they stand, by id: none while a raid is at hand.
+func out_of_reach() -> Array[int]:
+	var out: Array[int] = []
+	if raid.is_empty():
+		out.assign(far.keys().filter(func(id: int) -> bool: return not free.has(id)))
+	IdSort.sort_ids(out)
+	return out
+
+
+## It was ours, and can be won back now.
+func was_ours(id: int) -> bool:
+	return id in gone and can_take(id)
+
+
+## The raid at hand is to be shown: nothing has to be answered before it.
+func raid_shows() -> bool:
+	return not raid.is_empty() and not raid.get("waits", false)
+
+
+## What raid `r` (as in `raid`) wants: [{to, way}], the last one what it is about.
+static func wanted(r: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if r.has("all"):
+		out.assign(r["all"])
+	elif not r.is_empty():
+		out.append(r)
+	return out
+
+
 ## Whether a run can go to place `id` now.
 func can_take(id: int) -> bool:
 	return raid.is_empty() and free.has(id)
@@ -135,10 +167,11 @@ func raid_of(site: int) -> Dictionary:
 func in_sight() -> Array[int]:
 	var out := ours.duplicate()
 	out.append_array(places())
-	out.append_array(gone)
-	if not raid.is_empty() and not int(raid["to"]) in out:
-		out.append(int(raid["to"]))
-	out.append(THEIRS)
+	for id in gone + out_of_reach() + wanted(raid).map(func(r: Dictionary) -> int: return int(r["to"])):
+		if not id in out:
+			out.append(id)
+	if not THEIRS in out:
+		out.append(THEIRS)
 	return out
 
 
@@ -163,7 +196,7 @@ func shown() -> CityShown:
 	out.tier = tier
 	out.choices = choices
 	out.heat = heat
-	out.raid_due = not raid.is_empty()
+	out.raid_due = raid_shows()
 	return out
 
 

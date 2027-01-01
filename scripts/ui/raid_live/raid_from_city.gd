@@ -62,6 +62,14 @@ func prepare(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: Ra
 	_sites = sites
 	_site = sites.back()
 	_ways = []
+	if _sites.size() > 1:
+		var stage: CityViewGround = _round.view.stage
+		var goals: Array[Vector2] = []
+		goals.assign(_sites.map(stage.at))
+		var signs: Array[Vector2] = []
+		signs.assign(_round.view.model.ours.map(stage.at))
+		_ways = RaidWays.apart(map, model.corners[int(model.data["entry"])], goals, stage.at(CityViewModel.HOME), signs, _round.view.look.ways_clear)
+		return
 	for way: Array in model.frames[0]["routes"]:
 		_ways.append(model.path(way))
 
@@ -72,7 +80,10 @@ func _process(_delta: float) -> void:
 
 ## Where they go and how, as the map shows a raid (CityViewModel.raid).
 func line() -> Dictionary:
-	return {"to": _site, "way": _ways.back() if _ways.size() == _sites.size() else PackedVector2Array()}
+	var out := {"to": _site, "way": _ways.back() if _ways.size() == _sites.size() else PackedVector2Array()}
+	if _sites.size() > 1:
+		out["all"] = range(_sites.size()).map(func(i: int) -> Dictionary: return {"to": _sites[i], "way": _ways[i]})
+	return out
 
 
 ## The prepared raid is announced. `city`: how the map shows the campaign now; `heat`: before what brought the raid; `first`: the campaign's first;
@@ -159,11 +170,15 @@ func _leave() -> void:
 	board.go_pressed.emit()
 
 
-## Their order, without its stamp.
+## Their order, without its stamp: of several places it names all, as on the board.
 func _paper(model: RaidBoardModel) -> RaidPaper:
-	var paper := RaidPaper.new(RaidBoardView.LOOK.corporation, model.data["targets"].back()["name"])
+	var targets: Array = model.data["targets"]
+	var paper := RaidPaper.new(RaidBoardView.LOOK.corporation, RaidBoardView.ORDER if targets.size() > 1 else String(targets.back()["name"]))
 	paper.custom_minimum_size = Vector2(RaidBoardView.PAPER_W, 0)
 	paper.add_row("FROM", model.data["start"])
+	if targets.size() > 1:
+		for g: Dictionary in targets:
+			paper.add_row(g["name"], "")
 	var column := RaidBoardColumn.new(RaidBoardView.LOOK)
 	paper.body.add_child(column)
 	column.show_units(model.frames[0]["units"], 0)

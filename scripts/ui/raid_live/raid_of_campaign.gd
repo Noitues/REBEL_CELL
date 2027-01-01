@@ -31,6 +31,8 @@ var _scout: RaidBScout
 var _goes := false
 ## It was left in the middle, and goes on from there.
 var _resumes := false
+var _hand: Dictionary = {}  # see `hand`; `_hand_bag`: as `_bag`, when it was counted
+var _hand_bag: Array = []
 var _bag: Array = []  # what of the MARKET, and which upgrades, are in the raid as it is made now
 
 
@@ -79,6 +81,21 @@ func line() -> Dictionary:
 ## What the traps do in the raid that waits, by kind; empty until its streets are found.
 func trap_words() -> Dictionary:
 	return trip.live.model.data.get("trap_words", {}) if trip != null else {}
+
+
+## What the board's hand begins with, by kind (`RaidBShop.ROADBLOCK` and the traps), with what is bought and chosen by now; empty until its streets are found.
+func hand() -> Dictionary:
+	if trip == null:
+		return {}
+	var now := _reads.waiting(gs, GROUND.last_kind)
+	if now != null and (_hand.is_empty() or _hand_bag != _bag_of(now.stand)):
+		_hand_bag = _bag_of(now.stand)
+		var order := _scout.order().copy()
+		RaidBShop.hand_over(now.stand, order)
+		var s := RaidB.open(order, _scout.next.ground, RULES).state
+		_hand = s.kit.duplicate()
+		_hand[RaidBShop.ROADBLOCK] = RaidBPlacing.left(s)
+	return _hand
 
 
 ## The place the next raid on the campaign of `session` comes for.

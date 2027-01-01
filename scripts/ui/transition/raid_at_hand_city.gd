@@ -48,6 +48,8 @@ func set_raid(model: CityViewModel, start: Vector2, targets: Array[int], ways: A
 		list.append({"at": Vector2(model.sites[targets[i]]["at"]), "name": model.sites[targets[i]]["name"], "way": ways[i] if i < ways.size() else PackedVector2Array()})
 	var way := ways.back() as PackedVector2Array if ways.size() == targets.size() else PackedVector2Array([start, Vector2(model.sites[targets.back()]["at"])])
 	model.raid = {"to": targets.back(), "way": way, "told": true}
+	if targets.size() > 1:
+		model.raid["all"] = range(targets.size()).map(func(i: int) -> Dictionary: return {"to": targets[i], "way": ways[i] if i < ways.size() else PackedVector2Array()})
 	hand.set_raid(start, list, order)
 
 

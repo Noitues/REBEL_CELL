@@ -645,7 +645,7 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"far", &"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone", &"scars"]:
+	for f: StringName in [&"far", &"beyond", &"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone", &"scars"]:
 		m.set(f, b.get(f))
 	m.near = case.after.near if "l" in key or "n" in key else b.near
 	m.open = b.open or "o" in key

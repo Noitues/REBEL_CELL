@@ -64,6 +64,8 @@ var _wakes: Dictionary = {}  # district -> where its waking starts (metres)
 var _down_at := Vector2.ZERO
 var _route_of := CityViewModel.NOWHERE
 var _dashes: Array[PackedVector2Array] = []
+## The same of every place the raid wants, `_dashes` last.
+var _ways: Array[Array] = []
 var _leads: Array[PackedVector2Array] = []
 var _lead_to := Vector2.INF
 var _lead_way := PackedVector2Array()
@@ -318,13 +320,13 @@ func _light() -> void:
 		moves.go("lamp%d" % id, k, 0.1)
 	var dark := look.raid_dark if not _raid().is_empty() else 0.0
 	moves.go("dark", maxf(dark, look.market_dark if choice.market else 0.0), look.dark_seconds)
-	moves.go("outside", look.raid_outside if not model.raid.is_empty() else look.finale_outside if model.finale() else 0.0, look.dark_seconds)
+	moves.go("outside", look.raid_outside if model.raid_shows() else look.finale_outside if model.finale() else 0.0, look.dark_seconds)
 	_dirty = true
 
 
 ## The raid to be shown: the one at hand, else the one the picked place would bring (empty: none).
 func _raid() -> Dictionary:
-	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
+	return model.raid if model.raid_shows() else model.raid_of(choice.site)
 
 
 ## The way of the raid at hand is known now: it is drawn from its start.
@@ -338,7 +340,7 @@ func draw_way_again() -> void:
 
 ## The ring of the raid at hand has been on the map: whatever else is drawn anew, it stays.
 func _has_ring() -> bool:
-	return not model.raid.is_empty() and _ringed == int(model.raid["to"])
+	return model.raid_shows() and _ringed == int(model.raid["to"])
 
 
 ## Somebody else draws the raid at hand: its way, its ring, the name.
@@ -419,7 +421,8 @@ func _apply() -> void:
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
 	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if (moves.at("raid") >= 1.0 or _has_ring()) and not _told() else CityViewModel.NOWHERE
-	_ringed = marks.hit if not model.raid.is_empty() and marks.hit != CityViewModel.NOWHERE else _ringed if _has_ring() else CityViewModel.NOWHERE
+	marks.also.assign(CityViewModel.wanted(_raid()).map(func(r: Dictionary) -> int: return int(r["to"])).filter(func(id: int) -> bool: return id != marks.hit))
+	_ringed = marks.hit if model.raid_shows() and marks.hit != CityViewModel.NOWHERE else _ringed if _has_ring() else CityViewModel.NOWHERE
 	_alarm()
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
@@ -441,7 +444,7 @@ func _apply() -> void:
 
 ## Red light flares on the place they want, once for a raid: when the pencil has drawn their way to it.
 func _alarm() -> void:
-	if model.raid.is_empty():
+	if not model.raid_shows():
 		_alarmed = CityViewModel.NOWHERE
 		moves.put("alarm", 0.0)
 	elif _alarmed != int(model.raid["to"]) and marks.hit == int(model.raid["to"]) and moves.at("raid") >= 1.0 and not (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
@@ -523,16 +526,26 @@ func _draw_plan() -> void:
 		if _route_of != int(raid["to"]) or _cut_at != _pose:  # it lies on the ground, also while the camera moves
 			_cut_at = _pose
 			_route_of = int(raid["to"])
-			_dashes = _cut(raid.get("way", PackedVector2Array()), marks.px(_route_of))
+			_ways.clear()
+			for r in CityViewModel.wanted(raid):
+				_ways.append(_cut(r.get("way", PackedVector2Array()), marks.spot(int(r["to"]))))
+			_dashes = _ways.back()
 			_leads = _lead(raid.get("way", PackedVector2Array()))
-		var n := ceili(share * _dashes.size())
-		for i in n:
-			var dash: Array[PackedVector2Array] = [_dashes[i]]
-			if i == _dashes.size() - 1:
-				dash = PencilShapes.arrow(_dashes[i], 22.0, 5)
-			_pencil.stroke("way%d" % i, dash, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
-		if share >= 1.0 or _has_ring():
-			_pencil.circle("hit", marks.px(int(raid["to"])), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
+		var wanted := CityViewModel.wanted(raid)
+		marks.over.clear()
+		for k in _ways.size():
+			var way := _ways[k]
+			var to := int(wanted[k]["to"])
+			for i in ceili(share * way.size()):
+				var dash: Array[PackedVector2Array] = [way[i]]
+				if i == way.size() - 1:
+					dash = PencilShapes.arrow(way[i], 22.0, 5)
+				if to not in marks.over and RaidLine.meets(dash, marks.name_under(to).grow(4.0)):
+					marks.over.append(to)
+				_pencil.stroke("way%d" % i if k == _ways.size() - 1 else "way%d_%d" % [i, k], dash, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
+			if share >= 1.0 or _has_ring():
+				var last := wanted.size() > 1 and k == _ways.size() - 1
+				_pencil.circle("hit" if k == _ways.size() - 1 else "hit_%d" % k, marks.spot(to), look.wanted_ring * (look.wanted_last if last else 1.0), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
 	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
 		if model.goods[hand.hot]["do"] == "repair":
 			_pencil.circle("aim", marks.spot(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
@@ -541,7 +554,12 @@ func _draw_plan() -> void:
 	if marks.why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
 		_pencil.stroke("why", _dashed(marks.why[0], marks.why[1]), GreasePencilMark.Ink.PLAN, 1.0, 0.0, false, 7, false)
 		_pencil.circle("why_ring", marks.why[1] - Vector2(0, 17), Vector2(19, 16), GreasePencilMark.Ink.PLAN, 7)
-	for id in model.gone:  # it was ours
+	var back := marks.far_way()
+	if not back.is_empty():
+		_pencil.stroke("from", [back] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN, 1.0, 0.0, false, 3, false, look.far_line)
+	for id in model.gone:  # it was ours, and cannot be won back now
+		if model.can_take(id):
+			continue
 		_pencil.stroke("gone%d" % id, [PackedVector2Array([marks.px(id) + Vector2(-17, 14), marks.px(id) + Vector2(17, -14)])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, id + 2, false)
 	_pencil.end()
 
@@ -729,6 +747,10 @@ func _press(at: Vector2) -> void:
 	if site != CityViewModel.NOWHERE:
 		if site != choice.site:
 			pick_site(site)
+		return
+	if marks.far_at(at, look.point_reach) != CityViewModel.NOWHERE:  # nobody gets there: what it says is why
+		marks.hot_far = marks.far_at(at, look.point_reach)
+		_dirty = true
 		return
 	if moves.running():  # nothing there: it only ends what moves
 		end_motion()
