@@ -1,5 +1,21 @@
 # World: reports (newest first)
 
+## c7504bd44 - your points 2 and 3 are ready; still on hub 32, NOT the hash to join (2027-01-01)
+
+Waiting for the name of hub 33; then I merge it, mend the types and run the fast tier in parts. That hash is the one for 34.
+
+- **The old way is the default.** The new start: `city_first` in `title_city_look.tres`, or `-- --on-a-thread` for one start. `-- --at-once` forces the old one. The cuts stay.
+- **For the designer: `python tools/start_minute.py`** in the project's folder (Godot not found: `--godot "C:/path/to/Godot.exe"`). One start to warm up, six measured, old and new by
+  turns, each ends by itself; then `start_minute.txt` with the table and one sentence. Your 0.5 s is in that sentence.
+- **Saves and settings:** the game runs in an empty folder of its own. Checked here with checksums before and after: nothing changed.
+- **How long:** 3 min 44 s here without a card, reading in included. On the designer's computer I expect under two minutes, but have not measured it; reading in new files for the
+  first time comes on top. Tried on Linux only, not on Windows.
+- From the project's folder scripts are read more slowly than in an exported game (old way here 17.7 s against 9.7), so a difference shows larger than a player would have it.
+- "Longest freeze" counts from the city until one second after the words; before the city both ways show the still picture.
+- Here, as expected without a card: city 11.7 s sooner, words 13.6 s later, "the old way stays".
+
+**Checked:** the check before a commit, 22 tests, 0 failing. This replaces `user://start_times.txt` and the four exported starts I asked for below.
+
 ## c8a2fc852 - FINISHED, but please read "the catch": the start shows the city first and reads the game on a thread (2027-01-01)
 
 On batch 32 (9cb1183fc). New main scene `scenes/b/start.tscn`. Measured in the exported game, in this container **without a card**, second start:
