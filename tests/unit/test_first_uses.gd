@@ -48,3 +48,13 @@ func test_stopped_on_the_way_it_takes_what_it_asked_for() -> void:
 	first.step()
 	first.stop()
 	assert_true(first._files.is_empty())
+
+
+func test_stopped_while_a_shader_is_compiled_it_waits_for_it() -> void:
+	var first := FirstUses.new(add_child_autofree(Node3D.new()) as Node)
+	var shader := Shader.new()
+	shader.code = "shader_type spatial;"
+	first._compile(shader)
+	first.stop()
+	assert_eq(first._task, -1, "no task is left open")
+	assert_true(shader.get_rid().is_valid())

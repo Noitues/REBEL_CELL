@@ -22573,3 +22573,7 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **The reward's ring no longer draws every frame** after the first fight of a run (since batch 32).
 - **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
 - Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
+
+## 2027-01-01: The street's jerks were our own warming up, too (group end)
+- While the street stands, `FirstUses` compiled the shaders of the street, the rooms, the fight and the raid, about sixty, one in each picture that came: 0.5 to 1 s of the game's own time in all, up to 42 ms in one picture. They are compiled by a worker now; a picture waits for about half of that at most, because the engine holds its lock for the rest.
+- Measured without a graphics card. On the designer's computer `python tools/card_minute.py` tells whether the jerks in the street are gone.
