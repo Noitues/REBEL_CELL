@@ -15,6 +15,8 @@ var _who: Array[int] = []  # those on foot, by id
 var _duel := {}  # who shoots whom; see `_choose`
 var _duel_in: Dictionary = {}  # the frame it is about
 var _hit := false
+var _after: RaidBoardAfterShot
+var _glowed := false
 var _lamp: RaidBoardDeadLamp
 
 
@@ -26,6 +28,12 @@ func opening(_model: RaidBoardModel) -> void:
 	_rest()
 
 
+func built(stage: RaidBoardStage) -> void:
+	if _after == null:
+		_after = RaidBoardAfterShot.new(view.look)
+		stage.add_to_city(_after)
+
+
 func _rest() -> void:
 	if _t < INF:
 		view.stage.stickers.away = false
@@ -33,6 +41,9 @@ func _rest() -> void:
 	_t = INF
 	_who.clear()
 	_hit = false
+	_glowed = false
+	if _after != null:
+		_after.clear()
 	view.stage.lamps.erase(&"bump")
 	if _lamp != null:
 		_lamp.queue_free()
@@ -168,6 +179,7 @@ func advance(delta: float) -> void:
 	if _t == INF:
 		return
 	_t += delta
+	_after.advance(delta)
 	if _lamp != null:
 		_lamp.visible = view.stage.near() > 0.3
 		_lamp.swing(_t)
@@ -272,9 +284,15 @@ func _shoots(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> void:
 	q["pose"] = {"stands": up, "gun": Vector3(-_n(&"AIM_UP") - 0.35 * kick + _n(&"SHIES_DROPS") * shies, -_n(&"AIM_ROUND"), 0.0) * up, "hip": Vector3(0.0, -0.14, 0.02 - 0.12 * kick - _n(&"SHIES_BACK") * shies) * up,
 		"turn": Vector3(_n(&"AIM_BENT") - 0.3 * kick - _n(&"SHIES_LEANS") * shies, 0.0, 0.0) * up, "lead": Vector3(0.06, 0.0, 0.26) * up, "rear": Vector3(0.08, 0.0, -0.3) * up, "head": Vector3(0.1 - 0.2 * shies, 0.0, 0.0) * up}
 	var left := _n(&"SHOT_LASTS") - since
+	var from := view.stage.figures.muzzle(id)
+	if left <= 0.0 and _hit and from != Vector3.INF:  # one sees who fired
+		if not _glowed:
+			_glowed = true
+			_after.begin(from, _high() * view.look.metre, view.stage.figures.facing)
+		elif _after.on():
+			_after.glows(from, _high() * view.look.metre, view.stage.figures.facing)
 	if since < 0.0 or left <= 0.0 or view.stage.near() < 0.9:
 		return
-	var from := view.stage.figures.muzzle(id)
 	var on := _back_of(int(duels["second"]), way)
 	if from == Vector3.INF or on == Vector3.INF:
 		return

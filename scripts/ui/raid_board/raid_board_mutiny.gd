@@ -25,6 +25,8 @@ var _spared_at := Vector2.ZERO
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
 var _sparked := 0  # how many showers of sparks have flown off it
 var _shield: RaidBoardShield
+var _after: RaidBoardAfterShot
+var _smokes := false
 var _broke := false
 
 
@@ -32,6 +34,8 @@ func built(stage: RaidBoardStage) -> void:
 	if _shield == null:
 		_shield = RaidBoardShield.new(view.look)
 		stage.add_to_city(_shield)
+		_after = RaidBoardAfterShot.new(view.look)
+		stage.add_to_city(_after)
 
 
 func _n(key: StringName) -> float:
@@ -55,6 +59,9 @@ func _end() -> void:
 	view.stage.props.unseen = -1
 	_sparked = 0
 	_broke = false
+	_smokes = false
+	if _after != null:
+		_after.clear()
 	if _shield != null and view.stage.near() <= 0.01:  # its shards lie there as long as the camera is down
 		_shield.clear()
 
@@ -206,6 +213,13 @@ func advance(delta: float) -> void:
 	_t += delta
 	_shields()
 	_shoot()
+	_after.advance(delta)
+	if _broke and not _smokes and _t >= _fires() + _n(&"FIRE_LASTS"):  # the way it went hangs in the air
+		_smokes = true
+		var from := view.stage.figures.muzzle(_near[0])
+		var hole := view.stage.figures.blows.hole(_star)
+		if from != Vector3.INF and hole != Vector3.INF:
+			_after.begin(from, view.look.body_high * view.look.low_bulk * view.look.metre, view.stage.figures.facing, hole)
 	view.stage.props.unseen = int(view.what().get("corner", -1)) if view.at_event() else -1  # no sign before it
 	if view.stage.near() <= 0.01 and _t > float(_hears.values().max()) + 1.0:
 		_end()
@@ -232,7 +246,7 @@ func _shoot() -> void:
 			var way := (to - from).normalized()
 			view.stage.props.debris.flash(to, _n(&"SHIELD_FLASH"), view.look.lamp)
 			figures.hit(_star, middle + ((from - middle).normalized() * STRUCK_AT + figures.facing.z * _n(&"BURN_ASIDE") + Vector3.UP * _n(&"BURN_UP")) * high, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"), true)
-			view.stage.strike(Vector2(middle.x, middle.z) / view.look.metre, _n(&"BURN_LIT"), view.look.lamp, view.look.number(&"STRIKE_FADES"))  # what it did stays lit
+			view.stage.strike(Vector2(middle.x, middle.z) / view.look.metre, _n(&"BURN_LIT"), view.look.lamp.darkened(_n(&"BURN_DIMS")), view.look.number(&"STRIKE_FADES"))  # what it did stays lit
 	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing, false, high * _n(&"FIRE_ENDS"))
 	if since >= _sparked * _n(&"SPARK_EVERY"):
 		_sparked += 1
@@ -344,7 +358,6 @@ func _rears(q: Dictionary) -> void:
 		if first.length() > 1.0:
 			to = first.normalized()
 		by = -to * _n(&"STEP_BACK") * _rearing()
-		q["white"] = _broke and _t < _fires() + _n(&"SHIELD_HOLDS") + view.look.hit_hold
 		q["lit"] = smoothstep(0.0, 0.2, _t - float(_hears[_near[0]]))
 	q["at"] = spot + by
 	q["look"] = to

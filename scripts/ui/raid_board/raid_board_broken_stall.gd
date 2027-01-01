@@ -29,6 +29,12 @@ const FLY_FROM := Vector3(0.0, 1.7, -2.6)
 const FLY_TO := Vector3(2.4, 4.2, 2.2)
 const FALL := 5.0
 const HIGHEST := 0.28
+## Under a name they go on so slowly (share). Their shadow lies on the road under them; so many streaks, so long (seconds of their flight), show where they come from.
+const HANGS_PACE := 0.09
+const SHADE := 0.7
+const THROWN := 0.5
+const STREAKS := 3
+const STREAK := 0.075
 ## How high it lies on the machine, how long the machine is under it, how high on the road, and where across it begins to come down and is all down.
 const ON_IT := 0.54
 const UNDER_IT := 0.42
@@ -60,6 +66,8 @@ var _rest := Node3D.new()
 var _lamps: Array[Dictionary] = []  # {node: it hangs there, at: over the road, off: its dark one}
 var _down := 0.0
 var _crates: Array[Node3D] = []
+var _shades: Array[MeshInstance3D] = []
+var _streaks: Array[MeshInstance3D] = []
 var _flown := 0.0  # seconds since its crates fly
 
 
@@ -98,14 +106,38 @@ func _init(look: RaidBoardLookData) -> void:
 		parts.box(Vector3.ZERO, Vector3(WARE, WARE * 0.6, WARE), wood.lightened(0.1))
 		parts.box(Vector3.UP * WARE * 0.34, Vector3(WARE * 0.8, WARE * 0.2, WARE * 0.8), look.bins[i % look.bins.size()].lightened(0.3))
 		_piece(crate, parts)
+		_shades.append(_flat(Color(Palette.INK, SHADE)))
+		for k in STREAKS:
+			_streaks.append(_flat(Color(Palette.PAPER, 0.5 - 0.1 * k)))
 	fly(0.0, false)
 	_hang_lamps()
 	show_at(0.0, 0.0)
 
 
+## A flat card of `tone`, 1 by 1.
+func _flat(tone: Color) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = PlaneMesh.new()
+	(node.mesh as PlaneMesh).size = Vector2.ONE
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = tone
+	mat.render_priority = RaidBoardProps.ORDER - 1
+	node.material_override = mat
+	add_child(node)
+	return node
+
+
 ## Its crates have flown for `delta` seconds more; while a name stands (`held`) they all but hang in the air.
 func fly(delta: float, held: bool) -> void:
-	_flown += delta * (_look.peak_pace if held and _flown > HIGHEST else 1.0)
+	_flown += delta * (HANGS_PACE if held and _flown > HIGHEST else 1.0)
+	var aside := Vector3.ZERO  # to the lower right of the picture, as the city's shadows
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera != null:
+		aside = global_basis.orthonormalized().inverse() * (camera.global_basis.x + camera.global_basis.z * 0.3)
+		aside = Vector3(aside.x, 0.0, aside.z).normalized()
 	for i in CRATES:
 		var luck := Vector3(RaidBoardEffects.luck(i + 3), RaidBoardEffects.luck(i + 21), RaidBoardEffects.luck(i + 47))
 		var v := FLY_FROM + (FLY_TO - FLY_FROM) * luck
@@ -113,6 +145,20 @@ func fly(delta: float, held: bool) -> void:
 		var fell := (v.y + sqrt(v.y * v.y + 4.0 * FALL * (from.y - WARE * 0.3))) / (2.0 * FALL)  # then it lies on the road
 		var t := minf(_flown, fell)
 		_crates[i].position = from + v * t + Vector3.DOWN * FALL * t * t
+		var goes := v + Vector3.DOWN * 2.0 * FALL * t
+		var air := _crates[i].position.y - WARE * 0.3
+		_shades[i].position = Vector3(_crates[i].position.x, 0.05, _crates[i].position.z) + aside * THROWN * air
+		_shades[i].scale = Vector3.ONE * WARE * 1.1
+		_shades[i].rotation.y = luck.z * 9.0 * t
+		_shades[i].visible = _flown > 0.0
+		for k in STREAKS:
+			var line := _streaks[i * STREAKS + k]
+			var long := goes * STREAK * lerpf(0.6, 1.0, RaidBoardEffects.luck(i * 5 + k))
+			line.visible = _flown > 0.05 and t < fell and long.length() > 0.02
+			if line.visible:
+				var across := goes.cross(Vector3.UP if absf(goes.normalized().y) < 0.95 else Vector3.RIGHT).normalized()
+				var off := across * WARE * (k - 1) * 0.4 + Vector3.UP * WARE * 0.15 * (k % 2)
+				line.transform = Transform3D(Basis(across * 0.018, goes.cross(across).normalized(), long), _crates[i].position + off - goes.normalized() * WARE * 0.65 - long * 0.5)
 		_crates[i].rotation = Vector3(luck.y - 0.3, luck.z, luck.x - 0.5) * 9.0 * t if t < fell else Vector3(0.0, luck.z * 9.0, 0.0)
 
 

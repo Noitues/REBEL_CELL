@@ -262,7 +262,8 @@ func advance(delta: float) -> void:
 			var hub := _world(_end_of(_run, id) + way * RaidBoardTumble.AXLE.z * _high()) + Vector3.UP * RaidBoardTumble.AXLE.y * _high() * view.look.metre
 			view.marks.hits.knock(way, _n(&"WIPE_LANDS") / (1.0 + (_run["us"] as Array).find(id)))
 			stage.props.debris.throw(hub, LUMPS, "FOAM", along)
-			stage.props.debris.splash(Vector3(hub.x, 0.0, hub.z) + (along * 0.3 - Vector3(stage.figures.facing.z.x, 0.0, stage.figures.facing.z.z).normalized() * 0.45) * _high() * view.look.metre, _n(&"WIPE_SPLASH"), along)  # it stands round its front wheel under the name
+			stage.props.debris.splash(Vector3(hub.x, 0.0, hub.z) + (along * 0.3 - Vector3(stage.figures.facing.z.x, 0.0, stage.figures.facing.z.z).normalized() * 0.75) * _high() * view.look.metre, _n(&"WIPE_SPLASH"), along)  # it stands behind its front wheel under the name
+			stage.figures.hit(id, hub, -along, 0.8, false, Vector3.ZERO, false, false)  # its wheel is broken and a panel is off: foam strikes no sparks
 
 
 func _world(p: Vector2) -> Vector3:

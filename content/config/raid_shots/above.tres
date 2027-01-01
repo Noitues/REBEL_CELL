@@ -15,7 +15,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.55, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD": [
-{"on": "called", "do": "look", "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.68), "to": 0.55},
+{"on": "called", "do": "look", "stand": Vector2(0, -8), "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.66), "to": 0.55},
 {"on": "called", "after": 0.36, "do": "spring"},
 {"on": "landed", "after": 0.6, "do": "name"},
 {"on": "landed", "after": 0.6, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
@@ -24,7 +24,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.3, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD_LATER": [
-{"on": "called", "do": "look", "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.68), "to": 0.4},
+{"on": "called", "do": "look", "stand": Vector2(0, -8), "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.66), "to": 0.4},
 {"on": "called", "after": 0.26, "do": "spring"},
 {"on": "landed", "after": 0.42, "do": "name"},
 {"on": "landed", "after": 0.42, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
@@ -174,7 +174,7 @@ numbers = Dictionary[StringName, float]({
 &"BAZAAR_HIGH": 19.0,
 &"BAZAAR_FROM": 19.0,
 &"BAZAAR_BULB": 0.8,
-&"CABLE_BULB": 1.25,
+&"CABLE_BULB": 0.85,
 &"BAZAAR_LOOSE": 0.75,
 &"BAZAAR_SHINE": 1.35,
 &"BAZAAR_REACH": 62.0,
