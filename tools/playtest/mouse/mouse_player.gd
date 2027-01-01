@@ -84,7 +84,8 @@ var _home := 0
 var _came := 0  # the press that brought it to this screen
 var _left := ""  # the campaign as it was left for the title
 var _fought := false  # it was left in the middle of a raid
-var _inner := RegEx.create_from_string("[A-Z0-9]+_[A-Z0-9_]+|<null>|%[sd]")  # a name of ours that no player should read
+var _raid_before := ""  # the raid before the last press
+var _inner := RegEx.create_from_string("(?!REBEL_CELL)\\b[A-Z0-9]+_[A-Z0-9_]+|<null>|%[sd]")  # a name of ours that no player should read
 var _raid_was := ""
 var _phase_was := &""
 var _frames_were := 0
@@ -227,7 +228,8 @@ func play() -> void:
 			pages.get_or_add(_page(), 0)
 		_answer(seen)
 		await _check(seen)
-		if at == "fight" and (_helps and _turns >= HELP_AFTER or seam.has("fights") and _turns >= 1):
+		var fight := game.gs.ss.fw if at == "fight" and game.gs != null and game.gs.ss != null else null
+		if fight != null and not fight.is_over() and (_helps and _turns >= HELP_AFTER or seam.has("fights") and (_turns >= 1 or seam == MouseSeam.WHOLE and step > _came + 1)):
 			_turns = 0
 			_last.append("    (the fight is ended for it: %s)" % seam.get("fights", "won"))
 			game.apply_intent(BJumpDriver.DEV_LOSE if seam.get("fights", "won") == "lost" else BJumpDriver.DEV_WIN)
@@ -462,6 +464,7 @@ func _do(f: Dictionary, at: Vector2) -> void:
 	_in_page = _in_page + 1 if _front() != null else 0
 	if _in_page == 0:
 		_since += 1  # reading is no standstill
+	_raid_before = _raid_now()
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
 	_pressed = f["key"]
 	_asked = f["key"]
@@ -492,6 +495,11 @@ func _kin(f: Dictionary) -> Variant:
 
 
 func _choose(from: Array) -> Dictionary:
+	var board := _board()
+	if board != null and board.marks.hands.person != "" and _raid_now() == _raid_before and String(_pressed).begins_with("site"):  # that post did not take them: the photo takes them back
+		for f: Dictionary in from:
+			if String(f["key"]).begins_with("Crew_" + board.marks.hands.person):
+				return f
 	var alike: Dictionary = {}  # the places of one board, and signs that say the same, count as one
 	for f: Dictionary in from:
 		alike[_kin(f)] = int(alike.get(_kin(f), 0)) + 1

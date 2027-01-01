@@ -22,6 +22,7 @@ const ALL: Dictionary = {
 ## Not a seam: a whole campaign from the title to its last fight, with every fight won and nothing to find in any raid. For the end of a piece of work.
 const WHOLE: Dictionary = {"from": "title", "fights": "won", "no_evidence": true, "ends": "won"}
 const RULES: RaidBData = preload("res://content/config/raid_b.tres")
+const WON := 8  # so little evidence burns whoever plays
 
 
 ## A new campaign with one in the crew, in the first fight after the loss that is forgiven (`BCampaignState.safety_net`).
@@ -56,8 +57,9 @@ static func no_evidence() -> void:
 	var rules := ground.rules.duplicate() as RaidBGroundData
 	var least := rules.wave_evidence.duplicate()
 	for kind in least.size():
-		least[kind] = 1
+		least[kind] = WON - (RULES.last_evidence if kind == rules.last_kind else RULES.evidence[kind])
 	rules.wave_evidence = least
+	rules.late_evidence = 0
 	ground.rules = rules
 
 

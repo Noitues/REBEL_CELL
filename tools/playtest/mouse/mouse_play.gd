@@ -32,6 +32,8 @@ func _ready() -> void:
 	var from := String(args.get("from", "title"))
 	if args.has("save"):
 		from = "save"
+		if args.has("seam") and MouseSeam.of(String(args["seam"])).has("no_evidence"):  # its raids were fought so
+			MouseSeam.no_evidence()
 		DirAccess.copy_absolute(String(args["save"]), ProjectSettings.globalize_path(game.slots.path_of(1)))
 	elif args.has("seam"):
 		player.seam = MouseSeam.of(String(args["seam"]))
