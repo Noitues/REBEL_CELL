@@ -22539,7 +22539,9 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 ## 2027-01-01: What holds, last round for batch 35
 - **Dust** is the old one with its ink line and separate lumps after all (flat without ink read as a smear); no cloud is cut straight at its side.
 - **Limbs in foam** sink in again, nobody stands on it in cuffs. Who only stands in it while a blow is on its way shows its thighs and no feet (SEAT, SEAT_SUNK, SEAT_DRAGS in hold.tres); the dent round a tall machine is as wide as its stance, with its lip.
-- **CRUSH:** the star beside the container's edge; sparks longer, all one way.
+- **CRUSH:** a small star beside the container's edge; sparks longer, all one way along that edge: neither lies over the commander's sign.
+- **Who turns round in foam** (BOOMERANG) shows all of itself (SEAT_TURNED): no limb lies apart where nobody was hit.
+- **Shop signs** are no longer mirrored in the puddle under a machine: dull pink there read as blood.
 - **Print** takes its ink unevenly, with gaps. SKIP and KEEP NOTHING are 54, between a page's ways and its act. A combo's name keeps clear of raised arms and then hangs lower, clear of the evidence.
 
 ## 2027-01-01: What holds, third round (blind round: 8 of 12)

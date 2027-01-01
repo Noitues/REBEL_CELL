@@ -331,12 +331,18 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var over: Vector4 = _where(st, "deck", q["at"], _deck_by) if low > 0.5 else Vector4.ZERO
 		var waits: bool = free and on_it.x > 0.0 and u["kind"] != "SCOUT"  # the blow is on its way, and it stands in foam: thighs, and no feet
 		var sunk: float = look.number(&"SEAT_SUNK") * on_it.x if waits else sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0
+		var about: bool = not waits and int(u["back"]) > 0 and on_it.x > 0.0 and u["kind"] != "SCOUT"  # it turns round in the foam: all of it shows, no limb lies apart
+		if about:
+			sunk = -100.0
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 			m.set_shader_parameter(&"sunk", sunk)
-			m.set_shader_parameter(&"seat", look.number(&"SEAT") * on_it.x if waits else 0.0)
+			m.set_shader_parameter(&"seat", look.number(&"SEAT") * on_it.x if waits else look.number(&"SEAT_TURNED") * minf(1.0, on_it.x * 4.0) if about else 0.0)
+		if about:  # the foam ends its legs, not a line of ink
+			mat.set_shader_parameter(&"foamed", on_it.x * look.number(&"CLINGS_TURNED"))
+			(mat.next_pass as ShaderMaterial).set_shader_parameter(&"sunk", on_it.x * look.number(&"INKED_TURNED"))
 		if waits:  # only tongues of foam drag up where it goes in
 			mat.set_shader_parameter(&"foamed", sunk * look.number(&"SEAT_DRAGS"))
 		var pool: MeshInstance3D = b.get_node("Pool")
@@ -347,7 +353,6 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		under.set_shader_parameter(&"sign_color", q["tint"])
 		under.set_shader_parameter(&"strength", (0.0 if u["dark"] and near > 0.5 else look.pool_turned) if int(u["back"]) > 0 else look.pool_strength)
 		under.set_shader_parameter(&"wet", low)
-		under.set_shader_parameter(&"shop", shop)
 		under.set_shader_parameter(&"foot", FEET.get(u["kind"], Vector2(0.5, 0.4)))
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
