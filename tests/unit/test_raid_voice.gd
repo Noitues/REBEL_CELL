@@ -173,7 +173,8 @@ func _only_grows(view: RaidBoardView) -> bool:
 	return begun
 
 
-func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
+## From close the lamps come on behind the running dark, so that the black picture is already searched; the one it is about is dazzled until last.
+func test_first_the_dark_then_the_torches_behind_it_one_by_one() -> void:
 	var view := _view("panic", 2)
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.show_frame(3)
@@ -198,9 +199,12 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 		assert_gte(front, ran, "the dark never draws back")
 		ran = front
 		var n := view.stage.figures.torches.size()
-		if part._t < part._takes + part._n(&"BLACK"):
-			assert_eq(n, 0, "no torch yet")
-		elif torches.is_empty() or n > torches[-1]:
+		for id: int in part._torches:
+			if part._t >= float(part._torches[id]):
+				assert_gte(front, view.marks.spots()[id].distance_to(view.model.corners[part._corner]), "no lamp where it is still light")
+		if part._t > part._takes + part._n(&"BLACK"):
+			assert_gt(n, 1, "the black picture is searched by two at least")
+		if torches.is_empty() or n > torches[-1]:
 			torches.append(n)
 	torches = torches.filter(func(n: int) -> bool: return n > 0)
 	assert_gt(torches.size(), 1)
@@ -904,7 +908,7 @@ func test_the_camera_turns_to_the_backs_of_a_squad() -> void:
 	assert_eq(view.stage.stand if view.stage.near() > 0.0 else Vector2.ZERO, Vector2.ZERO)
 
 
-## A BLACKOUT from close is about one of them from the way down to the end: the box blows before it, its torch is the first to come on, and the
+## A BLACKOUT from close is about one of them from the way down to the end: the box blows before it, the others search before its own torch comes on, and the
 ## camera has it whole when it does. No lamp of it stays on the map.
 func test_a_blackout_is_about_one_whose_torch_shines_at_us() -> void:
 	for how: String in ["first", "later", "press"]:
@@ -923,7 +927,7 @@ func test_a_blackout_is_about_one_whose_torch_shines_at_us() -> void:
 				continue
 			assert_eq(dark._feels, who, "always the same one")
 			for id: int in dark._torches:
-				assert_gte(float(dark._torches[id]), float(dark._torches[who]), "its light is the first")
+				assert_lte(float(dark._torches[id]), float(dark._torches[who]), "the others search while it is dazzled")
 			if dark._t > float(dark._torches[who]) + 0.5 and view.stage.near() > 0.99:
 				seen = true
 				var at: Vector2 = view.marks.spots()[who]

@@ -439,10 +439,10 @@
   "free": {
    "family": "Oxanium",
    "weight": 700,
-   "size": 17,
-   "spacing": 1.0,
+   "size": 21,
+   "spacing": 0,
    "at": [
-    210,
+    204,
     930
    ],
    "anchor": "start",
@@ -509,14 +509,13 @@
   "label": {
    "family": "Oxanium",
    "weight": 700,
-   "size": 20,
+   "size": 22,
    "spacing": 1.0,
    "at": [
     610,
     1012
    ],
    "anchor": "middle",
-   "fill": "#ffffff"
-  }
+   "fill": "#ffffff", "stroke": "#0b0a10", "stroke_w": 6.0}
  }
 }

@@ -6,9 +6,9 @@ extends RefCounted
 ## What `take_over` found: no old save to take, it is in a slot now, or it waits because no slot is free.
 enum Old { NONE, TAKEN, WAITS }
 
-const COUNT := 3
+const COUNT := BSlotFiles.COUNT
 const OLD_FILE := "campaign_b.save"
-const FILE := "campaign_b_%d.save"
+const FILE := BSlotFiles.FILE
 ## Says that the old save has been taken over; written after the copy.
 const TAKEN_FILE := "campaign_b.taken"
 ## Where a test run has its slots.

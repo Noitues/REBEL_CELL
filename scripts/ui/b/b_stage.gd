@@ -40,6 +40,8 @@ var staying: LockStays = null
 var end_of_run := Callable()
 ## The run as it was shown last; null in no run.
 var run: RunOnStreet = null
+## The page of the fight we are on our way to.
+var page_ahead := FightPageAhead.new()
 
 var _key := ""
 ## A street stands in the World that is ours to take down.
@@ -58,6 +60,7 @@ func _init() -> void:
 	name = "Stage"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(page_ahead)
 
 
 ## True where runs are played on the World: it can be seen, or a test wants it.
@@ -91,6 +94,7 @@ func show_run(gs: BCampaignSession) -> bool:
 
 ## The run is over or put away: the street goes. `keep`: it stays standing in the World, because the city takes the camera up out of it (`BCityPage`).
 func leave(keep: bool = false) -> void:
+	page_ahead.drop()
 	_let_go()
 	_drop_passage()
 	_shut()
@@ -234,6 +238,7 @@ func _go(id: String) -> void:
 
 
 func _to_street() -> void:
+	page_ahead.drop()
 	_pick = ""
 	if _in_room:
 		if staying != null or opening != null and opening.playing:
@@ -296,7 +301,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		else:
 			_open_lock()
 			if gs.c.offer != null and not gs.c.offer.loot.is_empty():
-				_bake_faces(Array(gs.c.offer.cards))  # while the lock opens
+				_bake_faces(Array(gs.c.offer.cards), gs.ss.four_wedge())  # while the lock opens
 	else:
 		if fight and is_open():
 			_shut()  # the next one waits in the same room
@@ -322,7 +327,10 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		return
 	await get_tree().process_frame
 	if is_inside_tree():
-		_bake_faces(fw.state.hand + fw.state.draw_pile)  # the cards of the next turns too
+		_bake_faces(fw.state.hand + fw.state.draw_pile, fw.content)  # the cards of the next turns too
+		if moving() and passage.way == RoomPassage.Way.IN and not passage.has_sent_page():
+			page_ahead.body = get_parent().get_node_or_null(^"Body") as Control  # the game's frame for its pages
+			page_ahead.start(fw.state, fw.content)
 
 
 ## The ring comes on the door as soon as it is painted: the camera is still far away.
@@ -339,12 +347,12 @@ func _hang_ring(ring: Dictionary) -> void:
 	on.face = picture.get_texture()
 
 
-func _bake_faces(ids: Array) -> void:
+func _bake_faces(ids: Array, of: FwContent) -> void:
 	for id: String in ids:
 		if not is_inside_tree():
 			return
 		if FwCardView.has_art(id):
-			FwCardView.baked_texture(self, id)  # all at once: they share out the time of the frames themselves
+			FwCardView.baked_texture(self, id, of.cards.get(id) as FwCardData)  # all at once: they share out the time of the frames themselves
 
 
 func _hang_lock(way: String) -> void:

@@ -5,6 +5,8 @@ extends FwContentData
 const PLAYS_AS: Array[String] = ["buff", "now", "power"]
 ## Q = a unique (never offered), J = the dead card GLITCH (never offered); export v21.
 const RARITIES: Array[String] = ["C", "U", "R", "Q", "J"]
+## The key in `face` of a card that is not as the export has it: {number printed on its face: what it reads now}; its cost is `cost`.
+const FACE_CHANGES: String = "changes"
 ## The dead card's rarity (GLITCH: never offered, it only pays its cost).
 const RARITY_DEAD: String = "J"
 

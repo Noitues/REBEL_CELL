@@ -67,13 +67,13 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, LOW_ROAD + ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE + ROUND_HOUSE)
+				_made[part] = _with(RaidBoardShaders.ALL["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE + ROUND_HOUSE)
 			"smoke":
 				_made[part] = _with(CityViewGround.SMOKE, SMOKE, "", "")
 			"raid_building":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], RAID_HOUSE, "", "")
+				_made[part] = _with(RaidBoardShaders.ALL["building"], RAID_HOUSE, "", "")
 			_:
-				_made[part] = _with(RaidBoardStage.SHADERS[part.trim_prefix("raid_")], PASSED, RAID_GROUND if part in ["raid_ground", "raid_street"] else RAID_FLAT, RAID_PLAN if part == "raid_plan" else "")
+				_made[part] = _with(RaidBoardShaders.ALL[part.trim_prefix("raid_")], PASSED, RAID_GROUND if part in ["raid_ground", "raid_street"] else RAID_FLAT, RAID_PLAN if part == "raid_plan" else "")
 	return _made[part]
 
 

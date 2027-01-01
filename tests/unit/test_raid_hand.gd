@@ -420,3 +420,11 @@ func test_a_roadblock_comes_down_with_weight_and_leaves_nothing() -> void:
 	view._process(0.7)
 	view.show_frame(6)
 	assert_true(slam._rams().nudges.is_empty(), "the next thing is done: this one is over")
+
+
+## A line that runs through the block falls in two, one beside it stays whole.
+func test_a_line_breaks_only_where_the_block_came_down() -> void:
+	var route := _view("hand", 4).marks.route
+	route.cut = {"at": Vector2(100, 0), "gap": 10.0, "kick": 4.0, "stays": 0.3}
+	assert_eq(route._torn(PackedVector2Array([Vector2(0, 0), Vector2(200, 0)])).size(), 2)
+	assert_eq(route._torn(PackedVector2Array([Vector2(0, 300), Vector2(200, 300)])).size(), 1)

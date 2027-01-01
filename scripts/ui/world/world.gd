@@ -40,15 +40,21 @@ const STEPS_BACK_BY := 0.2
 ## `set_street_power`: as ever.
 const POWER_ALL := 1000000.0
 
+const STREET := "res://scripts/ui/world/world_street.gd"
+const RAID := "res://scripts/ui/world/world_raid.gd"
+
 static var _session: World
 
 var _path := ""  # of the city's file, once open
 
 var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+var _board: RaidBoardLookData = load(RaidBoardLookData.CONFIG_PATH)
 var core: GenomeCore
-var street: WorldStreet
-var raid: WorldRaid
+## The run's street (a `WorldStreet`), the raid (a `WorldRaid`) and, below, the hall (a `WorldRoom`): not said by type, or the title would read rooms and
+## raid board before its first picture (docs/TECH_SPEC.md, "The start").
+var street: Node3D
+var raid: Node3D
 var _far: CityFar
 var _pose: WorldPose
 var _before: TextureRect  # `show_before`
@@ -60,12 +66,14 @@ var air := ClimbAir.new()
 ## Our own house, once `build_house` put it here.
 var our_house: OurHouse
 var _borrowers: Array[Node] = []
+## A won city keeps the map's colours when it is seen from afar and low (`set_won`).
+var _won := false
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
 var _home_node: Node3D
 ## The closed hall the camera may stand in (a `WorldRoom` puts itself here): from in there nothing of the city is drawn.
-var hall: WorldRoom = null:
+var hall: Node3D = null:
 	set(v):
 		hall = v
 		_look_out()
@@ -231,7 +239,7 @@ func keep_home(at: Vector2) -> void:
 func _meshes_stand() -> void:
 	if _path != "" and not CityMeshes.of_session().is_open():
 		drop_street()
-		CityMeshes.of_session().open(_path, RaidBoardView.LOOK)
+		CityMeshes.of_session().open(_path, _board)
 
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
@@ -245,7 +253,7 @@ func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: i
 		return
 	drop_street()
 	var plan := layer.plan_of(_far.city, site, at(site), numbers.run_long, look.metre, stretch)
-	street = WorldStreet.new(site, plan, art_seed, _house, numbers, look.metre, kinds)
+	street = (load(STREET) as GDScript).new(site, plan, art_seed, _house, numbers, look.metre, kinds)
 	street.stretch = stretch
 	add_place(street)
 
@@ -267,12 +275,12 @@ func open_bay(id: String, into := Transform3D.IDENTITY, half := Vector4.ZERO, de
 
 ## The raid that `stage` shows stands in the World from now on, with the houses of `near` (CityMeshes.borrow_near); its light front has not left the site yet
 ## (`WorldRaid.front`). A raid that stands already stays as it is. The stage's camera is the World's for so long. The one before leaves.
-func open_raid(stage: RaidBoardStage, near: CityNear) -> WorldRaid:
+func open_raid(stage: Node, near: CityNear) -> Node3D:
 	if raid != null and raid.stage == stage:
 		return raid
 	if raid != null:
 		raid.leave()
-	raid = WorldRaid.new(self, stage, near)
+	raid = (load(RAID) as GDScript).new(self, stage, near)
 	return raid
 
 
@@ -296,7 +304,7 @@ func drop_street() -> void:
 
 ## The stand in the prepared street from which its house at `u` metres past the site is looked at.
 func street_pose(u: float, across: float = 0.0) -> WorldPose:
-	var s := street.plan
+	var s: WorldStreetPlan = street.plan
 	var p := s.point(u, 12.0) * look.metre
 	return WorldPose.new(Vector3(p.x, numbers.street_up * look.metre, p.y), rad_to_deg(atan2(-s.far.y, s.far.x)) + numbers.street_turn, numbers.street_pitch,
 		(across if across > 0.0 else numbers.street_across) * look.metre, numbers.street_lens)
@@ -304,7 +312,7 @@ func street_pose(u: float, across: float = 0.0) -> WorldPose:
 
 ## Where the way down from the city ends: before the run's first rooms, with the next ones coming into the picture.
 func first_pose() -> WorldPose:
-	var columns := street.plan.columns
+	var columns: Array[Dictionary] = street.plan.columns
 	return street_pose(numbers.first_stand + (float(columns[0]["u"]) if not columns.is_empty() else 0.0))
 
 
@@ -458,7 +466,7 @@ func _house_warming() -> void:
 
 
 func _joined() -> void:
-	var s := street.plan
+	var s: WorldStreetPlan = street.plan
 	var m := look.metre
 	_give(street.mats, &"block_map", _far.blocks.texture())
 	_give(street.mats, &"hand_map", _hand_map())
@@ -481,8 +489,8 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at", &"our_quarters"]:
 		m.set_shader_parameter(key, like.get_shader_parameter(key))
 	for key: String in ["rust", "neon", "warm", "cool"]:
-		if RaidBoardView.LOOK.get(key) != null:
-			m.set_shader_parameter(key, RaidBoardView.LOOK.get(key))
+		if _board.get(key) != null:
+			m.set_shader_parameter(key, _board.get(key))
 	m.set_shader_parameter(&"metre", look.metre)
 	m.set_shader_parameter(&"roofs_lit", numbers.roofs_lit)
 	_mats.append(m)
@@ -509,6 +517,20 @@ func tint_front(light: Variant = null) -> void:
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)
+
+
+## The whole city is ours: also from afar with a horizon each of its quarters has the colour it has on the map. Until `drop_fronts`.
+func set_won() -> void:
+	_won = true
+	_levels()
+
+
+## See CityViewGround.
+func drop_fronts(ids: Array[int]) -> void:
+	super(ids)
+	if _won:
+		_won = false
+		_levels()
 
 
 func set_ground(state: Dictionary) -> void:
@@ -577,7 +599,7 @@ func show_from(pose: CityPose) -> void:
 
 
 func _look_out() -> void:
-	var within := is_instance_valid(hall) and _pose != null and _pose.lens > 0.0 and hall.holds(_eye.position, _eye.near)
+	var within: bool = is_instance_valid(hall) and _pose != null and _pose.lens > 0.0 and hall.holds(_eye.position, _eye.near)
 	_eye.cull_mask = EVERYTHING & ~CITY if within else EVERYTHING
 
 
@@ -602,7 +624,9 @@ func _levels() -> void:
 	if low != _down_at:
 		_down_at = low
 		_dim_city()
-	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - deep))
+	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - (1.0 - smoothstep(numbers.won_map.x, numbers.won_map.y, camera.eye().y / look.metre) if _won else deep)))
+	_give(_shared, &"won_far", map_share if _won and _pose.lens > 0.0 else 0.0)
+	neon.visible = not _won  # its words are laid out for the map
 	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
@@ -629,7 +653,7 @@ func _levels() -> void:
 			var high := _eye.position.y / look.metre
 			street.fronts.show_seen(falls(wide, numbers.wet) * here > 0.0 and high < numbers.mirrors_to, high < numbers.cars_to)
 			lists.append(street.mats)
-			var foot := street.plan.point(0.0, 20.0) * look.metre
+			var foot: Vector2 = street.plan.point(0.0, 20.0) * look.metre
 			var rises := falls(wide, numbers.houses) * here * smoothstep(numbers.houses_to.y, numbers.houses_to.x, high)
 			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))

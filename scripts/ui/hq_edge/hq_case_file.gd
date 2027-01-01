@@ -75,6 +75,7 @@ func _loosen() -> void:
 	world.core.set_powers([])
 	world.core.set_ours(1.0, 1.0)
 	world.set_wide_front(facts.theirs(), GenomeCore.SITE, LOOK.city_far)
+	world.set_won()
 	snow = PaperSnow.new()
 	add_child(snow)
 	snow.setup(world, LOOK)

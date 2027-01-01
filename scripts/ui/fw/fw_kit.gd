@@ -15,6 +15,8 @@ const STILLS: Array[String] = ["idle", "idle_clean", "mid_sendit_corp_attack", "
 
 static var _json_cache: Dictionary = {}
 static var _tex_cache: Dictionary = {}
+## What a generated picture was drawn from (its role and text) -> the texture, while anybody holds it.
+static var _drawn: Dictionary[String, WeakRef] = {}
 static var _font_cache: Dictionary = {}
 ## FWB6: generated wheel role layers (kit-relative path -> SVG text) that stand in for the kit's files. FwWheelView fills it from
 ## FwWheelSvg; every reader of a wheel layer (svg_texture, FwSvgText, the camera) goes through kit_text().
@@ -42,6 +44,9 @@ static func prune_generated(prefix: String) -> void:
 		var at: int = ks.rfind(":gen")
 		if at >= 0 and not keep.has(ks.substr(at)):
 			_tex_cache.erase(k)
+	for k: String in _drawn.keys():
+		if _drawn[k].get_ref() == null:
+			_drawn.erase(k)
 
 
 ## A parsed kit JSON file (path relative to the kit folder). Empty Dictionary when missing.
@@ -175,7 +180,11 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 		return _tex_cache[key]
 	var text: String = kit_text(rel)
 	var tex: Texture2D = null
-	if text != "":
+	# the ring on the door and the ring of the fight screen are one ring under two names: drawn once
+	var same: String = "%s:%s" % [rel.get_file(), text.hash()] if generated.has(rel) else ""
+	if _drawn.has(same):
+		tex = _drawn[same].get_ref() as Texture2D
+	if tex == null and text != "":
 		var img := Image.new()
 		# ThorVG blurs the wvMist halo hard and cannot run the f14 spray stencil: drop the halo and the spray so the ink icons stay crisp
 		var raw: String = text
@@ -200,6 +209,8 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 				if _rasterise(String(wax["iso"]), wax_img):
 					FwCardTex.wax_over(img, wax_img, wax["m"], card_id)
 			tex = ImageTexture.create_from_image(img)
+			if same != "":
+				_drawn[same] = weakref(tex)
 	_tex_cache[key] = tex
 	return tex
 

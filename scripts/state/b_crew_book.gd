@@ -3,7 +3,7 @@ extends RefCounted
 ## Everybody who was ever in the cell, who won which site and who fell where: the campaign itself keeps only the callsign of a lost one. Derived, as
 ## `BArchiveLog` is: the session sweeps it after every move, so a save that replays its moves rebuilds it. It changes no rule and is not in the digest.
 
-## Everybody, in the order they came: {id, cs, cls, lv, runs (streets started), fate, at (the site they fell at)}.
+## Everybody, in the order they came: {id, cs, cls, lv, runs (streets started), fate, at (the site they fell at; "" = caught in a raid)}.
 var people: Array[Dictionary] = []
 ## Site id -> the id of the one who won it last.
 var won_by: Dictionary[String, int] = {}
@@ -20,6 +20,7 @@ var _runner := 0
 var _place := ""
 var _claims := 0
 var _lost := 0
+var _raids := 0
 
 
 ## Reads what the last move changed.
@@ -40,12 +41,14 @@ func sweep(gs: BCampaignSession) -> void:
 		if _place == BCampaignState.HQ:
 			tries.append(PackedStringArray(TakeoverBoss1.held_ids(c.sites, gs.K, BCampaignSession.TIERS)))
 	_street = c.street
-	if c.lost_ops.size() > _lost:
-		_lost = c.lost_ops.size()
-		var p := person(_runner)
+	var in_raid := c.raids.size() > _raids
+	_raids = c.raids.size()
+	while _lost < c.lost_ops.size():
+		var p := _gone(c, c.lost_ops[_lost])
+		_lost += 1
 		if not p.is_empty():
 			p["fate"] = LOST
-			p["at"] = _place
+			p["at"] = "" if in_raid else _place
 	for p in people:
 		if p["fate"] == HERE and c.op(p["id"]) == null:
 			p["fate"] = LEFT
@@ -54,6 +57,14 @@ func sweep(gs: BCampaignSession) -> void:
 		for s in c.sites:
 			if int(s["claimedAt"]) == _claims:
 				won_by[String(s["id"])] = _runner
+
+
+## Who of those still here in the book is the lost `cs` ({}: nobody). A raid catches others than the one who was on the last run.
+func _gone(c: BCampaignState, cs: String) -> Dictionary:
+	for p in people:
+		if p["cs"] == cs and p["fate"] == HERE and c.op(p["id"]) == null:
+			return p
+	return {}
 
 
 ## The one with this id ({}: nobody).

@@ -40,8 +40,9 @@ var _parts: FwWheelParts = null   ## what stands on the wedges, piece by piece; 
 ## No ground of its own: the wheel hangs in a room that is seen round it.
 var clear := false:
 	set(v):
-		clear = v
-		queue_redraw()
+		if clear != v:
+			clear = v
+			queue_redraw()
 
 
 ## Loads the still's state and bakes the paint and drips. Returns false when the kit has no such still.

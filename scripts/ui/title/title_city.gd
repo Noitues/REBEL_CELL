@@ -10,6 +10,7 @@ var over: WorldPose
 var core: WorldPose
 var rest: WorldPose
 ## How the last campaign ended: the city keeps it until another one is played. NONE: one is running, or there never was one.
+const HQ: HqEdgeLookData = preload("res://content/config/hq_edge_look.tres")
 enum Ending { NONE, WON, LOST }
 var ending := Ending.NONE
 ## After a loss: how much of our last light still burns, 1 all of it (`FileLeaves` puts it out).
@@ -31,7 +32,17 @@ static var forced := false
 ## True when the city can be drawn here and its files are in the build.
 static func takes() -> bool:
 	var l := load(TitleCityLook.CONFIG_PATH) as TitleCityLook
-	return (forced or CityView3D.can_render()) and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
+	return (forced or DisplayServer.get_name() != "headless") and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
+
+
+## What the `result` of the campaign played last leaves of the city ("": it runs, or there is none).
+static func ending_after(result: String) -> Ending:
+	match result:
+		"":
+			return Ending.NONE
+		"won":
+			return Ending.WON
+	return Ending.LOST
 
 
 ## True when the city can be drawn here and somebody has opened it already: a page may lie over it.
@@ -132,7 +143,7 @@ func _light(share: float) -> void:
 	if ending == Ending.WON:
 		_core(_back)
 		if _back < 1.0:
-			world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HqEdge.LOOK.city_far * (1.0 - _back))
+			world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HQ.city_far * (1.0 - _back))
 		else:
 			world.drop_fronts(HqFacts.everywhere())
 	elif ending == Ending.LOST:
@@ -188,7 +199,7 @@ func end_light(p_ending: Ending, k: float) -> void:
 	world.core.set_ours(clampf(k * 3.0 - 1.0, 0.0, 1.0), clampf(k * 3.0 - 2.0, 0.0, 1.0))
 	if _lit < 1.0:  # from the street everything burns already
 		var theirs := HqFacts.everywhere().filter(func(id: int) -> bool: return not id in _model.ours)
-		world.set_wide_front(theirs, GenomeCore.SITE, HqEdge.LOOK.city_far * k)
+		world.set_wide_front(theirs, GenomeCore.SITE, HQ.city_far * k)
 
 
 ## Up to the stand over the whole city; from the title and out of a street by way of the air over it.

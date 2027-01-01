@@ -20,8 +20,11 @@ const BAKE_SPRAY_WAIT := 30
 const COST_PLACE := "translate(-158.0,-160.0) rotate("
 const COST_SCALE := " scale(0.82)"
 const COST_LARGE := " scale(1.2)"
+## The cost groups of other faces, by what they cost: a card whose cost is not its face's any more wears theirs.
+const COST_OF: Dictionary[int, String] = {0: "BATTERY", 1: "AMP", 2: "OVERCLOCK"}
+const NUMBER_TEXT := ">%s</text>"
 
-static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
+static var _baked: Dictionary = {}   ## card id (`face_key`) -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
 
 ## So much of a frame goes into new faces (µs), the last piece may run over.
 const LAYERS_US := 5000
@@ -31,6 +34,7 @@ static var _baking: Dictionary[String, bool] = {}
 
 var card_id: String = ""
 var layout: Dictionary = {}
+var _numbers := ""  ## the kit file its numbers are drawn from: its own, or a made one where the card is not as the kit has it
 var _held := false  ## its layers are being made, a few in a frame: it draws nothing yet
 var _elements: Array = []
 var _layers: Dictionary = {}   ## card layers.json
@@ -38,9 +42,11 @@ var _spray: FwSprayStage = null
 var _spray_roles: Dictionary = {}   ## role -> crisp rel (the role's SVG without its f14 groups) for the roles the stencil takes
 
 
-## Reads the card from the kit. Returns false when the id is not in cards_layout.json or has no kit layers.
-func build(p_id: String) -> bool:
+## Reads the card from the kit. Returns false when the id is not in cards_layout.json or has no kit layers. `of`: what it is in the fight at hand, for a
+## card the campaign changed: its cost and the numbers on its face follow.
+func build(p_id: String, of: FwCardData = null) -> bool:
 	card_id = p_id
+	_numbers = "vector/%s/numbers.svg" % p_id
 	layout = FwKit.card(p_id)
 	if layout.is_empty():
 		return false
@@ -50,14 +56,59 @@ func build(p_id: String) -> bool:
 		return false
 	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
 	size = Vector2(cell, cell)
+	if is_changed(of):
+		_change_numbers(of)
 	_enlarge_cost()
 	_setup_spray(cell)
 	queue_redraw()
 	return true
 
 
+## True when card `of` differs from what the kit drew.
+static func is_changed(of: FwCardData) -> bool:
+	return of != null and of.face.has(FwCardData.FACE_CHANGES)
+
+
+## Under which name its picture is kept: a campaign with the changes and one without can be opened in one sitting.
+static func face_key(p_id: String, of: FwCardData) -> String:
+	return p_id + "@" + str(of.cost) if is_changed(of) else p_id
+
+
+func _change_numbers(of: FwCardData) -> void:
+	var svg := FwKit.kit_text(_numbers)
+	var now: Dictionary = of.face[FwCardData.FACE_CHANGES]
+	for was: String in now:
+		svg = svg.replace(NUMBER_TEXT % was, NUMBER_TEXT % now[was])
+	var mine := _cost_group(svg)
+	var theirs := _cost_group(FwKit.kit_text("vector/%s/numbers.svg" % COST_OF[of.cost]))
+	_numbers = "vector/%s/numbers.svg" % face_key(card_id, of)
+	FwKit.generated[_numbers] = svg.replace(mine, theirs)
+
+
+## The group of `svg` that draws the cost, from its place to its end.
+static func _cost_group(svg: String) -> String:
+	var at := svg.find(COST_PLACE)
+	if at < 0:
+		return ""
+	var from := svg.rfind("<g", at)
+	var deep := 0
+	var i := from
+	while i >= 0 and i < svg.length():
+		var end := svg.find(">", i)
+		if svg.substr(i, 3) == "</g":
+			deep -= 1
+			if deep == 0:
+				return svg.substr(from, end + 1 - from)
+		elif svg[end - 1] != "/":
+			deep += 1
+		var open := svg.find("<g", end)
+		var shut := svg.find("</g", end)
+		i = shut if open < 0 or (shut >= 0 and shut < open) else open
+	return ""
+
+
 func _enlarge_cost() -> void:
-	var rel := "vector/%s/numbers.svg" % card_id
+	var rel := _numbers
 	var svg := FwKit.kit_text(rel)
 	var at := svg.find(COST_PLACE)
 	var sc := svg.find(COST_SCALE, at) if at >= 0 else -1
@@ -77,11 +128,11 @@ func _setup_spray(cell: float) -> void:
 	var by_variant: Array = [[], [], []]
 	var shown: float = FwHandCard.CARD_PX / cell
 	for role: String in SPRAY_ROLES:
-		var rel: String = "vector/%s/%s.svg" % [card_id, role]
+		var rel: String = _kit_rel(role)
 		var raw: String = FwKit.kit_text(rel)
 		if not raw.contains(FwSpraySplit.FILTER_MARK) or raw.contains("<pattern"):
 			continue
-		var reg: Dictionary = FwSpraySplit.register("vector/%s/%s" % [card_id, role], raw)
+		var reg: Dictionary = FwSpraySplit.register(rel.trim_suffix(".svg"), raw)
 		var biggest: float = 0.0
 		var texts: int = 0
 		for r in reg["spray"] as Array:
@@ -115,7 +166,11 @@ func _ready() -> void:
 func _role_rel(role: String) -> String:
 	if _spray_roles.has(role) and _spray != null and _spray.is_ready():
 		return String(_spray_roles[role])
-	return "vector/%s/%s.svg" % [card_id, role]
+	return _kit_rel(role)
+
+
+func _kit_rel(role: String) -> String:
+	return _numbers if role == "numbers" else "vector/%s/%s.svg" % [card_id, role]
 
 
 ## The layout element of a kind (first match), empty when none.
@@ -155,7 +210,7 @@ func _draw() -> void:
 ## The picture of one role; made at its first use, then kept (FwKit).
 func layer_texture(role: String) -> Texture2D:
 	var rel: String = _role_rel(role)
-	return FwKit.svg_texture(rel) if _spray_roles.has(role) and rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
+	return FwKit.svg_texture(rel) if rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
 
 
 ## One more layer may be made in this frame: the faces of a hand or a reward share the time of a frame.
@@ -187,27 +242,28 @@ static func has_art(id: String) -> bool:
 
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
 ## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
-static func baked_texture(host: Node, p_id: String) -> Texture2D:
-	while _baking.has(p_id):  # somebody else is at it
+static func baked_texture(host: Node, p_id: String, of: FwCardData = null) -> Texture2D:
+	var key := face_key(p_id, of)
+	while _baking.has(key):  # somebody else is at it
 		await host.get_tree().process_frame
 		if not is_instance_valid(host) or not host.is_inside_tree():
 			return null
-	if _baked.has(p_id):
-		return _baked[p_id]
-	_baking[p_id] = true
-	var tex: Texture2D = await _bake(host, p_id)
-	_baking.erase(p_id)
+	if _baked.has(key):
+		return _baked[key]
+	_baking[key] = true
+	var tex: Texture2D = await _bake(host, p_id, of)
+	_baking.erase(key)
 	return tex
 
 
-static func _bake(host: Node, p_id: String) -> Texture2D:
+static func _bake(host: Node, p_id: String, of: FwCardData) -> Texture2D:
 	while not _has_time():
 		await host.get_tree().process_frame
 		if not is_instance_valid(host) or not host.is_inside_tree():
 			return null
 	var begun := Time.get_ticks_usec()
 	var view := FwCardView.new()
-	if not view.build(p_id):
+	if not view.build(p_id, of):
 		view.free()
 		return null
 	var sv := SubViewport.new()
@@ -258,5 +314,5 @@ static func _bake(host: Node, p_id: String) -> Texture2D:
 	if img == null or img.is_empty():
 		return null   # FWB7: no renderer (headless): nothing to read back, nothing cached; the hand shows the placeholder
 	var tex: ImageTexture = ImageTexture.create_from_image(img)
-	_baked[p_id] = tex
+	_baked[face_key(p_id, of)] = tex
 	return tex

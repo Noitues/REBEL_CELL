@@ -46,6 +46,20 @@ func test_a_raid_is_lost_by_hand() -> void:
 	assert_lt(hand._game.gs.c.hq_hp, hand._game.gs.c.hq_max, "and the HQ pays for it")
 
 
+## Everybody is at some site and nobody at the one they come for: START is not there yet, but the next press on a person and that site leads on.
+func test_with_everybody_away_the_player_still_gets_on() -> void:
+	var hand := await _played({"seed": 2, "sites": 5, "raid": 2, "evidence": FEW, "away": 1})
+	assert_true(_said(hand, "EVERYBODY IS AWAY"), "that is how it began")
+	assert_true(_said(hand, "OVER: 0 of"))
+
+
+## Everybody lives at another site, and nobody may leave it during a raid: the site they come for has nobody, and the raid is played all the same.
+func test_with_everybody_tied_to_other_sites_the_raid_is_played() -> void:
+	var hand := await _played({"seed": 2, "sites": 5, "raid": 2, "evidence": FEW, "tied": 1})
+	assert_true(_said(hand, "NOBODY HOLDS IT"), "that is how it began")
+	assert_true(_said(hand, "OVER: 0 of"))
+
+
 func _played(asked: Dictionary) -> Control:
 	var room := SubViewport.new()  # nothing of the test's own window lies over it
 	room.size = Vector2i(1280, 720)

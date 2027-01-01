@@ -2,7 +2,7 @@
 Drawn: `roadblock.jpg`. Facts: `raid_hand.json` 12-15, `raid_wall.json` 4-7. Metres = picture width.
 
 ## 0. Set down, as built (1 Jan 2027)
-On the map (`RaidBoardSlam`). In the picture in which it lands the red line through it breaks: a gap at the block, its two ends spring aside and lie there for 0.3 s. The way round is written at once, in one go, and stands about 0.4 s later. A car brakes late and nudges the block. Nothing waits for it.
+On the map (`RaidBoardSlam`). In the picture in which it lands the red line through it breaks: a gap at the block, its two ends spring aside and lie there for 0.6 s, with a small thud of dust and a jolt of the map. The way round is written at once, in one go, and stands about 0.4 s later. A car brakes late and nudges the block. Nothing waits for it.
 
 ## 1. Idea
 The same wall says: *not this way* (they turn), *not for long* (the truck), *not here any more* (we moved it). Only the second is a scene: their own wall dies; it cost the truck time, and now the street is open for all.

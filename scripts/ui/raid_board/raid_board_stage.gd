@@ -9,19 +9,14 @@ signal aimed
 ## The board is held (`on`): nothing is drawn anew.
 signal frozen(on: bool)
 
-const SPOTS := 12
+const SPOTS := RaidBoardShaders.SPOTS
 ## So many shadows a fire throws at once (raid_board.gdshaderinc).
 const FIRE_SHADES := 8
 ## As many places can make the streets round them shine.
 ## The steel of a gate is all there when the camera is so near (near()); its symbol goes there too.
 const GATE_SEEN := 0.5
 const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
-const SHADERS := {
-	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
-	"shadow": preload("res://shaders/raid_board/raid_shadow.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
-	"plan": preload("res://shaders/raid_board/raid_plan.gdshader"), "road": preload("res://shaders/raid_board/raid_road.gdshader"),
-	"mirror": preload("res://shaders/raid_board/raid_mirror.gdshader"),
-}
+const SHADERS := RaidBoardShaders.ALL
 ## Camera width used to measure the raid before it is fitted.
 const MEASURE := 1000.0
 ## The camera goes back by this much at a time until nobody stands under the big sticker.
@@ -885,7 +880,7 @@ func _turn_light(step: float) -> void:
 		return
 	for i in _shine.size():
 		_shine[i] = move_toward(_shine[i], in_use.light[i], step)
-		_shine_image.set_pixel(i, 0, Color(_shine[i] * look.use_all, 0, 0))
+		_shine_image.set_pixel(i, 0, Color(_shine[i], 0, 0))
 	_shine_map.update(_shine_image)
 
 
