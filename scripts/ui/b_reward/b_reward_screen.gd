@@ -1421,6 +1421,8 @@ func _tells(st: BRewardSticker) -> void:
 		var under := _told.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
 		_told.text = FwCardWords.of(st.fw_data) if under else "%s: %s" % [st.fw_data.display_name, FwCardWords.of(st.fw_data)]
 		if under:
+			var tall := _told.get_theme_font(&"font").get_multiline_string_size(_told.text, HORIZONTAL_ALIGNMENT_CENTER, TOLD_UNDER.x, _told.get_theme_font_size(&"font_size")).y
+			_told.size.x = TOLD_UNDER.x if tall <= TOLD_UNDER.y else BNotebookLook.RIGHT_W  # much to say: as wide as the page
 			_told.position.x = clampf(st.position.x + (st.size.x - _told.size.x) * 0.5, BNotebookLook.RIGHT_X, BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - _told.size.x))
 	st.mouse_exited.connect(func() -> void: _told.text = "")
 

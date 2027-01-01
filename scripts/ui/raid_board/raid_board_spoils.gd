@@ -109,7 +109,7 @@ func open(p_plays: Array, where: Callable, jump: bool, quick: bool = false) -> v
 		c.draw.connect(_draw_face.bind(c, i))
 		add_child(c)
 		_stickers.append(c)
-	_wax.move_to_front()
+	move_child(_wax, 0)  # the pencil goes round a sticker, never over its name
 	_age = LOOK.keep_dealt if jump or Settings.reduce_motion else 0.0
 	if _age > 0.0:
 		_tell_dealt()

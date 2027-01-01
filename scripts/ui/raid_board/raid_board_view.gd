@@ -1068,7 +1068,7 @@ func _light_panels(delta: float) -> void:
 
 
 ## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same:
-## from then on it is as always. In the campaign's `first_raid` it is the roadblock alone; once one stands the traps carry the sign, until one lies there.
+## from then on it is as always. In the campaign's `first_raid` it is the roadblock alone; once one stands the traps carry the sign, the next roadblock in hand or not, until one lies there.
 func _tell_first() -> void:
 	var bare := _is_bare()
 	_was_there = _was_there or bare and go.is_hovered()
@@ -1076,7 +1076,7 @@ func _tell_first() -> void:
 	var traps: bool = first_raid and not bare and _frame["phase"] == "plan" and (_frame["traps"] as Array).is_empty() and not _was_there
 	for kind: String in cards:
 		var asks: bool = traps and kind != RaidBoardHands.WALL or bare and (not first_raid or kind == RaidBoardHands.WALL)
-		(cards[kind] as RaidBoardCard).awaited = asks and marks.hands.held == ""
+		(cards[kind] as RaidBoardCard).awaited = asks and (marks.hands.held == "" or traps and marks.hands.held == RaidBoardHands.WALL)
 
 
 ## Nothing has been placed on the board yet.

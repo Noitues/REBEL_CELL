@@ -182,8 +182,8 @@ func test_what_a_sticker_does_stands_under_it() -> void:
 	var gs := _in_a_shop()
 	gs.ss.supply_offer(gs.ss.runner())
 	var longest := ""
-	for id: String in FwContent.shared().cards:
-		if FwCardWords.of(FwContent.shared().cards[id]).length() > FwCardWords.of(FwContent.shared().cards[longest]).length() if longest != "" else true:
+	for id: String in FwLootConfigData.shipped().pool(FwContent.shared()):
+		if longest == "" or FwCardWords.of(FwContent.shared().cards[id]).length() > FwCardWords.of(FwContent.shared().cards[longest]).length():
 			longest = id
 	gs.c.offer.cards[2] = longest
 	var page := BRewardScreen.new()

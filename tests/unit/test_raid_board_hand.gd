@@ -86,6 +86,10 @@ func test_in_a_first_raid_the_roadblock_asks_alone_and_then_the_traps() -> void:
 	view._frame = frame
 	view._tell_first()
 	assert_true(asks.call(false, true), "one stands: now the traps")
+	view._hold(RaidBoardHands.WALL)
+	view._tell_first()
+	assert_true(asks.call(false, true), "though the next roadblock is in hand already")
+	view._hold("")
 	frame["traps"] = [{"corner": 0}]
 	view._tell_first()
 	assert_true(asks.call(false, false), "one lies there: nothing asks")
