@@ -22589,6 +22589,13 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - The pen on the ring takes its width from the scale at which it is laid. The first ring of a fight was laid before the page was fitted to the window and had a thicker pen than every later one (ruled alike the same day, below).
 - The end stamp's shader is made once, not three times for every fight.
 
+## 2027-01-01: Batch 34 (orchestrator)
+- Joined: helper 1 (saves from the middle), walls (the raid's map, finished), city (the won city in gold), end (the papers tell who was caught; the street's jerks; the fight's page made while the camera flies in; no raid gets stuck), fight (first street, eight goods, ONE HAND in fight and shop), world (the start in smaller steps), answer (five raid moments).
+- **The first street of a new campaign**: elites and racks have 2 less health on each wedge. **The eight goods** that harmed a deck cost 0 and draw 1; CAPACITOR, DEEP SCAN and SIDE EFFECT do more. Both only in campaigns that begin now (`firstEliteHp`, `cardChanges`).
+- **The five weak goods stay at $18**: a lower price lets more people buy them and wins nobody a street (measured over 1,440 streets).
+- **A fight saved in its middle** opens even when its rules have changed since, perhaps with other numbers; refusing the save would be worse.
+- **The start that loads on a thread stays off** (`city_first`): without a card the city comes 18 s sooner and the words 29 s later. `python tools/start_minute.py` on the designer's computer decides.
+- Blind pairs: a newcomer's first hour 11 of 11. The contact of traps (hold, clock) won 8 of 12 and 9 of 14 and waits for batch 35: what lost is mended first. Damage never looks like a wound: no round hole with a glowing rim.
 ## 2027-01-01: One pen for every ring of a fight, and the ring on the door is made piece after piece (group end)
 - Ruled by the orchestrator: the arrows on a fight's first ring are as wide as on the later ones, at every window size. `GreasePencilMark.laid_at` fixes the scale a mark is laid for; the ring's marks are laid as on the fitted page. The first ring and the ring on the door had the thicker pen in every window (the canvas is always 1280 x 720); later rings are unchanged.
 - The ring that comes onto a room's door was built and drawn in one picture (124 to 145 ms here). `RingPicture.bit_by_bit` makes it over several, beginning while the workers still paint its wedges, and gives it to the door when its numbers are sprayed: the door never shows a ring that changes. `RingPicture.of` still makes one at once where nobody can wait.
@@ -22608,13 +22615,6 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - START no longer works out what the best roadblock of a planning would have gained: nothing of a roadblock stays after a raid, so nobody read it. `RaidB.start()` still does for whoever compares with the browser build.
 - The board waits a picture or two for foam that is still being shaped beside the picture, instead of shaping it a second time at once.
 - The first music makes the other pages' beds beside the picture as well.
-## 2027-01-01: Batch 34 (orchestrator)
-- Joined: helper 1 (saves from the middle), walls (the raid's map, finished), city (the won city in gold), end (the papers tell who was caught; the street's jerks; the fight's page made while the camera flies in; no raid gets stuck), fight (first street, eight goods, ONE HAND in fight and shop), world (the start in smaller steps), answer (five raid moments).
-- **The first street of a new campaign**: elites and racks have 2 less health on each wedge. **The eight goods** that harmed a deck cost 0 and draw 1; CAPACITOR, DEEP SCAN and SIDE EFFECT do more. Both only in campaigns that begin now (`firstEliteHp`, `cardChanges`).
-- **The five weak goods stay at $18**: a lower price lets more people buy them and wins nobody a street (measured over 1,440 streets).
-- **A fight saved in its middle** opens even when its rules have changed since, perhaps with other numbers; refusing the save would be worse.
-- **The start that loads on a thread stays off** (`city_first`): without a card the city comes 18 s sooner and the words 29 s later. `python tools/start_minute.py` on the designer's computer decides.
-- Blind pairs: a newcomer's first hour 11 of 11. The contact of traps (hold, clock) won 8 of 12 and 9 of 14 and waits for batch 35: what lost is mended first. Damage never looks like a wound: no round hole with a glowing rim.
 - **White verbs (the ways out: LEAVE, OVERVIEW, SKIP, BACK) never shine**, not even in passing. Pink and yellow ones still do.
 - A photo at a place of ours hangs on the sign's left where a deeper site has its name on the right: a name wins.
 - A room in the street still wants two presses. In a campaign's first street the room that is chosen carries the sign of a choice, beating, until one was gone into.
