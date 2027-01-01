@@ -28,7 +28,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Settings.by_mouse = false
+	Settings.by_mouse = false  # the clicks set it
 
 
 ## A known board: hand `hand`, energy 9, one enemy in every column (lane = column - 1) and one more in lane 5, so every

@@ -3,7 +3,7 @@ extends RefCounted
 ## What the pointer is on, for what is in hand, and the move that makes. It reads the frame's own lists of what is allowed; it knows
 ## no rules. A move is a Dictionary with `do`: post {sign, site}, trap {kind, corner}, wall {street}, take_back {corner or street},
 ## drive {from, to}, gate {street}, keep {play}, spring {trap (corner) or feature}, stay {yes}, double {corner},
-## wire {corner}, container {street, off (the roadblock that goes for it, -1 = none)}, reroute {from, to}, again {corner}; the view adds
+## wire {corner}, container {street, off (the roadblock that goes for it, -1 = none)}, reroute {from, to}, again {corner}, aim {corner, to}; the view adds
 ## pick {id, drop} and burn {card}. Two that need a second click stay in the view: instead {street} and from {corner}.
 
 ## In hand besides a trap's kind: a roadblock, one that stood somewhere, a person.
@@ -17,7 +17,7 @@ const YARD := "YARD"
 const REROUTE := "REROUTE"
 ## Why a trap may not go on a corner that is free (RaidBLaying.corners_by_kind).
 const NONE_LEFT := "none"
-## What a target is: a corner, a street, a site (index in the raid's `sites`), a street feature (index in `features`), a play (in `keep`).
+## What a target is: a corner, a street, a site (index in the raid's `sites`), a street feature (index in `features`), a play (in `keep`), a side street (its street).
 const NOTHING := {"what": "", "id": -1, "ok": false, "why": "", "us": []}
 ## How far (in trap stickers) the pointer catches a corner or a feature, and a street.
 const CATCH := 1.6
@@ -70,7 +70,7 @@ func aim(p: Vector2) -> Dictionary:
 			return target("street", e, free.has(e), String((f.get("no_streets", {}) as Dictionary).get(str(e), "" if held == WALL else "far")))
 	var n := _corner(p)
 	if n < 0:
-		return NOTHING
+		return _side(f, p)
 	if _placed(f, "traps", n):
 		return _with(target("corner", n), {"do": "take_back", "corner": n})
 	var why := String((f.get("no_corners", {}) as Dictionary).get(str(n), ""))
@@ -205,6 +205,9 @@ func _touch(f: Dictionary, p: Vector2) -> Dictionary:
 	for q: Array in again(f):
 		if int(q[0]) == n:
 			return _with(target("corner", n), {"do": "again", "corner": n})
+	var side := _side(f, p) if _marks.kind_at(n) == "" else NOTHING
+	if side["ok"]:
+		return side
 	var i := _feature(p)
 	for q: Dictionary in f["reaches"]:
 		if q.has("feature") and int(q["feature"]) == i:
@@ -239,6 +242,12 @@ static func again(f: Dictionary) -> Array:
 static func _with(t: Dictionary, m: Dictionary) -> Dictionary:
 	t["move"] = m
 	return t
+
+
+## The side street whose sign is under `p`, for the FALSE ORDERS of a GHOST.
+func _side(f: Dictionary, p: Vector2) -> Dictionary:
+	var q := _marks.sides.at(f, p)
+	return NOTHING if q.is_empty() else _with(target("side", q["street"]), {"do": "aim", "corner": q["corner"], "to": q["to"]})
 
 
 func _site(f: Dictionary, p: Vector2) -> Dictionary:

@@ -115,6 +115,7 @@ const MAST_HIGH := 95.0
 const ON_ROOF := 0.7
 const SHED_TURN := 0.5
 
+var _shapes: Dictionary = {}  # foam that is worked out ahead: {at, area, shape, task, foam: once it is there}
 var _foams: Dictionary = {}  # corner -> {node, mat, from, road, age: seconds since it burst, burnt: the same of the fire in it, -1 = none, dying}
 var _fires: Dictionary = {}  # corner -> {node, mat, from, road, age, dying}
 var _stains: Array[Dictionary] = []  # what stays on the street: {node, mat, age, key: corner, of: the kind, when: of its frame}
@@ -137,6 +138,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 
 ## A new raid: nothing has happened yet.
 func open(p_model: RaidBoardModel) -> void:
+	_forget()
 	pyre = Vector2.INF
 	model = p_model
 	for c in get_children():
@@ -436,10 +438,55 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	return {"node": node, "mm": mm, "mat": mat, "age": 0.0, "dying": false, "left": GONE}
 
 
+## Frame `f` will be shown soon: works out beside the picture what takes long.
+func expect(f: Dictionary) -> void:
+	_forget()
+	for z: Dictionary in f["foams"]:
+		if not _foams.has(int(z["at"])) and _shapes.is_empty():
+			var shape := RaidBoardFoamShape.new(look, model.corners[int(z["at"])], _points(z["area"], look.foam_step), func(far: float) -> float: return takes("FOAM", far))
+			_shapes = {"at": z["at"], "area": z["area"], "shape": shape, "task": WorkerThreadPool.add_task(shape.make, true, "Foam of a raid")}
+
+
+## The foam that was worked out ahead becomes a body, in a picture in which nothing else happens.
+func _make_ready() -> void:
+	if not _shapes.is_empty() and not _shapes.has("foam") and WorkerThreadPool.is_task_completed(_shapes["task"]):
+		_shapes["foam"] = _foam_of(_shapes["shape"])
+
+
+func _foam_of(shape: RaidBoardFoamShape) -> RaidBoardFoam:
+	return RaidBoardFoam.new(look, shape.from, shape.road, shape.takes, shape)
+
+
+## The foam that was got ready for `z`, null: none.
+func _ready_for(z: Dictionary) -> RaidBoardFoam:
+	if _shapes.is_empty() or _shapes["at"] != z["at"] or _shapes["area"] != z["area"]:
+		return null
+	WorkerThreadPool.wait_for_task_completion(_shapes["task"])
+	var foam: RaidBoardFoam = _shapes.get("foam", null)
+	if foam == null:
+		foam = _foam_of(_shapes["shape"])
+	_shapes = {}
+	return foam
+
+
+func _forget() -> void:
+	if not _shapes.is_empty():
+		WorkerThreadPool.wait_for_task_completion(_shapes["task"])
+		if _shapes.has("foam"):
+			(_shapes["foam"] as Node).free()
+		_shapes = {}
+
+
+func _exit_tree() -> void:
+	_forget()
+
+
 func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var from := model.corners[int(z["at"])]
 	var road := _points(z["area"], look.foam_step)
-	var foam := RaidBoardFoam.new(look, from, road, func(far: float) -> float: return takes("FOAM", far))
+	var foam := _ready_for(z)
+	if foam == null:
+		foam = RaidBoardFoam.new(look, from, road, func(far: float) -> float: return takes("FOAM", far))
 	add_child(foam)
 	return {"node": foam, "from": from, "road": road, "age": ALL if jump else 0.0, "burnt": -1.0, "dying": false, "left": GONE}
 
@@ -447,7 +494,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 ## The fire that began at `from` runs through foam `q`.
 func _burn(q: Dictionary, from: Vector2) -> void:
 	var foam: RaidBoardFoam = q["node"]
-	foam.burn(from, func(far: float) -> float: return takes("FOAM", far), func(far: float) -> float: return takes("FIRE", far) - (CAR_CLEAR if far < look.car_long * 0.5 else 0.0))
+	foam.burn(from, func(far: float) -> float: return takes("FIRE", far) - (CAR_CLEAR if far < look.car_long * 0.5 else 0.0))
 	q["burnt"] = 0.0
 	q["eater"] = from
 	q["left"] = takes("FIRE", foam.farthest(from)) + GONE * 4.0
@@ -741,6 +788,7 @@ func running(most: int) -> Array[Vector3]:
 
 
 func _process(delta: float) -> void:
+	_make_ready()
 	if model == null:
 		return
 	_sweep(delta)

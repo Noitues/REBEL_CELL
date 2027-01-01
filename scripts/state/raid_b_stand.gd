@@ -41,11 +41,14 @@ var bag_traps: PackedStringArray = []
 var bought_blocks: int = 0
 var bought_traps: int = 0
 
+## This raid was, or is compared with one, made of the browser's own evidence (`RaidBGroundData.wave_evidence_before`).
+var as_before: bool = false
+
 
 ## One like it that can be changed without changing this one.
 func copy() -> RaidBStand:
 	var s := RaidBStand.new()
-	for k: String in ["campaign_seed", "wanted", "raids", "extra", "late", "hq", "pack", "scorched", "early", "bag_blocks", "bought_blocks", "bought_traps"]:
+	for k: String in ["campaign_seed", "wanted", "raids", "extra", "late", "hq", "pack", "scorched", "early", "as_before", "bag_blocks", "bought_blocks", "bought_traps"]:
 		s.set(k, get(k))
 	for k: String in ["held", "open", "hit", "crew", "upgrades", "burned", "locks", "standing_blocks", "standing_traps", "talents", "bag_traps"]:
 		s.set(k, get(k).duplicate())

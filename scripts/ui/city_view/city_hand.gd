@@ -240,6 +240,15 @@ func _pin() -> void:
 		pins[i].queue_redraw()
 
 
+## The small photos stay at their places while somebody else moves the camera, seen by `k`; at the places `without` there are none any more.
+func pin(k: float, without: Array[int] = []) -> void:
+	_pin()
+	for i in pins.size():
+		pins[i].modulate.a = k
+		if pins[i].visible and _post_of(i) in without:
+			pins[i].hide()
+
+
 func _shake() -> float:
 	var left := moves.at("shake")
 	return sin(left * TAU * 3.0) * 7.0 * left

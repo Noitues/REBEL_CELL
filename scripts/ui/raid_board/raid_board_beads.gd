@@ -32,9 +32,10 @@ const FALLS := 0.55
 const TURNS := 0.35
 ## The way next is a point on the symbol's own edge: so long and half so wide (radii), begun so deep inside (share of the way to the edge); before a corner
 ## that is shut a blunt bar, so thick and half so wide.
-const TICK_LONG := 0.8
-const TICK_WIDE := 0.6
-const TICK_IN := 0.4
+const TICK_LONG := 0.82
+const TICK_WIDE := 0.66
+## A hair's gap between their white edges.
+const TICK_GAP := 0.38
 ## Who stands this near to the line it points along (radii) is in its way, and its tip stays so far from the middle of the next one.
 const TICK_CLEAR := 1.2
 const TICK_OFF := 1.3
@@ -249,7 +250,7 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 		_burst(on, _was[id], row, APART * _marks.k(), ROUND * _marks.k(), free)
 
 
-## The point on the edge of unit `u`'s symbol at `at` (px), `r` big, where it goes next: a quadrangle (px) that begins inside of the symbol, blunt before a
+## The chevron beside unit `u`'s symbol at `at` (px), `r` big, on the side it goes next: tip and foot, two points each (px), a gap off the symbol, blunt before a
 ## corner that is shut. Empty while it is held or walks, and where one of `mates` (px, on its corner) stands before it: that one says it. It stays off the
 ## `others` on the next corners.
 func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, others: PackedVector2Array) -> PackedVector2Array:
@@ -265,10 +266,8 @@ func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, othe
 	var way := _marks.model.path([int(u["corner"]), int(u["next"])])
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 	d = _marks._told(u).get("tick", d)
-	var edge := 0.0
-	for p in RaidBoardGlyphs.unit_shape(u["kind"], Vector2.ZERO, r):
-		edge = maxf(edge, p.dot(d))
 	var bar: float = _bars.get(id, _bar_goal(u))
+	var edge := RaidBoardGlyphs.reach(RaidBoardGlyphs.unit_shape(u["kind"], Vector2.ZERO, r), Vector2.ZERO, d, r * lerpf(TICK_WIDE, BAR_WIDE, bar)) + r * TICK_GAP
 	var long := r * lerpf(TICK_LONG, BAR_THICK, bar) * open
 	for m in mates:
 		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > 0.0 and (m - at).dot(d) < edge + long + r * TICK_OFF:
@@ -282,7 +281,7 @@ func point(u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, othe
 	var head := side * lerpf(0.04, BAR_WIDE, bar)
 	var foot := side * lerpf(TICK_WIDE, BAR_WIDE, bar)
 	var tip := at + d * (edge + long)
-	var from := at + d * minf(edge * TICK_IN, r * 0.4)
+	var from := at + d * edge
 	return PackedVector2Array([tip + head, tip - head, from - foot, from + foot])
 
 

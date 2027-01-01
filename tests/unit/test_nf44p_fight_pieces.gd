@@ -44,7 +44,7 @@ func test_a_refused_move_swaps_the_arrow_to_the_hot_pen_and_the_next_line_cools_
 	assert_true(g.pulsing)
 	assert_ne(g._shaft.texture, cool, "the hot shaft")
 	assert_gt(g._shaft.width, 0.0)
-	g.show_moment(g._seq, "another moment", g._tip_for)
+	g.show_moment(g._seq, "another moment", g._tip_for, g._over_for)
 	assert_false(g.pulsing)
 	assert_eq(g._shaft.texture, cool, "a new moment cools the pen")
 

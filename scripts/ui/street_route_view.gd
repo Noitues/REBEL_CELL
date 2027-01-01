@@ -485,7 +485,6 @@ func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 		selected_id = ""
 		_stand_inside()
 		rig.set_room_props(room, 1.0)
-		rig.set_room_walked(room, float(_cfg().rooms["walked_k"]))  # it is ours before the first frame shows it
 		rig.set_room_door(room, 1.0)
 
 
@@ -553,6 +552,11 @@ func passage_power_now() -> float:
 ## The passage's room in `k` times the light `passage_light` gave it, over what a room may have else. Only a hall of the World can.
 func passage_shine(_k: float) -> void:
 	pass
+
+
+## The room we leave is ours by `k`.
+func passage_ours(k: float) -> void:
+	rig.set_room_walked(_pass_room, float(_cfg().rooms["walked_k"]) * k)
 
 
 ## The passage's room answers: `k` times its resting light.

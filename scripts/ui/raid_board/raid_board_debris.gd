@@ -58,6 +58,7 @@ const FLASH_LIGHT := 70.0
 ## Something here shines: round world point `at`, `reach` metres far, for `seconds`.
 signal lit(at: Vector3, reach: float, tone: Color, seconds: float)
 
+static var _meshes: Dictionary[PackedScene, Mesh] = {}  # `mesh_of`
 var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0
@@ -85,14 +86,15 @@ func clear() -> void:
 
 ## The mesh of a model that is one piece.
 static func mesh_of(scene: PackedScene) -> Mesh:
-	var root := scene.instantiate()
-	var mesh := (root.get_child(0) as MeshInstance3D).mesh
-	root.free()
-	return mesh
+	if not _meshes.has(scene):
+		var root := scene.instantiate()
+		_meshes[scene] = (root.get_child(0) as MeshInstance3D).mesh
+		root.free()
+	return _meshes[scene]
 
 
-## Dust rolls out from world point `at`; `share` = how much of a container's.
-func dust(at: Vector3, share: float = 1.0) -> void:
+## Dust rolls out from world point `at`; `share` = how much of a container's; of another `tone` it is smoke.
+func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color) -> void:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	var mm := MultiMesh.new()
@@ -107,7 +109,7 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DUST
 	mat.render_priority = DUST_ORDER
-	mat.set_shader_parameter(&"tone", look.dust_color)
+	mat.set_shader_parameter(&"tone", tone)
 	mat.set_shader_parameter(&"wide", look.dust_wide * bulk * share * look.metre)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
@@ -207,8 +209,8 @@ func _thin(mat: ShaderMaterial, size: float) -> ShaderMaterial:
 	return mat
 
 
-## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units.
-func plate(at: Vector3, along: Vector3, big: float) -> void:
+## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units; `up`: so many times as high as one that bursts off by itself.
+func plate(at: Vector3, along: Vector3, big: float, up: float = 1.0) -> void:
 	if Settings.reduce_effects:
 		return
 	var b := MeshInstance3D.new()
@@ -220,11 +222,12 @@ func plate(at: Vector3, along: Vector3, big: float) -> void:
 	b.rotation = Vector3(0.6, 0.4, 0.2)
 	b.scale = Vector3(1.0, 0.6, 1.0) * big
 	add_child(b)
-	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
+	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * up * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
 
 
-## `count` sparks fly from world point `at`, where something was struck, most of them `along`, and light what stands round it.
-func sparks(at: Vector3, count: int, along: Vector3) -> void:
+## `count` sparks fly from world point `at`, where something was struck, most of them `along`, and light what stands round it; the less `fan` is the
+## closer they fly together (less than 0: as it is usual).
+func sparks(at: Vector3, count: int, along: Vector3, fan: float = -1.0) -> void:
 	if Settings.reduce_effects or count <= 0:
 		return
 	var strip := QuadMesh.new()
@@ -235,7 +238,7 @@ func sparks(at: Vector3, count: int, along: Vector3) -> void:
 	mm.use_custom_data = true
 	mm.mesh = strip
 	GlLight.fill(mm, count)
-	var spread := 2.0 if along.is_zero_approx() else 1.3
+	var spread := fan if fan >= 0.0 else 2.0 if along.is_zero_approx() else 1.3
 	for i in count:
 		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * spread).normalized()
 		var v := way * lerpf(SPARK_FAR.x, SPARK_FAR.y, pow(RaidBoardEffects.luck(i + 7), 2.0)) * bulk + Vector3.UP * lerpf(SPARK_UP.x, SPARK_UP.y, RaidBoardEffects.luck(i + 13)) * bulk

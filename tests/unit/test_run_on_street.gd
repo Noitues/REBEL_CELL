@@ -29,6 +29,7 @@ func _streets(seed_: int, check: Callable) -> int:
 
 func test_a_run_says_where_it_stands_and_what_it_may_choose() -> void:
 	var rooms := [0]
+	var fights := [0]
 	var streets := _streets(2, func(run: RunOnStreet, gs: BCampaignSession, _first: bool) -> void:
 		var st: StreetState = gs.c.street
 		assert_eq((run.graph["nodes"] as Array).size(), st.nodes().size())
@@ -38,7 +39,14 @@ func test_a_run_says_where_it_stands_and_what_it_may_choose() -> void:
 		assert_true(PortraitBust.has_class(run.who["class_id"]), "their own face: %s" % run.who["class_id"])
 		if run.in_room:
 			rooms[0] += 1
-			assert_eq(run.current, str(st.cur)))
+			assert_eq(run.current, str(st.cur))
+		for n in st.nodes():
+			assert_eq(run.enemies.has(str(n.id)), n.type == StreetNodeState.T_FIGHT, "a plain fight says who waits, nothing else does")
+		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.ss.fw != null and not gs.ss.guided and st.node(st.cur).type == StreetNodeState.T_FIGHT:
+			var foe: FwEnemyData = FwContent.shared().enemies[gs.ss.fw.enemy_id]
+			assert_eq(run.enemies[str(st.cur)], foe.display_name, "the name its fight has")
+			fights[0] += 1)
+	assert_gt(fights[0], 2)
 	assert_gt(streets, 1)
 	assert_gt(rooms[0], 5)
 	assert_null(RunOnStreet.of(null))

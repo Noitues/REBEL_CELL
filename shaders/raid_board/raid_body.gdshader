@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // CUSTOM0.xyz = how far the point is from each hard edge of its triangle, .w = 1 when it says so (raid_kit.py).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
+#include "raid_dent.gdshaderinc"
 uniform vec4 door_at = vec4(0.0); // the searchers' light out of a house (RaidBoardHouse.shine_on): world x, y, z, how far it reaches; none = 0
 uniform vec3 door_color = vec3(0.0);
 uniform float hot = 0.0;
@@ -41,14 +42,18 @@ varying vec3 own;
 varying vec3 way;
 varying vec4 far;
 varying float small;
+varying vec3 hull; // where the point was before it was dented (world)
 
 void vertex() {
-	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	hull = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 pushed = COLOR.a > 0.2 && COLOR.a < 0.8 ? vec3(0.0) : rb_pushed(hull); // its sign stays whole
+	at = hull + pushed;
 	fig = whole > 0.5 ? (from_world * vec4(at, 1.0)).xyz : VERTEX;
 	own = VERTEX / high;
 	up = fig.y;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	far = CUSTOM0 / vec4(vec3(high), 1.0);
+	VERTEX += inverse(mat3(MODEL_MATRIX)) * pushed;
 }
 
 vec3 hash3(vec3 p) {
@@ -104,6 +109,12 @@ void fragment() {
 			vec3 wide = vec3(line) * (0.65 + 0.7 * fine.x);
 			vec3 in_line = (1.0 - smoothstep(wide, wide + px, far.xyz)) * clamp(wide / px * 1.6, 0.25, 1.0);
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
+		}
+		vec2 dent = rb_dent(hull, fine.x);
+		if (dent.x > 0.0) { // crumpled: flat dark facets, round them a bright bent rim; for a moment the metal glows
+			vec3 bent = bare * (0.12 + 0.5 * step(0.55, fine.x) + 0.25 * step(0.5, big.x)) + 0.012;
+			paint = dent.x < 0.2 ? bare * 1.5 + 0.06 : bent * smoothstep(0.0, 0.08, fine.y);
+			paint += vec3(1.0, 0.42, 0.1) * 1.4 * dent.y * step(0.35, dent.x);
 		}
 		paint *= dim;
 		paint += (bare * 1.1 + 0.05) * rb_struck(at, way) + (bare * 0.8 + 0.25) * rb_struck_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))));

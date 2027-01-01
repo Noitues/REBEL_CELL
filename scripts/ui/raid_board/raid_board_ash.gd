@@ -114,7 +114,7 @@ static func _extra(f: Dictionary, what: String, or_else: int) -> int:
 func shows(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	_rest()
 	_see_spikes(before, frame, jump)
-	if jump or before.is_empty() or frame["did"] != "burned" or Settings.reduce_motion:
+	if jump or before.is_empty() or frame["did"] != "burned" or Settings.reduce_motion or view.what().get("what", "") == RaidBoardEvent.CARD:
 		_pressed_id = ""
 		return
 	_id = _pressed_id if _pressed_id != "" else card_of(before, frame)

@@ -5,7 +5,7 @@ extends Control
 
 ## The eye (metres east, up, south of the Core's foot) and where on the screen (0 to 1) the middle of the tower is.
 const STANDS: Array[Array] = [
-	[Vector3(140, 160, 90), Vector2(0.5, 0.6)],
+	[Vector3(420, 60, 60), Vector2(0.5, 0.45)],
 ]
 const LOOKS := 90
 

@@ -3,7 +3,7 @@ extends RefCounted
 ## What the player does in a raid as plain data, and how the rules take it. A raid's order and the list of what was done in it give the same
 ## raid again (`replay`), so that is all a campaign needs to keep of one.
 ##   {"do": "post", "site": place in [our HQ] + held, "sign"}   {"do": "wall" | "gate", "street"}   {"do": "trap", "corner", "kind"}
-##   {"do": "take_back", "street" | "corner"}   {"do": "drive" | "reroute", "from", "to"}   {"do": "double" | "wire" | "again", "corner"}
+##   {"do": "take_back", "street" | "corner"}   {"do": "drive" | "reroute", "from", "to"}   {"do": "aim", "corner", "to"}   {"do": "double" | "wire" | "again", "corner"}
 ##   {"do": "burn", "card"}   {"do": "container", "street", "off"}   {"do": "spring", "trap" | "feature"}   {"do": "stay", "yes"}
 ##   {"do": "start"}   {"do": "step"}
 ## Streets and corners have the numbers of the raid. After the raid follow {"do": "keep", "work"} and {"do": "nothing"} (`RaidBKeep`).
@@ -11,7 +11,7 @@ extends RefCounted
 const AFTER: Array[String] = ["keep", "nothing"]
 ## What each move has to say, for one that comes from a file; "|": one of them.
 const SAYS: Dictionary[String, Array] = {"start": [], "step": [], "post": ["site", "sign"], "wall": ["street"], "gate": ["street"], "trap": ["corner", "kind"],
-	"take_back": ["street|corner"], "drive": ["from", "to"], "reroute": ["from", "to"], "double": ["corner"], "wire": ["corner"], "again": ["corner"], "burn": ["card"],
+	"take_back": ["street|corner"], "drive": ["from", "to"], "reroute": ["from", "to"], "double": ["corner"], "wire": ["corner"], "again": ["corner"], "aim": ["corner", "to"], "burn": ["card"],
 	"container": ["street", "off"], "spring": ["trap|feature"], "stay": ["yes"]}
 const WORDS: Array[String] = ["sign", "kind", "card"]
 
@@ -93,6 +93,8 @@ static func act(raid: RaidB, move: Dictionary, events: Array[Dictionary] = []) -
 			return ["again", raid.rearm(int(move["corner"]))]
 		"reroute":
 			return ["rerouted", raid.rewire(int(move["from"]), int(move["to"]))]
+		"aim":
+			return ["aimed", raid.aim(int(move["corner"]), int(move["to"]))]
 		"burn":
 			return ["burned", raid.burn(move["card"])]
 		"container":
