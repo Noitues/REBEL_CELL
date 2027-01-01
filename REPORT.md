@@ -1,6 +1,36 @@
-# The seven points, on hub 34: under way
+# The blind critic's seven points, on hub 34
 
-**Not for batching yet.** The work branch still has the evening's tip `29158bab6` (on hub 33). Hub 34 (`79815c8e0`) is merged here without a conflict, all seven points are built, and I am taking the pairs and running the tests. The hash that contains hub 34 will stand here, and only then is it ready.
+**Ready for 35. Tip: `cbb9aed11`**, hub 34 (`79815c8e0`) merged in without a conflict. The evening by hand (below) is in it too.
+
+Pairs, old = hub 33 (`4e4bc53d4`), same state and camera, 1920x1080, in `films/start/list35/<name>_before.png` and `_after.png`. The new side also contains hub 34.
+
+| Point | Now | Pair |
+|---|---|---|
+| 1 A shine across a verb at rest (shop left alone) | Two faint lines of gloss lay across JACK IN, CONTINUE, SKIP, TAKE IT, KEEP NOTHING. On words the gloss only passes now. The strong rainbow in our pictures was mostly the passing sweep: it ran by the wall clock, so slow captures caught it nearly every time. It runs by the game's clock now | in `5_stash` (TAKE IT) |
+| 2 Keep one thing | KEEP ONE is the only heading. Name and two short lines under each, under the pointed one alone while pointing. Long tip gone, red sign beside the icon, pencil ring behind the sticker | `2_keep_one`, `2_keep_one_pointed` |
+| 3 Reward | The words stand under their sticker. The right corner peels, so the cost stays visible. Very long words take the whole page's width | `3_reward_words` |
+| 4 City | The picked place's sign stands before +8, which beats once. START HERE ends with an arrow **on our house**: I took that as "the place", as END THERE ends at theirs | `4_plus8`, `4_start_here` |
+| 5 Stash | The note lies beside the ring, STASH is whole on its flap | `5_stash` |
+| 6 First raid upgrades | YOU CARRY and its empty places come with the first upgrade | `6_first_upgrades` |
+| 7 First raid | The roadblock asks alone. Once one stands, the other cards ask, until one of them lies there. Going to START first ends it | `7_roadblock_first`, `7_then_the_traps` |
+
+## My judgement of point 7
+**Keep it.** With all three marked the signs say only "these can be used", which their colour says already. With one marked there is one thing to do first, and it is the one whose effect is seen at once (the red route bends). The price: whoever wants to begin with a trap gets no sign for it; the cards work all the same.
+In `7_then_the_traps` the pointer still holds the next roadblock. In that picture the traps do **not** carry the sign yet. I mended that afterwards (`e9ea5984b`); it is tested, not pictured.
+
+## New words, all proposals
+KEEP ONE · "Holds everybody / 3 steps" (RUBBLE) · "Holds everybody / 2 steps a corner" (GRIDLOCK) · "Nobody walks / it backwards" (ONE WAY) · "Walls up / two streets" · "Two streets / start shut". The numbers come from the rules.
+
+## Not perfect
+- The peeling corner covers part of the picture of the sticker pointed at (the 2 of OVERDRIVE). Cost and name stay clear.
+- The blue paint behind a reward still runs into the first words under it. AIM itself is not in my pictures: I saw the page with OVERDRIVE, BATTERY and SURGE:X.
+- Point 1 has no test of its own.
+- In the pairs of 3 the book lies a little higher: one more line is kept for the words.
+
+## Checks
+Long selection against hub 34, run on the tip itself: 1217 tests, 0 failing, 2 pending. Parse, smoke and content exit 0; lints 18, 0 failing.
+
+`docs/CURRENT.md`: no row changes. Decisions are logged under "Seven points of somebody who never played".
 
 ---
 
