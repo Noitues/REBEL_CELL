@@ -98,7 +98,7 @@ func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_car
 	view.marks._process(0.06)
 	assert_ne(view.marks.route._lines[0]["way"], way, "it breaks as the bar lands")
 	var wrong := view.marks.route._pixels(way)
-	var ends := view.marks.route._broken(wrong)
+	var ends := view.marks.route._torn(wrong)
 	assert_eq(ends.size(), 2, "at the bar")
 	for end in ends:
 		assert_gt(end[0].distance_to(view.marks.route.cut["at"]), view.look.barrier_px * 0.3 * view.marks.k(), "nothing red runs through it")
