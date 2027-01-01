@@ -17,7 +17,6 @@ const SHINES: Array[Array] = [[0.05, 0.1, 0.8, 0.09, 0], [0.16, -0.1, 1.1, 0.16,
 ## Seconds between two showers of sparks under it.
 const SPARKS_EVERY := 0.07
 const HITS := 0.5
-const CRATES := 4
 ## The camera looks so far (radians) from the side on where it is going.
 const SEEN_FROM := 0.35
 ## Whoever brakes behind it dips so fast again.
@@ -305,6 +304,8 @@ func advance(delta: float) -> void:
 	_draw_skid(minf(t, _lay.stops()))
 	if _broken != null:
 		_broken.show_at(clampf((t - _lay.strikes()) / _lay.holds, 0.0, 1.0), clampf((t - _lay.gives()) / _n(&"SPILL_CLOTH"), 0.0, 1.0))
+		if t > _lay.gives():
+			_broken.fly(delta, view.stage.props.debris.still)
 	if _over:
 		return
 	var at := _lay.at(t, _run["to"], _run["way"])
@@ -324,9 +325,6 @@ func advance(delta: float) -> void:
 		debris.flash(wheel, HITS, view.look.impact)
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.6)
 	if t >= _lay.gives() and _once("gives"):  # it breaks
-		debris.throw(wheel, CRATES, "RAM", along)
-		var to: Vector3 = view.stage.figures.facing.z  # before the cloth, that comes down over it
-		debris.flash(wheel + to * _high() * view.look.metre, HITS * 0.65, view.look.impact, to)
 		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.9)
 		view.stage.figures.hit(_run["id"], wheel, -along, 0.7, false, along)
 	if t >= _lay.brakes and t < _lay.strikes() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:

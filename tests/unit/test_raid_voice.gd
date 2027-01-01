@@ -767,9 +767,8 @@ func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> 
 		view.show_frame(5)
 		var part: RaidBoardPanic = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardPanic)[0]
 		var struck := INF
-		var flew := 0.0  # how far the shot has come, in its own time
-		var stood := 0.0
-		var loose := 0.0  # seconds it is seen without a name
+		var over := 0.0
+		var burned := false
 		var named := INF
 		var torches := 99
 		var shoved := 0.0
@@ -786,11 +785,7 @@ func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> 
 			if view.stage.gunfire.on():
 				struck = minf(struck, t)
 				assert_eq(view.stage.gunfire._shooters.size(), 1, "one of them shoots")
-				flew = maxf(flew, float(view.stage.gunfire._shooters[q["first"]]["t"]))
-				if view.marks.named():
-					stood += 0.02
-				else:
-					loose += 0.02
+				over = t
 				var room := Rect2(Vector2.ZERO, view.size)
 				for id: int in [q["first"], q["second"]]:
 					assert_true(room.has_point(view.stage.pixel(figures._states[id]["at"])), "%s: both are in the picture" % how)
@@ -800,15 +795,16 @@ func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> 
 					torches = mini(torches, figures.torches.size())
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
+				burned = burned or (figures.blows._dents.get(q["second"], []) as Array).any(func(d: Dictionary) -> bool: return d["burns"])
 			assert_false(view.stage.stickers.visible, "no sticker lies before them")
 			if how == "press" and struck < INF:
 				view.finish()
 		assert_lt(struck, INF)
 		if how != "press":
-			assert_between(named - struck, 0.0, 0.2, "%s: the name lands on the shot" % how)
-			assert_lt(flew, 0.4, "%s: one short shot that stands, no stream of fire" % how)
-			assert_gt(stood, 1.0, "%s: it is there as long as the name is read" % how)
-			assert_lt(loose, 0.4, "%s: and not without it" % how)
+			assert_between(named - struck, 0.2, 0.4, "%s: the name follows the shot" % how)
+			assert_lt(over - struck, 0.35, "%s: one short shot, no stream of fire" % how)
+			assert_lt(over, named, "%s: under the name what it did is seen, not it" % how)
+			assert_true(burned, "%s: a hole is in its back" % how)
 			assert_gt(shoved, view.look.number(&"STRUCK_SHOVES") * 0.8, "%s: it is thrown on, away from who shot" % how)
 			assert_eq(torches, 2, "%s: no light but those two" % how)
 		simulate(view, 40, 0.05)

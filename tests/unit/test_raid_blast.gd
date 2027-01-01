@@ -621,3 +621,46 @@ func test_backfire_and_spill_end_the_same_pressed_or_still() -> void:
 			else:
 				assert_false((_part(view, RaidBoardBackfire) as RaidBoardBackfire).flames.burns(), said)
 			Settings.reduce_motion = false
+
+
+func test_the_crates_of_a_broken_stall_hang_in_the_air_under_the_name_and_come_down_after_it() -> void:
+	var stall := RaidBoardBrokenStall.new(RaidBoardView.LOOK)
+	add_child_autofree(stall)
+	assert_eq(stall._crates.size(), RaidBoardBrokenStall.CRATES)
+	var stood := stall._crates.map(func(c: Node3D) -> Vector3: return c.position)
+	for i in 10:
+		stall.fly(0.04, true)
+	for i in stood.size():
+		assert_gt(stall._crates[i].position.y, (stood[i] as Vector3).y, "crate %d flies" % i)
+	var hangs := stall._crates[0].position
+	stall.fly(0.5, true)
+	assert_lt(stall._crates[0].position.distance_to(hangs), 0.15, "it all but stands still")
+	stall.fly(4.0, false)
+	for c in stall._crates:
+		assert_almost_eq(c.position.y, RaidBoardBrokenStall.WARE * 0.3, 0.001, "they lie on the road")
+	stall.show_at(1.0, 1.0)
+	var post := RaidBoardBrokenStall.post()
+	for k: int in RaidBoardBrokenStall.STRIPES:
+		assert_gt(RaidBoardBrokenStall._torn(k, post.x, 1.0), post.z + 0.3, "no cloth lies on the machine")
+		assert_eq(RaidBoardBrokenStall._torn(k, -post.x, 1.0), -INF, "on the other side it is whole")
+
+
+func test_a_dent_goes_with_the_part_it_is_in() -> void:
+	var model := Node3D.new()
+	add_child_autofree(model)
+	var chest := MeshInstance3D.new()
+	chest.name = "chest"
+	chest.mesh = BoxMesh.new()
+	model.add_child(chest)
+	var blows := RaidBoardBlows.new(RaidBoardView.LOOK)
+	blows.strike(3, model, Vector3(0.6, 0.6, 0.6), Vector3.LEFT, 1.0, false, Vector3.ZERO, true)
+	var mat := ShaderMaterial.new()
+	mat.next_pass = ShaderMaterial.new()
+	blows.paint(3, model, mat)
+	var at := func() -> Vector3:
+		var q: Vector4 = (mat.get_shader_parameter(&"dents") as PackedVector4Array)[0]
+		return Vector3(q.x, q.y, q.z)
+	assert_almost_eq(at.call(), Vector3.ONE * 0.5, Vector3.ONE * 0.001, "on its hull")
+	chest.transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.UP)
+	blows.paint(3, model, mat)
+	assert_almost_eq(at.call(), chest.transform * (Vector3.ONE * 0.5), Vector3.ONE * 0.001, "it bends with it")

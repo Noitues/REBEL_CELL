@@ -34,7 +34,7 @@ const APART := 0.05
 const PIECES := 8
 ## The bulb and its wire, in metres: how thick, and how far the bulb hangs under it.
 const WIRE := 0.42
-const CABLE := 0.5
+const CABLE := 0.75
 const HUNG := 1.1
 ## All its lamps are out when so much of its end is over (share); then it folds away.
 const LAMPS_OUT := 0.6
@@ -89,7 +89,7 @@ func raise(p_look: RaidBoardLookData, spot: Vector2, stall: Vector2, high: float
 	_cable = _many(_wire_mesh(Palette.STICKER_DIE_CUT), 1 + (TURNS + BODY_TURNS) * PIECES, false)
 	for i in _bulbs.instance_count:
 		var tone := int(_strings[floori(float(i) / ON_STRING)]["tone"]) if i < _strings.size() * ON_STRING else i % 2
-		_bulbs.set_instance_color(i, cloths[tone].lerp(Palette.NO_TINT, 0.35))
+		_bulbs.set_instance_color(i, cloths[tone].lerp(Palette.NO_TINT, 0.35).darkened(_n(&"BAZAAR_LOOSE") if i < _strings.size() * ON_STRING else 0.0))
 
 
 func _up(at: Vector2, metres: float) -> Vector3:
@@ -175,7 +175,7 @@ func _tie(t: float, n: int, lit: float, there: bool) -> void:
 		_wire(_cable, 1 + k, _tied + Vector3(cos(a), 0.0, sin(a)) * ROUND_LEG * high + Vector3.UP * rise, _tied + Vector3(cos(b), 0.0, sin(b)) * ROUND_LEG * high + Vector3.UP * (rise + APART * high / PIECES), CABLE)
 	for i in ON_CABLE:
 		if float(i) / ON_CABLE < lit and throws >= 0.5:
-			_bulbs.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"BAZAAR_BULB") * look.metre), from.lerp(to, (i + 0.7) / (ON_CABLE + 0.4)) - Vector3.UP * HUNG * 1.5 * look.metre))
+			_bulbs.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"CABLE_BULB") * look.metre), from.lerp(to, (i + 0.7) / (ON_CABLE + 0.4)) - Vector3.UP * HUNG * 1.5 * look.metre))
 
 
 	_wind(t, n + ON_CABLE, lit)
@@ -195,7 +195,7 @@ func _wind(t: float, n: int, lit: float) -> void:
 		_wire(_cable, 1 + TURNS * PIECES + k, on.call(k), on.call(k + 1.0), CABLE)
 	for i in ON_BODY:
 		if (i + 0.5) / ON_BODY < share and float(i) / ON_BODY < lit:
-			_bulbs.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"BAZAAR_BULB") * look.metre), on.call((i + 0.5) / ON_BODY * count) - Vector3.UP * HUNG * look.metre))
+			_bulbs.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"CABLE_BULB") * look.metre), on.call((i + 0.5) / ON_BODY * count) - Vector3.UP * HUNG * look.metre))
 
 
 ## Piece `i` of `mm` goes from `a` to `b` (world), `thick` metres.
