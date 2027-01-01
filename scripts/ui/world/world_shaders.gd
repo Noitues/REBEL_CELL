@@ -27,7 +27,7 @@ const POWER := "\tALBEDO *= ws_power(at.xz);\n"
 const OURS := "\tALBEDO = cv_home(at.xz, ALBEDO, 0.8, up);\n"
 ## What the raid board leaves out of a house pixel by pixel. Which face it is on is known at its corners (HOUSE does it there), and nothing of a raid
 ## happens before the World's own houses: a card draws a wall faster when no pixel of it can be missing.
-const OUT_BY_FACE := "\tif ((UV2.y > 3.5 && UV2.y < 9.5 && sunk > 0.15 && rb_unseen(FRAGCOORD.xy, 1.0 - smoothstep(0.15, 0.35, sunk))) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot; its awnings stay, or its tube would hang there without a shop\n"
+const OUT_BY_FACE := "\tif ((UV2.y > 3.5 && UV2.y < 9.5 && sunk > 0.35) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot; its awnings stay, or its tube would hang there without a shop\n"
 const OUT_BEFORE := "\tif (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens\n"
 ## Its lit rooms, seen from near: each has its own light and its own things (`wh_room`).
 const ROOMS := "\t\tcol += lamp * on * (1.0 - unlit) * mix(1.5, (f.y > 0.62 ? 1.12 : (f.y > 0.4 ? 0.8 : 0.52)) * (1.0 - 0.6 * blind) * (1.0 - 0.55 * things) * neon, stuff);\n"
@@ -43,7 +43,7 @@ const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX
 ## What of a raid's house is left out, by its corners too: the depth pass would else work out every pixel of every wall once more. A billboard before what
 ## happens goes as a whole, by where its house stands; what stands in a yard by where it is. A house that is cut down keeps its awnings (from 9.5 on).
 const RAID_PLACED := "\tat = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
-const RAID_LEFT_OUT := "\tvec2 of_house = CUSTOM1.z > 0.0 ? CUSTOM1.xy : VERTEX.xz;\n\tif (UV2.y > 3.5 && ((UV2.y < 9.5 && sunk > 0.25) || (stuff < 0.1 && UV2.y < 8.5) || (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(of_house, hush.xy) < hush.z * 0.6))) VERTEX = vec3(0.0);\n"
+const RAID_LEFT_OUT := "\tvec2 of_house = CUSTOM1.z > 0.0 ? CUSTOM1.xy : VERTEX.xz;\n\tif (UV2.y > 3.5 && ((UV2.y < 9.5 && sunk > 0.35) || (stuff < 0.1 && UV2.y < 8.5) || (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(of_house, hush.xy) < hush.z * 0.6))) VERTEX = vec3(0.0);\n"
 const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
 const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
 ## Our own near houses beside a raid's quarters go down as the masses do.

@@ -48,7 +48,7 @@ void vertex() {
 		sunk = foot.y;
 		float was = VERTEX.y;
 		VERTEX.y = mix(was, min(was, foot.x), step(0.001, sunk));
-		if (UV2.y > 3.5 && UV2.y < 9.5 && sunk > 0.001) VERTEX.y = min(was, foot.x) + max(0.0, was - max(0.0, CUSTOM1.w - cut * metre)); // what stands on it comes down with it, whole, and goes
+		if (UV2.y > 3.5 && UV2.y < 9.5 && sunk > 0.001) VERTEX.y = min(was, foot.x) + max(0.0, was - max(0.0, CUSTOM1.w - cut * metre)) * max(0.0, 1.0 - sunk / 0.35); // what stands on it comes down with it and sinks into its roof, even where a house goes only part of the way
 		if (UV2.y < WALL + 0.2) { // what its walls show is cut off, not pressed together
 			up = max(0.0, up - (was - VERTEX.y) / metre);
 			top = mix(top, max(0.0, foot.x / metre - up), step(0.001, sunk));
@@ -72,7 +72,7 @@ uniform vec4 spared; // x, z, how far from there windows stay lit in a blackout,
 
 void fragment() {
 	vec3 kept = vec3(0.0);
-	if ((UV2.y > 3.5 && UV2.y < 9.5 && sunk > 0.15 && rb_unseen(FRAGCOORD.xy, 1.0 - smoothstep(0.15, 0.35, sunk))) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot; its awnings stay, or its tube would hang there without a shop
+	if ((UV2.y > 3.5 && UV2.y < 9.5 && sunk > 0.35) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot; its awnings stay, or its tube would hang there without a shop
 	if (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens
 	vec2 whose = from_mid.z > 0.0 ? at.xz - from_mid.xy * metre : at.xz; // a house goes dark as one
 	float dark = rb_dark(whose), unlit = rb_out(whose);
