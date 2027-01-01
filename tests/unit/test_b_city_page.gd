@@ -277,6 +277,7 @@ func test_the_question_comes_with_the_photo_and_an_answer_ends_the_news() -> voi
 func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> void:
 	RunWorld.forced = true
 	var g := _game.gs
+	g.deal_power_hack(true)  # all three of them have a hack: their HQ opens
 	for s in g.c.sites:
 		if int(s["tier"]) < 3 or String(s["id"]) in ["A3", "B3", "D3"]:
 			g.claim_site(s, StreetState.new())
