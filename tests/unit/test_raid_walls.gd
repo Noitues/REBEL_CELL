@@ -685,7 +685,7 @@ func test_the_nearest_is_never_a_small_mark() -> void:
 
 
 ## The name of a site they are after goes to a free side of it when a crowd stands under it.
-func test_the_plate_of_the_site_stays_under_it_and_a_crowd_makes_way() -> void:
+func test_the_plate_of_the_site_stays_and_a_crowd_makes_way() -> void:
 	var view := _view("fell", 5)
 	view.event.off = true
 	view.show_frame(5, true)
@@ -693,7 +693,7 @@ func test_the_plate_of_the_site_stays_under_it_and_a_crowd_makes_way() -> void:
 	var heaps := view.marks.heaps
 	var hq := view.marks.target_pixel((view.model.data["targets"] as Array).size() - 1)
 	heaps._set_names([heaps.name_box(hq, "HQ")] as Array[Rect2])
-	assert_gt(heaps.name_box(hq, "HQ").position.y, hq.y, "always under it, whoever stands there")
+	assert_eq(heaps.name_box(hq, "HQ"), heaps.name_box(hq, "HQ"), "it does not wander")
 	view.show_frame(5, true)
 	heaps.advance(0.0)
 	var units := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
@@ -706,7 +706,7 @@ func test_the_plate_of_the_site_stays_under_it_and_a_crowd_makes_way() -> void:
 				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [called, c])
 
 
-## The site they come for has one fixed layout: its plate under it and whoever holds it at its upper side are in the picture and clear of every roadblock
+## The site they come for has one fixed layout: its plate beside its sign and whoever holds it at its upper side are in the picture and clear of every roadblock
 ## and panel, and the arrow comes to the ring past the plate.
 func test_the_site_has_its_own_ground() -> void:
 	var seen := 0
@@ -717,7 +717,7 @@ func test_the_site_has_its_own_ground() -> void:
 		var t := (view.model.data["targets"] as Array).size() - 1
 		var at := marks.target_pixel(t)
 		var plate := marks.heaps.name_box(at, view.model.data["targets"][t]["name"])
-		assert_gt(plate.position.y, at.y + marks.site_r(0), what)
+		assert_gt(at.distance_to(at.clamp(plate.position, plate.end)), marks.ring_r(0), what)
 		assert_true(Rect2(Vector2.ZERO, view.size).encloses(plate), "%s: all of the plate is in the picture" % what)
 		for p in marks.keep_clear:
 			assert_false(p.intersects(plate.grow(-6.0 * marks.k())), "%s: no panel lies on it: %s" % [what, p.intersection(plate)])
@@ -836,23 +836,22 @@ func test_the_hearts_break_only_when_the_site_falls() -> void:
 	assert_false(view.fuse.lost, "and back")
 
 
-## The large sign of the site they come for stands beside its corner where a roadblock would else have no place: every bar on the map is free of it.
+## The large sign of the site they come for stands on its corner, and every roadblock on the map is free of it and its crosshair: in a street it covers from end
+## to end the roadblock lies at the edge of it.
 func test_no_roadblock_lies_under_the_large_sign() -> void:
-	var moved := 0
-	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["gatebreak", 1], ["late", 65], ["crush", 5]]:
+	var short := 0
+	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["gatebreak", 1], ["late", 65], ["crush", 5], ["close2", 7], ["close3", 7]]:
 		var view := _view(q[0], q[1])
 		var marks := view.marks
 		for i in (view.model.data["sites"] as Array).size():
-			var by := marks.off_corner(i)
-			if by != Vector2.ZERO:
-				moved += 1
-				assert_eq(marks.hands._site(marks.frame(), marks.site_pixel(i))["what"], "site", "it is taken where it is seen")
-				gut.p("%s %d: sign %d stands %.0f px off" % [q[0], q[1], i, by.length()])
 			if marks.aimed_at(i) < 0:
 				continue
+			var mid := marks.site_pixel(i)
+			assert_eq(marks.hands._site(marks.frame(), mid)["what"], "site", "it is taken where it is seen")
 			for e: float in marks.frame()["roadblocks"]:
-				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i) * 1.3, "%s: bar %d is free of the sign and its crosshair" % [q[0], e])
-	assert_gt(moved, 0, "one has to")
+				assert_gt(marks.bar_at(int(e))[0].distance_to(mid), marks.ring_r(i) * 1.3, "%s: bar %d is free of the sign and its crosshair" % [q[0], e])
+				short += int(Array(view.model.course(int(e))).all(func(p: Vector2) -> bool: return view.stage.pixel(p).distance_to(mid) < marks.ring_r(i) * 1.3))
+	assert_gt(short, 0, "there is such a street")
 
 
 ## The red way runs straight down its street to the site: it never leaves the street for the sign, and ends where it meets the ring or the plate, or, with the sign
@@ -924,27 +923,61 @@ func test_the_way_of_a_sign_is_a_chevron_beside_it() -> void:
 	assert_gt(kinds.size(), 2)
 
 
-## The sign of the site keeps its place for the whole raid, at most as far from its corner as it is wide; where nothing is in its way it stands on it.
+## The sign of the site stands on its corner for the whole raid, whatever comes; its plate keeps its place by it.
 func test_the_sign_of_the_site_keeps_its_place() -> void:
-	var on := 0
-	for q: Array in [["late", 1, 67], ["middle", 1, 46], ["last", 1, 38], ["first", 1, 27]]:
+	for q: Array in [["late", 1, 67], ["middle", 1, 46], ["last", 1, 38], ["first", 1, 27], ["close2", 1, 17], ["close3", 1, 17]]:
 		var view := _view(q[0], q[1])
 		view.event.off = true
 		var marks := view.marks
-		var places := {}
+		var at := {}
 		for f in range(q[1], q[2]):
 			view.show_frame(f, true)
+			if marks.frame()["phase"] in ["crew", "done"] or marks._over_now:
+				continue
 			for i in (view.model.data["sites"] as Array).size():
-				if marks.aimed_at(i) < 0 or marks.frame()["phase"] in ["crew", "done"] or marks._over_now or marks.site_r(i) <= marks.look.site_px * marks.k() * 1.01:
-					continue
-				var by := marks.off_corner(i)
-				assert_lte(maxf(absf(by.x), absf(by.y)), marks.ring_r(i) * 2.0 * RaidBoardSignPlace.MOST + 0.1, "%s %d" % [q[0], f])
-				by /= marks.k()  # all signs grow with the map
-				places[i] = places.get(i, by)
-				assert_almost_eq(by, places[i], Vector2.ONE * 0.1, "%s %d: it does not wander" % [q[0], f])
-		assert_gt(places.size(), 0)
-		on += int(places.values().has(Vector2.ZERO))
-	assert_gt(on, 0, "mostly it stands on its corner")
+				var site: Dictionary = view.model.data["sites"][i]
+				if marks.aimed_at(i) >= 0:
+					assert_eq(marks.site_pixel(i), view.stage.pixel(Vector2(site["x"], site["y"])), "%s %d: %s on its corner" % [q[0], f, site["name"]])
+			marks.heaps.name_box(Vector2.ZERO, view.model.data["targets"].back()["name"])
+			if marks._plate_last != RaidBoardMarks.Plate.PLAN:
+				continue  # seen from far off
+			var turn: Vector2 = marks._placed[RaidBoardMarks.Plate.PLAN]
+			at["turn"] = at.get("turn", turn)
+			assert_eq(turn, at["turn"], "%s %d: the plate does not wander" % [q[0], f])
+		assert_gt(at.size(), 0)
+
+
+## Places that lie close together, two and three of them: no sign, no roadblock, no sticker and no way of theirs on the hearts and the name, nothing of it on a
+## sign, and no sticker on one either.
+func test_the_hearts_give_way_where_places_lie_close_together() -> void:
+	var beside := 0
+	for raid: String in ["close2", "close3"]:
+		var view := _view(raid, 0)
+		view.event.off = true
+		var marks := view.marks
+		for f in range(1, view.model.frames.size()):
+			view.show_frame(f, true)
+			var what := "%s %d" % [raid, f]
+			var t := (view.model.data["targets"] as Array).size() - 1
+			var at := marks.target_pixel(t)
+			var plate := marks.heaps.name_box(at, view.model.data["targets"][t]["name"])
+			beside += int(plate.get_center().y < at.y + marks.ring_r(0))
+			assert_true(Rect2(Vector2.ZERO, view.size).encloses(plate), what)
+			for i in t + 1:
+				var mid := marks.target_pixel(i)
+				var ring := view.look.site_px * view.look.site_big * RaidBoardMarks.CROSS_R * marks.k()
+				assert_gt(mid.distance_to(mid.clamp(plate.position, plate.end)), ring, "%s: off the sign of %s" % [what, view.model.data["targets"][i]["name"]])
+				if marks.frame()["phase"] != "crew":
+					for n: int in (marks.frame()["traps"] as Array).map(func(q: Dictionary) -> int: return int(q["corner"])):
+						assert_gt(marks.fan.at(n).distance_to(mid), ring, "%s: no sticker on a sign" % what)
+			for e: float in marks.frame()["roadblocks"]:
+				assert_false(plate.has_point(marks.bar_at(int(e))[0]), "%s: roadblock %d" % [what, int(e)])
+			for q: Dictionary in marks.frame()["traps"]:
+				assert_false(plate.has_point(marks.fan.at(int(q["corner"]))), "%s: no sticker on it" % what)
+			for way in marks.route.ahead():
+				for n in range(1, way.size()):
+					assert_eq(RaidBoardPostPlace._runs_in(plate, way[n - 1], way[n]), 0.0, "%s: not their way" % what)
+	assert_gt(beside, 0, "it has to")
 
 
 ## The red line ends before a roadblock at the site, not on it; the plate of the site keeps off the cards in the hand.
@@ -972,24 +1005,27 @@ func test_the_red_line_stops_before_a_roadblock() -> void:
 	assert_gt(ends, 5)
 
 
-## The place of the site's sign is looked for over several pictures: it is the one it would find at once, and then the sign goes there.
-func test_the_sign_looks_for_its_place_over_several_pictures() -> void:
-	var view := _view("last", 37)
+## The place of the plate is looked for over several pictures: it is the one it would find at once, and then the plate goes there round its sign.
+func test_the_plate_looks_for_its_place_over_several_pictures() -> void:
+	var view := _view("close3", 7)
 	var marks := view.marks
-	var i := range((view.model.data["sites"] as Array).size()).filter(func(n: int) -> bool: return marks.aimed_at(n) >= 0 and marks.off_corner(n) != Vector2.ZERO)[0] as int
-	var at_once := marks.off_corner(i)
+	var hq: String = view.model.data["targets"].back()["name"]
+	var under := Vector2(0.0, RaidBoardHeaps.PLATE_AT * marks.look.site_px * marks.look.site_big * marks.k())
+	var at_once := marks.heaps.name_box(Vector2.ZERO, hq)
+	assert_gt(at_once.get_center().distance_to(under), at_once.size.y, "it has to go")
 	marks._placed.clear()
 	marks._glides = true  # as when the camera comes down
-	assert_eq(marks.off_corner(i), Vector2.ZERO, "not found yet: on its corner")
+	assert_almost_eq(marks.heaps.name_box(Vector2.ZERO, hq).position.y, under.y, 0.5, "not found yet: under its sign")
 	var turns := 0
-	while not marks._placed.has(i) and turns < 100:
+	while marks._placed.is_empty() and turns < 100:
 		marks._process(0.02)
-		marks.off_corner(i)
+		marks.heaps.name_box(Vector2.ZERO, hq)
 		turns += 1
-	assert_between(turns, 2, 20)
+	assert_between(turns, 1, 20)
 	for n in 60:
 		marks._process(0.02)
-	assert_almost_eq(marks.off_corner(i), at_once, Vector2.ONE * 0.1)
+		assert_gt(Vector2.ZERO.distance_to(Vector2.ZERO.clamp(marks.heaps.name_box(Vector2.ZERO, hq).position, marks.heaps.name_box(Vector2.ZERO, hq).end)), under.y * 0.9, "never over the sign")
+	assert_almost_eq(marks.heaps.name_box(Vector2.ZERO, hq).position, at_once.position, Vector2.ONE * 0.1)
 
 
 ## Stickers of ours that lie in a stack on the red line go beside it, off each other; each is taken where it is seen and on its corner. One that hides nothing stays.

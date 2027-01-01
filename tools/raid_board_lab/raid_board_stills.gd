@@ -13,11 +13,14 @@ func _ready() -> void:
 	var out := "user://"
 	var shots := ""
 	var point := Vector2.INF
+	var post: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
 		elif a.begins_with("--shots="):
 			shots = a.trim_prefix("--shots=")
+		elif a.begins_with("--post="):  # with that one in hand over that site: --post=TALLOW,4
+			post = a.trim_prefix("--post=").split(",")
 		elif a.begins_with("--point="):
 			var q := a.trim_prefix("--point=").split_floats(",")
 			point = Vector2(q[0], q[1])
@@ -40,6 +43,9 @@ func _ready() -> void:
 		for n in (later if later > 0 else SETTLE):
 			if n == (later if later > 0 else SETTLE) - DRAWN:
 				city_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			if n == 2 and post.size() == 2:
+				view._hold(RaidBoardHands.POST, -1, post[0])
+				view.carry(view.marks.site_pixel(int(post[1])))
 			if n == 2 and point.is_finite():
 				var move := InputEventMouseMotion.new()
 				move.position = point

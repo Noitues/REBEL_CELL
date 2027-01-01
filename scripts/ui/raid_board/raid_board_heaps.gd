@@ -41,6 +41,9 @@ const LIFE := 36.0
 const PLATE_AT := 1.85
 const PLATE_PAD := Vector2(10, 5)
 const PLATE_EDGE := 6.0
+## The number of a place, where they come for several: its size, and so far (px) before the name.
+const NUMBER := UiTheme.HEADING
+const NUMBER_GAP := 7.0
 ## A name under a panel cannot be read at all: that counts so many times.
 const PANELS := 10.0
 ## The sides of a site its name may stand on, the first one first.
@@ -73,6 +76,8 @@ const KNOT := 1.4
 
 ## Corner -> how far (metres) its heap has gone aside in the frame at hand.
 var goes: Dictionary = {}
+var _plate := Rect2()  # the plate from the middle of its sign, and for what that is
+var _plate_for: Array = []
 ## Corners where even that is not enough for kinds side by side.
 var tight: Dictionary = {}
 ## Corners where a symbol for more than one is no larger than the others: there is no room.
@@ -554,7 +559,7 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 	return out
 
 
-## Where the name of a site they are after is written on the map (px), its sign at `at`: the plate of the one the raid is about always under it.
+## Where the name of a site they are after is written on the map (px), its sign at `at`: the plate of the one the raid is about where it has room (RaidBoardPlatePlace).
 func name_box(at: Vector2, text: String) -> Rect2:
 	return _plate_on(at, text) if life_px(text) > 0.0 else _name_on(at, text, names.get(text, Vector2.DOWN))
 
@@ -564,25 +569,53 @@ func life_px(text: String) -> float:
 	return LIFE * _marks.k() if _marks.model.data["targets"].back()["name"] == text and not _marks._over_now else 0.0
 
 
+## Which of several places they come for site `text` is (1: the first), 0: it is the only one, or none.
+func number_of(text: String) -> int:
+	var targets: Array = _marks.model.data["targets"]
+	if targets.size() < 2 or _marks._over_now:
+		return 0
+	for t in targets.size():
+		if targets[t]["name"] == text:
+			return t + 1
+	return 0
+
+
+## How much room (px) that number takes before the name.
+func number_px(text: String) -> float:
+	var n := number_of(text)
+	return 0.0 if n == 0 else (PencilSet.word_size(str(n), NUMBER).x + NUMBER_GAP) * _marks.k()
+
+
 ## The same on the side `way` of its sign.
 func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 	var r := _marks.look.site_px * _marks.k() * _marks.look.site_big
 	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
+	wide.x += number_px(text)
 	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * NAME_AT * r)
 	return Rect2(mid - wide * 0.5, wide)
 
 
-## The plate of site `text` under its sign at `at` (px).
+## The plate of site `text` by its sign at `at` (px).
 func _plate_on(at: Vector2, text: String) -> Rect2:
 	var k := _marks.k()
 	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * k))
+	wide.x += number_px(text)
 	var room := Vector2(maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS), wide.y + life_px(text)) + PLATE_PAD * 2.0 * k
-	return Rect2(at + Vector2(-room.x * 0.5, PLATE_AT * _marks.look.site_px * _marks.look.site_big * k), room)
+	var off := PLATE_AT * _marks.look.site_px * _marks.look.site_big * k
+	var turn := _marks.plate_turn(room, off)
+	if _plate_for != [room, turn, off]:
+		_plate_for = [room, turn, off]
+		_plate = RaidBoardPlatePlace.box(room, turn, off)
+	return Rect2(at + _plate.position, room)
 
 
 ## Every other name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
 func _set_names(things: Array[Rect2]) -> void:
 	var room := Rect2(Vector2.ZERO, _marks.size)
+	things = things.duplicate()
+	for t in (_marks.model.data["targets"] as Array).size():  # the plate has its place before them
+		if life_px(_marks.model.data["targets"][t]["name"]) > 0.0:
+			things.append(_plate_on(_marks.target_pixel(t), _marks.model.data["targets"][t]["name"]))
 	for t in (_marks.model.data["targets"] as Array).size():
 		var g: Dictionary = _marks.model.data["targets"][t]
 		if life_px(g["name"]) > 0.0:

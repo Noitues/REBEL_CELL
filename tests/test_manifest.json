@@ -1833,6 +1833,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_cards_clear.gd": {
+			"seconds": 33.0,
+			"tier": "full"
+		},
 		"res://tests/unit/test_raid_hand.gd": {
 			"seconds": 3.0,
 			"tier": "fast"

@@ -16,7 +16,7 @@ const ZONES := 3
 @export var metre: float = 0.1
 @export var distance: float = 2600.0
 ## Screen room kept clear of the raid's streets: left, top, right, bottom (px).
-@export var safe: Vector4 = Vector4(350, 140, 345, 50)
+@export var safe: Vector4 = Vector4(350, 140, 385, 50)
 ## The same while an event has the screen and the panels are out of the way, how much of the order stays in sight then (px), and how long
 ## the panels take to go or come (seconds).
 @export var event_safe: Vector4 = Vector4(130, 215, 190, 80)
@@ -99,7 +99,7 @@ const ZONES := 3
 
 @export_group("Blueprint")
 @export var plan_half: float = 13.0
-## Seconds in which the sign of the site goes to its place beside its corner, where it needs one.
+## Seconds in which the plate of the site goes round its sign to its place, where it needs another.
 @export var site_moves: float = 0.35
 ## The dark bed under a street in play is so many times as wide.
 @export var plan_bed: float = 1.7

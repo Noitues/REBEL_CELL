@@ -5,7 +5,7 @@ extends RefCounted
 
 ## So far from the sign's middle (in its ring), the nearest first, and so steep (degrees over the level), first to the right, then to the left.
 const FAR: Array[float] = [1.65, 1.95, 2.3, 2.7]
-const STEEP: Array[float] = [18.0, 40.0, 62.0, 80.0, 2.0]
+const STEEP: Array[float] = [18.0, 40.0, 62.0, 2.0]
 ## Their light is so wide and so high, their picture over it too (in the size of it all).
 const LIGHT := Vector2(0.45, 0.85)
 const PICTURE := Vector2(0.85, 0.95)
@@ -74,6 +74,10 @@ func _read() -> void:
 		_things.append(Rect2(_marks.fan.at(int(t["corner"])), Vector2.ZERO).grow(_marks.look.trap_px * RaidBoardHeaps.TILE * k))
 	for e: float in f["roadblocks"]:
 		_things.append(_marks.bar_box(int(e)))
+	for t in (_marks.model.data["targets"] as Array).size():
+		var called: String = _marks.model.data["targets"][t]["name"]
+		if _marks.heaps.life_px(called) > 0.0:
+			_things.append(_marks.heaps.name_box(_marks.target_pixel(t), called))
 	for u: Dictionary in f["units"]:
 		if not u["out"] and int(u["corner"]) >= 0:
 			_units.append(Rect2(_marks._at(int(u["corner"])), Vector2.ZERO).grow(_marks.look.unit_px * k))

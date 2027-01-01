@@ -28,18 +28,13 @@ const FIRST_BEAT := 1.8
 const FIRST_GROWS := 0.1
 ## The crosshair on the site (its radii); in the last turn it beats so fast (radians a second), and rings come in on it from so far.
 const CROSS_R := 1.34
-## Seen from so much farther off than when its place was found it has another one; that one is kept under so much more than its number.
+## Seen from so much farther off than when its place was found its plate has another one; and one while the crew goes to its posts.
 const WIDER := 0.85
-const WHOLE := 1000
-## So many places of the sign are tried in one picture.
+enum Plate { PLAN, WHOLE, CREW }
+## So many places of the plate are tried in one picture.
 const SEEKS := 80
 ## So near (`stage.near()`) the camera is still over the map.
 const OVER_MAP := 0.05
-## Its stem, so wide at the sign (in its size).
-const STEM := 0.34
-## At its corner it is so wide (px, half), with a dot so large.
-const STEM_END := 1.5
-const STEM_DOT := 7.0
 ## So far (in its ring) from the site no sign of the city's stands on the red way.
 const RUNS_IN := 2.2
 const LAST_PULSE := 5.0
@@ -161,6 +156,8 @@ var model: RaidBoardModel
 var keep_clear: Array[Rect2] = []
 ## A panel that is not there yet but may come (px): the sign of the site keeps off that too.
 var later := Rect2()
+## The row under the hand extra pieces come to.
+var soon := Rect2()
 ## Lab: a combo's word stays on, for stills.
 var hold_words := false
 ## What the pointer is on: a yellow circle where a click does something, a red slash where it may not go (A-129).
@@ -199,14 +196,19 @@ var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds s
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
 ## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
 var lamp_leans: Dictionary = {}
-var _bars_for: Array = []  # camera, frame and the sign's place they were asked for with
+var _bars_for: Array = []  # camera, frame and the plate's place they were asked for with
 var _placed_px := 0.0  # so long 100 metres were then
 var _placed_t := -INF  # when it was found, and whether the camera came down before that: then it goes there
 var _glides := false
+var _plate_was := RaidBoardPlatePlace.UNDER  # where it stood before it went there
 var fan := RaidBoardFan.new(self)  # where the stickers of our traps lie
-var _seeks: Dictionary[int, RaidBoardSignPlace] = {}  # the searches for it, by place, and in which frame and size of the map
+var _seek: RaidBoardPlatePlace  # the search for it, and in which frame and size of the map, for which place
 var _seek_in: Array = []
-var _placed: Dictionary = {}  # site -> how far its sign stands off its corner (px at 1080), for the whole raid
+var _placed: Dictionary[Plate, Vector2] = {}  # where the plate stands by its sign (RaidBoardPlatePlace.UNDER), for the whole raid
+var _plate_last := Plate.PLAN
+var _covered := false  # whether a panel lies on it, and for what that was asked
+var _covered_for: Array = []
+var _gives_up: Dictionary[Plate, bool] = {}  # it went for a panel once: no second time
 var _sides: Dictionary = {}  # site -> how far from its sign its light stands (px at 1080p)
 var _posts := RaidBoardPostPlace.new(self)
 var _sided: Dictionary = {}  # for which frame and which map that is
@@ -341,6 +343,10 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		_sides.clear()
 		_sided.clear()
 		_faces.clear()
+		_placed.clear()
+		_gives_up.clear()
+		_seek = null
+		_plate_last = Plate.PLAN
 	model = p_model
 	_before = _now
 	_now = f
@@ -1156,56 +1162,84 @@ func ring_r(i: int) -> float:
 	return r * CROSS_R if r > look.site_px * k() * 1.01 else r
 
 
-## So far (px) from its corner the sign of the site they come for stands on the map: not at all, unless its plate or whoever holds it would be out of the picture
-## or under a panel there; then no further to the side or up and down than one and a half times its width with the ring. It is found once, as soon as the camera stands over the map, and stays for the whole raid;
-## with the camera as far off as it goes, the whole raid in the picture, there is one more.
-func off_corner(i: int) -> Vector2:
-	if stage.near() >= 0.5 or _now["phase"] in ["crew", "done"] or _over_now or site_r(i) <= look.site_px * k() * 1.01:
-		return Vector2.ZERO
+## Where the plate of the site the raid is about stands by its sign (RaidBoardPlatePlace.UNDER), `wide` (px) and its edge `off` px from the sign: under it unless
+## something lies there. It is found once, as soon as the camera stands over the map, and stays for the whole raid; with the camera as far off as it goes, the whole
+## raid in the picture, there is one more, and one while the crew goes to its posts. The sign itself never leaves its corner.
+func plate_turn(wide: Vector2, off: float) -> Vector2:
+	if _over_now:
+		return RaidBoardPlatePlace.UNDER
 	var long := stage.px(100.0)
-	var wide := _placed.has(i) and long < _placed_px * WIDER  # the player looks at the whole raid: the same signs, far closer together
-	var key := i + (WHOLE if wide else 0)
+	var key := Plate.PLAN
+	if _now["phase"] == "crew":
+		key = Plate.CREW
+	elif _placed.has(Plate.PLAN) and long < _placed_px * WIDER:  # the player looks at the whole raid: the same signs, far closer together
+		key = Plate.WHOLE
+	if _placed.has(key) and still and stage.near() <= OVER_MAP and _under_panel(key, wide, off):
+		_plate_was = _turning(_plate_last)
+		_placed.erase(key)  # cards came to lie there: it makes way
+		_glides = true
 	if not _placed.has(key):
-		if not still or stage.near() > OVER_MAP or keep_clear.is_empty():
+		if not still or stage.near() > OVER_MAP or keep_clear.is_empty() or _now["phase"] == "done":
 			_glides = true
-			if not wide:
-				return Vector2.ZERO
-			key = i
-		else:
-			if not _seeks.has(key):
-				_seek_in = [_now, long]
-				_seeks[key] = RaidBoardSignPlace.new(self, i)
-			var seek := _seeks[key]
-			if not _glides or Settings.reduce_motion:
-				while not seek.look_on(SEEKS):
-					pass
-			if not seek.done:
-				return Vector2.ZERO if not wide else _shifted(i)
-			_placed[key] = seek.found / k()
-			_seeks.erase(key)
-			if not wide:
-				_placed_px = long
-				_placed_t = _t if _glides and not Settings.reduce_motion else -INF
-	return _shifted(key)
+			return _turning(_plate_last)
+		if _seek == null or _seek_in != [_now, long, key]:
+			_seek_in = [_now, long, key]
+			_seek = RaidBoardPlatePlace.new(self, _about(), wide, off)
+		if not _glides or Settings.reduce_motion:
+			while not _seek.look_on(SEEKS):
+				pass
+		if not _seek.done:
+			return _turning(_plate_last)
+		_plate_was = _turning(_plate_last)
+		_placed[key] = _seek.found
+		_seek = null
+		_placed_t = _t if _glides and not Settings.reduce_motion else -INF
+		_plate_last = key
+		if key == Plate.PLAN:
+			_placed_px = long
+	elif key != _plate_last:
+		_plate_was = _turning(_plate_last)
+		_plate_last = key
+		_placed_t = _t if not Settings.reduce_motion else -INF
+	return _turning(key)
 
 
-func _shifted(key: int) -> Vector2:
-	return (_placed[key] as Vector2) * k() * (1.0 - smoothstep(OVER_MAP, 0.5, stage.near())) * smoothstep(0.0, look.site_moves, _t - _placed_t)
+## Whether a panel that is there now lies on the plate at its place `key`.
+func _under_panel(key: Plate, wide: Vector2, off: float) -> bool:
+	if _covered_for != [keep_clear, _placed[key], stage.camera.version, size]:
+		_covered_for = [keep_clear.duplicate(), _placed[key], stage.camera.version, size]
+		var box := RaidBoardPlatePlace.box(wide, _placed[key], off)
+		box.position += site_pixel(_about())
+		_covered = keep_clear.any(func(p: Rect2) -> bool: return p.intersects(box)) and not _gives_up.has(key)
+		if _covered:
+			_gives_up[key] = true
+	return _covered
 
 
-## Goes on looking for the sign's place, a little in each picture.
+## The plate goes round its sign, from where it stood to its place `key`.
+func _turning(key: Plate) -> Vector2:
+	if not _placed.has(key):
+		return RaidBoardPlatePlace.UNDER
+	var share := smoothstep(0.0, look.site_moves, _t - _placed_t)
+	return Vector2(lerp_angle(_plate_was.x, _placed[key].x, share), lerpf(_plate_was.y, _placed[key].y, share))
+
+
+## The site (in the raid's `sites`) the raid is about: the last of those they come for.
+func _about() -> int:
+	for i in (model.data["sites"] as Array).size():
+		if aimed_at(i) == (model.data["targets"] as Array).size() - 1:
+			return i
+	return 0
+
+
+## Goes on looking for the plate's place, a little in each picture.
 func _seek_on() -> void:
-	if _seeks.is_empty():
+	if _seek == null:
 		return
 	if not is_same(_seek_in[0], _now) or _seek_in[1] != stage.px(100.0) or not still:
-		_seeks.clear()  # what they saw is over: they begin again
+		_seek = null  # what it saw is over: it begins again
 		return
-	var keys := _seeks.keys()
-	IdSort.sort_ids(keys)
-	for key: int in keys:  # one in each picture
-		if not _seeks[key].done:
-			_seeks[key].look_on(SEEKS)
-			return
+	_seek.look_on(SEEKS)
 
 
 ## Whoever holds site `i` with their name (px), on one `side` (1 right, -1 left) of its large sign at `at`, and where there is room for them: under the fuse.
@@ -1494,7 +1528,7 @@ func _see_what_moves(delta: float) -> void:
 		if _drawn_for.is_empty() or here.slice(IN_HAND, IN_HAND + 6) != _drawn_for.slice(IN_HAND, IN_HAND + 6):
 			stir(ANSWERS)  # a part may answer it
 		_drawn_for = here
-	var moves := _stirs > 0.0 or _word_left > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0 or _t - _placed_t < look.site_moves or not _seeks.is_empty()
+	var moves := _stirs > 0.0 or _word_left > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0 or _t - _placed_t < look.site_moves or _seek != null
 	_happens = moves or _happened  # one picture more, for where it comes to rest
 	_happened = moves
 	_stirs -= delta
@@ -1682,7 +1716,6 @@ func spot_of(t: Dictionary) -> Vector2:
 func site_pixel(i: int) -> Vector2:
 	var sites: Array = model.data["sites"]
 	var at := stage.pixel(Vector2(sites[i]["x"], sites[i]["y"]))
-	at += off_corner(i)
 	if _now["phase"] != "crew":
 		return at
 	var s := k()
@@ -2022,7 +2055,7 @@ func _site_grounds() -> Array[Array]:
 	var out: Array[Array] = []
 	for i in (model.data["sites"] as Array).size():
 		var q: Dictionary = model.data["sites"][i]
-		var at := stage.pixel(Vector2(q["x"], q["y"])) + off_corner(i)
+		var at := stage.pixel(Vector2(q["x"], q["y"]))
 		var plate := heaps.name_box(at, q["name"]) if stage.near() < 0.5 and aimed_at(i) >= 0 and heaps.life_px(q["name"]) > 0.0 else Rect2()
 		out.append([at, ring_r(i) - look.site_px * k(), plate])
 	return out
@@ -2292,7 +2325,7 @@ func _site(i: int, targets: Dictionary, which: Dictionary, with_house: Dictionar
 	if missing.has(PIECES) and not targets.has(city_at):
 		return
 	var crewing: bool = _now["phase"] == "crew" and post and not missing.has(POSTS)
-	var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift() + off_corner(i)
+	var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift()
 	var aimed := targets.has(city_at)
 	if with_house.has(city_at) and stage.near() > 0.5:
 		var roof := stage.camera.project(with_house[city_at]["roof"])
@@ -2315,8 +2348,6 @@ func _site(i: int, targets: Dictionary, which: Dictionary, with_house: Dictionar
 			_beacon(foot_of(i, at), who, beat)
 	elif crewing and own_posts:
 		_empty_post(at, r)
-	if not crewing and off_corner(i) != Vector2.ZERO:
-		_stem(at, at - off_corner(i), r)
 	_over.pen.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	_over.pen.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
 	_over.pen.draw_circle(at, r * 0.86, Palette.DISABLED if lost or (_over_now and aimed and stage.near() > 0.5) else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
@@ -2378,17 +2409,6 @@ func _plate(box: Rect2, text: String, lost: bool) -> void:
 		RaidBoardGlyphs.heart(_over.pen, at, step * HEART, Palette.GAIN if i < saved else Palette.HARM, i < saved or not lost)
 
 
-## The stem of a sign of size `r` at `at` that stands off its corner `to` (px).
-func _stem(at: Vector2, to: Vector2, r: float) -> void:
-	var side := (to - at).normalized().orthogonal() * r * STEM
-	var thin := side.normalized() * STEM_END * k()
-	for p: Array in [[Palette.VINYL_EXTRUDE, 6.5], [Palette.STICKER_DIE_CUT, 3.0]]:
-		var more := side.normalized() * float(p[1]) * k()
-		_over.pen.draw_colored_polygon(PackedVector2Array([at + side + more, at - side - more, to - thin - more, to + thin + more]), p[0])
-		_over.pen.draw_circle(to, (STEM_DOT + float(p[1])) * k(), p[0], true, -1.0, true)
-	_over.pen.draw_circle(to, STEM_DOT * k(), look.enemy, true, -1.0, true)
-
-
 ## The TARGET mark (A-161): a red crosshair.
 func _crosshair(at: Vector2, r: float, last: bool = false) -> void:
 	var w := (6.0 if last else 4.0) * k()
@@ -2406,7 +2426,10 @@ func _crosshair(at: Vector2, r: float, last: bool = false) -> void:
 			_over.pen.draw_line(at + d * (r * 0.8 + beat), at + d * (r * 1.3 + beat), pass_color[0], pass_color[1], true)
 
 
+## The name `text` of a site at `at` (px); where they come for several places its number stands before it in red pencil, as they come.
 func _name(at: Vector2, text: String, color: Color) -> void:
+	var before := heaps.number_px(text)
+	at.x += before * 0.5
 	var font := Palette.display()
 	var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
@@ -2415,6 +2438,12 @@ func _name(at: Vector2, text: String, color: Color) -> void:
 	_over.pen.draw_rect(Rect2(p + Vector2(-5.0 * k(), -font.get_ascent(px) - 1.0 * k()), Vector2(w.x + 10.0 * k(), w.y + 1.0 * k())), Color(Palette.VINYL_EXTRUDE, 0.72))
 	_over.pen.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
 	_over.pen.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+	if before > 0.0:
+		var hand := Palette.pencil()
+		var tall := roundi(UiTheme.font_px(heaps.NUMBER) * k())
+		var on := Vector2(p.x - before, p.y + hand.get_ascent(tall) * 0.1)
+		_over.pen.draw_string_outline(hand, on, str(heaps.number_of(text)), HORIZONTAL_ALIGNMENT_LEFT, -1, tall, roundi(8 * k()), Palette.VINYL_EXTRUDE)
+		_over.pen.draw_string(hand, on, str(heaps.number_of(text)), HORIZONTAL_ALIGNMENT_LEFT, -1, tall, Palette.PENCIL_THREAT)
 
 
 ## The class beacon of the operative `sign` who holds a site (the R3 art).

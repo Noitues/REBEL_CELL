@@ -7,6 +7,10 @@ extends RefCounted
 const STEP := 12.0
 ## It keeps so clear (px) of the sign and plate of a site.
 const GAP := 14.0
+## Where the street is so short that the large sign covers all of it, it lies on its way out of there, so far from the sign's middle (in its ring).
+const AT_DOOR := 1.45
+## And so much farther out (share of its way from there) than one that lay nearer: two streets one behind the other keep two roadblocks.
+const DOOR_APART := 0.6
 
 var _stage: RaidBoardStage
 var _look: RaidBoardLookData
@@ -67,6 +71,14 @@ func off_sites(p: Vector2) -> float:
 	return out
 
 
+## Where a roadblock lies that would be at `p` (px), its street running `way`, when the large sign at `mid` with its ring `ring` (px) is over it: past that.
+static func at_door(p: Vector2, way: Vector2, mid: Vector2, ring: float) -> Vector2:
+	var off := p - mid
+	if off.length() >= ring * AT_DOOR:
+		return p
+	return mid + (off.normalized() if off.length() > ring * 0.1 else way) * (ring * AT_DOOR + off.length() * DOOR_APART)
+
+
 ## The part of the picture street `e` lies in.
 func _box(e: int) -> Rect2:
 	if not _boxes.has(e):
@@ -99,4 +111,8 @@ func _find(e: int) -> Array[Vector2]:
 					best = d
 					m = [p, line[i - 1].direction_to(line[i])]
 	var at := _stage.pixel(m[0])
-	return [at, (_stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
+	var way := (_stage.pixel(m[0] + m[1] * 10.0) - at).normalized()
+	for g in _grounds:
+		if float(g[1]) > 0.0:
+			at = at_door(at, way, g[0], float(g[1]) + _look.site_px * _k)
+	return [at, way]

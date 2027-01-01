@@ -181,6 +181,62 @@ func test_somebody_goes_to_a_post_and_what_they_bring_comes_to_the_hand() -> voi
 	assert_true(posting._sunk.is_empty(), "and up again")
 
 
+## The cards that say what they would be, with that number.
+func _changed(view: RaidBoardView) -> Dictionary:
+	var out := {}
+	for kind: String in view.cards:
+		if view.cards[kind].would != RaidBoardCard.NO_CHANGE:
+			out[kind] = view.cards[kind].would
+	return out
+
+
+## The same with the photo of `who` held over site `site`.
+func _over(view: RaidBoardView, who: String, site: int) -> Dictionary:
+	view._hold(RaidBoardHands.POST, -1, who)
+	view.carry(view.marks.site_pixel(site))
+	view._process(0.1)
+	return _changed(view)
+
+
+func test_the_cards_tell_what_a_post_changes_while_the_photo_is_held_over_it() -> void:
+	var view := _view("close2", 3)
+	var f := view.marks.frame()
+	assert_eq(_changed(view), {}, "nobody is in hand")
+	assert_eq(_over(view, "TALLOW", 4), {"JAM": 3}, "far away their traps are lost: 5 become 3")
+	assert_eq(int(f["stock"]["traps"]["JAM"]), 5)
+	var was: int = view.cards["JAM"]._count
+	assert_eq(was, 5, "the card itself still has what there is")
+	assert_eq(_over(view, "TALLOW", 0), {}, "at a place they come for everything stays")
+	view.carry(Vector2(640, 700))
+	view._process(0.1)
+	assert_eq(_changed(view), {}, "over no place")
+	_over(view, "TALLOW", 4)
+	view._hold("")
+	view._process(0.1)
+	assert_eq(_changed(view), {}, "put back")
+	view = _view("close2", 1)
+	assert_eq(_over(view, "URSA", 2), {"WALL": 4}, "one roadblock more: 3 become 4")
+	view.show_frame(2)
+	view._process(0.1)
+	assert_eq(_changed(view), {}, "they are there: the card has the new number")
+	assert_eq(RaidBoardHands.count(view.marks.frame(), RaidBoardHands.WALL), 4, "as it said")
+
+
+func test_the_places_are_numbered_as_the_order_lists_them() -> void:
+	for raid: String in ["close2", "close3"]:
+		var view := _view(raid, 0)
+		var at := 0
+		for t: Dictionary in view.model.data["targets"]:
+			at += 1
+			assert_eq(view.marks.heaps.number_of(t["name"]), at, "%s: %s" % [raid, t["name"]])
+			assert_gt(view.marks.heaps.number_px(t["name"]), 0.0)
+		for s: Dictionary in view.model.data["sites"]:
+			if not (view.model.data["targets"] as Array).any(func(t: Dictionary) -> bool: return t["name"] == s["name"]):
+				assert_eq(view.marks.heaps.number_of(s["name"]), 0, "%s: nobody comes for %s" % [raid, s["name"]])
+	var one := _view("hand", 0)
+	assert_eq(one.marks.heaps.number_of(one.model.data["targets"][0]["name"]), 0, "a single place needs none")
+
+
 func test_after_the_last_one_the_hand_wakes_and_a_press_wakes_it_at_once() -> void:
 	var view := _view("hand", 3)
 	var posting: RaidBoardPosting = _part(view, "RaidBoardPosting")

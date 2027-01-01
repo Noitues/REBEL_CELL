@@ -22636,3 +22636,13 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
 - On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
 - When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
+
+## 2027-01-01: The last raid explains itself (answer, points 1, 8, 9 and 2b of evening 35)
+
+View, and one thing the board is told; no rule touched.
+
+- **A sign stays on its place, always.** Where places lie close together the hearts and the name look for room round it (`RaidBoardPlatePlace`, before: `RaidBoardSignPlace`, which moved the sign). No stem leads back any more. A roadblock in a street that lies under the large sign is drawn at the sign's edge, a trap there beside it with its pin.
+- **No card lies on a place they come for.** One extra piece (CONTAINER) stands at the right edge instead of reaching into the map, the whole raid keeps 40 px more off the hand, and the hearts keep off the row it comes to. If a card still comes to lie there, they make way once.
+- **The cards say what a post changes** while a photo is held over it: the number of now struck out, the new one beside it, red for less, lime for more. The rules work it out with the same move on a copy (`would` in the picture), so it is what happens.
+- **In the last raid whoever is sent outside the three places brings nothing from then on**, and the hand falls with that post. Before, everybody's traps counted until the last one was posted, and then all losses came at once. The rule is as it was (RAID_RULES: "a post outside the three places brings no traps"), the site's own ability stays.
+- **Where they come for several places each name has its number** in red pencil, in the order of the order paper.

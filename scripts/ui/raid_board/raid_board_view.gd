@@ -1199,7 +1199,7 @@ func _show_extras(jump: bool) -> void:
 		card.disabled = left < 1 or (it.get("corners", it.get("streets", it.get("from", []))) as Array).is_empty()
 		card.visible = not card.disabled
 		seen += int(card.visible)
-	_extra.columns = maxi(2, seen)  # they grow over the map, not down to the big sticker
+	_extra.columns = clampi(seen, 1, 2)  # from the right edge on, so that they do not reach into the map
 	_extra.size = Vector2.ZERO
 	var x := size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
 	if _homes.has(_extra):  # they are out of the way, or on it: their place has moved, they have not come back
@@ -1211,6 +1211,7 @@ func _show_extras(jump: bool) -> void:
 		_hold(RaidBoardHands.REROUTE)
 	var fast: Variant = RaidBoardHands.extra(_frame, "fast")
 	fuse.set_fast(fast != null and int(fast) > 0)
+	_keep_clear()
 
 
 ## Their report on the raid, in the half of the map the site is not in.
@@ -1281,6 +1282,7 @@ func _build_hud() -> void:
 	_show_carried(page_tab.position + Vector2(RaidBoardCard.SIZE.x + HAND_GAP, 0))
 	_extra = GridContainer.new()
 	_extra.columns = 2
+	_extra.layout_direction = Control.LAYOUT_DIRECTION_RTL  # the first one at the edge
 	_extra.add_theme_constant_override("h_separation", HAND_GAP)
 	_extra.add_theme_constant_override("v_separation", HAND_GAP)
 	extra_cards.clear()
@@ -1310,10 +1312,21 @@ func _build_hud() -> void:
 	_keep_clear()
 
 
-## What of the screen the panels take: nothing of the map is set down under them. The cards to burn count while there are any.
+## What of the screen the panels take: nothing of the map is set down under them. The cards to burn count while there are any, and so do the extra pieces; the row
+## under the hand they come to is kept free of the plate before they are there.
 func _keep_clear() -> void:
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(_hand_at, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
+	for c: Control in [page_tab, _carried]:
+		if c.visible and c.get_combined_minimum_size().y > 0.0 and (c != page_tab or _known.size() > 0):
+			marks.keep_clear.append(Rect2(_homes.get(c, c.position), c.size.max(c.get_combined_minimum_size())))
+	var extra := extra_cards.values().filter(func(c: RaidBoardCard) -> bool: return c.visible).size()
+	var wide_of := func(n: int) -> float: return (RaidBoardCard.SIZE.x + HAND_GAP) * n - HAND_GAP
+	var row := page_tab.position.y + CARRIED * 2 + CARRIED_GAP + HAND_GAP * 2
+	if extra > 0 and _extra.visible:
+		var high := (RaidBoardCard.SIZE.y + HAND_GAP) * ceili(extra * 0.5) - HAND_GAP
+		marks.keep_clear.append(Rect2(size.x - EDGE - wide_of.call(mini(2, extra)), row, wide_of.call(mini(2, extra)), high))
+	marks.soon = Rect2(_hand_at.x, row, wide_of.call(2), RaidBoardCard.SIZE.y)
 	var most := BURN_MOST * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
 	marks.later = Rect2((size.x - most) * 0.5, size.y - RaidBurnRow.OUT.z, most, RaidBurnRow.OUT.z)
 	var wide := burn.cards.size() * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)

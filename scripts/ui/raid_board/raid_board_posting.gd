@@ -14,6 +14,8 @@ const CONE := Vector2(0.8, 2.4)
 
 var _held := ""  # who is in hand, as this part saw it last
 var _at := Vector2.INF
+var _over := -1  # the place they are held over
+var _over_in: Dictionary = {}
 var _pick := 1.0
 var _picked_at := Vector2.INF
 var _going: Dictionary = {}  # site -> {t: seconds since the sign set off (less than 0: not yet), from: px, takes: seconds it is on its way}
@@ -239,6 +241,7 @@ func _see_hand(delta: float) -> void:
 		_picked_at = _row(who)
 		_held = who
 	_at = Vector2.INF
+	_tell_change(who)
 	if who != "":
 		_pick = minf(1.0, _pick + delta / _n(&"PICK"))
 		_at = _picked_at.lerp(view.marks.carried if view.marks.carried != Vector2.INF else _picked_at, 1.0 - pow(1.0 - _pick, 2.0))
@@ -249,6 +252,23 @@ func _see_hand(delta: float) -> void:
 			_sunk[q["i"]] = move_toward(float(_sunk.get(q["i"], 0.0)), down, step)
 			if _sunk[q["i"]] <= 0.0:
 				_sunk.erase(q["i"])
+
+
+## While `who` is held over a place the cards say what they would be then: what goes, and what comes. What a post changes the rules have worked out with the frame.
+func _tell_change(who: String) -> void:
+	var aim: Dictionary = view.marks.pointed
+	var over := int(aim["id"]) if who != "" and aim.get("what", "") == "site" and aim.get("ok", false) else -1
+	var frame := view.marks.frame()
+	if over == _over and is_same(frame, _over_in):
+		return
+	_over = over
+	_over_in = frame
+	var then: Dictionary = ((frame.get("would", {}) as Dictionary).get(who, {}) as Dictionary).get(str(over), {})
+	for kind: String in view.cards:
+		var n := RaidBoardCard.NO_CHANGE
+		if not then.is_empty():
+			n = int(then["roadblocks"]) if kind == RaidBoardHands.WALL else int((then["traps"] as Dictionary).get(kind, 0))
+		(view.cards[kind] as RaidBoardCard).would = n if n != RaidBoardHands.count(frame, kind) else RaidBoardCard.NO_CHANGE
 
 
 ## Where the photo of `sign` has their face.
