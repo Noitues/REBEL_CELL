@@ -1,15 +1,17 @@
 class_name FwGuideMouse
 extends Control
-## The guided fight's lesson without a word: a mouse drawn in grease pencil over a card, its right button lit, and a stroke down to the card. The
+## The guided fight's lesson without a word: a mouse drawn in grease pencil at a card, its right button lit, and a stroke that touches it. The
 ## screen says where it stands; it is gone for good once the player has pressed the right button there.
 
-## The mouse (frame px), how far its middle is over the card's, and where its stroke begins under it and ends.
-const BODY := Vector2(70.0, 98.0)
-const OVER := 178.0
-const STROKE_FROM := 62.0
-const STROKE_TO := 100.0
-## The barbs at its end, and how much of a box the body is (1: an ellipse, 0: a box).
-const BARB := Vector2(11.0, 13.0)
+## The mouse (frame px), where its middle is from the card's, and from there where its stroke begins and ends: on the card. It stands to the card's
+## right, clear of the needle that is over the hand.
+const BODY := Vector2(62.0, 86.0)
+const BESIDE := Vector2(76.0, -136.0)
+const STROKE_FROM := Vector2(-20.0, 48.0)
+const STROKE_TO := Vector2(-46.0, 92.0)
+## The barbs at its end (px, and how far they stand off), and how much of a box the body is (1: an ellipse, 0: a box).
+const BARB := 16.0
+const BARB_TURN := 0.6
 const ROUND := 0.72
 ## Where its buttons end, from its top; the points of its outline; how far the hand shakes (px).
 const BUTTONS := 0.42
@@ -39,7 +41,7 @@ func teach(at: Vector2) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
-	var mid := card - Vector2(0.0, OVER)
+	var mid := card + BESIDE
 	var top := mid - BODY * 0.5
 	var line := top.y + BODY.y * BUTTONS
 	var lit := PackedVector2Array([Vector2(mid.x, line), Vector2(mid.x, top.y)])
@@ -55,9 +57,10 @@ func teach(at: Vector2) -> void:
 	_pen(rim, true)
 	_pen(PackedVector2Array([Vector2(mid.x - BODY.x * 0.5 + INSIDE, line), Vector2(mid.x, line + SHAKE), Vector2(mid.x + BODY.x * 0.5 - INSIDE, line)]))
 	_pen(PackedVector2Array([Vector2(mid.x, top.y), Vector2(mid.x + SHAKE, line)]))
-	var end := mid + Vector2(0.0, STROKE_TO)
-	_pen(PackedVector2Array([mid + Vector2(0.0, STROKE_FROM), mid + Vector2(SHAKE * 2.0, (STROKE_FROM + STROKE_TO) * 0.5), end]))
-	_pen(PackedVector2Array([end - BARB, end, end + Vector2(BARB.x, -BARB.y)]))
+	var end := mid + STROKE_TO
+	var back := (STROKE_FROM - STROKE_TO).normalized() * BARB
+	_pen(PackedVector2Array([mid + STROKE_FROM, mid + (STROKE_FROM + STROKE_TO) * 0.5 + Vector2(SHAKE * 2.0, SHAKE), end]))
+	_pen(PackedVector2Array([end + back.rotated(BARB_TURN), end, end + back.rotated(-BARB_TURN)]))
 
 
 ## Whether point `p` of the frame is on the card it teaches at.

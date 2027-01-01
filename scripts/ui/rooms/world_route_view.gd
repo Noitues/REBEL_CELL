@@ -79,6 +79,11 @@ func ground() -> WorldRouteRig:
 	return rig as WorldRouteRig
 
 
+## Who waits in the plain fights: room -> name, small under its FIGHT.
+func name_enemies(names: Dictionary[String, String]) -> void:
+	_words.names = names
+
+
 ## The hall the camera is in or on its way to or from; null in the street.
 func room_now() -> WorldRoom:
 	return ground().hall if is_instance_valid(ground().hall) else null

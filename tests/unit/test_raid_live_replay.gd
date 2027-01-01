@@ -112,6 +112,7 @@ static func _bare(f: Dictionary) -> Dictionary:
 			u.erase(k)
 	(out.get("result", {}) as Dictionary).erase("combos")  # the report's lines on them are ours alone, see `named`
 	out.erase("trap_corners")  # not in the browser; test_raid_last_hand asks the rules
+	out.erase("side_streets")  # neither; test_raid_sides
 	return out
 
 

@@ -31,6 +31,8 @@ const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
 const HAND_GAP := 9
+## So many cards to burn can lie at the lower edge.
+const BURN_MOST := 3
 ## An upgrade you carry, beside the map (px).
 const CARRIED := 40.0
 const CARRIED_GAP := 6
@@ -152,7 +154,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardSlam.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardAlarm.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
 		join(part)
 	join(RaidBoardPress.new())
 	marks.raid_over.connect(_over)
@@ -886,14 +888,21 @@ func _to_the_end(jump: bool) -> void:
 	var at_once := jump or Settings.reduce_motion
 	var takes := look.report_seconds
 	for p in _parts:
-		if p.ending_seconds(_frame) >= 0.0:
-			takes = p.ending_seconds(_frame)
+		var its := p.ending_seconds(_frame)
+		if its >= 0.0:
+			takes = its
 	_report_in = 0.0 if at_once else takes
 	_ending_due = true
 	if at_once:
 		_end(true)
 	if _report_in <= 0.0:
 		_report(at_once)
+
+
+## The camera is so many times as fast on the way it goes now.
+func hurry(pace: float) -> void:
+	_in_takes /= pace
+	_pan_takes /= pace
 
 
 ## How it ended is shown, once the camera is at the door.
@@ -1132,6 +1141,7 @@ func land() -> void:
 
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
+	fuse.lost = model.lost(_frame).has((model.data["targets"] as Array).size() - 1)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
 	for kind: String in cards:
@@ -1276,6 +1286,8 @@ func _build_hud() -> void:
 func _keep_clear() -> void:
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(_hand_at, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
+	var most := BURN_MOST * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
+	marks.later = Rect2((size.x - most) * 0.5, size.y - RaidBurnRow.OUT.z, most, RaidBurnRow.OUT.z)
 	var wide := burn.cards.size() * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
 	if wide > 0.0:
 		marks.keep_clear.append(Rect2((size.x - wide) * 0.5, size.y - RaidBurnRow.OUT.z, wide, RaidBurnRow.OUT.z))

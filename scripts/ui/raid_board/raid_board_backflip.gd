@@ -12,8 +12,13 @@ const LONG := 1.9
 const RISES := 0.12
 ## It rolls so far (radians) in so many seconds after it is down, and its middle is so high then.
 const ROLLS := 1.95
-const ROLLS_FOR := 0.28
+const ROLLS_FOR := 0.42
+## So much of that (radians) it has already as it flies: its roof with the sign looks at us.
+const LEANS := 0.42
 const ON_SIDE := 0.44
+## It strikes the road, is up again so high, and scrapes on so far (heights) while it rolls.
+const BOUNCE := 0.42
+const SCRAPES := 0.5
 
 var still := 0.0  # seconds it hangs there in the light of the blast
 var takes := 0.0  # seconds of the flight
@@ -35,7 +40,7 @@ func lands() -> float:
 
 ## How far behind its place it lies in the end.
 func reach() -> float:
-	return far * LONG
+	return far * LONG + SCRAPES
 
 
 ## When it lies still.
@@ -49,9 +54,10 @@ func place(t: float, side: float = 1.0) -> Transform3D:
 	if s <= 0.0:
 		return Transform3D.IDENTITY
 	var away := clampf((s - RISES) / (1.0 - RISES), 0.0, 1.0)
-	var at := MIDDLE.lerp(Vector3(0.0, LIES_HIGH, -reach()), away) + Vector3.UP * high * 4.0 * s * (1.0 - s)
+	var at := MIDDLE.lerp(Vector3(0.0, LIES_HIGH, -far * LONG), away) + Vector3.UP * high * 4.0 * s * (1.0 - s)
 	var way := Basis(Vector3.RIGHT, -PI * (1.0 - pow(1.0 - s, 1.5)))
 	var rolled := clampf((t - lands()) / ROLLS_FOR, 0.0, 1.0)
-	at.y += (ON_SIDE - LIES_HIGH) * rolled + 0.16 * sin(PI * rolled)
-	way = Basis(Vector3.BACK, side * ROLLS * rolled * (2.0 - rolled)) * way
+	at.y += (ON_SIDE - LIES_HIGH) * rolled + BOUNCE * sin(PI * rolled) * (1.0 - 0.4 * rolled)
+	at.z -= SCRAPES * (1.0 - pow(1.0 - rolled, 2.0))
+	way = Basis(Vector3.BACK, side * lerpf(LEANS * smoothstep(0.0, 0.5, s), ROLLS, rolled * (2.0 - rolled))) * way
 	return Transform3D(way, at - way * MIDDLE)

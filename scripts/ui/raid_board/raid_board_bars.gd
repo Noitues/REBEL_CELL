@@ -11,35 +11,32 @@ var _look: RaidBoardLookData
 var _model: RaidBoardModel
 var _k := 0.0
 var _told: Array = []  # what the picture was when all this was kept
-var _sites := PackedVector2Array()
-var _rings := PackedFloat32Array()
+var _grounds: Array[Array] = []  # of each site: at (px), its reach over that of an ordinary one, and its plate
 var _bars: Dictionary[int, Array] = {}
 var _boxes: Dictionary[int, Rect2] = {}
 
 
-## Says what the picture is now, `k`: how large signs are drawn, `rings`: how far each site's sign reaches (px); what was kept of another one goes.
-func on(model: RaidBoardModel, stage: RaidBoardStage, look: RaidBoardLookData, k: float, rings: PackedFloat32Array) -> void:
+## Says what the picture is now, `k`: how large signs are drawn, `grounds`: what each site takes of the picture (`RaidBoardMarks._site_grounds`); what was kept of another one goes.
+func on(model: RaidBoardModel, stage: RaidBoardStage, look: RaidBoardLookData, k: float, grounds: Array[Array]) -> void:
 	var c := stage.camera
-	var told := [c.target, c.yaw_deg, c.pitch_deg, c.roll_deg, c.ortho, c.viewport, c.fov_deg, c.shift_y, k, look.site_px, look.barrier_px, look.metre, rings]
+	var told := [c.target, c.yaw_deg, c.pitch_deg, c.roll_deg, c.ortho, c.viewport, c.fov_deg, c.shift_y, k, look.site_px, look.barrier_px, look.metre, grounds]
 	if model == _model and stage == _stage and look == _look and told == _told:
 		return
 	_model = model
 	_stage = stage
 	_look = look
 	_k = k
-	_rings = rings
+	_grounds = grounds
 	_told = told
 	_bars.clear()
 	_boxes.clear()
-	_sites.clear()
-	for q: Dictionary in model.data["sites"]:
-		_sites.append(stage.pixel(Vector2(q["x"], q["y"])))
 
 
 ## [where a roadblock lies in street `e` (px), the way its street runs there]. Not to be changed.
 func at(e: int) -> Array[Vector2]:
 	if not _bars.has(e):
 		_bars[e] = _find(e)
+		_bars[e].make_read_only()
 	return _bars[e]
 
 
@@ -57,11 +54,14 @@ func nearest(p: Vector2, most: float) -> int:
 	return best
 
 
-## How far pixel `p` is from the nearest site, a large one as if it were one of the others.
+## How far pixel `p` is from the nearest site, a large one, or its plate, as if it were one of the others.
 func off_sites(p: Vector2) -> float:
 	var out := INF
-	for i in _sites.size():
-		out = minf(out, _sites[i].distance_to(p) - _rings[i] + _look.site_px * _k)
+	for g in _grounds:
+		out = minf(out, (g[0] as Vector2).distance_to(p) - float(g[1]))
+		var plate: Rect2 = g[2]
+		if plate.has_area():
+			out = minf(out, p.distance_to(p.clamp(plate.position, plate.end)) + _look.site_px * _k)
 	return out
 
 

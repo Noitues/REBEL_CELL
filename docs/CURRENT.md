@@ -3,7 +3,7 @@
 One page that says which version of everything counts today, where it is, and what it replaced.
 **Read this before any other document, plate or screen.** When another document disagrees with this page, this page wins and the other one gets fixed.
 
-Last checked: 2026-12-31 with batch 31 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
+Last checked: 2026-12-31 with batch 32 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
 
 ## How it is kept true
 1. **The newest word of the designer wins**, whatever file it is in. Then this page, then the browser build (rules only), then the newest approved plate (look only), then everything else.
@@ -52,7 +52,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | NULL wedge | Muted grey violet spray, circle and slash (NF23 A) | 10 Dec | plate `fight_null_wedge.jpg` | log |
 | Boss panel in a fight | A stolen corporate memo, large; an ability switched off by our sites is a black bar (NF41) | 11 Dec | log only | log |
 | Two hands | Ours: spray, stencil, stickers, cream tape, grease pencil. Theirs: clean, printed, cyan lines, documents | 11 Dec | `briefs/fight.md` | confirmed |
-| Raid: view | Top-down over the browser's real city, dark while planning; the camera dives only for the first trap of a turn, a named combo, a breaking roadblock, what decides the raid, the end at the site; never before the player has pressed | 31 Dec | `storyboards/raid/COHESION.md`, `storyboards/raid/PLAYED_BY_HAND.md` | confirmed; never before the press, and what decides the raid: orchestrator |
+| Raid: view | Top-down over the browser's real city, dark while planning; the camera dives only for the first trap of a turn, a named combo, a breaking roadblock, FALSE ALARM the first time in a raid, what decides the raid, the end at the site; never before the player has pressed | 31 Dec | `storyboards/raid/COHESION.md`, `storyboards/raid/PLAYED_BY_HAND.md` | confirmed; never before the press, what decides the raid, and FALSE ALARM: orchestrator |
 | Raid: the city's drawing | Real night city with lit windows and neon, gritty; streets in play as cyan blueprint | 30 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: enemy symbols | Red, lit, part of the 3D model: TROOPER inverted trapezoid, SCOUT triangle, BIKE sideways 8, TRUCK square, COMMANDER star | 29 Dec | `storyboards/LOOK_SHEET.md` | confirmed |
 | Raid: trap hits | No sound | 29 Dec | | confirmed |

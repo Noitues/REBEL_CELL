@@ -22,6 +22,8 @@ const LIFTED := ["moved", "gate"]
 const TRUCK := "TRUCK"
 const GARAGE := "GARAGE"
 
+## So far (px) the bar of a street is off its place just now: a car has run into it (RaidBoardSlam).
+var nudges: Dictionary = {}
 var _now: Dictionary = {}
 var _before: Dictionary = {}
 var _t := INF  # seconds since the frame came; INF: all of it has happened
@@ -525,12 +527,13 @@ func draws(layer: StringName, on: Control) -> void:
 		if since < 0.0:
 			continue
 		var down := clampf(since / view.look.slap_seconds, 0.0, 1.0)
-		var at := _place(street)
+		var at := _place(street).duplicate()  # what is kept stays where it is: only this picture's bar gives
 		var left := left_of(_now, street, full)
 		if _t < _n(&"NUDGE") * 0.4 and not _before.is_empty():
 			left = left_of(_before, street, full)
 		elif _t < _n(&"NUDGE") and left < left_of(_before, street, full):
 			at[0] += _on_screen_at(street, _way_at(_now, street)) * _n(&"NUDGE_PX") * k * sin(PI * (_t / _n(&"NUDGE") - 0.4) / 0.6)
+		at[0] += nudges.get(street, Vector2.ZERO)
 		if has_garage() and not tight:
 			RaidBoardWallMarks.wreck(on, at[0], at[1] * _behind(street), view.look.barrier_px * k * share * 0.5, view.look.barrier_px * k * share, k * share)
 		RaidBoardWallMarks.bar(on, at[0], at[1], view.look.barrier_px * k * share * lerpf(RaidBoardMarks.SLAP_FROM, 1.0, down * down), left, maxi(full, left), color, k * share)

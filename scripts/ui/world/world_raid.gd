@@ -86,7 +86,7 @@ func _drop() -> void:
 
 func _follow() -> void:
 	_world.show_from(CityPose.of(stage.camera))
-	_give(&"raid_round", lerpf(stage.look.map_round, ROUND, stage.near()))
+	_give(&"raid_round", lerpf(stage.look.map_round * (1.0 - stage.dusk), ROUND, stage.near()))
 
 
 func _mats() -> Array[ShaderMaterial]:

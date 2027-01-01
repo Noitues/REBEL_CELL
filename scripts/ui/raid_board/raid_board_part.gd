@@ -33,6 +33,8 @@ const RUNS := &"runs"
 const BEADS := &"beads"
 ## The crowd of a combo runs: its loop and its name go with it.
 const CROWD := &"crowd"
+## The dust under whoever runs back: the part leads them itself.
+const STIRS := &"stirs"
 ## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
 ## the posts nobody has taken; the print and the spanner of a trap that can be set again. The part draws them in `draws`, posts on &"pieces".
 const SLOTS := &"slots"
@@ -146,6 +148,11 @@ func behind() -> float:
 	return INF
 
 
+## City points a lamp post may not stand before, besides where the units are.
+func keeps_clear() -> Array[Vector2]:
+	return []
+
+
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
@@ -250,7 +257,7 @@ func door(_target: int) -> Dictionary:
 
 ## Unit `id` from its feet to its head and `wide` of its height to each side (city), where it is seen now: for a loop that is to hold all of it.
 func all_of(id: int, wide: float = 0.6) -> PackedVector2Array:
-	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2)
+	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2) + view.stage.figures.blows.given(id)
 	var eye := view.stage.figures.facing.z
 	var high := view.look.body_high * view.stage.bulk
 	var side := Vector2(view.stage.figures.facing.x.x, view.stage.figures.facing.x.z) * high * wide

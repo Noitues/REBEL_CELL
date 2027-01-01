@@ -19,6 +19,8 @@ var at_their_hq := false
 var graph: Dictionary = {}
 var current := ""
 var visited: Array = []
+## Who waits in the plain fights, as their fight is titled: room -> name. Elites, racks and the boss are not in it.
+var enemies: Dictionary[String, String] = {}
 ## The rooms that may be gone into now.
 var options: Array = []
 ## A room waits: the run stands in `current` and not before a choice.
@@ -44,6 +46,7 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 		if String(q["id"]) == st.site_id:
 			r.tier = int(q["tier"])
 	r.graph = graph_of(st)
+	r._read_enemies(st, s.ss.seam() if s.ss != null else FwSeamConfigData.shipped())
 	r.current = str(st.pos) if st.pos >= 0 else ""
 	for id in st.path:
 		r.visited.append(str(id))
@@ -72,6 +75,14 @@ func _put_door() -> void:
 	visited.push_front(DOOR)
 	if current == "":
 		current = DOOR
+
+
+func _read_enemies(st: StreetState, seam: FwSeamConfigData) -> void:
+	for n in st.nodes():
+		if n.type == StreetNodeState.T_FIGHT:
+			var data: FwEnemyData = FwContent.shared().enemies.get(FwStreetAdapter.enemy_for(n, seam))
+			if data != null:
+				enemies[str(n.id)] = data.display_name
 
 
 ## Each power is out while the site it hangs on is ours.

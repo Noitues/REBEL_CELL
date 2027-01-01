@@ -1,7 +1,7 @@
 class_name RaidBoardCard
 extends Button
-## A piece in hand as a small vinyl card: its glyph, its name, how many are left. Pressing it takes it in hand. The last one gone it peels off, and what
-## its glue has kept of it stays.
+## A piece in hand as a small vinyl card: its glyph, its name, how many are left. Pressing it takes it in hand. The last one gone it peels off, and its
+## outline stays.
 
 const SIZE := Vector2(86, 92)
 const RADIUS := 9
@@ -13,15 +13,14 @@ const PIP := Vector2(3.5, 10)
 ## Its glyph and its number stand so far along it (shares of its width).
 const GLYPH_AT := 0.34
 const COUNT_AT := 0.74
-## Peeling off takes so many seconds; it goes so far (px) and turns so much (radians). The glue that stays: so much of its light, so large each rest of paper, and where they are.
+## Peeling off takes so many seconds; it goes so far (px) and turns so much (radians). The outline that stays: so much of its light, so wide (px), so much of a corner
+## folded (px).
 const PEELS := 0.4
 const PEELS_TO := Vector2(34, -46)
 const PEELS_TURN := 0.5
-const GLUE := 0.2
-const REST := 8.0
-## They are so much fainter than the picture that was there.
-const REST_GLUE := 0.3
-const RESTS: Array[Vector2] = [Vector2(0.24, 0.13), Vector2(0.8, 0.86), Vector2(0.2, 0.82)]
+const SPENT := 0.42
+const SPENT_LINE := 2.0
+const FOLD := 20.0
 ## New pieces land one after another, so many seconds apart, each with a hop so high (px) and so long (seconds).
 const PIP_APART := 0.06
 const PIP_HOP := 6.0
@@ -125,7 +124,7 @@ func _draw() -> void:
 	var turn := deg_to_rad(TILT) * (1.0 if kind.length() % 2 == 0 else -0.7)  # stuck on by hand
 	draw_set_transform(size * 0.5 - (size * 0.5).rotated(turn), turn)
 	if _count < 1:
-		_glue()
+		_spent()
 		if _off >= PEELS:
 			return
 		var gone := _off / PEELS
@@ -139,28 +138,16 @@ func _draw() -> void:
 	_sticker(_count, off, lift)
 
 
-## What is left on the desk where the card was: the rests of its glue and the shade of its glyph.
-func _glue() -> void:
-	var tone := Color(Palette.STICKER_DIE_CUT, GLUE)
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(RADIUS)
-	sb.bg_color = Color(Palette.STICKER_DIE_CUT, GLUE * 0.35)
-	draw_style_box(sb, Rect2(Vector2.ZERO, size))
-	for i in RESTS.size():  # paper that has stuck
-		var at: Vector2 = RESTS[i] * size
-		var torn := PackedVector2Array()
-		for j in 9:
-			torn.append(at + Vector2.RIGHT.rotated(TAU * j / 9.0) * Vector2(REST * 1.5, REST * 0.7) * (0.55 + 0.6 * RaidBoardEffects.luck(i * 9 + j + kind.length())))
-		draw_colored_polygon(torn, Color(tone, GLUE * REST_GLUE))
-	var mid := size * Vector2(0.5, 0.46)
-	if kind == "WALL":
-		var bar := Rect2(mid - Vector2(GLYPH * 1.3, GLYPH * 0.5), Vector2(GLYPH * 2.6, GLYPH))
-		draw_rect(bar, tone, false, 2.0)
-		for i in 4:
-			var x := bar.position.x + bar.size.x * (i + 0.15) / 4.0
-			draw_line(Vector2(x + GLYPH * 0.4, bar.position.y), Vector2(x, bar.end.y), tone, 5.0)
-	else:
-		RaidBoardGlyphs.piece(self, kind, mid, GLYPH, tone)
+## What is left where the card was: its outline, the corner it was peeled off by folded over.
+func _spent() -> void:
+	var tone := Color(Palette.STICKER_DIE_CUT, SPENT)
+	var line := PackedVector2Array([Vector2(size.x - FOLD, 0), Vector2(size.x, FOLD)])
+	for q: Array in [[Vector2(size.x - RADIUS, size.y - RADIUS), 0.0], [Vector2(RADIUS, size.y - RADIUS), PI * 0.5], [Vector2(RADIUS, RADIUS), PI]]:
+		for i in 6:
+			line.append((q[0] as Vector2) + Vector2.RIGHT.rotated(float(q[1]) + PI * 0.5 * i / 5.0) * RADIUS)
+	line.append(line[0])
+	draw_polyline(line, tone, SPENT_LINE, true)
+	draw_colored_polygon(PackedVector2Array([line[0], line[1], Vector2(size.x - FOLD, FOLD)]), tone)
 
 
 ## The card as it lies there, saying `n`, `off` its colours, `lift` px off its place.

@@ -5,7 +5,7 @@ extends Node3D
 
 const BODY := preload("res://shaders/raid_board/raid_foam_body.gdshader")
 const DROP := preload("res://shaders/raid_board/raid_foam_drop.gdshader")
-const HEAPS := preload("res://assets/raid/foam/heaps.png")
+const HEAPS := "res://assets/raid/foam/heaps.png"  # read when it is drawn: a fresh checkout reads scripts before pictures
 ## Metres between the knots of the net.
 const KNOT := 2.4
 ## It reaches so far past its width at most (times that): the edge is torn, and wider on the map.
@@ -49,7 +49,7 @@ func _init(p_look: RaidBoardLookData, from: Vector2, road: PackedVector2Array, t
 	add_child(_body)
 	_sprinkle()
 	_lay(_shape.arrays())
-	mats[0].set_shader_parameter(&"heaps", HEAPS)
+	mats[0].set_shader_parameter(&"heaps", load(HEAPS))
 	tell(&"tone", look.foam_body)
 	tell(&"metre", look.metre)
 	tell(&"wide", look.foam_wide)

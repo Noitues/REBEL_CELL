@@ -11,6 +11,8 @@ const FAR_PX := 2560.0
 const LEAST := 1.0
 const AWAY := 8000.0
 const RIM := 0.2
+## The chevron's back is cut in so far (share of its length).
+const NOTCH := 0.26
 ## The bike's 8: how far its wheels stand from its middle, their radius (shares of the symbol's), points round each.
 const WHEEL_AT := 0.72
 const WHEEL_R := 0.8
@@ -73,18 +75,40 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 	return out
 
 
-## The point `shape` (px) on the edge of a symbol `r` big.
-static func tip(ci: CanvasItem, shape: PackedVector2Array, r: float, fill: Color) -> void:
-	outline(ci, shape, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
+## The chevron of the way `point` (px: its tip, two, and its foot, two): with a notch in its back, unless it is blunt.
+static func chevron(point: PackedVector2Array) -> PackedVector2Array:
+	var out := point.duplicate()
+	if point[0].distance_to(point[1]) < point[2].distance_to(point[3]) * 0.5:
+		out.insert(3, ((point[2] + point[3]) * 0.5).lerp((point[0] + point[1]) * 0.5, NOTCH))
+	return out
+
+
+## How far (px) from `at` along `d` the shape `ring` reaches, for something `half` wide to each side.
+static func reach(ring: PackedVector2Array, at: Vector2, d: Vector2, half: float) -> float:
+	var out := 0.0
+	for share: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		var from := at + d.orthogonal() * half * share
+		for i in ring.size():
+			var hit: Variant = Geometry2D.segment_intersects_segment(from, from + d * AWAY, ring[i], ring[(i + 1) % ring.size()])
+			if hit != null:
+				out = maxf(out, ((hit as Vector2) - at).dot(d))
+	return out
+
+
+## The chevron `point` (px) by a symbol `r` big. `dark`: its dark edge too.
+static func tip(ci: CanvasItem, point: PackedVector2Array, r: float, fill: Color, dark: bool = true) -> void:
+	var shape := chevron(point)
+	if dark:
+		outline(ci, shape, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
 	outline(ci, shape, Palette.STICKER_DIE_CUT, r * RIM)
 	ci.draw_colored_polygon(shape, fill)
 
 
-## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads). `point`: a piece of its edge (px) that says where it goes.
+## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads). `point`: the chevron beside it (px) that says where it goes.
 static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR, point: PackedVector2Array = PackedVector2Array()) -> void:
 	var ring := unit_shape(kind, at, r)
 	if not point.is_empty():
-		tip(ci, point, r, Palette.STICKER_DIE_CUT if hollow else fill)
+		outline(ci, chevron(point), Palette.VINYL_EXTRUDE, r * RIM * 3.0)
 	var under := PackedVector2Array()
 	for p in ring:
 		under.append(p + Vector2(0, r * 0.22))
@@ -95,6 +119,8 @@ static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Colo
 	outline(ci, ring, fill if hollow else Palette.STICKER_DIE_CUT, r * (HOLLOW_RIM if hollow else RIM))
 	if held.a > 0.0:
 		outline(ci, unit_shape(kind, at, r * 1.12), held, r * HELD_RIM)
+	if not point.is_empty():
+		tip(ci, point, r, fill, false)
 	if kind == "BIKE":
 		for side: float in [-1.0, 1.0]:
 			ci.draw_circle(at + Vector2(side * WHEEL_AT * r, 0), r * HUB, fill if hollow else Palette.VINYL_EXTRUDE, true, -1.0, true)

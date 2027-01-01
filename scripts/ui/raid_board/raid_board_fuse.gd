@@ -11,6 +11,13 @@ const HEART := 7.0
 const NEXT := 2.1
 const NEXT_AT := 2.5
 const EMBER := 6.0
+## The flame at the end of the stack: so many tongues, so wide all in all and so high over the foot of the bar (px), so many times that while it burns double.
+const TONGUES := 5
+const FLAME := Vector2(30, 44)
+const FLAME_FAST := 1.35
+## Behind it the ash of the sheets that are gone: a heap a sheet, so high (px, least and most), and so much of the last of them glows still.
+const ASH := Vector2(3, 11)
+const GLOWS := 5
 const BEAD := 4.0
 ## A burned page drops off the bar: how far (px), how large, for how long.
 const PAGE := Vector2(20, 27)
@@ -28,6 +35,11 @@ const SPARK_TO := Vector2(-46, -16)
 const SPARK_FALL := 60.0
 
 var _fire := Control.new()  # what burns, over the stack: it moves in every picture
+## The site they came for has fallen: what is not saved is broken. Until then every heart is whole.
+var lost := false:
+	set(on):
+		lost = on
+		queue_redraw()
 var _left := 0
 var _all := 1
 var _marks: Array = []
@@ -155,6 +167,7 @@ func _draw() -> void:
 	draw_rect(bar.grow(4), Color(Palette.NET_BG_OUTER, 0.85))
 	draw_rect(Rect2(bar.position, Vector2(x - bar.position.x, HEIGHT)), Palette.DESK_DARK)
 	var step := bar.size.x / _all
+	_ash(bar, x, step)
 	for i in _all:
 		var l := bar.position.x + step * i
 		if l + step <= x or i >= _all * _filled:
@@ -177,11 +190,11 @@ func _draw() -> void:
 		var saved := _left <= int(_marks[i])
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.VINYL_EXTRUDE, 4.0)
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.GAIN if saved else Palette.HARM, 2.0)
-		RaidBoardGlyphs.heart(self, Vector2(mx, HEIGHT + HEART * (NEXT_AT if i == next else 1.4)), HEART * (NEXT if i == next else 1.0), Palette.GAIN if saved else Palette.HARM, saved)
+		RaidBoardGlyphs.heart(self, Vector2(mx, HEIGHT + HEART * (NEXT_AT if i == next else 1.4)), HEART * (NEXT if i == next else 1.0), Palette.GAIN if saved else Palette.HARM, saved or not lost)
 	if _filled < 1.0:
 		return
 	var last := next == RaidBoardMarks.HEARTS and _left > 0
-	RaidBoardGlyphs.heart(self, Vector2(bar.end.x - HEART, HEIGHT + HEART * (NEXT_AT if last else 1.4)), HEART * (NEXT if last else 1.0), Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
+	RaidBoardGlyphs.heart(self, Vector2(bar.end.x - HEART, HEIGHT + HEART * (NEXT_AT if last else 1.4)), HEART * (NEXT if last else 1.0), Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0 or not lost)
 
 
 func _burn() -> void:
@@ -193,11 +206,7 @@ func _burn() -> void:
 		var up := maxf(0.0, 1.0 - _flare / FLARE_SECONDS)
 		if up > 0.0:
 			_flare_up(bar, x, up)
-		for i in 7:
-			var y := HEIGHT * (i + 0.5) / 7.0
-			var r := EMBER * (2.0 if _fast else 1.0) * (1.0 + up) * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
-			_fire.draw_circle(Vector2(x, y), r, Color(Palette.HEAT_FLAGGED, 0.55), true, -1.0, true)
-			_fire.draw_circle(Vector2(x + 1, y), r * 0.5, Palette.RESIST_GOLD, true, -1.0, true)
+		_flame(x, (FLAME_FAST if _fast else 1.0) * (1.0 + up * 0.4))
 	for i in _doubled:
 		var at := Vector2(x + (i - (_doubled - 1) * 0.5) * BEAD * 2.7, HEIGHT + BEAD * 2.6)
 		_fire.draw_circle(at, BEAD + 2.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
@@ -207,6 +216,35 @@ func _burn() -> void:
 			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)
 	var font := Palette.display()
 	_fire.draw_string(font, Vector2(0, HEIGHT + 2), str(ceili(_shown) if _pace > 0.0 else _left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
+
+
+## What the sheets left that are gone, up to the flame at `x`: torn heaps of ash, `step` px a sheet, the last ones still glowing at their edge.
+func _ash(bar: Rect2, x: float, step: float) -> void:
+	var n := ceili((x - bar.position.x) / step)
+	for i in n:
+		var l := bar.position.x + step * i
+		var wide := minf(step, x - l)
+		var high := lerpf(ASH.x, ASH.y, RaidBoardEffects.luck(i * 7 + 3))
+		var next := lerpf(ASH.x, ASH.y, RaidBoardEffects.luck(i * 7 + 10))
+		if wide < 0.5:
+			continue
+		draw_colored_polygon(PackedVector2Array([Vector2(l, HEIGHT), Vector2(l, HEIGHT - high), Vector2(l + wide * 0.5, HEIGHT - maxf(high, next) * 0.8), Vector2(l + wide, HEIGHT - next), Vector2(l + wide, HEIGHT)]), Palette.DISABLED if i % 3 > 0 else Palette.TEXT_LO)
+		if i >= n - GLOWS and _shown > 0.0:
+			draw_line(Vector2(l, HEIGHT - high), Vector2(l + wide, HEIGHT - next), Palette.HEAT_FLAGGED, 1.5, true)
+
+
+## The flame that eats the stack at `x`, `big` times as large: tongues from the foot of the bar, the middle one the highest, gold inside.
+func _flame(x: float, big: float) -> void:
+	_fire.draw_rect(Rect2(x - 1.0, 0, 4.0, HEIGHT), Palette.VINYL_INK)  # the scorched edge of the paper
+	for tone: Array in [[1.0, Palette.HEAT_FLAGGED], [0.55, Palette.RESIST_GOLD]]:
+		var s: float = tone[0]
+		for i in TONGUES:
+			var by := (i / float(TONGUES - 1) - 0.5)
+			var mid := x + by * FLAME.x * big * 0.8
+			var wide := FLAME.x / TONGUES * 1.1 * big * s
+			var high := FLAME.y * big * s * (1.0 - absf(by) * 1.1) * (0.88 + 0.12 * sin(_t * 9.0 + i * 2.3))
+			var lean := sin(_t * 6.0 + i) * 2.0
+			_fire.draw_colored_polygon(PackedVector2Array([Vector2(mid - wide, HEIGHT), Vector2(mid - wide * 0.8, HEIGHT - high * 0.45), Vector2(mid + lean, HEIGHT - high), Vector2(mid + wide * 0.75, HEIGHT - high * 0.4), Vector2(mid + wide, HEIGHT)]), tone[1])
 
 
 ## The match at the end of the stack: its light on the first sheets, tongues above it and one spark that flies off; `up` 1 to 0.

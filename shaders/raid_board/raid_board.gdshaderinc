@@ -108,6 +108,14 @@ float rb_noise(vec2 p) {
 	return mix(mix(rb_hash(i), rb_hash(i + vec2(1.0, 0.0)), f.x), mix(rb_hash(i + vec2(0.0, 1.0)), rb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// How light lies on the street at `p`: stretched towards the camera and torn into streaks where it is wet (`wet` 1), caught by the grain of the asphalt where
+// not. About 0 to 1, to be added to how strong it is there. `eye`: the way to the camera, flat, 1 long.
+float rb_broken(vec2 p, vec2 eye, float wet) {
+	float across = dot(p, vec2(-eye.y, eye.x)), along = dot(p, eye);
+	float streak = rb_noise(vec2(across * 3.1, along * 0.26)) * 0.62 + rb_noise(vec2(across * 1.3 + 4.0, along * 1.7)) * 0.38;
+	return mix(rb_noise(p * 5.0) * 0.45 + rb_noise(p * 1.3) * 0.3 + 0.12, streak, wet);
+}
+
 vec3 rb_fire(vec2 p, float time) {
 	float f = 0.0, torn = 0.72 + 0.56 * rb_noise(p * 0.55) + 0.18 * rb_noise(p * 1.9); // no round pools: the street breaks them up
 	for (int i = 0; i < SPOTS; i++) {
@@ -118,15 +126,22 @@ vec3 rb_fire(vec2 p, float time) {
 	return fire_color * mix(vec3(0.9, 0.62, 0.35), vec3(1.25, 1.1, 1.0), smoothstep(0.3, 0.9, f)) * band; // the further, the redder
 }
 
-// Ground of colour `c` at `p` with a fire by it: the night goes, and three ragged bands of its light come: yellow at the flames, orange, a dark red.
-vec3 rb_burning(vec3 c, vec2 p, float time) {
-	float f = 0.0, torn = 0.8 + 0.4 * rb_noise(p * 0.7) + 0.22 * rb_noise(p * 2.6);
+// Ground of colour `c` at `p` with a fire by it: the night goes, and its light comes, yellow at the flames, orange, a dark red, broken as the street breaks it.
+vec3 rb_burning(vec3 c, vec2 p, vec2 eye, float wet, float time) {
+	float f = 0.0, reach = 0.0, torn = 0.86 + 0.28 * rb_noise(p * 0.7);
 	for (int i = 0; i < SPOTS; i++) {
-		if (fire_spots[i].w > 0.0) f = max(f, fire_spots[i].w * exp(-3.2 * pow(distance(p, fire_spots[i].xy) * torn / fire_spots[i].z, 2.0)) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
+		if (fire_spots[i].w <= 0.0) continue;
+		vec2 o = p - fire_spots[i].xy;
+		float far = length(o) / fire_spots[i].z, along = dot(o, eye);
+		f = max(f, fire_spots[i].w * exp(-3.2 * far * far * torn * torn) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
+		reach = max(reach, fire_spots[i].w * exp(-0.7 * length(vec2(dot(o, vec2(-eye.y, eye.x)), along * (along > 0.0 ? 0.35 : 1.0))) / fire_spots[i].z)); // in the wet it is seen much farther
 	}
+	float broken = rb_broken(p, eye, wet);
+	f = max(f, 0.85 * wet * reach * smoothstep(0.46, 0.6, broken)); // but only in streaks
+	f += (broken - 0.5) * mix(0.2, 0.5, wet) * smoothstep(0.06, 0.3, f); // the wet draws it out, the rough scatters it: no bands
 	float grey = min(dot(c, vec3(0.3, 0.5, 0.2)), 0.16);
-	vec3 lit = f > 0.62 ? vec3(7.5, 2.9, 0.5) : (f > 0.34 ? vec3(4.2, 1.15, 0.16) : (f > 0.13 ? vec3(1.9, 0.5, 0.16) : vec3(0.0)));
-	return f > 0.13 ? c * 0.3 + grey * lit : c;
+	vec3 lit = mix(vec3(1.7, 0.42, 0.15), vec3(4.2, 1.15, 0.16), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
+	return mix(c, c * 0.3 + grey * lit, smoothstep(0.08, 0.2, f));
 }
 
 // Its flames in the wet of the road at `p`: broken streaks that run to the camera (`eye`: its way, flat, 1 long), hot only near them.
@@ -152,6 +167,17 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	}
 	f = f > 0.42 ? max(f, 0.7) : (f > 0.13 ? 0.34 : 0.0); // near, far, and the night
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
+}
+
+// And on the edges of who stands by it, farther than it lights the rest. `edge`: 0 where a face looks at the camera, 1 where it turns away.
+vec3 rb_fire_rim(vec3 at, vec3 way, float edge, float time) {
+	float f = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w <= 0.0) continue;
+		vec2 to = fire_spots[i].xy - at.xz;
+		f = max(f, fire_spots[i].w * exp(-0.45 * length(to) / fire_spots[i].z) * step(-0.1, dot(way, normalize(vec3(to.x, 0.12 * length(to), to.y)))));
+	}
+	return fire_color * vec3(1.0, 0.8, 0.5) * step(0.34, edge) * (f > 0.45 ? 1.0 : (f > 0.12 ? 0.6 : 0.0)) * (0.92 + 0.08 * sin(time * 9.0));
 }
 
 // That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).
@@ -218,6 +244,26 @@ vec3 rb_struck(vec3 at, vec3 way) {
 	float far = length(to) / strike.z * (0.84 + 0.32 * rb_noise(at.xz * 0.7 + at.y * 0.5));
 	float face = dot(way, normalize(vec3(to.x, 0.3 * length(to) + 0.5, to.y)));
 	return strike_color * strike.w * (far < 0.3 ? 1.0 : (far < 0.62 ? 0.55 : (far < 1.0 ? 0.22 : 0.0))) * (face > 0.2 ? 1.0 : 0.35);
+}
+
+// The light of a hit on the street: no round blotch. Bright only in the wet and near, a dull shimmer on the rough of it.
+vec3 rb_struck_street(vec2 p, vec2 eye, float wet) {
+	if (strike.w <= 0.0) return vec3(0.0);
+	vec2 o = p - strike.xy;
+	float along = dot(o, eye), across = dot(o, vec2(-eye.y, eye.x));
+	float near = 1.0 - length(vec2(across, along * (along > 0.0 ? mix(0.85, 0.5, wet) : 1.15))) / strike.z;
+	if (near <= 0.0) return vec3(0.0);
+	float shine = near * near * 1.1 + (rb_broken(p, eye, wet) - 0.5) * mix(0.5, 1.15, wet) * smoothstep(0.0, 0.35, near);
+	float hard = shine > 0.95 ? 1.0 : (shine > 0.6 ? 0.6 : (shine > 0.32 ? 0.3 : (shine > 0.14 ? 0.12 : 0.0)));
+	return strike_color * strike.w * mix(0.55 * near * near + 0.45 * hard, hard * 1.15, wet);
+}
+
+// And on the edges of what stands in it: it comes round them. `edge`: 0 where a face looks at the camera, 1 where it turns away.
+vec3 rb_struck_rim(vec3 at, vec3 way, float edge) {
+	if (strike.w <= 0.0) return vec3(0.0);
+	vec2 to = strike.xy - at.xz;
+	float far = length(to) / strike.z;
+	return strike_color * strike.w * step(far, 1.0) * (1.0 - far * 0.7) * step(0.52, edge) * step(-0.25, dot(way, normalize(vec3(to.x, 0.2, to.y))));
 }
 
 // What stands between the camera and the event at `open_at` (world x, z, reach; w = how far it is opened) is cut away there. Less than 0:
@@ -367,25 +413,31 @@ vec3 rb_quarter_stone(vec2 p, float one) {
 	return mix(mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)), quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
 }
 
-// The light on the city under the raid's map (RaidBoardFloor): red: near a street in play, green: round our places, blue: the site they come for in their last turn.
+// The light on the city under the raid's map (RaidBoardFloor): red: near a street in play or the site, green: round our places, blue: the site they come for in their last turn.
 uniform sampler2D floor_map : filter_linear, repeat_disable;
 uniform vec4 floor_box = vec4(0.0); // where it lies: x, z, how far (world units; z 0: there is none)
-uniform vec4 floor_strong = vec4(0.0); // how dark it is by a street in play, how light by us, how red at the end, and how that beats
+uniform vec4 floor_strong = vec4(0.0); // how dark it is away from the game, how light by us, how red at the end, and how that beats
+uniform float floor_play = 1.0; // so bright it is in the streets in play and round the site
+uniform float floor_last = 0.0; // so much less light all of it has in their last turn
 uniform vec3 floor_ours : source_color = vec3(0.78, 1.0, 0.1);
 uniform vec3 floor_alarm : source_color = vec3(1.0, 0.27, 0.2);
 
-// So much of the roofs' own colour is seen under the map at `p`: least by the streets in play.
-uniform float map_hues = 1.0;
+uniform vec4 floor_warm : source_color = vec4(1.0, 0.6, 0.27, 0.0); // the lamps in the streets in play, a: how strong
+
+// So much of the roofs' own colour is seen under the map at `p`: most by the streets in play (x), least away from them (y).
+uniform vec2 map_hues = vec2(1.0);
 float rb_hues(vec2 p) {
-	return floor_box.z <= 0.0 ? 0.0 : map_hues * (1.0 - texture(floor_map, (p - floor_box.xy) / floor_box.zw).r);
+	return floor_box.z <= 0.0 ? 0.0 : mix(map_hues.y, map_hues.x, min(texture(floor_map, (p - floor_box.xy) / floor_box.zw).r * 2.0, 1.0));
 }
 
 vec3 rb_floor(vec3 col, vec2 p, float time) {
 	if (floor_box.z <= 0.0) return col;
 	vec3 f = texture(floor_map, (p - floor_box.xy) / floor_box.zw).rgb;
-	float tone = dot(col, vec3(0.3, 0.5, 0.2));
-	col *= 1.0 - floor_strong.x * f.r * (1.0 - f.g);
-	return col + (floor_ours * f.g * floor_strong.y + floor_alarm * f.b * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.012 + tone * 2.0);
+	float tone = dot(col, vec3(0.3, 0.5, 0.2)), red = f.b * (1.0 - 0.8 * f.r); // clear of the streets in play: their pencil is red too
+	float near = min(f.r * 2.0, 1.0);
+	col *= mix(1.0 - floor_strong.x, floor_play, near) * (1.0 - floor_last);
+	col += floor_warm.rgb * floor_warm.a * f.r * f.r * (0.006 + tone * 0.8);
+	return col + (floor_ours * f.g * (1.0 - min(f.b * 1.6, 1.0)) * floor_strong.y + floor_alarm * red * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.004 + tone * 2.4);
 }
 
 // From above the lights of a city stand together: a few lively blocks, and dark between them.
