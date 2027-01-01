@@ -720,9 +720,11 @@ func _room(id: String) -> void:
 	var c: Color = RoomMaterial.rgb(_room_look["colors"][kind]) if what == null else what.key
 	var node := MeshInstance3D.new()
 	node.name = "room_" + id
-	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), c, _room_look, true, what != null)
+	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), c, _room_look, true, what != null or RoomWhat.form_of(kind) != &"")
 	if what != null:
 		RoomWindow.add(node.mesh, q, what, RoomMaterial.rgb(_room_look["prop"]))
+	elif RoomWhat.form_of(kind) != &"":
+		RoomWindow.add_thing(node.mesh, q, RoomWhat.form_of(kind), c)
 	node.material_override = _room_lit
 	(_holders[r["bld_uid"]] as Node3D).add_child(node)
 	rooms[id] = node

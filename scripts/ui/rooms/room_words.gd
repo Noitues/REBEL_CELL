@@ -194,6 +194,8 @@ func _word(id: String) -> VinylSticker:
 	var sign := _signs[id]
 	var options: Array = _overlay.state["options"]
 	var kind := _overlay.kind_name(id)
+	if kind == "fight" and not own.has(id) and not _overlay.lit_all and id != _overlay.focus and id != _overlay.selected and (names.has(id) or not _near()):
+		says_now = ""  # who waits there and the sword say it; the verb is for the one pointed at
 	var told := [says_now, String(names.get(id, "")) if _near() and not own.has(id) else "", options.find(id) + 1, float(_sides.get(id, -1.0)) < 0.0]
 	if told != [sign.word, sign.who, sign.number, sign.window_right] or sign.size == Vector2.ZERO:
 		sign.word = told[0]

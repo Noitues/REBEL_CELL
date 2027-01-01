@@ -42,10 +42,12 @@ const HANG := 0.35
 ## What one can go to only later has a smaller sign.
 const LATER := 0.84
 ## And while it is no choice its light is weaker.
+const DIM_GONE := 0.62  ## of a room that is behind us or closed
 const LATER_LIGHT := Color(0.60, 0.61, 0.68)
 ## Where we are is large while the whole run is seen: the token, the way we came and the ring, times as large.
 const HERE_LARGE := 1.3
-const WALKED_LARGE := 2.1
+const WALKED_LARGE := 1.0
+const OPTION_LARGE := 1.7
 ## How far round the last room's window the pencil goes, in shares of it.
 const LOOP_AIR := 1.32
 
@@ -217,9 +219,9 @@ func art_of_room(id: String) -> Texture2D:
 	return _art_of(kind_name(id), false)
 
 
-## Rooms that have no sign of their own: where we are stands the token, and what we have been in or can never go to any more says so by its window.
+## The room that has no sign of its own: where we are stands the token. What we have been in and what is closed keeps its sign, dim.
 func is_bare(id: String) -> bool:
-	return not lit_all and id != focus and (id == String(state["current"]) or _node_state(id) in [StreetRouteRules.STATE_WALKED, StreetRouteRules.STATE_CUT])
+	return not lit_all and id != focus and id == String(state["current"])
 
 
 ## The sticker's outer reach in px.
@@ -401,7 +403,7 @@ func _draw_links(kk: float, r: float) -> void:
 	for row: Dictionary in _collect_links(kk, r):
 		var style: Dictionary = row["style"]
 		var col: Color = row["color"]
-		var width: float = float(style["width"]) * kk * line_share * (lerpf(1.0, WALKED_LARGE, spread) if row["state"] == StreetRouteRules.LINK_WALKED else 1.0)
+		var width: float = float(style["width"]) * kk * line_share * lerpf(1.0, float({StreetRouteRules.LINK_WALKED: WALKED_LARGE, StreetRouteRules.LINK_OPTION: OPTION_LARGE}.get(row["state"], 1.0)), spread)
 		for run: PackedVector2Array in row["runs"]:
 			if float(style["glow"]) > 0.0:
 				draw_polyline(run, Color(col, GLOW_ALPHA * col.a), width * 3.0, true)
@@ -640,7 +642,7 @@ func _runs_clear(pts: PackedVector2Array, reach: float, blocks: Array[Rect2]) ->
 	for p in pts:
 		var bad := false
 		for id: String in _stick_px:
-			if worn.has(id) or is_bare(id) and id != String(state["current"]):
+			if worn.has(id):
 				continue
 			if (_stick_px[id] as Vector2).distance_to(p) < reach:
 				bad = true
@@ -726,10 +728,10 @@ func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
 	var dim := _dim_of(id)
 	var cut := r * (1.0 if st == StreetRouteRules.STATE_NEXT or id == focus else LATER)
 	var kind_id := kind_name(id)
-	var tex := _art_of(kind_id, st == StreetRouteRules.STATE_CUT)
+	var tex := _art_of(kind_id, false)
 	if tex != null:
 		var sz := Vector2(tex.get_width(), tex.get_height()) * (cut * 2.0 / maxf(1.0, float(tex.get_width())))
-		draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, Color(Palette.NO_TINT if st == StreetRouteRules.STATE_NEXT or id == focus or lit_all or branch.has(id) else LATER_LIGHT, 0.5 if st == StreetRouteRules.STATE_CUT else 1.0))
+		draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, Color(Palette.NO_TINT if st == StreetRouteRules.STATE_NEXT or id == focus or lit_all or branch.has(id) else LATER_LIGHT, DIM_GONE if st == StreetRouteRules.STATE_CUT or st == StreetRouteRules.STATE_WALKED else 1.0))
 	else:
 		_draw_d4(kind_id, p, cut, dim, kk)
 

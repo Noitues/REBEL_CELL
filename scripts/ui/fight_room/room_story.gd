@@ -42,8 +42,12 @@ const PANE_AT := 0.16
 const PANE_HIGH := 0.90
 const PANE_WIDE := 1.15
 ## The light in a cage: from, to (shares of its height), how strong. And the eyes of what is in it: [across from its middle, up, size] in shares of the cage.
-const CAGE_LIGHT: Array = [[0.0, 0.34, 1.25], [0.34, 0.62, 0.85], [0.62, 0.80, 0.42], [0.80, 1.0, 0.20]]
+const CAGE_LIGHT: Array = [[0.0, 0.16, 0.80], [0.16, 0.40, 0.50], [0.40, 0.74, 0.32], [0.74, 1.0, 0.16]]
 const CAGE_EYES: Array = [[-0.21, 0.665, 0.12], [0.08, 0.685, 0.16], [-0.05, 0.615, 0.06], [0.25, 0.64, 0.07]]
+## What sits in it: how much of the cage's height it may fill, how high it may be for the cage's breadth, and where its middle is.
+const CAGE_HOLDS := 0.94
+const CAGE_LONG := 1.9
+const CAGE_MID := 0.47
 ## Where it went: wet marks on the floor from the tank to the door, [x, z, size] (x and z in shares of half the wall and of the depth).
 const TRACKS: Array = [[-0.50, 0.50, 0.15], [-0.40, 0.36, 0.12], [-0.30, 0.42, 0.11], [-0.21, 0.27, 0.10], [-0.12, 0.32, 0.09], [-0.05, 0.16, 0.08]]
 
@@ -59,6 +63,8 @@ var _egg: Color
 var _key: Color
 var _layout := 0
 var _what := RoomWhat.TANKS
+var _form := &""
+var _body: Color
 var _mark := 0.0  # what is drawn now is part of the lit thing (`HERO`)
 
 
@@ -102,12 +108,14 @@ static func _new(kit: LockKit, what: RoomWhat, wall: Vector2, depth: float, prop
 	s._layout = what.layout
 	s._what = what.what
 	s._key = what.key
+	s._form = what.form
+	s._body = what.body
 	var look: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
 	s._kit = kit
 	s._wall = wall
 	s._depth = depth
 	s._prop = prop
-	s._glow = RoomMaterial.rgb(look["glow"])
+	s._glow = what.key if what.what == RoomWhat.TANKS else RoomMaterial.rgb(look["glow"])
 	s._cloth = RoomMaterial.rgb(look["cloth"])
 	s._strap = RoomMaterial.rgb(look["strap"])
 	s._frost = RoomMaterial.rgb(look["frost"])
@@ -121,9 +129,9 @@ func _spot(side: float, out: float, z: float) -> Vector3:
 
 
 func _tanks() -> void:
-	var r := _wall.x * 0.095
+	var r := _wall.x * 0.072  # beside the wheel, not over it, from the moment the door is shut
 	var tall := _wall.y * 0.70
-	var gone := _spot(-1.0, r * 1.15, _depth * 0.30)
+	var gone := _spot(-1.0, r * 1.05, _depth * 0.30)
 	_tank_ends(gone, r, tall)
 	_burst(gone, r * 0.92, r * 0.5, tall)
 	_pool(gone + Vector3(r * 0.5, 0.012, r * 0.9), r * 2.0, _glow)
@@ -390,12 +398,16 @@ func _egg_wide(k: float) -> float:
 func _hero(foot: Vector3, wide: float, high: float) -> void:
 	_mark = HERO
 	var from := _kit.count()
-	match _what:
-		RoomWhat.SAMPLES: _hero_samples(foot, wide, high)
-		RoomWhat.CAGE: _hero_cage(foot, wide, high)
-		RoomWhat.LOCKERS: _hero_locker(foot, wide, high)
-		RoomWhat.EGGS: _hero_eggs(foot, wide, high)
-		_: _hero_tank(foot, wide, high)
+	if _what == RoomWhat.CAGE:
+		_hero_cage(foot, wide, high)
+	elif _form != &"":
+		RoomFoe.draw(_kit, _form, foot, wide, high, _body, HERO)
+	elif _what == RoomWhat.LOCKERS:
+		_hero_locker(foot, wide, high)
+	elif _what == RoomWhat.EGGS:
+		_hero_eggs(foot, wide, high)
+	else:
+		_hero_tank(foot, wide, high)
 	_kit.lay_over(from, HERO, foot, wide, high)
 	_mark = 0.0
 
@@ -461,15 +473,11 @@ func _hero_locker(foot: Vector3, wide: float, high: float) -> void:
 func _hero_cage(foot: Vector3, wide: float, high: float) -> void:
 	for band: Array in CAGE_LIGHT:  # lit from below: the words of a fight lie over its upper end
 		_flat(_square(foot + Vector3(0.0, high * (float(band[0]) + float(band[1])) * 0.5, -0.05), wide, high * (float(band[1]) - float(band[0]))), _key * float(band[2]))
-	var own := _glow
-	_glow = _key
-	_worm(foot + Vector3(0.0, high * 0.47, 0.0), wide * 0.80, minf(high / wide * 0.80, 2.05))
-	_glow = own
-	for e: Array in CAGE_EYES:
-		var at := foot + Vector3(float(e[0]) * wide, float(e[1]) * high, 0.05)
-		var s := float(e[2]) * wide
-		_flat([at + Vector3(-s, s * 0.35, 0.0), at + Vector3(0.0, -s * 0.45, 0.0), at + Vector3(s, 0.0, 0.0), at + Vector3(0.0, s * 0.5, 0.0)], Palette.NOIR_WIN_WARM_HI * 1.3)
-		_flat([at + Vector3(-s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.10, s * 0.44, 0.005), at + Vector3(-s * 0.10, s * 0.44, 0.005)], _key * 0.10)
+	if _form != &"":
+		var tall := minf(high * CAGE_HOLDS, wide * CAGE_LONG)
+		RoomFoe.draw(_kit, _form, foot + Vector3(0.0, high * CAGE_MID - tall * 0.5, -0.04), wide * 0.92, tall, _body, HERO)
+	else:
+		_coiled(foot, wide, high)
 	for y: float in [0.015, 0.985]:
 		_kit.box(foot + Vector3.UP * y * high, Vector3(wide * 1.06, minf(high * 0.05, wide * 0.10), 0.16), _prop * 1.6, PROP)
 	for i in 7:
@@ -483,23 +491,22 @@ func _hero_cage(foot: Vector3, wide: float, high: float) -> void:
 		_beam(at + Vector3(bend, 0.0, 0.0), high * 0.46, high * 0.97, -bend, wide)
 
 
-## A rack of glowing samples, two of them gone.
-func _hero_samples(foot: Vector3, wide: float, high: float) -> void:
-	_kit.box(foot + Vector3(0.0, high * 0.5, -0.08), Vector3(wide, high, 0.12), _prop, PROP)
-	for row in 3:
-		_kit.box(foot + Vector3(0.0, high * (0.03 + row * 0.32), 0.05), Vector3(wide, high * 0.05, 0.14), _prop * 1.8, PROP)
-		for col in 5:
-			var mid := foot + Vector3((col - 2.0) * wide * 0.185, high * (0.19 + row * 0.32), 0.02)
-			if (col + row * 4) % 7 == 3:
-				continue
-			_flat(_square(mid, wide * 0.115, high * 0.23), _key * (0.75 + 0.35 * ((col * 5 + row * 3) % 4) / 3.0))
-			_flat(_square(mid + Vector3(-wide * 0.03, 0.0, 0.004), wide * 0.02, high * 0.19), _key.lerp(Palette.NO_TINT, 0.7) * 1.2)
-			_flat(_square(mid + Vector3(0.0, high * 0.105, 0.006), wide * 0.115, high * 0.03), _key.lerp(Palette.NO_TINT, 0.4))
+## LIFE SUPPORT: it lies coiled up on itself and looks at us.
+func _coiled(foot: Vector3, wide: float, high: float) -> void:
+	var own := _glow
+	_glow = _body
+	_worm(foot + Vector3(0.0, high * 0.47, 0.0), wide * 0.80, minf(high / wide * 0.66, 1.75))
+	_glow = own
+	for e: Array in CAGE_EYES:
+		var at := foot + Vector3(float(e[0]) * wide, float(e[1]) * high, 0.05)
+		var s := float(e[2]) * wide
+		_flat([at + Vector3(-s, s * 0.35, 0.0), at + Vector3(0.0, -s * 0.45, 0.0), at + Vector3(s, 0.0, 0.0), at + Vector3(0.0, s * 0.5, 0.0)], Palette.NOIR_WIN_WARM_HI * 1.3)
+		_flat([at + Vector3(-s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.10, s * 0.44, 0.005), at + Vector3(-s * 0.10, s * 0.44, 0.005)], _key * 0.10)
 
 
 ## A thick dark bar with light on one edge, from `low` to `high`, its top `lean` to the right of its foot; `wide` the thing it is of.
 func _beam(at: Vector3, low: float, high: float, lean: float, wide: float) -> void:
-	var w := wide * 0.024
+	var w := wide * 0.014
 	_flat([at + Vector3(-w, low, 0), at + Vector3(w, low, 0), at + Vector3(w + lean, high, 0), at + Vector3(-w + lean, high, 0)], _prop * 0.6)
 	_flat([at + Vector3(w * 0.5, low, 0.004), at + Vector3(w, low, 0.004), at + Vector3(w + lean, high, 0.004), at + Vector3(w * 0.5 + lean, high, 0.004)], _key.lerp(Palette.NO_TINT, 0.3))
 

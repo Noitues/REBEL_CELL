@@ -10,6 +10,7 @@ const GAP := 0.16
 const TALL := 1.36
 const NAME := 0.52  ## the name's lettering, and how much height it adds
 const NAME_TALL := 0.66
+const ALONE := 0.72  ## the name's lettering where no word stands over it
 const INK := 0.13  ## the ink round the word's letters
 
 var letters := 42.0
@@ -29,7 +30,9 @@ func _init() -> void:
 ## What a sticker with this face needs (px), its paper edge with it.
 func body() -> Vector2:
 	var wide := maxf(_wide(word, letters), _wide(who, letters * NAME) if who != "" else 0.0)
-	return Vector2(wide + letters * (GAP * 2.0 + (ICON if icon != null else 0.0) + (TILE + GAP if number > 0 else 0.0)), letters * (TALL + (NAME_TALL if who != "" else 0.0))) \
+	if word == "" and who != "":
+		wide = _wide(who, letters * ALONE)
+	return Vector2(wide + letters * (GAP * 2.0 + (ICON if icon != null else 0.0) + (TILE + GAP if number > 0 else 0.0)), letters * (TALL + (NAME_TALL if who != "" and word != "" else 0.0))) \
 		+ Vector2.ONE * letters * EDGE * 2.0
 
 
@@ -53,7 +56,9 @@ func _draw() -> void:
 		x += letters * (TILE + GAP)
 	var room := size.x - x - letters * GAP - (icon_wide if window_right else 0.0)
 	_say(font, word, Vector2(x + room * 0.5, letters * TALL * 0.5), letters, colour, letters * INK)
-	if who != "":
+	if who != "" and word == "":
+		_say(font, who, Vector2(x + room * 0.5, letters * TALL * 0.5), letters * ALONE, Palette.INK, 0.0)
+	elif who != "":
 		_say(font, who, Vector2(x + room * 0.5, letters * (TALL + NAME_TALL * 0.38)), letters * NAME, Palette.INK, 0.0)
 
 
