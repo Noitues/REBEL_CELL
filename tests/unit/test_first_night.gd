@@ -106,3 +106,13 @@ func test_start_leads_into_it_only_for_a_campaign_that_waits() -> void:
 	assert_true(_view.pick_site(11), "the city is the player's")
 	_city()
 	assert_false(FirstNight.waits, "once")
+
+
+func test_an_arrow_to_a_place_runs_over_no_name() -> void:
+	_night = autofree(FirstNight.new())
+	var home := Vector2(658, 552)
+	for to: Vector2 in [Vector2(495, 455), Vector2(448, 583), Vector2(720, 640), Vector2(745, 440)]:
+		var name_box := Rect2(to + Vector2(24, -20), Vector2(90, 44))
+		var way := _night._way(home, to, [name_box] as Array[Rect2])
+		assert_false(Array(way).any(func(p: Vector2) -> bool: return name_box.has_point(p)), "to %s" % to)
+		assert_lt(way[12].distance_to(to), 40.0, "and ends at the coin")
