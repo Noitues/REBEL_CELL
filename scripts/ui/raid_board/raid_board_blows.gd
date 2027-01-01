@@ -9,7 +9,7 @@ const DENTS := 3
 
 var look: RaidBoardLookData
 var debris: RaidBoardDebris
-var _dents: Dictionary = {}  # unit id -> [{at, way: in its own model's space, t, force}], the last DENTS
+var _dents: Dictionary = {}  # unit id -> [{part: of its model, at, way: in that part's space, t, force}], the last DENTS
 var _gives: Dictionary = {}  # unit id -> {way: city, t, force}
 
 
@@ -32,7 +32,9 @@ func strike(id: int, model: Node3D, at: Vector3, way: Vector3, force: float, giv
 	if not _dents.has(id):
 		_dents[id] = []
 	var had: Array = _dents[id]
-	had.append({"at": _on_hull(model, own * at), "way": (own.basis * along).normalized(), "t": 0.0, "force": force, "burns": burns})
+	var hull := _on_hull(model, own * at)
+	var part: Node3D = hull["part"]
+	had.append({"part": part, "at": hull["at"], "way": (part.global_transform.basis.inverse() * along).normalized(), "t": 0.0, "force": force, "burns": burns})
 	if had.size() > DENTS:
 		had.pop_front()
 	if gives:
@@ -48,18 +50,19 @@ func strike(id: int, model: Node3D, at: Vector3, way: Vector3, force: float, giv
 	debris.sparks(at, int(look.number(&"BLOW_SPARKS") * force), off, look.number(&"BLOW_FAN"))
 
 
-## The point of its hull nearest to `p` (both in the space of `model`): a blow never lands beside it, nor on a leg or a wheel.
-static func _on_hull(model: Node3D, p: Vector3) -> Vector3:
-	var best := p
+## The point of its hull nearest to `p` (in the space of `model`), as {part, at: in the space of that part, so that it goes with it as the machine bends}:
+## a blow never lands beside it, nor on a leg or a wheel.
+static func _on_hull(model: Node3D, p: Vector3) -> Dictionary:
+	var best := {"part": model, "at": p}
 	var least := INF
 	for part in model.get_children():
 		if not part is MeshInstance3D or part.name == &"aerial" or RaidBoardRig.NOT_ON_BODY.any(func(n: String) -> bool: return String(part.name).begins_with(n)):
 			continue
 		for v in (part as MeshInstance3D).mesh.get_faces():
-			var at := (part as MeshInstance3D).transform * v
-			if at.distance_squared_to(p) < least:
-				least = at.distance_squared_to(p)
-				best = at
+			var far := ((part as MeshInstance3D).transform * v).distance_squared_to(p)
+			if far < least:
+				least = far
+				best = {"part": part, "at": v}
 	return best
 
 
@@ -104,8 +107,8 @@ func paint(id: int, model: Node3D, mat: ShaderMaterial) -> void:
 		return
 	var at := PackedVector4Array()
 	var ways := PackedVector4Array()
-	var stands := model.global_transform
 	for q: Dictionary in _dents.get(id, []):
+		var stands := (q["part"] as Node3D).global_transform if is_instance_valid(q["part"]) else model.global_transform
 		var p := stands * (q["at"] as Vector3)
 		var way := (stands.basis * (q["way"] as Vector3)).normalized() * _high() * look.number(&"BLOW_DEEP") * float(q["force"])
 		at.append(Vector4(p.x, p.y, p.z, _high() * look.number(&"BLOW_DENT") * lerpf(0.7, 1.0, q["force"])))

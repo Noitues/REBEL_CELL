@@ -140,7 +140,7 @@ func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
 	mat.set_shader_parameter(&"age", DUST_AT)
-	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds})  # it is there with the blow
+	_clouds.append({"node": node, "mat": mat, "t": DUST_AT * look.dust_seconds, "stands": flat})  # it is there with the blow
 
 
 ## A light on the street where something heavy lands or fire takes hold at world point `at`, for a moment. With `to` (the way to the camera, 1 long) it stands
@@ -373,7 +373,7 @@ func advance(delta: float) -> void:
 			_splashes.erase(crown)
 			crown.queue_free()
 	for q in _flashes:
-		q["t"] += delta * pace(q, float(q["t"]) / FLASHING)
+		q["t"] += delta * (look.flash_goes if still else 1.0)  # short and bright: under the name what it did is seen, not it
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / FLASHING)
 		if float(q["t"]) >= FLASHING:
 			(q["node"] as Node).queue_free()
@@ -385,7 +385,7 @@ func advance(delta: float) -> void:
 			(q["node"] as Node).queue_free()
 	_showers = _showers.filter(func(q: Dictionary) -> bool: return float(q["t"]) < SPARKING)
 	for q in _clouds:
-		q["t"] += delta
+		q["t"] += delta * (look.peak_pace if still and q["stands"] else 1.0)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / look.dust_seconds)
 		if float(q["t"]) >= look.dust_seconds:
 			(q["node"] as Node).queue_free()
