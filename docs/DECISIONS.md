@@ -22579,7 +22579,7 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 ## 2027-01-01: The page of a fight is made while the camera flies in (group end)
 - It was built, filled and drawn for the first time in the one picture in which it was due (118 to 153 ms here). `FightPageAhead` makes it in about ten pieces, one in a picture, as soon as the way into the room begins; it lies in its frame unseen and deaf until `BGame._show_fw` takes it. Who comes earlier (a press that skips the way) gets the rest done at once; with reduced effects nothing is made ahead.
 - The guide of the first fight begins to speak only when the page is shown.
-- The pen on the ring takes its width from the scale at which it is laid. The first ring of a fight has always been laid before the page was fitted to the window, and is so here too: the picture is the same. In any window other than 1920 x 1080 every later ring has a thinner pen than the first; that was so before and is not touched.
+- The pen on the ring takes its width from the scale at which it is laid. The first ring of a fight was laid before the page was fitted to the window and had a thicker pen than every later one (ruled alike the same day, below).
 - The end stamp's shader is made once, not three times for every fight.
 
 ## 2027-01-01: Batch 34 (orchestrator)
@@ -22589,3 +22589,7 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **A fight saved in its middle** opens even when its rules have changed since, perhaps with other numbers; refusing the save would be worse.
 - **The start that loads on a thread stays off** (`city_first`): without a card the city comes 18 s sooner and the words 29 s later. `python tools/start_minute.py` on the designer's computer decides.
 - Blind pairs: a newcomer's first hour 11 of 11. The contact of traps (hold, clock) won 8 of 12 and 9 of 14 and waits for batch 35: what lost is mended first. Damage never looks like a wound: no round hole with a glowing rim.
+## 2027-01-01: One pen for every ring of a fight, and the ring on the door is made piece after piece (group end)
+- Ruled by the orchestrator: the arrows on a fight's first ring are as wide as on the later ones, at every window size. `GreasePencilMark.laid_at` fixes the scale a mark is laid for; the ring's marks are laid as on the fitted page. The first ring and the ring on the door had the thicker pen in every window (the canvas is always 1280 x 720); later rings are unchanged.
+- The ring that comes onto a room's door was built and drawn in one picture (124 to 145 ms here). `RingPicture.bit_by_bit` makes it over several, beginning while the workers still paint its wedges, and gives it to the door when its numbers are sprayed: the door never shows a ring that changes. `RingPicture.of` still makes one at once where nobody can wait.
+- What is made ahead (this ring, the fight's page) takes one piece in a picture and more up to 8 ms, up to 20 ms when the pictures are slow anyway.

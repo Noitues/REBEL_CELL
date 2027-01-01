@@ -64,6 +64,7 @@ func _add_mark(pts: PackedVector2Array, colour: Color, width_px: float, seed_: i
 	m.seed = WAX_SEED_BASE + seed_
 	m.dashed = dashed
 	m.wax_alpha = alpha * GreasePencilMark.WAX_ALPHA
+	m.laid_at = 1.0  # the kit's own canvas: as on the fitted page, whatever the window, and on a door
 	add_child(m)
 	var kit_w: float = m.width() / GreasePencilMark.BOARD_TO_CANVAS
 	m.width_share = width_px / maxf(kit_w, 0.01)

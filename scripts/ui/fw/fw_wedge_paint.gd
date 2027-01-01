@@ -337,6 +337,11 @@ static func _mist(type_: String) -> Texture2D:
 	return _mists[type_]
 
 
+## The blurred icon of a type, made now if it is not there yet.
+static func make_mist(type_: String) -> void:
+	_mist(type_)
+
+
 ## Starts to work out the blurred icon of a type, once.
 static func mist_ahead(type_: String) -> void:
 	if _mists.has(type_) or _mist_jobs.has(type_):

@@ -36,6 +36,8 @@ var _r1: float = 372.0
 ## needles stay put), and the share every drip is drawn to (the fresh drips grow after the spin). 0 / 1 at rest.
 var spin_deg: float = 0.0
 var drip_k: float = 1.0
+var _todo: Array[Callable] = []   ## what is left of `begin_model`
+var _painted_last := 0  ## so many pieces at its end need the paint of the wedges
 var _parts: FwWheelParts = null   ## what stands on the wedges, piece by piece; made when a turn begins
 ## No ground of its own: the wheel hangs in a room that is seen round it.
 var clear := false:
@@ -63,15 +65,88 @@ func build_model(model: Dictionary, p_name: String = "live") -> bool:
 	return _build_from_state()
 
 
+## `build_model` for a wheel that is not in the tree yet, piece after piece: `next_piece` does one, and everything its first drawing needs is made by then.
+func begin_model(model: Dictionary, p_name: String) -> void:
+	still_name = p_name
+	state = model
+	layer_source = "gen"
+	_painted_last = 0
+	_todo = FwSprayStage.pieces()
+	_todo.append(FwKnockHalo.sprite)
+	_todo.append(_generate_first)
+
+
+## Does one piece of what `begin_model` began. False: that was the last one.
+func next_piece() -> bool:
+	(_todo.pop_front() as Callable).call()
+	return not _todo.is_empty()
+
+
+## True when the next piece needs the paint of the wedges and the workers are still at it.
+func waits_for_paint() -> bool:
+	return _todo.size() <= _painted_last and not FwWedgeStore.is_ready(state)
+
+
+func _generate_first() -> void:
+	_generate_layers()
+	for rel in _drawn_rels():
+		_todo.append(_read_layer.bind(rel))
+	_todo.append(_setup_spray)
+	var before := _todo.size()
+	for w in FwWedgeStore.ours(state):
+		_todo.append(FwWedgePaint.make_mist.bind(String(w["type"])))
+	_todo.append_array([_lay_paint, _lay_over] as Array[Callable])
+	_painted_last = _todo.size() - before
+
+
+func _read_layer(rel: String) -> void:
+	FwKit.svg_texture(rel)
+	FwSvgText.items_at(rel)
+
+
+## The layers that are drawn of this wheel at rest (as `_draw` takes them), and what its stencil sprays.
+func _drawn_rels() -> PackedStringArray:
+	var out := PackedStringArray()
+	var at := "vector/wheel/%s/" % still_name
+	var sprayed := FwSprayStage.enabled and int(_spray_reg.get("count", 0)) > 0
+	var roles: Array[String] = ["wheel_base", "wedge_ink_crisp" if sprayed else "wedge_ink", "hub", "wedge_st", "needles", "forecast_glyphs"]
+	if not clear:
+		roles.append("backdrop")
+	for w: Dictionary in state.get("wedges", []):
+		if String(w["side"]) != "ours":
+			roles.append("wedge_paper_%02d" % int(w["index"]))
+	for role in roles:
+		out.append(at + role + ".svg")
+	if sprayed:
+		out.append_array(PackedStringArray(_spray_reg["spray"] as Array))
+	return PackedStringArray(Array(out).filter(func(rel: String) -> bool: return FwKit.generated.has(rel)))
+
+
+## True when its numbers are sprayed, or it has none to spray; never without a picture (headless).
+func is_sprayed() -> bool:
+	return _spray_crisp_rel == "" or _spray == null or _spray.is_ready()
+
+
 func _build_from_state() -> bool:
-	_parts = null
+	_todo.clear()
 	_generate_layers()
 	_setup_spray()
+	_lay_paint()
+	_lay_over()
+	return true
+
+
+func _lay_paint() -> void:
+	_parts = null
 	var g: Dictionary = state.get("geometry", {})
 	_centre = Vector2(float(g.get("cx", 960)), float(g.get("cy", 468)))
 	_r0 = float(g.get("R0", 146))
 	_r1 = float(g.get("R1", 372))
 	_assemble_wedges()
+
+
+## What lies over the paint: the pen, its words, the lights.
+func _lay_over() -> void:
 	size = Vector2(1920, 1080)
 	for old: Node in _overlay_nodes:
 		old.queue_free()
@@ -97,7 +172,6 @@ func _build_from_state() -> bool:
 	_add_placements("sendit_fx_top", false)
 	_add_placements("sendit_fx_top_add", true)
 	queue_redraw()
-	return true
 
 
 ## Rebuilds the bake / under-splat / drip lists from the per-wedge cache. A wedge is baked only when its key (angle, type, seed) is new
