@@ -155,6 +155,10 @@ func dark_done(n: int) -> void:
 		_darks[n] = ALL
 
 
+## The signs at this corner are not seen from the street: they would stand before what happens there. -1: none.
+var unseen := -1
+
+
 ## Moves everything on; `near` = how close the camera is (0 the map, 1 the street).
 func advance(delta: float, near: float) -> void:
 	for n: int in _darks:
@@ -163,6 +167,7 @@ func advance(delta: float, near: float) -> void:
 		var q: Dictionary = _signs[key]
 		q["t"] = clampf(float(q["t"]) + (-delta if q["dying"] else delta), -look.hit_hold, POP)
 		_grow(q)
+		(q["node"] as Node3D).visible = near < 0.3 or int(q["at"]) != unseen
 		if q["dying"] and float(q["t"]) <= 0.0:
 			(q["node"] as Node).queue_free()
 			_signs.erase(key)

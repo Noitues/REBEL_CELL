@@ -19,10 +19,10 @@ signal person_opened(person: int)
 ## The market is asked for, which is not in the hand (`CityHand.only_people`).
 signal market_pressed
 
-const GO := "JACK IN" # TR
-const PULL_OUT := "PULL OUT  +%d HEAT" # TR
+const GO := "JACK IN"
+const PULL_OUT := "PULL OUT  +%d HEAT"
 const CALL_BACK := "CALL BACK"
-const LOCKED := "HERE UNTIL AFTER THE NEXT RAID" # TR
+const LOCKED := "HERE UNTIL AFTER THE NEXT RAID"
 const NOBODY := CityViewChoice.NOBODY
 
 ## While true somebody else plays the news: the view leaves the fronts and the tower on `stage` alone.
@@ -64,6 +64,9 @@ var _wakes: Dictionary = {}  # district -> where its waking starts (metres)
 var _down_at := Vector2.ZERO
 var _route_of := CityViewModel.NOWHERE
 var _dashes: Array[PackedVector2Array] = []
+var _leads: Array[PackedVector2Array] = []
+var _lead_to := Vector2.INF
+var _lead_way := PackedVector2Array()
 var _alarmed := CityViewModel.NOWHERE  # the place whose raid has been announced
 var _cut_at := Vector3.ZERO  # where the camera stood when the dashes were laid
 var _tip := ""
@@ -136,7 +139,7 @@ func show_model(p_model: CityViewModel, by: String = "") -> void:
 		moves.go("heat", model.heat, look.gain_seconds)
 		moves.go("money", model.money, look.gain_seconds, look.buy_seconds)
 		if by == "repair" and model.health > before.health:
-			hand.fly_good(by, marks.px(CityViewModel.HOME), _mended)
+			hand.fly_good(by, marks.spot(CityViewModel.HOME), _mended)
 		else:
 			marks.health = model.health
 		if by == "recruit" and choice.market:
@@ -238,7 +241,8 @@ func _instant() -> bool:
 ## The camera, the lights, the name, the Heat line and their raid go to what is chosen now.
 func _follow(seconds: float) -> void:
 	moves.instant = _instant()
-	var far := not _raid().is_empty()
+	var raid := _raid()
+	var far := not raid.is_empty() and (int(raid["to"]) != choice.site or not (raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty())  # what is told of it lies elsewhere
 	_from = _pose if _pose != Vector3.ZERO else _rest
 	_to = _rest if choice.site == CityViewModel.NOWHERE or far else stage.leaned(_rest, choice.site)
 	if marks.picked != choice.site:
@@ -260,7 +264,7 @@ func _follow(seconds: float) -> void:
 	_route_of = CityViewModel.NOWHERE
 	marks.hit = CityViewModel.NOWHERE
 	_preview(model.free[choice.site]["heat"] if choice.site != CityViewModel.NOWHERE else 0)
-	if far:
+	if not raid.is_empty():
 		moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x, maxf(look.raid_after.x, seconds))
 	if choice.site != CityViewModel.NOWHERE:
 		moves.go("name", 1.0, 0.01, look.name_after)
@@ -309,8 +313,9 @@ func _light() -> void:
 		if id == marks.hot:
 			k = look.lamp_hot
 		moves.go("lamp%d" % id, k, 0.1)
-	var dark := look.raid_dark if not _raid().is_empty() else look.finale_dark if model.finale() else 0.0
+	var dark := look.raid_dark if not _raid().is_empty() else 0.0
 	moves.go("dark", maxf(dark, look.market_dark if choice.market else 0.0), look.dark_seconds)
+	moves.go("outside", look.raid_outside if not model.raid.is_empty() else look.finale_outside if model.finale() else 0.0, look.dark_seconds)
 	_dirty = true
 
 
@@ -321,6 +326,8 @@ func _raid() -> Dictionary:
 
 ## The way of the raid at hand is known now: it is drawn from its start.
 func draw_way_again() -> void:
+	_rest = stage.rest(model)  # where they start comes into the picture
+	_follow(look.shift_seconds)
 	_route_of = CityViewModel.NOWHERE
 	moves.put("raid", 0.0)
 	moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x)
@@ -350,7 +357,7 @@ func _process(dt: float) -> void:
 
 ## Our HQ is nearly down: its sign turns red and pink again and again, slower than the flash limit; with reduced motion it is red.
 func _flicker(dt: float) -> void:
-	var low := marks.health <= look.home_low
+	var low := marks.hurt()
 	_beat = fmod(_beat + dt, look.home_flicker.x + look.home_flicker.y) if low and not _instant() else 0.0
 	var red := low and _beat < look.home_flicker.x
 	if red != marks.home_red:
@@ -382,6 +389,7 @@ func _apply() -> void:
 	_lamps()
 	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
 	stage.set_hush(moves.at("dark"))
+	stage.set_outside(moves.at("outside"))
 	line.heat = moves.at("heat")
 	line.lines = model.lines
 	line.drawn = 1.0 if pulling != NOBODY else moves.at("heat+")
@@ -505,6 +513,7 @@ func _draw_plan() -> void:
 			_cut_at = _pose
 			_route_of = int(raid["to"])
 			_dashes = _cut(raid.get("way", PackedVector2Array()), marks.px(_route_of))
+			_leads = _lead(raid.get("way", PackedVector2Array()))
 		var n := ceili(share * _dashes.size())
 		for i in n:
 			var dash: Array[PackedVector2Array] = [_dashes[i]]
@@ -515,7 +524,7 @@ func _draw_plan() -> void:
 			_pencil.circle("hit", marks.px(int(raid["to"])), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
 	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
 		if model.goods[hand.hot]["do"] == "repair":
-			_pencil.circle("aim", marks.px(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
+			_pencil.circle("aim", marks.spot(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 		elif model.goods[hand.hot]["do"] == "recruit":
 			_pencil.circle("aim", hand._tab(0).get_center(), Vector2(30, 19), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 	if marks.why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
@@ -579,8 +588,22 @@ func _why_not_hot() -> String:
 	return model.too_far(model.in_hand()[hand.hot], choice.site)
 
 
+## From their HQ along the streets, round our ground and off the way they take from there, to where the raid at hand starts, as dashes on the screen: they are seen to come from there.
+func _lead(way: PackedVector2Array) -> Array[PackedVector2Array]:
+	var none: Array[PackedVector2Array] = []
+	if way.is_empty() or way[0].distance_to(stage.at(CityViewModel.THEIRS)) < look.lead_from:
+		return none
+	if _lead_to != way[0]:
+		_lead_to = way[0]
+		_lead_way = CityWays.along(CityMeshes.of_session().borrow_far().city, stage.at(CityViewModel.THEIRS), way[0], func(p: Vector2) -> bool:
+			return stage.whose(p) in model.ours or (p.distance_to(way[0]) > look.lead_clear and Array(way).any(func(q: Vector2) -> bool: return q.distance_to(p) < look.lead_clear)))
+	return _cut(_lead_way, stage.pixel(way[0]))
+
+
 func _draw_tip() -> void:
 	if not _told() and not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
+		for i in ceili(moves.at("raid") * _leads.size()):
+			_over.draw_polyline(_leads[i], Color(Palette.SIGN_RED, look.lead_line.y), look.lead_line.x, true)
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.SIGN_RED)
 	var why := _why_not_hot()
 	if why != "":
@@ -596,7 +619,7 @@ func _open_pull(i: int) -> void:
 	pulling = i
 	_tip = ""
 	var cost := int(model.crew[i]["pull_out"])
-	_pull = _sticker(tr(PULL_OUT) % cost if cost > 0 else CALL_BACK, UiTheme.HEADING, RaidSticker.YELLOW, 2.0)
+	_pull = _sticker(String(PULL_OUT) % cost if cost > 0 else CALL_BACK, UiTheme.HEADING, RaidSticker.YELLOW, 2.0)
 	_pull.pressed.connect(func() -> void: pulled_out.emit(i))
 	var r := hand.photos[i].area()
 	_pull.position = Vector2(r.get_center().x - _pull.size.x * 0.5, r.end.y + 6.0).clamp(Vector2(12, 80), size - _pull.size - Vector2(12, 12))
@@ -657,7 +680,7 @@ func _point(e: InputEventMouseMotion) -> void:
 		_tip = ""
 		if hand.hot_posted >= 0 and pulling == NOBODY:
 			var r := hand.photos[hand.hot_posted].area()
-			_tip = tr(LOCKED) if int(hand.photos[hand.hot_posted].person.get("pull_out", 0)) > 0 else CALL_BACK  # it costs nothing: they may leave
+			_tip = String(LOCKED) if int(hand.photos[hand.hot_posted].person.get("pull_out", 0)) > 0 else CALL_BACK  # it costs nothing: they may leave
 			_tip_at = Vector2(minf(r.get_center().x + 14.0, size.x - 230.0), r.position.y - 16.0)  # beside the dashes: under the photo are signs
 		if posted < 0 and hand.hot < 0:
 			hot = marks.free_at(e.position, look.point_reach)

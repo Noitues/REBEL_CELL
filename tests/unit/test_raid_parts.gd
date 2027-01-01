@@ -225,11 +225,12 @@ func test_the_red_line_can_wait_for_the_slap() -> void:
 	var view := _view(probe)
 	view.open(_model("hand"), 4)
 	var was: Array = view.marks.route._lines[0]["way"]
-	probe.wait = {"line": 0.25}
+	var slaps := view.look.number(&"SLAM_LINE") + 0.25  # longer than the roadblock itself asks for
+	probe.wait = {"line": slaps}
 	view.show_frame(5)
 	assert_ne(view.model.frames[5]["routes"], view.model.frames[4]["routes"])
 	assert_eq(view.marks.frame()["did"], "roadblock", "the piece is down")
-	view.marks.route.advance(0.2)
+	view.marks.route.advance(slaps - 0.05)
 	assert_eq(view.marks.route._lines[0]["way"], was, "their way is still the old one")
 	view.marks.route.advance(0.1)
 	assert_ne(view.marks.route._lines[0]["way"], was)

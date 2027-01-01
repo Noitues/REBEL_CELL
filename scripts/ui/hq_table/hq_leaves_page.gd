@@ -51,7 +51,8 @@ func _tabs() -> void:
 	for n in leaves.size() if leaves.size() > 1 else 0:
 		var t: VerbSticker = BVerb.sticker(leaves[n].title(), VerbSticker.Fill.PINK if n == leaf else VerbSticker.Fill.WHITE, LOOK.buy_px, 0.0)
 		t.name = "Leaf%d" % n
-		BVerb.seat(t, Vector2(LOOK.area.x * 0.5 + _pages[1].size.x * (n + 0.5) / leaves.size() - LOOK.leaf_tab.x * 0.5, book.position.y + LOOK.leaf_tab_y), LOOK.leaf_tab)
+		var wide := minf(LOOK.leaf_tab.x, LOOK.leaf_tabs_wide / leaves.size())
+		BVerb.seat(t, Vector2(LOOK.area.x * 0.5 + LOOK.words_gap + n * wide, book.position.y + LOOK.leaf_tab_y), Vector2(wide, LOOK.leaf_tab.y))
 		t.pressed.connect(turn.bind(n))
 		add_child(t)
 		tabs.append(t)

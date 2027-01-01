@@ -46,7 +46,7 @@ var heat_levels: Array[int] = []
 var crew: Array[Dictionary] = []
 ## The operative with the most runs, living or not (ties: roster order); {} with no crew.
 var most_troublesome: Dictionary = {}
-## The story beats uncovered: [{"title", "text"}] (translated).
+## The story beats uncovered: [{"title", "text"}].
 var beats: Array[Dictionary] = []
 var campaigns_won: int = 0
 var campaigns_lost: int = 0

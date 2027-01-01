@@ -112,24 +112,24 @@ const WON_LIME_SHARE := 0.3
 ## What each kind and status is, in plain words (the Grid's key and the tooltips; v4 "WHAT
 ## EACH ICON MEANS IN THE GAME", written from the rules).
 const MEANINGS := {
-	"next": "Orange ring: a corporate Site you can run now. Clear it, then claim it to grow your network.", # TR
-	"notyet": "White ring: not reachable yet. Clear a linked Site first.", # TR
-	"cleared": "Gray + check: cleared, used up and not claimed. You can still patrol it for loot, Heat and Rank.", # TR
-	"yours": "Lime fist: your node, a claimed Site. Raids attack these; runs start from them.", # TR
-	"down": "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.", # TR
-	"taken": "Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point.", # TR
-	"exploit": "Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.", # TR
-	"heat": "Flame: a Heat objective Site. Clearing it lowers Heat.", # TR
-	"core": "Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.", # TR
-	"pips": "Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site.", # TR
-	"target": "TARGET: the Central Server, the boss fight. The chip counts your Exploits.", # TR
-	"locked": "Padlock: a locked link. An Intel Exploit or an objective opens it.", # TR
-	"depowered": "Gray broken link: no power flows to a TAKEN or DOWN node.", # TR
+	"next": "Orange ring: a corporate Site you can run now. Clear it, then claim it to grow your network.",
+	"notyet": "White ring: not reachable yet. Clear a linked Site first.",
+	"cleared": "Gray + check: cleared, used up and not claimed. You can still patrol it for loot, Heat and Rank.",
+	"yours": "Lime fist: your node, a claimed Site. Raids attack these; runs start from them.",
+	"down": "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.",
+	"taken": "Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point.",
+	"exploit": "Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.",
+	"heat": "Flame: a Heat objective Site. Clearing it lowers Heat.",
+	"core": "Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.",
+	"pips": "Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site.",
+	"target": "TARGET: the Central Server, the boss fight. The chip counts your Exploits.",
+	"locked": "Padlock: a locked link. An Intel Exploit or an objective opens it.",
+	"depowered": "Gray broken link: no power flows to a TAKEN or DOWN node.",
 }
 ## The chip over the boss (TARGET).
-const BOSS_CHIP := "CENTRAL SERVER // EXPLOITS %d/%d" # TR
+const BOSS_CHIP := "CENTRAL SERVER // EXPLOITS %d/%d"
 ## A cleared Site's hover word (v4 "PATROL on hover").
-const PATROL_TIP := "PATROL: loot, Heat and Rank, no objective." # TR
+const PATROL_TIP := "PATROL: loot, Heat and Rank, no objective."
 
 
 # --- State (pure) -----------------------------------------------------------------------
@@ -176,21 +176,21 @@ const GREY_TONE_STEP := 0.2
 
 ## The plain-language meaning of `key` (MEANINGS), translated once.
 static func meaning(key: String) -> String:
-	return CityMapOverlay.tr_word(String(MEANINGS.get(key, "")))
+	return String(MEANINGS.get(key, ""))
 
 
 ## The Exploit tag a T2 Site's hover shows: {category: "BREACH", name: "CUSTOMS OVERRIDE
 ## KEYS", effect: what it does at the breach} from corporation `corp`'s ExploitData of
-## `type` (translated); empty when the corp has none of that type.
+## `type`; empty when the corp has none of that type.
 static func exploit_tag(corp: CorporationData, type: int) -> Dictionary:
 	if corp == null or type == RC.ExploitType.NONE:
 		return {}
 	for e in corp.exploits:
 		if e != null and int(e.exploit_type) == type:
-			var full := TextDb.t(e, "display_name")
-			var category := CityMapOverlay.tr_word(String(RC.ExploitType.keys()[type])).to_upper()
+			var full := ContentText.t(e, "display_name")
+			var category := String(RC.ExploitType.keys()[type]).to_upper()
 			var item := full.get_slice(": ", 1) if full.contains(": ") else full
-			return {"category": category, "name": item.to_upper(), "effect": TextDb.t(e, "description")}
+			return {"category": category, "name": item.to_upper(), "effect": ContentText.t(e, "description")}
 	return {}
 
 

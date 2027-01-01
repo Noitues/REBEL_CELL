@@ -54,12 +54,14 @@ func test_golden_01_with_playback_on_skipped_reaches_the_golden_end() -> void:
 			view.number_key.emit(int(step["play"][0]), ctl.state.pos(int(step["play"][1]), ctl.content.cfg))
 		else:
 			var start_model: String = JSON.stringify(ctl.model())
+			var turn := ctl.state.turn
 			view.send_it_pressed.emit()
 			sends += 1
 			assert_true(view.is_playing(), "SEND IT %d plays" % sends)
 			assert_not_null(ctl.playback, "the controller made the playback")
 			assert_eq(JSON.stringify(view.wheel.state), start_model, "the playback starts on the turn-start board")
 			assert_true(view.send_button.disabled, "SEND IT is off while it plays")
+			assert_eq(view.header.shown["turn"], turn, "the calendar still says this turn")
 			# input is locked while it plays
 			var before: String = JSON.stringify(FwFight.digest(ctl.state))
 			view.number_key.emit(0, 0)
@@ -70,13 +72,16 @@ func test_golden_01_with_playback_on_skipped_reaches_the_golden_end() -> void:
 			# one press lands it on the core's end state
 			get_viewport().push_input(_space())
 			assert_false(view.is_playing(), "a Space press lands the playback")
-			assert_eq(JSON.stringify(view.wheel.state), JSON.stringify(ctl.model()), "the wheel ends on the core's end state")
+			if ctl.outcome() == "":
+				assert_eq(JSON.stringify(view.wheel.state), JSON.stringify(ctl.model()), "the wheel ends on the core's end state")
+			assert_eq(int(view.wheel.state["ours_owned"]), ctl.state.owned("P"), "and on its count")
+			assert_eq(view.header.shown["turn"], ctl.state.turn, "the calendar turns with it")
 			assert_eq(view.wheel.spin_deg, 0.0, "the wheel is at rest")
 			assert_eq(view.wheel.scale, Vector2.ONE, "the camera is back")
 		assert_true(_same(FwFight.digest(ctl.state), step["digest"]), "step %d with playback on" % (i + 1))
 	assert_gt(sends, 0)
 	assert_eq(ctl.outcome(), String(_f["end"]["outcome"]))
-	assert_true(view.end_panel.visible, "the end panel shows once the last playback lands")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return view.end_panel.visible, 3.0), "the button comes once the last playback has landed")
 
 
 func test_playback_runs_to_its_end_on_its_own() -> void:

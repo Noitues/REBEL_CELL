@@ -1,9 +1,11 @@
 class_name FirstUses
 extends RefCounted
 ## What would otherwise happen in the frame in which something is shown for the first time, done before, a small piece in each frame in which the World's
-## camera stands. Shaders are compiled when a material takes them, all of a raid's in the frame it opens; and the card's driver makes its program when a
-## shader is first drawn with a mesh of a certain layout, all of a street's in the frame it appears (docs/handoff/raid_reintegration/WORLD_COST.md).
-## The files are read in the background; each pair of shader and layout is drawn once, a triangle without size.
+## camera stands. Shaders are compiled when a material takes them, all of a raid's in the frame it opens; and the card's driver makes its program for each
+## pair of a shader and a layout of mesh, all of a street's in the frame it appears (docs/handoff/raid_reintegration/WORLD_COST.md).
+## The files are read in the background. Each pair hangs in the World once, a HIDDEN triangle: for those the engine has the driver work in the background, too.
+## Never show them: whatever is drawn before its program is there makes the picture wait for it, up to five seconds on a real card. The engine
+## makes the right program only when it knows how smooth the edges are (`PictureQuality.put`).
 
 ## The shaders of the places a flight can end in, by turns: the street comes first, a press at the title may already lead there. More are made by
 ## `WorldShaders`, in the last turn.
@@ -30,13 +32,15 @@ const DRAWN: Dictionary[String, Array] = {
 	"raid_road": [34359742527],
 	"res://shaders/raid_board/raid_house.gdshader": [34363924991, PLAIN],
 	"res://shaders/raid_board/raid_house_light.gdshader": [34359738385],
-	"res://shaders/raid_board/raid_foam.gdshader": [34359799935],
+	"res://shaders/raid_board/raid_foam_body.gdshader": [34359742513],
+	"res://shaders/raid_board/raid_foam_drop.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_body.gdshader": [34359799935],
 	"res://shaders/raid_board/raid_arrow.gdshader": [34359738385],
 	"res://shaders/raid_board/raid_crack.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_pool.gdshader": [PLAIN, 34359738385],
 	"res://shaders/raid_board/raid_car.gdshader": [34359799935],
 	"res://shaders/raid_board/raid_dust.gdshader": [PLAIN],
+	"res://shaders/raid_board/raid_spark.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_scorch.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_flash.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_bits.gdshader": [PLAIN],
@@ -53,10 +57,10 @@ const CUSTOM_AT: Array[int] = [Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT, Mesh.ARRAY_FORMA
 const FLOATS: Array[int] = [1, 2, 3, 4]
 const BYTES := 4
 const CORNERS := 3
+## Milliseconds from one pair to the next, so that the driver does not take all of the pool.
+const APART_MS := 100
 ## Held from the start: a shader read in the background whose include nobody has yet leaves an object behind in the engine (4.7.2) for good.
 const GRADE := preload("res://addons/rc_look/shaders/rc_grade.gdshaderinc")
-## It is in every picture.
-const EVERYWHERE := AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
 
 static var _kept: Array[Shader] = []
 
@@ -64,8 +68,9 @@ var _view: Node
 var _turn := 0
 var _files: Array[String] = []
 var _parts: Array[String] = []
-var _draws: Array[Array] = []  # shader's name, layout
-var _drawn: MeshInstance3D
+var _pairs: Array[Array] = []  # shader's name, layout
+var _hung: MeshInstance3D
+var _next_ms := 0
 
 
 func _init(view: Node) -> void:
@@ -74,7 +79,7 @@ func _init(view: Node) -> void:
 
 ## One piece. True when nothing is left.
 func step() -> bool:
-	if _files.is_empty() and _parts.is_empty() and _draws.is_empty() and _turn < TURNS.size():
+	if _files.is_empty() and _parts.is_empty() and _pairs.is_empty() and _turn < TURNS.size():
 		_ask(TURNS[_turn])
 		_turn += 1
 		return false
@@ -91,14 +96,17 @@ func step() -> bool:
 	if not _parts.is_empty():
 		WorldShaders.of(_parts.pop_front()).get_rid()
 		return false
-	if _drawn != null:
-		_drawn.queue_free()
-		_drawn = null
-	if _draws.is_empty():
+	if Time.get_ticks_msec() < _next_ms:
+		return false
+	if _hung != null:
+		_hung.queue_free()
+		_hung = null
+	if _pairs.is_empty():
 		return _turn == TURNS.size()
-	var next: Array = _draws.pop_front()
-	_drawn = _draw(next[0], next[1])
-	_view.add_child(_drawn)
+	var next: Array = _pairs.pop_front()
+	_hung = _hidden(next[0], next[1])
+	_view.add_child(_hung)
+	_next_ms = Time.get_ticks_msec() + APART_MS
 	return false
 
 
@@ -124,7 +132,7 @@ func _ask(folders: Array) -> void:
 			if key.begins_with("res://") and not key in _files:
 				_want(key)
 			for layout: int in DRAWN[key]:
-				_draws.append([key, layout])
+				_pairs.append([key, layout])
 
 
 func _want(file: String) -> void:
@@ -132,15 +140,14 @@ func _want(file: String) -> void:
 		_files.append(file)
 
 
-static func _draw(key: String, layout: int) -> MeshInstance3D:
+static func _hidden(key: String, layout: int) -> MeshInstance3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(key) if key.begins_with("res://") else WorldShaders.of(key)
 	var node := MeshInstance3D.new()
 	node.name = "FirstUse"
 	node.mesh = mesh_of(layout)
 	node.material_override = mat
-	node.custom_aabb = EVERYWHERE
-	node.layers = World.CITY
+	node.visible = false
 	return node
 
 

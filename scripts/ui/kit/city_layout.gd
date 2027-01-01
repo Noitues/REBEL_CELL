@@ -18,11 +18,11 @@ const STATUS_TIPS := {GridState.SiteStatus.CORPORATE: "Corporate: run it to clea
 ## without the legend.
 ## H24 K5: the Heat reduction Site is a drop with a flame and a down arrow (the snowflake
 ## is ICE's icon on the top bar).
-const KIND_TIPS := {CityMapOverlay.KIND_TIER: "Site (hexagon, its tier inside): a corporate server on the Grid; clear it, then claim it for your network.", # TR
-	CityMapOverlay.KIND_EXPLOIT: "Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.", # TR
-	CityMapOverlay.KIND_HEAT: "Heat reduction Site (drop, flame and down arrow): clearing it lowers Heat.", # TR
-	CityMapOverlay.KIND_CENTRAL_SERVER: "Central Server (star): the corporation's core.", # TR
-	CityMapOverlay.KIND_HOME: "HOME SERVER: your network's heart; if its integrity reaches 0 the campaign is lost."} # TR
+const KIND_TIPS := {CityMapOverlay.KIND_TIER: "Site (hexagon, its tier inside): a corporate server on the Grid; clear it, then claim it for your network.",
+	CityMapOverlay.KIND_EXPLOIT: "Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.",
+	CityMapOverlay.KIND_HEAT: "Heat reduction Site (drop, flame and down arrow): clearing it lowers Heat.",
+	CityMapOverlay.KIND_CENTRAL_SERVER: "Central Server (star): the corporation's core.",
+	CityMapOverlay.KIND_HOME: "HOME SERVER: your network's heart; if its integrity reaches 0 the campaign is lost."}
 
 
 ## A Site's hover text on the city maps (H21 #14): name and tier (with its difficulty,
@@ -32,16 +32,16 @@ static func site_tip(site_label: String, tier: int, status: int, kind: String) -
 	var home := kind == CityMapOverlay.KIND_HOME
 	var parts := PackedStringArray()
 	parts.append("%s." % site_label if home else "%s (%s: %s)." % [site_label, CityMapOverlay.tier_text(tier),
-		CityMapOverlay.tr_word("difficulty %d of %d") % [tier, CityMapOverlay.TIER_PIPS_MAX]])
-	parts.append(CityMapOverlay.tr_word(String(KIND_TIPS.get(kind, KIND_TIPS[CityMapOverlay.KIND_TIER]))))
+		"difficulty %d of %d" % [tier, CityMapOverlay.TIER_PIPS_MAX]])
+	parts.append(String(KIND_TIPS.get(kind, KIND_TIPS[CityMapOverlay.KIND_TIER])))
 	if not home:
-		parts.append(CityMapOverlay.tr_word(String(STATUS_TIPS.get(status, ""))))
+		parts.append(String(STATUS_TIPS.get(status, "")))
 	return " ".join(parts)
 
 
 ## H24 K7: the home Site's map name, translated ("CORE").
 static func home_label() -> String:
-	return CityMapOverlay.tr_word(HOME_LABEL)
+	return String(HOME_LABEL)
 
 
 ## Grid point (lots) for every Site id of `corp`'s City Grid.

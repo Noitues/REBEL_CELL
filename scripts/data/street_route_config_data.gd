@@ -39,6 +39,7 @@ static var _shipped: StreetRouteConfigData = null
 ## lead (the room is centred by this share of the way), the power cut left during the push, the light a room keeps behind its page,
 ## and from where to where on the way out (share of nearness) what we left in the room goes.
 ## `stays` (`in_page`, an event in the World): the camera does not go in, the page lies over the street; it only moves along until the room's middle is at `room_at` (shares of the picture), beside the page.
+## `slide`: the page over the street slides in from below it, and on the way out off again. `ours` (`out`): when the room we leave turns ours, once the camera is out of its window.
 @export var passages: Dictionary = {}
 ## The route on the World's street (`WorldRouteView`): `on` (the run's page stands on it, not on the old city), `city`, `districts`, `map` (the browser's city, its places, whose ground is whose),
 ## `decision_up` (metres above the ground the choice looks at), `overview_least`, `decision_least` (least
@@ -46,7 +47,9 @@ static var _shipped: StreetRouteConfigData = null
 ## `window_at` (share of the way in at which the camera is before the window),
 ## `shutter_in` (BU the shutters hang behind a window), `shutter_each` (seconds between one shutter and the next when they first come down), `shutter_s` (seconds one takes to roll up), `slit` (how far the ones ajar are up, least and most),
 ## `bloom` (THE BLOOM there: `reach` metres its vines grow from a window along and up, `full` metres behind its front until a house is overgrown, `creep_s` seconds
-## the front creeps when it has moved, `glow` its light in each band of `BloomRules.Band`).
+## the front creeps when it has moved, `glow` its light in each band of `BloomRules.Band`),
+## `sky` (`RunSky`, the air behind the street: `power` from the street and in the overview, `reach` metres of a lane either way, `cars` in each, `car` metres long and thick, `car_light`, `tail` and
+## `head` their colours, `lanes` [metres behind, up, metres a second], `signs` [metres along, behind, up, wide, high, picture, colour]).
 @export var world: Dictionary = {}
 
 ## Keys each Dictionary field must hold.
@@ -61,7 +64,7 @@ const REQUIRED: Dictionary = {
 	"frame": ["top_px", "bottom_px", "left_px", "left_min_px", "fit_step", "fit_max", "right_px", "ref_h"],
 	"atmosphere": ["air", "density", "exposure", "front_sym", "glow_count", "glow_energy", "glow_range", "glow_height", "glow_side", "haze_mul"],
 	"look": ["building", "lane", "haze", "exposure", "frame", "ground", "hide_a2_features", "post", "wash_zoom", "post_zoom"],
-	"world": ["on", "city", "districts", "map", "branch_boost", "here_at", "back_at", "energy_most", "overview_least", "overview_pitch", "overview_up", "decision_least", "decision_up", "room_air", "hover_lean", "window_at", "shutter_in", "shutter_s", "shutter_each", "slit", "bloom", "helix"],
+	"world": ["on", "city", "districts", "map", "branch_boost", "here_at", "back_at", "energy_most", "overview_least", "overview_pitch", "overview_up", "decision_least", "decision_up", "room_air", "hover_lean", "window_at", "shutter_in", "shutter_s", "shutter_each", "slit", "bloom", "sky", "helix"],
 	"passages": ["common", "in_fight", "in_elite", "in_rack", "in_shop", "in_still", "in_page", "out"],
 }
 

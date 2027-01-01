@@ -46,14 +46,24 @@ func stand(c: BCampaignState, kept: RaidBStand = null) -> RaidBStand:
 		if o.id in c.bench:
 			continue
 		s.crew.append(RaidBPerson.new(o.cs, o.cls))
-		s.talents[o.cs] = o.tal.duplicate()
+		s.talents[o.cs] = talents_of(o) if c.raids_now else o.tal.duplicate()
 		s.pack = s.pack or o.tal.has(StreetSession.PACK_RAT)
 		var at := c.station_of(o.id)
 		if at != BCampaignState.HQ and ours.has(int(district_of.call(at))):
 			s.locks[o.cs] = int(district_of.call(at))
 	s.scorched = c.doc_on(BCellDoctrine.PID_SCORCHED)
 	s.early = c.doc_on(BCellDoctrine.PID_EARLY_WARNING)
+	s.as_before = not c.raids_now
 	return s
+
+
+## The talents of `o` that a raid asks for: the signature they were drafted with, which only their wheel knows, and what they took since.
+static func talents_of(o: BOperativeState) -> PackedStringArray:
+	var out := o.tal.duplicate()
+	var signature := String(o.wheel.get("core", ""))
+	if signature != "" and not out.has(signature):
+		out.insert(0, signature)
+	return out
 
 
 ## The raid that waits for the player in the campaign of `gs`, or null. The campaign has called it already (`BCampaignRaid.begin_raid`): the one of a Heat

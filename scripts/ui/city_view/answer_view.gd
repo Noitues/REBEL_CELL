@@ -18,6 +18,8 @@ const NOWHERE := CityViewModel.NOWHERE
 
 var tell: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
 var case: CityTurn
+## The campaign has told a run before: the same news, sooner.
+var again := false
 ## What is told, and how far it is.
 var told: CityNewsRun
 var signs: AnswerNews
@@ -123,7 +125,7 @@ func _open_up(n: CityNewsItem) -> void:
 	var o := OpeningLookData.shipped()
 	var core := Vector3(GenomeCore.SITE.x, 0, GenomeCore.SITE.y)
 	var metre := world().look.metre
-	var close := HqPose.seen(o.lean_eye, core + Vector3.UP * o.lean_at, o.lean_lens).world_pose(metre)
+	var close := HqPose.seen(core + (o.lean_eye - core) * GenomeCore.grown(), core + Vector3.UP * o.lean_at * GenomeCore.grown(), o.lean_lens).world_pose(metre)
 	var foot := HqPose.seen(o.gate_eye, core + Vector3.UP * o.gate_at, o.gate_lens).world_pose(metre)
 	_opening = Opening.new(n, from, to, close, foot, func(id: int) -> float: return home.distance_to(stage.at(id)))
 	_word = RaidSticker.new(_opening.word, UiTheme.DISPLAY, RaidSticker.YELLOW, -3.0).stamp_only()
@@ -158,6 +160,25 @@ func world() -> World:
 	return stage as World
 
 
+## How long the flight up takes.
+func _rise() -> float:
+	return tell.rise_again if again else tell.rise
+
+
+## When the first news begins (seconds): with the camera at rest. After a later run the ground just won lights up while the camera still comes to rest.
+func _news_at() -> float:
+	var first := told.news[0] if not told.news.is_empty() else null
+	return way_seconds() - (tell.early_again + tell.breath if again and first != null and first.kind == K.GROUND else 0.0)
+
+
+## How fast the news run.
+func _pace() -> float:
+	for n in told.news:
+		if n.kind == K.HQ_OPEN or (n.kind == K.TIER and not n.sites.is_empty()):
+			return 1.0
+	return tell.pace_again if again else 1.0
+
+
 ## The run is still in its street: of all this only the World is seen, and its camera belongs to the run.
 func sleep() -> void:
 	_asleep = true
@@ -174,8 +195,8 @@ func take_over(end: RunEndStage) -> void:
 		_wall = Vector4(tell.wall_at.x, tell.wall_at.y, tell.wall_size, look.tilt_deg)
 	_asleep = false
 	show()
-	_way = CameraPath.new(world().shown()).to(_near, tell.rise)
-	while _dies_at < tell.rise and (_way.at(_dies_at) as WorldPose).wide < tell.dying_from * look.metre:
+	_way = CameraPath.new(world().shown()).to(_near, _rise())
+	while _dies_at < _rise() and (_way.at(_dies_at) as WorldPose).wide < tell.dying_from * look.metre:
 		_dies_at += 0.01
 
 
@@ -209,7 +230,7 @@ func stands() -> bool:
 
 func seconds() -> float:
 	var counts := tell.money_seconds + tell.money_stays if case.after.money != case.before.money else 0.0
-	return way_seconds() + maxf(CityNews.seconds(told.news), counts)
+	return maxf(_news_at() + CityNews.seconds(told.news) / _pace(), way_seconds() + counts)
 
 
 func play() -> void:
@@ -300,7 +321,7 @@ func _waits_under(px: Vector2) -> int:
 	for w: Array in signs.state.get("waits", []):
 		var id := int(w[0])
 		var i := _holder(id)
-		if marks.px(id).distance_to(px) < look.coin_home * 1.4 if id == CityViewModel.HOME else i != NOBODY and hand.photos[i].area().has_point(px):
+		if marks.spot(id).distance_to(px) < look.coin_home * 1.4 if id == CityViewModel.HOME else i != NOBODY and hand.photos[i].area().has_point(px):
 			return id
 	return NOWHERE
 
@@ -427,14 +448,14 @@ func _stand(p: WorldPose) -> void:
 ## The picture `t` seconds after the city was there.
 func show_at(t: float) -> void:
 	var up := clampf(t / _way.seconds(), 0.0, 1.0) if _way.seconds() > 0.0 else 1.0
-	told.time = clampf(t - way_seconds(), 0.0, CityNews.seconds(told.news))
-	var begun := t >= way_seconds()
+	told.time = clampf((t - _news_at()) * _pace(), 0.0, CityNews.seconds(told.news))
+	var begun := t >= _news_at()
 	var pose := _way.at(t) as WorldPose
 	var state := {"waits": _still.duplicate()}
 	var key := ""
 	var won := case.won()
-	var again := won and case.site in case.before.ours  # a deeper site of a place that was ours: it never goes dark
-	var front := 1.0 if again else 0.0
+	var deeper := won and case.site in case.before.ours  # a deeper site of a place that was ours: it never goes dark
+	var front := 1.0 if deeper else 0.0
 	var lamps := {}
 	var dark := 0.0
 	var photo := up
@@ -452,7 +473,7 @@ func show_at(t: float) -> void:
 	line.over = case.after.heat >= _crossed
 	for id in case.before.places():
 		lamps[id] = look.lamp_rest if case.site == NOWHERE else look.lamp_other
-	if again and begun:  # no front runs, so the camera draws back at once
+	if deeper and begun:  # no front runs, so the camera draws back at once
 		pose = _back.at(t - way_seconds()) as WorldPose
 		key += "u"
 		lamps.erase(case.site)

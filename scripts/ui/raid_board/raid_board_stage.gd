@@ -36,6 +36,8 @@ const PLAN_RISES := 0.31
 const HUSH_FOLLOW := 3.0
 const HUSH_COMES := 4.0  # a second, for a passing one
 
+## City points where a part wants no lamp post before what it shows.
+var bared := PackedVector2Array()
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
 ## Where the camera of the city stood as the way in began; null: as the look says.
@@ -54,6 +56,7 @@ var _place: Node = _view  # where what is in the city hangs: its own view, or th
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
 var _meshes: Dictionary = {}
+var _said: Dictionary = {}  # what `_all` told them last
 var _home_ortho := MEASURE
 var _home := Vector3.ZERO
 var _whole_ortho := MEASURE  # the whole raid's picture; `_home` is the part of it the raid is about now (RaidBoardFraming)
@@ -150,6 +153,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
 	props.boxes.drops.connect(_shadow)
+	props.debris.lit.connect(_lit)
 	stickers = RaidBoardFlatStickers.new(look)
 	_view.add_child(stickers)
 	works = RaidBoardWorks.new(look, props)
@@ -159,6 +163,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures.bits = bits
 	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
+	figures.blows.debris = props.debris
 	gunfire = RaidBoardGunfire.new(look)
 	_view.add_child(gunfire)
 	_view.add_child(bits)
@@ -170,6 +175,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_all(&"fire_color", look.fire)
 	_all(&"quarter_map", CityQuarters.build().texture())  # the same quarters as the city view's
 	_all(&"quarter_at", Vector2(CityBlockMap.FROM, CityBlockMap.WIDE) * look.metre)
+	_all(&"hue_map", CityHues.picture((load(CityViewLookData.CONFIG_PATH) as CityViewLookData).our_hues, CityViewGround.MOST))  # and the same hues of ours
+	_all(&"hue_at", CityHues.at(look.metre))
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"hatch", look.border_dmz)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
@@ -184,6 +191,9 @@ func _init(p_look: RaidBoardLookData) -> void:
 
 
 func _all(key: StringName, value: Variant) -> void:
+	if _said.has(key) and typeof(_said[key]) == typeof(value) and _said[key] == value:
+		return
+	_said[key] = value
 	for m: ShaderMaterial in _mats.values():
 		m.set_shader_parameter(key, value)
 
@@ -340,6 +350,7 @@ func _drawn_once() -> void:
 ## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
 func add_material(key: StringName, m: ShaderMaterial) -> void:
 	_mats[String(key)] = m
+	_said.clear()  # it has not heard any of it
 
 
 ## The city is not drawn anew while something stands over the whole board (`on`).
@@ -349,7 +360,6 @@ func freeze(on: bool) -> void:
 	frozen.emit(on)
 
 
-## The torches of the units in a blackout: world x, z and the way they shine, each.
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
 ## Foam stands deep round those of them that are in `tall`.
 func stand_in(spots: Array, tall: Array = []) -> void:
@@ -358,7 +368,10 @@ func stand_in(spots: Array, tall: Array = []) -> void:
 		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
-	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+	var bare := PackedVector4Array()
+	for p in bared.slice(0, SPOTS):
+		bare.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", bare + out.slice(0, SPOTS - bare.size()))
 	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
 
@@ -373,6 +386,7 @@ func keep_in_sight(spots: Array[Vector2]) -> void:
 	(_mats["building"] as ShaderMaterial).set_shader_parameter(&"shows", out)
 
 
+## The torches of the units in a blackout: world x, z and the way they shine, each.
 func set_torches(torches: PackedVector4Array) -> void:
 	torches.resize(mini(torches.size(), SPOTS))
 	while torches.size() < SPOTS:
@@ -651,6 +665,7 @@ func arrive(share: float) -> void:
 		(_barred.material_override as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	(_meshes["road"] as Node3D).visible = share >= 1.0  # its road bed is one dark tone from above: until then the city's own lit streets are seen
 	(_mats["plan"] as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
+	_said.erase(&"stuff")  # it has its own now
 	_aim()
 
 
@@ -725,6 +740,12 @@ func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
 	_all(&"strike_color", tone)
 	_all(&"strike", _strike)
 	figures.strike = _strike
+
+
+## A flash or sparks light what stands round them, if no greater light does.
+func _lit(at: Vector3, reach: float, tone: Color, seconds: float) -> void:
+	if _strike.w * _strike.z < reach * look.metre:
+		strike(Vector2(at.x, at.z) / look.metre, reach, tone, seconds)
 
 
 ## The light of the last hit goes down.
@@ -804,7 +825,8 @@ func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"dark_block", look.number(&"DARK_BLOCK") * look.metre)
 	_all(&"dark_runs", float((f.get("dark", []) as Array).any(func(z: Dictionary) -> bool: return props.dark_told.has(int(z["at"])) and props.dark_front(int(z["at"])) < reach_of(z))))
-	_all(&"fire_spots", _glow(f.get("fires", [])))
+	figures.fires = _glow(f.get("fires", []))
+	_all(&"fire_spots", figures.fires)
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
@@ -816,7 +838,7 @@ func set_light(f: Dictionary) -> void:
 		aimed.emit()
 		if opened or Settings.reduce_motion:
 			_turn_light(1.0)
-	_all(&"use_share", look.use_all * (1.0 - _ways_share))  # with a piece in hand the turn is about where it may go
+	_all(&"use_share", 1.0 - _ways_share)  # with a piece in hand the turn is about where it may go
 	var least := lerpf(look.heed_least, _ways_least, _ways_share)
 	_all(&"heed_least", least)
 	if _ways != null:
@@ -829,7 +851,7 @@ func _turn_light(step: float) -> void:
 		return
 	for i in _shine.size():
 		_shine[i] = move_toward(_shine[i], in_use.light[i], step)
-		_shine_image.set_pixel(i, 0, Color(_shine[i], 0, 0))
+		_shine_image.set_pixel(i, 0, Color(_shine[i] * look.use_all, 0, 0))
 	_shine_map.update(_shine_image)
 
 

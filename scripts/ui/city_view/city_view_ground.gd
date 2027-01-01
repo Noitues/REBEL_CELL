@@ -5,6 +5,10 @@ extends TextureRect
 
 const SHADERS := {"soil": preload("res://shaders/city_view/city_view_soil.gdshader"), "road": preload("res://shaders/city_view/city_view_road.gdshader"),
 	"mass": preload("res://shaders/city_view/city_view_mass.gdshader")}
+## How thick the smoke over our burning HQ is said to be: the mark that there is fire under it.
+const FIRE := 2.0
+## How far beside the middle of its picture a column of smoke has its foot (its widths), as in the shader.
+const LEANS := 0.2
 const SMOKE := preload("res://shaders/city_view/city_view_smoke.gdshader")
 ## How many districts, lamps and fires the shaders know (`city_view.gdshaderinc`, `raid_board.gdshaderinc`).
 const MOST := 32
@@ -106,7 +110,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 				part.material_override = m
 				node.add_child(part)
 	_all(&"their_life", look.their_life)
-	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain"]:
+	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain", &"home_gain"]:
 		_all(key, look.get(key))
 	_quarters = _hues()
 	_all(&"our_quarters", _quarters)
@@ -138,6 +142,7 @@ func set_places(model: CityViewModel) -> void:
 	for id in _quarters.size():
 		_quarters[id].w = 1.0 if id in model.scars else 0.0
 	_all(&"our_quarters", _quarters)
+	_all(&"fresh", Vector4(model.fresh, look.fresh_edge.x * look.metre, look.fresh_edge.y, 0.0))
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
 	var pins: PackedVector2Array = []  # round every place the city is quiet: its pin has to read
 	for id: int in _sites:
@@ -149,6 +154,12 @@ func set_places(model: CityViewModel) -> void:
 	for id in model.fires:
 		for i in 3:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
+	for id in model.scars:  # one column over what they have just burnt
+		at.append(Vector3(self.at(id).x, self.at(id).y, 1.0))
+	var hurt := model.health <= look.home_low
+	_all(&"home_hurt", Vector4(home.x, home.y, look.home_burnt * look.metre, 1.0 if hurt else 0.0))
+	if hurt:
+		at.append(Vector3(self.at(CityViewModel.HOME).x, self.at(CityViewModel.HOME).y, FIRE))
 	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])
@@ -160,8 +171,13 @@ func set_places(model: CityViewModel) -> void:
 	var face := camera.transform().basis
 	for i in at.size():
 		var k := lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * (1.5 if at[i].z > 0.9 else 1.0)
-		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), Vector3(at[i].x, 40.0, at[i].y) * look.metre))
-		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), at[i].z, 0, 0))
+		if at[i].z == FIRE:
+			k = look.home_smoke
+		var foot := Vector3(at[i].x, 40.0, at[i].y) * look.metre
+		if at[i].z == FIRE:  # its foot is not the middle of the picture of it: that leans
+			foot += face.x * look.smoke_size.x * look.metre * k * LEANS - Vector3.UP * 34.0 * look.metre
+		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), foot))
+		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), minf(at[i].z, 1.0), 1.0 if at[i].z == FIRE else 0.0, 0))
 
 
 ## How much of what only the map shows is there: our quarters' hues, the line round our ground, the scars (0 to 1).
@@ -295,6 +311,12 @@ func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 	return lerpf(_reach[key][low], _reach[key][low + 1], k - low)
 
 
+## Whose ground the spot `p` (metres) is (below 0: nobody's).
+func whose(p: Vector2) -> int:
+	var at_map := Vector2i(((p - Vector2.ONE * _map_from) / _map_wide * _map.get_width()).floor())
+	return CityHues.district(_map, at_map.x, at_map.y) if Rect2i(Vector2i.ZERO, _map.get_size()).has_point(at_map) else CityViewModel.NOWHERE
+
+
 ## The spot of district `id` (metres) that is nearest to `p`.
 func edge_towards(id: int, p: Vector2) -> Vector2:
 	_read_map()
@@ -346,6 +368,11 @@ func set_fires(list: Array) -> void:
 	_all(&"fire_spots", out)
 
 
+## The ground that is not ours `share` darker: one thing on the map counts now.
+func set_outside(share: float) -> void:
+	_all(&"outside_dark", share)
+
+
 ## All of the city `share` darker, but for what stands in a light.
 func set_hush(share: float) -> void:
 	_all(&"all_dark", share)
@@ -378,7 +405,7 @@ func rest(model: CityViewModel) -> Vector3:
 	stand(Vector3(0, 0, look.least_wide))
 	for id in model.in_sight():
 		pts.append(pixel(at(id)))
-	pts.append(pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.tower_room))  # it stands clear of the Heat line
+	pts.append(pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.finale_room if model.finale() else look.tower_room))  # it stands clear of the Heat line
 	var box := PencilShapes.bounds(pts)
 	var wide := look.least_wide * maxf(1.0, maxf(box.size.x / look.room.size.x, box.size.y / look.room.size.y))
 	var pose := _on(box.get_center(), wide, look.room.get_center())
@@ -387,7 +414,7 @@ func rest(model: CityViewModel) -> Vector3:
 	for i in 3:  # a raid at hand: where they start and the wanted place's name too, which keep their px when the picture grows
 		stand(pose)
 		pts = PackedVector2Array([pixel(model.raid["way"][0]) + Vector2(0, look.raid_room.x), pixel(at(int(model.raid["to"]))) + Vector2(0, look.raid_room.y),
-			pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.tower_room)])
+			pixel(at(CityViewModel.THEIRS)) - Vector2(0, look.finale_room if model.finale() else look.tower_room)])
 		for id in model.in_sight():
 			pts.append(pixel(at(id)))
 		box = PencilShapes.bounds(pts)

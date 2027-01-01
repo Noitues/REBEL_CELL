@@ -86,7 +86,7 @@ func _home_again() -> void:
 			_say("the offers lie there %.1f after the press" % (_t - pressed))
 			await _wait(0.8)
 			_say("%d plays may stay" % (_live.model.frames[-1]["keep"] as Array).size())
-			await _hit("the first play", func() -> Vector2: return _view.marks.play_pixel(0), done)
+			await _hit("the first play", func() -> Vector2: return _spoils().seat(0), done)
 		elif phase == "done" and _view.go.is_visible_in_tree():
 			_say("NEXT is there")
 			await _wait(1.0)
@@ -125,6 +125,11 @@ func _city_after(_record: RaidOverRecord) -> CityViewModel:
 	for p in campaign.crew:
 		p["lost"] = _live.after.aftermath.people.has(p["sign"])
 	return campaign.model()
+
+
+## The plays that may stay, as they lie on the board.
+func _spoils() -> RaidBoardSpoils:
+	return (_view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardEndings)[0] as RaidBoardEndings).spoils
 
 
 ## Whether the plays that may stay lie there to be taken.

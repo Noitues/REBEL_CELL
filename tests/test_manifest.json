@@ -217,10 +217,6 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_pts1_sticker_word.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_us_english.gd": {
 			"seconds": 0.2,
 			"tier": "fast"
@@ -1821,6 +1817,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_foam.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_hold.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1885,6 +1885,22 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_the_climb.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_play_by_mouse.gd": {
+			"seconds": 195.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_backfire_leaves.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_burn_row.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_b_stage.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1900,6 +1916,18 @@
 		"res://tests/unit/test_raid_left.gd": {
 			"seconds": 55.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_raid_board_bars.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left_off.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_sides.gd": {
+			"seconds": 13.0,
+			"tier": "fast"
 		},
 		"res://tests/unit/test_picture_quality.gd": {
 			"seconds": 2.0,
@@ -1923,6 +1951,10 @@
 		},
 		"res://tests/integration/test_b_run_end.gd": {
 			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_blows.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_live.gd": {
@@ -1993,10 +2025,6 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_the_climb.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_raid_b_raid_long.gd": {
 			"seconds": 160.0,
 			"tier": "full"
@@ -2053,10 +2081,6 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_play_by_mouse.gd": {
-			"seconds": 195.0,
-			"tier": "full"
-		},
 		"res://tests/unit/test_health_counts.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
@@ -2089,11 +2113,11 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_board_press.gd": {
-			"seconds": 2.0,
+		"res://tests/unit/test_raid_board_layer.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_burn_row.gd": {
+		"res://tests/unit/test_raid_board_press.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
 		},

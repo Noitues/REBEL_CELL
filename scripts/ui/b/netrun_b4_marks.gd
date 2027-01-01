@@ -13,9 +13,9 @@ extends Control
 const LINK_STEP := 6.0
 ## Netrun E9: a fork's name tag steps up a line at most TAG_TRIES times to clear a neighbour's.
 const TAG_TRIES := 3
-const LABEL_YOU := "YOU" # TR
-const LABEL_JACK_IN := "JACK IN" # TR
-const LABEL_VAULT := "THE VAULT" # TR
+const LABEL_YOU := "YOU"
+const LABEL_JACK_IN := "JACK IN"
+const LABEL_VAULT := "THE VAULT"
 ## Bezier steps per link.
 const CURVE_STEPS := 16
 ## E12 stage paths: a leg steeper than 1 / STEP_SNAP is a stair (snapped upright); legs shorter than STEP_MIN_PX are not stepped.
@@ -635,7 +635,7 @@ static func num_rect(cfg: CityConfig, r: Rect2) -> Rect2:
 ## Netrun E4: the vault chip's size (THE VAULT in the mono face at zr_e_vault_chip_px.y, padded .x). Pure.
 static func vault_chip_size(cfg: CityConfig) -> Vector2:
 	var fs: int = roundi(cfg.zr_e_vault_chip_px.y)
-	var w: float = Palette.mono().get_string_size(TranslationServer.translate(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var w: float = Palette.mono().get_string_size(String(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	return Vector2(w, float(fs)) + Vector2.ONE * cfg.zr_e_vault_chip_px.x * 2.0
 
 
@@ -891,10 +891,10 @@ static func hits_lines(r: Rect2, lines: Array) -> bool:
 	return false
 
 
-## The size px of pencil word `word` (translated) at zr_b4_label_px. Pure (the font is a static resource).
+## The size px of pencil word `word` at zr_b4_label_px. Pure (the font is a static resource).
 static func label_size(cfg: CityConfig, word: String) -> Vector2:
 	var fs: int = roundi(cfg.zr_b4_label_px)
-	return Vector2(Palette.pencil().get_string_size(TranslationServer.translate(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, float(fs))
+	return Vector2(Palette.pencil().get_string_size(String(word), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, float(fs))
 
 
 ## The road ticks placed clear (pure): `ticks` [{p: Vector2 (the road point), layer: int (1-based)}] -> the same with `label`
@@ -1112,25 +1112,25 @@ func _draw() -> void:
 			draw_rect(cr, NetrunStreetInk.CUT_FILL)
 			draw_rect(cr, NetrunStreetInk.TARGET_E, false, cfg.zr_e_vault_chip_px.z)
 			draw_string(mf, Vector2(cr.position.x + cfg.zr_e_vault_chip_px.x, cr.end.y - cfg.zr_e_vault_chip_px.x - mf.get_descent(cfs)),
-				tr(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, NetrunStreetInk.TARGET_E)
+				String(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, NetrunStreetInk.TARGET_E)
 		elif false and data.has("vault_label"):
 			var lr: Rect2 = data["vault_label"]
-			_label(pen, lp, tr(LABEL_VAULT), Vector2(lr.get_center().x, lr.end.y - pen.get_descent(lp)), NetrunStreetInk.LABEL_TARGET,
+			_label(pen, lp, String(LABEL_VAULT), Vector2(lr.get_center().x, lr.end.y - pen.get_descent(lp)), NetrunStreetInk.LABEL_TARGET,
 				roundi(cfg.zr_b4_vault_label_stroke_px))
 	if data.has("you") and en:
 		var eyr: Rect2 = data["you"]
-		_label(pen, lp, tr(LABEL_YOU), Vector2(eyr.get_center().x, eyr.end.y + lp), NetrunStreetInk.LABEL_WALKED)  # E: under the room
+		_label(pen, lp, String(LABEL_YOU), Vector2(eyr.get_center().x, eyr.end.y + lp), NetrunStreetInk.LABEL_WALKED)  # E: under the room
 	elif data.has("you"):
 		var yr: Rect2 = data["you"]
 		var ys: Vector2 = _at_of(data, yr, cfg)
-		_label(pen, lp, tr(LABEL_YOU), Vector2(ys.x, ys.y - sticker_px(cfg, yr) * 0.5 - lp * 0.25), NetrunStreetInk.LABEL_WALKED)
+		_label(pen, lp, String(LABEL_YOU), Vector2(ys.x, ys.y - sticker_px(cfg, yr) * 0.5 - lp * 0.25), NetrunStreetInk.LABEL_WALKED)
 	if data.has("jack_in") and en:
 		var ejr: Rect2 = data["jack_in"]
-		_label(pen, lp, tr(LABEL_JACK_IN), Vector2(ejr.get_center().x, ejr.end.y + lp), NetrunStreetInk.LABEL_WALKED)
+		_label(pen, lp, String(LABEL_JACK_IN), Vector2(ejr.get_center().x, ejr.end.y + lp), NetrunStreetInk.LABEL_WALKED)
 	elif data.has("jack_in"):
 		var jr: Rect2 = data["jack_in"]
-		var jw: float = pen.get_string_size(tr(LABEL_JACK_IN), HORIZONTAL_ALIGNMENT_LEFT, -1, lp).x
-		_label(pen, lp, tr(LABEL_JACK_IN), Vector2(jr.position.x - jw * 0.5 - cfg.zr_b4_sticker_lift_px * 2.0, jr.end.y), NetrunStreetInk.LABEL_WALKED)
+		var jw: float = pen.get_string_size(String(LABEL_JACK_IN), HORIZONTAL_ALIGNMENT_LEFT, -1, lp).x
+		_label(pen, lp, String(LABEL_JACK_IN), Vector2(jr.position.x - jw * 0.5 - cfg.zr_b4_sticker_lift_px * 2.0, jr.end.y), NetrunStreetInk.LABEL_WALKED)
 	# the road ticks L1..Ln last, over the nodes; a label stepped clear hangs on a line from the tick's foot
 	var mono: Font = Palette.mono()
 	var fs: int = roundi(cfg.zr_b4_tick_px.y)

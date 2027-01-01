@@ -35,7 +35,7 @@ func _init(p_id: String, p_word: String) -> void:
 	id = p_id
 	_word = p_word
 	name = "Burn_" + p_id
-	accessibility_name = tr(p_word)
+	accessibility_name = String(p_word)
 	flat = true
 	custom_minimum_size = SIZE
 	size = SIZE
@@ -83,9 +83,9 @@ func _draw() -> void:
 		var font := Palette.display()
 		var px := UiTheme.font_px(UiTheme.BODY)
 		var room := SIZE.x - BORDER * 4.0
-		while px > UiTheme.CAPTION and font.get_string_size(tr(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		while px > UiTheme.CAPTION and font.get_string_size(String(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 			px -= 1
-		draw_string(font, Vector2(BORDER * 2.0, NAME_AT), tr(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI)
+		draw_string(font, Vector2(BORDER * 2.0, NAME_AT), String(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI)
 	_scorched(left)
 	if ash >= 0.0 or ready_to_burn:
 		_flames(left)

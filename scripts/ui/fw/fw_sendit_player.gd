@@ -200,7 +200,7 @@ func _sticker_face(j: int) -> Rect2:
 
 func _sticker_painter(st: Dictionary, j: int, nm: String) -> Callable:
 	var face: Rect2 = _sticker_face(j)
-	var word: String = TextDb.mark("BLOCK") if nm == "block_sticker" else TextDb.mark("PATCH")
+	var word: String = "BLOCK" if nm == "block_sticker" else "PATCH"
 	var col: Color = FwKit.type_colour(str(st["type"]))
 	var paper := Color(String(_wv["paper"]))
 	var ink := Color(String(_wv["ink"]))
@@ -362,7 +362,7 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 			var on: Array[int] = _targets(st)
 			if on.is_empty():
 				on.append(i)
-			var word: String = TextDb.mark("BLOCK") if name_ == "block_sticker" else TextDb.mark("PATCH")
+			var word: String = "BLOCK" if name_ == "block_sticker" else "PATCH"
 			for j: int in on:
 				if _sticker_fx_live(st, j):
 					continue
@@ -482,7 +482,7 @@ func _draw_stamp(st: Dictionary) -> void:
 	var j: int = int(st["wedge"])
 	var a: float = _angle(FwSenditPlayback.START, j)
 	var k: float = FwSenditTimeline.env(t, float(st["t0"]), float(st["t1"]), STAMP_ENV.x, STAMP_ENV.y)
-	var word: String = TextDb.mark("TAKEN") if String(st["kind"]) == "take" else TextDb.mark("LOST")
+	var word: String = "TAKEN" if String(st["kind"]) == "take" else "LOST"
 	FwSenditStickerArt.draw_stamp(self, _pt((_r0() + _r1()) * 0.5, a), word, _red, deg_to_rad(a + 90.0), 1.25 - 0.25 * k, k, j)
 
 

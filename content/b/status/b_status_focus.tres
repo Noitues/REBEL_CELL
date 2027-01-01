@@ -8,7 +8,7 @@ display_name = "FOCUS"
 holder = "runner"
 side = "buff"
 icon = "FOC"
-text = "+1 damage on every payload hit per stack, for the rest of the fight."
+text = "+1 damage on every sticker hit per stack, for the rest of the fight."
 ops = {
 "base": [{
 "add": {

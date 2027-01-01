@@ -3,6 +3,8 @@ extends Resource
 ## How a run ends (storyboards D3 DOWN, D4 TAKEN, H5 NOBODY LEFT): every time and look number of the run-end stage. The shipped
 ## values live in `content/config/run_end_look.tres`. Read-only at runtime.
 
+## The end of a row's name for every run but the campaign's first: the same beats, more of them at once.
+const AGAIN := "_again"
 const PATH := "res://content/config/run_end_look.tres"
 
 ## Edge id -> part id -> [start, end] in seconds. A part eases from 0 to 1 between the two; `end` is when the edge is at rest.
@@ -151,6 +153,10 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var piece_down := 0.6
 ## Before it comes TAKEN stands alone this long after its last beat (s).
 @export var page_after := 0.7
+## The same after every run but the campaign's first; its rows of `times` end in `AGAIN`, and the papers come and go in `aside_again_s`, the piece in `tuck_again_s`.
+@export var page_after_again := 0.65
+@export var aside_again_s := 0.35
+@export var tuck_again_s := 0.2
 @export_range(0.0, 1.0) var aside_dark := 0.34
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0
@@ -241,6 +247,12 @@ func part(edge: StringName, part_id: StringName, t: float) -> float:
 	return clampf((t - float(w[0])) / maxf(float(w[1]) - float(w[0]), 0.0001), 0.0, 1.0)
 
 
+## The row of `edge` for a run that is not the campaign's first: its own when it has one.
+func row_again(edge: StringName) -> StringName:
+	var again := StringName(String(edge) + AGAIN)
+	return again if times.has(String(again)) else edge
+
+
 ## When edge `edge` is at rest (s).
 func length(edge: StringName) -> float:
 	var out := 0.0
@@ -265,4 +277,6 @@ func validate() -> PackedStringArray:
 		errs.append("core_low is not (a share of the height, metres)")
 	if core_lens <= 0.0 or core_lens >= 180.0:
 		errs.append("core_lens is no lens")
+	if page_after_again < 0.0 or aside_again_s <= 0.0 or tuck_again_s <= 0.0:
+		errs.append("the times of a later run must be longer than 0")
 	return errs

@@ -33,9 +33,13 @@ const BOW := 1.45
 ## So far (px) its point stays off the plate under the site's sign.
 const PLATE_OFF := 12.0
 
+var _round: Array = []  # what `round_models` was asked last, and what it said
+var _broken: Array[PackedVector2Array] = []
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
 var drawn := -1.0
+## So long (seconds) the new part waits once the wrong one is wiped: the line looks for its way first (RaidBoardSlam).
+var pause := 0.0
 var _flat: Array[Dictionary] = []  # their points and dots: line, from (its share), and head, or at and r (px)
 var _marks: RaidBoardMarks
 ## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
@@ -131,7 +135,7 @@ func advance(delta: float) -> void:
 		_change()
 	for q in _lines:
 		q["t"] = float(q["t"]) + delta
-		if float(q["t"]) >= look.route_wipe + look.route_write:
+		if float(q["t"]) >= look.route_wipe + pause + look.route_write:
 			q["old"] = []
 		if int(q["passes"]) > 0 and not _marks.walking():
 			q["gone"] = int(q["gone"]) + int(q["passes"])
@@ -189,7 +193,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			strokes[0] = PencilShapes.trim(shaft, here.y, long)
 		if kept.x > 1:
 			strokes.push_front(PencilShapes.trim(shaft, 0.0, here.x))
-		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe) / look.route_write, 0.0, 1.0))
+		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe - pause) / look.route_write, 0.0, 1.0))
 		var opx := at_sign(_pixels(old), int(old[-1])) if on_map else _pixels(old)
 		var olong := PencilShapes.length_of(opx) - stop
 		if olong > maxf(stop, HEAD * _marks.k()) and not q["whole"]:
@@ -425,10 +429,14 @@ func by_hand(px: PackedVector2Array, seed: int) -> PackedVector2Array:
 	var step := HAND_STEP * _marks.k()
 	var long := PencilShapes.length_of(px)
 	var out := PackedVector2Array([px[0]])
-	for i in range(ceili(long / step) - 1, 0, -1):
-		var d := long - i * step
-		var way := (RaidBoardMarks.along(px, d + step) - RaidBoardMarks.along(px, d - step)).normalized()
-		var p := RaidBoardMarks.along(px, d)
+	var steps := ceili(long / step)
+	var far := PackedFloat64Array()
+	for i in range(steps, -1, -1):
+		far.append(long - i * step)
+	var on := RaidBoardMarks.alongs(px, far)
+	for i in range(1, steps):
+		var way := (on[i + 1] - on[i - 1]).normalized()
+		var p := on[i]
 		var at := _marks.stage.city_point(p)
 		out.append(p + way.orthogonal() * (sin((at.x + at.y * 0.7) * TAU / WAVES.x + seed) + 0.6 * sin((at.y - at.x * 0.6) * TAU / WAVES.y + seed * 2.0)) * HAND_DRIFT * _marks.k())
 	out.append(px[px.size() - 1])
@@ -441,19 +449,38 @@ func round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]
 		return lines
 	var r := _marks.stage.px(look.body_high * _marks.stage.bulk * MODEL_R)
 	var out: Array[PackedVector2Array] = []
+	var stand := PackedVector2Array()  # the middles of the models (px)
+	for at: Vector2 in _marks.spots().values():
+		stand.append(_marks.stage.pixel(at) - Vector2(0, r * 0.8))
+	var here := [lines, r, stand]
+	if here == _round:
+		return _broken
 	for line in lines:
+		var near := PackedVector2Array()  # those it can come to
+		var box := PencilShapes.bounds(line).grow(r + 1.0)
+		for at in stand:
+			if box.has_point(at):
+				near.append(at)
 		var run := PackedVector2Array()
 		var long := PencilShapes.length_of(line)
 		var steps := maxi(1, ceili(long / (r * 0.12)))
+		var far := PackedFloat64Array()
 		for i in steps + 1:
-			var p := RaidBoardMarks.along(line, long * i / steps)
+			far.append(long * i / steps)
+		var on := RaidBoardMarks.alongs(line, far)
+		for i in steps + 1:
+			var p := on[i]
 			var free := true
-			for at: Vector2 in _marks.spots().values():
-				free = free and p.distance_to(_marks.stage.pixel(at) - Vector2(0, r * 0.8)) > r
+			for at in near:
+				if p.distance_to(at) <= r:
+					free = false
+					break
 			if free:
 				run.append(p)
 			if (not free or i == steps) and not run.is_empty():
 				if run.size() > 2 or long < r:
 					out.append(run)
 				run = PackedVector2Array()
+	_round = here
+	_broken = out
 	return out

@@ -38,7 +38,7 @@ w2_talents = {
 "display_name": "AP ROUNDS",
 "kind": "MAJOR",
 "old_tier": "MAJOR",
-"text_netrun": "Your payload hits ignore shields, ADAPT and dampening on corp wedges.",
+"text_netrun": "Your sticker hits ignore shields, ADAPT and dampening on corp wedges.",
 "text_raid": "Its hits ignore armor."
 },
 "BADW": {
@@ -63,7 +63,7 @@ w2_talents = {
 "kind": "MAJOR",
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
-"text_netrun": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next payload free.",
+"text_netrun": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next sticker free.",
 "text_old": {
 "text_raid": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next Resupply buy cost 2 less."
 },
@@ -90,7 +90,7 @@ w2_talents = {
 "kind": "MAJOR",
 "old_tier": "MAJOR",
 "raid_effect_ids": ["G_CHAIN"],
-"text_netrun": "After you take a wedge, your next payload this turn costs 1 less.",
+"text_netrun": "After you take a wedge, your next sticker this turn costs 1 less.",
 "text_raid": "After it kills a unit, it acts once more at once."
 },
 "CQB": {
@@ -107,7 +107,7 @@ w2_talents = {
 "raid": 1
 },
 "sig_reach_applies": true,
-"text_netrun": "Your payloads deal +2 to a corp wedge that touches one of your wedges.",
+"text_netrun": "Your stickers deal +2 to a corp wedge that touches one of your wedges.",
 "text_raid": "+2 damage on hits within 1 cell."
 },
 "CT_CQB": {
@@ -233,7 +233,7 @@ w2_talents = {
 "display_name": "EXECUTIONER",
 "kind": "MAJOR",
 "old_tier": "MAJOR",
-"text_netrun": "A payload hit that leaves a corp wedge at 2 integrity or less takes it. With DEADSHOT: 3 or less.",
+"text_netrun": "A sticker hit that leaves a corp wedge at 2 integrity or less takes it. With DEADSHOT: 3 or less.",
 "text_raid": "A hit that leaves a unit at 2 or less kills it. With DEADSHOT: 3 or less."
 },
 "FAR": {
@@ -320,7 +320,7 @@ w2_talents = {
 "display_name": "SECOND HOLSTER",
 "kind": "MAJOR",
 "old_tier": "MAJOR",
-"text_netrun": "One payload you choose always starts in your opening hand.",
+"text_netrun": "One sticker you choose always starts in your opening hand.",
 "text_raid": "Holds one more weapon."
 },
 "LEARN": {
@@ -329,7 +329,7 @@ w2_talents = {
 "kind": "MAJOR",
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
-"text_netrun": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 payload.",
+"text_netrun": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 sticker.",
 "text_old": {
 "text_raid": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also gives one operative one more action this round."
 },
@@ -388,21 +388,21 @@ w2_talents = {
 "netrun": false,
 "raid": true
 },
-"text_netrun": "The first POWER payload you play in each fight costs 0.",
+"text_netrun": "The first POWER sticker you play in each fight costs 0.",
 "text_raid": "Devices right next to it work as if a TINKER stood beside them."
 },
 "PACK": {
 "display_name": "PACK RAT",
 "kind": "MAJOR",
 "old_tier": "MAJOR",
-"text_netrun": "A normal fight gives a second payload reward: a full offer again, newly rolled.",
+"text_netrun": "A normal fight gives a second sticker reward: a full offer again, newly rolled.",
 "text_raid": "Keeps one more drafted weapon after a raid."
 },
 "PIERCE": {
 "display_name": "OVERPENETRATION",
 "kind": "MAJOR",
 "old_tier": "MAJOR",
-"text_netrun": "Each payload hit also deals 1 to the next wedge behind the target.",
+"text_netrun": "Each sticker hit also deals 1 to the next wedge behind the target.",
 "text_raid": "Each hit also deals 1 to every unit on the node behind the target."
 },
 "QUICK": {
@@ -427,7 +427,7 @@ w2_talents = {
 "raid": 0
 },
 "sig_reach_applies": false,
-"text_netrun": "Your payloads can target any corp wedge, not only ones next to yours.",
+"text_netrun": "Your stickers can target any corp wedge, not only ones next to yours.",
 "text_raid": "No long-range damage penalty at any reach."
 },
 "REACH": {
@@ -475,7 +475,7 @@ w2_talents = {
 "display_name": "RESONANCE",
 "kind": "MAJOR",
 "old_tier": "MAJOR",
-"text_netrun": "An area payload deals +1 for each wedge it hits beyond the first (up to +3).",
+"text_netrun": "An area sticker deals +1 for each wedge it hits beyond the first (up to +3).",
 "text_raid": "Its splash deals +1 for each other unit on the node (up to +3)."
 },
 "RETOOL": {
@@ -499,7 +499,7 @@ w2_talents = {
 "kind": "MAJOR",
 "old_tier": "MAJOR",
 "raid_effect_ids": ["REACH"],
-"text_netrun": "Your payloads can target one wedge further.",
+"text_netrun": "Your stickers can target one wedge further.",
 "text_raid": "Its weapons reach one node further."
 },
 "SHORTF": {
@@ -620,7 +620,7 @@ w2_talents = {
 "netrun": false,
 "raid": true
 },
-"text_netrun": "A payload that hits a MARKED wedge also hits every other MARKED wedge for 1.",
+"text_netrun": "A sticker that hits a MARKED wedge also hits every other MARKED wedge for 1.",
 "text_raid": "Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +3)."
 },
 "TANK": {
@@ -668,7 +668,7 @@ w2_talents = {
 "raid": 0
 },
 "sig_reach_applies": false,
-"text_netrun": "An upgraded payload deals +1 per upgrade it carries.",
+"text_netrun": "An upgraded sticker deals +1 per upgrade it carries.",
 "text_raid": "+1 damage a hit per star above 1 of the weapon."
 },
 "WARM": {
@@ -710,7 +710,7 @@ w2_talents = {
 "raid": 0
 },
 "sig_reach_applies": false,
-"text_netrun": "A payload hit that leaves a corp wedge at 2 integrity or less takes it.",
+"text_netrun": "A sticker hit that leaves a corp wedge at 2 integrity or less takes it.",
 "text_raid": "+2 damage at 4 or more nodes; a hit that leaves a unit at 2 or less kills it."
 },
 "W_EDGE": {
@@ -718,7 +718,7 @@ w2_talents = {
 "kind": "MINOR",
 "old_tier": "MINOR",
 "raid_effect_ids": ["G_EDGE"],
-"text_netrun": "Your first payload hit each turn deals +1.",
+"text_netrun": "Your first sticker hit each turn deals +1.",
 "text_raid": "Its first hit each round deals +1."
 },
 "W_FOREMAN": {
@@ -837,7 +837,7 @@ w2_talents = {
 "raid": 0
 },
 "sig_reach_applies": false,
-"text_netrun": "On turn 1 of every fight, the first payload you play is played twice.",
+"text_netrun": "On turn 1 of every fight, the first sticker you play is played twice.",
 "text_raid": "+1 damage per hit and one more action on tick 1."
 }
 }

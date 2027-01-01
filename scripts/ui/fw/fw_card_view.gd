@@ -16,6 +16,11 @@ const SPRAY_MIN_PX := 24.0
 const SPRAY_PATCH_GAIN := 0.35   ## the card digits are smaller than the wheel numbers: a gentler patchy opacity
 const BAKE_SPRAY_WAIT := 30
 
+## The cost in its corner, as the kit's svg places it, and how large it is drawn instead: it is what is looked for first.
+const COST_PLACE := "translate(-158.0,-160.0) rotate("
+const COST_SCALE := " scale(0.82)"
+const COST_LARGE := " scale(1.2)"
+
 static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
 
 ## So much of a frame goes into new faces (µs), the last piece may run over.
@@ -45,9 +50,19 @@ func build(p_id: String) -> bool:
 		return false
 	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
 	size = Vector2(cell, cell)
+	_enlarge_cost()
 	_setup_spray(cell)
 	queue_redraw()
 	return true
+
+
+func _enlarge_cost() -> void:
+	var rel := "vector/%s/numbers.svg" % card_id
+	var svg := FwKit.kit_text(rel)
+	var at := svg.find(COST_PLACE)
+	var sc := svg.find(COST_SCALE, at) if at >= 0 else -1
+	if sc >= 0:
+		FwKit.generated[rel] = svg.left(sc) + COST_LARGE + svg.substr(sc + COST_SCALE.length())
 
 
 ## True once the stencil layer is rendered (or the card has none): the baked texture is complete.

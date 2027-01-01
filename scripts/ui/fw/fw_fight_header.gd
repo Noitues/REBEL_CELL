@@ -1,7 +1,7 @@
 class_name FwFightHeader
 extends Control
 ## FWB42 (art NF28, designer 2026-12-11 "1C"): the four-wedge fight header. The enemy's name big on the wall (Anton, one line, no plate, a cyan glow),
-## a calendar tab with the turn, a ring with the corp's wedge count, and the signature on hazard tape. Every position, size, colour and rule comes
+## a calendar tab with the turn, and the signature on hazard tape. Every position, size, colour and rule comes
 ## from assets/fw/kit/fight_header/fight_header.json (game px of its 1280x720 reference frame); the node lays that frame out scaled to `frame_w`.
 ## View only: it shows what `show_state` hands it (Call Down).
 
@@ -9,7 +9,6 @@ const JSON_REL := "fight_header/fight_header.json"
 const KIT_REL := "fight_header/"
 ## Text is drawn SUPERSAMPLE times larger and its label scaled back, so a track of 0.25 px is a whole glyph-spacing step and the glyphs stay sharp.
 const SUPERSAMPLE: int = 4
-const RING_MAX: int = 6
 ## Godot sets Anton's baseline about this many em higher than the kit's compositor (PIL anchor "ls"): measured on the three golden captures,
 ## the name and the tab number sat 2 px high at 44 / 38 px. The label's top is moved down by it.
 const ANTON_RISE_EM: float = 0.07
@@ -22,9 +21,6 @@ var _tab: Control = null
 var _tab_body: NinePatchRect = null
 var _tab_clock: TextureRect = null
 var _tab_num: Label = null
-var _ring: Control = null
-var _ring_tex: TextureRect = null
-var _ring_num: Label = null
 var _tape: Control = null
 var _tape_body: NinePatchRect = null
 var _tape_window: ColorRect = null
@@ -99,13 +95,6 @@ static func tab_body_w(turn: int) -> float:
 	return maxf(float(tb["body_px"][0]), ceil(adv) + 18.0)
 
 
-## The ring's png number for `corp` wedges (1..6; a count past six reads as the full ring).
-static func ring_frame(corp: int) -> int:
-	var rg: Dictionary = params()["ring"]
-	var vals: Array = rg["n_values"]
-	return clampi(corp, int(vals[0]), int(vals[vals.size() - 1]))
-
-
 ## Lays the 1280x720 reference frame out at `frame_w` px wide.
 func setup(frame_w: float) -> void:
 	_p = params()
@@ -116,7 +105,6 @@ func setup(frame_w: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_name()
 	_build_tab()
-	_build_ring()
 	_build_tape()
 
 
@@ -125,25 +113,13 @@ func name_label() -> Label:
 	return _name_label
 
 
-## The tab / ring / tape nodes and their texts (tests).
+## The tab / tape nodes and their texts (tests).
 func tab_node() -> Control:
 	return _tab
 
 
 func tab_number() -> Label:
 	return _tab_num
-
-
-func ring_node() -> Control:
-	return _ring
-
-
-func ring_number() -> Label:
-	return _ring_num
-
-
-func ring_texture() -> TextureRect:
-	return _ring_tex
 
 
 func tape_node() -> Control:
@@ -158,12 +134,11 @@ func tape_word() -> Label:
 	return _tape_word
 
 
-## Call Down: the fight's numbers. `rack` the enemy name, `turn`, `corp` the corp's wedge count, `sig` the signature status ("" = no tape).
+## Call Down: the fight's numbers. `rack` the enemy name, `turn`, `corp` the corp's wedge count (the wheel's hub shows it), `sig` the signature status ("" = no tape).
 func show_state(rack: String, turn: int, corp: int, sig: String) -> void:
 	shown = {"rack": rack, "turn": turn, "corp": corp, "sig": sig}
 	_show_name(rack)
 	_show_tab(turn)
-	_show_ring(corp)
 	_show_tape(sig)
 
 
@@ -297,29 +272,6 @@ func _show_tab(turn: int) -> void:
 	_tab_num.size = Vector2(bw * float(SUPERSAMPLE), 0.0)
 	var base: float = pad + float(num["ink_top_in_body_y"]) + _cap_ratio() * float(num["size_px"])
 	_tab_num.position = Vector2(pad, base - _ascent(_tab_num))
-
-
-func _build_ring() -> void:
-	var rg: Dictionary = _p["ring"]
-	var box: float = float(rg["box_px"])
-	_ring = _group(Vector2(rg["centre"][0], rg["centre"][1]), Vector2(box, box), 0.0)
-	_ring.name = "Ring"
-	_ring_tex = _pic(_ring, "ring_f1@2x.png")
-	var num: Dictionary = rg["number"]
-	_ring_num = _text("", "Anton", float(num["size_px"]), 0.0, _col(String(num["colour"])))
-	_ring_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ring_num.size = Vector2(box * float(SUPERSAMPLE), 0.0)
-	_ring.add_child(_ring_num)
-
-
-func _show_ring(corp: int) -> void:
-	var rg: Dictionary = _p["ring"]
-	var box: float = float(rg["box_px"])
-	_ring_tex.texture = _tex("ring_f%d@2x.png" % ring_frame(corp))
-	_ring_num.text = str(corp)
-	var num: Dictionary = rg["number"]
-	var cap: float = _cap_ratio() * float(num["size_px"])
-	_ring_num.position = Vector2(0.0, box * 0.5 + cap * 0.5 - _ascent(_ring_num))
 
 
 func _build_tape() -> void:

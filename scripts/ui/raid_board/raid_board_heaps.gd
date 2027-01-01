@@ -86,6 +86,10 @@ var _slots: Dictionary = {}  # id -> where its symbol is from the middle of its 
 var _had: Dictionary = {}  # the same in the frame before
 var _t := INF
 var _known: Array = []  # what `goes` was worked out for
+var _laid: Dictionary = {}  # as it was laid last: in which picture, with the camera where, for which frame
+var _laid_in := -1
+var _laid_with := -1
+var _laid_for: Dictionary = {}
 var _marks: RaidBoardMarks
 
 
@@ -101,8 +105,11 @@ func turn(jump: bool) -> void:
 	_known.clear()
 
 
-func advance(delta: float) -> void:
+## `rests`: nothing has moved on the map since the picture before.
+func advance(delta: float, rests: bool = false) -> void:
 	_t += delta
+	if rests and _t > TAKES + delta and _laid_with == _marks.stage.camera.version:
+		return
 	_settle()
 	lay((_marks.frame().get("units", []) as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 
@@ -340,12 +347,21 @@ static func is_mark(big: float) -> bool:
 ## Lays out all `units` of the frame at hand, and knows from then on where each one's symbol is in its heap.
 func lay(units: Array) -> Dictionary:
 	var out := laid(_marks, units)
+	_laid = out
+	_laid_in = Engine.get_process_frames()
+	_laid_with = _marks.stage.camera.version
+	_laid_for = _marks.frame()
 	_slots.clear()
 	for c: int in out:
 		for q: Array in out[c]:
 			for u: Dictionary in q[4]:
 				_slots[int(u["id"])] = Vector3(q[2].x, q[2].y, q[3])
 	return out
+
+
+## The same for the picture at hand, laid once.
+func lay_once(units: Array) -> Dictionary:
+	return _laid if _laid_in == Engine.get_process_frames() and _laid_with == _marks.stage.camera.version and is_same(_laid_for, _marks.frame()) else lay(units)
 
 
 ## Where unit `id`, `share` of its way done, is drawn from its place on the street (px), and how large (z): it leaves its place in the heap it

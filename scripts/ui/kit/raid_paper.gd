@@ -11,11 +11,11 @@ extends PanelContainer
 ## seal, redactions, clip and stamp are drawn. Put rows in `body` (`add_row`). Seam: 1B's
 ## corp paper panel material replaces `_draw`'s stock (DECISIONS "Art direction — ART-6 3A").
 
-## Rubber stamp words (translated when drawn).
-const STAMP_INTERCEPTED := "INTERCEPTED" # TR
-const STAMP_CLASSIFIED := "CLASSIFIED" # TR
+## Rubber stamp words.
+const STAMP_INTERCEPTED := "INTERCEPTED"
+const STAMP_CLASSIFIED := "CLASSIFIED"
 ## The footer meta line (round 21).
-const FOOTER := "%s  //  INTERNAL  //  DO NOT FORWARD" # TR
+const FOOTER := "%s  //  INTERNAL  //  DO NOT FORWARD"
 
 ## The letterhead's height (px at text scale 1.0) and the seal's radius in it.
 const LETTERHEAD_H := 46.0
@@ -106,7 +106,7 @@ func _init(p_corporation: StringName = &"halcyon", p_title: String = "", p_stamp
 	box.content_margin_top = (CorpPaperPanel.LETTERHEAD_H + DIVISION_ROOM) * _k + top_pad()
 	# Parity fix (RAID-02 / RAID-11): the rows end above the rubber stamp, which sits on the
 	# footer's redactions (round 20-21), never on a row's words.
-	box.content_margin_bottom = maxf(FOOTER_H * _k, CorpPaperPanel.stamp_reach(tr(p_stamp)) + STAMP_CLEAR * _k)
+	box.content_margin_bottom = maxf(FOOTER_H * _k, CorpPaperPanel.stamp_reach(String(p_stamp)) + STAMP_CLEAR * _k)
 	add_theme_stylebox_override("panel", box)
 	# 1B's corp paper is the sheet (stock, letterhead, rule, the stamp in its slot).
 	paper = CorpPaperPanel.new()
@@ -117,7 +117,7 @@ func _init(p_corporation: StringName = &"halcyon", p_title: String = "", p_stamp
 	# name stays on the footer.
 	paper.letterhead_name = skin.letterhead_name()
 	paper.corp_color = skin.paper_hue.lightened(HUE_LIGHTEN) if Palette.luminance(skin.hue) > Palette.luminance(Palette.TEXT_MID) else skin.hue
-	paper.stamp = tr(p_stamp)
+	paper.stamp = String(p_stamp)
 	paper.seed = absi(p_title.hash()) % PAPER_SEED_MOD + 1
 	paper.top_pad = top_pad()
 	# M14 BIG-TEXT b (art director, 4a): the letterhead grows with the sheet's text (its rows start
@@ -315,7 +315,7 @@ func _deco(on: Control) -> void:
 			on.draw_rect(Rect2(bx, fy + row * (REDACT_H + 5.0) * k, ln, REDACT_H * k), Palette.INK)
 			bx += ln + (REDACT_GAP_BASE + REDACT_GAP_VAR * absf(RaidPencil.noise(row * 17 + 3, i))) * k
 			i += 1
-	HighContrast.draw_text(on, meta_font, Vector2(PAD * k, r.size.y - 7.0 * k), whole_parts(tr(FOOTER) % skin.corp_name(), meta_px, r.size.x - PAD * 2.0 * k), HORIZONTAL_ALIGNMENT_LEFT, -1, meta_px,
+	HighContrast.draw_text(on, meta_font, Vector2(PAD * k, r.size.y - 7.0 * k), whole_parts(String(FOOTER) % skin.corp_name(), meta_px, r.size.x - PAD * 2.0 * k), HORIZONTAL_ALIGNMENT_LEFT, -1, meta_px,
 		Palette.PAPER_INK_SOFT)
 	_clip(on, k)
 

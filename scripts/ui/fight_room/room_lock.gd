@@ -98,7 +98,7 @@ func take_down() -> void:
 	_mat.set_shader_parameter(&"plate_k", 1.0)
 	_mat.set_shader_parameter(&"livery_k", 0.0)
 	_mat.set_shader_parameter(&"door", _door_was)
-	_mat.set_shader_parameter(&"tint", Palette.NO_TINT)
+	_mat.set_shader_parameter(&"tint", _hall.what.tint if _hall != null and _hall.what != null else Palette.NO_TINT)
 	_bare(false)
 	queue_free()
 
@@ -198,7 +198,7 @@ func put_light(s: Dictionary) -> void:
 		_mat.set_shader_parameter(&"lamp_col", lamp.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	else:
 		# One lamp in a hall: this one, with the hall's own light.
-		var tint := RoomMaterial.color_of(_hall.kind, _hall.is_elite()).lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
+		var tint := _hall.light_colour().lerp(_rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), float(s["lime"]))
 		_mat.set_shader_parameter(&"lamp_gain", float((_hall.look["lamp_gain_of"] as Dictionary).get(_hall.kind, _hall.look["lamp_gain"])) * float(s["lamp"]))
 		_mat.set_shader_parameter(&"lamp_tint", tint.lerp(_rgb(_cfg["crack_red"]), red * 0.75))
 	_mat.set_shader_parameter(&"crack", Color(crack.r, crack.g, crack.b, float(s["crack"])))
@@ -278,7 +278,8 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_bare(true)
 	_mat.set_shader_parameter(&"locked", true)
 	_door_was = int(_mat.get_shader_parameter(&"door"))
-	_mat.set_shader_parameter(&"tint", Color(float(_cfg["room"][0]), float(_cfg["room"][1]), float(_cfg["room"][2])))  # the corporation's colour, as on its front
+	if _hall == null or _hall.what == null:
+		_mat.set_shader_parameter(&"tint", Color(float(_cfg["room"][0]), float(_cfg["room"][1]), float(_cfg["room"][2])))  # the corporation's colour, as on its front
 	_mat.set_shader_parameter(&"door", 1)  # a rack's roll shutter has no seam to break at
 	_mat.set_shader_parameter(&"print_tex", load(String(_cfg["print"])))
 	_mat.set_shader_parameter(&"print_size", Vector2(float(_cfg["print_px"][0]), float(_cfg["print_px"][1])) * _px)
@@ -429,8 +430,10 @@ func _dress(depth: float) -> void:
 	var kit := LockKit.new()
 	var prop := _rgb(StreetRouteConfigData.shipped().rooms["prop"])
 	var solid := StreetRoomKit.Surface.PROP
-	var is_node: Dictionary = _view.data.rooms().get(room, {}) if _view != null else {}
-	RoomStory.lay(kit, _hall.kind if _hall != null else String(is_node.get("kind", "")), _hall.is_elite() if _hall != null else bool(is_node.get("elite", false)), _wall, depth, prop, int(is_node.get("layer", 1)) - 1)
+	var what := _hall.what if _hall != null else RoomWhat.of_room(_view.data.rooms().get(room, {}))
+	if what == null:
+		what = RoomWhat.of(RoomMaterial.FIGHT_KIND, false, 1, 0)
+	RoomStory.lay(kit, what, _wall, depth, prop)
 	for side: float in [-1.0, 1.0]:
 		kit.box(Vector3(side * _wall.x * 0.44, _wall.y * 0.90, depth * 0.5), Vector3(_wall.x * 0.07, _wall.y * 0.07, depth), prop, solid)
 	_beside = _mesh(kit, self)

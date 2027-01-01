@@ -8,7 +8,7 @@ extends RefCounted
 ## `ci` whose current transform is `frame` (the sticker's place and tilt). `ci`'s transform is `frame` again afterward.
 static func draw(ci: CanvasItem, frame: Transform2D, base: Vector2, name_w: float, npx: int, look: DefaceLook) -> void:
 	var font: Font = Palette.display()
-	var word: String = TranslationServer.translate("UPGRADE")
+	var word: String = "UPGRADE"
 	var tw: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.upgrade_tag_px).x
 	var size := Vector2(tw + look.upgrade_tag_pad.x * 2.0, float(look.upgrade_tag_px) + look.upgrade_tag_pad.y * 2.0)
 	# the tag's left end sits on the name's middle and it runs down to the right over the last letters; `upgrade_tag_off` nudges it

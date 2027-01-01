@@ -17,7 +17,7 @@ const NEAR := [0, 1, 2, 3, 4, 6, 8, 11, 12]
 ## The boss of campaign 1, and its powers by the rules' names in the order of the tower's bars, from the foot up.
 const BOSS := "THE BLOOM"
 const POWERS := ["FEED", "SHORT", "MORE", "SHIELD", "DEEP"]
-const GIVES := {"GARAGE": "ROADBLOCK", "HARBOR": "BOAT", "MARKET": "ROADBLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"} # TR
+const GIVES := {"GARAGE": "ROADBLOCK", "HARBOR": "BOAT", "MARKET": "ROADBLOCK", "POWER": "+1 STEP", "RADIO": "+2 TRAPS", "FREIGHT": "CRANE"}
 const FRESH := [["ONYX", "HACKER"], ["MOTH", "GUNNER"], ["JAX", "SAPPER"]]
 
 var sites: Dictionary = {}
