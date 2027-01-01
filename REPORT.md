@@ -1,5 +1,51 @@
 # Reports of the raid-clock helper, newest first
 
+## Batch 34: the contact belongs to its material, finished at `1172b216b`
+
+**`1172b216b`** = hub 33 (`4e4bc53d4`) + hold's second round (`8f9461eea`) + my seven. Whole raid set on it: 781 tests, 0 failing, 1 pending. Import and parse check clean.
+
+**Pairs:** `films/round6/pairs/`, top row hub 33, bottom row new; left the cause, right the result under the name. Single stills at 1280x720 in `films/round6/before` and `films/round6/after`. In BLIND PANIC the new cause still is .3 s before the contact (old .12 s), because the shot is shorter now.
+
+**What stands under each name**
+1. CRUSH: the container's near edge is crumpled where it lies on them, the commander's armour is buckled under its end, a bank of foam is pushed up right behind it.
+2. ROADBLOCK FOR GOOD: the container lies tilted ON the crushed bonnet, the truck's tail is up, dust comes out from under it. The truck no longer drives into it or pushes it.
+3. WIPEOUT: the bike is nose down in the foam with a crown of thrown foam round it. No metal spark.
+4. SPILL: the awning is torn off ragged, seven crates hang in the air, the bike lies free.
+5. BLIND PANIC: one short shot, over before the name. A hole with a glowing edge in the back of the one that was hit, its sign dimmed so that the hole is what glows; the floor is warm only while the shot lasts.
+6. MUTINY: a burnt spot on the commander's flank, off the line of its own gun.
+7. MARKET DAY: the cable is thicker and the brightest thing; the loose strings are nearly dark; the camera stands a little wider, so fewer roofs are cropped.
+
+**Your two remarks**
+- BOOMERANG: its loop is as thin as the others down in the street and steps back like them (stills 10 in `after`).
+- SPILL: the three dots lie inside the loop, clear of its line.
+
+**Flash** (hold's measure, 24 pictures a second, light, limit 25 %; red at most 0.1 % in the first lengths):
+
+| Combo | hub 33, first | new, first | new, later |
+|---|---|---|---|
+| CRUSH | not measured | 14.3 % | not measured |
+| ROADBLOCK FOR GOOD | not measured | 0.1 % | not measured |
+| WIPEOUT | 19.6 % | 8.5 % | 13.4 % |
+| SPILL | 20.8 % | 5.8 % | 5.5 % |
+| BLIND PANIC | not measured | 16.8 % | 15.7 % |
+| MUTINY | not measured | 2.2 % | 2.0 % |
+| MARKET DAY | not measured | 9.3 % | 7.0 % |
+
+Why WIPEOUT and SPILL had gone up on the join: I did not trace it to one change. Both worst windows began at about 1.5 s, in the second before the name, where the white metal light stood. That light is gone from both and the figures fell. The short "again" length is still not measured: the combo film cannot play it.
+
+**Hooks (shared files)**
+- `20764e293`: `debris` (under a name a flash runs out at double speed and is no longer held; the dust round something heavy waits with the name), `blows` (a dent belongs to the part it is in and goes with it as the body bends), `gunfire` (a shot lights the street at its muzzle only), look data (`flash_goes`).
+- `522aa2432`: `wreck`, `boxes`, `for_good`. hold's two `_ring` calls are kept; the ring has a second argument, how far out it starts.
+- `2e6ce4d37`: `marks` (`loop_shows`, `own_loop_shows`), `boomerang`.
+- SPILL's broken stall is changed in `5ffe70418`.
+
+**Tests rewritten because the rule changed:** the flash is gone under the name instead of held (`test_raid_board_event`); the container lies on the bonnet instead of the truck pushing it (`test_raid_above`); BLIND PANIC's shot ends before its name and leaves a burnt hole (`test_raid_voice`). New tests: the crates and the torn cloth, a dent goes with its part, BOOMERANG's loop, SPILL's dots.
+
+**To look at**
+- hold's houses of six metres hid the wheels of the bike in SPILL, so I turned that camera steeper and a little wider; the awning is now cropped at the top under the name. In WIPEOUT a roof covers the lower edge of the foam bank, not the bike.
+- ROADBLOCK FOR GOOD: less dust is left under the name than at the blow; most of it lies at the near end.
+- CRUSH: the crumpled places are dark grey and small at full picture.
+
 ## Later lengths measured at `0e4c89d37`: both under the limit
 
 hold's measure, 24 pictures a second, limit 25 %: MUTINY later 3.4 % light, 0.1 % red. MARKET DAY later 15.4 % light, 0.0 % red. No change to the code. The short "again" length is not measured: the combo film tool does not know it.
