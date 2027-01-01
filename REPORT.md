@@ -6,7 +6,7 @@ The person who owns this project has agreed to reports being written here. Criti
 
 Starts from end's `132eba053` (hub, answer, hold, walls, speed; its message says WIP, and it was their newest when I finished). One file had a real conflict, where roadblocks lie; I kept end's version and moved my clearance into it.
 
-Pairs, before and after: `films/pairs/small_1_*`, `small_2_*`, `small_3_*`. One more: `films/map_small_last_turn_later.jpg`.
+Pairs, before and after: `films/pairs/small_1_*`, `small_2_*`, `small_3_*`. One more: `films/map_small_last_turn_crowd.jpg`.
 
 1. **Red route:** 1.6 times as wide, dark edge, larger head and dots. The streets under it and beside it are dimmer.
 2. **The site's sign** stands clear of all roadblocks in these stills, crosshair included, with the pointer to its corner. It may go up to one and a half of its widths. If it has to move, it also keeps streets free where a roadblock may still come. The route's head stops before a roadblock.
