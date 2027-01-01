@@ -22569,3 +22569,7 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **The reward's ring no longer draws every frame** after the first fight of a run (since batch 32).
 - **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
 - Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
+
+## 2027-01-01: Saves from the middle (orchestrator; helper 1, on hub 33)
+- `test_saves_go_on` also has a save in the middle of a run, of a fight and of a raid, and at their HQ with three hacks. `tools/raid_b/record_middle.gd` sets these states up; nobody has to play well for them.
+- Open question for the designer: a save does not notice when the fight it stands in comes out otherwise under changed rules; it opens, and a card that is refused now is passed over. Left as it is, since the other way would be to refuse the save. The test says when a recorded card is refused.
