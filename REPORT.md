@@ -1,5 +1,42 @@
 # Report: fight (newest first)
 
+## Hub 33 is merged, ONE HAND is on the fight and the shop, and the price table: `8363e0d80` on `claude/helper-fight`
+
+**Merge:** `4e4bc53d4` by name. Conflicts in seven files, both sides kept (your `plainStart` / `raidsFrom` / `_fw_seed` / uniques, my `firstEliteHp` / `cardChanges`).
+
+**ONE HAND, my lines of its table**
+- Fight: FREE LOSSES 21 px (was 17), ENERGY 22 px with an ink rim, the keys under the hand 21 px. CONTINUE is **NEXT**, pink, 66 px.
+- Shop: **LEAVE is white**, the rainbow is gone. The open deck's blue CLOSE is a white **BACK**. The clerk's paper is at least 21 px. RUN HEALTH is INTEGRITY. ISSUE and "uncommon" were already gone.
+- Still open from the table: the tags round the wheel (ATK, VIR, AMP). I left them, because you closed the look of the fight. Say so if you want them larger.
+- Pictures: `states/turn_1_hand`, `states/victory`, `states/shop`.
+
+**An implant's price:** I find no struck price in the shop any more. An implant hangs on the same tag as the stickers, which went grey instead of struck in `2b36451e7`; firstnight played batch 30, before that. Picture: `states/too_dear` ($32 with $14 in hand). If firstnight still sees one on batch 33, I need the page.
+
+### The five weak goods at $18, $12 and $9 (paper only, nothing changed)
+MOMENTUM, DEADLINE, AMPLIFIER, CARRIER, INCUBATE. 160 campaigns, 3 operatives, levels 1 to 3: 1440 streets; 867 of them reach a shop. The purchase is set up: the good is put on the first shop's board and is bought if the purse allows, nothing else is bought. Each is compared with the same street without it.
+
+| | $18 | $12 | $9 |
+|---|---|---|---|
+| Can pay at the first shop, level 1 | 47% | 89% | 89% |
+| Can pay, levels 2 and 3, nothing spent before | 100% | 100% | 100% |
+| Can pay, all levels, only with what this street brought | 37% | 77% | 78% |
+| Run ends with one of them, if it is bought whenever it lies there, level 1 | 5.6% | 9.2% | 9.2% |
+| The same, all levels | 10.8% | 12.0% | 12.0% |
+| Streets won where a shop was reached (88% without) | -0.6 ±1.3 | -0.2 ±1.5 | -0.2 ±1.5 |
+| The same, level 1 (77% without) | +0.1 ±1.9 | +1.4 ±2.9 | +1.4 ±2.9 |
+
+- **A lower price does not make them good buys.** No price moves the share won by more than chance. The five do not differ from each other either.
+- **$9 does nothing that $12 does not.** At the first shop almost nobody has between $9 and $12.
+- **The board decides, not the price:** one of the five lies there in only about one run in eight.
+- **$12 has one real effect:** at level 1 nearly twice as many can pay. That is a choice more on the first evening, not more wins.
+- **My advice: leave the price at $18.** If they should be worth buying, they need a stronger effect, as CAPACITOR got.
+- Not measured: what else the money would have bought, and what such a good is worth on later streets, where it stays in the deck. Having one from the start was worth +1 to +3 (my last table).
+- To repeat it: `lab/price_of_five_lab.patch`, `lab/armsP.json`, `lab/ptab.py`.
+
+**Tests:** wide run of 44 groups, green but for `test_playtest_tools`, which needs Windows.
+
+**Next:** nothing open on my side but the two lines above (tags round the wheel, firstnight's page).
+
 ## Both decisions are built: `ef59471c1` on `claude/helper-fight` (two commits on `2b36451e7`, which you have in 33)
 
 Hub 33 was not out when I pushed, so this is not merged with it yet.
