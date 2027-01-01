@@ -22430,3 +22430,8 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - The safe answer of a dialog is **white**, no longer yellow (ART_BIBLE 2.10 changed). LEAVE loses its rainbow. ISSUE becomes TAKE.
 - A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
 - Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
+
+## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
+- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
+- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
+- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
