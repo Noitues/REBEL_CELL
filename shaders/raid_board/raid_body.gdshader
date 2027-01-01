@@ -129,15 +129,18 @@ void fragment() {
 			vec3 in_line = (1.0 - smoothstep(wide, wide + px, far.xyz)) * clamp(wide / px * 1.6, 0.25, 1.0);
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
 		}
-		vec2 dent = rb_dent(hull, fine.x);
+		vec2 dent = creased > 0.0 ? vec2(0.0) : rb_dent(hull, fine.x);
+		vec2 fold = creased > 0.0 ? rb_creased(hull) : vec2(0.0);
+		if (fold.x > 0.0) paint = fold.y < 0.08 ? bare * 1.9 + 0.08 : (fold.y < 0.5 ? bare * 0.3 : bare * 0.85); // a bright edge, a dark side, a lit side
 		if (dent.x > 0.0) { // crumpled: flat dark facets, round them a bright bent rim; for a moment the metal glows
 			vec3 bent = bare * (0.12 + 0.5 * step(0.55, fine.x) + 0.25 * step(0.5, big.x)) + 0.012;
 			paint = dent.x < 0.2 ? bare * 1.5 + 0.06 : bent * smoothstep(0.0, 0.08, fine.y);
 			paint += vec3(1.0, 0.42, 0.1) * 1.4 * dent.y * step(0.35, dent.x);
 		}
 		float burn = rb_burned(hull, fine.y);
-		if (burn > 0.0) { // a shot went in: a black hole, its edge glows on, torn metal bent up round it, soot in torn steps
-			paint = burn > 0.8 ? vec3(0.006) : (burn > 0.71 ? mix(vec3(0.95, 0.36, 0.05), vec3(1.7, 0.95, 0.35), dent.y) : (burn > 0.58 && fine.x > 0.35 ? bare * (fine.y > 0.4 ? 1.9 : 0.6) + 0.07 : burn > 0.34 ? vec3(0.019, 0.019, 0.022) : paint * vec3(0.27, 0.27, 0.29)));
+		if (burn > 0.0) { // a shot tore a plate open: struts in the dark of it, its edge bare bent steel that glows only for a moment, soot in torn steps
+			float strut = step(0.62, fract((hull.y + 0.5 * hull.x) * 1.7)) * step(0.25, fine.x);
+			paint = burn > 0.76 ? vec3(0.008, 0.009, 0.012) + bare * 0.22 * strut : (burn > 0.68 ? bare * (fine.y > 0.45 ? 2.1 : 0.9) + 0.09 + vec3(1.2, 0.5, 0.12) * dent.y : (burn > 0.58 && fine.x > 0.5 ? bare * 0.5 + 0.03 : burn > 0.4 ? vec3(0.019, 0.019, 0.022) : paint * vec3(0.34, 0.34, 0.36)));
 		}
 		paint *= dim;
 		paint += (bare * 1.1 + 0.05) * rb_struck(at, way) + (bare * 0.8 + 0.25) * rb_struck_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))));

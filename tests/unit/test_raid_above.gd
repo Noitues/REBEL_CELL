@@ -350,6 +350,7 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 		var t := 0.0
 		var together := false
 		var early := 0
+		var snared := false
 		while view.at_event() and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
@@ -362,6 +363,10 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 					least = minf(least, (market._spot() + side * view.look.number(&"BAZAAR_ROUND")).distance_to(market._stall))
 				if market._bazaar != null and market._t < market._starts and market._bazaar.visible:
 					early += 1
+				if market._bazaar != null and market._bazaar._tied != Vector3.INF:  # from the one leg to the other: both are in the snare
+					assert_ne(market._bazaar._other, Vector3.INF)
+					assert_gt(market._bazaar._tied.distance_to(market._bazaar._other), 1.0 * RaidBoardView.LOOK.metre)
+					snared = true
 				if market._bazaar != null and market._t < 0.2:
 					for q: Dictionary in view.stage.props.jam.piles.values():
 						var mm := (q["node"] as MultiMeshInstance3D).multimesh
@@ -386,6 +391,7 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 		if how == "press":
 			assert_eq(snapped, INF, "a press ends it at once")
 		else:
+			assert_true(snared)
 			assert_gt(named, snapped + 0.15, "%s: it is caught, then it is named" % how)
 		simulate(view, 100, 0.05)
 		assert_null(market._bazaar, "%s: the stands are away" % how)
@@ -586,3 +592,12 @@ func test_whom_a_stall_brings_down_in_a_combo_is_left_to_its_scene() -> void:
 	var model := _model("spill")
 	assert_eq(RaidBoardStall.fresh(model.frames[7], model.frames[8]), [36] as Array[int])
 	assert_false(RaidBoardStall.stopped(model, model.frames[7], model.frames[8], [36]).has(25), "the bike of SPILL")
+
+
+## A coil of the cable stays round its limb, whichever way that lies, and goes on along it.
+func test_the_cable_of_a_market_winds_round_a_limb() -> void:
+	for up: Vector3 in [Vector3.UP, Vector3.RIGHT, Vector3.BACK, Vector3(1.0, 1.0, 1.0).normalized()]:
+		for k in RaidBoardBazaar.PIECES * 2 + 1:
+			var at := RaidBoardBazaar._on_coil(k, Vector3.ONE, up, 0.5, 2.0) - Vector3.ONE
+			assert_almost_eq(at.dot(up), 0.5 * k / RaidBoardBazaar.PIECES, 0.001, "on along it")
+			assert_almost_eq((at - up * at.dot(up)).length(), 2.0, 0.001, "round it")

@@ -15,7 +15,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.55, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD": [
-{"on": "called", "do": "look", "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.68), "to": 0.55},
+{"on": "called", "do": "look", "stand": Vector2(0, -8), "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.66), "to": 0.55},
 {"on": "called", "after": 0.36, "do": "spring"},
 {"on": "landed", "after": 0.6, "do": "name"},
 {"on": "landed", "after": 0.6, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
@@ -24,7 +24,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.3, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD_LATER": [
-{"on": "called", "do": "look", "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.68), "to": 0.4},
+{"on": "called", "do": "look", "stand": Vector2(0, -8), "look": "place", "wide": 166.0, "at": Vector2(0.56, 0.66), "to": 0.4},
 {"on": "called", "after": 0.26, "do": "spring"},
 {"on": "landed", "after": 0.42, "do": "name"},
 {"on": "landed", "after": 0.42, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
@@ -54,7 +54,7 @@ lists = Dictionary[StringName, Array]({
 &"MARKET DAY": [
 {"on": "called", "do": "look", "look": "ahead", "wide": 104.0, "at": Vector2(0.58, 0.62), "to": 0.55},
 {"on": "there", "after": 0.4, "do": "spring"},
-{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 100.0, "at": Vector2(0.48, 0.6), "to": 0.55},
+{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 110.0, "at": Vector2(0.5, 0.67), "to": 0.55},
 {"on": "settled", "after": 0.20, "do": "hush", "look": "caught", "by": 0.3, "round": 48.0},
 {"on": "settled", "after": 0.05, "do": "name"},
 {"on": "settled", "after": 1.5, "do": "part", "what": "market_out"},
@@ -65,7 +65,7 @@ lists = Dictionary[StringName, Array]({
 &"MARKET DAY_LATER": [
 {"on": "called", "do": "look", "look": "ahead", "wide": 104.0, "at": Vector2(0.58, 0.62), "to": 0.55},
 {"on": "there", "after": 0.05, "do": "spring"},
-{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 100.0, "at": Vector2(0.48, 0.6), "to": 0.55},
+{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 110.0, "at": Vector2(0.5, 0.67), "to": 0.55},
 {"on": "settled", "after": 0.15, "do": "hush", "look": "caught", "by": 0.3, "round": 48.0},
 {"on": "settled", "after": 0.05, "do": "name"},
 {"on": "settled", "after": 0.6, "do": "part", "what": "market_out"},
@@ -144,7 +144,7 @@ numbers = Dictionary[StringName, float]({
 &"BULB_BIG": 2.1,
 &"BULB_LEAST": 9.0,
 &"BULB_APART": 17.0,
-&"BULB_FAINT": 0.62,
+&"BULB_FAINT": 0.86,
 &"BULB_OVER": 6.0,
 &"MARCH_FROM": 34.0,
 &"MARCH_TAKES": 1.3,
@@ -174,6 +174,8 @@ numbers = Dictionary[StringName, float]({
 &"BAZAAR_HIGH": 19.0,
 &"BAZAAR_FROM": 19.0,
 &"BAZAAR_BULB": 0.8,
+&"CABLE_BULB": 0.85,
+&"BAZAAR_LOOSE": 0.75,
 &"BAZAAR_SHINE": 1.35,
 &"BAZAAR_REACH": 62.0,
 &"BAZAAR_LIGHT": 0.5,

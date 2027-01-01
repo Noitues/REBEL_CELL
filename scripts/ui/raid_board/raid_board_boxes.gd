@@ -21,11 +21,14 @@ const PAST_KERB := 1.12
 const BAR_ASKEW := 0.07
 ## It is turned so far (radians) by the truck that drives into it, and its side is pushed in so deep and so wide (own heights) at this height.
 const SHOVED := 0.1
-const BULGE := Vector3(0.16, 0.42, 0.34)
+const BULGE := Vector3(0.23, 0.46, 0.36)
 ## The marks it leaves on the road as it is pushed: how long, how wide (own heights), how dark.
 const SCRAPE := Vector2(0.55, 0.05)
 const SCRAPES: Array[float] = [-0.6, 0.05, 0.55]
 const SCRAPE_DARK := 0.62
+## Its roof, that lies to us, is crumpled at its edge over them so deep and so wide (own heights), at these places along it (shares of its length).
+const DENTED := Vector2(0.2, 0.26)
+const DENTS: Array[float] = [-0.34, 0.14]
 ## One that comes down on machines strikes them with its low end first and hangs there on them: so high is its middle (own heights), so far it is rolled
 ## and pitched (radians). Between these seconds after the blow it falls over them, and lies so.
 const CAUGHT := Vector3(1.04, -0.56, 0.2)
@@ -230,7 +233,7 @@ func _fall(e: int, delta: float) -> void:
 		if q["bars"] and _props.low > 0.5:  # behind it: nothing hides who drives into it
 			var past := Vector3((q["way"] as Vector2).x, 0.0, (q["way"] as Vector2).y) * _size(q).y
 			_props.debris.throw(at(e) + past * 0.7, look.chunks / 2, "BOX", past.normalized())
-			_props.debris.dust(at(e) + past, OVER_DUST)
+			_props.debris.dust(at(e) + past, OVER_DUST * 0.4)
 			return
 		_props.debris.flash(middle, 1.0)
 		_props.debris.throw(at(e), look.chunks, "BOX")
@@ -321,8 +324,8 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 		var middle := _props.world(spot(e))
 		_props.debris.crack(e, middle, false)
 		_props.debris.throw(at(e) - to.z * _size(q).y * 0.7, look.chunks / 2, "BOX", -to.z)
-		_props.debris.dust(at(e) - to.z * _size(q).y * 0.8, OVER_DUST)  # behind it: nothing hides where it lies on them
 		_ring(e, q)
+		_dent(q, to)
 
 
 ## It was heavy: dust bursts out from under all its edges.
@@ -332,6 +335,26 @@ func _ring(e: int, q: Dictionary) -> void:
 	var under := Vector3(node.position.x, _props.world(spot(e)).y, node.position.z)  # where it lies now: it slides off what it hit
 	var flat := func(v: Vector3) -> Vector3: return Vector3(v.x, 0.0, v.z).normalized()
 	_props.debris.rim(under, flat.call(lies.x) * _size(q).x * 0.5, flat.call(lies.z) * _size(q).y * 0.5)
+
+
+## Its roof is turned to us: at its near edge it is crumpled where they lie under it, `to` as `lie` says.
+func _dent(q: Dictionary, to: Basis) -> void:
+	var high := look.body_high * _props.bulk * look.metre
+	var node: MeshInstance3D = q["node"]
+	var up := node.basis.y.normalized()
+	var out := to.x.cross(up).normalized()  # square to its side
+	out *= signf(out.dot(to.z))
+	var where := PackedVector4Array()
+	var ways := PackedVector4Array()
+	for share in DENTS:
+		var on := node.position + to.x * _size(q).x * share + out * _size(q).y * 0.47 + up * look.box_size.y * _props.bulk * look.metre
+		where.append(Vector4(on.x, on.y, on.z, DENTED.y * high))
+		var deep := (-up - out * 0.3).normalized() * DENTED.x * high
+		ways.append(Vector4(deep.x, deep.y, deep.z, 0.0))
+	for m: ShaderMaterial in [node.material_override, (node.material_override as ShaderMaterial).next_pass]:
+		m.set_shader_parameter(&"dents", where)
+		m.set_shader_parameter(&"dent_ways", ways)
+		m.set_shader_parameter(&"creased", 1.0)
 
 
 ## What container `q` hangs on, until it is let go.

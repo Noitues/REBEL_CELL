@@ -234,6 +234,12 @@ func ankle(id: int, i: int) -> Vector3:
 	return (_bodies[id].get_node("Model/" + shin) as Node3D).global_transform * ((feet[i] as Vector3) - (rest[shin] as Vector3)).lerp(Vector3.ZERO, 0.45)
 
 
+## The joint (world) that limb `limb` of unit `id` hangs on, as it stands now ("thigh0": a hip, "shin0": a knee); Vector3.INF when it has none.
+func joint(id: int, limb: String) -> Vector3:
+	var node := _bodies[id].get_node_or_null("Model/" + limb) as Node3D if _bodies.has(id) else null
+	return node.global_position if node != null else Vector3.INF
+
+
 ## The middle (world) of unit `id` as it stands now; Vector3.INF when it has no model.
 func chest(id: int) -> Vector3:
 	return (_bodies[id].get_node("Model/body") as Node3D).global_position if _bodies.has(id) else Vector3.INF
@@ -678,9 +684,9 @@ func slams(delta: float) -> PackedVector2Array:
 
 
 ## Unit `id` is hit at world point `at` on the way `way`: a dent, a plate of its armour, and it gives way (RaidBoardBlows.strike).
-func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO, burns: bool = false) -> void:
+func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO, burns: bool = false, sparks: bool = true) -> void:
 	if _bodies.has(id):
-		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies, burns)
+		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies, burns, sparks)
 
 
 ## The act of a unit of `kind` that `by` holds: any hold has one.

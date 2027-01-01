@@ -25,13 +25,19 @@ var _spared_at := Vector2.ZERO
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
 var _sparked := 0  # how many showers of sparks have flown off it
 var _shield: RaidBoardShield
+var _after: RaidBoardAfterShot
+var _smokes := false
 var _broke := false
+var _holed := false  # the shot has gone through to its hull
+var _stopped := Vector3.INF  # where the shield stopped it
 
 
 func built(stage: RaidBoardStage) -> void:
 	if _shield == null:
 		_shield = RaidBoardShield.new(view.look)
 		stage.add_to_city(_shield)
+		_after = RaidBoardAfterShot.new(view.look)
+		stage.add_to_city(_after)
 
 
 func _n(key: StringName) -> float:
@@ -55,6 +61,10 @@ func _end() -> void:
 	view.stage.props.unseen = -1
 	_sparked = 0
 	_broke = false
+	_holed = false
+	_smokes = false
+	if _after != null:
+		_after.clear()
 	if _shield != null and view.stage.near() <= 0.01:  # its shards lie there as long as the camera is down
 		_shield.clear()
 
@@ -206,9 +216,21 @@ func advance(delta: float) -> void:
 	_t += delta
 	_shields()
 	_shoot()
+	_after.advance(delta)
+	if _broke and not _smokes and _t >= _fires() + _n(&"FIRE_LASTS"):  # the way it went hangs in the air
+		_smokes = true
+		var from := view.stage.figures.muzzle(_near[0])
+		var hole := view.stage.figures.blows.hole(_star)
+		if from != Vector3.INF and hole != Vector3.INF:
+			_after.begin(from, view.look.body_high * view.look.low_bulk * view.look.metre, view.stage.figures.facing, hole)
 	view.stage.props.unseen = int(view.what().get("corner", -1)) if view.at_event() else -1  # no sign before it
 	if view.stage.near() <= 0.01 and _t > float(_hears.values().max()) + 1.0:
 		_end()
+
+
+## Seconds after the first shot at which one goes through to its hull: its shield has burst by then.
+func _home() -> float:
+	return _n(&"SHIELD_HOLDS") + _n(&"HOME_AFTER")
 
 
 ## Whoever turned on it shoots at it as long as it rears, and the shots strike sparks off its armour.
@@ -223,17 +245,24 @@ func _shoot() -> void:
 	if from == Vector3.INF or middle == Vector3.INF:
 		return
 	var high := view.look.body_high * view.stage.bulk * view.look.metre
-	var to := middle + (from - middle).normalized() * high * STRUCK_AT
+	var to := middle + ((from - middle).normalized() * STRUCK_AT + figures.facing.z * _n(&"BURN_ASIDE") + Vector3.UP * _n(&"BURN_UP")) * high  # on its flank, clear of its own gun
 	if _shield.up():
 		to = _shield.struck_at()
 		_shield.strike(since)
-		if not _shield.up() and not _broke:  # it bursts, and the next shot strikes home
+		_stopped = to
+		if not _shield.up() and not _broke:
 			_broke = true
-			var way := (to - from).normalized()
 			view.stage.props.debris.flash(to, _n(&"SHIELD_FLASH"), view.look.lamp)
-			figures.hit(_star, middle - way * high * STRUCK_AT, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"))
+	elif _broke and not _holed:  # the shield bursts first, then the shot strikes home
+		if since < _home():
+			to = _stopped
+		else:
+			_holed = true
+			var way := (to - from).normalized()
+			figures.hit(_star, middle + ((from - middle).normalized() * STRUCK_AT + figures.facing.z * _n(&"BURN_ASIDE") + Vector3.UP * _n(&"BURN_UP")) * high, way, 1.0, true, way - figures.facing.z * _n(&"PLATE_BEHIND"), true)
+			view.stage.strike(Vector2(middle.x, middle.z) / view.look.metre, _n(&"BURN_LIT"), view.look.lamp.darkened(_n(&"BURN_DIMS")), view.look.number(&"STRIKE_FADES"))  # what it did stays lit
 	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing, false, high * _n(&"FIRE_ENDS"))
-	if since >= _sparked * _n(&"SPARK_EVERY") and (_sparked == 0 or not view.stage.props.debris.still):  # the blow stands still under its name
+	if since >= _sparked * _n(&"SPARK_EVERY"):
 		_sparked += 1
 		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized(), _n(&"SPARK_FAN"))
 
@@ -328,7 +357,7 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 	if aims <= 0.0:
 		return
 	var fires := _t - _fires()
-	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects or view.stage.props.debris.still else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
+	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
 	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP") - 0.1 * kick, -_n(&"AIM_ROUND"), 0.0) * aims, "hip": Vector3(0.0, -0.1, 0.02 - 0.05 * kick) * aims,
 		"turn": Vector3(_n(&"AIM_BENT") - 0.1 * kick, 0.0, 0.0) * aims, "lead": Vector3(0.06, 0.0, 0.2) * aims, "rear": Vector3(0.08, 0.0, -0.22) * aims, "head": Vector3(-0.05, 0.0, 0.0)}
 
@@ -343,16 +372,15 @@ func _rears(q: Dictionary) -> void:
 		if first.length() > 1.0:
 			to = first.normalized()
 		by = -to * _n(&"STEP_BACK") * _rearing()
-		q["white"] = _broke and _t < _fires() + _n(&"SHIELD_HOLDS") + view.look.hit_hold
 		q["lit"] = smoothstep(0.0, 0.2, _t - float(_hears[_near[0]]))
 	q["at"] = spot + by
 	q["look"] = to
 	view.marks.crept_to(_star, by)
 
 
-## How far (0 to 1) the commander has shied back: as its shield is gone.
+## How far (0 to 1) the commander has shied back: as it is struck.
 func _rearing() -> float:
-	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - _fires() - _n(&"SHIELD_HOLDS"))
+	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - _fires() - _home())
 
 
 ## It holds its shield up against who runs at it, as soon as that one turns.

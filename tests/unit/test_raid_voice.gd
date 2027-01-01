@@ -482,6 +482,9 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 		view.show_frame(raid[1])
 		var part := _boomerang(view)
 		var away := false
+		var low := false
+		var thin := INF
+		var faint := 1.0
 		var road := 0.0
 		var t := 0.0
 		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
@@ -503,8 +506,15 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 					return
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				assert_eq(part.flown(), 1.0, "first the loop, then the name")
+				var line := view.marks._call.mark(RaidBoardBoomerang.KEY)
+				if line != null:
+					low = view.stage.near() > 0.5
+					thin = line.width_share
+					faint = minf(faint, line.modulate.a)
 		assert_lt(t, 5.0, raid[0])
 		assert_true(away, "it flew")
+		assert_almost_eq(thin, view.look.loop_thin if low else 1.0, 0.001, "its loop is as thin as the others")
+		assert_almost_eq(faint, view.look.loop_rest if low else 1.0, 0.001, "and steps back like them")
 		assert_lt(road, view.look.road_half, "nobody is pushed out of the street on the way in")
 		var trap: Vector2 = view.model.corners[raid[2]]
 		var from: Vector2 = view.model.corners[raid[3]]
@@ -689,7 +699,7 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 			assert_gt((view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]), 20.0, "it has run at the commander")
 			assert_true(part._broke and not part._shield.up(), "its shield has burst before the name is there")
 			assert_true(view.stage.figures.blows.struck(6), "and the shot strikes home")
-			if part._t > part._fires() + part._n(&"SHIELD_HOLDS") + part._n(&"REAR_TAKES"):
+			if part._t > part._fires() + part._home() + part._n(&"REAR_TAKES"):
 				assert_gt(part._rearing(), 0.99, "it has shied back")
 				back = true
 			assert_eq(star, 1.0, "its star is hollow")
@@ -727,6 +737,8 @@ func test_the_shield_of_a_mutiny_stands_between_them_until_it_bursts() -> void:
 			var at := part._shield.struck_at()
 			assert_between((at - gun).dot((star - gun).normalized()) / gun.distance_to(star), 0.1, 0.9, "it stands between them")
 			assert_false(part._broke)
+		if part._t < INF and (part._shield.up() or part._broke and not part._holed):
+			assert_eq(view.stage.figures.blows.hole(6), Vector3.INF, "its hull is whole until the shield has burst")
 	assert_gt(held, 10)
 	assert_eq(view.stage.near(), 0.0)
 	assert_false(part._shield.up() or part._shield.burst(), "nothing of it is left on the map")
@@ -771,9 +783,8 @@ func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> 
 		view.show_frame(5)
 		var part: RaidBoardPanic = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardPanic)[0]
 		var struck := INF
-		var flew := 0.0  # how far the shot has come, in its own time
-		var stood := 0.0
-		var loose := 0.0  # seconds it is seen without a name
+		var over := 0.0
+		var burned := false
 		var named := INF
 		var torches := 99
 		var shoved := 0.0
@@ -790,11 +801,7 @@ func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> 
 			if view.stage.gunfire.on():
 				struck = minf(struck, t)
 				assert_eq(view.stage.gunfire._shooters.size(), 1, "one of them shoots")
-				flew = maxf(flew, float(view.stage.gunfire._shooters[q["first"]]["t"]))
-				if view.marks.named():
-					stood += 0.02
-				else:
-					loose += 0.02
+				over = t
 				var room := Rect2(Vector2.ZERO, view.size)
 				for id: int in [q["first"], q["second"]]:
 					assert_true(room.has_point(view.stage.pixel(figures._states[id]["at"])), "%s: both are in the picture" % how)
@@ -804,15 +811,16 @@ func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> 
 					torches = mini(torches, figures.torches.size())
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
+				burned = burned or (figures.blows._dents.get(q["second"], []) as Array).any(func(d: Dictionary) -> bool: return d["burns"])
 			assert_false(view.stage.stickers.visible, "no sticker lies before them")
 			if how == "press" and struck < INF:
 				view.finish()
 		assert_lt(struck, INF)
 		if how != "press":
-			assert_between(named - struck, 0.0, 0.2, "%s: the name lands on the shot" % how)
-			assert_lt(flew, 0.4, "%s: one short shot that stands, no stream of fire" % how)
-			assert_gt(stood, 1.0, "%s: it is there as long as the name is read" % how)
-			assert_lt(loose, 0.4, "%s: and not without it" % how)
+			assert_between(named - struck, 0.2, 0.4, "%s: the name follows the shot" % how)
+			assert_lt(over - struck, 0.35, "%s: one short shot, no stream of fire" % how)
+			assert_lt(over, named, "%s: under the name what it did is seen, not it" % how)
+			assert_true(burned, "%s: a hole is in its back" % how)
 			assert_gt(shoved, view.look.number(&"STRUCK_SHOVES") * 0.8, "%s: it is thrown on, away from who shot" % how)
 			assert_eq(torches, 2, "%s: no light but those two" % how)
 		simulate(view, 40, 0.05)

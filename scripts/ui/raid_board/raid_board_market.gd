@@ -407,7 +407,8 @@ func _struggles(q: Dictionary) -> void:
 	q["pose"] = UPRIGHT.merged({"gun": Vector3(-0.45 * sees - 0.3 * tight, 0.0, 0.0), "head": Vector3(0.35 * tight * (1.0 - down) - 0.2 * down, 0.5 * side * sees + 0.45 * side * tight, 0.0),
 		"turn": Vector3(0.12 * tight, 0.0, side * (_n(&"KNEE_TIPS") * down + 0.06 * strains) - side * 0.08 * tight * (1.0 - down)), "hip": Vector3(side * 0.08 * down, -_n(&"KNEE_LOW") * down - 0.03 * tight, 0.0),
 		"stands": tight, "lead": tied if leads else other, "rear": other if leads else tied}, true)
-	_bazaar.ties(view.stage.figures.ankle(_stuck, int(side > 0.0)), view.stage.figures.chest(_stuck))
+	var leg := int(side > 0.0)
+	_bazaar.ties(view.stage.figures.ankle(_stuck, leg), view.stage.figures.joint(_stuck, "shin%d" % leg), view.stage.figures.ankle(_stuck, 1 - leg), view.stage.figures.joint(_stuck, "shin%d" % (1 - leg)))
 
 
 ## The stall is dark and shut until its strings set off; then its cloth springs open.

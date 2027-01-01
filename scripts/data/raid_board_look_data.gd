@@ -564,6 +564,8 @@ func number(key: StringName) -> float:
 @export var peak_ends: float = 0.15
 @export_range(0.0, 1.0) var peak_pace: float = 0.05
 @export_range(0.0, 1.0) var peak_age: float = 0.3
+## The flash of a blow goes so many times as fast once its name is due: it is over before the name is read.
+@export_range(1.0, 5.0) var flash_goes: float = 2.0
 ## The camera waits this long (seconds) for the pencil to be wiped off before it leaves.
 @export var wipe_seconds: float = 0.4
 ## The dark edge under a loop (px at 1080p, more than the wax on each side).

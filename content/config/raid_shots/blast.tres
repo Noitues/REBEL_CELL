@@ -6,7 +6,7 @@
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
 &"WIPEOUT": [
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 14), "look": "victim", "wide": 102.0, "at": Vector2(0.47, 0.72), "to": 0.55},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 2), "look": "victim", "wide": 102.0, "at": Vector2(0.47, 0.64), "to": 0.55},
 {"on": "there", "do": "part", "what": "bolt", "aim": 0.25},
 {"on": "there", "after": 0.25, "do": "spring"},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.45, "round": 75.0},
@@ -16,7 +16,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "settled", "after": 2.15, "do": "out"}
 ],
 &"WIPEOUT_LATER": [
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 14), "look": "victim", "wide": 102.0, "at": Vector2(0.47, 0.72), "to": 0.55},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 2), "look": "victim", "wide": 102.0, "at": Vector2(0.47, 0.64), "to": 0.55},
 {"on": "there", "do": "part", "what": "bolt", "aim": 0.15},
 {"on": "there", "after": 0.15, "do": "spring"},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.45, "round": 75.0},
@@ -74,7 +74,7 @@ lists = Dictionary[StringName, Array]({
 &"SPILL": [
 {"on": "called", "do": "part", "what": "spill", "aim": 0.85},
 {"on": "called", "do": "spring"},
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 15), "look": "victim", "wide": 116.0, "at": Vector2(0.52, 0.72), "to": 0.55},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 7), "look": "victim", "wide": 144.0, "at": Vector2(0.52, 0.67), "to": 0.55},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.32, "round": 60.0},
 {"on": "settled", "after": 0.04, "do": "name"},
 {"on": "settled", "after": 1.44, "do": "hush", "by": 0.0},
@@ -84,7 +84,7 @@ lists = Dictionary[StringName, Array]({
 &"SPILL_LATER": [
 {"on": "called", "do": "part", "what": "spill", "aim": 0.6},
 {"on": "called", "do": "spring"},
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 15), "look": "victim", "wide": 116.0, "at": Vector2(0.52, 0.72), "to": 0.5},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 7), "look": "victim", "wide": 144.0, "at": Vector2(0.52, 0.67), "to": 0.5},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.32, "round": 60.0},
 {"on": "settled", "after": 0.04, "do": "name"},
 {"on": "settled", "after": 1.44, "do": "hush", "by": 0.0},
@@ -146,6 +146,7 @@ numbers = Dictionary[StringName, float]({
 &"SPILL_NEXT": 0.1,
 &"SPILL_SINKS": 60.0,
 &"SPILL_LOOP": 0.75,
+&"SPILL_BEADS": 0.6,
 &"SPILL_WARM": 0.6,
 &"SPILL_WARM_FAR": 42.0,
 &"BLOW_BACK": 0.5,
@@ -214,11 +215,10 @@ numbers = Dictionary[StringName, float]({
 &"WIPE_TIPS_TAKES": 0.16,
 &"WIPE_TOPPLES": 0.26,
 &"WIPE_SEEN": 24.0,
-&"WIPE_SUNK": 0.2,
+&"WIPE_SUNK": 0.12,
 &"WIPE_OPEN": 2.6,
-&"WIPE_WIDE": 1.12,
-&"WIPE_LIT": 0.1,
-&"WIPE_FLASH": 0.28,
+&"WIPE_WIDE": 1.28,
+&"WIPE_SPLASH": 0.6,
 &"WIPE_BOLT": 8.0,
 &"WIPE_BOLTS": 0.25,
 &"WIPE_BITS": 130.0,
