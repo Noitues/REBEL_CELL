@@ -464,7 +464,7 @@ func _collect_links(kk: float, r: float) -> Array:
 				ok = false
 				break
 			pts.append(s)
-		if not ok or pts.size() < 2:
+		if not ok or pts.size() < 2 or not (arched and across_keys.has(row[1])) and _out_of_sight(pts):
 			continue
 		var dim := 1.0
 		if st == StreetRouteRules.LINK_AHEAD or st == StreetRouteRules.LINK_PAST:
@@ -524,6 +524,11 @@ func _fits(pts: PackedVector2Array) -> bool:
 	for i in range(1, pts.size()):
 		total += pts[i - 1].distance_to(pts[i])
 	return total <= size.length() * LONGEST or size == Vector2.ZERO
+
+
+## Nothing of the link `pts` can be in the picture, however thick it is drawn: on the way into a room most links run far past the screen.
+func _out_of_sight(pts: PackedVector2Array) -> bool:
+	return size != Vector2.ZERO and not _box_of(pts).intersects(Rect2(Vector2.ZERO, size).grow(ROUND))
 
 
 func _in_sight(pts: PackedVector2Array) -> Array[PackedVector2Array]:
@@ -652,23 +657,35 @@ static func _color(rgb: Array, alpha: float) -> Color:
 ## The runs of `pts` that stay `reach` px off every sticker centre and out of every `blocks` rect and every avoided UI rect.
 func _runs_clear(pts: PackedVector2Array, reach: float, blocks: Array[Rect2]) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
+	if pts.size() < 2:
+		return out
+	# only what stands by the line can be in its way
+	var box := _box_of(pts)
+	var round_it := box.grow(reach)
+	var near: Array[Vector2] = []
+	for id: String in _stick_px:
+		if not worn.has(id) and round_it.has_point(_stick_px[id]):
+			near.append(_stick_px[id])
+	var rects: Array[Rect2] = []
+	for b in blocks:
+		if b.intersects(box):
+			rects.append(b)
+	for u: Rect2 in avoid:
+		if u.intersects(box):
+			rects.append(u)
+	if near.is_empty() and rects.is_empty():
+		out.append(pts)
+		return out
 	var cur := PackedVector2Array()
 	for p in pts:
 		var bad := false
-		for id: String in _stick_px:
-			if worn.has(id):
-				continue
-			if (_stick_px[id] as Vector2).distance_to(p) < reach:
+		for q in near:
+			if q.distance_to(p) < reach:
 				bad = true
 				break
 		if not bad:
-			for b in blocks:
+			for b in rects:
 				if b.has_point(p):
-					bad = true
-					break
-		if not bad:
-			for u in avoid:
-				if u.has_point(p):
 					bad = true
 					break
 		if bad:

@@ -22585,3 +22585,8 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 ## 2027-01-01: Saves from the middle (orchestrator; helper 1, on hub 33)
 - `test_saves_go_on` also has a save in the middle of a run, of a fight and of a raid, and at their HQ with three hacks. `tools/raid_b/record_middle.gd` sets these states up; nobody has to play well for them.
 - A save does not notice when the fight it stands in comes out otherwise under changed rules: it opens, and a card that is refused now is passed over. Decided (orchestrator): it stays so, since refusing the save would be worse; what changes a fight's rules gets its own key in the save (as `firstEliteHp`, `cardChanges`). The test says when a recorded card is refused.
+## 2027-01-01: The street's jerks were our own warming up, too (group end)
+- While the street stands, `FirstUses` compiled the shaders of the street, the rooms, the fight and the raid, about sixty, one in each picture that came: 0.5 to 1 s of the game's own time in all, up to 42 ms in one picture. They are compiled by a worker now; a picture waits for about half of that at most, because the engine holds its lock for the rest.
+- While walking, every link of the route was cut free of windows, stickers and chips in each picture, those 30,000 px beside the screen too: up to 217 ms. What is out of sight is left out, and a line is held only against what stands by it: 183 lines taken from a real walk come out the same, in 7 ms instead of 169.
+- The ring on the door and the ring of the fight screen are one picture now, and the blurred icons under it are worked out by a worker.
+- Measured without a graphics card. On the designer's computer `python tools/card_minute.py` tells whether the jerks in the street are gone.
