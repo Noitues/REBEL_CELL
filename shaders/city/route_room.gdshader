@@ -116,6 +116,7 @@ uniform vec3 key = vec3(0.0, 0.0, 1.0);
 // A second light, cooler and weaker, over the side where nothing stands: its colour, and how strong it is (0: none). No room is of one hue.
 uniform vec3 cool_col : source_color = vec3(0.0);
 uniform vec2 cool = vec2(0.0, 1.0); // how strong, how far it reaches past the middle (BU)
+uniform float cool_takes = 0.72; // how much of the lamp's own light is gone where the second one is full
 uniform float hero_rests = 0.5; // what the lit thing keeps of its light behind a wheel that is being played
 uniform vec2 key_rests = vec2(0.5, 3.0); // behind a wheel: the share of it that no dark takes, and how steeply all else goes down
 
@@ -663,7 +664,8 @@ void fragment() {
 	if (cool.x > 0.0 && !in_store && surf != 5 && surf != 6 && !hero) {
 		float side = -(v_l.x - lamp_at.x) * sign(key_at.x - lamp_at.x) / cool.y + (rcl_vnoise2(v_l.yz * 2.2 + v_l.x) - 0.5) * 0.3;
 		float band = side > 0.85 ? 1.0 : (side > 0.45 ? 0.6 : (side > 0.1 ? 0.25 : 0.0));
-		c += cool_col * energy * (1.0 - walked_k * 0.7) * band * cool.x * (0.05 + rcl_luma(own)) * mix(rests, 1.0, key_rests.x);
+		c *= 1.0 - band * cool_takes; // it stands in the lamp's place there, it does not come on top: red and blue made pink
+		c += cool_col * min(energy, 1.0) * (1.0 - walked_k * 0.7) * band * cool.x * (0.05 + rcl_luma(own)) * mix(rests, 1.0, key_rests.x);
 	}
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
