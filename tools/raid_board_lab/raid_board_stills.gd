@@ -2,7 +2,7 @@ extends Control
 ## Stills of the raid board at given moments, to hold a change of its code against the picture before it: frame `i` of a recorded raid as it
 ## follows on the one before, so many film frames after it was shown. Same shots, same pictures (with --fixed-fps).
 ##   python tools/run_windowed.py --log <f> -- --resolution 1280x720 --fixed-fps 30 res://tools/raid_board_lab/raid_board_stills.tscn -- --out=<dir> --shots=turn:12@40,wall:6@0
-## `@0`: the frame as it is when nothing moves any more.
+## `@0`: the frame as it is when nothing moves any more. `--point=X,Y`: with the pointer there (px of the window).
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const SETTLE := 20
@@ -12,11 +12,15 @@ const DRAWN := 3
 func _ready() -> void:
 	var out := "user://"
 	var shots := ""
+	var point := Vector2.INF
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
 		elif a.begins_with("--shots="):
 			shots = a.trim_prefix("--shots=")
+		elif a.begins_with("--point="):
+			var q := a.trim_prefix("--point=").split_floats(",")
+			point = Vector2(q[0], q[1])
 	DirAccess.make_dir_recursive_absolute(out)
 	var city := RaidBoardCity.read(DIR + "city.json")
 	var book := RaidBoardBook.read(DIR + "book.json")
@@ -36,6 +40,11 @@ func _ready() -> void:
 		for n in (later if later > 0 else SETTLE):
 			if n == (later if later > 0 else SETTLE) - DRAWN:
 				city_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			if n == 2 and point.is_finite():
+				var move := InputEventMouseMotion.new()
+				move.position = point
+				move.global_position = point
+				Input.parse_input_event(move)
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(out.path_join("%s_%02d_%03d.png" % [raid, i, later]))

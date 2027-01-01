@@ -2,6 +2,8 @@ extends GutTest
 ## The raid board plays a live raid: every move goes to the rules, and the board shows what they say.
 
 const RAID := "res://tests/fixtures/raid_b/raids/alone_96_0.json"
+## FUSE is free, the other four are bound to posts by the raid before; somebody has to hold the site.
+const BOUND := "res://tests/fixtures/raid_b/raids/campaign_32_0.json"
 const BOARD := "res://tools/raid_board_lab/fixtures/"
 const RULES := preload("res://content/config/raid_b.tres")
 const MOST_MOVES := 400
@@ -14,8 +16,12 @@ var _refused: PackedStringArray = []
 
 
 func before_each() -> void:
+	_open(RAID)
+
+
+func _open(raid: String) -> void:
 	var judge := RaidBJudge.new()
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RAID))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(raid))
 	_view = add_child_autofree(RaidBoardView.new())
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_live = add_child_autofree(RaidLive.new())
@@ -149,3 +155,37 @@ func test_the_card_stays_while_the_radio_mast_gives_what_the_hand_has_not() -> v
 	f["trap_corners"] = {"FIRE": [3.0], "JAM": []}
 	assert_true(RaidBoardHands.may_take(f, "FIRE"), "the mast gives one")
 	assert_false(RaidBoardHands.may_take(f, "JAM"), "but not where nothing takes it")
+
+
+func test_who_is_bound_cannot_be_picked_up_and_whom_a_post_refuses_falls_back() -> void:
+	_view.free()
+	_live.free()
+	_open(BOUND)
+	var hud := _live.hud
+	var hands := _view.marks.hands
+	var s := _live.raid.state
+	for sign: String in s.locks:
+		(_view.crew.rows[sign] as Button).pressed.emit()
+		assert_eq(hands.held, "", "%s stays where they are" % sign)
+		assert_true(hud.words.visible and hud.words.text.begins_with(sign + " stays at the "), "it says so")
+		assert_eq(hud.words.text + ".", RaidBCrew.post(s, s.posts[0].district, sign), "in the rules' words")
+	var free: Button = _view.crew.rows["FUSE"]
+	free.pressed.emit()
+	assert_eq(hands.person, "FUSE")
+	assert_eq(_view.press(Vector2(-900, -900)), true)
+	assert_eq(hands.held, "", "a press on empty ground puts them back")
+	free.pressed.emit()
+	var taken := int((_live.model.frames[-1]["posts"] as Array)[0][1])
+	_view.played.emit({"do": "post", "sign": "FUSE", "site": taken})
+	await _settled()
+	assert_eq(_refused.size(), 1, "somebody is bound to that post")
+	assert_eq(hands.held, "", "they fall back")
+	_live.play(RaidLivePlayer.next(_live))
+	await _settled()
+	assert_eq(_live.model.frames[-1]["phase"], "plan")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _view.go.visible, PATIENCE), "START comes when they are at their posts")
+	for b: Button in _view.crew.rows.values():
+		if not b.disabled:
+			b.pressed.emit()
+	assert_eq(hands.held, "")
+	assert_true(_view.go.visible, "START stays")

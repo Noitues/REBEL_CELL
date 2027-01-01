@@ -26,6 +26,27 @@ func test_a_trap_in_hand_goes_to_the_slot_under_the_pointer() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
+func test_start_waits_white_until_something_was_placed() -> void:
+	var view := _open("hand")
+	var plan := func(f: Dictionary, bare: bool) -> bool: return f["phase"] == "plan" and bare == ((f["roadblocks"] as Array).is_empty() and (f["traps"] as Array).is_empty())
+	view.show_frame(_frame_with(view.model, plan.bind(true)), true)
+	view._process(0.1)
+	assert_eq([view.go.text, view.go.fill], ["START", RaidSticker.WHITE])
+	assert_true(view.cards.values().all(func(c: RaidBoardCard) -> bool: return c.awaited), "the cards say that they may be taken")
+	view._hold("FOAM")
+	view._process(0.1)
+	assert_false(view.cards["FOAM"].awaited, "one is in hand")
+	var white := view.go
+	view._was_there = true
+	view._process(0.1)
+	assert_eq([view.go.fill, view.go.visible, view.go == white], [RaidSticker.PINK, true, false], "whoever goes there may go")
+	view._hold("")
+	view.show_frame(_frame_with(view.model, plan.bind(false)), true)
+	view._process(0.1)
+	assert_eq([view.go.text, view.go.fill], ["START", RaidSticker.PINK])
+	assert_false(view.cards["FOAM"].awaited)
+
+
 func test_the_evidence_bands_follow_the_marks() -> void:
 	var m := RaidBoardModel.read(DIR + "raid_first.json", _city)
 	var bands: Array = m.data["bands"]

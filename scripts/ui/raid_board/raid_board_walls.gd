@@ -139,13 +139,17 @@ func _barricade(e: int) -> MeshInstance3D:
 	return node
 
 
+## Sparks where a bumper strikes steel.
+const SPARKS := 34
+
+
 ## What stands in street `e` bursts: slabs, steel, stones and dust.
 func _burst(e: int) -> void:
 	var way: Vector3 = _blows.get(e, Vector3.ZERO)
 	_props.debris.throw(_props.at_street(e), look.chunks, "WALL", way)
 	_props.debris.flash(_props.at_street(e), 0.6)
-	_props.debris.sparks(_props.at_street(e) - way * look.wall_high * _props.bulk * look.metre * 0.3, 16, way)
-	_props.debris.dust(_props.at_street(e) + way * look.wall_high * _props.bulk * look.metre, 1.0)
+	_props.debris.sparks(_props.at_street(e) - way * look.wall_high * _props.bulk * look.metre * 0.3, SPARKS, -way)  # back, past what struck it
+	_props.debris.dust(_props.at_street(e) + way * look.wall_high * _props.bulk * look.metre * 0.4, 1.0, look.dust_color, way)
 	if _wrecks.has(e):
 		_shoved.append({"node": _wrecks[e], "way": way, "from": (_wrecks[e] as Node3D).position, "t": 0.0})
 		_wrecks.erase(e)

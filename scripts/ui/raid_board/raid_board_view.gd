@@ -8,6 +8,8 @@ extends Control
 signal go_pressed
 ## The player did something on the map: RaidBoardHands says what a move is.
 signal played(move: Dictionary)
+## Somebody was pressed who is bound to their post: why, and where their photo ends.
+signal stays(why: String, at: Vector2)
 ## What the frame shows has all played out: whoever plays a raid by itself may show the next one.
 signal played_out
 ## The board is left: only the city, what stands in it and the marks are in the picture. What the city needs to know of the raid.
@@ -84,6 +86,7 @@ var _idle := 0.0  # seconds since the camera is (nearly) back on the map and nob
 var _rests := 0.0  # seconds since the last frame played out
 var _wipes := 0.0  # seconds until the pencil is wiped and the camera may go
 var _go_dim := false
+var _was_there := false  # the pointer has been to START
 var _in := 0.0  # how far it is there
 var _goal := 0.0
 ## Where what stands before the event is cut away (city metres), INF: nowhere.
@@ -1057,8 +1060,24 @@ func _light_panels(delta: float) -> void:
 	if _paper.modulate.v != _dimmed:
 		_dimmed = _paper.modulate.v
 		_paper.paper.dim(_dimmed)
+	_tell_first()
 	if not _go_dim:
 		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
+
+
+## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same:
+## from then on it is as always.
+func _tell_first() -> void:
+	var bare := _is_bare()
+	_was_there = _was_there or bare and go.is_hovered()
+	_say_go(go.text)
+	for kind: String in cards:
+		(cards[kind] as RaidBoardCard).awaited = bare and marks.hands.held == ""
+
+
+## Nothing has been placed on the board yet.
+func _is_bare() -> bool:
+	return _frame["phase"] == "plan" and (_frame["roadblocks"] as Array).is_empty() and (_frame["traps"] as Array).is_empty()
 
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
@@ -1274,6 +1293,9 @@ func _build_hud() -> void:
 	for q: Dictionary in model.data["crew"]:
 		var cls := model.book.of("classes", String(q["cls"]))
 		_explain(crew.rows[q["sign"]], String(cls.get("name", "")), String(cls.get("says", "")))
+	crew.stays.connect(func(sign: String) -> void:
+		var photo: Control = crew.rows[sign]
+		stays.emit(RaidBoardCrew.bound(model, sign), photo.global_position - global_position + Vector2(photo.size.x, photo.size.y * 0.5)))
 	crew.picked.connect(func(sign: String) -> void: _hold(RaidBoardHands.POST, -1, "" if marks.hands.person == sign else sign))
 	crew.size = Vector2.ZERO
 	crew.position = Vector2(EDGE, size.y - EDGE - crew.covers().y)
@@ -1299,12 +1321,15 @@ func _place_go() -> void:
 
 ## The big sticker's word, always in our pink (red is theirs): a sticker is printed once, so another word is another sticker.
 func _say_go(word: String) -> void:
-	if go != null and go.text == word:
+	var fill := RaidSticker.WHITE if _is_bare() and not _was_there else RaidSticker.PINK
+	if go != null and go.text == word and (go.fill == fill or go.button_pressed):  # never taken away under a press
 		return
+	var shows := go == null or go.visible or go.text != word
 	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
-	go = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.PINK)
+	go = RaidSticker.new(word, UiTheme.DISPLAY, fill)
+	go.visible = shows
 	go.modulate.a = light
 	go.name = "Go"
 	go.pressed.connect(func() -> void:
@@ -1439,6 +1464,12 @@ func _hold(what: String, from: int = -1, person: String = "") -> void:
 	marks.point_at(RaidBoardHands.NOTHING)
 
 
+## Whoever is in hand goes back to where they were.
+func put_back() -> void:
+	if marks.hands.held == RaidBoardHands.POST:
+		_hold("")
+
+
 ## The parts on the board.
 func parts() -> Array[RaidBoardPart]:
 	return _parts
@@ -1467,6 +1498,9 @@ func press(p: Vector2) -> bool:
 		if hands.held != "" and at["what"] != "":
 			for part in _parts:
 				part.refused(at)
+		if hands.held == RaidBoardHands.POST:  # no post there
+			put_back()
+			return true
 		return false
 	var more: Dictionary = {"lift": RaidBoardHands.DRIVE, "instead": RaidBoardHands.YARD, "from": RaidBoardHands.REROUTE}
 	if more.has(move["do"]):

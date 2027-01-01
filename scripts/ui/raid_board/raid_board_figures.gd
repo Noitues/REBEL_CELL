@@ -319,11 +319,11 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		if u["by"] == "FIRE" and int(u["hold"]) > 0 and not free:  # who burns has no foam on any more
 			on_it = Vector2(0.0, maxf(on_it.y, smoothstep(0.0, look.number(&"SOOT_AFTER"), float(st["since"]))) if low > 0.5 else 0.0)
 		st["charred"] = maxf(st.get("charred", 0.0), on_it.y)
-		mat.set_shader_parameter(&"foamed", on_it.x * look.number(CLINGS.get(u["kind"], &"CLINGS")))
 		mat.set_shader_parameter(&"charred", float(st["charred"]) * look.number(&"SOOT_HIGH"))
 		mat.set_shader_parameter(&"foam_tone", look.foam_body)
 		var over: Vector4 = _where(st, "deck", q["at"], _deck_by) if low > 0.5 else Vector4.ZERO
 		for m: ShaderMaterial in [mat, mat.next_pass]:
+			m.set_shader_parameter(&"foamed", on_it.x * look.number(CLINGS.get(u["kind"], &"CLINGS")))
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
@@ -423,9 +423,9 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	for m: ShaderMaterial in [mat, mat.next_pass]:
 		m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
 		m.set_shader_parameter(&"sunk", -100.0)
+		m.set_shader_parameter(&"foamed", 0.0)  # the blow shook it off
 	mat.set_shader_parameter(&"blink", 1.0)
 	mat.set_shader_parameter(&"flash", 0.0)
-	mat.set_shader_parameter(&"foamed", 0.0)  # the blow shook it off
 	mat.set_shader_parameter(&"sign_color", tint)
 	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for, "pin": p, "age": 0.0})
 	pins.erase(id)

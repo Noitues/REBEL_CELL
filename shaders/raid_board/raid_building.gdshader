@@ -23,7 +23,7 @@ uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
 uniform vec4 shows[12]; // units where they are drawn (world x, z, reach): no house between them and the camera stays up
-const float GIVES = 9.0; // metres on which a house sinks as one of them comes behind it
+#include "raid_foot.gdshaderinc"
 varying vec3 out_dir;
 varying vec3 light;
 varying float up;
@@ -42,28 +42,21 @@ void vertex() {
 	VERTEX.y = max(0.0, VERTEX.y - cut * metre);
 	tall = CUSTOM1.w / metre;
 	sunk = 0.0;
-	if (open_at.w > 0.0 && CUSTOM1.z > 0.0) { // does any of it stand between the camera and that place?
-		vec3 eye = INV_VIEW_MATRIX[2].xyz;
-		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre), o = open_at.xy - CUSTOM1.xy;
-		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
-		sunk = step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
-	}
-	if (low > 0.0 && CUSTOM1.z > 0.0) { // the same for every unit, softly: they walk
-		vec3 eye = INV_VIEW_MATRIX[2].xyz;
-		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre);
-		for (int i = 0; i < 12; i++) {
-			vec2 o = shows[i].xy - CUSTOM1.xy;
-			float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
-			float reach = shows[i].z + CUSTOM1.z * 0.62;
-			sunk = max(sunk, (1.0 - smoothstep(reach, reach + GIVES * metre, distance(o, back * along))) * step(0.12, along) * step(0.0001, shows[i].z) * low);
+	top = CUSTOM0.a * CUT_MOST - UV.y;
+	if (CUSTOM1.z > 0.0 && (low > 0.0 || open_at.w > 0.0)) {
+		vec2 foot = rb_foot(vec4(CUSTOM1.xyz, max(0.0, CUSTOM1.w - cut * metre)), INV_VIEW_MATRIX[2].xyz, low);
+		sunk = foot.y;
+		float was = VERTEX.y;
+		VERTEX.y = mix(was, min(was, foot.x), step(0.001, sunk));
+		if (UV2.y < WALL + 0.2) { // what its walls show is cut off, not pressed together
+			up = max(0.0, up - (was - VERTEX.y) / metre);
+			top = mix(top, max(0.0, foot.x / metre - up), step(0.001, sunk));
 		}
 	}
-	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_dir = NORMAL;
 	from_mid = vec3((at.xz - CUSTOM1.xy) / metre, CUSTOM1.z / metre);
 	light = CUSTOM0.rgb;
-	top = CUSTOM0.a * CUT_MOST - UV.y;
 }
 
 // The tone of the triangle p falls in: gritty, never flat.
@@ -203,8 +196,8 @@ void fragment() {
 		stone = mix(stone, ink, step(pipe, 1.1) * step(0.5, rb_hash(vec2(UV2.x, 33.0))) * step(0.5, pipe));
 		// a cornice, with its shadow under it
 		float ap = max(fwidth(top), 0.0001);
-		stone = mix(stone, base * (tone + 0.2) * 2.6, 1.0 - smoothstep(2.6 - ap, 2.6 + ap, top));
-		stone = mix(stone, ink, smoothstep(2.6 - ap, 2.6 + ap, top) * (1.0 - smoothstep(4.0 - ap, 4.0 + ap, top)));
+		stone = mix(stone, base * (tone + 0.2) * 2.6, (1.0 - smoothstep(2.6 - ap, 2.6 + ap, top)) * (1.0 - step(0.001, sunk)));
+		stone = mix(stone, ink, smoothstep(2.6 - ap, 2.6 + ap, top) * (1.0 - smoothstep(4.0 - ap, 4.0 + ap, top)) * (1.0 - step(0.001, sunk)));
 		float shop = 1.0 - step(1.0, cell.y); // the ground floor
 		float front = floor(UV.x / 26.0), ff = fract(UV.x / 26.0), kind = rb_hash(vec2(front, UV2.x));
 		vec3 store = stone * (kind > 0.6 ? 0.5 + 0.35 * step(0.5, fract(up / 1.1)) : 0.3);
@@ -224,7 +217,7 @@ void fragment() {
 		float glass = shop * step(0.08, ff) * step(ff, 0.92) * step(1.2, up) * step(up, 6.6);
 		float wares = step(0.35, fract(UV.x / 2.7)) * step(up, 2.4 + 1.8 * rb_hash(vec2(floor(UV.x / 2.7), UV2.x)));
 		col = mix(col, mix(trade, vec3(1.0, 0.72, 0.4), 0.45) * (0.5 + 0.11 * up) * (1.0 - 0.6 * wares) * (1.0 - 0.75 * step(abs(fract(ff * 4.0) - 0.5), 0.05)), glass * open);
-		float over = up - 11.2;
+		float over = up - mix(11.2, min(11.2, up + top - 0.7), step(0.001, sunk)); // cut down, its tube runs along the cut
 		col += mix(trade, vec3(1.0), 0.25) * 2.1 * open * step(abs(over), 0.5) * step(0.1, ff) * step(ff, 0.9);
 		col += trade * col * 5.0 * open * (over > 0.0 ? 1.0 : 0.6) * (abs(over) < 2.5 ? 1.0 : (abs(over) < 6.0 ? 0.45 : (abs(over) < 11.0 ? 0.16 : 0.0)));
 		col *= mix(0.45, 1.0, smoothstep(0.0, 14.0, up));
@@ -293,13 +286,13 @@ void fragment() {
 	col += kept;
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_on_wall(rb_fire_on(at, normalize(out_dir), rc_time(TIME))) * 2.4 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);
-	if (UV2.y < 3.5 && sunk > 0.0) { // where a house was taken out of the way: paving as in any yard
-		vec2 m = at.xz / metre, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
-		vec3 paving = vec3(0.05, 0.051, 0.056) * (0.65 + 0.7 * rb_cloud(m * 0.06)) * (0.85 + 0.3 * step(0.5, rb_hash(floor(m / 9.0)))) * (1.0 - 0.4 * smoothstep(4.0, 4.5, max(slab.x, slab.y)));
-		paving = mix(paving, paving * 0.4 + vec3(0.004, 0.009, 0.015), smoothstep(0.58, 0.6, rb_cloud(m * 0.035 + 9.0)));
-		paving *= mix(1.0, 0.35, dark * (1.0 - min(rb_torch(at.xz), 1.0))) * mix(vec3(1.0), vec3(3.6, 3.8, 4.1), rb_torch(at.xz));
-		col = mix(col, paving * (UV2.y > 0.75 ? 1.0 : 0.7), sunk);
+	if (UV2.y > 0.75 && UV2.y < 3.5 && sunk > 0.0) { // where a house was cut down: a quiet dark roof with a pale edge, and its shop below it stays lit
+		vec3 felt = vec3(0.011, 0.013, 0.02) * (0.85 + 0.3 * step(0.5, rb_cloud(UV * 0.06 + UV2.x)));
+		if (UV2.y > 2.5) felt = UV.y < 0.18 || UV.y > 0.82 ? ink : vec3(0.05, 0.056, 0.07);
+		else if (UV2.y > 1.5) felt = ink;
+		col = mix(col, felt * (1.0 - 0.6 * dark), sunk);
 	}
+
 	vec3 walls = rb_fire_on(at, normalize(out_dir), rc_time(TIME));
 	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * glow, rb_by_fire(col + near_fire, rb_on_wall(walls)), stuff);
 	ALBEDO += (min(col, vec3(0.2)) * 2.4 + 0.05) * rb_struck(at, normalize(out_dir)) * stuff;

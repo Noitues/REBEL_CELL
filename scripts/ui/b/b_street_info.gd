@@ -31,8 +31,7 @@ static func orient(s: StreetState) -> String:
 	var here: StreetNodeState = s.node(s.pos) if s.pos >= 0 else null
 	if here != null:
 		parts.append(BWords.node_word(here.type))
-	var ways_word: String = _t("%d way on") if ways == 1 else _t("%d ways on")
-	parts.append(ways_word % ways)
+	parts.append(Counted.of(ways, "way on", "ways on"))
 	if fin != null:
 		parts.append(_t("target %s") % BWords.node_word(fin.type).to_lower())
 	return ", ".join(parts)
@@ -81,7 +80,7 @@ static func card(gs: BCampaignSession, n: StreetNodeState) -> Dictionary:
 	if n.is_fight():
 		rows.append(_t("Fight at %s strength.") % strength_word(n))
 		if n.type == StreetNodeState.T_RACK:
-			rows.append(_t("Win: BANK %d credits and %d raid assets.") % [s.unb_credits, unbanked_assets(s)])
+			rows.append(_t("Win: BANK %s and %s.") % [Counted.of(s.unb_credits, "credit"), Counted.of(unbanked_assets(s), "raid asset")])
 		elif n.type != StreetNodeState.T_BOSS:
 			rows.append(_t("Win: pick 1 of %d stickers.") % StreetSession.OFFER_CARDS)
 		if mid_rack:

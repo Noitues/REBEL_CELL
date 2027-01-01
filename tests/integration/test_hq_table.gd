@@ -387,3 +387,26 @@ func test_the_tables_back_leaves_somebodys_pages_first() -> void:
 	table.back()
 	await _settled()
 	assert_eq(table.picked_place, -1, "then the book goes back")
+
+
+func test_posts_says_what_a_place_does_and_who_is_there() -> void:
+	g.old_raid_out = true
+	for s in g.c.sites:
+		s["state"] = "claimed" if String(s["id"]) == "A1" else "open" if int(s["tier"]) == 1 or String(s["id"]) == "A2" else "locked"
+	var o := g.c.crew[0]
+	g.c.stn_at[o.id] = BCampaignState.HQ
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	page.turn(1)
+	var cards := page.find_children("Place_*", "HqPostCard", true, false)
+	assert_eq(cards.size(), HqTable.LOOK.post_rows, "HQ, ours, and those to take next")
+	assert_eq(cards.filter(func(c: HqPostCard) -> bool: return c.fact["ours"]).size(), 2)
+	assert_false((cards[1] as HqPostCard).works(), "nobody is there: no colour on its stub")
+	for c: HqPostCard in cards:
+		assert_true(String(c.fact["says"]).split(" ").size() in range(2, 7), "what it does, in few words: " + c.fact["name"])
+	g.c.stn_at[o.id] = "A1"
+	page.again()
+	cards = page.find_children("Place_*", "HqPostCard", true, false)
+	assert_true((cards[1] as HqPostCard).works(), "somebody is there")
+	assert_eq((cards[1] as HqPostCard).fact["people"], [{"cls": o.cls, "cs": o.cs}])

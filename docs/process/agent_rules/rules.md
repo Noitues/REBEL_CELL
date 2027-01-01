@@ -12,4 +12,8 @@ that shows preview == result and that a seeded replay still matches; ties by con
 id; a number that tunes behaviour goes in `content/config/campaign_config.tres` with a
 `CampaignConfigData` field, never inline. Save compatibility is not required (ruling 2026-10-05)
 but say in the report when a save format changes.
+**But a change of a rule or a number of the raid or the fight must not close the saves of the batches before** (orchestrator, 2026-12-31: batch 32
+nearly went out refusing every campaign with a raid behind it). A save replays its moves, so old ones need the old rule or number (`BCampaignSession.raids_from`
+is the pattern). `test_saves_go_on` opens every save under `tests/fixtures` and plays on; add one of your own code:
+`godot --headless --path . -s tools/raid_b/record_save.gd -- saved_in_batch_<n>`.
 Mechanics the GDD lacks are not built: log them under "Open questions for the designer".

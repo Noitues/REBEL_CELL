@@ -38,6 +38,7 @@ func _kit(still: String) -> String:
 
 
 func _pen_doc(m: Dictionary, marks: bool) -> String:
+	m.erase("quiet")  # the kit is the wheel with every word of its plate, and a thicker pen
 	m["pen_marks"] = marks
 	return String(FwWheelSvg.layers(m).get("forecast_pen", ""))
 

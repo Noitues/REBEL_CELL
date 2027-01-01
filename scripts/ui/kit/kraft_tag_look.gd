@@ -59,6 +59,8 @@ enum Face { STAMP, HAND }
 ## Out of reach (the Cell can't pay): the whole tag at this alpha. Sold: the stamp word in the price's place, its box
 ## line and its turn.
 @export var short_alpha: float = 0.45
+## The word of a tag that is a button, out of reach.
+@export var short_word_alpha: float = 0.66
 @export var sold_word: String = "SOLD"
 @export var sold_box_px: float = 2.0
 @export var sold_turn_deg: float = -5.0

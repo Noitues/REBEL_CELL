@@ -65,7 +65,7 @@ static func boss_panel(s: FwState, c: FwContent) -> Dictionary:
 	var clocks := PackedStringArray()
 	for bar in FwBoss.bars(s, c):
 		clocks.append(str(12 if bar == 0 else bar))
-	var lines: Array[String] = ["BARRIERS AT %s O'CLOCK" % " · ".join(clocks), "A SEAL LASTS %d TURNS" % life]
+	var lines: Array[String] = ["BARRIERS AT %s O'CLOCK" % " · ".join(clocks), "A SEAL LASTS %s" % Counted.of(life, "TURN")]
 	if ph >= 2:
 		lines.append("SEALED CORP WEDGES MEND %d A TURN" % (int(b["mend"]) * (1 if off.has("MEND") else 2)))
 	var plan: Array = FwBoss.boss_plan(s, c, PLAN_ROWS)
