@@ -144,25 +144,26 @@ func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_s
 	assert_eq((lock.get("_beside") as MeshInstance3D).mesh.get_aabb().merge(own.mesh.get_aabb()), (lock.get("_beside") as MeshInstance3D).mesh.get_aabb(), "the lock's are the same things")
 	lock.take_down()
 	assert_true(own.visible, "its things are back when the lock has gone")
-	var seen: Array[int] = []
-	for of: Array in [["router", false, 1], ["router", true, 1], ["server_rack", false, 1], ["router", false, 2], ["router", false, 3]]:
-		var kit := LockKit.new()
-		RoomStory.lay(kit, RoomWhat.of(of[0], of[1], of[2], 0), Vector2(3.66, 3.56), 2.6, Color.WHITE)
-		var n := kit.commit().get_faces().size()
-		assert_does_not_have(seen, n, "every kind of room has its own, and three fights in turn")
-		seen.append(n)
 
 
-func test_no_room_of_a_step_looks_like_the_next_and_none_like_the_one_before() -> void:
-	var look := func(layer: int, lane: int) -> String:
-		var it := RoomWhat.of("router", false, layer, lane)
-		return "%s %d" % [it.what, it.layout]
-	for layer in range(1, 11):
-		for lane in 3:
-			for other in 3:
-				if other != lane:
-					assert_ne(look.call(layer, lane), look.call(layer, other))
-				assert_ne(look.call(layer, lane), look.call(layer + 1, other))
+func test_every_enemy_has_its_own_picture_and_has_it_everywhere() -> void:
+	var foes: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]["foes"]
+	var ids: Array = FwContent.shared().enemies.keys()
+	IdSort.sort_ids(ids)
+	var seen := {}
+	for id: String in ids:
+		assert_true(foes.has(id), "%s has a room" % id)
+		var what := RoomWhat.of("router", false, 1, 0, id)
+		var twin := RoomWhat.of("router", false, 7, 2, id)
+		assert_eq([what.what, what.form, what.layout, what.key, what.body], [twin.what, twin.form, twin.layout, twin.key, twin.body], "%s is the same in every place" % id)
+		var picture := "%s %s" % ["" if what.form != &"" else String(what.what), what.form]
+		assert_false(seen.has(picture), "%s looks like %s" % [id, seen.get(picture, "")])
+		seen[picture] = id
+		assert_true(what.form == &"" or what.form in RoomFoe.FORMS)
+		assert_gt(int(_lit_box(func(kit: LockKit) -> void: RoomStory.lay(kit, what, Vector2(3.66, 3.56), 2.6, Color.WHITE))[1]), 0)
+	for kind: String in ["mainframe", "terminal", "cache"]:
+		assert_has(RoomFoe.FORMS, RoomWhat.form_of(kind))
+		assert_false(seen.has(" %s" % RoomWhat.form_of(kind)), "nobody takes it for a fight")
 	assert_null(RoomWhat.of("mainframe", false, 1, 0), "nobody fights in the shop")
 
 
@@ -450,12 +451,12 @@ func test_once_the_won_door_moves_its_wheel_is_on_it_and_not_on_the_glass() -> v
 
 
 func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall() -> void:
-	for of: Array in [["router", false, 1], ["router", false, 2], ["router", false, 3], ["router", false, 4], ["router", true, 1], ["server_rack", false, 1]]:
-		var what := RoomWhat.of(of[0], of[1], of[2], 0)
+	for foe: String in StreetRouteConfigData.shipped().rooms["lock"]["story"]["foes"]:
+		var what := RoomWhat.of("router", false, 1, 0, foe)
 		var wall := Vector2(3.66, 3.56)
 		var hall := _lit_box(func(kit: LockKit) -> void: RoomStory.lay(kit, what, wall, 2.6, Color.WHITE))
 		var window := _lit_box(func(kit: LockKit) -> void: RoomStory.show_in_window(kit, what, wall, 2.6, Color.WHITE))
-		assert_eq(hall[1], window[1], "%s: the same faces" % what.what)
+		assert_eq(hall[1], window[1], "%s: the same faces" % foe)
 		assert_gt(int(hall[1]), 0)
 		var there: Rect2 = hall[0]
 		var side := -1.0 if what.layout == 1 else 1.0
@@ -464,7 +465,7 @@ func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall(
 		if what.what == RoomWhat.CAGE:
 			assert_gt(there.size.y, wall.y * 0.9, "an elite's cage is as high as its room")
 		else:
-			assert_between(there.size.y, wall.y * 0.2, wall.y * 0.36, "under the icons and over SEND IT")
+			assert_between(there.size.y, wall.y * 0.2, wall.y * 0.37, "under the icons and over SEND IT")
 
 
 ## [the box, how many corners] of what shines of the lit thing.

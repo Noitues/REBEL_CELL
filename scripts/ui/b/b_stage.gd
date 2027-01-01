@@ -155,6 +155,7 @@ func ring_print() -> Texture2D:
 	if _print == null and not _wheel.is_empty():
 		_wheel = _ring_now()
 		_print = RingPicture.of(_wheel, "live")
+		_print.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE  # it outlives the page; unseen it must cost nothing
 		add_child(_print)
 	return _print.get_texture() if _print != null else null
 

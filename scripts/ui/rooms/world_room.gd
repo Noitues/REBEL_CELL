@@ -156,6 +156,8 @@ func _tell() -> void:
 	_mat.set_shader_parameter(&"key_col", what.key)
 	_mat.set_shader_parameter(&"key", Vector3(told["key"][0], told["key"][1], told["key"][2]))
 	_mat.set_shader_parameter(&"key_rests", Vector2(told["key_rests"][0], told["key_rests"][1]))
+	_mat.set_shader_parameter(&"cool_col", what.cool)
+	_mat.set_shader_parameter(&"cool", Vector2(told["cool"][0], told["cool"][1]))
 	_mat.set_shader_parameter(&"tint", what.tint)
 	_mat.set_shader_parameter(&"store_fill", what.store)
 

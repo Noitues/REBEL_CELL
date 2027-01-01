@@ -438,10 +438,13 @@ func test_a_fight_says_who_waits_small_under_its_word() -> void:
 		var sign := words._signs[id]
 		assert_eq(sign.who, "INTAKE DAEMON" if id == "L3_1" else "")
 		if id == "L3_1":
-			var with_name := sign.body()
-			sign.who = ""
-			assert_gt(with_name.y, sign.body().y, "it has a line of its own")
-			assert_lt(RoomSign.NAME, 0.7, "small")
+			assert_eq(sign.word, "", "the name and the sword say it")
+			var alone := sign.body()
+			_view.overlay.focus = id
+			await wait_process_frames(2)
+			assert_eq(sign.word, "FIGHT", "pointed at, it says what one does there")
+			assert_gt(sign.body().y, alone.y, "on a line of its own")
+			_view.overlay.focus = ""
 
 
 func test_only_what_can_be_chosen_throws_its_light_on_the_street() -> void:

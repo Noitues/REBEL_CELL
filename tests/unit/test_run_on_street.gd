@@ -41,10 +41,13 @@ func test_a_run_says_where_it_stands_and_what_it_may_choose() -> void:
 			rooms[0] += 1
 			assert_eq(run.current, str(st.cur))
 		for n in st.nodes():
-			assert_eq(run.enemies.has(str(n.id)), n.type == StreetNodeState.T_FIGHT, "a plain fight says who waits, nothing else does")
-		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.ss.fw != null and not gs.ss.guided and st.node(st.cur).type == StreetNodeState.T_FIGHT:
+			assert_eq(run.enemies.has(str(n.id)), n.type in [StreetNodeState.T_FIGHT, StreetNodeState.T_ELITE], "a fight and an elite say who waits, nothing else does")
+		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.ss.fw != null and not gs.ss.guided:
 			var foe: FwEnemyData = FwContent.shared().enemies[gs.ss.fw.enemy_id]
-			assert_eq(run.enemies[str(st.cur)], foe.display_name, "the name its fight has")
+			var told: Array = (run.graph["nodes"] as Array).filter(func(n: Dictionary) -> bool: return n["id"] == str(st.cur))
+			assert_eq(told[0]["foe"], gs.ss.fw.enemy_id, "the street knows who waits, whatever the room is")
+			if run.enemies.has(str(st.cur)):
+				assert_eq(run.enemies[str(st.cur)], foe.display_name, "the name its fight has")
 			fights[0] += 1)
 	assert_gt(fights[0], 2)
 	assert_gt(streets, 1)

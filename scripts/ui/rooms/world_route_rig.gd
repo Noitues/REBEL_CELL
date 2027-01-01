@@ -281,9 +281,9 @@ func _show_room(id: String) -> void:
 		hall.set_walked(room_walked_of(id) * inside)
 		hall.set_door(room_door_of(id))
 	if _built:
-		var too := id in shown_too
+		var too: bool = id in shown_too and not data.rooms()[id]["bay"] in offered  # what can be chosen keeps its light, all later rooms the same less
 		world.street.fronts.choose(data.rooms()[id]["bay"], float(StreetRouteConfigData.shipped().world["overview_rooms"]) if too else clampf(lit, 0.0, 1.0))
-		shutters.open(data.rooms()[id]["bay"], too or lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
+		shutters.open(data.rooms()[id]["bay"], id in shown_too or lit >= 1.0 or room_walked_of(id) > 0.0 or id == _hall_id)
 		world.street.fronts.make_ours(data.rooms()[id]["bay"], room_walked_of(id))
 
 

@@ -113,6 +113,11 @@ uniform float livery_k = 0.0;
 uniform vec3 key_at = vec3(0.0);
 uniform vec3 key_col : source_color = vec3(1.0);
 uniform vec3 key = vec3(0.0, 0.0, 1.0);
+// A second light, cooler and weaker, over the side where nothing stands: its colour, and how strong it is (0: none). No room is of one hue.
+uniform vec3 cool_col : source_color = vec3(0.0);
+uniform vec2 cool = vec2(0.0, 1.0); // how strong, how far it reaches past the middle (BU)
+uniform float cool_takes = 0.72; // how much of the lamp's own light is gone where the second one is full
+uniform float hero_rests = 0.5; // what the lit thing keeps of its light behind a wheel that is being played
 uniform vec2 key_rests = vec2(0.5, 3.0); // behind a wheel: the share of it that no dark takes, and how steeply all else goes down
 
 varying flat vec4 face;
@@ -649,12 +654,18 @@ void fragment() {
 	c = mix(c, vec3(rcl_luma(c)), drain);
 	float rests = pow(still, key.x > 0.0 ? key_rests.y : 2.2);
 	vec3 bare = c * energy * tint; // before the dark of a fight
-	c = hero ? rt_drawn(max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)), UV - vec2(1.0)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, 0.8) : bare * given * rests;
+	c = hero ? rt_drawn(max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)), UV - vec2(1.0)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, hero_rests) : bare * given * rests;
 	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
 		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
 		float band = d < 0.30 ? 1.0 : (d < 0.52 ? 0.58 : (d < 0.78 ? 0.28 : (d < 1.05 ? 0.10 : 0.0)));
 		float takes = 0.03 + rcl_luma(own) * 1.5 + (surf == 7 ? 0.42 : 0.0); // the wheel's steel is dark, and it shines
 		c += mix(rests, 1.0, key_rests.x) * key_col * energy * (1.0 - walked_k * 0.7) * band * (takes * key.x + rim * key.y);
+	}
+	if (cool.x > 0.0 && !in_store && surf != 5 && surf != 6 && !hero) {
+		float side = -(v_l.x - lamp_at.x) * sign(key_at.x - lamp_at.x) / cool.y + (rcl_vnoise2(v_l.yz * 2.2 + v_l.x) - 0.5) * 0.3;
+		float band = side > 0.85 ? 1.0 : (side > 0.45 ? 0.6 : (side > 0.1 ? 0.25 : 0.0));
+		c *= 1.0 - band * cool_takes; // it stands in the lamp's place there, it does not come on top: red and blue made pink
+		c += cool_col * min(energy, 1.0) * (1.0 - walked_k * 0.7) * band * cool.x * (0.05 + rcl_luma(own)) * mix(rests, 1.0, key_rests.x);
 	}
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);

@@ -175,6 +175,7 @@ func _shot(as_name: String) -> void:
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(_args["shots"])
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_args["shots"], as_name])
+	print("WALK draws %s %d" % [as_name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 
 
 func _mark(what: String) -> void:

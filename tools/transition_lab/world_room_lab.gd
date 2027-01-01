@@ -1,7 +1,7 @@
 extends Control
 ## The halls behind the windows of a run's street in the World (group "rooms"): stills at a time of the way in. A frame depends on the time alone.
 ##   ... world_room_lab.tscn -- --out=<dir> --stills=0.0,0.3,0.6 [--room=r2_1] [--kind=router] [--elite=1] [--site=1]
-##   ... --whats=1 --out=<dir> [--still=0.55]: every kind of fight room in its own pose with the light it has behind a wheel, one still each
+##   ... --whats=1 --out=<dir> [--still=0.55]: the room of every enemy in its own pose with the light it has behind a wheel, one still each
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -47,8 +47,10 @@ func _ready() -> void:
 
 
 func _whats(id: String, out: String, still: float) -> void:
-	for of: Array in [["tanks", "router", false, 1], ["lockers", "router", false, 2], ["eggs", "router", false, 3], ["cage", "router", true, 4], ["samples", "server_rack", false, 1]]:
-		var room := WorldRoom.behind(world.street, id, of[1], of[2], "solace", RoomWhat.of(of[1], of[2], of[3], 0))
+	var foes: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]["foes"]
+	for foe: String in foes:
+		var elite: bool = foes[foe]["family"] == "cage"
+		var room := WorldRoom.behind(world.street, id, "router", elite, "solace", RoomWhat.of("router", elite, 1, 0, foe))
 		room.open_in(world)
 		room.set_light(1.0, 0.0)
 		room.set_still(still)
@@ -56,6 +58,6 @@ func _whats(id: String, out: String, still: float) -> void:
 		for i in 4:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(out.path_join("%s.png" % of[0]))
+		get_viewport().get_texture().get_image().save_png(out.path_join("%s.png" % foe))
 		room.leave()
 		await get_tree().process_frame

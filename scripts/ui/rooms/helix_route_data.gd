@@ -106,7 +106,7 @@ func _place() -> void:
 		node_ids.append(id)
 		var layer := int(n["layer"])
 		var kind := String(_kinds.get(id, n["type"]))
-		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "lane": int(n["index"]), "tube": -1, "oval": false}
+		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "lane": int(n["index"]), "foe": String(n.get("foe", "")), "tube": -1, "oval": false}
 		if layer == 1 and not paired:
 			room.merge(_gate())
 		elif layer == _last:
