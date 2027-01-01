@@ -84,6 +84,19 @@ static func _may(s: RaidBState, act: Callable) -> Array:
 	return s.traps.filter(func(t: RaidBTrap) -> bool: return act.call(s.copy(), t.corner) == "").map(func(t: RaidBTrap) -> int: return t.corner)
 
 
+## The side streets a GHOST can choose from: [[the corner of its FALSE ORDERS, where they send them now, all they could]]. The browser's frames do not say it.
+static func side_streets(s: RaidBState) -> Array:
+	var out := []
+	if s.phase != Phase.PLAN and s.phase != Phase.RUN:
+		return out
+	for t in s.traps:
+		var now := RaidBShapes.side(s, t) if not t.cool else -1
+		var can := RaidBShapes.sides(s, t.corner) if now >= 0 else PackedInt32Array()
+		if can.size() > 1:
+			out.append([t.corner, now, Array(can)])
+	return out
+
+
 static func _reroutes(s: RaidBState) -> Array:
 	var out := []
 	for t in s.traps:

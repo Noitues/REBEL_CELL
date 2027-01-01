@@ -11,7 +11,7 @@ extends RefCounted
 const AFTER: Array[String] = ["keep", "nothing"]
 ## What each move has to say, for one that comes from a file; "|": one of them.
 const SAYS: Dictionary[String, Array] = {"start": [], "step": [], "post": ["site", "sign"], "wall": ["street"], "gate": ["street"], "trap": ["corner", "kind"],
-	"take_back": ["street|corner"], "drive": ["from", "to"], "reroute": ["from", "to"], "double": ["corner"], "wire": ["corner"], "again": ["corner"], "burn": ["card"],
+	"take_back": ["street|corner"], "drive": ["from", "to"], "reroute": ["from", "to"], "double": ["corner"], "wire": ["corner"], "again": ["corner"], "aim": ["corner", "to"], "burn": ["card"],
 	"container": ["street", "off"], "spring": ["trap|feature"], "stay": ["yes"]}
 const WORDS: Array[String] = ["sign", "kind", "card"]
 

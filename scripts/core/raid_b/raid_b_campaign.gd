@@ -46,13 +46,14 @@ func stand(c: BCampaignState, kept: RaidBStand = null) -> RaidBStand:
 		if o.id in c.bench:
 			continue
 		s.crew.append(RaidBPerson.new(o.cs, o.cls))
-		s.talents[o.cs] = talents_of(o)
+		s.talents[o.cs] = talents_of(o) if c.raids_now else o.tal.duplicate()
 		s.pack = s.pack or o.tal.has(StreetSession.PACK_RAT)
 		var at := c.station_of(o.id)
 		if at != BCampaignState.HQ and ours.has(int(district_of.call(at))):
 			s.locks[o.cs] = int(district_of.call(at))
 	s.scorched = c.doc_on(BCellDoctrine.PID_SCORCHED)
 	s.early = c.doc_on(BCellDoctrine.PID_EARLY_WARNING)
+	s.as_before = not c.raids_now
 	return s
 
 

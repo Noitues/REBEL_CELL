@@ -142,6 +142,8 @@ var hold_words := false
 var pointed: Dictionary = RaidBoardHands.NOTHING
 ## What is in hand.
 var hands := RaidBoardHands.new(self)
+## The side streets a GHOST can send them down.
+var sides := RaidBoardSides.new(self)
 var _bars := RaidBoardBars.new()
 ## Who would be lost by the choice the player points at ("" = nobody).
 var struck := ""
@@ -1456,6 +1458,8 @@ func spot_of(t: Dictionary) -> Vector2:
 			return site_pixel(id)
 		"feature":
 			return feature_at(id)
+		"side":
+			return sides.spot(_now, id)
 	return bar_at(id)[0]
 
 
@@ -1823,6 +1827,8 @@ func _draw_over() -> void:
 				continue
 			_barrier(int(e), look.border, 1.0 - stage.near())
 	_parts_draw(&"pieces", _over)
+	if _walked >= 1.0 and not missing.has(PIECES):
+		sides.draw(_over, _now)
 	_sites()
 	var rigs := not _taken(RaidBoardPart.RIGS)
 	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road

@@ -43,13 +43,20 @@ nearly the same, not always (what is loaded beside the game takes its own time),
   away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
 - NO ANSWER, at the end of a log: pressed more than once, and never was anything different.
 - It tells STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
-  left in the middle starts over), COVERED, OUTSIDE and CUT OFF, each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+  left in the middle starts over), COVERED, OUTSIDE, CUT OFF and INNER NAME (a word like CT_STATIC on a page), each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+- A raid that is left has to come back with the same moves and the same picture (ANOTHER RAID if not); the log says in which phase it was left and after how many real seconds
+  it stood again. `before_the_end.save` in a run's folder leads to the campaign's end again in a few presses.
 - To repeat a find from its save: `res://tools/playtest/mouse/mouse_play.tscn -- --save=<file> --seed=N --steps=20 --out=<folder>`. A run that did not
   finish leaves its save in its folder, and one that stands still for 150 s says FROZEN with the script's backtrace.
 - What it does not see: whether a picture is right, and what only the keyboard does. Most fights are won for it after three turns (`--helped`), since chance does not win many.
 - A new board that finds its places itself (no buttons) has to be told to `MouseEyes`, else nothing on it is ever pressed.
 
-The short version is a test: `tests/integration/test_play_by_mouse.gd` (one run left and continued, one raid; tier full).
+- `--seams all` (or names, see `MouseSeam`) sets a state up by moves (`dev:hq:1`, `dev:crew:3`) and by the raid's evidence (8 = won, 150 = lost), and only the way from it is
+  played: a raid won, lost, left in its phases, the HQ falls, the last site, the campaign won. NOT THERE says that it did not come out where it has to.
+  `--seams whole` is one campaign through all doors with won fights. `--pictures` keeps a picture of each press (with `--window`).
+- A save made under `--seams` replays only with the same evidence: it cannot be looked at outside of them.
+
+The short version is a test: `tests/integration/test_play_by_mouse.gd` (every seam, three at a time; tier full).
 
 ## Windowed checks (quiet)
 
