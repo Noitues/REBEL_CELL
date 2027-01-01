@@ -209,7 +209,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			if cut.is_empty():
 				_lay(pencil, "route%d_old" % i, [wrong] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
 			else:
-				var ends := _torn(wrong)
+				var ends := _torn(wrong) if wrong.size() > 1 else ([] as Array[PackedVector2Array])  # the new way may leave nothing of the old one
 				for e in ends.size():
 					_lay(pencil, "route%d_end%d" % [i, e], [ends[e]] as Array[PackedVector2Array], i, 1.0, clampf((t - float(cut["stays"])) / look.route_wipe, 0.0, 1.0))
 	if strokes.is_empty():
