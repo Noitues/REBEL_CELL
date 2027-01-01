@@ -95,6 +95,28 @@ func test_taken_it_is_the_page_that_is_made_at_once() -> void:
 	assert_null(_ahead.take(fight.state), "it is given away once")
 
 
+func test_the_pen_is_as_wide_on_every_ring_and_in_every_window() -> void:
+	var fight := _fight()
+	var first := _at_once(fight)
+	var pen := _pen(first)
+	await wait_process_frames(2)
+	assert_eq(_pen(first), pen, "the page fitted to the window changes nothing")
+	first.view.show_wheel(first.controller.model())
+	assert_eq(_pen(first), pen, "a later ring of the fight")
+	_body.size = Vector2(1920, 1080)
+	var large := _at_once(fight)
+	await wait_process_frames(2)
+	assert_eq(large.view.frame.scale, Vector2.ONE)
+	assert_eq(_pen(large), pen, "the size it was approved at")
+	var door := RingPicture.of(fight.model(), "door")
+	add_child_autofree(door)
+	var on_door := PackedFloat32Array()
+	for n: Node in door.find_children("*", "", true, false):
+		if n is GreasePencilMark:
+			on_door.append((n as GreasePencilMark).width())
+	assert_eq(on_door, pen, "the ring on the door")
+
+
 func test_who_comes_early_gets_it_whole() -> void:
 	var fight := _fight()
 	_ahead.start(fight.state, fight.content)

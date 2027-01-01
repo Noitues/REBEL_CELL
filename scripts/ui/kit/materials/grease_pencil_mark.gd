@@ -153,6 +153,12 @@ var local_width: float = 0.0:
 		local_width = v
 		_apply()
 
+## The global scale this mark is always laid for, whatever it has (> 0): it is part of a picture and grows and shrinks with it. 0: its own.
+var laid_at: float = 0.0:
+	set(v):
+		laid_at = v
+		_rescale()
+
 ## The dropouts' gap range (1080p px): DROPOUT_GAP, or WORD_DROPOUT_GAP for a word's letters.
 var dropout_gap: Vector2 = DROPOUT_GAP:
 	set(v):
@@ -537,7 +543,7 @@ func _on_settings() -> void:
 
 
 func _rescale(force: bool = false) -> void:
-	var k := absf(get_global_transform().get_scale().x) if is_inside_tree() else 1.0
+	var k := laid_at if laid_at > 0.0 else absf(get_global_transform().get_scale().x) if is_inside_tree() else 1.0
 	k = k if k > 0.0001 else 1.0
 	if k == _screen_k and not force:
 		return  # PERF1: a parent moved but the on-screen scale is the same: the strokes are laid as they are
