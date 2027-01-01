@@ -18,7 +18,7 @@ var word := ""
 var who := ""
 var number := 0  ## 0: it cannot be chosen now
 var icon: Texture2D = null
-var colour := Color.WHITE
+var colour := Palette.WHITE_HOT
 ## The window is on its right (the icon stands there); false: on its left.
 var window_right := true
 

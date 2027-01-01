@@ -1957,10 +1957,6 @@
 			"seconds": 15.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_b_run_end_at_hq.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
 		"res://tests/integration/test_b_run_end.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
@@ -2007,10 +2003,6 @@
 		},
 		"res://tests/unit/test_raid_from_city.gd": {
 			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b_city_page.gd": {
-			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b_levels.gd": {

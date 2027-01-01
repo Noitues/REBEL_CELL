@@ -45,7 +45,7 @@ const HANG := 0.35
 const LATER := 0.84
 ## And while it is no choice its light is weaker.
 const DIM_GONE := 0.62  ## of a room that is behind us or closed
-const LATER_LIGHT := Color(0.60, 0.61, 0.68)
+const LATER_LIGHT := Palette.CLIP_METAL
 ## Where we are is large while the whole run is seen: the token, the way we came and the ring, times as large.
 const HERE_LARGE := 1.3
 const WALKED_LARGE := 1.0
