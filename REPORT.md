@@ -1,3 +1,12 @@
+# CONTACT, second round: 8f9461eea (on hub 33, 4e4bc53d4) - A and B are mended, clock can take it
+
+**A, the lost shop front.** Cause: a house that stands before a unit was pressed flat into the ground and painted over as pavement. What you saw as its "lit front wall" in the old pictures was only its shop's glow, left lying on the street; my mend in the first round took that away, and nothing was left. Now such a house is cut down only as far as it must be, never below six metres: its lit shop front stands, has a dark roof with an edge, and the wet gives back exactly what is left of it (`raid_foot.gdshaderinc`, one rule for wall and reflection).
+**B, legs in foam.** What stood below the foam was left out altogether, so legs ended. Now they go on as swellings, with a raised lip and a shadow in the foam round them, and the whole figure is drawn a little nearer, its ink too: the front machine's shin is joined to it again.
+In it as well: points 1 to 5. Judged at 12 frames a second so far; pairs at 24, the flash measure and the whole raid set follow here.
+Tests: foam, blows, board_hand, board_layer: 45, 0 failing. Not run on this hash yet: the other raid scripts.
+**For clock:** `debris.splash`, `debris.rim` and `figures.hit(..., burns)` are as they were. `debris.dust` has a fourth argument, `along` (thrown that way); without it all is as before.
+Joiner's files touched: `raid_board_figures.gd` (`foamed` goes to the ink as well).
+
 # Reports of the helper for packages 4 and 6 (newest first)
 
 ## CONTACT: b45dd7fcc on `claude/helper-raid-hold`
