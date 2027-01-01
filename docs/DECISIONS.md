@@ -22561,3 +22561,4 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **A part draws on what it is handed** (`on`), never on the layer itself.
 - **Foam is worked out ahead in another thread** when the event begins (`RaidBoardFoamShape`), from the same numbers: the same body. That was the picture of 100 ms.
 - Measure with `tools/raid_board_lab/raid_cost.tscn`. `--shots` with and without `--afresh` gives the same stills with sheets kept and with everything drawn anew; `tools/dev/same_picture.py` counts the pixels that differ. It has to be 0.
+- **A trap's card never says how many the RADIO MAST still gives** (changes an entry of 31 December): its free traps are for all kinds together, so with ten of them left JAM, FOAM, CAR FIRE and BLACKOUT each said 10 as soon as none was in hand, and it looked like forty. Such a card stays lit and says 1; the mast's own cards say how many there are. The rules gave the right number all along.
