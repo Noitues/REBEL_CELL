@@ -10,7 +10,7 @@ Longest pictures walking into a fight (the game's own time, ms, no graphics card
 
 | | before | after |
 |---|---|---|
-| The ring comes onto the door | 145 / 124 | gone: no picture over 30 until the page |
+| The ring comes onto the door | 145 / 124 | gone; the longest picture before the page is now 36 / 34, a piece of the page |
 | The fight's page is due | 60 / 53 | 72 / 69 |
 | Longest of the whole walk | 145 / 124 | 72 / 69 |
 
