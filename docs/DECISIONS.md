@@ -22568,6 +22568,10 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **A trap's card never says how many the RADIO MAST still gives** (changes an entry of 31 December): its free traps are for all kinds together, so with ten of them left JAM, FOAM, CAR FIRE and BLACKOUT each said 10 as soon as none was in hand, and it looked like forty. Such a card stays lit and says 1; the mast's own cards say how many there are. The rules gave the right number all along.
 - **STAMPEDE: the jam's headlights blink once, not twice, before they stay on.** Measured on the joined board at 24 pictures a second the two blinks right after the camera's dive lit 25.4 % of the worst window; the limit is 25 %.
 
+## 2027-01-01: Who was lost in a raid (group end)
+- The crew book took every new loss for the one who was on the last run. A raid can catch somebody else, so their file called a living runner DECEASED and left out who was really lost, and so did the page of those who are gone. The book goes by the call sign now.
+- Who was caught in a raid is CAPTURED in their file, as the rules say "caught" (GDD 7.6), not DECEASED. They still count in "of the crew lost": they are gone for good. Wording: the helper's choice.
+
 ## 2027-01-01: Batch 33 (orchestrator)
 - Joined: panels, cityraid, doors, rooms, runend, fight, city, helper 1, firstnight, end (with answer, hold, clock and walls). What each group changed stands in its own entry above.
 - **One enemy, one picture**: 18 objects by enemy id, the same one in the window, in the hall and on the wheel's back door; each ordinary one has one moving part. The windows say beforehand which elite or rack waits.

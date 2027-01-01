@@ -71,7 +71,7 @@ func photos(shot: Image, points: Array) -> Array[Dictionary]:
 	out.append(held)
 	var worst := file.most_troublesome
 	if not worst.is_empty():
-		out.append({"caption": "%s - %s" % [worst["name"], "AT LARGE" if worst["alive"] else "DECEASED"], "subject": PortraitArt.operative_subject(worst["class_id"], worst["id"], worst["name"])})
+		out.append({"caption": "%s - %s" % [worst["name"], AuditDossier.fate(worst)], "subject": PortraitArt.operative_subject(worst["class_id"], worst["id"], worst["name"])})
 	return out
 
 
