@@ -1,5 +1,42 @@
 # Reports of group "end", newest first
 
+## Raid, TABLE: where the long pictures are (nothing built yet, sits on f21fd98be)
+
+**The rules already think on other threads while a turn plays.** What still holds up a picture is the board taking in the new state, three computations of the rules that stand on the main thread, and the two crossings.
+
+The game's own time in ms, without the drawing, no graphics card, window 320 x 180, two runs each. "Small" is the first raid (seed 2), "large" the last raid with 5 sites (seed 3). Each raid was played with the mouse from the city and back to it.
+
+| Where | small: usual / longest | large: usual / longest | pictures over 50 in the large one |
+|---|---|---|---|
+| City, a raid waits, then DEFEND and down to the board | 6 / 123, 121 | 8 / 237, 240 | 1, 1 |
+| Planning | 10 / 43, 43 | 14 / 93, 94 | 9, 9 |
+| A turn: a step | 8 / 28, 27 | 18 / 81, 88 | 21, 22 |
+| A turn: an event | 12 / 28, 28 | 13 / 106, 105 | 1, 1 |
+| The end | 4 / 30, 28 | 12 / 62, 66 | 2, 2 |
+| The way home | 3 / 107, 104 | 5 / 194, 199 | 1, 1 |
+| The city again | 1 / 81, 77 | 2 / 118, 125 | 1, 1 |
+
+**What makes them** (stopwatches on the main thread only):
+
+| Picture | ms, two large runs | What it waits for |
+|---|---|---|
+| Down to the board | 237, 240 | the whole board is opened in one picture (about 180 of it) |
+| The way home | 194, 199 | the campaign plays the whole raid again to check it (about 170); also in the small raid (about 97 of 105) |
+| The city again | 118, 125 | about 30: the city's music is made in that picture; most of the rest is not measured, I take it to be the old board being cleared away |
+| Event 36 (a container falls) | 106, 105 | the container with its wreck (27), the way drawn anew (23), the rest the board |
+| START of a round | 71 to 94 | the rules work out what each roadblock has bought (`RaidBPlaying.plan`, about 55 to 65) |
+| Steps 21 and 66 | 76, 78 and 62, 66 | who is nearest: a search through all streets for every corner (`RaidBoardFront`, 32 to 52) |
+| Steps 39 and 52 | 77, 81 and 81, 88 | foam that was not made ahead (21 to 41) |
+| Steps 50 to 64 | 51 to 71 | the sum of many small things, with 15 to 20 for the heaps of units |
+
+**Corrections to my own probe, so nobody compares wrongly:** before this the clock missed what happens inside a click, and the probe pressed DEFEND before the game had warmed its shaders. Both are right now.
+
+**What I build next**, biggest first, same picture each time: the way home, down to the board, START, `RaidBoardFront`, the music, then foam and event 36. Steps 50 to 64 last, and only if one thing stands out.
+
+**This touches `scripts/ui/raid_board`**, which others are working in. I keep to single functions there and list each file with the hash. If somebody has `raid_board_front.gd`, `raid_board_endings.gd` or `raid_board_effects.gd` open right now, tell me and I leave it.
+
+**What this cannot say:** whether these are the 61 pictures a second of the designer's card. That was an average; the usual picture here (8 to 18 ms on this slow machine) fits a processor-bound raid, but only `python tools/card_minute.py` on the card decides.
+
 ## f21fd98be: FINISHED, the ring comes onto the door without a jerk; one pen for every ring
 
 Sits on 2faa7b226, which you have merged. **Take this hash.**
