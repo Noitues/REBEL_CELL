@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
 
-; A roadblock comes down (RaidBoardSlam), seconds from the click: SLAM_BRAKES the car behind it brakes, _NUDGE it touches it (_GIVES px), _BACKS it drives off (_OFF how fast), _GONE all of it is over; _LINE
-; their line runs against it, _PRESS flat along it, _FEELS to each side; _DUST how long the dust runs, _KNOCK share of a trap's knock.
+; A roadblock comes down (RaidBoardSlam), seconds from the click: SLAM_BRAKES the car behind it brakes, _NUDGE it touches it (_GIVES px), _BACKS it drives off (_OFF how fast), _GONE all of it is over.
+; Their line breaks as it lands: _GAP (shares of the bar) to each side of its middle, its ends spring _KICK aside and lie there for _ENDS; _DUST how long the dust runs, _KNOCK share of a trap's knock.
 ; FALSE ALARM from close (RaidBoardAlarm). Own heights: ALARM_FAR from the one in front back to the siren, _WALKS it stands short of its corner, _BEFORE road seen before it, _ROOM nobody else in it; _KERB share of
 ; half the road; _ASIDE degrees the camera stands aside. Seconds since it goes off: _LAST the rearmost turns, _APART each one before it, _STOPS the first one stands, _THINKS then until it turns, _TURNS it takes, _MEET
 ; they run into each other; then _GOES until they run, _EMPTY the empty street. _PACE, _RUNS: metres a second. The beam: _ROUNDS a second, _FROM where it begins (share of a round), _BEAM long and _REACH its light
@@ -46,9 +46,9 @@ numbers = Dictionary[StringName, float]({
 &"SLAM_BACKS": 1.5,
 &"SLAM_OFF": 2.4,
 &"SLAM_GONE": 2.5,
-&"SLAM_LINE": 0.8,
-&"SLAM_PRESS": 0.18,
-&"SLAM_FEELS": 0.24,
+&"SLAM_GAP": 0.42,
+&"SLAM_KICK": 0.3,
+&"SLAM_ENDS": 0.3,
 &"ALARM_FAR": 5.0,
 &"ALARM_KERB": 0.62,
 &"ALARM_WALKS": 1.0,

@@ -91,11 +91,21 @@ func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_car
 	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
 	var way: Array = view.marks.route._lines[0]["way"]
 	view.show_frame(5)
-	view._process(_n(&"SLAM_LINE") - 0.05)
-	view.marks._process(_n(&"SLAM_LINE") - 0.05)
+	var lands := view.look.slap_seconds
+	view._process(lands - 0.05)
+	view.marks._process(lands - 0.05)
 	assert_eq(view.marks.route._lines[0]["way"], way)
-	view.marks._process(0.1)
-	assert_ne(view.marks.route._lines[0]["way"], way)
+	view.marks._process(0.06)
+	assert_ne(view.marks.route._lines[0]["way"], way, "it breaks as the bar lands")
+	var wrong := view.marks.route._pixels(way)
+	var ends := view.marks.route._broken(wrong)
+	assert_eq(ends.size(), 2, "at the bar")
+	for end in ends:
+		assert_gt(end[0].distance_to(view.marks.route.cut["at"]), view.look.barrier_px * 0.3 * view.marks.k(), "nothing red runs through it")
+	view.marks._process(view.look.route_write)
+	assert_true(view.marks.route.moving(), "the broken ends still lie there")
+	view.marks._process(_n(&"SLAM_ENDS") + view.look.route_wipe)
+	assert_false(view.marks.route.moving())
 	view.show_frame(6)
 	assert_eq(placing._flights.size(), 1)
 	var card: RaidBoardCard = view.cards["WALL"]
@@ -365,7 +375,7 @@ func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> 
 		assert_true(other.event.of(other.model.frames[2], other.model.frames[3]).is_empty(), raid)
 
 
-## A roadblock that comes down is nudged by the car behind it and stands where it belongs in the end; the line waits, looks to both sides and is there. A press ends it.
+## A roadblock that comes down is nudged by the car behind it and stands where it belongs in the end; the line breaks and the way round is there. A press ends it.
 func test_a_roadblock_comes_down_with_weight_and_leaves_nothing() -> void:
 	var view := _view("hand", 4)
 	var slam: RaidBoardSlam = _part(view, "RaidBoardSlam")
