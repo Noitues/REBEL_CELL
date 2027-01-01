@@ -419,6 +419,14 @@ func test_a_room_turns_ours_only_when_the_camera_is_out_of_it() -> void:
 	_view.passage_end()
 
 
+## Found by the mouse that plays: something taken in an event, and at once to the title, was an error for every room.
+func test_a_street_that_was_handed_on_is_left_alone() -> void:
+	var take_down := _view.ground().leave_standing()
+	_view.passage_end_street()
+	assert_engine_error_count(0)
+	take_down.call()
+
+
 func test_a_fight_says_who_waits_small_under_its_word() -> void:
 	var words: RoomWords = _view.find_child("RoomWords", true, false)
 	_view.name_enemies({"L3_1": "INTAKE DAEMON"} as Dictionary[String, String])

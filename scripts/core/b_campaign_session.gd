@@ -281,6 +281,8 @@ var guided_done: bool = false
 ## there was such a shop (what was played before replays by the old rules), NEVER: not at all.
 var fw_goods_from: int = 0
 const NEVER := -1
+## From this input on raids are made as today (`BCampaignState.raids_now`): 0 for a new campaign; for one that was saved before, what it had played by then.
+var raids_from: int = 0
 ## FWB38 (engine v27): the streets this campaign has started (a replay rebuilds it); the next street's number is this count.
 var streets_started: int = 0
 
@@ -668,6 +670,7 @@ func move(m: String) -> Dictionary:
 				archive.add_lost(o, fell)
 	inputs.append(m)
 	goods_step()
+	raids_step()
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
 		restart_at = inputs.size()
@@ -726,6 +729,18 @@ func goods_step() -> void:
 		c.offer.buy = PackedStringArray()
 
 
+## Raids as today, once `raids_from` inputs are played.
+func raids_step() -> void:
+	c.raids_now = raids_from != NEVER and inputs.size() >= raids_from
+
+
+## A campaign saved before raids were made as today has them from now on.
+func raids_as_today() -> void:
+	if raids_from == NEVER:
+		raids_from = inputs.size()
+		raids_step()
+
+
 ## A campaign begun before there was such a shop gets it from now on.
 func sell_four_wedge() -> void:
 	if fw_goods_from == NEVER:
@@ -758,6 +773,8 @@ func restart() -> Variant:
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
 	g2.goods_step()
+	g2.raids_from = mini(raids_from, restart_at)
+	g2.raids_step()
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.raid_seen = raid_seen.duplicate()  # what the player has seen, they have seen
@@ -768,7 +785,8 @@ func restart() -> Variant:
 
 ## JS1: a dev-only move (refused unless `dev_allowed`): `win` = the fight on screen is won (finish it with `continue`);
 ## `heat:N` = Heat +N through the normal rule (a mark crossed queues its raid, which starts on the map); `calm` = the queued
-## raids are dropped (a jump pilot's way past a raid it did not come for).
+## raids are dropped (a jump pilot's way past a raid it did not come for); `hq:N` = our HQ stands at N; `crew:N` = N are in the crew: who is on the
+## street stays, else the first ones do, and new ones come class by class.
 func dev_move(b: String) -> Dictionary:
 	if not dev_allowed:
 		return _no(WHY_DEV, {"rule": "off"})
@@ -798,6 +816,11 @@ func dev_move(b: String) -> Dictionary:
 		if c.screen == BCampaignState.SCREEN_MAP:
 			maybe_raid()
 		return _ok()
+	if b.begins_with("hq:") and b.substr(3).is_valid_int():
+		c.hq_hp = clampi(int(b.substr(3)), 1, c.hq_max)
+		return _ok()
+	if b.begins_with("crew:") and b.substr(5).is_valid_int():
+		return _dev_crew(int(b.substr(5)))
 	if b.begins_with("b1held:") and ss != null and ss.fs != null and ss.fs.s != null and TakeoverBoss1.on(ss.fs.s):
 		# BV1: the AUTOCLAVE dev panel (page b1panel): `b1held:<site>:<0|1>` = that site held or not, between END TURNs
 		var p: PackedStringArray = b.split(":")
@@ -805,6 +828,18 @@ func dev_move(b: String) -> Dictionary:
 			TakeoverBoss1.set_held(ss.fs.s, p[1], p[2] == "1", K)
 			return _ok()
 	return _no(WHY_UNKNOWN, {"move": "dev:" + b})
+
+
+func _dev_crew(count: int) -> Dictionary:
+	var out := c.street.op if c.street != null else 0
+	for i in range(c.crew.size() - 1, -1, -1):
+		if c.crew.size() > maxi(1, count) and c.crew[i].id != out and (c.crew.size() > 1):
+			c.ops.erase(c.crew[i].cls)
+			c.crew.remove_at(i)
+	for cls: String in cr.op_classes:
+		if c.crew.size() < count and not c.ops.has(cls):
+			add_op(cls, roll_set(PackedStringArray([cls]))[0])
+	return _ok()
 
 
 ## Page doMove0: the move counter rises first (a refused move counts too).

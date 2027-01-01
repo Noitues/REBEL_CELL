@@ -408,12 +408,15 @@ func _show(events: Array[Dictionary], did: String, when: RaidBOutlook.When) -> v
 	_awaited = _aside.ask(func() -> Shown: return _shown(beside, picture, events, did, when))
 
 
-## The frame of the board, with the corners for each kind of trap where they differ.
+## The frame of the board, with the corners for each kind of trap where they differ, and the side streets a GHOST can choose.
 static func _frame_of(s: RaidBState, picture: RaidBPicture, events: Array[Dictionary] = [], did: String = "") -> Dictionary:
 	var out := picture.frame(s, events, did)
 	var by_kind := RaidBLaying.corners_by_kind(s)
 	if not by_kind.is_empty():
 		out["trap_corners"] = by_kind
+	var sides := RaidBHand.side_streets(s)
+	if not sides.is_empty():
+		out["side_streets"] = sides
 	return out
 
 
