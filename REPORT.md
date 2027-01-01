@@ -1,6 +1,27 @@
+# Points a to f, on top of the seven
+
+**Ready for 35. Tip: `2265d38c5`**, with hub 34 (`79815c8e0`), the evening by hand and the seven points in it.
+
+| Point | Now | Pair (`films/start/list35/`) |
+|---|---|---|
+| a OVERVIEW | White verbs (the ways out: OVERVIEW, LEAVE, SKIP, BACK) never shine now, not even in passing. Pink and yellow ones still do, now and then | `a_overview` |
+| b Photo over a name | Where a deeper site has its name beside our sign, the photo hangs on the other side | `b_photo_and_name` (city lab) |
+| c Second press | In a campaign's first street the chosen room's sticker carries the sign of a choice, beating, until a room was gone into. No words | `c_second_press` |
+| d Somebody new | $0 in red, like every price | `d_somebody_new` (price set to 0 by hand) |
+| e PATCH at full health | No "+0": the heart is pale, and the clerk's paper gives no number either | `e_patch` |
+| f "$0 +$34" | left as it is | |
+
+In `d` the page is the one without the two job prints; with them $0 stands under TAKE, where the price always was. That page is not pictured.
+
+## Checks
+Long selection against hub 34 on `929fe68cd`: 1233 tests, **1 failing**, 2 pending. Parse, smoke and content exit 0; lints 18, 0 failing.
+The failing one (`test_pnc1_notebook_pages`) held the older rule "what is given has no price" on the stolen goods' page. Your point d replaces that rule, so I changed the test to the new one: whatever costs nothing there says $0, goods too. After that only the four scripts that touch the page (and the two always run) were run again, on the tip: 43 tests, 0 failing. The whole selection was not run a second time.
+
+---
+
 # The blind critic's seven points, on hub 34
 
-**Ready for 35. Tip: `cbb9aed11`**, hub 34 (`79815c8e0`) merged in without a conflict. The evening by hand (below) is in it too.
+First handed back as `cbb9aed11`, hub 34 (`79815c8e0`) merged in without a conflict. The evening by hand (below) is in it too.
 
 Pairs, old = hub 33 (`4e4bc53d4`), same state and camera, 1920x1080, in `films/start/list35/<name>_before.png` and `_after.png`. The new side also contains hub 34.
 
