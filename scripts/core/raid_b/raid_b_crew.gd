@@ -189,7 +189,7 @@ static func post(s: RaidBState, d: int, sign: String) -> String:
 	if sign != "" and s.person(sign) == null:
 		return "Nobody of that name."
 	if sign != "" and s.locks.get(sign, d) != d:
-		return "%s stays at the %s until this raid is over." % [sign, RaidBNames.site(s.rules, s.order.world, s.locks[sign])]
+		return bound(s, sign)
 	if _is_locked(s, d) and sign != one:
 		return "%s holds this post until the raid is over." % one
 	var at := s.at.duplicate()
@@ -355,6 +355,11 @@ static func _too_early(s: RaidBState, at: Dictionary[String, int]) -> bool:
 		if s.posts[i].must and not there.has(at[sign]):
 			there.append(at[sign])
 	return placed > there.size()
+
+
+## Why `sign` can go to no other post in this raid; "" when they can.
+static func bound(s: RaidBState, sign: String) -> String:
+	return "%s stays at the %s until this raid is over." % [sign, RaidBNames.site(s.rules, s.order.world, s.locks[sign])] if s.locks.has(sign) else ""
 
 
 static func _is_locked(s: RaidBState, d: int) -> bool:

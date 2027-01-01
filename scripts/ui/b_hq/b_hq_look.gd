@@ -102,7 +102,7 @@ static func bench_text(e: Dictionary) -> String:
 		BCellConfigData.BENCH_XP_ACTIVE:
 			return "BENCH: each active operative +%d XP after a netrun" % n
 		BCellConfigData.BENCH_CREDITS:
-			return "BENCH: +%d credits after a netrun" % n
+			return "BENCH: +%s after a netrun" % Counted.of(n, "credit")
 		BCellConfigData.BENCH_REPAIR:
 			return "BENCH: mends %d /root wedge after a netrun" % n
 	return ""

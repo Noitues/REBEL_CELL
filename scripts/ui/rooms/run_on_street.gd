@@ -15,11 +15,11 @@ var place := Vector2i(CityViewModel.NOWHERE, 0)
 var corp := ""
 ## The run at their HQ: its street is the one that runs at THE GENOME CORE.
 var at_their_hq := false
-## {nodes: [{id, layer, index, type, elite}], edges: [{a, b}]}; ids are strings.
+## {nodes: [{id, layer, index, type, elite, foe: the enemy that waits there, "" for nobody}], edges: [{a, b}]}; ids are strings.
 var graph: Dictionary = {}
 var current := ""
 var visited: Array = []
-## Who waits in the plain fights, as their fight is titled: room -> name. Elites, racks and the boss are not in it.
+## Who waits in the fights and elites, as their fight is titled: room -> name. The target and the boss are not in it: their word is said already.
 var enemies: Dictionary[String, String] = {}
 ## The rooms that may be gone into now.
 var options: Array = []
@@ -27,6 +27,8 @@ var options: Array = []
 var in_room := false
 ## Who runs: {"class_id", "name"}.
 var who: Dictionary = {}
+## No elite has been fought in this campaign: the street says what one is.
+var elite_new := false
 ## At their HQ: what the boss is called, and the five powers as `HqFacts.powers` has them, from the foot of the Core up: {name, out}. Else empty.
 var boss := ""
 var powers: Array[Dictionary] = []
@@ -40,13 +42,15 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 	var r := RunOnStreet.new()
 	r.site = st.site_id
 	r.corp = s.c.corp.to_lower()
+	r.elite_new = not s.c.fights.any(func(f: Dictionary) -> bool: return String(f.get("type", "")) == StreetNodeState.T_ELITE)
 	r.at_their_hq = st.boss
 	r.place = CityCampaign.place_of(st.site_id)
 	for q: Dictionary in s.c.sites:
 		if String(q["id"]) == st.site_id:
 			r.tier = int(q["tier"])
 	r.graph = graph_of(st)
-	r._read_enemies(st, s.ss.seam() if s.ss != null else FwSeamConfigData.shipped())
+	if s.ss != null:
+		r._read_enemies(st, s.ss)
 	r.current = str(st.pos) if st.pos >= 0 else ""
 	for id in st.path:
 		r.visited.append(str(id))
@@ -70,19 +74,23 @@ func _put_door() -> void:
 		if int(n["layer"]) == 1:
 			graph["edges"].append({"a": DOOR, "b": n["id"]})
 		n["layer"] = int(n["layer"]) + 1
-	graph["nodes"].push_front({"id": DOOR, "layer": 1, "index": 0, "type": RoomMaterial.FIGHT_KIND, "elite": false})
+	graph["nodes"].push_front({"id": DOOR, "layer": 1, "index": 0, "type": RoomMaterial.FIGHT_KIND, "elite": false, "foe": FwContent.shared().guide.enemy})
 	graph["layers"] = int(graph["layers"]) + 1
 	visited.push_front(DOOR)
 	if current == "":
 		current = DOOR
 
 
-func _read_enemies(st: StreetState, seam: FwSeamConfigData) -> void:
+func _read_enemies(st: StreetState, ss: StreetSession) -> void:
+	var foes := {}
 	for n in st.nodes():
-		if n.type == StreetNodeState.T_FIGHT:
-			var data: FwEnemyData = FwContent.shared().enemies.get(FwStreetAdapter.enemy_for(n, seam))
+		foes[str(n.id)] = ss.foe_of(n)
+		if n.type == StreetNodeState.T_FIGHT or n.type == StreetNodeState.T_ELITE:
+			var data: FwEnemyData = FwContent.shared().enemies.get(foes[str(n.id)])
 			if data != null:
 				enemies[str(n.id)] = data.display_name
+	for n: Dictionary in graph["nodes"]:
+		n["foe"] = foes.get(n["id"], "")
 
 
 ## Each power is out while the site it hangs on is ours.

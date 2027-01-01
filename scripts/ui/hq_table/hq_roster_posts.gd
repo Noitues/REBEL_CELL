@@ -20,13 +20,15 @@ func lay(left: Control, right: Control) -> void:
 		o = c.crew[0]
 		who = o.id
 	var foot := left.size.y - LOOK.buy.y * 2.4
-	var rows := ceili(c.crew.size() / float(LOOK.posts_across))
-	var step := Vector2(LOOK.post_step.x, minf(LOOK.post_step.y, (foot - LOOK.chest_top - LOOK.words_gap) / maxf(1.0, rows)))
-	var photo := minf(LOOK.post_photo, (step.y - LOOK.post_under) / LOOK.post_high)
+	var across := clampi(ceili(sqrt(c.crew.size())), 1, LOOK.post_photos.size())
+	var rows := ceili(c.crew.size() / float(across))
+	var top := LOOK.chest_top + LOOK.words_gap
+	var step := Vector2((left.size.x - LOOK.chest_head.x * 2.0) / across, (foot - top - LOOK.words_gap) / maxf(1.0, rows))
+	var photo := minf(LOOK.post_photos[across - 1], (step.y - LOOK.post_under) / LOOK.post_high)
 	for i in c.crew.size():
 		var p := c.crew[i]
 		@warning_ignore("integer_division")
-		var at := Vector2(LOOK.chest_head.x, LOOK.chest_top + LOOK.words_gap) + Vector2(i % LOOK.posts_across, i / LOOK.posts_across) * step
+		var at := Vector2(LOOK.chest_head.x, top) + Vector2(i % across, i / across) * step + Vector2((step.x - photo) * 0.5, 0)
 		var ph := NotebookPieces.photo(p.cls, p.cs, p.cs.to_upper(), photo, i, LOOK.post_turns[i % LOOK.post_turns.size()])
 		ph.position = at
 		var where := NotebookPieces.pen("at " + _called(c.station_of(p.id)), LOOK.rule_px)
@@ -44,28 +46,91 @@ func lay(left: Control, right: Control) -> void:
 		_places(right, o)
 
 
-## Every place there is: a way to pay for each that the rules take now, or one grey sticker with the reason.
+## Every place there is, each a ticket (HqPostCard) with a way to pay for each that the rules take now, or one grey sticker with the reason. While we
+## hold few, those that can be taken next stand under them.
 func _places(right: Control, o: BOperativeState) -> void:
 	_head(right, "SEND %s TO" % o.cs.to_upper(), LOOK.chest_head)
 	var places: Array = [BCampaignState.HQ]
 	places.append_array(gs.claimed_ids())
-	var y := LOOK.chest_top
-	var high := minf(LOOK.post_row, (right.size.y - LOOK.chest_top - LOOK.words_gap) / float(places.size()))
+	var next := _next(places).slice(0, maxi(0, LOOK.post_rows - places.size()))
+	var top := LOOK.chest_top + LOOK.post_gap
+	var high := minf(LOOK.post_card + LOOK.post_gap, (right.size.y - top - LOOK.words_gap) / float(places.size() + next.size()))
+	var book := RaidBoardBook.read(RaidBoardBook.PATH)
+	var all := places + next
+	for i in all.size():
+		var p := String(all[i])
+		var ours := i < places.size()
+		var kind := _kind(p)
+		var fact := {"name": _called(p), "kind": kind, "ours": ours, "says": LOOK.post_says.get(kind, "") if gs.old_raid_out or p == BCampaignState.HQ else "",
+			"runs": _runs(p) if ours else [], "people": gs.occupants(p).map(func(x: BOperativeState) -> Dictionary: return {"cls": x.cls, "cs": x.cs}) if ours else []}
+		var card := HqPostCard.new(fact, Vector2(LOOK.post_card_wide, high - LOOK.post_gap), i)
+		card.position = Vector2(LOOK.post_card_x, top + i * high)
+		right.add_child(card)
+		if gs.old_raid_out and p != BCampaignState.HQ:
+			card.mouse_filter = Control.MOUSE_FILTER_PASS
+			UiTip.note(card, String(book.of("sites", kind).get("says", "")))
+		if ours:
+			_ways(right, o, p, card.position + Vector2(LOOK.post_buy_x - LOOK.post_card_x, card.size.y * 0.5), card.size.y)
+		else:
+			var l := _pen(right, "Take it first", Vector2.ZERO, LOOK.rule_px)
+			l.position = card.position + Vector2(card.size.x - l.size.x - LOOK.post_pad, (card.size.y - l.size.y) * 0.5)
+
+
+## The stickers that send `o` to `p`, their middle at `at` in a ticket `tall` px high.
+func _ways(right: Control, o: BOperativeState, p: String, at: Vector2, tall: float) -> void:
+	if gs.c.station_of(o.id) == p:
+		var l := _pen(right, "is here", Vector2.ZERO, LOOK.rule_px)
+		l.position = at - l.size * 0.5
+		return
+	var ways := Array(PAYS).filter(func(w: String) -> bool: return gs.station_why(o, p, w).is_empty())
+	if ways.is_empty():
+		var why := gs.station_why(o, p, "cr")
+		_press(right, "GO", _move(o, p, "free"), at, why)
+		if why.get("rule") == "full":
+			var l := NotebookPieces.pen("full", LOOK.rule_px, 0.0, NotebookLook.shared().grey_pen)
+			l.position = at + Vector2(LOOK.post_price, 0) - l.size * 0.5
+			right.add_child(l)
+	for i in ways.size():
+		var w := String(ways[i])
+		var to := at
+		if ways.size() > 1:
+			to += Vector2(LOOK.post_beside[i], 0) if tall < LOOK.post_low else Vector2(0, (i - 0.5) * tall * LOOK.post_buy_apart)
+		_press(right, "HEAT +%d" % gs.K.lv("restationHeat") if w == "heat" else "GO", _move(o, p, w), to, {})
+		if w != "heat":
+			_price(right, gs.restation_credits() if w == "cr" else 0, to + Vector2(LOOK.post_price, 0))
+
+
+## The sites a netrun can start at from `place`.
+func _open_from(place: String) -> Array:
+	return gs.nbr_ids(place).filter(func(id: String) -> bool: return gs.site_state(gs.c.site(id)) in ["open", "taken"])
+
+
+## The signs of those, each once.
+func _runs(place: String) -> Array:
+	var out: Array = []
+	for id: String in _open_from(place):
+		if id != BCampaignState.HQ and not out.has(_kind(id)):
+			out.append(_kind(id))
+	return out
+
+
+## What can be taken next from `places`, one of each kind of place.
+func _next(places: Array) -> Array:
+	var out: Array = []
+	var kinds: Array = []
 	for p: String in places:
-		var px := LOOK.name_px
-		while px > LOOK.note_px and Palette.hand().get_string_size(_called(p), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > LOOK.post_name_wide:
-			px -= 1
-		_pen(right, _called(p), Vector2(LOOK.chest_head.x, y), px)
-		var ways := Array(PAYS).filter(func(w: String) -> bool: return gs.station_why(o, p, w).is_empty())
-		var x := LOOK.chest_buy_x
-		if ways.is_empty():
-			_press(right, "GO", _move(o, p, "free"), Vector2(x, y + LOOK.buy.y * 0.5), gs.station_why(o, p, "cr"))
-		for w: String in ways:
-			var word := "HEAT +%d" % gs.K.lv("restationHeat") if w == "heat" else "GO"
-			_press(right, word, _move(o, p, w), Vector2(x if w != "heat" else x - LOOK.buy.x * LOOK.post_heat_left, y + LOOK.buy.y * 0.5), {}, gs.restation_credits() if w == "cr" else 0 if w == "free" else -1)
-		y += high
-	if places.size() == 1:
-		_pen(right, "Nowhere else yet: take a site", Vector2(LOOK.chest_head.x, y), LOOK.rule_px)
+		for id: String in _open_from(p):
+			if id != BCampaignState.HQ and not kinds.has(_kind(id)):
+				out.append(id)
+				kinds.append(_kind(id))
+	return out
+
+
+## The city's kind of `place`: its sign and what it does in a raid.
+func _kind(place: String) -> String:
+	if place == BCampaignState.HQ:
+		return place
+	return String((BCityPage.places().get(CityCampaign.place_of(place).x, {}) as Dictionary).get("kind", ""))
 
 
 ## A place as the city calls it; two sites of one district are numbered.

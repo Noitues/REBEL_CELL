@@ -183,8 +183,7 @@ func _input(e: InputEvent) -> void:
 ## Whether this campaign has not opened a raid before; from now on it has.
 func _is_first() -> bool:
 	var known := view.event.seen.has(String(OPENING))
-	if not known:
-		view.event.seen.append(String(OPENING))
+	view.event.learn(String(OPENING))
 	return view.event.force == RaidBoardEvent.Length.FIRST if view.event.force >= 0 else not known
 
 

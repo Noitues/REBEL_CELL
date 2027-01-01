@@ -53,6 +53,8 @@ static func save(gs: BCampaignSession) -> Dictionary:
 	var d: Dictionary = _save0(gs)
 	if not gs.raid_left.is_empty():
 		d["raid_left"] = gs.raid_left.duplicate()  # an added key: a save without it begins the waiting raid at its beginning
+	if not gs.raid_seen.is_empty():
+		d["raid_seen"] = gs.raid_seen.duplicate()  # an added key: a save without it has seen nothing
 	if has_dev_input(gs.inputs):
 		d["dev"] = true  # JS1: a jump start's save; only a build with the dev gate on loads it
 	return d
@@ -73,8 +75,8 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
-		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
-		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from}
+		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "plainStart": 1 if gs.plain_start else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
+		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from, "powerHack": 1 if gs.power_hack else 0}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -140,7 +142,9 @@ static func _load(d: Variant, K: TakeoverContent, RK: RaidContent, city_maker: C
 			int(d.get("signatureDraft", 0)) == 1, nf, goods_from == 0)  # FWB14: a save without the key was played before drafting
 	gs.guided_first = int(d.get("guidedFirst", 0)) == 1  # FWB36: a save without the key had no guided fight
 	gs.old_raid_out = int(d["version"]) >= 15 and int(d.get("raidUpgrades", 0)) == 1
+	gs.plain_start = int(d.get("plainStart", 0)) == 1  # a save without the key began with any three upgrades, dear goods and 5 health in the guided fight
 	gs.fw_goods_from = goods_from
+	gs.deal_power_hack(int(d.get("powerHack", 1)) == 1)  # a save without the key had it
 	gs.c.fw_goods = false
 	gs.goods_step()
 	gs.raids_from = int(d["raidsFrom"]) if d.has("raidsFrom") else BCampaignSession.NEVER  # NEVER: without signatures and with the browser's evidence
@@ -201,6 +205,8 @@ static func _load(d: Variant, K: TakeoverContent, RK: RaidContent, city_maker: C
 		gs.ensure_signatures()
 	if d.get("raid_left") is Dictionary and gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		gs.raid_left = d["raid_left"]
+	if d.get("raid_seen") is Array:
+		gs.raid_seen.assign((d["raid_seen"] as Array).filter(func(x: Variant) -> bool: return x is String))
 	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
 

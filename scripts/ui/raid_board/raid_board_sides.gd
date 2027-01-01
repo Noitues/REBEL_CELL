@@ -4,11 +4,13 @@ extends RefCounted
 ## other one stands the sign for a choice (`ChoiceMark`), and a press on it takes that one. View only: the frame says what can be chosen.
 
 ## How far along its street a sign stands from the corner, how near the pointer has to come, and how large the arrow is (trap stickers).
-const OUT := 4.4
+const OUT := 5.2
 const CATCH := 1.25
 const ARROW := 0.85
 ## It never stands further along its street than this share of it: beyond it the next corner begins.
 const MOST := 0.95
+## But never nearer to the corner than this (trap stickers), or the marks would touch: on a street that is too short it stands straight on behind its end.
+const LEAST := 2.9
 ## The light on the street (px at 1080p): its glow and its core; the one that is only offered is so much weaker, and broken into pieces so long.
 const GLOW := 26.0
 const CORE := 7.0
@@ -67,10 +69,17 @@ func draw(on: CanvasItem, f: Dictionary) -> void:
 		if not q["on"]:
 			for i in range(1, line.size()):
 				on.draw_dashed_line(line[i - 1], line[i], Color(Palette.CELL_ACID, OFFERED), CORE * 0.75 * k, DASH * k, true, true)
-			ChoiceMark.draw(on, line[-1], SIGN * k)
+			on.draw_set_transform(line[-1], sign_turn(line))
+			ChoiceMark.draw(on, Vector2.ZERO, SIGN * k)
+			on.draw_set_transform_matrix(Transform2D.IDENTITY)
 			continue
 		on.draw_polyline(line, Palette.CELL_ACID, CORE * k, true)
 		_arrow(on, line[-1], line[-2].direction_to(line[-1]), _marks.look.trap_px * ARROW * k)
+
+
+## How far the sign at the end of `line` is turned: its chevrons point down the street, away from the trap.
+static func sign_turn(line: PackedVector2Array) -> float:
+	return Vector2.UP.angle_to(line[-2].direction_to(line[-1]))
 
 
 func _arrow(on: CanvasItem, tip: Vector2, way: Vector2, r: float) -> void:
@@ -100,4 +109,7 @@ func _line(n: int, e: int) -> PackedVector2Array:
 		left -= d
 		if d > 0.0:
 			out.append(px[i])
+	var short := _marks.look.trap_px * LEAST * _marks.k() - out[-1].distance_to(px[0])
+	if short > 0.0 and out.size() > 1:
+		out[-1] += out[-2].direction_to(out[-1]) * short
 	return out

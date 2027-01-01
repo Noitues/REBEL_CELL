@@ -140,6 +140,11 @@ static func hanging_free(plan: Dictionary, flat: Array[Dictionary], gap: float, 
 	return out
 
 
+## Whether signs `a` and `b` would lie over each other on the wall.
+static func touch(a: Dictionary, b: Dictionary) -> bool:
+	return _rect(a).intersects(_rect(b))
+
+
 static func _rect(s: Dictionary) -> Rect2:
 	return Rect2(s["u0"], s["z0"], float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])).abs()
 

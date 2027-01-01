@@ -23,6 +23,8 @@ var _site := 0
 var _sites: Array[int] = []
 var _ways: Array[PackedVector2Array] = []
 var _first := false  # the campaign has had no raid before
+## What the campaign has seen in raids before (`BCampaignSession.raid_seen`).
+var seen: Array[String] = []
 
 
 func _init(round_: CityRound, city_after: Callable) -> void:
@@ -101,7 +103,9 @@ func _down() -> void:
 	press.learns = _first
 	board.join(press)
 	var near := CityMeshes.of_session().borrow_near(_id)
-	live.show_on(board, near)
+	if not _first and not seen.has(String(RaidBoardOpening.OPENING)):  # only the campaign's first raid is laid out slowly, though an older save does not say so
+		seen.append(String(RaidBoardOpening.OPENING))
+	live.show_on(board, near, seen)
 	posts = RaidToPosts.new()
 	add_child(posts)
 	posts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -118,7 +122,7 @@ func _leave() -> void:
 		give_back.call()
 	else:
 		board.left.connect(func(_record: RaidOverRecord) -> void: give_back.call(), CONNECT_ONE_SHOT)  # before the round hears it
-	_round.raid_on(board, _id, _city_after)
+	_round.raid_on(board, _id, _city_after, not _first)
 	live.let_go()
 	board.go_pressed.emit()
 

@@ -211,7 +211,7 @@ func _build_doors() -> void:
 	var raid_on: bool = not c.rctx.is_empty()
 	var rows: Array = [
 		["crew", "CREW", "%d / %d" % [c.crew.size(), gs.roster_cap()], BHqLook.cyan()],
-		["market", "MARKET", "%d CREDITS" % c.credits, BHqLook.cyan()],
+		["market", "MARKET", Counted.of(c.credits, "CREDIT"), BHqLook.cyan()],
 		["defense", "DEFENSE", "RAID PENDING" if raid_on else "HQ %d / %d" % [c.hq_hp, c.hq_max], BHqLook.cyan()]]
 	var y: float = REF.y - NOTE_H - 10.0 - rows.size() * (DOOR_H + DOOR_GAP)
 	for row in rows:
@@ -283,7 +283,7 @@ func price_tag(parent: Control, price: int, why: Dictionary, move: String, knot:
 
 ## The grease-pencil words of a price the cell cannot pay ("Need 14 Credits": the real price).
 static func needs_words(need: int) -> String:
-	return "Need %d Credits" % need
+	return "Need %s" % Counted.of(need, "Credit")
 
 
 ## A small text button that sends `move` (a row's +SLOT, MERGE), disabled with its reason as the tooltip and a red line.

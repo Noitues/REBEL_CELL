@@ -1,10 +1,12 @@
 class_name RaidBoardCrew
 extends GridContainer
 ## The crew at the lower left, as the photos they are on the city: on each a sticker with what they are, and one with the site they hold. Before a raid one is
-## picked here and set down on a site. Who holds the site that is raided lies on top, who has a post elsewhere has turned away, who was taken is crossed out.
+## picked here and set down on a site, unless a raid before binds them to theirs. Who holds the site that is raided lies on top, who has a post elsewhere has turned away, who was taken is crossed out.
 
 ## `sign` was picked, to be put on a site.
 signal picked(sign: String)
+## `sign` was pressed, who is bound to their post (`data["bound"]`: {sign: why}): they cannot be picked.
+signal stays(sign: String)
 
 const PHOTO := Vector2(84, 100)
 const COLUMNS := 2
@@ -57,7 +59,8 @@ func open(model: RaidBoardModel) -> void:
 		for key in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
 			b.add_theme_stylebox_override(key, StyleBoxEmpty.new())
 		b.set_meta("tilt", TILTS[rows.size() % TILTS.size()])
-		b.pressed.connect(func() -> void: picked.emit(q["sign"]))
+		b.set_meta("bound", bound(model, q["sign"]) != "")
+		b.pressed.connect(func() -> void: (stays if b.get_meta("bound") else picked).emit(q["sign"]))
 		b.draw.connect(_draw_photo.bind(b, q))
 		rows[q["sign"]] = b
 		add_child(b)
@@ -78,10 +81,15 @@ func show_frame(model: RaidBoardModel, f: Dictionary, held: String = "") -> void
 		for q: Array in f["posts"]:
 			if q[0] == sign:
 				site = int(q[1])
-		b.disabled = f["phase"] != "crew"
+		b.disabled = f["phase"] != "crew" and not (b.get_meta("bound") and f["phase"] == "plan")  # who is bound says so at START too
 		b.set_meta("kind", model.data["sites"][site]["kind"] if site >= 0 else "")
 		b.set_meta("is", stands(model, f, sign, site))
 		b.queue_redraw()
+
+
+## Why `sign` can go to no other post; "" when they can.
+static func bound(model: RaidBoardModel, sign: String) -> String:
+	return (model.data.get("bound", {}) as Dictionary).get(sign, "")
 
 
 ## How `sign` stands to this raid in frame `f`, posted at site `site` (-1: nowhere).
@@ -98,13 +106,13 @@ static func stands(model: RaidBoardModel, f: Dictionary, sign: String, site: int
 	for g: Dictionary in model.data["targets"]:
 		if g["name"] == model.data["sites"][site]["name"]:
 			return Is.HERE
-	return Is.FREE if f["phase"] == "crew" else Is.AWAY  # until the posts are settled everybody may still be sent somewhere else
+	return Is.FREE if f["phase"] == "crew" and bound(model, sign) == "" else Is.AWAY  # until the posts are settled everybody else may still be sent somewhere else
 
 
 func _draw_photo(b: Button, q: Dictionary) -> void:
 	var kind := String(b.get_meta("kind", ""))
 	var state: Is = b.get_meta("is", Is.FREE)
-	var up: bool = _held == q["sign"] or b.is_hovered() and not b.disabled
+	var up: bool = _held == q["sign"] or b.is_hovered() and not b.disabled and not b.get_meta("bound")
 	var tilt: float = b.get_meta("tilt", 0.0)
 	if state == Is.AWAY:
 		tilt = AWAY_TILT * (1.0 if tilt > 0.0 else -1.0)
