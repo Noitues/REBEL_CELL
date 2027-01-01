@@ -394,3 +394,15 @@ func test_the_hack_for_a_power_card_is_at_no_site_and_an_older_save_keeps_it() -
 	d.erase("powerHack")
 	assert_true(_loaded(d).power_hack)
 	assert_false(_loaded(BCampaignSave.save(gs)).power_hack)
+
+
+func test_the_first_aid_kit_gives_no_number_where_nothing_is_to_mend() -> void:
+	var gs := _in_a_shop()
+	for hurt: bool in [true, false]:
+		gs.c.street.hp = gs.c.street.max_hp / (2 if hurt else 1)
+		var page := BOfferView.new()
+		page.size = Vector2(1280, 720)
+		add_child_autofree(page)
+		page.refresh(gs)
+		assert_eq((page.find_child("PatchGives", true, false) as Label).text != "", hurt)
+		assert_eq(String(page._read_of("patch", "")["text"]) != "", hurt)

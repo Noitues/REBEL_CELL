@@ -154,3 +154,14 @@ func test_the_only_thing_in_the_stash_is_chosen_from_the_start() -> void:
 	assert_eq(v._only_thing(), "", "two things: a choice")
 	o.imp = ""
 	assert_eq(v._only_thing(), "heal")
+
+
+func test_a_room_is_new_until_one_was_gone_into() -> void:
+	var g := _campaign(2)
+	assert_true(g.move("site:%s@%d" % [g.c.sites[0]["id"], g.c.crew[0].id])["ok"])
+	assert_true(RunOnStreet.of(g).room_new)
+	g.ss.street_ord = 1
+	assert_false(RunOnStreet.of(g).room_new, "only in the first street")
+	g.ss.street_ord = 0
+	g.c.street.path.append(g.c.street.next_nodes()[0].id)
+	assert_false(RunOnStreet.of(g).room_new)

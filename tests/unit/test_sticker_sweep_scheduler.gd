@@ -116,6 +116,14 @@ func test_motion_skip_completes_a_running_sweep() -> void:
 	assert_eq(StickerSweepQueue.sweeping(), 0)
 
 
+func test_a_white_verb_is_a_way_out_and_never_shines() -> void:
+	var out := VerbSticker.new("OVERVIEW", VerbSticker.Fill.WHITE, 24.0)
+	add_child_autofree(out)
+	await get_tree().process_frame
+	assert_null(StickerSweepQueue.primary() if out.vinyl != null else null)
+	assert_false(out.ambient_sweep)
+
+
 ## A-219.2: no UI focus; the hover is the curl.
 func test_the_drawn_verb_sticker_sweeps_by_the_queue_and_hover_is_only_the_curl() -> void:
 	var drawn := VerbSticker.new("OVERTHROW", VerbSticker.Fill.BLUE, 40.0)

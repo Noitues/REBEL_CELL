@@ -709,6 +709,7 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 		hand.photos[i].modulate.a = (seen if i != case.runner else 1.0) * _here
 	var p := hand.photos[case.runner]
 	var at := marks.px(case.site)
+	var off := hand.beside_name(case.site, look.posted_at)
 	if not Rect2(-size, size * 3.0).has_point(at):  # not in front of the camera yet
 		at = Vector2(_wall.x, _wall.y)
 	var from := _wall
@@ -716,8 +717,8 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 		from.z = lerpf(_wall.z, tell.photo_lost_size, smoothstep(0.0, tell.photo_shrinks, up))
 	elif up < 1.0:  # the place lies outside the picture for a moment: the photo waits at its edge
 		var half := look.card_size * 0.5
-		at = at.clamp(half - look.posted_at, size - half - look.posted_at)
-	var goal := Vector4(at.x + look.posted_at.x, at.y + look.posted_at.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
+		at = at.clamp(half - off, size - half - off)
+	var goal := Vector4(at.x + off.x, at.y + off.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
 	if not case.won():
 		goal = hand._hand_at(case.before.in_hand().find(case.runner))
 	var now := from.lerp(goal, CameraPath.eased(&"travel", minf(1.0, up / 0.8)))

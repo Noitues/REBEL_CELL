@@ -22667,3 +22667,7 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - START no longer works out what the best roadblock of a planning would have gained: nothing of a roadblock stays after a raid, so nobody read it. `RaidB.start()` still does for whoever compares with the browser build.
 - The board waits a picture or two for foam that is still being shaped beside the picture, instead of shaping it a second time at once.
 - The first music makes the other pages' beds beside the picture as well.
+- **White verbs (the ways out: LEAVE, OVERVIEW, SKIP, BACK) never shine**, not even in passing. Pink and yellow ones still do.
+- A photo at a place of ours hangs on the sign's left where a deeper site has its name on the right: a name wins.
+- A room in the street still wants two presses. In a campaign's first street the room that is chosen carries the sign of a choice, beating, until one was gone into.
+- On the stolen goods' page whatever costs nothing says $0, somebody new too (orchestrator; until now what is given had no price there). The first-aid kit gives no "+0": its heart is pale and the number is gone.

@@ -37,6 +37,11 @@ func new_to_player(notes: Dictionary) -> void:
 	_words.queue_redraw()
 
 
+## `on`: the sticker of a room that is chosen carries the sign of a choice, which beats until the room is gone into.
+func ask_again(on: bool) -> void:
+	_words.asks = on
+
+
 ## The rooms say what they are on stickers (`RoomWords`), not on tags.
 func _refresh_tags() -> void:
 	overlay.tags = {}

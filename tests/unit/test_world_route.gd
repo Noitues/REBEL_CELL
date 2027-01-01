@@ -516,3 +516,24 @@ func test_where_we_are_stands_one_sword_and_no_other_sign() -> void:
 	overlay.focus = here
 	assert_false(overlay.is_bare(here), "pointed at, it says what it is")
 	overlay.focus = ""
+
+
+func test_a_chosen_room_asks_for_its_second_press_only_while_it_is_new() -> void:
+	var words := _view.overlay.get_node(^"RoomWords") as RoomWords
+	var ask := words.get_node(^"Ask") as Control
+	var id: String = _view.run_state()["options"][0]
+	_view.select(id)
+	for i in 80:
+		_view.rig._process(0.1)
+	words._process(0.0)
+	assert_false(ask.visible, "no longer new")
+	_view.ask_again(true)
+	words._process(0.0)
+	assert_true(ask.visible)
+	var s := words._words[id] as VinylSticker
+	assert_true((s.get_transform() * s.body_rect).grow(1.0).has_point(ask.position), "on the sticker of the one that is chosen")
+	_view.selected_id = ""
+	_view.overlay.selected = ""
+	words._process(0.0)
+	assert_false(ask.visible, "nothing chosen, nothing asked")
+	_view.ask_again(false)

@@ -81,6 +81,7 @@ func show_run(gs: BCampaignSession) -> bool:
 			return false
 	run = now
 	view.new_to_player({CityMapOverlay.KIND_ELITE: ELITE_NOTE} if now.elite_new else {})
+	view.ask_again(now.room_new)
 	_left_screen = _screen
 	_screen = gs.c.screen
 	if not run.in_room:
