@@ -133,7 +133,10 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		var way := -street * float(q[0])
 		var to := _spot + street * float(q[0]) * (long * 0.5 + float(q[2]))
 		var node := view.stage.props.jam.stand_still([[to, way.rotated(_n(&"PINCH_SKEW") * float(q[0]) * (1.0 if _cars.size() < 2 else RaidBoardEffects.luck(_cars.size()) - 0.5)), 20.0, RaidBoardJam.UP]] as Array[Array])
-		node.multimesh.set_instance_custom_data(0, RaidBoardJam.told([to, way, 20.0, RaidBoardJam.UP], int(_n(&"PINCH_PAINT")) * (_cars.size() + 1)) if _cars.size() != 1 else Color(20.0, _n(&"PINCH_PALE"), RaidBoardJam.UP, 0.0))  # its dark legs stand before the second one: that is pale
+		var told := RaidBoardJam.told([to, way, 20.0, RaidBoardJam.UP], int(_n(&"PINCH_PAINT")) * (_cars.size() + 1))
+		if _cars.size() == 1:  # its dark legs stand before this one: it is pale
+			told.g = _n(&"PINCH_PALE")
+		node.multimesh.set_instance_custom_data(0, told)
 		view.stage.add_to_city(node)
 		_cars.append({"node": node, "to": to, "way": way, "after": q[1]})
 	_lamps = RaidBoardTorches.new(view.look)
