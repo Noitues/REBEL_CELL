@@ -22476,3 +22476,4 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
   checked by playing its moves again, so a number a test sets has to be a move. Off in the game that is shipped.
 - **The loot page with programs, an implant and uniques at once** (last fight of a tier 3 site): REROLL hung below the picture and the uniques said U_PLAGUE. Now the rows sit closer, REROLL
   hangs from the page's edge beside the programs, a unique has the face and the words of its card, and the row is headed UNIQUE.
+- **The talent pick with a full wheel**: DISCARD and LATER lie side by side; under one another LATER fell out of the picture.
