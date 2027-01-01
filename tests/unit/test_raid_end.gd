@@ -321,6 +321,8 @@ func test_each_result_has_its_own_ending() -> void:
 		assert_not_null(view.report.paper, q[0])
 		assert_eq(ends._wax._marks.size(), 0 if q[0] == "last" else 1, "%s: an HQ that stands is not crossed out" % q[0])
 		assert_true(view.go.visible)
+		view._dim_go(0.0)
+		assert_eq(view.go.z_index, 1, "the report's dark does not lie over NEXT")
 
 
 func test_an_ending_is_told_before_the_report() -> void:

@@ -9,10 +9,12 @@ extends RefCounted
 const CLASSES: Array[String] = ["FIXER", "GUNNER", "HACKER", "SAPPER"]
 const ABILITIES: Array[String] = ["SECOND", "LONG", "REGROW", "MEND", "DEFUSE"]
 const PLAN_ROWS: int = 3
+## On an assist's sticker in place of what it does, while it can go nowhere.
+const NO_WEDGE := "no wedge for it now"
 
 
 ## The assist buttons of fight `s`: [{cls, left, line, any, why}] for every class the bench brought (empty without a bench).
-## `any` = some wedge can take it now; `why` = the refusal key when none can (FwBoss.refusal), "" otherwise.
+## `brief` = what it does in a few words (`brief_of`), or that no wedge can take it. `any` = some wedge can take it now; `why` = the refusal key when none can (FwBoss.refusal), "" otherwise.
 static func assist_rows(s: FwState, c: FwContent) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for cls in CLASSES:
@@ -24,7 +26,7 @@ static func assist_rows(s: FwState, c: FwContent) -> Array[Dictionary]:
 			why = FwBoss.refusal(s, c, cls, -1)
 			if why == "pick":
 				why = "no_wedge"
-		out.append({"cls": cls, "left": int(s.as_left[cls]), "line": line_of(cls), "any": not slots.is_empty(), "why": why})
+		out.append({"cls": cls, "left": int(s.as_left[cls]), "line": line_of(cls), "brief": brief_of(cls, c.cfg) if why != "no_wedge" else NO_WEDGE, "any": not slots.is_empty(), "why": why})
 	return out
 
 
@@ -191,6 +193,20 @@ static func assist_name(cls: String) -> String:
 		"FIXER":
 			return "FIXER"
 	return cls
+
+
+## What `cls` does, in two to four words for their sticker, by the numbers of `cfg`.
+static func brief_of(cls: String, cfg: FwConfigData) -> String:
+	match cls:
+		"GUNNER":
+			return "%d damage" % cfg.as_gun
+		"SAPPER":
+			return "%d damage past block" % cfg.as_charge
+		"HACKER":
+			return "jams a corp wedge"
+		"FIXER":
+			return "%d block that stays" % cfg.as_block
+	return ""
 
 
 static func line_of(cls: String) -> String:

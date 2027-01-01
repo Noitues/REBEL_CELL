@@ -171,3 +171,19 @@ func test_the_roster_says_no_inner_name_and_what_everybody_brings() -> void:
 			func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
 		assert_gt(cards, 0, "%s brings something" % o.cls)
 		book.back()
+
+
+func test_a_repair_says_how_much_it_gives() -> void:
+	for hurt: int in [2, 9]:  # less than a repair gives, and more
+		var gs := _crewed(true)
+		gs.c.hq_hp = gs.c.hq_max - hurt
+		gs.c.credits = 100
+		gs.c.nr = [{"kind": "upg", "id": "repair", "price": 8}]
+		gs.c.screen = BCampaignState.SCREEN_NRWARD
+		var page: BNetrunRewardView = add_child_autofree(BNetrunRewardView.new())
+		page.refresh(gs)
+		var said := (page.find_child("Much", true, false) as Label).text
+		var before := gs.c.hq_hp
+		assert_true(gs.move("nr:take:0")["ok"])
+		assert_eq(said, "+%d" % (gs.c.hq_hp - before))
+	BView.free_buried()

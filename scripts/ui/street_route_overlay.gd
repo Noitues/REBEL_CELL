@@ -898,7 +898,7 @@ func _lay_target() -> void:
 	_pencil.begin()
 	var tword := String(WORD_TARGET)
 	var at := sticker_pos(tid)  # not `_stick_px`: that is the picture before this one
-	if _share > 0.0 and at.is_finite():
+	if _share > 0.0 and at.is_finite() and not (_arrow_on and not intro):  # the arrow says it while most of the room is out of the picture
 		var window := rig.room_box_px(tid)
 		var c := window.get_center() - origin
 		var rr := maxf(window.size.x * 0.5 * LOOP_AIR, sticker_radius() * TARGET_SHARE)

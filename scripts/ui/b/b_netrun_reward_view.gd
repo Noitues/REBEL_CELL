@@ -23,6 +23,8 @@ const NOTE_FREE := 14.0
 const NOTE_SIZE := Vector2(190.0, 84.0)
 const TEXT_X := 226.0
 const PEN_PX := 16
+## How much of our HQ a repair gives back, large on its note.
+const MUCH_PX := 34
 ## Somebody new: the prints of their two jobs under their class, the gap between, and where the note about what we lack stands.
 const JOB_SIZE := Vector2(106.0, 76.0)
 const JOB_TOP := 44.0
@@ -370,6 +372,11 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		_:
 			var note2: Control = NotebookPieces.post_it(_upgrade_word(id), NOTE_SIZE, i + 1, 1.5 - i, PEN_PX)
 			note2.position = Vector2(8.0, 10.0)
+			if id == "repair":
+				var much := NotebookPieces.pen("+%d" % mini(gs.K.lv("repairAmt"), gs.c.hq_max - gs.c.hq_hp), MUCH_PX)
+				much.name = "Much"
+				much.position = Vector2((NOTE_SIZE.x - much.get_minimum_size().x) * 0.5, NOTE_SIZE.y - much.get_minimum_size().y)
+				note2.add_child(much)
 			row.add_child(note2)
 			title = "FOR OUR HQ" if id == "repair" else "UPGRADE"  # the post-it already says which
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0

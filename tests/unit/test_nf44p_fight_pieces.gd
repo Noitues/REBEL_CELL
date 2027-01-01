@@ -61,8 +61,11 @@ func test_the_assist_sheet_has_one_sticker_per_class_with_the_uses_left_as_tally
 		assert_not_null(tally, "uses left are drawn")
 		assert_eq(tally.name, "tally_%d" % clampi(int(r["left"]), 1, 5))
 		assert_eq(b.disabled, int(r["left"]) <= 0 or not bool(r["any"]), "gated by the rules")
-		if String(r["why"]) != "":
-			assert_string_contains(b.tooltip_text, FwBossModel.refusal_words(String(r["why"])))
+		assert_eq(b.tooltip_text, "", "no grey box of the engine")
+		var does := b.find_child("Does", true, false) as FwNf44Text
+		assert_eq(does.text, FwBossModel.NO_WEDGE if String(r["why"]) == "no_wedge" else FwBossModel.brief_of(String(r["cls"]), scr.controller.content.cfg))
+		assert_lt(does.position.x + does.line_w(), (tally as Control).position.x, "clear of the tally")
+		assert_lte(does.position.y + does.height(), b.size.y, "on its sticker")
 	assert_lte(v.assist_hint.height(), 30.01, "the hint fits its room")
 
 

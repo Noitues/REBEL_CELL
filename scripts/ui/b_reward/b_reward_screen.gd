@@ -72,6 +72,9 @@ const UNIQUE_SIZE_ALL := Vector2(130, 95)
 const ROW_GAP_ALL := 28.0
 const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
 const ROW_WORD_DY := -20.0
+## The sign of a choice after a row's word: its air and its size.
+const ROW_ASK_X := 22.0
+const ROW_ASK := 1.3
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
 const IMP_CHIP := 116.0
 const IMP_ROW_H := 196.0
@@ -144,6 +147,11 @@ const STASH_TAG_TILT := -6.0
 const STASH_KIT_AT := Vector2(4.0, 136.0)
 const STASH_KIT := Vector2(112.0, 92.0)
 const STASH_WHY_W := 220.0
+## The note in a box that holds nothing for us.
+const STASH_EMPTY := "NOTHING FOR US"
+const STASH_EMPTY_NOTE := Vector2(176.0, 92.0)
+const STASH_EMPTY_TILT := -4.0
+const STASH_EMPTY_PX := 26
 const STASH_PICKER_AT := Vector2(752.0, 78.0)
 ## EV1: where a data event's page stands (frame px), and the page itself.
 const EVENT_PAGE_AT := Vector2(330.0, 110.0)
@@ -394,6 +402,14 @@ func skip_mode() -> bool:
 	return not all_resolved()
 
 
+## Something is chosen: the sticker at the foot takes it (CONTINUE). With nothing chosen it is SKIP and takes nothing.
+func takes_something() -> bool:
+	for m in pending_moves():
+		if not m.ends_with(":skip"):
+			return true
+	return false
+
+
 ## PTR1 RW11: SKIP: every reward still unresolved is skipped (picks already selected stay).
 func skip_rest() -> bool:
 	var o: StreetOfferState = gs.c.offer if gs != null else null
@@ -409,7 +425,7 @@ func skip_rest() -> bool:
 	return true
 
 
-## The foot sticker and [SPACE]: sends the picks; what is still open is skipped (the sticker says SKIP then, else CONTINUE).
+## The foot sticker and [SPACE]: sends the picks; what is still open is skipped. The sticker says SKIP only while nothing is chosen.
 func _press_continue() -> void:
 	skip_rest()
 	confirm()
@@ -590,6 +606,11 @@ func _leave_legal() -> bool:
 	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and not gs.c.offer.ev_new and gs.ss.stash_leave_why().is_empty()
 
 
+## Nothing in the stash can be taken: LEAVE is all there is.
+func _empty_stash() -> bool:
+	return _leave_legal() and gs.c.offer.imp == "" and sel_term == ""
+
+
 ## The stash holds one thing only: it is chosen from the start, TAKE IT takes it. "" where there is a choice.
 func _only_thing() -> String:
 	if gs.c.offer == null or kind() != K_TERMINAL or gs.c.offer.ev_new or not gs.c.fw_goods:
@@ -600,12 +621,6 @@ func _only_thing() -> String:
 	if gs.c.street.hp < gs.c.street.max_hp:
 		there.append("heal")
 	return there[0] if there.size() == 1 else ""
-
-
-## An elite's one implant is chosen from the start too, or SKIP after the card was chosen threw it away unseen; a press takes it back. "" where there are two.
-func _only_implant() -> String:
-	var o := gs.c.offer
-	return o.imps[0] if o != null and gs.c.fw_goods and o.imps.size() == 1 and not o.imp_taken else ""
 
 
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
@@ -641,7 +656,7 @@ func _rebuild() -> void:
 		_flights.clear()
 		_sent = false
 		sel_card = ""
-		sel_imp = _only_implant()
+		sel_imp = ""
 		sel_uq = ""
 		sel_term = _only_thing()
 		sel_upg = 0
@@ -791,10 +806,11 @@ func _build_confirm(k: StringName) -> void:
 	elif k == K_LOST:
 		word = "CITY"
 	var font_step: int = UiTheme.HEADING
-	var skipping: bool = skip_mode()  # PTR1 RW11: SKIP until every reward is resolved, then CONTINUE slaps down over it
-	if skipping:
+	var skipping: bool = skip_mode()  # something is still open
+	var leaves: bool = skipping and not takes_something()
+	if leaves:
 		word = "SKIP"
-	var fill: int = VerbSticker.Fill.YELLOW if k == K_TERMINAL else (VerbSticker.Fill.WHITE if skipping else VerbSticker.Fill.PINK)
+	var fill: int = VerbSticker.Fill.YELLOW if k == K_TERMINAL else (VerbSticker.Fill.WHITE if leaves else VerbSticker.Fill.PINK)
 	var b := VerbSticker.new(word, fill, float(UiTheme.font_px(font_step)) / maxf(Settings.text_scale, 1.0) + CONFIRM_STICKER_PLUS,
 		BNotebookLook.VERB_TILT)  # CO2-b5: the kit verb sticker, not a plain rect
 	b.pre_translated = true
@@ -818,6 +834,9 @@ func _build_confirm(k: StringName) -> void:
 			buttons[m] = b
 	_page.add_child(b)
 	_confirm = b
+	if k == K_TERMINAL and _empty_stash():  # nothing to take
+		b.hide()
+		return
 	var key := BRewardLook.text("[%s]" % "SPACE", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
 	key.name = "SpaceHint"
 	if k == K_TERMINAL:  # a lit shop front may stand behind it
@@ -1353,11 +1372,15 @@ func _row_step(n: int, w: float) -> float:
 
 
 ## A row's small section word, above its left end.
-func _row_word(pg: Control, text: String, y: float) -> void:
+## Its word; `open`: nothing of this row is chosen. Then it asks, once something else is: CONTINUE would leave it behind.
+func _row_word(pg: Control, text: String, y: float, open: bool) -> void:
 	var l: Label = BNotebookLook.small(text, UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	l.name = "RowWord"
 	l.position = Vector2(BNotebookLook.RIGHT_X, y + ROW_WORD_DY)
 	pg.add_child(l)
+	if open and takes_something():
+		var wide := l.get_minimum_size()
+		pg.add_child(ChoiceAsk.new(l.position + Vector2(wide.x + ROW_ASK_X, wide.y * 0.5), ROW_ASK))
 
 
 ## PTR1: the right page, every reward at once (no page flips): the programs, the implant chips and the unique programs, each
@@ -1519,7 +1542,7 @@ func _implant_chip(id: String, px: float, on: bool, beside: float = 0.0) -> Butt
 ## The implant chips' row (IM1 / IM2: a post-it and tape tags on each); returns the y under it.
 func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var n: int = o.imps.size()
-	_row_word(pg, "IMPLANT", y)  # PTD1 RW14: no "take 1 of N"; an OR in grease pen sits between the options
+	_row_word(pg, "IMPLANT", y, not o.imp_taken and sel_imp == "")  # PTD1 RW14: no "take 1 of N"; an OR in grease pen sits between the options
 	var w: float = BNotebookLook.RIGHT_W / float(maxi(1, n))
 	for i in n:
 		var id: String = o.imps[i]
@@ -1537,7 +1560,7 @@ func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 ## A tier 3 site's UNIQUE pick (RewardRules.unique_roll): the options as stickers; returns the y under the row.
 func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var opts: Array = o.uq["opts"]
-	_row_word(pg, "UNIQUE", y)
+	_row_word(pg, "UNIQUE", y, not bool(o.uq["done"]) and sel_uq == "")
 	var n: int = opts.size()
 	var box := STICKER_SIZE if _pages_now(o).size() < 3 else UNIQUE_SIZE_ALL
 	var step: float = _row_step(n, box.x)
@@ -1613,7 +1636,7 @@ func _build_terminal() -> void:
 		var lv: VerbSticker = BVerb.sticker("LEAVE", VerbSticker.Fill.WHITE, float(UiTheme.font_px(UiTheme.HEADING)))
 		lv.name = "Move_leave"
 		lv.set_meta("move", "leave")
-		lv.position = STASH_TAKE_AT + STASH_LEAVE_OFF + (CONFIRM_SIZE - lv.size) * 0.5
+		lv.position = STASH_TAKE_AT + (Vector2.ZERO if _empty_stash() else STASH_LEAVE_OFF) + (CONFIRM_SIZE - lv.size) * 0.5
 		lv.pressed.connect(_press_leave)
 		scene.add_child(lv)
 		items["leave"] = lv
@@ -1647,14 +1670,18 @@ func _stash_button(host: Control, id: String, r: Rect2, tilt: float, why: String
 	return b
 
 
-## The offered implant, on top of the pile with its brief post-it (or the why when none is offered).
+## The offered implant, on top of the pile with its brief post-it.
 func _stash_chip(box: Control, o: StreetOfferState) -> void:
-	var why: String = BWords.code_word(StreetSession.WHY_NO_IMPLANT) if o.imp == "" else ""
+	if o.imp == "":  # the rest in the box is no use to us, and with nothing else there the note says so
+		if _leave_legal():
+			var note: Control = NotebookPieces.post_it(STASH_EMPTY, STASH_EMPTY_NOTE, 0, STASH_EMPTY_TILT, STASH_EMPTY_PX)
+			note.name = "Empty"
+			note.position = BStashLook.MOUTH.get_center() - STASH_EMPTY_NOTE * 0.5
+			box.add_child(note)
+		return
 	var beside := gs.c.fw_goods  # else the torn page lies there
 	var r := Rect2(BStashLook.MOUTH.position + STASH_CHIP_AT - Vector2(STASH_CHIP_LEFT if beside else 0.0, 0.0), Vector2.ONE * STASH_CHIP_BOX)
-	var b: Button = _stash_button(box, "implant", r, 0.0, why, PackedStringArray(["Implant"]))
-	if o.imp == "":
-		return
+	var b: Button = _stash_button(box, "implant", r, 0.0, "", PackedStringArray(["Implant"]))
 	var d: BImplantData = gs.K.implants.get(o.imp) as BImplantData
 	var on: bool = sel_term == "implant"
 	var hot: Array = [false]

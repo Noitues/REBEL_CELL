@@ -573,3 +573,18 @@ func test_from_afar_a_sticker_hides_as_little_of_the_other_strand_as_it_can() ->
 					hidden[side] += view.rig.room_box_px(other).intersection(words._box(id, side, words.scale.x)).get_area()
 		var side := float(words._sides[id])
 		assert_lte(hidden[side], hidden[-side] + 1.0, id)
+
+
+## The crown is ringed where it is in the picture, or the arrow points to it: never both, each with its word.
+func test_the_target_is_said_once() -> void:
+	var arrows := 0
+	for steps in _last():
+		var view := await _stand_after(steps)
+		for i in 3:
+			await get_tree().process_frame
+		var over := view.overlay
+		over._lay_target()
+		var ringed := over._pencil.word_of("target_word") != null and over._pencil.word_of("target_word") in over._pencil.shown()
+		assert_false(ringed and over.arrow_showing(), "after %d rooms" % steps)
+		arrows += int(over.arrow_showing())
+	assert_gt(arrows, 0, "from low down it is out of the picture")

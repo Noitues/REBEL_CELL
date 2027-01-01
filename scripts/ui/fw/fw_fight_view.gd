@@ -33,6 +33,11 @@ const END_WAIT := 0.5
 const OUT_STEP := 0.12
 const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
+## An assist sticker: its class and, under it, what it does [kit px].
+const ASSIST_NAME_PX: float = 15.0
+const ASSIST_NAME_Y: float = -3.0
+const ASSIST_DOES_PX: float = 12.0
+const ASSIST_DOES_FOOT: float = 1.0
 const ASSIST_HINT_MIN_PX: float = 10.0   ## NF44P: the hint shrinks (down to this, kit px) rather than run past its room on the sheet
 const PANEL_BORDER := 4
 
@@ -303,7 +308,7 @@ func _set_assist_hint(text: String) -> void:
 
 
 ## FWB37 / NF44P: the assist stickers ([FwBossModel.assist_rows]); `picked` = the class waiting for its wedge ("" = none). One orange operative sticker per class
-## (badge with the class picto, the name, uses left as tally marks); a used one is grey with no tally. The rules' refusal words stay on hover.
+## (badge with the class picto, the name, uses left as tally marks); a used one is grey with no tally. Under the name what it does.
 func _show_assists(rows: Array, picked: String) -> void:
 	assist_panel.visible = not rows.is_empty()
 	for b in assist_buttons.values():
@@ -331,7 +336,6 @@ func _show_assists(rows: Array, picked: String) -> void:
 		b.position = Vector2(float(rw["x"]), float(rw["first_y"]) + float(rw["pitch"]) * i)
 		b.size = body
 		b.disabled = used or not bool(r["any"])
-		b.tooltip_text = String(r["line"]) if String(r["why"]) == "" else "%s\n%s" % [String(r["line"]), FwBossModel.refusal_words(String(r["why"]))]
 		var empty := StyleBoxEmpty.new()
 		for st: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 			b.add_theme_stylebox_override(st, empty)
@@ -351,9 +355,14 @@ func _show_assists(rows: Array, picked: String) -> void:
 		bn.add_child(pic)
 		var nt := FwNf44Text.new()
 		nt.name = "Name"
-		nt.setup(b.text, "Anton-Regular", float(nm["px"]), float(nm["px"]) * 0.7, FwNf44.colour(nm["colour_used"] if used else nm["colour_ready"]), 0.0, 0.0, float(nm["tracking_px"]))
-		nt.position = Vector2(float(nm["x_in_body"]), body.y * 0.5 - nt.height() * 0.5)
+		nt.setup(b.text, "Anton-Regular", ASSIST_NAME_PX, ASSIST_NAME_PX, FwNf44.colour(nm["colour_used"] if used else nm["colour_ready"]), 0.0, 0.0, float(nm["tracking_px"]))
+		nt.position = Vector2(float(nm["x_in_body"]), ASSIST_NAME_Y)
 		bn.add_child(nt)
+		var does := FwNf44Text.new()
+		does.name = "Does"
+		does.setup(String(r["brief"]), "IBMPlexSansCondensed-Medium", ASSIST_DOES_PX, ASSIST_DOES_PX, FwNf44.colour(nm["colour_used"] if used else nm["colour_ready"]), 0.0, 0.0)
+		does.position = Vector2(float(nm["x_in_body"]), body.y - does.height() - ASSIST_DOES_FOOT)
+		bn.add_child(does)
 		if not used:
 			var tl: TextureRect = FwNf44.image("bench_assist", "tally_%d" % clampi(left, 1, 5), Vector2.ZERO)
 			tl.position = Vector2(float(ty["right_edge_in_body"]) - tl.size.x, (body.y - tl.size.y) * 0.5)

@@ -51,8 +51,8 @@ func test_foot_sticker_is_skip_until_every_reward_is_resolved() -> void:
 	assert_false(v.skip_mode(), "nothing is left open")
 
 
-## SKIP after the card was picked threw an elite's implant away.
-func test_the_one_implant_of_an_elite_is_chosen_from_the_start() -> void:
+## Nothing is ringed beforehand: SKIP takes nothing, CONTINUE what was chosen, and what is still open then asks.
+func test_an_elites_implant_is_taken_by_choosing_it() -> void:
 	var v: BRewardScreen = await _page()
 	var o: StreetOfferState = game.gs.c.offer
 	game.gs.c.fw_goods = true
@@ -60,13 +60,24 @@ func test_the_one_implant_of_an_elite_is_chosen_from_the_start() -> void:
 	o.imp_taken = false
 	v._offer = null  # as a page that opens with it
 	v._rebuild()
-	assert_eq(v.sel_imp, "snare")
-	assert_true(v.skip_mode(), "the card is still open")
+	assert_eq(v.sel_imp, "", "nothing is chosen for the player")
+	assert_eq(_foot(v), "SKIP")
+	assert_null(v.find_child("ChoiceAsk", true, false), "everything is open: nothing asks more than the rest")
 	v.select_move("card:" + o.cards[0])
-	assert_false(v.skip_mode(), "CONTINUE takes both")
+	assert_eq(_foot(v), "CONTINUE", "it takes the card")
+	assert_not_null(v.find_child("ChoiceAsk", true, false), "the implant would be left behind")
+	v.toggle_move("imp:snare")
+	assert_null(v.find_child("ChoiceAsk", true, false))
 	assert_eq(v.pending_moves(), PackedStringArray(["card:" + o.cards[0], "imp:snare"]))
 	v.toggle_move("imp:snare")
-	assert_true(v.skip_mode(), "a press takes it back")
+	v.toggle_move("card:" + o.cards[0])
+	assert_eq(_foot(v), "SKIP", "all taken back")
+	v.skip_rest()
+	assert_eq(v.pending_moves(), PackedStringArray(["card:skip", "imp:skip"]), "SKIP takes nothing")
+
+
+func _foot(v: BRewardScreen) -> String:
+	return (v.find_child("Confirm", true, false) as VerbSticker).text
 
 
 func test_one_press_on_skip_leaves_the_page() -> void:
@@ -174,3 +185,36 @@ func test_ptd1_stash_is_a_box_scene_with_the_same_options() -> void:
 	assert_true(v.items.has("implant"))
 	assert_true(v.select_move("upgrade"))
 	assert_not_null(v.find_child("UpgradePicker", true, false), "the deck picker opens")
+
+
+## A box with nothing for us says so on a note, and LEAVE is the only way.
+func test_an_empty_stash_says_so() -> void:
+	var gs := BCampaignSession.new_campaign(2)
+	for i in gs.pick_n():
+		gs.move("op:%s" % gs.c.cand[0].cls)
+	gs.move("start")
+	gs.move(Driver.next_move(gs))
+	assert_not_null(gs.c.street, "a run is on")
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_EVENT
+	gs.c.offer = o
+	gs.c.screen = BCampaignState.SCREEN_EVENT
+	gs.c.fw_goods = true
+	gs.c.street.hp = gs.c.street.max_hp
+	for x in gs.ss.runner().deck:
+		x.up = 1
+	game.gs = gs
+	game.refresh()
+	await wait_physics_frames(2)
+	var v := game.view as BRewardScreen
+	assert_not_null(v.find_child("Empty", true, false), "the note")
+	assert_false(v.items.has("implant"))
+	assert_false((v.find_child("Confirm", true, false) as Control).visible, "nothing to take")
+	assert_not_null(v.find_child("Move_leave", true, false))
+	v._press_continue()
+	assert_eq(gs.c.screen, BCampaignState.SCREEN_EVENT, "the key for TAKE IT takes nothing")
+	gs.c.street.hp -= 1
+	v._offer = null  # as a page that opens with it
+	v._rebuild()
+	assert_null(v.find_child("Empty", true, false), "the first-aid kit is for us")
+	assert_eq(v.sel_term, "heal")

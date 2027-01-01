@@ -1049,6 +1049,7 @@ func _dim_go(delta: float) -> void:
 		if not Settings.reduce_motion:
 			go.slap()
 	_go_dim = dim
+	go.z_index = 1 if report.paper != null else 0  # the report's dark is for the street, not for NEXT
 	if dim:
 		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door and not _combo_open else look.go_rest, delta / look.go_fade)  # none down in the street
 
