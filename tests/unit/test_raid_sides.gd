@@ -87,6 +87,31 @@ func test_a_press_on_a_side_street_sends_them_there() -> void:
 	assert_false(marks.sides.of(marks.frame()).is_empty(), "the next trap in hand hides nothing")
 
 
+func test_the_signs_of_every_corner_are_clear_of_each_other_and_point_down_their_street() -> void:
+	await _open(PackedStringArray(["W_GHOST"]))
+	var marks := _view.marks
+	marks.hands.hold("")
+	var trap := marks.look.trap_px * marks.k()
+	var seen := 0
+	for n: float in RaidBoardHands.trap_corners(marks.frame(), "ORDERS"):
+		var laid := _live.raid.state.copy()
+		if RaidBLaying.trap(laid, int(n), "ORDERS") != "":
+			continue
+		var f := marks.frame().duplicate()
+		f["side_streets"] = RaidBHand.side_streets(laid)
+		var places: Array[Vector2] = []
+		var middle := marks.stage.pixel(marks.model.corners[int(n)])
+		for q in marks.sides.of(f):
+			var line: PackedVector2Array = q["line"]
+			assert_gt(line[-1].distance_to(middle), trap * 2.2, "corner %d: clear of the trap" % n)
+			for other in places:
+				assert_gt(line[-1].distance_to(other), trap * 1.8, "corner %d: clear of each other" % n)
+			places.append(line[-1])
+			assert_almost_eq(Vector2.UP.rotated(RaidBoardSides.sign_turn(line)), line[-2].direction_to(line[-1]), Vector2.ONE * 0.001)
+			seen += 1
+	assert_gt(seen, 20)
+
+
 func test_nobody_else_can_choose() -> void:
 	await _open(PackedStringArray())
 	var state := _live.raid.state
