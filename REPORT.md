@@ -1,5 +1,26 @@
 # Reports of group "end", newest first
 
+## 45ae12b10: done, raid set still running. A raid cannot get stuck; and the signs no longer vanish
+
+**Your question, campaign 3: it was only my tool.** In its third raid everybody was posted, and nobody at the site they come for. The player that plays raids for my tool looked only at people without a post, found none and gave up. In the game one posts somebody at that site and goes on. The tool does so now, and campaign 3 runs to its end (626 moves, four raids, HQ lost).
+
+**Can a player get stuck all the same?** I looked for it:
+
+| Checked | Result |
+|---|---|
+| All four raids, crew of 0 to 4, 1 / 2 / 3 / 5 sites, people tied to sites in every way (with four people and five sites every 23rd), every posting that can be reached: 20,687 | from each there is a way on to the planning |
+| 4,950 raids played from there with nothing more done | all end, the longest after 24 steps |
+| By real mouse in the game: everybody sent elsewhere first | one press on a person, one on the site, and it goes on |
+| By real mouse: everybody lives at another site and may not leave it | the raid begins with nobody there, and is played to its end |
+
+The sites and people of those come from one campaign (number 3). The two by mouse are tests now (`test_raid_by_hand`).
+
+**The signs:** answer's 6b174061a is in (all signs were gone for a picture whenever a jolt moved the map up or to the left).
+
+**Tests:** the three hand tests and the plain rules pass; the raid set is running, its result follows here.
+
+It holds the street's jerks (e2e15d255, below) too: take this hash for 34.
+
 ## e2e15d255: FINISHED, the jerks of the street, on hub 33 (4e4bc53d4)
 
 **The street's jerks were our own warming up.** While the camera stands in the street, the game gets about sixty shaders ready for what may come next (rooms, fight, raid). Each was compiled whole inside one picture.
