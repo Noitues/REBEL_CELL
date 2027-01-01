@@ -22566,7 +22566,7 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 ## 2027-01-01: What holds, third round (blind round: 8 of 12)
 - **Dust** has its old flat look again, without an ink line; round a burst roadblock it wraps the bumper. The star stands before everything, where the bumper meets the wall, and sparks fly on ahead of the blow. Where it burns no dust rises.
 - **Burnt ground** is the old fine char; a few cracks glow. No plates.
-- **On a cut house** tank, hut and fans come down with the roof, whole, and go.
+- **On a cut house** tank, hut and fans come down with the roof, whole, and go. Its awnings stay: without them the tube over its shop hung in the air (ROADBLOCK FOR GOOD).
 - **Foam:** hollows are teal, never black; fewer loose beads. Who stands in it keeps its foam until the blow has come (it was gone as soon as the blow was on its way, and the walker floated).
 - **CAR FIRE** lights who stands by it more strongly; plates and ink stay.
 
