@@ -1,5 +1,33 @@
 # Reports of group "end", newest first
 
+## f21fd98be: FINISHED, the ring comes onto the door without a jerk; one pen for every ring
+
+Sits on 2faa7b226, which you have merged. **Take this hash.**
+
+**1. The ring.** It is now made over several pictures, and the work begins while the workers are still painting its wedges. The door gets it only when it is whole.
+
+Longest pictures walking into a fight (the game's own time, ms, no graphics card, two runs each, window 640 x 360):
+
+| | before | after |
+|---|---|---|
+| The ring comes onto the door | 145 / 124 | gone: no picture over 30 until the page |
+| The fight's page is due | 60 / 53 | 72 / 69 |
+| Longest of the whole walk | 145 / 124 | 72 / 69 |
+
+**The page's picture got a little worse here** (by 10 to 15 ms): the ring is finished later, so the page begins later, and at about 8 pictures a second more of it is left over. In a window of 160 x 90, where more pictures come, the longest is 47 / 53. On a real card I expect neither, but have not seen it: `python tools/card_minute.py` decides.
+
+**Same picture:** three fights, made in pieces against made at once: **0 of 255** difference, from the first picture on.
+
+**2. The arrows.** The first ring of a fight and the ring on the door now have the pen of the later rings. First against later ring: 1 of 255 (film grain). Later rings before against now: 3 of 255 at most, film grain too. Picture: `films/ring_pen_before_after.png` (left before, right now).
+
+**I told you one thing wrong:** the first ring was thicker in every window, at 1920 x 1080 too, not only in others. So the first ring of every fight looks a little finer now than the designer has seen it, and so does the ring on the door.
+
+**Files:** `fw_wheel_view.gd`, `ring_picture.gd`, `b_stage.gd`, `fight_page_ahead.gd`, `fw_spray_stage.gd`, `fw_wedge_paint.gd`, `fw_pen_layer.gd`, `fw_fight_view.gd`, `fw_fight_screen.gd`, and `grease_pencil_mark.gd` (a new switch, off for every other pencil mark).
+
+**Tests:** the check before a commit and 22 scripts around ring, lock, pen, fight, street and campaign pass; two are new or extended (`test_ring_bit_by_bit`, `test_fight_page_ahead`). Not run: the full suite and the raid set.
+
+No row of CURRENT.md changes. I have no open order now.
+
 ## 2faa7b226: FINISHED, the page of a fight is made while the camera flies in
 
 Sits on 45ae12b10 (below), so it holds that and the street's jerks too: **take this hash.**
