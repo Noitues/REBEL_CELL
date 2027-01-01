@@ -8,7 +8,7 @@ extends Control
 ##       [--fw-deck=AMP,AMP,RANGE,...]
 ## (defaults: golden fight 01). The FWB7 capture frames: tools/fw_lab/fw_fight_capture.tscn (through tools/run_windowed.py).
 ## FWB9 (B4): in a street run (`bound`, set before the screen enters the tree) the campaign owns the fight: `bind` shows the
-## session's FwState, and every play / SEND IT / CONTINUE goes up as `intent` (a campaign move, FwStreetAdapter's vocabulary);
+## session's FwState, and every play / SEND IT / NEXT goes up as `intent` (a campaign move, FwStreetAdapter's vocabulary);
 ## the screen changes no state (rule 4). SEND IT's playback is made on a copy of the state (preview == result).
 
 ## FWB9: a campaign move (BGame applies it, then binds the screen again).
@@ -47,7 +47,7 @@ func _ready() -> void:
 	view.frame.add_child(guide)
 	guide.skip_pressed.connect(_on_skip)
 	if bound:
-		view.end_button.text = "CONTINUE"
+		view.end_button.text = "NEXT"
 		view.end_button.refit()
 	else:
 		new_fight()
@@ -144,7 +144,7 @@ func hud_data() -> Dictionary:
 	var hand: Array = []
 	for h in s.hand.size():
 		var card: FwCardData = c.cards[s.hand[h]]
-		hand.append({"id": s.hand[h], "name": ContentText.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
+		hand.append({"id": s.hand[h], "card": card, "name": ContentText.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
 			"readings": Array(card.readings), "playable": controller.playable(h)})
 	var legal: Array[int] = []
 	for slot: int in controller.legal_slots(controller.picked):
@@ -240,7 +240,7 @@ func _play(h: int, slot: int) -> void:
 	intent.emit(FwStreetAdapter.play_move(h, slot))
 
 
-## The end panel's button: a new launcher fight, or (FWB9, street run) CONTINUE back to the street.
+## The end panel's button: a new launcher fight, or (FWB9, street run) NEXT: back to the street.
 func _on_end_pressed() -> void:
 	if bound:
 		intent.emit(FwStreetAdapter.MOVE_CONTINUE)

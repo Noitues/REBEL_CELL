@@ -22478,6 +22478,14 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - A fight that is over: the word lies under the wheel and covers no wedge, the count in the hub is larger, so is CONTINUE.
 - The page after a fight: one small line for the health it cost, if any (the heart beside the wheel is gone); pointing at REROLL no longer says what the cell has, the runner's card does. A rarity's spray beside a neighbour is narrower instead of cut.
 - The shop: too dear is a grey price, not a struck one (struck reads as a discount), and the whole ware stands in the dark, its tag too. On its dark board a rarity's spray is lighter (`SPRAY_LIT`).
+
+## 2027-01-01: The first evening is kinder, and eight rare powers are worth having (orchestrator; the designer can overturn it)
+- **Elites and racks have 2 less health on each wedge on the first street of a campaign** (`FwSeamConfigData.first_street_elite_hp`), not on a later recruit's first street. Bots that look one turn ahead win that street in 60% instead of 43% (135 campaigns); 1 less gives 53%, 1 less in every fight 69%. Nothing says it: the wheel shows the smaller numbers from the start.
+- **Eight rare powers cost 0 and draw 1 card when played** (`FwCardChangesData`, switch `FwSeamConfigData.card_changes`). They cost a card and an energy and the fight was over before that paid: a deck was 5 to 11 points better without them (a street won in about 60% with one, 70% without). CAPACITOR also gives 1 energy, DEEP SCAN 1 card each turn, SIDE EFFECT deals 2: the three for which the larger number alone did anything. The price stays $18.
+- Measured as built, one of them in the deck, levels 1 and 2, the same 360 streets each (each difference is right to about 2.5 points): without 62%; CAPACITOR 78, SIDE EFFECT 71, DEEP SCAN 68, MOMENTUM, DEADLINE and AMPLIFIER 65, CARRIER and INCUBATE 64. None makes the deck worse; the last five are about as good as not having them.
+- **No hunt for 8 to 10 points in the shop.** A street brings about one good purchase into a deck of 12 to 25 cards; what is taken after a fight decides more (+13 points).
+- The export and its goldens stay as they are. The changes lie over copies (`FwContent.changed`); a campaign asks `FwContent.of_campaign`. Its faces are the kit's, with the 0 of another sticker and, on SIDE EFFECT, a 2 (`FwCardView.build`).
+- New campaigns only: the save says `firstEliteHp` and `cardChanges`, two added keys without a new format; without them the campaign had neither. `tests/fixtures/saves/before_card_changes.json` is a save of the code before.
 ## 2026-12-31: A change of the rules is tried on real saves (orchestrator, for everybody; helper 1)
 - Whoever changes a rule or a number of the raid or the fight tries the real saves of the batches before (`tests/fixtures/raid_b/saved_in_batch_*.json`) and adds one: `tools/raid_b/record_save.gd`. The 2026-10-05 ruling (saves need not be compatible) stays for a new save format; it is no leave to close them by accident.
 - `test_saves_go_on` finds every campaign save under `tests/fixtures`, opens it as the game does, makes one more move, and saves and opens it again. A save older than format 7 has to be refused as too old.
@@ -22590,3 +22598,9 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - While walking, every link of the route was cut free of windows, stickers and chips in each picture, those 30,000 px beside the screen too: up to 217 ms. What is out of sight is left out, and a line is held only against what stands by it: 183 lines taken from a real walk come out the same, in 7 ms instead of 169.
 - The ring on the door and the ring of the fight screen are one picture now, and the blurred icons under it are worked out by a worker.
 - Measured without a graphics card. On the designer's computer `python tools/card_minute.py` tells whether the jerks in the street are gone.
+## 2027-01-01: ONE HAND on the fight and the shop (orchestrator's order; `docs/storyboards/ONE_HAND.md`)
+
+- FREE LOSSES is 21 px (was 17 in the 1920 frame), ENERGY 22 px with an ink rim (its contrast hung on the room behind it), the keys under the hand 21 px.
+- CONTINUE after a fight is NEXT, in the 66 px of a page's act.
+- The shop: LEAVE is a white sticker like every way out, not a rainbow; the open deck's CLOSE is BACK, white. The clerk's paper is written at 22.5 px, at least 21. RUN HEALTH is INTEGRITY.
+- A price that is too high is grey and never struck, on every tag (implants too).

@@ -165,6 +165,9 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		g._goods_start()
 	else:
 		g.fw_goods_from = NEVER
+	if p_goods and g.fw_perks():
+		g.first_elite_hp = seam.first_street_elite_hp
+		C.fw_changes = seam.card_changes
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
@@ -289,6 +292,8 @@ var guided_done: bool = false
 var fw_goods_from: int = 0
 ## The hack that gives a POWER card lies at a site of this campaign (campaigns begun before it was taken off the list).
 var power_hack: bool = true
+## What the corp's wedges have more in the elite and rack fights of its first street (`FwSeamConfigData.first_street_elite_hp`); 0 in an older campaign.
+var first_elite_hp: int = 0
 var _power_site: String = ""  ## where it was dealt, "" when at none
 const NEVER := -1
 ## From this input on raids are made as today (`BCampaignState.raids_now`): 0 for a new campaign; for one that was saved before, what it had played by then.
@@ -369,7 +374,7 @@ func free_losses() -> int:
 		return 0
 	if ss.fw != null and ss.fw.state != null:
 		return ss.fw.state.integrity_shields
-	var content: FwContent = ss.fw_content if ss.fw_content != null else FwContent.shared()
+	var content: FwContent = ss.four_wedge()
 	var op: BOperativeState = ss.runner()
 	var seam: FwSeamConfigData = ss.fw_seam if ss.fw_seam != null else FwSeamConfigData.shipped()
 	var perks: Array = FwStreetAdapter.loadout(op, c.run_imps(op.id, K.lv("scope2") != 0), 0, seam, content, FwCampaignMapData.shipped(), c.seed)["perks"] if op != null else []
@@ -392,7 +397,7 @@ func boss_state() -> FwState:
 	n.type = StreetNodeState.T_BOSS
 	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
 	var foe: String = FwStreetAdapter.enemy_for(n, seam)
-	return FwFight.new_fight(FwContent.shared(), foe, 1, BOSS_PAPER_FAMILY, seam.starter_deck, seam.mode, -1, {"held": spec["held"]})
+	return FwFight.new_fight(FwContent.of_campaign(c), foe, 1, BOSS_PAPER_FAMILY, seam.starter_deck, seam.mode, -1, {"held": spec["held"]})
 
 
 ## Where BENCH, FIELD and SELL are taken: the map, the raid briefing and the netrun-complete page.
@@ -802,6 +807,8 @@ func restart() -> Variant:
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
 	g2.old_raid_out = old_raid_out
 	g2.deal_power_hack(power_hack)
+	g2.first_elite_hp = first_elite_hp
+	g2.c.fw_changes = c.fw_changes
 	g2.plain_start = plain_start
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
@@ -1624,6 +1631,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick
 	ss.street_ord = streets_started  # FWB38: the street's number, for the rack it ends in
+	ss.elite_hp = first_elite_hp if streets_started == 0 else 0
 	streets_started += 1
 	var snap: Dictionary = {"district": {"boss": d.boss, "reclaim": d.reclaim}, "heat": c.heat, "hacks": Array(c.hacks)}
 	var opt: Dictionary = StreetSession.gen_options(snap, K)

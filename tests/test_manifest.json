@@ -1993,6 +1993,10 @@
 			"seconds": 30.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_first_evening.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_old_raid_out.gd": {
 			"seconds": 15.0,
 			"tier": "fast"

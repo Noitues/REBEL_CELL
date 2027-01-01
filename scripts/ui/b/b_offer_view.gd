@@ -104,7 +104,7 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 	for i in o.buy.size():
 		var k := o.buy[i]
 		var why: Dictionary = gs.ss.shop_why("buy", k)
-		var card := BRewardSticker.new().setup(k, 0, _face(k), SHEET_SIZE)
+		var card := BRewardSticker.new().setup(k, 0, _face(k), SHEET_SIZE, gs.ss.four_wedge())
 		card.name = "Sheet_" + k
 		card.position = Vector2(SHEET_X + i * SHEET_PITCH, SHEET_TOP)
 		if card.halo_layer != null:
@@ -151,7 +151,7 @@ func _open_book(on: bool) -> void:
 	_rebuild()
 
 
-## The open book goes back down to the counter (its CLOSE sticker).
+## The open book goes back down to the counter (its BACK sticker).
 func _close_book() -> void:
 	var cover := find_child("SlapStack", true, false) as Control
 	var way := _grow_book(cover, false) if cover != null else null
@@ -243,7 +243,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 			return {"title": card_name(x).to_upper(), "text": BCardText.of(gs.K.card(x)), "foot": ""}
 		"patch":
 			var now := gs.run_health()
-			return {"title": "MED PATCH", "text": "+%d RUN HEALTH" % _patch_gives(), "foot": "you %d/%d" % [now["hp"], now["max"]]}
+			return {"title": "MED PATCH", "text": "+%d INTEGRITY" % _patch_gives(), "foot": "you %d/%d" % [now["hp"], now["max"]]}
 	var d: BImplantData = gs.K.implants[x]
 	return {"title": implant_name(x).to_upper(), "text": ImplantChipDress.description(d),
 		"foot": BCarrierLine.offered(gs) if w == "buyimp" else BCarrierLine.owned(gs, x)}
@@ -302,7 +302,7 @@ func _counter() -> void:
 	_counter_box(ctr, gs.c.offer)
 	if _book_open:
 		return
-	var nb := ShopC2OpenBook.new(_groups, _face)
+	var nb := ShopC2OpenBook.new(_groups, _face, gs.ss.four_wedge())
 	nb.name = "SlapStackNotebook"
 	nb.position = BOOK_AT
 	nb.pressed.connect(func() -> void:
@@ -328,7 +328,7 @@ func _book() -> void:
 	page.add_theme_stylebox_override("panel", BRewardLook.box(look.paper, Palette.KRAFT_FIBRE, 1.0, 3))
 	cover.add_child(page)
 	page.add_child(BShopLook.header_tag("DECK", Vector2(UiTheme.SP_M, UiTheme.SP_XS)))
-	var close: VerbSticker = BVerb.sticker("CLOSE", VerbSticker.Fill.BLUE)
+	var close: VerbSticker = BVerb.button("BACK", BVerb.Use.WAY, true)
 	close.name = "BookClose"
 	BVerb.seat(close, Vector2(ROLL.end.x - CLOSE_SLOT.x, UiTheme.SP_XS), CLOSE_SLOT)
 	close.pressed.connect(_close_book)
@@ -382,7 +382,7 @@ func _cell(g: Dictionary) -> Control:
 	var cell := Control.new()
 	cell.name = "Cell_" + String(g["k"])
 	cell.custom_minimum_size = CELL
-	var st := BRewardSticker.new().setup(g["k"], 0, _face(g["k"]), STICKER_BOX)
+	var st := BRewardSticker.new().setup(g["k"], 0, _face(g["k"]), STICKER_BOX, gs.ss.four_wedge())
 	st.name = "Sticker"
 	st.position = STICKER_AT
 	cell.add_child(st)
@@ -404,10 +404,9 @@ func _cell(g: Dictionary) -> Control:
 
 ## The LEAVE sticker, bottom right of the counter.
 func _leave() -> void:
-	var b: HoloSticker = BShopLook.leave_sticker()
+	var b := BVerb.button("LEAVE", BVerb.Use.WAY)
 	b.name = "Move_leave"
 	b.set_meta("move", "leave")
-	b.size = b.get_combined_minimum_size()
 	b.position = Vector2(LEAVE_AT.x + (LEAVE_SIZE.x - b.size.x) * 0.5, LEAVE_AT.y + (LEAVE_SIZE.y - b.size.y) * 0.5)
 	b.pressed.connect(func() -> void: intent.emit("leave"))
 	add_child(b)

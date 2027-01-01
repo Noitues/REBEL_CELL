@@ -1314,7 +1314,7 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 func _reward_sticker(pg: Control, key: String, at: Vector2, box: Vector2 = STICKER_SIZE) -> BRewardSticker:
 	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
 	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty() and UniqueCard.card_of(key) == ""  # a unique finds its card by its data
-	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box)
+	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box, FwContent.of_campaign(gs.c))
 	st.position = at
 	pg.add_child(st)
 	return st
@@ -1432,7 +1432,7 @@ func _card_box(o: StreetOfferState) -> Vector2:
 	return Vector2(side, side)
 
 
-## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price struck out when it is not covered.
+## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price grey when it is not covered.
 func _build_reroll(pg: Control, o: StreetOfferState, at: Vector2) -> void:
 	if o.power_pick:
 		return
