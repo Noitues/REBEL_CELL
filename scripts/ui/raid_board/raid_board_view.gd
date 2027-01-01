@@ -1408,8 +1408,22 @@ func _tell(on: Control, title: String, words: String) -> void:
 		tip.tell(at, String(title), String(words))
 
 
+## Where the places they come for are on the map (px): their signs, and their names and hearts.
+func _places() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if stage.near() > RaidBoardMarks.OVER_MAP:
+		return out
+	for i in (model.data["sites"] as Array).size():
+		if marks.aimed_at(i) >= 0:
+			var at := marks.site_pixel(i)
+			out.append(Rect2(at, Vector2.ZERO).grow(marks.site_r(i)))
+			out.append(marks.heaps.name_box(at, model.data["sites"][i]["name"]))
+	return out
+
+
 ## With nothing in hand: whoever stands under the pointer, or the site a person could go to.
 func _tell_map(p: Vector2) -> void:
+	tip.off = _places()
 	var on := Rect2(p - Vector2.ONE * look.unit_px, Vector2.ONE * look.unit_px * 2.0)
 	var u := marks.unit_at(p) if marks.hands.held == "" else {}
 	if not u.is_empty():
@@ -1419,6 +1433,7 @@ func _tell_map(p: Vector2) -> void:
 	if marks.pointed["what"] == "site":
 		var site: Dictionary = model.data["sites"][int(marks.pointed["id"])]
 		var q := model.book.of("sites", String(site["kind"]))
+		on = Rect2(marks.site_pixel(int(marks.pointed["id"])), Vector2.ZERO).grow(maxf(look.unit_px, marks.site_r(int(marks.pointed["id"]))))  # beside the whole sign
 		tip.tell(on, String(q.get("name", "")), String(q.get("says", "")), true)
 		return
 	if marks.pointed["what"] == "play":

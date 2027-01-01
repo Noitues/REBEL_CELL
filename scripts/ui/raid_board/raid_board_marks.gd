@@ -2441,9 +2441,10 @@ func _name(at: Vector2, text: String, color: Color) -> void:
 	if before > 0.0:
 		var hand := Palette.pencil()
 		var tall := roundi(UiTheme.font_px(heaps.NUMBER) * k())
-		var on := Vector2(p.x - before, p.y + hand.get_ascent(tall) * 0.1)
-		_over.pen.draw_string_outline(hand, on, str(heaps.number_of(text)), HORIZONTAL_ALIGNMENT_LEFT, -1, tall, roundi(8 * k()), Palette.VINYL_EXTRUDE)
-		_over.pen.draw_string(hand, on, str(heaps.number_of(text)), HORIZONTAL_ALIGNMENT_LEFT, -1, tall, Palette.PENCIL_THREAT)
+		var on := Vector2(p.x - before, at.y + tall * heaps.NUMBER_TALL * 0.45)
+		var word := RaidBoardHeaps.number_word(heaps.number_of(text))
+		_over.pen.draw_string_outline(hand, on, word, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, roundi(8 * k()), Palette.VINYL_EXTRUDE)
+		_over.pen.draw_string(hand, on, word, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, Palette.PENCIL_THREAT.lightened(heaps.NUMBER_LIGHT))
 
 
 ## The class beacon of the operative `sign` who holds a site (the R3 art).

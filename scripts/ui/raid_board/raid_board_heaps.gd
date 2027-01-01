@@ -42,7 +42,10 @@ const PLATE_AT := 1.85
 const PLATE_PAD := Vector2(10, 5)
 const PLATE_EDGE := 6.0
 ## The number of a place, where they come for several: its size, and so far (px) before the name.
-const NUMBER := UiTheme.HEADING
+const NUMBER := UiTheme.DISPLAY
+const NUMBER_TALL := 0.8  # the height of its figures, of that
+const NUMBER_LIGHT := 0.3  # so much lighter than the pencil of their way: it stands on the night
+const NUMBER_ENDS: Array[String] = ["ST", "ND", "RD"]
 const NUMBER_GAP := 7.0
 ## A name under a panel cannot be read at all: that counts so many times.
 const PANELS := 10.0
@@ -583,14 +586,26 @@ func number_of(text: String) -> int:
 ## How much room (px) that number takes before the name.
 func number_px(text: String) -> float:
 	var n := number_of(text)
-	return 0.0 if n == 0 else (PencilSet.word_size(str(n), NUMBER).x + NUMBER_GAP) * _marks.k()
+	return 0.0 if n == 0 else (PencilSet.word_size(number_word(n), NUMBER).x + NUMBER_GAP) * _marks.k()
+
+
+## How that number is written: 1ST, 2ND, 3RD. A bare one is the group that comes in there.
+static func number_word(n: int) -> String:
+	return str(n) + (NUMBER_ENDS[n - 1] if n <= NUMBER_ENDS.size() else "TH")
+
+
+## How large the name of site `text` is with its number (px).
+func _name_size(text: String) -> Vector2:
+	var out := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
+	if number_of(text) > 0:
+		out = Vector2(out.x + number_px(text), maxf(out.y, UiTheme.font_px(NUMBER) * NUMBER_TALL * _marks.k()))
+	return out
 
 
 ## The same on the side `way` of its sign.
 func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 	var r := _marks.look.site_px * _marks.k() * _marks.look.site_big
-	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
-	wide.x += number_px(text)
+	var wide := _name_size(text)
 	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * NAME_AT * r)
 	return Rect2(mid - wide * 0.5, wide)
 
@@ -598,8 +613,7 @@ func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 ## The plate of site `text` by its sign at `at` (px).
 func _plate_on(at: Vector2, text: String) -> Rect2:
 	var k := _marks.k()
-	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * k))
-	wide.x += number_px(text)
+	var wide := _name_size(text)
 	var room := Vector2(maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS), wide.y + life_px(text)) + PLATE_PAD * 2.0 * k
 	var off := PLATE_AT * _marks.look.site_px * _marks.look.site_big * k
 	var turn := _marks.plate_turn(room, off)

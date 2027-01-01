@@ -22,6 +22,8 @@ var title := ""
 var clear := Rect2()
 ## The same for PAUSE, HQ and CREW.
 var signs := Rect2()
+## What a tip keeps off while there is another place beside the thing: the places they come for, their names and hearts (screen px).
+var off: Array[Rect2] = []
 var _words := ""
 var _age := INF
 var _on := Rect2()
@@ -111,4 +113,26 @@ func _place() -> void:
 	for taken: Rect2 in [clear, signs]:
 		if Rect2(at, size).grow(GAP * 0.5).intersects(taken):
 			at.y = taken.end.y + GAP
-	position = at.clamp(Vector2.ONE * GAP, (room - size - Vector2.ONE * GAP).max(Vector2.ONE * GAP))
+	position = _free(at)
+
+
+## `at`, or the first place round the thing where the tip lies on nothing it keeps off; if there is none, where it lies on least of it.
+func _free(at: Vector2) -> Vector2:
+	var most := ((get_parent() as Control).size - size - Vector2.ONE * GAP).max(Vector2.ONE * GAP)
+	var mid := _on.get_center() - size * 0.5
+	var left := _on.position.x - size.x - GAP
+	var right := _on.end.x + GAP
+	var over := _on.position.y - size.y - GAP
+	var under := _on.end.y + GAP
+	var best := at.clamp(Vector2.ONE * GAP, most)
+	var least := INF
+	for q: Vector2 in [at, Vector2(right, _on.position.y), Vector2(left, _on.position.y), Vector2(mid.x, over), Vector2(mid.x, under), Vector2(right, over),
+			Vector2(left, over), Vector2(right, under), Vector2(left, under)]:
+		var box := Rect2(q.clamp(Vector2.ONE * GAP, most), size)
+		var on := 0.0
+		for r: Rect2 in off + ([clear, signs, _on] as Array[Rect2]):
+			on += box.intersection(r).get_area()
+		if on < least:
+			least = on
+			best = box.position
+	return best

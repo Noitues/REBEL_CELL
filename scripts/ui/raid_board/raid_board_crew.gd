@@ -13,6 +13,8 @@ const COLUMNS := 2
 const GAP := 6
 const FRAME := 5.0
 const FOOT := 28.0
+## The name keeps so far off the edges of the photo (px).
+const NAME_AIR := 3.0
 ## The stickers, soft squares on a light ground: half their side, and where their middles are from the photo's corners.
 const STICKER := 12.0
 const STICKER_AT := Vector2(9, 9)
@@ -116,6 +118,14 @@ static func stands(model: RaidBoardModel, f: Dictionary, sign: String, site: int
 	return Is.FREE if f["phase"] == "crew" and bound(model, sign) == "" else Is.AWAY  # until the posts are settled everybody else may still be sent somewhere else
 
 
+## How large the name `sign` is written (px): as all are, or as large as it is whole on the foot of the photo.
+static func name_px(sign: String) -> int:
+	var px := UiTheme.font_px(UiTheme.LABEL)
+	while px > 1 and Palette.hand().get_string_size(sign, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > PHOTO.x - FRAME * 2.0 - NAME_AIR * 2.0:
+		px -= 1
+	return px
+
+
 func _draw_photo(b: Button, q: Dictionary) -> void:
 	var kind := String(b.get_meta("kind", ""))
 	var state: Is = b.get_meta("is", Is.FREE)
@@ -131,7 +141,7 @@ func _draw_photo(b: Button, q: Dictionary) -> void:
 	b.draw_rect(all, Palette.PAPER.darkened(1.0 - light))
 	var pic := Rect2(all.position + Vector2.ONE * 4.0, Vector2(all.size.x - 8.0, all.size.y - FOOT))
 	face(b, pic, String(q["cls"]), String(q["sign"]), light)
-	var px := UiTheme.font_px(UiTheme.LABEL)
+	var px := name_px(q["sign"])
 	b.draw_string(Palette.hand(), Vector2(all.position.x, all.end.y - 4.5), q["sign"], HORIZONTAL_ALIGNMENT_CENTER, all.size.x, px, Palette.INK)
 	if state == Is.DOWN:
 		PencilSet.show_on(b, PencilSet.cross_strokes(Rect2(pic.position + middle, pic.size)), GreasePencilMark.Ink.THREAT, 7)

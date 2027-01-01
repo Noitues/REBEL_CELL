@@ -222,6 +222,32 @@ func test_the_cards_tell_what_a_post_changes_while_the_photo_is_held_over_it() -
 	assert_eq(RaidBoardHands.count(view.marks.frame(), RaidBoardHands.WALL), 4, "as it said")
 
 
+## The note on a site keeps off the places they come for, their names and their hearts, wherever there is another side.
+func test_the_note_on_a_site_lies_on_no_place_they_come_for() -> void:
+	for raid: String in ["close2", "close3"]:
+		var view := _view(raid, 3)
+		for site in (view.model.data["sites"] as Array).size():
+			view._hold(RaidBoardHands.POST, -1, "TALLOW")
+			view.carry(view.marks.site_pixel(site))
+			view.tip._process(RaidBoardTip.REST)
+			if view.model.data["sites"][site]["kind"] == "HQ":  # of our own there is nothing to tell
+				continue
+			assert_true(view.tip.visible, "%s %d: it is told" % [raid, site])
+			var note := Rect2(view.tip.position, view.tip.size)
+			assert_true(Rect2(Vector2.ZERO, view.size).encloses(note))
+			for r in view._places():
+				assert_false(note.intersects(r), "%s, at %s: %s on %s" % [raid, view.model.data["sites"][site]["name"], note, r])
+
+
+func test_every_name_of_the_roster_is_whole_on_its_photo() -> void:
+	var rules: BCampaignRulesData = load("res://content/b/campaign_rules/b_campaign_rules.tres")
+	assert_gt(rules.callsigns.size(), 20)
+	for called in rules.callsigns:
+		var px := RaidBoardCrew.name_px(called.to_upper())
+		assert_lte(Palette.hand().get_string_size(called.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, RaidBoardCrew.PHOTO.x - RaidBoardCrew.FRAME * 2.0, called)
+		assert_gte(px, UiTheme.CAPTION, "%s: it can still be read" % called)
+
+
 func test_the_places_are_numbered_as_the_order_lists_them() -> void:
 	for raid: String in ["close2", "close3"]:
 		var view := _view(raid, 0)
@@ -233,6 +259,7 @@ func test_the_places_are_numbered_as_the_order_lists_them() -> void:
 		for s: Dictionary in view.model.data["sites"]:
 			if not (view.model.data["targets"] as Array).any(func(t: Dictionary) -> bool: return t["name"] == s["name"]):
 				assert_eq(view.marks.heaps.number_of(s["name"]), 0, "%s: nobody comes for %s" % [raid, s["name"]])
+	assert_eq([1, 2, 3, 4].map(RaidBoardHeaps.number_word), ["1ST", "2ND", "3RD", "4TH"])
 	var one := _view("hand", 0)
 	assert_eq(one.marks.heaps.number_of(one.model.data["targets"][0]["name"]), 0, "a single place needs none")
 

@@ -22645,4 +22645,6 @@ View, and one thing the board is told; no rule touched.
 - **No card lies on a place they come for.** One extra piece (CONTAINER) stands at the right edge instead of reaching into the map, the whole raid keeps 40 px more off the hand, and the hearts keep off the row it comes to. If a card still comes to lie there, they make way once.
 - **The cards say what a post changes** while a photo is held over it: the number of now struck out, the new one beside it, red for less, lime for more. The rules work it out with the same move on a copy (`would` in the picture), so it is what happens.
 - **In the last raid whoever is sent outside the three places brings nothing from then on**, and the hand falls with that post. Before, everybody's traps counted until the last one was posted, and then all losses came at once. The rule is as it was (RAID_RULES: "a post outside the three places brings no traps"), the site's own ability stays.
-- **Where they come for several places each name has its number** in red pencil, in the order of the order paper.
+- **Where they come for several places each name has its number**, 1ST, 2ND, 3RD, in red pencil lighter than their way, in the order of the order paper. A bare number is the group that comes in there (orchestrator).
+- **The note on a site keeps off the places they come for**, their names and hearts, while another side of the site is free (orchestrator).
+- **A name on a crew photo is always whole**: a long one is written smaller.
