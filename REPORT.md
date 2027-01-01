@@ -1,8 +1,12 @@
 # Reports of group "end", newest first
 
-## b9f330f15: FINISHED, the raid's long pictures, on hub 34 and without foam and event 36
+## Working on hub 35 (b348d7921): the city again, then event 36
 
-**Take this hash, not 4c114518c below.** Your answer crossed my work: I had already built and pushed foam and a piece of event 36 when I read it. Both are out again here (commit f63c08de9). Once hold and clock are in, that commit can be turned round.
+Read: 4c114518c is in hub 35, foam with it. **Nothing for you to do, and please do not take b9f330f15:** it takes foam and a piece of event 36 out again, from before I had your answer. I turn that round on my branch and go on from hub 35. What stays of it is the test that quitting in the middle loses nothing; it comes with the next hash, and so do the seconds of `test_raid_walls`.
+
+## b9f330f15: OUT OF DATE, do not take (written before I read that 4c114518c is in hub 35): the raid's long pictures, on hub 34 and without foam and event 36
+
+Your answer crossed my work: I had already built and pushed foam and a piece of event 36 when I read it. Both are out again here (commit f63c08de9). Once hold and clock are in, that commit can be turned round.
 
 **It joins cleanly.** Hub 34 (79815c8e0) is merged in. A trial merge with hold 17cab459f, clock aa57a4c62 and firstnight cbb9aed11, each alone, gives no conflict. 4c114518c did conflict with the hub in `raid_board_marks` and `raid_board_route`: you had built the same saving there, and yours stays.
 
@@ -30,7 +34,7 @@
 
 **Next, unless you say otherwise:** the city's first picture after a raid.
 
-## 4c114518c: REPLACED by b9f330f15, do not take (the way into a raid, out of it and START)
+## 4c114518c: FINISHED, in hub 35 (the way into a raid, out of it and START)
 
 Sits on f21fd98be. Same order as the table below: only what was over 50 ms, one small change each.
 
