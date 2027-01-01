@@ -298,6 +298,14 @@ func test_what_the_cell_took_lies_in_the_roster_as_tickets() -> void:
 	var menu := PauseMenu.new()
 	add_child_autofree(menu)
 	menu.put_taken(taken)
+	assert_null(menu.find_child("MoreTaken", true, false), "all are there")
+	var many: Array[Dictionary] = []
+	for i in 7:
+		many.append(taken[i % 3])
+	var late := PauseMenu.new()
+	add_child_autofree(late)
+	late.put_taken(many)
+	assert_eq((late.find_child("MoreTaken", true, false) as Label).text, "+3", "seven taken, four have room")
 	await wait_process_frames(2)
 	for t: Control in menu.find_children("Ticket_*", "", true, false):
 		for b in menu._stickers:

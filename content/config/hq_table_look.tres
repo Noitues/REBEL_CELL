@@ -49,12 +49,12 @@ patch_says = Dictionary[String, String]({
 })
 post_says = Dictionary[String, String]({
 "HQ": "Room for everybody",
-"FREIGHT": "A container shuts a street",
-"HARBOR": "A boat takes evidence away",
-"MARKET": "A roadblock right at them",
+"FREIGHT": "Shuts a street",
+"HARBOR": "Evidence goes by boat",
+"MARKET": "Roadblock at them",
 "POWER": "Traps last longer",
-"GARAGE": "One more roadblock a round",
-"RADIO": "More traps on their way"
+"GARAGE": "One more roadblock",
+"RADIO": "More traps"
 })
 cut_pale = Color(0.86, 0.69, 0.48, 1)
 tags_at = PackedVector2Array(-60, 330, 1090, 60, 900, 470, 60, 60)

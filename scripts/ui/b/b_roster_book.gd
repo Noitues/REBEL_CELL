@@ -45,6 +45,8 @@ const MATE_PX := 15
 const MATE_FOOT := 62.0
 ## LEVEL UP on a person's right page (px).
 const LEVEL := Vector2(130.0, 44.0)
+const LEVELS_PX := 20
+const LEVELS_X := 150.0
 ## People to a page before they get less room. With fewer than three to a page the notes stand beside the photo; how much of the cell the photo has
 ## then, and where the notes start under its top.
 const MATES_ROOMY := 2
@@ -252,6 +254,11 @@ func _crew_pages() -> void:
 	var crew: Array = gs.c.crew
 	var slots: int = maxi(gs.roster_cap(), crew.size())
 	_heading(_book.left_page, "ROSTER")
+	if gs.c.levels > 0 and crew.any(func(o: BOperativeState) -> bool: return level_why(o).is_empty()):
+		var l := NotebookPieces.pen("%s to give" % Counted.of(gs.c.levels, "level"), LEVELS_PX)
+		l.name = "LevelsToGive"
+		l.position = PAGE_PAD + Vector2(LEVELS_X, 6.0)
+		_book.left_page.add_child(l)
 	if gs.c.op(_at) == null and not crew.is_empty():
 		_at = crew[0].id
 	var i: int = 0
@@ -295,7 +302,7 @@ func _deeds(people: int, per_page: int) -> void:
 	var one := NotebookLook.shared().ticket
 	if people > per_page:
 		var y := page.size.y - PAGE_PAD.y - one.y
-		var n := TakenTicket.lay(_book.left_page, taken, Rect2(page.size.x - DEEDS_X - one.x, y, one.x, one.y))
+		var n := TakenTicket.lay(_book.left_page, taken.slice(0, 1), Rect2(page.size.x - DEEDS_X - one.x, y, one.x, one.y))
 		TakenTicket.lay(page, taken.slice(n), Rect2(DEEDS_FOOT_X, y, page.size.x - DEEDS_FOOT_X - (FREE.x + FREE_GAP) * clampi(gs.roster_cap() - people, 0, 1) - PAGE_PAD.x, one.y))
 		return
 	var down := LEAVES_H if on_table else 0.0
@@ -303,7 +310,7 @@ func _deeds(people: int, per_page: int) -> void:
 	var top := PAGE_PAD.y + HEAD_H + CREW_TOP + down
 	var x := PAGE_PAD.x + DEEDS_X
 	var foot := page.size.y - PAGE_PAD.y - FREE.y - FREE_GAP
-	TakenTicket.lay(page, taken.slice(0, DEEDS_LATEST), Rect2(x, top, page.size.x - PAGE_PAD.x - x, foot - top), DEEDS_FREE)
+	TakenTicket.lay(page, taken, Rect2(x, top, page.size.x - PAGE_PAD.x - x, foot - top), DEEDS_FREE, DEEDS_LATEST)
 	var rows := ceili(DEEDS_FREE / 2.0)
 	var y := top + rows * (one.y + NotebookLook.shared().ticket_gap.y) + TALLY_TOP
 	for part: Array in [["NETRUNS WON", gs.c.doc_runs], ["RAIDS HELD OFF", gs.c.doc_held], ["HACKS BROUGHT HOME", gs.c.hacks.size()]]:
@@ -564,6 +571,7 @@ func _carried(cell: Control, o: BOperativeState, y: float, x := 0.0) -> float:
 		cell.add_child(wheel.setup(gs.RK, gs.raid.op_seen(o), TalentWheelView.Mode.VIEW))
 		if wheel.is_w2():
 			var pencil := TalentPencil.new(wheel, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty())
+			pencil.level_asked.connect(_ask_level.bind(o.id))
 			wheel.add_child(pencil)
 			pencil.small = true
 	for i in chips.size():
@@ -769,7 +777,9 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
 	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
 	if wv.is_w2():
-		wv.add_child(TalentPencil.new(wv, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty()))
+		var pencil := TalentPencil.new(wv, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty())
+		pencil.level_asked.connect(_ask_level.bind(o.id))
+		wv.add_child(pencil)
 	_level_sticker(o, R)
 
 
@@ -782,7 +792,21 @@ func _level_sticker(o: BOperativeState, page: Control) -> void:
 	b.pressed.connect(pick_asked.emit)
 	BVerb.seat(b, Vector2(page.size.x - PAGE_PAD.x - LEVEL.x, PAGE_PAD.y), LEVEL)
 	page.add_child(b)
-	UiTip.note(b, BHqWhy.text(no) if b.disabled else "%d to give" % maxi(gs.c.levels, o.offers.size()))
+	UiTip.note(b, BHqWhy.text(no))
+	if not b.disabled:
+		var l := NotebookPieces.pen("%d to give" % maxi(gs.c.levels, o.offers.size()), LEVELS_PX)
+		l.name = "LevelsToGive"
+		l.position = Vector2(b.position.x - l.size.x - 12.0, PAGE_PAD.y + (LEVEL.y - l.size.y) * 0.5)
+		page.add_child(l)
+
+
+## The sign on the wheel of `id` was pressed: their pages, and the pick of their level over them.
+func _ask_level(id: int) -> void:
+	if op_id != id:
+		op_id = id
+		picked.emit(id)
+		_rebuild()
+	pick_asked.emit()
 
 
 ## Why `o` cannot be given a level now, {}: they can. The port's own aftermath page still takes the offers its raid left.

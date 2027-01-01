@@ -62,7 +62,7 @@ func _for_hq(right: Control) -> void:
 	var cools := gs.K.lv("shopHeatDown")
 	for it: Array in [
 		["REPAIR HQ  +%d" % mends, ServiceCard.new(gs.c.hq_hp, mends, gs.c.hq_max, -1.0), "REPAIR", "shop:hq", gs.shop_why("hq", ""), gs.shop_hq_cost()],
-		["DEFLECT HEAT  -%d" % cools, ServiceCard.new(gs.c.heat, cools, 0, 0.8), "DEFLECT", "shop:heat", gs.shop_why("heat", ""), gs.K.lv("shopHeat")],
+		["DEFLECT HEAT  -%d" % cools, ServiceCard.new(gs.c.heat, cools, 0, 0.8, int(gs.raid.next_thr().get("mark", 0))), "DEFLECT", "shop:heat", gs.shop_why("heat", ""), gs.K.lv("shopHeat")],
 	]:
 		var card := it[1] as ServiceCard
 		card.position = at

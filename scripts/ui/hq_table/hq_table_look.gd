@@ -137,7 +137,6 @@ extends Resource
 @export var post_face_high := 0.74
 @export var post_faces := 4
 @export var post_face_step := 16.0
-@export var post_sign := 8.0
 ## In a ticket: the middle of its stickers, how far HEAT and GO stand apart in ticket heights, and, in one lower than `post_low`, beside each other in px;
 ## what it costs, or why nobody can go, from the middle of GO.
 @export var post_buy_x := 422.0
@@ -147,7 +146,6 @@ extends Resource
 @export var post_price := 50.0
 ## What a place does in a raid with somebody there, by its kind (the raid's own rules, `docs/GDD.md` 7.3), and what is said of our HQ.
 @export var post_says: Dictionary[String, String] = {}
-@export var post_runs := "RUN"
 @export var post_turns := PackedFloat32Array([-2.0, 1.4, -0.8, 2.2])
 @export var chest_buy_x := 360.0
 @export var chest_icon := Vector2(44, 44)
@@ -200,13 +198,15 @@ extends Resource
 @export var patch_says_px := 16
 ## Every patch but the newest is this much quieter.
 @export_range(0.0, 1.0) var patch_quiet := 0.38
-## What the city does for HQ, each on a card: where the first starts, to the next, the card, the free paper in it, its tape, one stroke of Heat.
+## What the city does for HQ, each on a card: where the first starts, to the next, the card, the free paper in it, its tape.
 @export var services_at := Vector2(62, 146)
 @export var service_row := 262.0
 @export var service := Vector2(376, 104)
 @export var service_pad := Vector2(20, 18)
 @export var service_tape := 84.0
-@export var service_step := 15.0
+## Under the strokes, for the words of the raid line; a stroke's thickness in its room.
+@export var service_foot := 16.0
+@export var service_stroke := 0.66
 
 @export_group("Desk")
 ## The table is old wood. The light on it, and while a book is open; how much darker its corners are; how much finer than the layout it is drawn.

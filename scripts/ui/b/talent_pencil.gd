@@ -6,6 +6,9 @@ extends Control
 ## With a level to give, the choice mark stands at the next place. A view over a TalentWheelView; it changes nothing.
 ## On a wheel in small (`small`) the free large places are tinted, the one the next level fills lies on the marker, the later ones say only their number.
 
+## The sign at the next place was pressed.
+signal level_asked
+
 const LARGE := 3
 
 var wheel: TalentWheelView
@@ -21,6 +24,7 @@ var small := false:
 	set(on):
 		small = on
 		wheel.press_pen(look.pencil_small_press if on else 1.0)
+		_sign()
 		queue_redraw()
 
 
@@ -49,6 +53,7 @@ func _init(on: TalentWheelView, offer: Array, lv: int, top: int, waits: bool) ->
 			(talents.get_or_add(free[i % free.size()], []) as Array).append(ids[i])
 		next_place = free[0] if lv < top else ""
 	marked = next_place if waits else ""
+	resized.connect(_sign)
 	for slot in free:
 		if not talents.has(slot) and next <= top:
 			levels[slot] = next
@@ -74,8 +79,23 @@ func _draw() -> void:
 		var words := ("%d" if small else "LEVEL %d") % levels[slot]
 		var wide := f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.pencil_px)
 		draw_string(f, wheel.middle_of(slot) + Vector2(-wide.x * 0.5, wide.y * 0.3), words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.pencil_px, Color(look.pen, look.pencil_word))
-	if marked != "":
-		ChoiceMark.draw(self, wheel.middle_of(marked) + _out(marked) * look.pencil_mark_out * wheel.game_px(), look.pencil_small_mark if small else 1.0)
+
+
+func _ready() -> void:
+	_sign()
+
+
+## Lays the sign for the choice at the next place, over the wheel's own places.
+func _sign() -> void:
+	var old := get_node_or_null("LevelSign")
+	if old != null:
+		old.free()
+	if marked == "" or not is_inside_tree():
+		return
+	var s := LevelSign.new(wheel.middle_of(marked) + _out(marked) * look.pencil_mark_out * wheel.game_px(), look.pencil_small_mark if small else 1.0)
+	s.pressed.connect(level_asked.emit)
+	add_child(s)
+	move_to_front.call_deferred()
 
 
 ## The free large places under the pencil.

@@ -22636,3 +22636,14 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
 - On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
 - When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
+
+## 2027-01-01: The notebooks later in a campaign (panels)
+
+Asked for by the orchestrator after firstnight's later evening. View only, no rule touched.
+
+- **The level pick is an open notebook.** The chosen set is laid in the wheel's free places at once and can be moved, so CONFIRM is ready and the page shows what changes. On a full wheel nothing is laid: the player says which ones go. The words of the pointed talent stand whole on the page, nothing scrolls, no note of the page below lies over it.
+- **One reason is said once.** On POSTS whoever ran last has RAN LAST, STAYS (or ONLY HQ, while the way home is open) on a paper strip at their name, and no grey GO at every place.
+- POSTS: what a place does is one short line, never cut. The sites to run from are gone from the tickets: they stood at one place only and did not say what they meant.
+- The number of levels to give stands in pen at the head of ROSTER and beside LEVEL UP. The sign on a wheel is a sticker that opens the pick.
+- DEFLECT: Heat is drawn on the way to 100, with the line of the next raid.
+- Places taken that have no room are counted ("+3") in PAUSE and ROSTER.

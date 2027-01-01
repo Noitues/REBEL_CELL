@@ -41,20 +41,29 @@ static func called(gs: BCampaignSession, id: String) -> String:
 
 
 ## Lays as many of `facts` on `page` inside `room` as there is space for, in rows, each a little askew. How many lie there. Up to `places` in all are
-## kept for the next ones, dashed.
-static func lay(page: Control, facts: Array[Dictionary], room: Rect2, places := 0) -> int:
+## kept for the next ones, dashed. Those there is no space for are counted in pen, beside the last one or under it. No more than `most` lie there.
+static func lay(page: Control, facts: Array[Dictionary], room: Rect2, places := 0, most := 1000) -> int:
 	var one := NotebookLook.shared().ticket
 	var gap := NotebookLook.shared().ticket_gap
 	var across := maxi(0, floori((room.size.x + gap.x) / (one.x + gap.x)))
 	var down := maxi(0, floori((room.size.y + gap.y) / (one.y + gap.y)))
-	var n := mini(facts.size(), across * down)
-	for i in maxi(n, mini(places, across * down)):
+	var n := mini(mini(facts.size(), most), across * down)
+	for i in n if facts.size() > n else maxi(n, mini(places, across * down)):
 		var t: Control = TakenTicket.new(facts[i], i) if i < n else DashedFrame.new(one)
 		if i >= n:
 			t.name = "Untaken_%d" % i
 		@warning_ignore("integer_division")
 		t.position = room.position + Vector2(i % across, i / across) * (one + gap)
 		page.add_child(t)
+	if n > 0 and facts.size() > n:
+		var more := NotebookPieces.pen("+%d" % (facts.size() - n), NotebookLook.shared().ticket_more)
+		more.name = "MoreTaken"
+		@warning_ignore("integer_division")
+		var at := room.position + Vector2((n - 1) % across, (n - 1) / across) * (one + gap)
+		more.position = at + Vector2(one.x + gap.x, (one.y - more.size.y) * 0.5)
+		if more.position.x + more.size.x > room.end.x:
+			more.position = at + Vector2(one.x - more.size.x, one.y + gap.y * 0.5)
+		page.add_child(more)
 	return n
 
 

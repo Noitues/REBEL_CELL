@@ -1,11 +1,11 @@
 class_name HqPostCard
 extends Control
-## One place on POSTS: a torn ticket with the city's sign for it, its name, what it does for a raid, the places a netrun can start at from here, and who
+## One place on POSTS: a torn ticket with the city's sign for it, its name, what it does for a raid, and who
 ## stands there. What it does counts only with somebody there: without, the stub has no colour and the photo is a dashed frame. A place not ours yet is a dashed ticket in grey. View only.
 
 const LOOK := HqTable.LOOK
 
-## {name, kind, says, runs (the kinds of the places next to it), people (Array of {cls, cs}), ours}
+## {name, kind, says, people (Array of {cls, cs}), ours}
 var fact: Dictionary
 var _i := 0
 
@@ -55,27 +55,18 @@ func _draw() -> void:
 	RaidBoardGlyphs.site(self, fact["kind"], Vector2(stub, size.y) * 0.5, minf(stub, size.y) * 0.3, ink)
 	var font := Palette.hand()
 	var x := stub + LOOK.post_pad
-	var wide := ((LOOK.post_face_x if size.y >= LOOK.post_low else LOOK.post_face_low_x) if fact["ours"] else size.x) - x - LOOK.post_pad
+	var wide := words_wide()
 	var px := LOOK.name_px
 	while px > LOOK.note_px and font.get_string_size(fact["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > wide:
 		px -= 1
-	var line := LOOK.rule_px * 1.2
 	var says := String(fact["says"])
-	var rows := floori((size.y - px * 1.25) / line)
-	var runs := fact["runs"] as Array
-	var lines := 0
-	if says != "" and rows > 0:
-		var high := font.get_multiline_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, wide, LOOK.rule_px).y
-		lines = mini(rows, roundi(high / font.get_height(LOOK.rule_px)))
-	var signs := not runs.is_empty() and rows > lines
-	var y := (size.y - px * 1.1 - (lines + int(signs)) * line) * 0.5 + px * 0.9
+	var line := LOOK.rule_px * 1.2 if says != "" else 0.0
+	var y := (size.y - px * 1.1 - line) * 0.5 + px * 0.9
 	draw_string(font, Vector2(x, y), fact["name"], HORIZONTAL_ALIGNMENT_LEFT, wide, px, ink)
-	if lines > 0:
-		draw_multiline_string(font, Vector2(x, y + line), says, HORIZONTAL_ALIGNMENT_LEFT, wide, LOOK.rule_px, lines, ink)
-	if signs:
-		y += line * (lines + 1)
-		draw_string(font, Vector2(x, y), LOOK.post_runs, HORIZONTAL_ALIGNMENT_LEFT, wide, LOOK.rule_px, paper.pen)
-		x += font.get_string_size(LOOK.post_runs, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.rule_px).x + LOOK.post_sign * 1.8
-		for kind: String in runs:
-			RaidBoardGlyphs.site(self, kind, Vector2(x, y - LOOK.rule_px * 0.35), LOOK.post_sign, paper.pen)
-			x += LOOK.post_sign * 2.8
+	draw_string(font, Vector2(x, y + line), says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.rule_px, ink)
+
+
+## The room for its words, up to the photo.
+func words_wide() -> float:
+	var x := minf(size.y, LOOK.post_stub) + LOOK.post_pad
+	return ((LOOK.post_face_x if size.y >= LOOK.post_low else LOOK.post_face_low_x) if fact["ours"] else size.x) - x - LOOK.post_pad

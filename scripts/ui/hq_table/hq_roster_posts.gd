@@ -4,6 +4,10 @@ extends HqLeaf
 ## (`shop:net`) lies under the crew.
 
 const PAYS: PackedStringArray = ["free", "heat", "cr"]
+## Why somebody can go nowhere, where the rules' own words are long.
+const STAYS: Dictionary[String, String] = {"last_runner": "RAN LAST, STAYS", "locked_cells": "STAYS UNTIL AFTER A RAID", "map_only": "ONLY FROM THE MAP"}
+## The same while the way home is open.
+const HOME := "RAN LAST: ONLY HQ"
 
 var who := -1
 
@@ -49,9 +53,16 @@ func lay(left: Control, right: Control) -> void:
 ## Every place there is, each a ticket (HqPostCard) with a way to pay for each that the rules take now, or one grey sticker with the reason. While we
 ## hold few, those that can be taken next stand under them.
 func _places(right: Control, o: BOperativeState) -> void:
-	_head(right, "SEND %s TO" % o.cs.to_upper(), LOOK.chest_head)
 	var places: Array = [BCampaignState.HQ]
 	places.append_array(gs.claimed_ids())
+	var stays := _stays(o, places)
+	var home := _can(o, BCampaignState.HQ)
+	var head := ("SEND %s TO" if stays == "" or home else "%s") % o.cs.to_upper()
+	_head(right, head, LOOK.chest_head)
+	if stays != "":
+		var slip := ReasonSlip.new(HOME if home else stays)
+		slip.position = LOOK.chest_head + Vector2(Palette.hand().get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px).x + LOOK.words_gap, LOOK.name_px * 0.35)
+		right.add_child(slip)
 	var next := _next(places).slice(0, maxi(0, LOOK.post_rows - places.size()))
 	var top := LOOK.chest_top + LOOK.post_gap
 	var high := minf(LOOK.post_card + LOOK.post_gap, (right.size.y - top - LOOK.words_gap) / float(places.size() + next.size()))
@@ -62,18 +73,39 @@ func _places(right: Control, o: BOperativeState) -> void:
 		var ours := i < places.size()
 		var kind := _kind(p)
 		var fact := {"name": _called(p), "kind": kind, "ours": ours, "says": LOOK.post_says.get(kind, "") if gs.old_raid_out or p == BCampaignState.HQ else "",
-			"runs": _runs(p) if ours else [], "people": gs.occupants(p).map(func(x: BOperativeState) -> Dictionary: return {"cls": x.cls, "cs": x.cs}) if ours else []}
+			"people": gs.occupants(p).map(func(x: BOperativeState) -> Dictionary: return {"cls": x.cls, "cs": x.cs}) if ours else []}
 		var card := HqPostCard.new(fact, Vector2(LOOK.post_card_wide, high - LOOK.post_gap), i)
 		card.position = Vector2(LOOK.post_card_x, top + i * high)
 		right.add_child(card)
 		if gs.old_raid_out and p != BCampaignState.HQ:
 			card.mouse_filter = Control.MOUSE_FILTER_PASS
 			UiTip.note(card, String(book.of("sites", kind).get("says", "")))
-		if ours:
+		if ours and (stays == "" or _can(o, p) or gs.c.station_of(o.id) == p):
 			_ways(right, o, p, card.position + Vector2(LOOK.post_buy_x - LOOK.post_card_x, card.size.y * 0.5), card.size.y)
-		else:
+		elif not ours:
 			var l := _pen(right, "Take it first", Vector2.ZERO, LOOK.rule_px)
 			l.position = card.position + Vector2(card.size.x - l.size.x - LOOK.post_pad, (card.size.y - l.size.y) * 0.5)
+
+
+## The rules let `o` go to `p`, one way or another.
+func _can(o: BOperativeState, p: String) -> bool:
+	return Array(PAYS).any(func(w: String) -> bool: return gs.station_why(o, p, w).is_empty())
+
+
+## Why `o` can go to none of `places` (home apart), when it is one reason for all of them: it is said once, at their name. "": they can, or each place
+## has its own.
+func _stays(o: BOperativeState, places: Array) -> String:
+	var rule := {}
+	for p: String in places:
+		if p == gs.c.station_of(o.id) or p == BCampaignState.HQ and _can(o, p):
+			continue
+		var why := gs.station_why(o, p, "cr")
+		if why.get("rule") == "full":
+			continue
+		if not why.get("rule") in ["pinned", "map_only"]:
+			return ""
+		rule = why
+	return "" if rule.is_empty() else STAYS.get(String(rule.get("pin", rule["rule"])), BHqWhy.text(rule))
 
 
 ## The stickers that send `o` to `p`, their middle at `at` in a ticket `tall` px high.
@@ -103,15 +135,6 @@ func _ways(right: Control, o: BOperativeState, p: String, at: Vector2, tall: flo
 ## The sites a netrun can start at from `place`.
 func _open_from(place: String) -> Array:
 	return gs.nbr_ids(place).filter(func(id: String) -> bool: return gs.site_state(gs.c.site(id)) in ["open", "taken"])
-
-
-## The signs of those, each once.
-func _runs(place: String) -> Array:
-	var out: Array = []
-	for id: String in _open_from(place):
-		if id != BCampaignState.HQ and not out.has(_kind(id)):
-			out.append(_kind(id))
-	return out
 
 
 ## What can be taken next from `places`, one of each kind of place.

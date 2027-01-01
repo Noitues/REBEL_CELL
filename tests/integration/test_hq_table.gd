@@ -410,3 +410,70 @@ func test_posts_says_what_a_place_does_and_who_is_there() -> void:
 	cards = page.find_children("Place_*", "HqPostCard", true, false)
 	assert_true((cards[1] as HqPostCard).works(), "somebody is there")
 	assert_eq((cards[1] as HqPostCard).fact["people"], [{"cls": o.cls, "cs": o.cs}])
+
+
+## Everything of the first tier and three more is ours, as late in a campaign.
+func _late() -> void:
+	g.old_raid_out = true
+	for w: String in g.cr.op_classes:
+		if g.c.crew.size() < 3 and w != g.c.crew[0].cls:
+			g.add_op(w, g.roll_set(PackedStringArray([w]))[0])
+	var n := 0
+	for s in g.c.sites:
+		if String(s["id"]) != BCampaignState.HQ and n < 6:
+			n += 1
+			s["state"] = "claimed"
+			s["claimedAt"] = n
+			g.crew_book.won_by[String(s["id"])] = g.c.crew[0].id
+
+
+func test_seven_places_say_their_words_whole_and_why_somebody_stays_once() -> void:
+	_late()
+	var o := g.c.crew[0]
+	g.c.stn_at[o.id] = g.claimed_ids()[0]
+	g.c.stn_last = o.id
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	page.turn(1)
+	(page.leaves[1] as HqRosterPosts)._pick(o.id)
+	page.again()
+	var cards := page.find_children("Place_*", "HqPostCard", true, false)
+	assert_eq(cards.size(), 7)
+	for c: HqPostCard in cards:
+		for says: String in HqTable.LOOK.post_says.values():
+			assert_lte(Palette.hand().get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, HqTable.LOOK.rule_px).x, c.words_wide(), says)
+	assert_eq(g.station_why(o, g.claimed_ids()[1], "cr").get("rule"), "pinned", "who ran last stays")
+	assert_eq(page.find_children("ReasonSlip*", "", true, false).size(), 1, "said once")
+	for p: String in g.claimed_ids():
+		assert_false(page.leaves[1].buttons.has("station:%d@%s:free" % [o.id, p]), "and no grey GO at " + p)
+	(page.leaves[1] as HqRosterPosts)._pick(g.c.crew[1].id)
+	page.again()
+	assert_eq(page.find_children("ReasonSlip*", "", true, false).filter(func(x: Node) -> bool: return not x.is_queued_for_deletion()).size(), 0, "somebody else may go")
+
+
+func test_heat_is_an_amount_on_its_card() -> void:
+	var less := ServiceCard.new(65, 5, 0, 0.0, 75)
+	var more := ServiceCard.new(70, 5, 0, 0.0, 75)
+	assert_lt(less.stroke_x(64), more.stroke_x(69), "more Heat reaches further")
+	assert_lt(more.stroke_x(69), more.stroke_x(75), "the raid's line is ahead of it")
+	assert_lt(more.stroke_x(ServiceCard.HEAT_MOST - 1), more.size.x, "and all of it has room")
+	less.free()
+	more.free()
+
+
+func test_levels_to_give_are_counted_and_the_sign_on_the_wheel_gives_one() -> void:
+	_late()
+	g.c.levels = 3
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	assert_eq((page.find_child("LevelsToGive", true, false) as Label).text, "3 levels to give")
+	assert_eq((page.find_child("MoreTaken", true, false) as Label).text, "+%d" % (TakenTicket.taken(g).size() - page.find_children("Ticket_*", "", true, false).size()), "what has no room is counted")
+	var who := g.c.crew[1]
+	var sign_of := page.roster.find_child("Crew_%d" % who.id, true, false).find_child("LevelSign", true, false) as LevelSign
+	assert_not_null(sign_of)
+	_click(sign_of.get_global_rect().get_center())
+	await wait_process_frames(2)
+	assert_eq(page.roster.op_id, who.id)
+	assert_not_null(page.roster.get_node_or_null("TalentPickPanel"), "the sign opens their level")

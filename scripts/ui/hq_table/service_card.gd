@@ -1,17 +1,20 @@
 class_name ServiceCard
 extends Control
 ## What the city's services do for HQ, drawn on a card taped into the WAR CHEST: the sectors of HQ with those that REPAIR would mend, or our Heat in
-## strokes with those that DEFLECT would take. View only.
+## strokes with those that DEFLECT would take and the line of the next raid. View only.
 
 const LOOK := HqTable.LOOK
+const HEAT_MOST := 100
 
 var _now: int
 var _change: int
 var _most: int
+var _raid := 0
 
 
-## `now` of `most`, and by how much the service changes it. `most` = 0: strokes without an end (Heat).
-func _init(now: int, change: int, most: int, tilt: float) -> void:
+## `now` of `most`, and by how much the service changes it. `most` = 0: strokes on the way to HEAT_MOST (Heat), with a line where the next raid comes (`raid`, 0: none).
+func _init(now: int, change: int, most: int, tilt: float, raid := 0) -> void:
+	_raid = raid
 	_now = now
 	_change = change
 	_most = most
@@ -56,22 +59,27 @@ func _sectors() -> void:
 			draw_rect(r, Palette.DISABLED)
 
 
-## A stroke for every point of Heat, five and five; the last ones are struck out by the pen.
-func _strokes() -> void:
-	var room := Rect2(LOOK.service_pad, size - LOOK.service_pad * 2.0)
-	if _now <= 0:
-		return
+## The middle of the stroke for point `i` of Heat: the card is always as long as HEAT_MOST, so more Heat reaches further.
+func stroke_x(i: int) -> float:
 	@warning_ignore("integer_division")
-	var gaps := (_now - 1) / 5
-	var step := minf(LOOK.service_step, room.size.x / (_now + gaps))
-	var from := Vector2.ZERO
-	var to := Vector2.ZERO
-	for i in _now:
-		@warning_ignore("integer_division")
-		var x := room.position.x + (i + i / 5 + 0.5) * step
-		var lean := float((i * 7) % 5 - 2)
-		draw_line(Vector2(x + lean, room.position.y + 4.0), Vector2(x - lean, room.end.y - 4.0), Palette.HEAT_FLAGGED, minf(5.0, step * 0.6), true)
-		if i == maxi(0, _now - _change):
-			from = Vector2(x - step * 0.7, room.end.y - 8.0)
-		to = Vector2(x + step * 0.7, room.position.y + 10.0)
-	draw_line(from, to, NotebookPieces.PEN, 4.0, true)
+	var gaps := (HEAT_MOST - 1) / 5
+	@warning_ignore("integer_division")
+	return LOOK.service_pad.x + (i + i / 5 + 0.5) * (size.x - LOOK.service_pad.x * 2.0) / (HEAT_MOST + gaps)
+
+
+## A stroke for every point of Heat, five and five; those the service takes are struck out by the pen.
+func _strokes() -> void:
+	var top := LOOK.service_pad.y
+	var foot := size.y - LOOK.service_pad.y - LOOK.service_foot
+	var step := stroke_x(1) - stroke_x(0)
+	for i in mini(_now, HEAT_MOST):
+		draw_line(Vector2(stroke_x(i) + 1.0, top), Vector2(stroke_x(i) - 1.0, foot), Palette.HEAT_FLAGGED, step * LOOK.service_stroke, true)
+	if _now > 0:
+		draw_line(Vector2(stroke_x(maxi(0, _now - _change)) - step * 2.0, foot - 2.0), Vector2(stroke_x(_now - 1) + step * 2.0, top + 2.0), NotebookPieces.PEN, 4.0, true)
+	draw_line(Vector2(LOOK.service_pad.x, foot + 3.0), Vector2(size.x - LOOK.service_pad.x, foot + 2.0), NotebookPieces.PEN, 2.0, true)
+	if _raid > 0:
+		var x := (stroke_x(_raid - 1) + stroke_x(_raid)) * 0.5
+		draw_line(Vector2(x + 1.0, top - 8.0), Vector2(x - 1.0, foot + 6.0), NotebookPieces.PEN, 3.5, true)
+		var words := CityHeatLine.RAID_AT % _raid
+		var wide := Palette.hand().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.rule_px).x
+		draw_string(Palette.hand(), Vector2(clampf(x - wide * 0.5, LOOK.service_pad.x, size.x - LOOK.service_pad.x - wide), size.y - LOOK.service_pad.y * 0.4), words, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.rule_px, NotebookPieces.PEN)

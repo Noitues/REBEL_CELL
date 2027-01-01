@@ -382,6 +382,7 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var ticket_gap := Vector2(14, 12)
 @export var ticket_px := 18
 @export var ticket_small := 15
+@export var ticket_more := 22
 @export var ticket_tilts: Array[float] = [-1.6, 1.2, -0.7, 1.9, -2.1, 0.6]
 @export var ticket_paper: Color
 @export var ticket_stub: Color
