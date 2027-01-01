@@ -62,7 +62,7 @@ func frame(s: RaidBState, events: Array[Dictionary] = [], did: String = "") -> D
 	var ours := _ours(s)
 	var f := {
 		"phase": PHASES[s.phase], "round": s.round, "step": s.steps, "evidence": s.evidence, "did": did,
-		"stock": {"roadblocks": RaidBPlacing.left(s), "traps": s.kit.duplicate()},
+		"stock": RaidBCrew.in_hand(s),
 		"groups_known": _groups_known(s), "routes": _routes(s), "units": s.units.map(_unit.bind(s)),
 		"roadblocks": Array(s.blocks), "traps": s.traps.map(_trap),
 		"used": Array(s.used), "wrecks": Array(s.wrecks), "containers": Array(s.shut),
@@ -75,6 +75,8 @@ func frame(s: RaidBState, events: Array[Dictionary] = [], did: String = "") -> D
 		"used_up": {"roadblock": run and not RaidBPlacing.has_one(s), "trap": run and not RaidBLaying.has_one(s)},
 		"fell": s.goals.map(func(g: RaidBGoal) -> int: return 1 if g.fell else 0), "combos": _combos(s, events), "result": _result(s),
 	}
+	if s.phase == Phase.CREW:
+		f["would"] = _would(s, ours)
 	if by_hand:
 		f.merge(RaidBHand.of(s))
 	_add_events(s, events, f)
@@ -196,6 +198,26 @@ static func _open_streets(s: RaidBState) -> Array:
 
 static func _reaches(s: RaidBState) -> Array:
 	return RaidBWatch.all(s).map(func(w: RaidBStop) -> Dictionary: return {["trap", "feature", "yard"][w.use.what] if w.use != null else "trap": w.use.number if w.use != null else w.corner, "us": Array(w.units)})
+
+
+## What would be in hand with somebody of us at another post, as it comes out when they are sent there: {call sign: {site: stock}}, only where it is not
+## what is in hand now.
+static func _would(s: RaidBState, ours: Array) -> Dictionary:
+	var out := {}
+	var now := RaidBCrew.in_hand(s)
+	for q in s.crew:
+		var there := {}
+		for p in s.posts:
+			if s.at.get(q.sign, NONE) == p.district:
+				continue
+			var then := s.copy()
+			if RaidBCrew.post(then, p.district, q.sign) == "":
+				var stock := RaidBCrew.in_hand(then)
+				if stock != now:
+					there[str(ours.find(p.district))] = stock
+		if not there.is_empty():
+			out[q.sign] = there
+	return out
 
 
 ## The question when they stand at a site: who may stay, what it burns, and whether they are caught in any case.

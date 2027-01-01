@@ -7,8 +7,9 @@ const NOT_NOW := "Not now."
 const Phase := RaidBState.Phase
 
 
-## Puts together what the raid begins with, from who is where. Done again whenever a post changes, before anything is placed.
-static func outfit(s: RaidBState) -> void:
+## Puts together what the raid begins with, from who is where. Done again whenever a post changes, before anything is placed. `told`: as the player is told
+## it while posts still change (`in_hand`).
+static func outfit(s: RaidBState, told: bool = false) -> void:
 	RaidBTalents.settle(s)
 	s.kit = {}
 	for k in RaidBState.TRAPS:
@@ -30,7 +31,7 @@ static func outfit(s: RaidBState) -> void:
 	for q in s.crew:
 		var i := place_of(s, q) if last else 0
 		# somebody away at a post of their own brings nothing, once posts are settled
-		if i < 0 and s.phase != Phase.CREW:
+		if i < 0 and (s.phase != Phase.CREW or told and s.at.has(q.sign)):
 			continue
 		for k in q.traps:
 			_add(s, k, q.sign, i if last else -1)
@@ -62,6 +63,15 @@ static func outfit(s: RaidBState) -> void:
 			s.hand_blocks += s.rules.holder_blocks
 		if holder.kind == "HACKER":
 			_add(s, "ORDERS", holder.sign, -1)
+
+
+## How many pieces are in hand, as the player is told: {roadblocks, traps: {kind: how many}}. While posts still change, whoever has gone to a post away from
+## the places they come for brings nothing any more, as it will be once posts are settled; who has no post yet may still bring all they have.
+static func in_hand(s: RaidBState) -> Dictionary:
+	if s.phase == Phase.CREW and s.is_last():
+		s = s.copy()
+		outfit(s, true)
+	return {"roadblocks": RaidBPlacing.left(s), "traps": s.kit.duplicate()}
 
 
 ## What every planning brings on top of what is still in hand.

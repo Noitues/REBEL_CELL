@@ -166,9 +166,11 @@ static func _ahead(s: RaidBState) -> Dictionary:
 	return {"at": at, "eta": p.eta, "falls": p.falls, "val": p.value, "burns": RaidBAhead.burn_time(s)}
 
 
-## What the board draws, numbers with a point as thousandths; the known combos belong to the campaign.
+## What the board draws, numbers with a point as thousandths; the known combos belong to the campaign, and what would be in hand
+## after a post (test_raid_last_hand) is ours alone.
 static func board(o: Dictionary) -> Dictionary:
 	o.erase("known")
+	o.erase("would")
 	return plain(_fine(o))
 
 

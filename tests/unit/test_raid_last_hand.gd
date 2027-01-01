@@ -78,3 +78,49 @@ func test_a_roadblock_seals_or_not_whichever_way_it_is_asked() -> void:
 				more.sort()
 				s.blocks = more
 	assert_gt(sealing, 0, "some of them do seal it")
+
+
+## Before anybody is posted, and after each one: what the board says would be in hand with somebody at a post is what is in hand once they are there. It is
+## said only where something changes.
+func test_what_a_post_would_change_in_hand_is_what_it_changes() -> void:
+	var s := _fresh()
+	var changes := 0
+	for site: int in [0, 1, 2, 4, 5]:
+		var f := RaidBPicture.new().frame(s)
+		if f["phase"] != "crew":
+			break
+		for q in s.crew:
+			for p in s.posts.size():
+				var then := s.copy()
+				if s.at.get(q.sign, -1) == s.posts[p].district or RaidBCrew.post(then, s.posts[p].district, q.sign) != "":
+					continue
+				var told: Dictionary = (f["would"].get(q.sign, {}) as Dictionary).get(str(_site(s, p)), f["stock"])
+				assert_eq(told, RaidBPicture.new().frame(then)["stock"], "%s at %d" % [q.sign, p])
+				changes += 1 if told != f["stock"] else 0
+		var next: RaidBPerson = s.crew.filter(func(q: RaidBPerson) -> bool: return not s.at.has(q.sign))[0]
+		assert_eq(RaidBCrew.post(s, s.posts[site].district, next.sign), "")
+	assert_gt(changes, 0)
+
+
+## Whoever is sent away from the three places takes their traps along at that moment, not when the last one is posted.
+func test_who_goes_far_away_brings_nothing_from_then_on() -> void:
+	var s := _fresh()
+	for i in 3:
+		RaidBCrew.post(s, s.posts[i].district, s.crew[i].sign)
+	var had: Dictionary = RaidBPicture.new().frame(s)["stock"]
+	RaidBCrew.post(s, s.posts[4].district, s.crew[3].sign)
+	assert_eq(s.phase, RaidBState.Phase.CREW, "one is left")
+	var has: Dictionary = RaidBPicture.new().frame(s)["stock"]
+	for kind in RaidBState.TRAPS:
+		assert_eq(int(has["traps"][kind]), int(had["traps"][kind]) - Array(s.crew[3].traps).count(kind), kind)
+	assert_gt(s.crew[3].traps.size(), 0)
+
+
+func _fresh() -> RaidBState:
+	var judge := RaidBJudge.new()
+	return RaidB.open(judge.order_of(JSON.parse_string(FileAccess.get_file_as_string(RAID))), judge.ground, RULES).state
+
+
+## Which of our sites on the board post `p` is.
+func _site(s: RaidBState, p: int) -> int:
+	return ([s.order.world.home] + Array(s.order.held)).find(s.posts[p].district)
