@@ -22643,7 +22643,8 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
   FROM <the place somebody would have to stand at>, with a thin yellow line from there; no run starts. That place is the rules' own neighbour of it, of several the first by
   id. Where only lost ground lies beside it, that is named: it has to be won back first. The long TOO FAR FROM ... stays only for one person who cannot go to a place others can.
 - No place lies under the photos, the row over them or the raid's verb: the map is moved, and if that is not enough made wider (`clear_*` in the city's look data).
-- MOVE IN and BACK TO hang beside the place just won, whose name stands there; of eight sides the one that hides least. A raid that is due shows no ring, no name and no dark before the answer.
+- MOVE IN and BACK TO hang beside the place just won, whose name stands there; of eight sides the one that hides least. A raid that is due shows no ring, no name and no dark before the answer, and is
+  no news of the run any more (it was told before the question until now); what opened with the run still stays untold until that raid is over.
 - The last raid: before DEFEND all three places have the red ring, HQ's the largest, and a thin dashed line each, apart from each other, never over our HQ or a name. After it the
   same lines stay instead of three broad arrows, and the order on the map reads as the board's (RAID ORDER, then all three, HQ last). The lines are the map's own sketch along
   the streets: only start and ends are the rules'. A raid on one place keeps its broad arrow. A name their line would cross stands over the ring instead of under it.

@@ -20,6 +20,8 @@ var powers_lost: Array[int] = []
 var heat: int = 0
 ## A raid has been drawn and has not been played.
 var raid_due: bool = false
+## It is not to be told yet: something is to be answered first. Of this moment only, and never kept.
+var raid_waits := false
 
 
 func copy() -> CityShown:

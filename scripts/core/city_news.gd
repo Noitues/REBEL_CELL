@@ -40,7 +40,7 @@ static func between(before: CityShown, now: CityShown, look: CityNewsLookData, r
 		item.to = now.heat
 		out.append(item)
 	if now.raid_due:
-		if not before.raid_due:
+		if not before.raid_due and not now.raid_waits:
 			out.append(CityNewsItem.new(CityNewsItem.Kind.RAID, look.raid))
 	else:
 		_next(out, before, now, look, rest_moves)

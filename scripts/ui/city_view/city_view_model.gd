@@ -196,7 +196,8 @@ func shown() -> CityShown:
 	out.tier = tier
 	out.choices = choices
 	out.heat = heat
-	out.raid_due = raid_shows()
+	out.raid_due = not raid.is_empty()
+	out.raid_waits = raid.get("waits", false)
 	return out
 
 

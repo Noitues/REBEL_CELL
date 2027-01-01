@@ -153,14 +153,15 @@ func test_their_hq_opens_with_the_last_hack() -> void:
 	assert_eq(_kinds(t).has(CityNewsItem.Kind.HQ_OPEN), t.after.raid.is_empty())
 
 
-func test_a_raid_is_told_before_it_is_asked_where_they_stay_and_goes_where_it_was_shown() -> void:
+## The ring of a raid waits until it is answered where the runner stays (docs/DECISIONS.md, 2027-01-01, later game); what opens stays untold until it is over.
+func test_a_raid_that_is_due_is_no_news_before_it_is_answered_where_they_stay_and_goes_where_it_will() -> void:
 	for stay in ["yes", "no"]:
 		before_each()
 		_g.c.heat = _g.K.lv(_g.cr.heat_mark_levers[0]) - 1
 		var t := _won("A1").turn(_places)
 		assert_false(_g.c.adv.is_empty())
 		assert_false(t.after.raid.is_empty())
-		assert_true(CityNewsItem.Kind.RAID in _kinds(t))
+		assert_false(CityNewsItem.Kind.RAID in _kinds(t))
 		assert_false(CityNewsItem.Kind.TIER in _kinds(t))
 		assert_true(bool(_g.move("advance:" + stay)["ok"]))
 		assert_eq(_g.c.screen, BCampaignState.SCREEN_BRIEF)
