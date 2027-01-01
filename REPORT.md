@@ -1,5 +1,22 @@
 # Report: city (newest first)
 
+# FOR 33: 2e394c8d9 (hub 32 merged, four small things)
+
+Stills in `films/pairs/*_after.jpg`, 1920x1080 (before = 491340e54).
+
+1. **HQ hurt:** marker inside our border, below the fire, short line, off the pink, larger than the yellow discs. It assumes that the quarter south of home is ours; if it is not, the marker hangs over nobody's ground there.
+2. **Our gold:** the two darker steps are farther apart, same hue.
+3. **Free city:** single dim lights between the neon groups; the groups are less solid; no violet within 1900 m of home.
+4. **Words:** about a third smaller, dimmer, standing along the roofs, slanted with the houses.
+
+**Merge of 9cb1183fc:** one conflict, `city_view_signs.gd` (your words without `tr()`, my place of SOLACE HQ); both kept.
+
+**Found after the merge, fixed:** our HQ's green chevrons lay over the new sheet UPGRADES // PICK 1 OF 3. They are hidden while the sheet is there (`b_city_page.gd`, two lines, with a test). The lab scene of the five states now takes none of the offers, else the sheet covers the map.
+
+**Tests:** 38 scripts chosen by the change against hub 32: 387 tests, 0 failing. Before the merge, 75 scripts against the older hub: 727 tests, 0 failing. Please do not take c9c464c49: I pushed it with my own new test failing; 2e394c8d9 mends that. My new tests set up their state, no seeds searched, no bot. Fast tier and full suite: not run.
+
+**Next:** the three short films (a new place joining, SOLACE falling, the end of a campaign).
+
 # ONE WINDOW-GOLD, LAST ROUND: 491340e54
 
 Your six points on top of d0f1a5f2d. Pairs in `films/pairs/`, 1920x1080, no captions, before = d0f1a5f2d. You asked for HQ HURT and LATE; the other three states are there too. For HQ HURT also `4_hq_hurt_before_2c3e772d8.jpg`, the older picture.
