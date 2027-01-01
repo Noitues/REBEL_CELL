@@ -1,5 +1,36 @@
 # Reports of the raid-clock helper, newest first
 
+## After 33: two real flashes found and mended, finished at `0e4c89d37`; and what will stand under each name
+
+**`0e4c89d37`** = `b3c8f83d5` plus two commits. Whole raid set on it: 717 tests, 0 failing, 1 pending. It changes only MUTINY and MARKET DAY. Whether `end` takes it into the joined state now or with 34 is your call; if not, MUTINY flickers in 33.
+
+**Measured with hold's measure** (`add5c252b`, 24 pictures a second, first length, light, limit 25 %; red is at most 0.1 %):
+
+| Combo | `b3c8f83d5` | `0e4c89d37` |
+|---|---|---|
+| CRUSH | 16.4 % | not changed |
+| ROADBLOCK FOR GOOD | 0.2 % | not changed |
+| WIPEOUT | 11.3 % | not changed |
+| SPILL | 5.5 % | not changed |
+| BLIND PANIC | 9.2 % | not changed |
+| MUTINY | **26.0 %** | 4.1 % |
+| MARKET DAY | **29.3 %** | 16.1 % |
+
+- MUTINY: a real flicker in every picture. The recoil went on shaking the beam under the name, and new sparks kept coming. Also an older bug: a shard of the shield that had landed jumped between two positions every second picture. It has a test now, which fails without the mend.
+- MARKET DAY: the camera move past the wide stripes. The move is shorter and the carts' cloth is duller. The stall's white flash was not the cause, so it stays. The pair 11 on this branch is the new state, so it differs from `b3c8f83d5`; 09 too.
+- The later lengths are not measured.
+
+**For 34, what stands under the name** (the flash is over by then; only what it did is lit):
+1. CRUSH: the container's lower edge bent in over the commander's buckled back, foam pushed up in a bank right behind it.
+2. ROADBLOCK FOR GOOD: the container ON the folded bonnet, the truck's tail up, dust pressed out flat to both sides from under it.
+3. WIPEOUT: the front wheel in the foam up to its axle, a crown of thrown foam standing round it, no spark.
+4. SPILL: the bike lying free in sight, the awning torn open above it, crates and goods in the air round it.
+5. BLIND PANIC: a scorched hole with a glowing rim in the back of the one that bows, the other one shrinking back with its gun dropping, the houses dark.
+6. MUTINY: a burnt, dented spot on the commander's flank, clear of its own gun, the other one's gun still pointing at it.
+7. MARKET DAY: the cable tight as a rod from cart to leg, the brightest thing there, the leg pulled straight; the loose strings nearly dark.
+
+I take splash, sparks and dust from hold. I begin when you name the joined hash.
+
 ## Batch 33: all seven of mine with the contact held, finished at `b3c8f83d5`
 
 **Take `b3c8f83d5`** (it holds `64b87dbeb`). The whole raid set ran once, on the commit before it (`aea1fd2cb`): 716 tests, **1 failing**, 1 pending. The one that failed was my own BLIND PANIC test ("one short shot, no stream of fire"). The last commit mends it and touches only BLIND PANIC, its numbers and that test. After it I ran `test_raid_voice` (35 of 35) and `test_raid_board_event` (24 of 24). I did not run the whole set again on `b3c8f83d5`.
