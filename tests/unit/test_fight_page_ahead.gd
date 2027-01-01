@@ -47,6 +47,16 @@ func _told(page: FwFightScreen) -> PackedStringArray:
 	return out
 
 
+## The width of every mark on the ring.
+func _pen(page: FwFightScreen) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for n: Node in page.view.wheel.find_children("*", "", true, false):
+		if n is GreasePencilMark:
+			out.append((n as GreasePencilMark).width())
+	assert_gt(out.size(), 0)
+	return out
+
+
 func _same(page: FwFightScreen, other: FwFightScreen) -> void:
 	var a := _told(page)
 	var b := _told(other)
@@ -78,6 +88,7 @@ func test_taken_it_is_the_page_that_is_made_at_once() -> void:
 	await wait_process_frames(2)
 	_same(page, other)
 	assert_eq(str(page.view.wheel.state), str(other.view.wheel.state), "the same ring")
+	assert_eq(_pen(page), _pen(other), "drawn with the same pen")
 	assert_eq(page.modulate.a, 1.0)
 	assert_true(page.can_process())
 	assert_eq(_body.mouse_filter, Control.MOUSE_FILTER_STOP)

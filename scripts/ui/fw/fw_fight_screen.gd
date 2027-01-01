@@ -97,7 +97,7 @@ func bind_ring(state: FwState, content: FwContent) -> void:
 	controller.state = state
 	controller.changed.connect(refresh)
 	_wheel_stamp = JSON.stringify(FwFight.digest(state))
-	view.show_wheel(controller.model())
+	view.show_first_wheel(controller.model())
 
 
 ## The page that was made ahead is shown now.

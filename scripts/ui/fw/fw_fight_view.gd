@@ -393,6 +393,14 @@ func show_wheel(model: Dictionary) -> void:
 	overlay.r1 = float(g.get("R1", 372))
 
 
+## `show_wheel` for a page that is already fitted to the window but not shown yet. The pen takes its width from the scale it is laid at, and the first ring of a
+## fight is laid before the page is fitted: here too, or its arrows would be thinner.
+func show_first_wheel(model: Dictionary) -> void:
+	frame.scale = Vector2.ONE
+	show_wheel(model)
+	_fit()
+
+
 ## FWB8 Call Down: plays one SEND IT (the controller's FwSenditPlayback); input is locked until it lands (one press lands it at once).
 func play_send_it(pb: FwSenditPlayback) -> void:
 	overlay.legal_pos.clear()
