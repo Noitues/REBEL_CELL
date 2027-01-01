@@ -1,5 +1,36 @@
 # World: reports (newest first)
 
+## c8a2fc852 - FINISHED, but please read "the catch": the start shows the city first and reads the game on a thread (2027-01-01)
+
+On batch 32 (9cb1183fc). New main scene `scenes/b/start.tscn`. Measured in the exported game, in this container **without a card**, second start:
+
+| milliseconds after the program began | old start | new start |
+|---|---|---|
+| lines of script before the first picture | 247,000 | **37,000** |
+| the living city is seen | 9,600 to 9,800 | **4,000 to 4,100** |
+| the title's words, so the first possible press | 9,600 to 9,800 | **17,300 to 17,500** |
+| the same on OpenGL: city / words | 7,900 / 7,900 | 2,600 / 10,600 |
+
+**The catch: here the words come later.** The software card takes the processor the reading needs. A real card should not do that (three busy programs beside it slow
+the reading just as much; read at once it takes 4.6 to 4.9 s), but I cannot measure it. If it stays so on the designer's machine, the change is not worth it as it is.
+
+**Question to you: may the designer start the exported game four times?** Twice as it is, twice with `-- --at-once` (the old way). Each start leaves a line in
+`user://start_times.txt`; those four lines decide. To take only the new start back: `run/main_scene` in project.godot to `res://scenes/b/b_game.tscn`; the cuts can stay.
+
+**Your goal of 2.5 s after the first line** is not reached here on Vulkan (3.6), on OpenGL it is (2.3).
+
+- **The cuts** (more than 14 in the end): Settings, Fx, RunManager, the World and the title ask for the rest by name. New small files: `ScriptKind`, `ExitJobs`, `OpenModals`,
+  `RaidBoardShaders`, `CityLuck`, `BSlotFiles`. The rule and why: TECH_SPEC, "The start". `test_start_is_small` fails above 45,000 lines and names the way a class came in.
+- **For everybody:** `World.street`, `.raid`, `.hall` are `Node3D` by type now: `var plan: WorldStreetPlan = world.street.plan`, not `:=`. All 2,479 scripts here parse; a branch that
+  is still out may need this in a line or two.
+- **Others' files, technical only:** rooms (one type in `world_route_rig`), walls / cityraid (`raid_board_stage`, `_effects`: constants moved), run end (types in `end_world`).
+- The content (1,817 files) is read after the title's city, no longer before it.
+- The handover is not seen: 0.14 of 255 between the last picture before and the first after.
+- Window closed while it reads: it goes at once, the program ends when the reading has. Jumps, `--boss1` and the playtest bridge skip the new start.
+
+**Checked:** the fast tier, 498 scripts, 496 pass. `test_city_pg2` and `test_playtest_tools` fail, and fail the same way on untouched 9cb1183fc in this container. They ran in
+pieces: one process over 190 scripts grew past 6 GB and was killed; I did not look whether that is old. **Not checked:** the full tier, `whole_loop`, a Windows export, a real card.
+
 ## City's 2c3e772d8 tried on top of 267494eda: the start picture still fits (2026-12-31)
 
 Tried in a copy, nothing new on my branch: 2c3e772d8 merges with 267494eda without a conflict. `splash_shot --check`: 0.45 of 255 apart, 2.0 are allowed. So if that is
