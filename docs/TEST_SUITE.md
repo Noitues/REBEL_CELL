@@ -51,7 +51,12 @@ nearly the same, not always (what is loaded beside the game takes its own time),
 - What it does not see: whether a picture is right, and what only the keyboard does. Most fights are won for it after three turns (`--helped`), since chance does not win many.
 - A new board that finds its places itself (no buttons) has to be told to `MouseEyes`, else nothing on it is ever pressed.
 
-The short version is a test: `tests/integration/test_play_by_mouse.gd` (one run left and continued, one raid; tier full).
+- `--seams all` (or names, see `MouseSeam`) sets a state up by moves (`dev:hq:1`, `dev:crew:3`) and by the raid's evidence (8 = won, 150 = lost), and only the way from it is
+  played: a raid won, lost, left in its phases, the HQ falls, the last site, the campaign won. NOT THERE says that it did not come out where it has to.
+  `--seams whole` is one campaign through all doors with won fights. `--pictures` keeps a picture of each press (with `--window`).
+- A save made under `--seams` replays only with the same evidence: it cannot be looked at outside of them.
+
+The short version is a test: `tests/integration/test_play_by_mouse.gd` (every seam, three at a time; tier full).
 
 ## Windowed checks (quiet)
 

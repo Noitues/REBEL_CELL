@@ -1946,7 +1946,7 @@
 			"tier": "fast"
 		},
 		"res://tests/integration/test_play_by_mouse.gd": {
-			"seconds": 195.0,
+			"seconds": 150.0,
 			"tier": "full"
 		},
 		"res://tests/unit/test_raid_backfire_leaves.gd": {
