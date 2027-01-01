@@ -22604,3 +22604,6 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - CONTINUE after a fight is NEXT, in the 66 px of a page's act.
 - The shop: LEAVE is a white sticker like every way out, not a rainbow; the open deck's CLOSE is BACK, white. The clerk's paper is written at 22.5 px, at least 21. RUN HEALTH is INTEGRITY.
 - A price that is too high is grey and never struck, on every tag (implants too).
+
+## 2027-01-01: Can a raid get stuck? No (group end)
+- A played campaign stopped in a raid because the tool that played it gave up when everybody was posted and nobody was at the site they come for. A player posts somebody there and goes on; with everybody tied to other sites the raid begins without a holder. Both are played with the real mouse in `test_raid_by_hand`.
