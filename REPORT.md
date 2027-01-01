@@ -1,3 +1,10 @@
+# The red disc on the road is gone: 384e90a1e (on 94e224006)
+
+It was the light of the machine's own sign: two hard round steps of red over a round dark wet patch. Down in the street both are gone. A machine now has a torn, soft, plain dark shadow; without one the troopers seemed to float. Still, through the World: `last/world_no_red_disc.png`. One shader: `raid_pool.gdshader`.
+**Left as it was:** from above, on the map, a sign still has its faint red glow round it. Say so if that should go too.
+**Tests:** first_uses, raid_parts, world, raid_hold, raid_above: see the last line of this entry. Not the full suite.
+run_tests: 98 tests, 0 failing, 0 pending, wall 422s
+
 # Cut-down house through the WORLD: looked at, one mend: 94e224006 (on b348d7921)
 
 - **Right with your mend:** tube, awning and cut edge sit together, in ROADBLOCK FOR GOOD and BOOMERANG. Stills: `last/world_roadblock.png` (taken on b348d7921), `last/world_boomerang.png`.
