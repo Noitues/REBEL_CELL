@@ -1,5 +1,26 @@
 # Reports of group "end", newest first
 
+## 627a199cb: FINISHED, the papers at the won and the lost end, on hub 33 (4e4bc53d4)
+
+Eight campaigns were played by the rules with the **real city raids in them** (the quick bot skips those), and every line of their file was put beside what the rules say. Campaign 3 stopped in a raid my tool did not finish, so seven count: five won, two lost.
+
+**Two things were not true. Both are mended:**
+
+| It said | Why it was wrong | Now |
+|---|---|---|
+| A living runner DECEASED; the one who was really lost was missing (both lost campaigns) | the crew book took every loss for the one on the last run, but a raid can catch somebody else | the book goes by the call sign |
+| DECEASED for somebody caught in a raid, and "AT LARGE" under the photo of somebody they have | the rules say "caught: gone for good"; the photo knew only alive or dead | CAPTURED on the sheet and under the photo |
+
+The first also touched the page of those who are gone before the file (`EndCampaign.lost`); it is right now, too. They still count in "of the crew lost".
+
+True as they were: netruns and who ran them, raids with heat, evidence and what our HQ lost, hacks, sites held and taken, HQ, heat and its marks, class, level, posts, how it was closed.
+
+- Stills `papers_won_33.jpg`, `papers_lost_33.jpg`, films `papers_won_33.mp4`, `papers_lost_33.mp4` (2 pictures a second, for reading; made just before hub 33 came in). The won film comes from the quick bot, so its file says "raids none".
+- **Changed outside my files:** `scripts/state/b_crew_book.gd` (no rule, not in the digest), `scripts/ui/b/b_end_page.gd` (one line).
+- **Tests on 627a199cb:** test_end_campaign 12 (one new), test_b_campaign_end 7, test_hq_edges 15, test_end_to_title 4, test_run_end_stage 9, test_b_run_end_at_site 8, test_suite_integrity 8. Before the merge: test_b7_end_screen 15, test_raid_b_campaign 12, test_panels_pages 11. All pass. No wide run.
+
+Now: what jerks while walking in the street.
+
 ## FINISHED, take it for 33: `eb87ef0fc` on `claude/helper-end`
 
 Hub 1ed323f75 + answer 0b18b513f + hold add5c252b + clock 0e4c89d37 + walls 7284e792e + the cut in the processor's work. answer, clock, walls and hold can start their next round on it.
