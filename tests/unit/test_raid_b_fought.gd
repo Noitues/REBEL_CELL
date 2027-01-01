@@ -170,3 +170,22 @@ func test_what_was_worked_out_for_other_moves_does_not_count() -> void:
 	var plain := _campaign()
 	plain.move(_as_move(played[1]))
 	assert_eq(_told(_g), _told(plain))
+
+
+func test_to_quit_while_it_is_worked_out_loses_nothing() -> void:
+	var played := _played()
+	_g.raid_left = {"moves": JSON.stringify(played[1]), "asked": false}
+	var saved := BCampaignSave.to_text(BCampaignSave.save(_g))
+	RaidBFought.look_ahead(_g, RaidBFought.moves_of(JSON.stringify(played[1])))
+	assert_eq(BCampaignSave.to_text(BCampaignSave.save(_g)), saved, "what is being worked out is in no save, and decides nothing yet")
+	assert_true(_reads.waiting(_g, _last) != null, "the raid still waits")
+	var ahead: WeakRef = weakref(_g.raid_beside)
+	assert_true((ahead.get_ref() as RaidBAside).is_busy())
+	_g = null  # the game is left in the middle of it
+	assert_null(ahead.get_ref(), "nothing of it stays behind")
+	var left: Dictionary = (BCampaignSave.from_text(saved) as Dictionary)["raid_left"]
+	var again := _campaign()
+	assert_true(again.move("%s:%s" % [RaidBFought.MOVE, left["moves"]])["ok"], "what was kept is the whole raid")
+	var plain := _campaign()
+	plain.move(_as_move(played[1]))
+	assert_eq(_told(again), _told(plain))
