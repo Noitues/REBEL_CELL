@@ -75,6 +75,8 @@ const IMP_CHIP := 116.0
 const IMP_ROW_H := 196.0
 ## One implant alone has its note beside it, so wide: the page stays low.
 const IMP_NOTE_W := 190.0
+## So much further right its note lies, so that the ring round a chosen implant crosses no word.
+const IMP_NOTE_CLEAR := 26.0
 ## PTD1 RW14: the grease-pen OR between the implant options (its height as a share of the chip, its pen step).
 const IMP_OR_DY := 0.35
 const IMP_OR_STEP := 22
@@ -1486,6 +1488,9 @@ func _implant_chip(id: String, px: float, on: bool, beside: float = 0.0) -> Butt
 	b.tooltip_text = carrier_line(id)
 	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, beside, beside > 0.0, 0.0, true, 0.0,
 		true)  # PTD1 RW14: a brief note, sized to its text
+	var note := face.get_node_or_null(ImplantChipDress.POST_NAME) as Control
+	if note != null and beside > 0.0:
+		note.position.x += IMP_NOTE_CLEAR
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
 		face.queue_redraw())

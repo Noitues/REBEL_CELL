@@ -337,7 +337,8 @@ func test_the_word_target_leaves_a_shut_window_too_where_it_can() -> void:
 	assert_gt(shut.size(), 0, "one is in sight, else this proves nothing")
 	var mark := Rect2(shut[0].get_center() - Vector2(40, 20), Vector2(80, 40))
 	var by := ink._clear_of_rooms(mark, true)
-	assert_false(shut.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
+	assert_false(shut.any(func(b: Rect2) -> bool: return b.grow(-mark.size.x * StreetRouteOverlay.SHUT_EDGE).intersects(Rect2(mark.position + by, mark.size))))
+	assert_lte(absf(by.y), mark.size.y * 0.25 * StreetRouteOverlay.SHUT_TRIES * 0.5, "and stays near")
 
 
 func test_the_street_rises_until_the_rooms_on_offer_are_below_the_signs_at_the_top() -> void:

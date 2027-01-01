@@ -21,6 +21,9 @@ const HIDE_STEP_PX := 4.0
 const TARGET_WORD_PAD := 0.15
 ## Places tried along the edge of the frame for an arrow that would lie on a room.
 const ARROW_TRIES := 41
+## A shut window is left for a place this near (tries), and not for an edge of it under so much of the word (share of its width).
+const SHUT_TRIES := 21
+const SHUT_EDGE := 0.15
 ## Kept free between the arrow and a room, px.
 const ARROW_AIR := 8.0
 ## Kept free beside it for the word that says what it is (`RoomWords`), px.
@@ -940,24 +943,26 @@ func _lay_arrow(tid: String, kk: float) -> void:
 
 
 ## How far the arrow with its word (`mark`) moves along its edge of the frame, up and down or (`upright` false) sideways, to lie on no room one can choose
-## and, where there is such a place, on no lit board either: the shortest way, up or left first; zero when there is no free place.
+## and, where there is such a place, on no lit board either, nor, close by, on a shut window: the shortest way, up or left first; zero when there is no free place.
 func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 	var rooms: Array[Rect2] = []
 	for id: String in state["options"]:
 		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k() if said.is_empty() else 0.0))
 	rooms.append_array(said)
 	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
-	var boards: Array[Rect2] = []  # and the windows nobody can go to now
+	var boards: Array[Rect2] = []
+	var shut: Array[Rect2] = []  # the windows nobody can go to now: a word may reach over their edge
 	for id: String in data.rooms():
 		var window := rig.room_box_px(id)
 		if not (state["options"] as Array).has(id) and window.has_area() and window.position.is_finite():
-			boards.append(window)
+			shut.append(window.grow(-mark.size.x * SHUT_EDGE))
 	for from: Callable in [covers, signs]:
 		if from.is_valid():
 			for board: PackedVector2Array in from.call():
 				boards.append(_box_of(board))
-	for taken: Array[Rect2] in ([rooms + boards, rooms] as Array[Array]):
-		for i in ARROW_TRIES:
+	for q: Array in [[rooms + boards + shut, SHUT_TRIES], [rooms + boards, ARROW_TRIES], [rooms, ARROW_TRIES]]:
+		var taken: Array[Rect2] = q[0]
+		for i in int(q[1]):
 			var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
 			var there := Rect2(mark.position + by, mark.size)
 			if (i == 0 or usable.encloses(there)) and not taken.any(func(b: Rect2) -> bool: return b.intersects(there)):
