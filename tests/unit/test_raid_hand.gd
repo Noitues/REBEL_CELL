@@ -98,7 +98,7 @@ func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_car
 	view.marks._process(0.06)
 	assert_ne(view.marks.route._lines[0]["way"], way, "it breaks as the bar lands")
 	var wrong := view.marks.route._pixels(way)
-	var ends := view.marks.route._broken(wrong)
+	var ends := view.marks.route._torn(wrong)
 	assert_eq(ends.size(), 2, "at the bar")
 	for end in ends:
 		assert_gt(end[0].distance_to(view.marks.route.cut["at"]), view.look.barrier_px * 0.3 * view.marks.k(), "nothing red runs through it")
@@ -420,3 +420,11 @@ func test_a_roadblock_comes_down_with_weight_and_leaves_nothing() -> void:
 	view._process(0.7)
 	view.show_frame(6)
 	assert_true(slam._rams().nudges.is_empty(), "the next thing is done: this one is over")
+
+
+## A line that runs through the block falls in two, one beside it stays whole.
+func test_a_line_breaks_only_where_the_block_came_down() -> void:
+	var route := _view("hand", 4).marks.route
+	route.cut = {"at": Vector2(100, 0), "gap": 10.0, "kick": 4.0, "stays": 0.3}
+	assert_eq(route._torn(PackedVector2Array([Vector2(0, 0), Vector2(200, 0)])).size(), 2)
+	assert_eq(route._torn(PackedVector2Array([Vector2(0, 300), Vector2(200, 300)])).size(), 1)

@@ -189,7 +189,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			if cut.is_empty():
 				_lay(pencil, "route%d_old" % i, [wrong] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
 			else:
-				var ends := _broken(wrong)
+				var ends := _torn(wrong) if wrong.size() > 1 else ([] as Array[PackedVector2Array])  # the new way may leave nothing of the old one
 				for e in ends.size():
 					_lay(pencil, "route%d_end%d" % [i, e], [ends[e]] as Array[PackedVector2Array], i, 1.0, clampf((t - float(cut["stays"])) / look.route_wipe, 0.0, 1.0))
 	if _marks.stage.near() <= 0.5 and _next_in <= 0.0 and old.is_empty():
@@ -201,7 +201,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 
 
 ## `line` (px) as it lies when it is broken at `cut`: its two ends, each from the break on, sprung aside.
-func _broken(line: PackedVector2Array) -> Array[PackedVector2Array]:
+func _torn(line: PackedVector2Array) -> Array[PackedVector2Array]:
 	var at: Vector2 = cut["at"]
 	var gap := float(cut["gap"]) * _marks.k()
 	var long := PencilShapes.length_of(line)
