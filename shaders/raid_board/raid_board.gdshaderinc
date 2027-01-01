@@ -12,16 +12,17 @@ float rb_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-// A blackout that is still running: its edge is a hard line, and what it takes next flares up once.
+// A blackout that is still running: what it takes next flares up once.
 uniform float dark_runs = 0.0;
-// On the map a blackout takes whole blocks (a spot with w over 1.5): how large they are.
+// It takes whole blocks: how large they are on the map (a spot with w over 1.5), and from close, where a house goes as one (RaidBoardStage.set_light).
 uniform float dark_block = 3.0;
+uniform float dark_house = 1.0;
 
-// How far `p` is from the middle of blackout `i`, as its edge counts it.
+// How far `p` is from the middle of blackout `i`, as its edge counts it: all of a block is as far as its middle, and no two are quite in line.
 float rb_far(vec2 p, int i) {
-	if (dark_spots[i].w < 1.5) return distance(p, dark_spots[i].xy);
-	vec2 block = floor(p / dark_block);
-	return distance((block + 0.5) * dark_block, dark_spots[i].xy) + (rb_hash(block) - 0.5) * dark_block * 0.8;
+	float wide = dark_spots[i].w > 1.5 ? dark_block : dark_house;
+	vec2 block = floor(p / wide);
+	return distance((block + 0.5) * wide, dark_spots[i].xy) + (rb_hash(block) - 0.5) * wide * 0.8;
 }
 
 // Whether the pixel at `p` (FRAGCOORD.xy) of a thing that is `seen` (0 not at all, 1 whole) is left out: a fine grid that closes.
@@ -36,48 +37,47 @@ bool rb_unseen(vec2 p, float seen) {
 float rb_dark(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, min(dark_spots[i].w, 1.0) * (1.0 - smoothstep(dark_spots[i].z * mix(0.8, 0.985, dark_runs), dark_spots[i].z * mix(1.15, 1.0, dark_runs), rb_far(p, i))));
+		if (dark_spots[i].w > 0.0) d = max(d, min(dark_spots[i].w, 1.0) * step(rb_far(p, i), dark_spots[i].z));
 	}
 	return d;
 }
 
-// The same for lights in windows, which go out well past the streets it covers when seen from close.
-float rb_out(vec2 p, float low) {
+// The same for lights in windows, which flicker a little longer.
+float rb_out(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		float r = dark_spots[i].z * (1.0 + 0.08 * low);
-		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(rb_far(p, i) + (dark_spots[i].w > 1.5 ? 0.0 : 6.0 * rb_hash(floor(p / 5.0))), r));
+		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(rb_far(p, i), dark_spots[i].z));
 	}
 	return d;
 }
 
-// How much brighter (0 to 1, in hard steps) the street is right before a running dark, and the line where the light ends.
-vec2 rb_dark_edge(vec2 p) {
-	vec2 e = vec2(0.0);
+// Whether a running dark takes this block next: it flares up before that.
+float rb_dark_next(vec2 p) {
+	float e = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
 		if (dark_spots[i].w > 0.0) {
 			float far = rb_far(p, i) - dark_spots[i].z;
-			if (dark_spots[i].w > 1.5) e.x = max(e.x, step(0.0, far) * step(far, dark_block * 1.5)); // the whole block flares
-			else e = max(e, vec2(step(0.0, far) * (far < 3.0 ? 1.0 : (far < 7.0 ? 0.6 : (far < 12.0 ? 0.3 : 0.0))), step(abs(far), 0.16)));
+			e = max(e, step(0.0, far) * step(far, (dark_spots[i].w > 1.5 ? dark_block : dark_house) * 1.5));
 		}
 	}
 	return e * dark_runs;
 }
 
-float rb_dying(vec2 p) {
-	float d = 0.0;
+// On the map: whether this block stands right beside the dark, with all its lights on.
+float rb_dark_hem(vec2 p) {
+	float e = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) {
-			float far = rb_far(p, i) + 6.0 * rb_hash(floor(p / 5.0)) - dark_spots[i].z;
-			d = max(d, step(0.0, far) * step(far, 5.0));
+		if (dark_spots[i].w > 1.5) {
+			float far = rb_far(p, i) - dark_spots[i].z;
+			e = max(e, step(0.0, far) * step(far, dark_block));
 		}
 	}
-	return d * dark_runs;
+	return e * (1.0 - rb_dark(p));
 }
 
-// What is left without power: the night sky, blue.
+// What is left without power: the night sky, a little blue.
 vec3 rb_night(vec3 col, float dark) {
-	return mix(col, dot(col, vec3(0.3, 0.5, 0.2)) * vec3(0.62, 0.95, 1.75), dark * 0.7);
+	return mix(col, dot(col, vec3(0.3, 0.5, 0.2)) * vec3(0.72, 0.9, 1.2), dark * 0.85);
 }
 
 // The torches of units in a BLACKOUT: x, z and the way they shine. The street they fall on is lit, in three hard steps with a ragged edge.
@@ -95,7 +95,7 @@ float rb_torch(vec2 p) {
 		vec2 o = p - torches[i].xy;
 		float along = dot(o, d) / reach, side = abs(dot(o, vec2(-d.y, d.x))) / reach;
 		if (along < 0.03 || along > 1.0) continue;
-		float edge = min(1.1, side / (0.05 + along * 0.42)); // past its reach and beside it two negatives would make light
+		float edge = min(1.1, side / (0.03 + along * 0.27)); // past its reach and beside it two negatives would make light
 		most = max(most, strong * (1.0 - along) * (1.0 - edge * edge * 0.85));
 	}
 	most += (rb_hash(floor(p * 2.5)) - 0.5) * 0.012;

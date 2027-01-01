@@ -805,6 +805,7 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"dark_block", look.number(&"DARK_BLOCK") * look.metre)
+	_all(&"dark_house", look.number(&"DARK_HOUSE") * look.metre)
 	_all(&"dark_runs", float((f.get("dark", []) as Array).any(func(z: Dictionary) -> bool: return props.dark_told.has(int(z["at"])) and props.dark_front(int(z["at"])) < reach_of(z))))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
 	if not is_same(f, _used) and not f.is_empty():

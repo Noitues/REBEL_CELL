@@ -208,6 +208,21 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 		assert_eq(torches[i], i + 1, "one after another")
 
 
+func test_a_lamp_sits_on_the_head_and_shines_where_it_looks() -> void:
+	var view := _view("panic", 2)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(3)
+	var part := _dark(view)
+	while part._t == INF or part._t < part._takes + part._n(&"BLACK") + part._n(&"TORCH_ALL") + part._n(&"TORCH_ON"):
+		simulate(view, 1, 0.02)
+	var head := view.stage.figures.head_of(part._feels)
+	var near := INF
+	for lamp in part._lamps._lit:
+		near = minf(near, lamp.position.distance_to(head.origin))
+	assert_lt(near, view.look.body_high * view.stage.bulk * view.look.metre * 0.35, "no lamp beside it")
+	assert_gt(part._lamps._lit.filter(func(l: MeshInstance3D) -> bool: return l.visible).size(), 1, "more than one searches")
+
+
 func test_a_blackout_far_from_all_it_gets_is_told_on_the_map() -> void:
 	var view := _view("dark", 0)
 	view.event.force = RaidBoardEvent.Length.FIRST
