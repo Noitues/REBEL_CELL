@@ -284,7 +284,7 @@ func _raid_over(lost: bool) -> void:
 	round.view.signs.show()
 	_calls = true
 	if not lost:
-		raid.queue_free()
+		PutAway.of(raid)
 		raid = null
 		facts = _facts()
 		round.view.show_model(facts.model)
