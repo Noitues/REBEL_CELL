@@ -900,11 +900,11 @@ func _cell_pages() -> void:
 		if String(s.get("state", "")) == "claimed":
 			claimed += 1
 	var ry: float = PAGE_PAD.y + HEAD_H
-	ry = _line(rp, "SLAP STACK: %d stickers" % stack, ry)
+	ry = _line(rp, "SLAP STACK: %s" % Counted.of(stack, "sticker"), ry)
 	if not gs.old_raid_out:
-		ry = _line(rp, "ARMORY: %d weapons" % weapons, ry)
+		ry = _line(rp, "ARMORY: %s" % Counted.of(weapons, "weapon"), ry)
 	_cell_wide(rp, ry + 10.0)
-	var held := NotebookPieces.pen("TERRITORY: %d / %d sites" % [claimed, c.sites.size()], LINE_PX)
+	var held := NotebookPieces.pen("TERRITORY: %d / %s" % [claimed, Counted.of(c.sites.size(), "site")], LINE_PX)
 	held.position = Vector2(PAGE_PAD.x + 8.0, rp.size.y - CELL_LAND)
 	rp.add_child(held)
 	TakenTicket.lay(rp, TakenTicket.taken(gs).slice(0, 4), Rect2(PAGE_PAD.x + 8.0, held.position.y + held.size.y + 6.0, rp.size.x - PAGE_PAD.x * 2.0, CELL_LAND - held.size.y - 20.0))

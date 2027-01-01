@@ -11,7 +11,7 @@ static func why(r: Dictionary) -> String:
 	match code:
 		"not_enough_credits":
 			var need: int = int(r.get("need", r.get("price", 0)))
-			return _t("Needs %d credits (you have %d).") % [need, int(r.get("have", 0))]
+			return _t("Needs %s (you have %d).") % [Counted.of(need, "credit"), int(r.get("have", 0))]
 		"energy":
 			return _t("Needs %d RAM.") % [int(r.get("need", 0))]
 		"energy_x":
@@ -43,7 +43,7 @@ static func why(r: Dictionary) -> String:
 				"order_waiting": return _t("An order is already waiting for the next raid.")
 				"not_orderable": return _t("That weapon cannot be ordered (rare weapons need their relic).")
 				"order_star":
-					return _t("Orders go up to %d stars.") % [int(r.get("most", 0))]
+					return _t("Orders go up to %s.") % [Counted.of(int(r.get("most", 0)), "star")]
 			return code_word(code)
 		"play_lock":
 			return _t("A locked sticker in your hand blocks it.")
@@ -63,7 +63,7 @@ static func why(r: Dictionary) -> String:
 			return _t("Nobody evacuates in this raid.")
 		"deploy_refused":
 			if String(r.get("rule", "")) == "bring":
-				return _t("Bring at most %d credits.") % [int(r.get("most", 0))]
+				return _t("Bring at most %s.") % [Counted.of(int(r.get("most", 0)), "credit")]
 			return _t("Deploy with a number of credits.")
 		"armory_refused":
 			match String(r.get("rule", "")):
@@ -73,9 +73,9 @@ static func why(r: Dictionary) -> String:
 				"sold": return _t("Sold: the offer comes back after the next raid.")
 				"no_op": return _t("Pick an operative stationed there.")
 				"locker_full":
-					return _t("%s's locker is full (%d spare weapons).") % [String(r.get("op", "")), int(r.get("max", 0))]
+					return _t("%s's locker is full (%s).") % [String(r.get("op", "")), Counted.of(int(r.get("max", 0)), "spare weapon")]
 				"stock_full":
-					return _t("The %s stock is full (%d devices).") % [String(r.get("station", "")), int(r.get("max", 0))]
+					return _t("The %s stock is full (%s).") % [String(r.get("station", "")), Counted.of(int(r.get("max", 0)), "device")]
 				"no_merge":
 					return _t("That purchase would not merge: %s") % [why(r.get("merge", {}))]
 			return _t("Not an armory item.")
@@ -127,21 +127,21 @@ static func route_banner(b: Dictionary) -> String:
 	var line: String = "%s: %s" % [head, RaidRoute.words(b["stops"], b["fell"], _t("FELL"))]
 	if b.has("carry"):
 		var cy: Dictionary = b["carry"]
-		line += "\n" + _t("Carried over from %s: %d units and %d still to come, %d rounds.") % [String(cy["from"]), int(cy["units"]), int(cy["waves"]), int(cy["rounds"])]
+		line += "\n" + _t("Carried over from %s: %s and %d still to come, %s.") % [String(cy["from"]), Counted.of(int(cy["units"]), "unit"), int(cy["waves"]), Counted.of(int(cy["rounds"]), "round")]
 	if b.has("reach_hq"):
 		var k: int = int(b["reach_hq"])
-		line += "\n" + (_t("%d units reach our HQ this round: HQ -%d.") % [k, int(b["hq_minus"])] if k > 0 else _t("No unit reaches our HQ this round."))
+		line += "\n" + (_t("%s our HQ this round: HQ -%d.") % [Counted.of(k, "unit reaches", "units reach"), int(b["hq_minus"])] if k > 0 else _t("No unit reaches our HQ this round."))
 	if b.has("falls"):
 		var fl: Dictionary = b["falls"]
 		var nxt: String = String(fl["next"])
 		var where: String = _t("our HQ") if nxt == RaidRoute.HQ or nxt == "" else nxt
-		line += "\n" + _t("This round the site falls: the raid moves on to %s with about %d units and %d still to come.") % [where, int(fl["units"]), int(fl["waves"])]
+		line += "\n" + _t("This round the site falls: the raid moves on to %s with about %s and %d still to come.") % [where, Counted.of(int(fl["units"]), "unit"), int(fl["waves"])]
 	if b.has("shield"):
 		var sh: Dictionary = b["shield"]
 		var n: int = int(sh["units"])
 		var to: String = _t("our HQ") if String(sh["next"]) == RaidRoute.HQ else String(sh["next"])
 		line += "
-" + (_t("If this site falls: up to %d unit goes on to %s.") if n == 1 else _t("If this site falls: up to %d units go on to %s.")) % [n, to]
+" + _t("If this site falls: up to %s on to %s.") % [Counted.of(n, "unit goes", "units go"), to]
 	return line
 
 

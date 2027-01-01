@@ -96,7 +96,7 @@ static func value_text(mode: String, v: int) -> String:
 		MODE_NONE:
 			return ""
 		MODE_TURNS:
-			return "1 turn" if v == 1 else "%d turns" % v
+			return Counted.of(v, "turn")
 	return "x%d" % v
 
 

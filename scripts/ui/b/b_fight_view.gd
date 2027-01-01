@@ -1054,7 +1054,7 @@ func _build_title(s: TakeoverState) -> void:
 		if not g.is_ours():
 			segs += 1
 			integrity += g.hp
-	box.add_child(_mono(make_label("CORP  %d segments  integrity %d" % [segs, integrity], UiTheme.font_px(UiTheme.LABEL), TEAL)))
+	box.add_child(_mono(make_label("CORP  %s  integrity %d" % [Counted.of(segs, "segment"), integrity], UiTheme.font_px(UiTheme.LABEL), TEAL)))
 	var plate := _plaque(box)
 	plate.name = "Title"
 	plate.position = TITLE_POS

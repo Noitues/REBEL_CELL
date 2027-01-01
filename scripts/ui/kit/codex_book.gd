@@ -46,7 +46,7 @@ const CAPTION := "CODEX // WHAT THE CELL KNOWS"
 const SEARCH_HINT := "> SEARCH THE CODEX"
 const RESULTS_HEAD := "SEARCH: %d FOUND"
 ## B5: the window's tag (a key) and the section whose entries open the holo card.
-const ENTRIES_TAG := "%d ENTRIES"
+const ENTRIES_TAG: Array[String] = ["ENTRY", "ENTRIES"]
 const CORP_SECTION := "Corporations"
 ## B5: the glyph tile's fill and its edge's alpha (round 44 b44.glyph_tile: navy (8, 18, 34), the accent at 200/255),
 ## and the selected row's cyan wash (alpha).
@@ -125,7 +125,7 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 	var count := 0
 	for k in entries:
 		count += (entries[k] as Array).size()
-	frame.tag_label.text = String(ENTRIES_TAG) % count
+	frame.tag_label.text = Counted.of(count, ENTRIES_TAG[0], ENTRIES_TAG[1])
 	frame.body.add_theme_constant_override("separation", UiTheme.SP_XS if one_row() else UiTheme.SP_S)  # big text: the entries keep the room
 	add_child(frame)
 	search = LineEdit.new()

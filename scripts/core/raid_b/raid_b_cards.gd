@@ -33,7 +33,7 @@ static func burn(s: RaidBState, k: String) -> String:
 			play.says("The next %s burn double." % RaidBNames.steps(r.card_fast))
 		"REWIRE":
 			s.rewire = r.card_moves
-			play.says("Move up to %d ready traps: click one, then its new corner." % r.card_moves)
+			play.says("Move up to %s: click one, then its new corner." % Counted.of(r.card_moves, "ready trap"))
 	s.card_played = true
 	var gone := s.cards_burned.duplicate()
 	gone.append(k)

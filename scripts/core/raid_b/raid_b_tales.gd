@@ -131,7 +131,7 @@ static func _effect(s: RaidBState, effect: String, c: RaidBCombo) -> String:
 		"AGAIN":
 			return "the %s caught %s and stays ready" % [s.rules.trap_titles[c.trap], people]
 	# SPREAD
-	return "%d corners burn for %s%s" % [c.corners, long, ", %s in it" % people if n else ""]
+	return "%s for %s%s" % [Counted.of(c.corners, "corner burns", "corners burn"), long, ", %s in it" % people if n else ""]
 
 
 ## The combos without a name.
