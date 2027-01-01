@@ -150,7 +150,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardSlam.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardAlarm.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
 		join(part)
 	join(RaidBoardPress.new())
 	marks.raid_over.connect(_over)

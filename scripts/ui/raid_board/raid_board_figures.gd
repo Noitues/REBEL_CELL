@@ -279,9 +279,10 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
-		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else float(q.get("dim", 1.0)))
+		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else float(q.get("dim", 1.0)) * float(q.get("dims", 1.0)))
+		st["soot"] = maxf(st["soot"], float(q.get("soot", 0.0)))
 		if st["soot"] > 0.0:
-			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")), st["soot"]))
+			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")).lerp(look.soot_stain, float(q.get("charred", 0.0))), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
 			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
 		var over := _deck_by(q["at"]) if low > 0.5 else Vector4.ZERO

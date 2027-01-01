@@ -4,19 +4,14 @@ extends RaidBoardPart
 ## close by, its current comes down the cable on the road and jumps from the box through the cutter into the SCOUT. It falls to 0s and 1s in a ring round the trap it was cutting, which is whole
 ## again. The same for every kind of trap. View only; its clock runs from the moment the other trap goes off.
 
-const BRANCHES := 3
 const JAGS := 6
 ## Ends the key of a sticker that is drawn smaller.
 const SMALL := " small"
 ## The spark and the arc have another shape so many times a second.
 const FLICKERS := 24.0
-## Later the arc takes another shape so many times a second: slowly, for the eye.
-const JUMPS := 2.5
 ## Heights over the street of what runs down it, and of what is cut in the box (own heights).
 const LOW := 0.06
 const BOX_MIDDLE := 0.4
-## The middle of its body, where the bolt goes in.
-const BODY := 0.62
 ## Points of the cable; how the box is turned from the camera (radians); where a trooper's hand is, from its shoulder (heights).
 const CABLE := 40
 const BOX_TURN := 0.35
@@ -28,12 +23,24 @@ const BY_IT := 2.4
 const GOES_ON := 0.5
 const HACKS := {"hip": Vector3(0.0, -0.12, 0.04), "turn": Vector3(0.4, 0.0, 0.0), "gun": Vector3(0.45, 0.0, 0.0), "head": Vector3(0.3, 0.0, 0.0), "lead": Vector3(0.0, 0.0, 0.14)}
 ## Bent over its work; and as the spark goes through it.
-const WORKS := {"hip": Vector3(0, -0.13, 0.12), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": Vector3(-0.3, 0.05, 0.16), "head": Vector3(0.45, 0, 0)}
-const STIFF := {"hip": Vector3(0, 0.24, -0.02), "turn": Vector3(-0.16, 0, 0), "feet": -0.42, "loose": 0.5, "lead": Vector3(0.12, 0.34, 0.16), "rear": Vector3(0.12, 0.26, -0.16), "others": Vector3(0.12, 0.3, 0), "head": Vector3(-0.5, 0, 0), "whip": Vector3(-0.9, 0, 0), "shake": 0.09}
+const ARM := Vector3(-0.5, 0.36, -0.06)
+const WORKS := {"hip": Vector3(0, -0.13, 0.08), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": ARM, "head": Vector3(0.45, 0, 0)}
+## The current has it: its cutting arm stays where it is, in the box; all else is thrown off the road and back.
+const THROW := {"hip": Vector3(0.0, 0.34, -0.3), "turn": Vector3(-0.42, 0.0, 0.1), "lead": ARM, "rear": Vector3(0.22, 0.42, -0.2), "others": Vector3(0.26, 0.5, 0.12), "head": Vector3(-0.6, 0.0, 0.0), "whip": Vector3(-1.0, 0.0, 0.0)}
+## The jerk its name comes with: in that one it stays, and shakes so far (share) and so fast.
+const HELD := 1
+const SHAKES := 0.12
+const SHAKES_FAST := 41.0
+## Between them it hangs from that arm.
+const HANGS := {"hip": Vector3(0.0, -0.16, -0.12), "turn": Vector3(0.16, 0.0, 0.05), "lead": ARM, "rear": Vector3(0.16, 0.0, -0.08), "others": Vector3(0.14, 0.0, 0.0), "head": Vector3(0.5, 0.1, 0.0), "whip": Vector3(0.3, 0.0, 0.0)}
+## How fast it is thrown, and falls back.
+const THROWN := 34.0
+const DROPS := 5.5
 
 var trails := RaidBoardTrails.new()
 var cables := RaidBoardTrails.new()  # whoever walks there stands before them
 var work: RaidBoardWork
+var arcs := RaidBoardArcs.new()
 var _run: Dictionary = {}  # what is on: {frame, us: ids, saved: id -> corner of the trap it cuts, from: id -> city point, way: id -> the street from the other trap to it, hits: id -> second}
 var _t := -1.0  # seconds since the other trap went off, less than 0 before
 var _works := 0.0  # seconds they have been seen at it
@@ -41,12 +48,16 @@ var _bitten: Dictionary = {}  # corner -> how the bitten sticker there is drawn,
 var _whole: Array[int] = []  # corners whose sticker is whole again, still smaller than usual
 var _done: Dictionary = {}
 var _over := false
+var _lit := false
+var _stood: Dictionary = {}  # unit id -> where the others were as it began
 var _kept: Dictionary = {}  # unit id -> metres it keeps off the trap
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
 		trails.free()
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(arcs) and arcs.get_parent() == null:
+		arcs.free()
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(cables) and cables.get_parent() == null:
 		cables.free()
 
@@ -56,6 +67,8 @@ func built(stage: RaidBoardStage) -> void:
 	if trails.get_parent() == null:
 		stage.add_to_city(trails)
 		stage.add_to_city(cables)
+	if arcs.get_parent() == null:
+		stage.add_to_city(arcs)
 	work = RaidBoardWork.new(view.look, _high() * _n(&"BUSY_BOX") * view.look.metre, _high() * view.look.metre)
 	stage.add_to_city(work)
 
@@ -78,6 +91,7 @@ func finishes() -> void:
 	_grow()
 	trails.clear()
 	cables.clear()
+	_dark()
 
 
 func _clear() -> void:
@@ -87,6 +101,7 @@ func _clear() -> void:
 	_t = -1.0
 	_works = 0.0
 	_done.clear()
+	_stood.clear()
 	_kept.clear()
 	_over = false
 	if is_instance_valid(work):
@@ -95,6 +110,18 @@ func _clear() -> void:
 		work.second.visible = false
 	trails.clear()
 	cables.clear()
+	_dark()
+
+
+## No current any more.
+func _dark() -> void:
+	arcs.clear()
+	if is_instance_valid(work):
+		work.flash.visible = false
+		work.band.visible = false
+	if _lit:
+		_lit = false
+		view.stage.figures.glow_at = Vector4.ZERO
 
 
 func _n(name: StringName) -> float:
@@ -231,7 +258,20 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var r := _high() * _n(&"BUSY_LOOP")
 	at = view.stage.city_point(view.stage.pixel(at) + Vector2.UP * view.stage.px(_high()) * _n(&"BUSY_RISEN"))  # round the scout, that stands over it
 	var box := view.stage.city_point(view.stage.pixel(_box_at(_run["us"][0])) + Vector2.UP * view.stage.px(_high()) * _n(&"BUSY_RISEN"))
-	return PackedVector2Array([at + Vector2(r, 0), at - Vector2(r, 0), at + Vector2(0, r), at - Vector2(0, r), box])
+	var who: Vector2 = view.stage.figures._states[_run["us"][0]]["at"] if view.stage.figures._states.has(_run["us"][0]) else at
+	var thrown := view.stage.pixel(who) + Vector2(-_side(_run["us"][0]) * 0.5, -_n(&"BUSY_RISEN")) * view.stage.px(_high())  # as far as it is thrown
+	return PackedVector2Array([at + Vector2(0, r), at - Vector2(0, r), box, view.stage.city_point(thrown)])
+
+
+## All others stay where they stood as it began, until the scout goes to pieces: nobody walks through the picture.
+func _wait(units: Dictionary) -> void:
+	var gone := (_t - float(_run["hits"][_run["us"][0]]) - _n(&"BUSY_STAYS")) / GOES_ON
+	for id: int in units:
+		if _run["saved"].has(id):
+			continue
+		if not _stood.has(id):
+			_stood[id] = units[id]["at"]
+		units[id]["at"] = (_stood[id] as Vector2).lerp(units[id]["at"], smoothstep(0.0, 1.0, gone))
 
 
 ## Whoever stands nearest to the trap that goes off has it at his gun's end until the scout goes to pieces: it was he.
@@ -278,13 +318,14 @@ func stands(units: Dictionary, _delta: float) -> void:
 			for n: int in _run["saved"].values():
 				var off: Vector2 = units[id]["at"] - view.model.corners[n]
 				if not _kept.has(id):  # no nearer than it was, however near that is
-					_kept[id] = clampf(off.length(), _high() * _n(&"BUSY_ROOM") * 0.5, _high() * _n(&"BUSY_ROOM"))
+					_kept[id] = clampf(off.length(), _high() * _n(&"BUSY_ROOM") * 0.75, _high() * _n(&"BUSY_ROOM"))
 				var room: float = _kept[id]
 				if off.length() < room:
 					units[id]["at"] = view.model.corners[n] + (off.normalized() if off.length() > 0.1 else Vector2.RIGHT) * room
 	if _over:
 		return
 	if _t >= 0.0:
+		_wait(units)
 		_by_it(units)
 	for id: int in _run["us"]:
 		if not units.has(id):
@@ -299,14 +340,29 @@ func stands(units: Dictionary, _delta: float) -> void:
 		q["look"] = (there - (q["at"] as Vector2)).normalized()
 		var hit: float = _t - _run["hits"][id] if _t >= 0.0 else -1.0
 		if hit >= 0.0:
-			q["pose"] = STIFF
+			q["pose"] = jerk(hit)
 			q["white"] = hit < _n(&"BUSY_WHITE")
 		else:
 			var pose := WORKS.duplicate()
 			var beat := _works * 7.0 + id
-			pose["lead"] = WORKS["lead"] + Vector3(0.0, 0.03 * absf(sin(beat)), 0.05 * sin(beat * 0.6))
+			pose["lead"] = ARM + Vector3(0.0, 0.03 * absf(sin(beat)), 0.05 * sin(beat * 0.6))
 			pose["head"] = WORKS["head"] + Vector3(0.0, 0.12 * sin(beat * 0.35), 0.0)
 			q["pose"] = pose
+
+
+## Which jerk it is in, `hit` seconds after the current came: from the one its name comes with on it stays in it, at its peak.
+func _jerk_at(hit: float) -> int:
+	return clampi(floori(hit / _n(&"BUSY_JERK")), 0, HELD)
+
+
+## How it is thrown `hit` seconds after the current came: once, and again as its name comes; there it hangs in the current and shakes.
+func jerk(hit: float) -> Dictionary:
+	var i := _jerk_at(hit)
+	var since := hit - i * _n(&"BUSY_JERK")
+	var drops := exp(-maxf(0.0, since - _n(&"BUSY_HOLDS")) * DROPS) if i < HELD else 1.0 - SHAKES * absf(sin(since * SHAKES_FAST))
+	var share := (1.0 - exp(-since * THROWN)) * drops
+	var from: Dictionary = WORKS if i == 0 else HANGS
+	return RaidBoardActs.blend(from if since < _n(&"BUSY_HOLDS") else HANGS, THROW, share)
 
 
 func advance(delta: float) -> void:
@@ -333,9 +389,7 @@ func advance(delta: float) -> void:
 		if hit >= 0.0 and not _done.has("%d hit" % id):
 			_done["%d hit" % id] = true
 			view.marks.hits.knock(Vector2(0.6, -0.8), _n(&"BUSY_KNOCK"))
-			view.stage.strike(at, _n(&"BUSY_LIGHT"), _blue(), _n(&"STRIKE_FADES"))
 			_hide(_run["saved"][id])
-			view.stage.props.debris.flash(_world(at, 0.0), _n(&"BUSY_FLASH"), _blue())
 
 
 ## The trap under scout and arc is not seen: who was on it is what this is about. It is there again as the camera leaves.
@@ -409,11 +463,11 @@ func _cutters(id: int, at: Vector2, beat: int, hit: float) -> void:
 func _spark(id: int) -> void:
 	var pts := PackedVector3Array()
 	var ran := _t - _n(&"BUSY_WAITS")
-	if _t >= 0.0 and ran > 0.0 and _t < float(_run["hits"][id]) + 0.04:
-		var takes := maxf(0.01, float(_run["hits"][id]) - _n(&"BUSY_WAITS"))
+	if _t >= 0.0 and ran > 0.0 and _t < float(_run["hits"][id]) - _n(&"BUSY_BREATH"):
+		var takes := maxf(0.01, float(_run["hits"][id]) - _n(&"BUSY_WAITS") - _n(&"BUSY_BREATH"))
 		var head := pow(clampf(ran / takes, 0.0, 1.0), 1.3)
 		pts = _on_cable(id, head, maxf(0.0, head - _n(&"BUSY_TAIL") / maxf(1.0, _long(_run["way"][id]))))
-	_light("spark %d" % id, pts, _n(&"BUSY_WIDE") * 1.8 * _high() * view.look.metre)
+	arcs.along("spark %d" % id, pts, _n(&"BUSY_THREAD") * 1.6 * _high() * view.look.metre, _n(&"BUSY_FRAYS") * _high() * view.look.metre, floori(_t * _n(&"BUSY_SHAPES") * 2.0), _blue(), view.stage.figures.facing.z)
 
 
 ## Where the box of the trap stands that `id` cuts: beside it in the picture, on the side the cable comes from.
@@ -445,10 +499,15 @@ func _put_work() -> void:
 	var high := _high() * _n(&"BUSY_TOOL") * view.look.metre
 	var chest := figures.chest(id)
 	work.cutter.visible = false
-	if near and chest != Vector3.INF:
+	if near and _run.has("tool"):  # it is stuck there
+		work.cutter.global_transform = _run["tool"]
+		work.cutter.visible = true
+	elif near and chest != Vector3.INF:
 		var into := _world(there + out * _high() * _n(&"BUSY_TOOL_FRONT"), BOX_MIDDLE)
 		chest += Vector3(out.x, 0.0, out.y) * _high() * _n(&"BUSY_TOOL_FRONT") * view.look.metre  # before its body, not in it
 		RaidBoardWork.hold(work.cutter, into + (chest - into).normalized() * high * RaidBoardWork.LONG * 0.95, into, high)
+		if _t >= 0.0 and _t >= float(_run["hits"][id]) - _n(&"BUSY_BREATH"):
+			_run["tool"] = work.cutter.global_transform
 	var by: int = _run.get("by", -1)
 	work.second.visible = false
 	if near and figures._bodies.has(by) and _t >= 0.0 and _t < float(_run["hits"][id]) + _n(&"BUSY_STIFF"):
@@ -482,16 +541,50 @@ func _on_cable(id: int, a: float, b: float) -> PackedVector3Array:
 	return out
 
 
-## The current jumps from the box into its body, and stays in it.
-func _arc(id: int, at: Vector2, beat: int, hit: float) -> void:
-	var on := hit >= 0.0 and hit < _n(&"BUSY_STIFF")
-	if hit > _n(&"BUSY_ARC"):  # it stands in the air then, and jumps seldom
-		beat = floori(hit * JUMPS) * 7
-	for i in BRANCHES:
-		var pts := PackedVector3Array()
-		if on:
-			var chest := view.stage.figures.chest(id)
-			var body := chest if chest != Vector3.INF else _world(at, BODY)
-			var over := Vector3.UP * (i - 1) * _high() * 0.14 * view.look.metre
-			pts = jagged(_world(_box_at(id), BOX_MIDDLE + 0.1) + over, body + over * 0.6, _high() * 0.16 * view.look.metre, beat + i * 11)
-		_light("arc %d %d" % [id, i], pts, _n(&"BUSY_WIDE") * 1.6 * _high() * view.look.metre)
+## The current: from the box through its arm into its chest, out of two other feet into the road. It is as strong as the jerk it gives; its light is
+## hard, on the side that looks to the box, and throws its shadow away from there.
+func _arc(id: int, _at: Vector2, _beat: int, hit: float) -> void:
+	var figures := view.stage.figures
+	var on := hit >= 0.0 and hit < _n(&"BUSY_STIFF") and figures._bodies.has(id)
+	if not on:
+		if hit >= 0.0:
+			_dark()
+		return
+	var i := _jerk_at(hit)
+	var since := hit - i * _n(&"BUSY_JERK")
+	var peak := _n(&"BUSY_PEAK") * (0.85 + 0.15 * sin(since * SHAKES_FAST)) if i == HELD else 0.0  # as long as its name stands
+	var strong := maxf(exp(-since * _n(&"BUSY_DIES")), peak)
+	if not _done.has("%d jerk %d" % [id, i]):
+		_done["%d jerk %d" % [id, i]] = true
+		view.stage.strike(_box_at(id), _n(&"BUSY_LIGHT"), _blue(), _n(&"STRIKE_FADES"))
+		if i > 0:
+			view.stage.props.debris.dust(figures.chest(id) - figures.facing.z * _high() * 0.5 * view.look.metre + Vector3.UP * _high() * 0.45 * view.look.metre, _n(&"BUSY_SMOKE"), view.look.soot_stain)
+	var high := _high() * view.look.metre
+	var eye := figures.facing.z
+	var model: Node3D = figures._bodies[id].get_node("Model")
+	var ground := RaidBoardFigures.ROAD * view.look.metre
+	var from := _world(_box_at(id), BOX_MIDDLE)
+	var lead := int(RaidBoardRig.LEADS["SCOUT"][figures._states[id]["lead"]])
+	var shape := i * 100 + floori(since * _n(&"BUSY_SHAPES"))
+	var seen := strong > 0.12
+	var wide := _n(&"BUSY_THREAD") * high * (0.5 + 0.5 * strong)
+	var chest := figures.chest(id)
+	arcs.thread("main %d" % id, from, chest, wide * 1.5, 0.16, shape, _blue(), eye, seen, 4)
+	var out := 0
+	for leg in 4:
+		var hip := (model.get_node("leg%d" % leg) as Node3D).global_position
+		var shin: Node3D = model.get_node("shin%d" % leg)
+		var foot: Vector3 = shin.global_transform * (RaidBoardRig.FEET["SCOUT"][leg] - (figures._states[id]["rest"]["shin%d" % leg] as Vector3))
+		arcs.shadow("leg %d %d" % [id, leg], from + Vector3.UP * high * 0.7, PackedVector3Array([hip, shin.global_position, foot]), high * 0.16, ground, strong)
+		if leg == lead or out >= 2 or leg == (lead + 1) % 2:
+			continue
+		out += 1
+		arcs.thread("limb %d %d" % [id, out], chest.lerp(hip, 0.6), foot, wide, 0.12, shape + leg * 9, _blue(), eye, seen, 1)
+		arcs.thread("road %d %d" % [id, out], foot, Vector3(foot.x, ground, foot.z) + (foot - from).slide(Vector3.UP).normalized() * high * 0.16, wide * 0.8, 0.2, shape + leg * 5, _blue(), eye, seen, 1)
+	var away := (chest - from).slide(Vector3.UP).normalized()
+	work.light(from, maxf(clampf(1.0 - since / _n(&"BUSY_FLASHES"), 0.0, 1.0), peak), high * _n(&"BUSY_FLASH"), figures.facing, away, high * _n(&"BUSY_BAND"), ground + 0.02 * high, _blue())
+	var back := away * high * 0.34
+	arcs.shadow("body %d" % id, from + Vector3.UP * high * 0.7, PackedVector3Array([chest - back, chest, chest + back * 1.4]), high * 0.6, ground, strong)
+	_lit = true
+	figures.glow_at = Vector4(from.x, from.y + high * 0.2, from.z, _n(&"BUSY_GLOWS") * view.look.metre)
+	figures.glow_color = _blue().lerp(Palette.STICKER_DIE_CUT, 0.6).srgb_to_linear() * _n(&"BUSY_GLOW") * strong

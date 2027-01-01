@@ -36,6 +36,8 @@ const PLAN_RISES := 0.31
 const HUSH_FOLLOW := 3.0
 const HUSH_COMES := 4.0  # a second, for a passing one
 
+## City points where a part wants no lamp post before what it shows.
+var bared := PackedVector2Array()
 var look: RaidBoardLookData
 var camera := CityIsoCamera.new()
 ## Where the camera of the city stood as the way in began; null: as the look says.
@@ -347,7 +349,6 @@ func freeze(on: bool) -> void:
 	frozen.emit(on)
 
 
-## The torches of the units in a blackout: world x, z and the way they shine, each.
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
 ## Foam stands deep round those of them that are in `tall`.
 func stand_in(spots: Array, tall: Array = []) -> void:
@@ -356,7 +357,10 @@ func stand_in(spots: Array, tall: Array = []) -> void:
 		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
-	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
+	var bare := PackedVector4Array()
+	for p in bared.slice(0, SPOTS):
+		bare.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", bare + out.slice(0, SPOTS - bare.size()))
 	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
 
@@ -371,6 +375,7 @@ func keep_in_sight(spots: Array[Vector2]) -> void:
 	(_mats["building"] as ShaderMaterial).set_shader_parameter(&"shows", out)
 
 
+## The torches of the units in a blackout: world x, z and the way they shine, each.
 func set_torches(torches: PackedVector4Array) -> void:
 	torches.resize(mini(torches.size(), SPOTS))
 	while torches.size() < SPOTS:

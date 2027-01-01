@@ -91,8 +91,8 @@ func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_car
 	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
 	var way: Array = view.marks.route._lines[0]["way"]
 	view.show_frame(5)
-	view._process(_n(&"LINE_AFTER") - 0.05)
-	view.marks._process(_n(&"LINE_AFTER") - 0.05)
+	view._process(_n(&"SLAM_LINE") - 0.05)
+	view.marks._process(_n(&"SLAM_LINE") - 0.05)
 	assert_eq(view.marks.route._lines[0]["way"], way)
 	view.marks._process(0.1)
 	assert_ne(view.marks.route._lines[0]["way"], way)
@@ -219,6 +219,7 @@ func test_a_burned_card_acts_where_its_ash_lands() -> void:
 		var ash: RaidBoardAsh = _part(view, "RaidBoardAsh")
 		var before: Dictionary = view.model.frames[2]
 		var now: Dictionary = view.model.frames[3]
+		view.event._told[RaidBoardAlarm.WORD] = true  # the first one of a raid is seen from close
 		assert_eq(RaidBoardAsh.card_of(before, now), q[1])
 		view.show_frame(3)
 		assert_eq(view.marks.frame(), before, "%s: the board waits for the ash" % q[0])
@@ -325,3 +326,65 @@ func test_kill_switch_shows_whom_it_ends_large_over_the_map() -> void:
 		for i in 30:
 			view._process(0.1)
 		assert_null(ash._looms)
+
+
+## FALSE ALARM: the camera goes down for it once a raid, not for the other cards; the rear turn first, the one in front last, and all of it leaves the raid as it was.
+func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> void:
+	var view := _view("card_ghost", 2)
+	var frames := view.model.frames
+	var q := view.event.of(frames[2], frames[3])
+	assert_eq(q.get("what"), RaidBoardEvent.CARD)
+	assert_true(q["dives"])
+	var us := RaidBoardAlarm.group(frames[2], frames[3])
+	assert_gt(us.size(), 1, "one alone has nobody to run into")
+	view.show_frame(3)
+	assert_true(view.at_event())
+	var part: RaidBoardAlarm = _part(view, "RaidBoardAlarm")
+	var at := {}  # who -> the second it faces the other way
+	var ahead := Vector2.ZERO
+	for i in 200:
+		view._process(0.03)
+		view.marks._process(0.03)
+		if part._run.is_empty() or part._over:
+			continue
+		ahead = part._ahead()
+		var units := {}
+		for id: int in us:
+			units[id] = {"at": Vector2.ZERO, "look": ahead}
+		part.stands(units, 0.0)
+		for id: int in us:
+			if not at.has(id) and (units[id]["look"] as Vector2).dot(ahead) < 0.0:
+				at[id] = part._t
+	assert_eq(at.size(), us.size(), "all of them turn")
+	assert_eq(at.values().max(), at.get(us[0]), "the one in front is the last to notice")
+	assert_false(view.at_event(), "and the map is back")
+	assert_false(part.siren.visible)
+	assert_true(view.event.of(frames[2], frames[3]).is_empty(), "the second time the map tells it")
+	for raid: String in ["card_kill", "card_overclock", "card_rewire", "card_spike"]:
+		var other := _view(raid, 2)
+		assert_true(other.event.of(other.model.frames[2], other.model.frames[3]).is_empty(), raid)
+
+
+## A roadblock that comes down is nudged by the car behind it and stands where it belongs in the end; the line waits, looks to both sides and is there. A press ends it.
+func test_a_roadblock_comes_down_with_weight_and_leaves_nothing() -> void:
+	var view := _view("hand", 4)
+	var slam: RaidBoardSlam = _part(view, "RaidBoardSlam")
+	view.show_frame(5)
+	assert_gte(slam._e, 0)
+	assert_eq(slam._e, RaidBoardSlam.came(view.model.frames[4], view.model.frames[5]))
+	assert_gte(slam._from, 0, "their line ran through there")
+	var most := 0.0
+	for i in 120:
+		view._process(0.03)
+		view.marks._process(0.03)
+		most = maxf(most, (slam._rams().nudges.get(slam._e, Vector2.ZERO) as Vector2).length())
+	assert_gt(most, 0.0, "it gives")
+	assert_true(view.marks.bar_at(RaidBoardSlam.came(view.model.frames[4], view.model.frames[5])).is_read_only(), "where it lies is kept: no picture may push it on")
+	assert_eq(slam._e, -1)
+	assert_true(slam._rams().nudges.is_empty())
+	assert_false(view.marks.route.moving(), "the new line is there")
+	view.show_frame(4, true)
+	view.show_frame(5)
+	view._process(0.7)
+	view.show_frame(6)
+	assert_true(slam._rams().nudges.is_empty(), "the next thing is done: this one is over")

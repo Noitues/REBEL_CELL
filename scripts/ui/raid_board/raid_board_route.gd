@@ -22,6 +22,8 @@ const TURN_R := 17.0
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
 var drawn := -1.0
+## So long (seconds) the new part waits once the wrong one is wiped: the line looks for its way first (RaidBoardSlam).
+var pause := 0.0
 var _marks: RaidBoardMarks
 ## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
 ## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
@@ -116,7 +118,7 @@ func advance(delta: float) -> void:
 		_change()
 	for q in _lines:
 		q["t"] = float(q["t"]) + delta
-		if float(q["t"]) >= look.route_wipe + look.route_write:
+		if float(q["t"]) >= look.route_wipe + pause + look.route_write:
 			q["old"] = []
 		if int(q["passes"]) > 0 and not _marks.walking():
 			q["gone"] = int(q["gone"]) + int(q["passes"])
@@ -171,7 +173,7 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			strokes[0] = PencilShapes.trim(shaft, here.y, long)
 		if kept.x > 1:
 			strokes.push_front(PencilShapes.trim(shaft, 0.0, here.x))
-		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe) / look.route_write, 0.0, 1.0))
+		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe - pause) / look.route_write, 0.0, 1.0))
 		var opx := at_sign(_pixels(old), int(old[-1])) if on_map else _pixels(old)
 		var olong := PencilShapes.length_of(opx) - stop
 		if olong > maxf(stop, HEAD * _marks.k()) and not q["whole"]:

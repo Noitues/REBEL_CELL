@@ -76,8 +76,8 @@ static func mesh_of(scene: PackedScene) -> Mesh:
 	return mesh
 
 
-## Dust rolls out from world point `at`; `share` = how much of a container's.
-func dust(at: Vector3, share: float = 1.0) -> void:
+## Dust rolls out from world point `at`; `share` = how much of a container's; of another `tone` it is smoke.
+func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color) -> void:
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	var mm := MultiMesh.new()
@@ -92,7 +92,7 @@ func dust(at: Vector3, share: float = 1.0) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = DUST
 	mat.render_priority = DUST_ORDER
-	mat.set_shader_parameter(&"tone", look.dust_color)
+	mat.set_shader_parameter(&"tone", tone)
 	mat.set_shader_parameter(&"wide", look.dust_wide * bulk * share * look.metre)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
