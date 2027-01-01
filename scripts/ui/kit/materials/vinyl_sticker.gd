@@ -670,7 +670,7 @@ func _sync() -> void:
 		return
 	_mat.set_shader_parameter(&"art_tex", _vp.get_texture())
 	_mat.set_shader_parameter(&"body_rect",Vector4(body_rect.position.x, body_rect.position.y, body_rect.size.x, body_rect.size.y))
-	_mat.set_shader_parameter(&"gloss_k", 0.0 if bool(_baked.get("own_finish", false)) else gloss_k)
+	_mat.set_shader_parameter(&"gloss_k", 0.0 if bool(_baked.get("own_finish", false)) else _shine())
 	_mat.set_shader_parameter(&"gloss_pos", gloss_pos)
 	var own := bool(_baked.get("own_finish", false))
 	_mat.set_shader_parameter(&"glossy", 0.0 if stock == Stock.KRAFT or own else 1.0)
@@ -853,7 +853,7 @@ func _finish_sweep() -> void:
 	gloss_pos = GLOSS_POS_REST
 	band_t = -1.0
 	rainbow = 0.0
-	StickerSweepQueue.done(self, Time.get_ticks_msec(), Motion.seconds(SWEEP))
+	StickerSweepQueue.done(self, StickerSweepQueue.now(), Motion.seconds(SWEEP))
 
 
 ## StickerSweepQueue interface: the order the screen's sticker is considered primary (0 named, 1 pink, 2 the rest).
@@ -1091,6 +1091,11 @@ func _apply_state_end(s: State) -> void:
 	modulate.a = DISABLED_ALPHA if s == State.DISABLED else 1.0
 
 
+## The gloss as it is drawn: on a word it only passes, at rest nothing lies across the letters.
+func _shine() -> float:
+	return gloss_k if shape != Shape.WORD else maxf(0.0, inverse_lerp(GLOSS_REST, 1.0, gloss_k))
+
+
 func _join_sweep() -> void:
 	if ambient_sweep:
 		StickerSweepQueue.join(self)
@@ -1099,9 +1104,9 @@ func _join_sweep() -> void:
 
 
 func _process(delta: float) -> void:
-	if ambient_sweep and StickerSweepQueue.take_turn(self, Time.get_ticks_msec()):
+	if ambient_sweep and StickerSweepQueue.take_turn(self, StickerSweepQueue.tick(delta)):
 		if sweep() <= 0.0:
-			StickerSweepQueue.done(self, Time.get_ticks_msec(), 0.0)
+			StickerSweepQueue.done(self, StickerSweepQueue.now(), 0.0)
 	if flutter and not motion_running() and state == State.REST:
 		if Motion.live(FLUTTER):
 			_flutter_clock += delta

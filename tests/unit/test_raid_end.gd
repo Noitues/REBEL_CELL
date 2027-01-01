@@ -196,6 +196,19 @@ func test_pointing_rings_every_place_and_one_is_kept() -> void:
 	assert_eq(s.gone.size(), s.plays.size())
 
 
+func test_every_work_says_what_it_does_in_two_short_lines() -> void:
+	var rules: RaidBData = RaidBoardSpoils.RULES
+	for kind: String in (load("res://content/config/raid_b_after.tres") as RaidBAfterData).titles:
+		if kind == "WRECK":  # never offered
+			continue
+		var lines := RaidBoardSpoils.does(kind)
+		assert_between(lines.size(), 1, 2, kind)
+		for line in lines:
+			assert_lte(Palette.body_medium().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, RaidBoardSpoils.LOOK.keep_line_px).x, RaidBoardSpoils.LOOK.keep_line_wide, line)
+	assert_string_contains(" ".join(RaidBoardSpoils.does("RUBBLE")), "%d steps" % rules.rubble)
+	assert_string_contains(" ".join(RaidBoardSpoils.does("GRID")), "%d steps" % rules.gridlock)
+
+
 func test_keep_none_takes_all_of_them_away() -> void:
 	var s := _spoils(true)
 	s.keep_none()
@@ -221,6 +234,20 @@ func test_a_picked_upgrade_lies_in_the_gap_of_the_old_one() -> void:
 	pick._process(RaidBoardPick.LOOK.gain_rest)
 	pick.complete_motion()
 	assert_signal_emit_count(pick, "over", 1, "it goes on by itself")
+
+
+func test_what_is_carried_is_shown_once_there_is_something() -> void:
+	var m := _model("spoils")
+	var pick := RaidBoardPick.new(RaidBoardView.LOOK)
+	add_child_autofree(pick)
+	pick.size = Vector2(1280, 720)
+	var gain: Dictionary = m.frames.filter(func(f: Dictionary) -> bool: return f["phase"] == "gain")[0]
+	pick.open(m.book, gain, true)
+	assert_true(pick._strip.visible)
+	var first := gain.duplicate(true)
+	first["carried"] = []
+	pick.open(m.book, first, true)
+	assert_false(pick._strip.visible, "no row of empty places before the first one")
 
 
 func test_a_burning_house_has_flames_until_it_is_whole_again() -> void:

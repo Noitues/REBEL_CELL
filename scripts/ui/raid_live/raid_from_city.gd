@@ -94,6 +94,7 @@ func resume(city: CityViewModel, first: bool) -> void:
 ## The map tips until it is the raid's table.
 func _down() -> void:
 	board = RaidBoardView.new()
+	board.first_raid = _first
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var opening := RaidBoardOpening.new()

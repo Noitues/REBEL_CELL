@@ -22587,6 +22587,15 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
 - Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
 
+## 2027-01-01: An evening on batch 33 by hand (firstnight)
+- **The raid's upper cards were dead in their upper half**: an empty bar of the game's frame (`TopBar`, 56 px) lay over ROADBLOCK and JAM and ate the press. It takes none any more; what hangs in it still does.
+- **A piece of the raid is dragged too**, as cards are in a fight and people in the city. It is in hand from the press on (not from the letting go); let go over the board it goes there, let go on its card it stays in hand, as a click. Where it may not go it stays in hand.
+- **When the board waits for somebody to be put on a post, who is free carries the sign of a choice**, as the cards do at START: with two people and one post there was no START, every card was grey and nothing said why.
+- A tip in the raid lies under PAUSE, HQ and CREW no more (JAM had lost its title). LAST TURN stands under the burned end of the pages: beside them it ran under Solace's paper as soon as the camera was nearer (the word grows with it).
+- **An elite's one implant is chosen from the start**, as the one thing in a stash is: who chose the card and pressed SKIP threw it away without a word. A press takes it back.
+- The street's camera rises until the rooms on offer are below PAUSE, HQ and CREW (`decision_top` in `street_route.tres`), no further: where they are clear it stays low. TARGET also leaves a shut window where it finds room.
+- A sticker that gets another word while its corner peels no longer vanishes (one room's sticker was gone after the pointer had crossed it).
+- **HACK says what it is for**, until the first is ours: "3 hacks open their HQ" (proposal, the number is the rules'). The tier 3 site without a hack names what its kind brings, as every place does. The line under a place's signs goes to the right where HQ and MARKET would lie over it.
 ## 2027-01-01: Saves from the middle (orchestrator; helper 1, on hub 33)
 - `test_saves_go_on` also has a save in the middle of a run, of a fight and of a raid, and at their HQ with three hacks. `tools/raid_b/record_middle.gd` sets these states up; nobody has to play well for them.
 - A save does not notice when the fight it stands in comes out otherwise under changed rules: it opens, and a card that is refused now is passed over. Decided (orchestrator): it stays so, since refusing the save would be worse; what changes a fight's rules gets its own key in the save (as `firstEliteHp`, `cardChanges`). The test says when a recorded card is refused.
@@ -22642,3 +22651,12 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - The street's camera rises until the rooms on offer are below PAUSE, HQ and CREW (`decision_top` in `street_route.tres`), no further: where they are clear it stays low. TARGET also leaves a shut window where it finds room.
 - A sticker that gets another word while its corner peels no longer vanishes (one room's sticker was gone after the pointer had crossed it).
 - **HACK says what it is for**, until the first is ours: "3 hacks open their HQ" (proposal, the number is the rules'). The tier 3 site without a hack names what its kind brings, as every place does. The line under a place's signs goes to the right where HQ and MARKET would lie over it.
+
+## 2027-01-01: Seven points of somebody who never played (firstnight, on hub 34)
+- **No shine rests on a word**: the two thin lines of the gloss lay across every verb (JACK IN, CONTINUE, KEEP NOTHING ...) while it stood still. On a word the gloss only passes now; stickers that are things keep theirs. The rainbow sweep runs by the game's clock, not the wall's: in films and stills, which take longer than they show, one sweep followed the other and every picture had a bar across its verb.
+- **KEEP ONE is the one heading of the page after a raid**; under each work its name and two short lines of what it does (proposal: "Holds everybody / 3 steps", "Nobody walks / it backwards", "Walls up / two streets", "Two streets / start shut"; the numbers are the rules'). While one is pointed at, only that one speaks. The tip with the long sentence is gone there. The red sign with the beads stands beside the icon, not on it.
+- **What a sticker does stands under that sticker** on TAKE ONE (with several rows: after its name). Its right corner peels, never the left one: the cost is there.
+- **+8 at the Heat has the picked place's sign before it** and beats once. START HERE ends with an arrow on our house, as END THERE ends in the ring round theirs.
+- The stash: the implant's note lies beside the ring, STASH whole on its flap.
+- YOU CARRY and its empty places come with the first upgrade.
+- **In a campaign's first raid the roadblock asks alone**; once one stands the other cards carry the sign, until one of them lies there. Whoever goes to START first is asked nothing more. No words.

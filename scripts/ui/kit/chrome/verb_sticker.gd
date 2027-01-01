@@ -440,16 +440,16 @@ func run_sweep() -> float:
 func _finish_sweep() -> void:
 	_mat.set_shader_parameter(&"sweep", SWEEP_OFF)
 	_mat.set_shader_parameter(&"rainbow", 0.0)
-	StickerSweepQueue.done(self, Time.get_ticks_msec(), Motion.seconds(SWEEP_MOTION))
+	StickerSweepQueue.done(self, StickerSweepQueue.now(), Motion.seconds(SWEEP_MOTION))
 
 
-func _process_sweep() -> void:
-	if ambient_sweep and vinyl == null and StickerSweepQueue.take_turn(self, Time.get_ticks_msec()):
+func _process_sweep(delta: float) -> void:
+	if ambient_sweep and vinyl == null and StickerSweepQueue.take_turn(self, StickerSweepQueue.tick(delta)):
 		run_sweep()
 
 
 func _process(delta: float) -> void:
-	_process_sweep()
+	_process_sweep(delta)
 	if fill != Fill.GLITCH:
 		return
 	if fill != Fill.GLITCH or not Motion.live(GLITCH_MOTION):

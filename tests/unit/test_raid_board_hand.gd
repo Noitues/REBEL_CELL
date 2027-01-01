@@ -73,6 +73,28 @@ func test_start_waits_white_until_something_was_placed() -> void:
 	assert_false(view.cards["FOAM"].awaited)
 
 
+func test_in_a_first_raid_the_roadblock_asks_alone_and_then_the_traps() -> void:
+	var view := _open("hand")
+	view.first_raid = true
+	var asks := func(walls: bool, traps: bool) -> bool: return view.cards.keys().all(func(k: String) -> bool: return view.cards[k].awaited == (walls if k == RaidBoardHands.WALL else traps))
+	var lies := func(f: Dictionary, walls: bool, traps: bool) -> bool: return f["phase"] == "plan" and walls == not (f["roadblocks"] as Array).is_empty() and traps == not (f["traps"] as Array).is_empty()
+	view.show_frame(_frame_with(view.model, lies.bind(false, false)), true)
+	view._process(0.1)
+	assert_true(asks.call(true, false), "the roadblock alone")
+	var frame: Dictionary = view._frame.duplicate(true)
+	frame["roadblocks"] = [0]
+	view._frame = frame
+	view._tell_first()
+	assert_true(asks.call(false, true), "one stands: now the traps")
+	view._hold(RaidBoardHands.WALL)
+	view._tell_first()
+	assert_true(asks.call(false, true), "though the next roadblock is in hand already")
+	view._hold("")
+	frame["traps"] = [{"corner": 0}]
+	view._tell_first()
+	assert_true(asks.call(false, false), "one lies there: nothing asks")
+
+
 func test_the_evidence_bands_follow_the_marks() -> void:
 	var m := RaidBoardModel.read(DIR + "raid_first.json", _city)
 	var bands: Array = m.data["bands"]

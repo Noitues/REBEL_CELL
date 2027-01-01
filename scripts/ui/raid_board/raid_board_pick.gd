@@ -1,6 +1,6 @@
 class_name RaidBoardPick
 extends Control
-## After a raid that went well: upgrades on a sheet of stickers, one of them is yours, and under it what you carry. With no room for a
+## After a raid that went well: upgrades on a sheet of stickers, one of them is yours, and under it what you carry, once there is something. With no room for a
 ## new one it asks which to peel off: the one pointed at is struck through in red.
 
 ## `id` is taken; `drop` ("" = nothing) goes for it.
@@ -117,6 +117,7 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 		b.focus_exited.connect(_weigh.bind(b, false))
 		carried[q["id"]] = b
 		_strip.add_child(b)
+	_strip.visible = not carried.is_empty()  # the first time there is nothing to tell of it
 	_place()
 	if not took.is_empty():
 		if moves:

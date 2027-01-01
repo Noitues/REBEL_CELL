@@ -207,7 +207,7 @@ func _set_hot(on: bool) -> void:
 	_hot = on
 	if fx != null:
 		if on:
-			fx.hover_enter(get_local_mouse_position())
+			fx.hover_enter(Vector2(size.x, 0.0))  # the right corner: its cost is on the left one
 		else:
 			fx.hover_exit()
 	if _paint != null:
