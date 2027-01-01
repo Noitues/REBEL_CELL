@@ -140,6 +140,24 @@ func _place() -> void:
 	for e: Dictionary in run_graph["edges"]:
 		edges.append({"a": e["a"], "b": e["b"], "path": _way(rooms[e["a"]], rooms[e["b"]])})
 	derive = {"rooms": rooms, "edges": edges}
+	_tell_eyes()
+
+
+## Every room of the strands knows from where it is chosen (`eye`, the World's; the first of the choices that lead to it), and which wall is seen through its
+## window then (`left`): what it is known by stands there.
+func _tell_eyes() -> void:
+	for id: String in node_ids:
+		var r: Dictionary = rooms()[id]
+		if int(r["tube"]) < 0:
+			continue
+		var before: Array = derive["edges"].filter(func(e: Dictionary) -> bool: return e["b"] == id).map(func(e: Dictionary) -> String: return e["a"])
+		IdSort.sort_ids(before)
+		var ids: Array = node_ids.filter(func(o: String) -> bool: return rooms()[o]["layer"] == r["layer"])
+		if not before.is_empty():
+			ids = [before[0]] + derive["edges"].filter(func(e: Dictionary) -> bool: return e["a"] == before[0]).map(func(e: Dictionary) -> String: return e["b"])
+		r["eye"] = EyePose.seeing(_stand(ids, 0.0)).eye
+		var w: Transform3D = r["window"]
+		r["left"] = w.basis.x.dot(r["eye"] - _at(w.origin)) > 0.0
 
 
 func _gate() -> Dictionary:

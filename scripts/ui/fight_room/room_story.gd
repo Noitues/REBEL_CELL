@@ -103,6 +103,11 @@ static func show_in_window(kit: LockKit, what: RoomWhat, wall: Vector2, depth: f
 		kit.mirror(from)
 
 
+## That thing alone, before nothing, its foot in the origin.
+static func show_alone(kit: LockKit, what: RoomWhat, wide: float, high: float, prop: Color) -> void:
+	_new(kit, what, Vector2(wide, high), wide, prop)._hero(Vector3.ZERO, wide, high)
+
+
 static func _new(kit: LockKit, what: RoomWhat, wall: Vector2, depth: float, prop: Color) -> RoomStory:
 	var s := RoomStory.new()
 	s._layout = what.layout

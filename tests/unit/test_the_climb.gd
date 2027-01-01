@@ -77,6 +77,32 @@ func test_every_room_of_the_run_has_its_window_and_every_choice_is_in_the_pictur
 			assert_true(view.overlay.usable.has_point(rig.room_box_px(o).get_center()), "%s from %s is in the free part of the picture" % [o, id])
 
 
+func test_what_waits_is_seen_through_every_window_of_a_choice_and_never_twice_from_inside() -> void:
+	var view := await _stand_after(0)
+	var climb := view.climb()
+	var rig := view.rig as HelixRouteRig
+	var steep := 0
+	for id: String in rig.halls:
+		var r: Dictionary = climb.rooms()[id]
+		if int(r["tube"]) < 0:
+			continue
+		var hall := rig.halls[id]
+		var stands := hall.find_child("StandIn", false, false) as Node3D
+		hall.see_from(r["eye"])
+		if hall.what != null:
+			var side := signf(hall.to_local(r["eye"]).x)
+			assert_eq(hall.what.layout, int(side > 0.0), "%s: its thing stands at the wall one sees" % id)
+			assert_eq(stands != null and stands.visible, hall.is_steep(r["eye"]), "%s: or right behind the window" % id)
+		if stands == null:
+			continue
+		steep += 1
+		hall.see_from(hall.to_global(hall.window + Vector3(0.0, 0.0, 12.0)))
+		assert_false(stands.visible, "from the front the room has its own")
+		hall.see_from(hall.to_global(hall.window + Vector3(0.5, 0.0, -0.5)))
+		assert_false(stands.visible, "and inside")
+	assert_gt(steep, 0)
+
+
 func test_fewer_rungs_have_their_places_too_and_too_many_say_so() -> void:
 	var view := await _stand_after(1)
 	var graph := {"nodes": [], "edges": [], "layers": 7}

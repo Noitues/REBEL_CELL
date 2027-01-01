@@ -56,9 +56,12 @@ static func of(kind: String, elite: bool, layer: int, lane: int, p_foe: String =
 	return out
 
 
-## What room `r` of a route's data is (`rooms()`: kind, elite, layer, lane, foe).
+## What room `r` of a route's data is (`rooms()`: kind, elite, layer, lane, foe; `left`, where the way one looks in says on which side its thing is seen).
 static func of_room(r: Dictionary) -> RoomWhat:
-	return of(String(r.get("kind", "")), bool(r.get("elite", false)), int(r.get("layer", 1)), int(r.get("lane", 0)), String(r.get("foe", "")))
+	var out := of(String(r.get("kind", "")), bool(r.get("elite", false)), int(r.get("layer", 1)), int(r.get("lane", 0)), String(r.get("foe", "")))
+	if out != null and r.has("left"):
+		out.layout = int(bool(r["left"]))
+	return out
 
 
 ## What a room of `kind` that nobody fights in shows in its window (`RoomFoe.FORMS`); "" for its own furniture.

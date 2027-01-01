@@ -22514,3 +22514,5 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **No room is of one hue:** a cool second light lies over the side where nothing stands; the key colour falls off before it.
 - **Overview:** rooms behind us and closed rooms keep their icon, dim; later rooms are evenly dimmer than what can be chosen; the walked way is thinner than the next step.
 - A shut window shows nothing of its room (the object used to poke through the shutter).
+- **In the climb at their HQ** one looks into the rooms from the side. So an enemy's object stands at the wall one sees through the window from the choice (the one thing of a room that differs from a street: left or right). Where even that is hidden, a copy stands right behind the window until the camera is on its way in, as in the street's windows (`world.helix.steep`).
+- Settled by the orchestrator: which elite and which rack wait may be seen from the street ("what the rules have drawn may be seen"). The designer has not spoken on it yet.

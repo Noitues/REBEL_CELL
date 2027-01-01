@@ -72,6 +72,8 @@ func _raise() -> void:
 		var w: Transform3D = r["window"]
 		hall_of.transform = Transform3D(w.basis * bu * metre, w.origin * metre)
 		world.add_place(hall_of)
+		if r.has("eye"):
+			hall_of.show_to(r["eye"], HelixRouteData.helix()["steep"])
 		halls[id] = hall_of
 	_windows = HelixWindows.new(world, data.rooms())
 	_windows.halls = halls.duplicate()
