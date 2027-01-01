@@ -96,8 +96,7 @@ func resume(city: CityViewModel, first: bool) -> void:
 	coming.hand.complete_motion()
 	if board == null:
 		coming.to_the_posts.emit()
-	if posts == null:
-		_down()
+	_down()
 	posts.complete_motion()
 
 
@@ -109,9 +108,7 @@ func _to_the_posts() -> void:
 		return
 	board.hide()
 	board.process_mode = Node.PROCESS_MODE_DISABLED
-	get_tree().process_frame.connect(func() -> void:
-		if posts == null:
-			_down(), CONNECT_ONE_SHOT)
+	get_tree().process_frame.connect(_down, CONNECT_ONE_SHOT)
 
 
 func _set_up() -> void:
@@ -136,6 +133,8 @@ func _set_up() -> void:
 
 ## The map tips until it is the raid's table.
 func _down() -> void:
+	if posts != null:
+		return  # somebody was quicker (`resume`)
 	board.show()
 	posts = RaidToPosts.new()
 	add_child(posts)
