@@ -323,6 +323,36 @@ func test_crew_opens_at_a_person_with_their_level_waiting() -> void:
 	assert_true(o.offers.is_empty())
 
 
+## The mouse as it comes from outside, held down while the panel opens under it: the release of that press is not the panel's, each one after it is.
+func test_opened_with_the_mouse_its_stickers_hear_every_press() -> void:
+	await _to(BCampaignState.SCREEN_MAP)
+	var tab := layer.tabs.tab_rect(PanelTabs.IDS.find(&"crew")).get_center()
+	await _mouse_from_outside(layer.tabs.get_global_transform() * tab)
+	layer.finish()
+	assert_eq(layer.current, &"crew")
+	for i in 2:  # BACK from a person's page to the list, then out of the panel
+		if i == 0:
+			assert_true(_roster().open_op(game.gs.c.crew[0].id))
+			await _frames(2)
+		var back := _roster().find_child("BackSticker", true, false) as VerbSticker
+		await _mouse_from_outside(back.get_global_rect().get_center())
+		layer.finish()
+	assert_false(layer.standing(), "BACK was heard")
+
+
+func _mouse_from_outside(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		e.pressed = down
+		e.position = get_viewport().get_screen_transform() * at
+		e.global_position = e.position
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		await _frames(1)
+
+
 ## A level of the cell's pool: LEVEL UP on a person's page opens the pick, the pick takes the level; with none left the sticker is grey and says why.
 func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	var g := await _to(BCampaignState.SCREEN_MAP)

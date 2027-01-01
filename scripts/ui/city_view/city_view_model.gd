@@ -14,6 +14,8 @@ extends RefCounted
 
 ## No place: 0 is a place's number too (the rules count from 0).
 const NOWHERE := -1
+## No Heat line: see `raid_line`.
+const NO_LINE := -1
 ## Our HQ, by the rules' own number. Theirs is no district there: it has a number no district has.
 const HOME := 0
 const THEIRS := 30
@@ -107,6 +109,12 @@ func next_line(now: int = -1) -> int:
 		if l > (heat if now < 0 else now):
 			return l
 	return lines.back() if not lines.is_empty() else 100
+
+
+## The Heat line that brings the next raid; NO_LINE: all are passed, and Heat brings none any more.
+func raid_line() -> int:
+	var l := next_line()
+	return l if heat < l else NO_LINE
 
 
 ## The Heat line passed last (the first one when none is).

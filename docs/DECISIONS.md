@@ -22633,3 +22633,10 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 ## 2027-01-01: A raid that is over is put away in pieces (group end)
 - The city's first picture after a raid was long because all of the old raid was freed in it: the recorded states, the board, the hand with the order (62 of 84 ms here). `PutAway` takes what a player no longer sees out of sight at once and frees it a few milliseconds in each picture. Without animation it goes at once, as before.
 - The one picture in which a container falls into a street stays as it is: what is left of it is the red way, laid at the size of the street over its whole length; laying less of it would change the line.
+## 2027-01-01: A later evening on batch 35 by hand (firstnight)
+
+A campaign in its middle, set up by state: a tier 3 run, the third raid, the last raid, their HQ up to the boss. View only, no rule touched. Mended at once:
+
+- CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
+- On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
+- When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.

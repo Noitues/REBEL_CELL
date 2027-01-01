@@ -349,8 +349,8 @@ func _told() -> bool:
 func _preview(add: int) -> void:
 	line.add = add
 	line.due = not model.raid.is_empty()
-	line.next = model.last_line() if line.due else model.next_line()
-	line.over = add > 0 and model.heat + add >= line.next
+	line.next = model.last_line() if line.due else model.raid_line()
+	line.over = add > 0 and line.next != CityViewModel.NO_LINE and model.heat + add >= line.next
 
 
 func _process(dt: float) -> void:

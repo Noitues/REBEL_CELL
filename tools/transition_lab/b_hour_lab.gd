@@ -24,6 +24,8 @@ var _t := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	process_mode = Node.PROCESS_MODE_ALWAYS  # the hand plays in PAUSE and CREW too
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var at := ProjectSettings.globalize_path(DIR)
 	DirAccess.make_dir_recursive_absolute(at)
 	for f in DirAccess.get_files_at(at) if OS.get_environment("KEEP") == "" else PackedStringArray():
@@ -145,17 +147,17 @@ func _screen() -> FwFightScreen:
 ## Hand card `h` on wheel position `pos` (0 on top, clockwise; below 0: a card that needs none).
 func _play(h: int, pos: int) -> void:
 	var v := _screen().view
-	await _go(v.hand_cards()[h].get_global_rect().get_center())
+	await _go(_window(v.hand_cards()[h].get_global_rect().get_center()))
 	await _click()
 	if pos >= 0:
 		var o := v.overlay
-		await _go(o.get_global_transform() * (o.centre + Vector2.UP.rotated(TAU * pos / 12.0) * lerpf(o.r0, o.r1, 0.6)))
+		await _go(_window(o.get_global_transform() * (o.centre + Vector2.UP.rotated(TAU * pos / 12.0) * lerpf(o.r0, o.r1, 0.6))))
 		await _click()
 
 
 func _send() -> void:
 	var v := _screen().view
-	await _go(v.send_button.get_global_rect().get_center())
+	await _go(_window(v.send_button.get_global_rect().get_center()))
 	await _click()
 	var from := _t
 	while is_instance_valid(v) and v.is_playing() and _t < from + LONGEST:
@@ -186,6 +188,11 @@ func _wait(seconds: float) -> void:
 	var until := _t + seconds
 	while _t < until:
 		await get_tree().process_frame
+
+
+## A place on the screen of the game in the px of the window, in which the mouse moves.
+func _window(at: Vector2) -> Vector2:
+	return get_viewport().get_screen_transform() * at
 
 
 func _go(to: Vector2) -> void:

@@ -397,6 +397,7 @@ func _deal() -> void:
 	var at := look.doors_at
 	round.view.hand.doors = true
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
+		s.as_drawn = true  # right under them the photos have their signs
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
 	round.view.marks.doors = sign_of(&"hq").get_rect().merge(sign_of(&"market").get_rect()).expand(round.view.hand.row_end())
