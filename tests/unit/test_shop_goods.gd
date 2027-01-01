@@ -192,6 +192,7 @@ func test_what_a_sticker_does_stands_under_it() -> void:
 	page.refresh(gs)
 	var told := page.find_child("Told", true, false) as Label
 	var reroll := page.find_child("Move_reroll", true, false) as Control
+	assert_almost_eq(page._book.get_rect().get_center().x, 640.0, 1.0, "the book lies in the middle")
 	for k in gs.c.offer.cards:
 		var st := page.items["card:" + k] as BRewardSticker
 		st.mouse_entered.emit()

@@ -53,8 +53,8 @@ const MINI_SIZE := Vector2(76, 60)
 ## Under the rows: what the sticker under the mouse does, so high, and the price tag of REROLL.
 const TOLD_H := 38.0
 const TOLD_H_UNIQUE := 66.0
-## With one row it stands under its own sticker, so wide and high; with more the sticker's name goes before it.
-const TOLD_UNDER := Vector2(300.0, 84.0)
+## With one row it stands under its own sticker, so wide and high (higher, and the book no longer fits over its button); with more the sticker's name goes before it.
+const TOLD_UNDER := Vector2(300.0, 60.0)
 const FOOT_GAP := 31.0
 const REROLL_X := 150.0
 ## Three rows leave no room for REROLL at the page's foot: then it hangs from the page's edge, beside the row it is for.
