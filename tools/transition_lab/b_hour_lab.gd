@@ -24,6 +24,8 @@ var _t := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	process_mode = Node.PROCESS_MODE_ALWAYS  # the hand plays in PAUSE and CREW too
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var at := ProjectSettings.globalize_path(DIR)
 	DirAccess.make_dir_recursive_absolute(at)
 	for f in DirAccess.get_files_at(at) if OS.get_environment("KEEP") == "" else PackedStringArray():

@@ -42,6 +42,8 @@ var _t := 0.0
 var _onward := true
 var _focus: Control = null
 var _mouse := 0
+## That button was let go while the panel stood: the one release that is not the panel's. Every later one is.
+var _was_up := false
 ## The SAVED stamp lies over everything (Fx): it waits too.
 var _stamp := false
 
@@ -263,6 +265,7 @@ func _stop_game() -> void:
 	_photo.texture = ImageTexture.create_from_image(img) if img != null and not img.is_empty() else null
 	_focus = get_viewport().gui_get_focus_owner()
 	_mouse = Input.get_mouse_button_mask()
+	_was_up = false
 	for c: Control in [_photo, _scrim, _wall]:
 		c.visible = true
 	_stamp = Fx.saved_label.visible
@@ -362,9 +365,10 @@ func _input(event: InputEvent) -> void:
 	if not standing():
 		_input_closed(event)
 		return
-	# The button of a drag that began before the panel: kept for later (_give_back).
-	if event is InputEventMouseButton and not event.is_pressed() and (_mouse & MOUSE_BUTTON_MASK_LEFT) != 0 \
+	# The button of a drag that began before the panel, or of the press that opened it: kept for later (_give_back).
+	if event is InputEventMouseButton and not event.is_pressed() and not _was_up and (_mouse & MOUSE_BUTTON_MASK_LEFT) != 0 \
 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_was_up = true
 		get_viewport().set_input_as_handled()
 		return
 	if current == &"":
