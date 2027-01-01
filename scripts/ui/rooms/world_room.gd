@@ -30,6 +30,9 @@ var window_size := Vector2.ZERO
 var _front := 0.0
 ## What stands in it, when it is fought in; without being told it is the first room of a street.
 var what: RoomWhat = null
+var _stand_in: MeshInstance3D = null  # `show_to`
+var _steep := 1.0  # its own thing is seen so far from the middle of the window (share of its half), or so far while one goes in
+var _into := 1.0
 var _story: MeshInstance3D = null
 var _world: World = null
 
@@ -124,6 +127,55 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	reveal.material_override = _mat
 	reveal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(reveal)
+
+
+## For a window one looks into so steeply that only a side wall is seen: what the room is known by stands right behind it too, turned to `eye` (the World's),
+## until one sees in from the front (`see_from`). `steep`: `passages.helix.steep`.
+func show_to(eye: Vector3, steep: Dictionary) -> void:
+	_steep = float(steep["from"])
+	_into = float(steep["into"])
+	if not is_steep(eye):
+		return
+	var to := to_local(eye) - window
+	var across := Vector2(to.x, to.z).normalized()
+	var high := window_size.y * 0.5 * float(steep["high"])
+	var wide := minf(window_size.x * across.y * float(steep["wide"]), high * RoomStory.PANE_WIDE)
+	var kit := LockKit.new()
+	if what != null:
+		RoomStory.show_alone(kit, what, wide, high, RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["prop"]))
+	elif RoomWhat.form_of(kind) != &"":
+		RoomFoe.draw(kit, RoomWhat.form_of(kind), Vector3.ZERO, wide, high, RoomMaterial.color_of(kind, _elite), RoomStory.HERO)
+		kit.lay_over(0, RoomStory.HERO, Vector3.ZERO, wide, high)
+	else:
+		return
+	_stand_in = MeshInstance3D.new()
+	_stand_in.name = "StandIn"
+	_stand_in.mesh = kit.commit()
+	_stand_in.material_override = _mat
+	_stand_in.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var back := float(steep["at"]) * float(look["wide"]) * 0.5 / maxf(absf(across.x), 0.01)  # along the way one looks, this share of it to the side wall
+	_stand_in.position = window + Vector3(-across.x * back, -window_size.y * 0.5 * float(steep["low"]), -across.y * back)
+	_stand_in.rotation.y = atan2(across.x, across.y)
+	add_child(_stand_in)
+	_stand_in.set_instance_shader_parameter(&"seat", _stand_in.position)
+
+
+## Whether who looks in from `eye` outside does not see through the window what the room is known by: a wall is before it.
+func is_steep(eye: Vector3, into := false) -> bool:
+	var from := to_local(eye) - window
+	if from.z <= 0.0:
+		return false
+	var at: Array = StreetRouteConfigData.shipped().rooms["lock"]["story"]["key_at"]
+	var side := (-1.0 if what.layout == 1 else 1.0) if what != null else -signf(from.x)
+	var thing := _wall - window + Vector3(side * float(at[0]) * float(look["wide"]), 0.0, float(at[2]))
+	var through := lerpf(from.x, thing.x, from.z / (from.z - thing.z)) / (window_size.x * 0.5)  # where the way to it goes through the window
+	return absf(through) > 1.0 or -side * through > (_into if into else _steep)  # past the edge, or near that the eye is on: the wall of the house is thick
+
+
+## The eye is at `eye` (the World's) now; `into`: on its way into this room.
+func see_from(eye: Vector3, into := false) -> void:
+	if _stand_in != null:
+		_stand_in.visible = is_steep(eye, into)
 
 
 ## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them; while a lock hangs in it it stays bare.

@@ -2,7 +2,7 @@ extends Control
 ## A whole run through a street of the World in the real game (`BGame`, `BStage`), room after room as a player goes, for Movie Maker: a line for every thing that
 ## happens (its second in the film), and for every way in and out how long it takes and how long the camera stood still in it. The street is the first of the
 ## seeds from --seed on whose first netrun has a way through a fight, an event, a shop and an elite. User args: --seed=<n>; --rooms=<n>: only so many rooms;
-## --hold=<s>: how long the player looks at each page (1.2); --dry=1: only finds the street;
+## --lose=<n>: the fight of that room is lost (the dev move); --hold=<s>: how long the player looks at each page (1.2); --dry=1: only finds the street;
 ## --shots=<dir>: a picture without anything on it of every choice, its overview, each room at its window and as the camera stands in it, and its page. Dev tool.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
@@ -137,6 +137,8 @@ func _walk() -> void:
 				await _wait(3.0)
 				return
 			var move := _pilot.next_move(BJumpDriver.NETRUN_BOSS)
+			if move == BJumpDriver.DEV_WIN and int(_args.get("lose", "0")) == i + 1:
+				move = BJumpDriver.DEV_LOSE
 			_begin("%d %s %s" % [i + 1, kind, move])
 			_game.apply_intent(move)
 			await _rest()

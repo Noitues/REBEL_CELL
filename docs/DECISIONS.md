@@ -22552,3 +22552,5 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The talent pick with a full wheel**: DISCARD and LATER lie side by side; under one another LATER fell out of the picture.
 - **The crash at quitting** ("corrupted size vs. prev_size", every time after a first JACK IN): `BCityPage._run`, a static, held the whole campaign when the engine took the scripts down.
   It is let go at `root.tree_exiting`. Rule: a static that holds a running campaign (or anything that holds one) lets go there, as `FwWedgeStore` does.
+- **In the climb at their HQ** one looks into the rooms from the side. So an enemy's object stands at the wall one sees through the window from the choice (the one thing of a room that differs from a street: left or right). Where even that is hidden, a copy stands right behind the window until the camera is on its way in, as in the street's windows (`world.helix.steep`).
+- Settled by the orchestrator: which elite and which rack wait may be seen from the street ("what the rules have drawn may be seen"). The designer has not spoken on it yet.
