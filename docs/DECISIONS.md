@@ -22579,3 +22579,6 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - While walking, every link of the route was cut free of windows, stickers and chips in each picture, those 30,000 px beside the screen too: up to 217 ms. What is out of sight is left out, and a line is held only against what stands by it: 183 lines taken from a real walk come out the same, in 7 ms instead of 169.
 - The ring on the door and the ring of the fight screen are one picture now, and the blurred icons under it are worked out by a worker.
 - Measured without a graphics card. On the designer's computer `python tools/card_minute.py` tells whether the jerks in the street are gone.
+
+## 2027-01-01: Can a raid get stuck? No (group end)
+- A played campaign stopped in a raid because the tool that played it gave up when everybody was posted and nobody was at the site they come for. A player posts somebody there and goes on; with everybody tied to other sites the raid begins without a holder. Both are played with the real mouse in `test_raid_by_hand`.

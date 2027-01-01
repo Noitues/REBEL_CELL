@@ -61,8 +61,8 @@ static func _post(raid: RaidB, dice: RandomNumberGenerator, done: Array[Dictiona
 	for i in LOOKS:
 		if raid.state.phase != Phase.CREW:
 			return true
-		if free.is_empty():
-			return false
+		if free.is_empty():  # all of them are somewhere, and nobody where they come: somebody has to go there
+			free = raid.state.crew.filter(func(q: RaidBPerson) -> bool: return not raid.state.locks.has(q.sign))
 		var who: RaidBPerson = free[dice.randi() % free.size()]
 		if _try(raid, {"do": "post", "sign": who.sign, "site": places[dice.randi() % places.size()]}, done) == "":
 			free.erase(who)
