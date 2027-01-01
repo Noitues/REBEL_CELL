@@ -181,7 +181,7 @@ static func _map(game: BGame) -> Dictionary:
 	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m)))
 	if gs.c.rcand_on and not gs.paired() and gs.c.crew.size() < gs.cr.op_classes.size():
 		for o in gs.c.rcand:
-			moves.append(_intent("recruit:" + o.cls, "RECRUIT %s" % o.cls.to_upper(), game, "recruit:" + o.cls, "%d credits" % gs.recruit_cost()))
+			moves.append(_intent("recruit:" + o.cls, "RECRUIT %s" % o.cls.to_upper(), game, "recruit:" + o.cls, Counted.of(gs.recruit_cost(), "credit")))
 	var v: Control = game.view
 	if v != null and is_instance_valid(v) and v.has_signal("hq_requested"):
 		moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP (defense, repairs, lie low)", func(_a: Dictionary) -> String:
@@ -333,7 +333,7 @@ static func _reward(game: BGame) -> Dictionary:
 		if not o.power_pick and not ids.is_empty():
 			var price: int = PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 			if gs.c.purse() >= price:
-				moves.append(_intent("reroll", "REROLL the payloads", game, "reroll", "%d credits" % price))
+				moves.append(_intent("reroll", "REROLL the payloads", game, "reroll", Counted.of(price, "credit")))
 	if not o.imps.is_empty() and not o.imp_taken:
 		for k in o.imps:
 			moves.append(_intent("imp:%s" % k, "TAKE implant %s" % k, game, "imp:%s" % k))
@@ -362,7 +362,7 @@ static func _shop(game: BGame) -> Dictionary:
 		var m: String = "buy:%s" % k
 		if (gs.ss.shop_why("buy", String(k)) as Dictionary).is_empty():
 			moves.append(_intent(m, "BUY payload %s" % _card_name(gs, String(k)), game, m,
-				"%d credits" % gs.ss.sticker_price(k)))
+				Counted.of(gs.ss.sticker_price(k), "credit")))
 	if o.imp_sale != "" and (gs.ss.shop_why("buyimp", o.imp_sale) as Dictionary).is_empty():
 		moves.append(_intent("buyimp:%s" % o.imp_sale, "BUY implant %s" % o.imp_sale, game, "buyimp:%s" % o.imp_sale))
 	var op: BOperativeState = gs.ss.runner()
@@ -374,7 +374,7 @@ static func _shop(game: BGame) -> Dictionary:
 		if (gs.ss.shop_why("impup", String(k)) as Dictionary).is_empty():
 			moves.append(_intent("impup:%s" % k, "UPGRADE implant %s" % k, game, "impup:%s" % k))
 	if (gs.ss.shop_why("patch", "") as Dictionary).is_empty():
-		moves.append(_intent("patch", "PATCH the runner", game, "patch", "%d credits" % PriceRules.patch_price(o.patches, gs.K)))
+		moves.append(_intent("patch", "PATCH the runner", game, "patch", Counted.of(PriceRules.patch_price(o.patches, gs.K), "credit")))
 	moves.append(_intent("leave", "LEAVE the shop", game, "leave"))
 	return {"screen": "shop", "moves": moves}
 
@@ -407,7 +407,7 @@ static func _nr_reward(game: BGame) -> Dictionary:
 	for i in c.nr.size():
 		var e: Dictionary = c.nr[i]
 		moves.append(_intent("nr:take:%d" % i, "TAKE %s (%s)" % [e["kind"], str(e.get("key", e.get("id", "")))], game, "nr:take:%d" % i,
-			"%d credits" % int(e["price"])))  # a full crew or a lack of credits comes back in the rules' words (SELL or BENCH makes room)
+			Counted.of(int(e["price"]), "credit")))  # a full crew or a lack of credits comes back in the rules' words (SELL or BENCH makes room)
 	moves.append(_intent("nr:skip", "SKIP the offer", game, "nr:skip"))
 	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m)))
 	return {"screen": "netrun_complete", "moves": moves}
@@ -448,7 +448,7 @@ static func _overlay(game: BGame, ov: Control) -> Dictionary:
 			if (it[2] as Dictionary).is_empty():
 				var m: String = String(it[0])
 				var buy := func(_a: Dictionary) -> String: return send.call(m)
-				moves.append(GameMoves.mv(m, String(it[1]), buy, [], "%d credits" % int(it[3])))
+				moves.append(GameMoves.mv(m, String(it[1]), buy, [], Counted.of(int(it[3]), "credit")))
 		moves.append_array(_cards(game, send))
 		moves.append_array(_weapons(game, send))
 		moves.append_array(_mgmt(game, send))
@@ -482,7 +482,7 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 					var m: String = "%s:%d" % [a, o.id]
 					var nm: String = "%s %s" % [a.to_upper(), o.cs]
 					moves.append(GameMoves.mv(m, nm, func(_x: Dictionary) -> String: return send.call(m), [],
-						("%d credits" % gs.sell_price(o)) if a == "sell" else ""))
+						Counted.of(gs.sell_price(o), "credit") if a == "sell" else ""))
 	if RaidBGains.SCREENS.has(c.screen):
 		var raid_offer := RaidBGains.offer(gs)
 		for q in raid_offer:
@@ -549,12 +549,12 @@ static func _weapons(game: BGame, send: Callable) -> Array:
 			for q: Array in [[RaidBBag.BUY, "ARMORY: buy a %s for the next raid", RaidBBag.why(gs, kind) == ""], [RaidBBag.BACK, "ARMORY: give a %s back", RaidBBag.count(gs, kind) > 0]]:
 				var pm := "%s:%s" % [q[0], kind]
 				if q[2]:
-					moves.append(GameMoves.mv(pm, q[1] % kind, func(_x: Dictionary) -> String: return send.call(pm), [], "%d credits" % RaidBBag.price(gs, kind) if q[0] == RaidBBag.BUY else ""))
+					moves.append(GameMoves.mv(pm, q[1] % kind, func(_x: Dictionary) -> String: return send.call(pm), [], Counted.of(RaidBBag.price(gs, kind), "credit") if q[0] == RaidBBag.BUY else ""))
 		return moves
 	for o in c.crew:
 		if (gs.ws_why("slot", str(o.id)) as Dictionary).is_empty():
 			var sm: String = "ws:slot:%d" % o.id
-			moves.append(GameMoves.mv(sm, "WEAPON SLOT +1 for %s" % o.cs, func(_x: Dictionary) -> String: return send.call(sm), [], "%d credits" % gs.ws_slot_cost()))
+			moves.append(GameMoves.mv(sm, "WEAPON SLOT +1 for %s" % o.cs, func(_x: Dictionary) -> String: return send.call(sm), [], Counted.of(gs.ws_slot_cost(), "credit")))
 	for lm in gs.merge.moves():
 		var mm: String = lm
 		var q: Dictionary = BCampaignMerge.parse(mm.trim_prefix("lmerge:"))
@@ -571,17 +571,17 @@ static func _weapons(game: BGame, send: Callable) -> Array:
 					if (gs.armory.why(BCampaignArmory.KIND_W, st, i, o.id, mg) as Dictionary).is_empty():
 						var am: String = "arm:w:%s:%d@%d%s" % [st, i, o.id, ":m" if mg else ""]
 						moves.append(GameMoves.mv(am, "ARMORY %s: buy %s for %s%s" % [st, of["w"][i], o.cs, " and merge it" if mg else ""],
-							func(_x: Dictionary) -> String: return send.call(am), [], "%d credits" % int(of["wp"][i])))
+							func(_x: Dictionary) -> String: return send.call(am), [], Counted.of(int(of["wp"][i]), "credit")))
 		for i in (of["d"] as Array).size():
 			if (gs.armory.why(BCampaignArmory.KIND_D, st, i, -1) as Dictionary).is_empty():
 				var dm: String = "arm:d:%s:%d" % [st, i]
-				moves.append(GameMoves.mv(dm, "ARMORY %s: buy device %s" % [st, of["d"][i]], func(_x: Dictionary) -> String: return send.call(dm), [], "%d credits" % int(of["dp"][i])))
+				moves.append(GameMoves.mv(dm, "ARMORY %s: buy device %s" % [st, of["d"][i]], func(_x: Dictionary) -> String: return send.call(dm), [], Counted.of(int(of["dp"][i]), "credit")))
 	var keys: Array = gs.RK.weapons.keys()
 	IdSort.sort_ids(keys)
 	for k in keys:
 		if gs.orderable(String(k)) and (gs.ws_why("order", String(k)) as Dictionary).is_empty():
 			var om: String = "ws:order:%s" % k
-			moves.append(GameMoves.mv(om, "ORDER weapon %s" % k, func(_x: Dictionary) -> String: return send.call(om), [], "%d credits" % gs.ws_order_cost(1, true)))
+			moves.append(GameMoves.mv(om, "ORDER weapon %s" % k, func(_x: Dictionary) -> String: return send.call(om), [], Counted.of(gs.ws_order_cost(1, true), "credit")))
 	return moves
 
 

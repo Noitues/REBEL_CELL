@@ -27,7 +27,6 @@ func lay(_left: Control, _right: Control) -> void:
 ## A sticker that sends `move` at `at` (its middle), with its price in red pen beside it; -1 = no price.
 func _press(host: Control, word: String, move: String, at: Vector2, why: Dictionary, cost: int = -1) -> VerbSticker:
 	var b: VerbSticker = BVerb.sticker(word, VerbSticker.Fill.PINK, LOOK.buy_px, 0.0)
-	b.lock_outside = true
 	BVerb.seat(b, at - LOOK.buy * 0.5, LOOK.buy)
 	b.disabled = not why.is_empty()
 	UiTip.note(b, "" if why.is_empty() else BHqWhy.text(why))

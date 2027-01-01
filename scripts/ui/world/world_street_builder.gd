@@ -20,6 +20,10 @@ const ROOM_OUT := 0.74
 ## Where its lit back wall is, as far out: before the panels of any front, which would hide it.
 const ROOM_BACK := WorldStreetWindows.OUT
 const SIGN_OUT := 0.5
+## As `WS_ROOMS` in world_street.gdshaderinc.
+const ROOM_LIGHTS := 4
+## Kept free of the house's own boards beside a room's window, for the sticker that names it: to its left and right, in widths of the window.
+const ROOM_FREE := Vector2(0.95, 0.30)
 ## A lit tile of the rules is a loose one between these lengths (BU): thinner is a tube, longer a lit storey.
 const LOOSE := Vector2(0.14, 2.4)
 const WINDOW := preload("res://shaders/world/world_window.gdshader")
@@ -59,6 +63,10 @@ var signs: Array[Dictionary] = []
 var light := WorldStreetLight.new()
 ## That as a picture, once all stands.
 var thrown: Texture2D
+var _others: Array[ShaderMaterial] = []  # `also`
+var _offered: Array[String] = []
+var _room_keys: Dictionary[String, Color] = {}
+var _thrown_at := PackedVector4Array()
 var _mirrors: Array[GeometryInstance3D] = []  # what the wet ground shows of the street
 var _mirrors_on := true
 var _cars_on := true
@@ -227,7 +235,7 @@ func _planned() -> void:
 	var flat := _chosen()
 	for s: Dictionary in flat:
 		_todo.append(_sign.bind(s))
-	for s: Dictionary in WorldStreetSigns.hanging_free(plan, flat, _look.hang_gap / WorldStreetPlan.BU, Vector2(1.0, 4.0) * StreetR2OneCity.floor_bu()):
+	for s: Dictionary in WorldStreetSigns.hanging_free(plan, flat + _kept_free(), _look.hang_gap / WorldStreetPlan.BU, Vector2(1.0, 4.0) * StreetR2OneCity.floor_bu()):
 		_todo.append(_hang.bind(s))
 	_todo.append(_frames_up)
 	for r: Dictionary in _recs:
@@ -283,6 +291,16 @@ static func _loose_pane(pts: Array) -> bool:
 	return minf(sides.x, sides.y) > LOOSE.x and maxf(sides.x, sides.y) < LOOSE.y
 
 
+## The places beside the rooms' windows where no board of a house hangs, as signs for `WorldStreetSigns.hanging_free`.
+func _kept_free() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: Dictionary in _bays.values():
+		var q: Array = r["front"]
+		var wide := float(q[1][0]) - float(q[0][0])
+		out.append({"kind": "room", "u0": float(q[0][0]) - wide * ROOM_FREE.x, "u1": float(q[1][0]) + wide * ROOM_FREE.y, "z0": q[0][2], "z1": q[2][2]})
+	return out
+
+
 ## A sign that would hang before a room (the rules only keep those off that they know from the game's own derivation).
 func _on_room(s: Dictionary) -> bool:
 	for r: Dictionary in _bays.values():
@@ -292,12 +310,21 @@ func _on_room(s: Dictionary) -> bool:
 	return false
 
 
+## A sign where the sticker of a room lies: the house gives it up.
+func _beside_room(s: Dictionary) -> bool:
+	return s["kind"] != "shopfront" and _kept_free().any(func(r: Dictionary) -> bool: return WorldStreetSigns.touch(r, s))
+
+
 ## The signs that hang: every shop's, and of the others only the loudest, far enough from each other that each one counts.
 func _chosen() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var loud: Array[Dictionary] = []
+	var gave := {}  # houses that gave one up for a room
 	for s: Dictionary in plan["signs"]:
 		if s["kind"] == WorldStreetSigns.HANGS or not _holders.has(String(s["key"])) or _on_room(s) or _cut(s):
+			continue
+		if _beside_room(s):
+			gave[s["key"]] = true
 			continue
 		if s["kind"] == "shopfront":
 			out.append(s)
@@ -323,7 +350,7 @@ func _chosen() -> Array[Dictionary]:
 			has[s["key"]] = true
 			_small[s["id"]] = true
 			out.append(s)
-	summary["bare"] = _holders.keys().filter(func(uid: String) -> bool: return not has.has(uid)).size()
+	summary["bare"] = _holders.keys().filter(func(uid: String) -> bool: return not has.has(uid) and not gave.has(uid)).size()
 	summary["signs"] = out.size()
 	return out
 
@@ -363,7 +390,7 @@ func _sign(s: Dictionary) -> void:
 	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5 * bu
 	var tex: Dictionary = s["tex"]
 	signs.append({"id": String(s["id"]), "uid": key, "words": " ".join([tex.get("word", ""), tex.get("sub", ""), tex.get("ad", "")]).to_upper(), "u": at.x, "up": at.y,
-		"wide": half.x * 2.0, "high": half.y * 2.0, "node": hold.get_node("sign_" + String(s["id"]))})
+		"wide": half.x * 2.0, "high": half.y * 2.0, "shop": shop, "node": hold.get_node("sign_" + String(s["id"]))})
 	var tint := _color_of(s)
 	var told := _toned(tint, s, signs[-1]["words"])
 	((signs[-1]["node"] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(told, 0.0 if told == tint else 1.0))
@@ -414,6 +441,19 @@ func boards_at() -> Array[PackedVector3Array]:
 	return out
 
 
+## The corners of every lit sign on a wall, in the world (the shops' own fronts are none).
+func signs_at() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	for s in signs:
+		var node := s["node"] as MeshInstance3D
+		if node == null or not node.is_inside_tree() or bool(s["shop"]):
+			continue
+		var box := node.get_aabb()
+		var z := box.get_center().z
+		out.append(node.global_transform * PackedVector3Array([Vector3(box.position.x, box.position.y, z), Vector3(box.end.x, box.position.y, z), Vector3(box.end.x, box.end.y, z), Vector3(box.position.x, box.end.y, z)]))
+	return out
+
+
 ## The colour a sign throws: the strongest of those it is drawn in.
 func _color_of(s: Dictionary) -> Color:
 	var best := _look.plain_sign
@@ -461,11 +501,60 @@ func _dim() -> void:
 	if _window_lit != null:
 		_window_lit.set_shader_parameter(&"stand_back", (_look.window_back * _back).lerp(Vector2(told["overview_back"][0], told["overview_back"][1]), _over))
 	mats.give(&"shops_back", float(told["overview_shops"]) * _over)
+	var aside := lerpf(float(told["aside"][0]) * _back, float(told["aside"][1]), _over)
+	mats.give(&"street_aside", aside)
+	for m in _others:
+		m.set_shader_parameter(&"street_aside", aside)
+	_throw()
 
 
 ## How far they stand back.
 func back() -> float:
 	return _back
+
+
+## What is no part of the fronts and stands in their light too: the wet ground, the shutters.
+func also(m: ShaderMaterial) -> void:
+	_others.append(m)
+	_thrown_at.clear()
+	_dim()
+
+
+## The rooms (their bays) one can go to now: they throw their light on their houses and on the ground.
+func offer(ids: Array[String]) -> void:
+	_offered = ids.duplicate()
+	IdSort.sort_ids(_offered)
+	_throw()
+
+
+func offered() -> Array[String]:
+	return _offered
+
+
+func _throw() -> void:
+	var told: Array = StreetRouteConfigData.shipped().world["room_light"]  # how strong on the street; how much of it is left while the whole run is seen
+	var ids := _offered.filter(func(id: String) -> bool: return _room_keys.has(id))
+	var at := PackedVector4Array()
+	var colours := PackedVector4Array()
+	for i in ROOM_LIGHTS:
+		if i >= ids.size():
+			at.append(Vector4.ZERO)
+			colours.append(Vector4.ZERO)
+			continue
+		var q: Array = _bays[ids[i]]["front"]
+		var bu := WorldStreetPlan.BU
+		var wide := absf(float(q[1][0]) - float(q[0][0])) * bu
+		var c: Color = _room_keys[ids[i]]
+		at.append(Vector4((float(q[0][0]) + float(q[1][0])) * 0.5 * bu, (float(q[0][2]) + float(q[2][2])) * 0.5 * bu, wide * 0.5, lerpf(told[0], float(told[1]), _over)))
+		colours.append(Vector4(c.r, c.g, c.b, 1.0))
+	if at == _thrown_at:
+		return
+	_thrown_at = at
+	mats.give(&"room_light", at)
+	mats.give(&"room_color", colours)
+	for m in _others:
+		m.set_shader_parameter(&"room_light", at)
+		m.set_shader_parameter(&"room_color", colours)
 
 
 ## The windows of house `r` in their rows, their light on the wall round them, and the stairs outside.
@@ -644,12 +733,15 @@ func _room(id: String) -> void:
 	var c: Color = RoomMaterial.rgb(_room_look["colors"][kind]) if what == null else what.key
 	var node := MeshInstance3D.new()
 	node.name = "room_" + id
-	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), c, _room_look, true, what != null)
+	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), c, _room_look, true, what != null or RoomWhat.form_of(kind) != &"")
 	if what != null:
 		RoomWindow.add(node.mesh, q, what, RoomMaterial.rgb(_room_look["prop"]))
+	elif RoomWhat.form_of(kind) != &"":
+		RoomWindow.add_thing(node.mesh, q, RoomWhat.form_of(kind), c)
 	node.material_override = _room_lit
 	(_holders[r["bld_uid"]] as Node3D).add_child(node)
 	rooms[id] = node
+	_room_keys[id] = c
 
 
 ## Bay `id` before anything of it is built: {front, back (the rules' corners, the bay standing out of its front), place, house, u: metres past the site};

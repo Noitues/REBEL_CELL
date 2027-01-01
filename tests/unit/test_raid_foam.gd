@@ -47,7 +47,7 @@ func test_it_is_one_body_over_its_street() -> void:
 func test_fire_tells_each_knot_when_it_comes() -> void:
 	var foam := _foam(_street())
 	var end := Vector2(11 * LOOK.foam_step, 0.0)
-	foam.burn(end, func(far: float) -> float: return far * 0.01, func(far: float) -> float: return far * 0.02)
+	foam.burn(end, func(far: float) -> float: return far * 0.02)
 	var arrays := foam._body.mesh.surface_get_arrays(0)
 	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var when: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
@@ -92,3 +92,35 @@ func test_the_board_cuts_whatever_foam_lies_there() -> void:
 	effects.carve_none(&"bike")
 	for q: Dictionary in effects._foams.values():
 		assert_true((q["node"] as RaidBoardFoam)._ways.is_empty())
+
+
+func test_sparks_shine_on_what_stands_there_and_go() -> void:
+	var debris := RaidBoardDebris.new(LOOK)
+	add_child_autofree(debris)
+	watch_signals(debris)
+	debris.sparks(Vector3.UP, 20, Vector3.RIGHT)
+	assert_signal_emitted(debris, "lit")
+	assert_eq(debris._showers.size(), 1, "one mesh for all of them")
+	debris.advance(RaidBoardDebris.SPARKING + 0.01)
+	assert_true(debris._showers.is_empty())
+	Settings.reduce_effects = true
+	debris.sparks(Vector3.UP, 20, Vector3.RIGHT)
+	Settings.reduce_effects = false
+	assert_true(debris._showers.is_empty(), "none with reduced effects")
+
+
+## The board has the body worked out in another thread while the camera goes down: it is the one that would be made on the spot.
+func test_worked_out_ahead_it_is_the_same_body() -> void:
+	var road := _street()
+	var takes := func(far: float) -> float: return far * 0.01
+	var here := RaidBoardFoamShape.new(LOOK, road[0], road, takes)
+	here.make()
+	var ahead := RaidBoardFoamShape.new(LOOK, road[0], road, takes)
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(ahead.make))
+	assert_gt(here.knots.size(), 0)
+	assert_eq(ahead.knots, here.knots)
+	assert_eq(ahead.faces, here.faces)
+	assert_eq(ahead.spots, here.spots)
+	assert_eq(ahead.places, here.places)
+	assert_eq(ahead.told, here.told)
+	assert_eq(ahead.arrays(), here.arrays())

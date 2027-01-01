@@ -2,6 +2,23 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `7f48fe819`: saves from the middle (one commit on hub 33 `4e4bc53d4`)
+**All four open and go on**, by the rules in `test_saves_go_on` and in the real game (looked at once, 1280x720):
+- **Run:** in the third room of a street. Next move: on to the next door.
+- **Fight:** second turn, a card played in each. Next move: SEND IT.
+- **Raid:** traps laid, four steps walked. The test takes it up with the same moves, walks it to its end and hands it in.
+- **Their HQ:** the boss fight at its start, three hacks. Next move: SEND IT.
+
+A save of batch 33 with two raids behind it is in as well; the test has 13 saves now and takes about 35 s. The states are set up: fights before are settled by `dev:win`, the rest is a few fixed moves. To record them for a later batch: `godot --headless --path . -s tools/raid_b/record_middle.gd -- batch_<n>`.
+
+**Found, and yours to decide: a save does not notice when the fight it stands in comes out otherwise.** What it checks itself against leaves the running fight out. After a change of the fight's rules such a save still opens, perhaps with other numbers on the wheel, and a card that is refused now is passed over in silence. I left it: the only other way I see is to refuse the save, which is worse for the player. The test now fails when a recorded card is refused. It does not fail when only numbers in the running fight differ: with every card 1 dearer the new fight save still opened, and only three older saves were refused.
+
+**Counter-check:** with every card 9 dearer the test fails on the fight save, at the card.
+
+**Limits:** the four are one campaign (number 2). All five new saves have developer moves in them, so they open only where those are allowed.
+
+**Checked:** `check.py pre` against hub 33 (17 tests), and the save, left raid and suite scripts (16 tests): 0 failing. No rule or number of the game changed.
+
 ## `35280d372`: the chevrons of GHOST's side streets (one commit on `8aabed6ca`)
 - They point down their street, away from the trap, and stand farther out. On a street that is too short the sign stands a little behind its end.
 - Checked on every corner of one test raid where a GHOST's FALSE ORDERS can lie: no mark touches another or the trap. That is a test now. The tightest is a corner with four signs, where two are just clear of each other.

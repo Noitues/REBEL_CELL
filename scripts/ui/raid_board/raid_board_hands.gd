@@ -145,13 +145,14 @@ static func may_take(f: Dictionary, kind: String) -> bool:
 
 
 ## How many of `kind` (WALL or a trap) its card says. A card that can be taken up never says 0: the MARKET throws a roadblock that is in no stock,
-## and with none of a kind left the RADIO MAST still gives its free ones.
+## and with none of a kind left the RADIO MAST still gives one of its free ones. Not how many those are: they are for all kinds together, their own cards
+## say it (RaidBoardMastCards).
 static func count(f: Dictionary, kind: String) -> int:
 	var stock: Dictionary = f["stock"]
 	var n := int(stock["roadblocks"]) if kind == WALL else int((stock["traps"] as Dictionary).get(kind, 0))
 	if n > 0 or not may_take(f, kind):
 		return n
-	return 1 if kind == WALL else maxi(1, RaidBoardRadio.left_in(f))
+	return 1
 
 
 ## Whether a trap of `kind` can be laid at all now.

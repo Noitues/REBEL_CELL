@@ -208,6 +208,21 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 		assert_eq(torches[i], i + 1, "one after another")
 
 
+func test_a_lamp_sits_on_the_head_and_shines_where_it_looks() -> void:
+	var view := _view("panic", 2)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(3)
+	var part := _dark(view)
+	while part._t == INF or part._t < part._takes + part._n(&"BLACK") + part._n(&"TORCH_ALL") + part._n(&"TORCH_ON"):
+		simulate(view, 1, 0.02)
+	var head := view.stage.figures.head_of(part._feels)
+	var near := INF
+	for lamp in part._lamps._lit:
+		near = minf(near, lamp.position.distance_to(head.origin))
+	assert_lt(near, view.look.body_high * view.stage.bulk * view.look.metre * 0.35, "no lamp beside it")
+	assert_gt(part._lamps._lit.filter(func(l: MeshInstance3D) -> bool: return l.visible).size(), 1, "more than one searches")
+
+
 func test_a_blackout_far_from_all_it_gets_is_told_on_the_map() -> void:
 	var view := _view("dark", 0)
 	view.event.force = RaidBoardEvent.Length.FIRST
@@ -341,6 +356,10 @@ func test_the_name_and_the_loop_of_a_stampede_are_on_the_one_that_fell() -> void
 		assert_true(loop.has_point(view.stage.pixel(_body(view, part._pack[0]))), "the one that lies in their light")
 		assert_true(room.encloses(loop), "whole in the picture")
 		assert_almost_eq(view.marks._named.get_rect().get_center().x, view.stage.pixel(part._lies()).x, view.marks._named.size.x * 0.5, "its name over it")
+		var next: int = part._pack[part._next()]
+		assert_lt(_body(view, next).distance_to(_body(view, part._pack[0])), view.look.body_high * view.look.low_bulk, "the next one is over it")
+		assert_true(loop.has_point(view.stage.pixel(_body(view, next))), "and in the loop")
+		assert_gt(part._glare.position.length(), 0.0, "the cars have lurched at them")
 		var fell := _body(view, part._pack[0])
 		simulate(view, 10, 0.02)
 		assert_almost_eq(_body(view, part._pack[0]).distance_to(fell), 0.0, 0.5, "it lies while the name is read")
@@ -489,10 +508,12 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
 				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
 				assert_lt(_off_road(view, view.marks.spots()[id]), view.look.road_half, "and in the street, between the houses")
-		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again, with them")
+		assert_not_null(view.stage.props.arrows._bent, "our bent arrow says that they were sent back")
 		assert_true(part.takes(RaidBoardPart.BEADS), "and so are the beads")
 		simulate(view, 120, 0.02)
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO, "its light is out")
+		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again")
+		assert_null(view.stage.props.arrows._bent)
 		assert_true((view.marks.frame()["traps"] as Array).any(func(q: Dictionary) -> bool: return int(q["corner"]) == int(raid[2])))
 
 
@@ -723,41 +744,78 @@ func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
 			assert_true(view.marks.turned_round(u))
 
 
-func test_in_a_blind_panic_two_collide_under_the_name_and_others_shoot_into_the_air() -> void:
-	for pressed: bool in [false, true]:
+func test_a_shard_of_the_shield_that_has_landed_lies_still() -> void:
+	var shield := RaidBoardShield.new(RaidBoardView.LOOK)
+	add_child_autofree(shield)
+	shield.hold(Vector3.ZERO, Vector3.RIGHT, 37.7)
+	shield.strike(RaidBoardView.LOOK.number(&"SHIELD_HOLDS"))
+	assert_true(shield.burst())
+	for i in 100:
+		shield.advance(0.05)
+	var lies := shield._shards.map(func(q: Dictionary) -> Transform3D: return (q["node"] as Node3D).transform)
+	for i in 3:
+		shield.advance(1.0 / 24.0)
+		for k in lies.size():
+			assert_eq((shield._shards[k]["node"] as Node3D).transform, lies[k])
+
+
+func test_in_a_blind_panic_one_shoots_the_other_in_the_back_under_the_name() -> void:
+	for how: String in ["first", "later", "press"]:
 		var view := _view("panic", 4)
-		view.event.force = RaidBoardEvent.Length.FIRST
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
 		watch_signals(view)
 		view.show_frame(5)
 		var part: RaidBoardPanic = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardPanic)[0]
-		var apart := INF
-		var met := INF
+		var struck := INF
+		var flew := 0.0  # how far the shot has come, in its own time
+		var stood := 0.0
+		var loose := 0.0  # seconds it is seen without a name
 		var named := INF
-		var shots := false
+		var torches := 99
+		var shoved := 0.0
 		var t := 0.0
 		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
 			if part._t == INF:
 				continue
-			assert_eq(part._pair.size(), 2)
-			var states := view.stage.figures._states
-			apart = minf(apart, (states[part._pair[0]]["at"] as Vector2).distance_to(states[part._pair[1]]["at"]))
-			if part._met:
-				met = minf(met, t)
+			var q := part.duel(view.marks.frame())
+			assert_false(q.is_empty(), "two of them stand together")
+			var figures := view.stage.figures
+			var victim: Dictionary = figures._states[q["second"]]
+			if view.stage.gunfire.on():
+				struck = minf(struck, t)
+				assert_eq(view.stage.gunfire._shooters.size(), 1, "one of them shoots")
+				flew = maxf(flew, float(view.stage.gunfire._shooters[q["first"]]["t"]))
+				if view.marks.named():
+					stood += 0.02
+				else:
+					loose += 0.02
+				var room := Rect2(Vector2.ZERO, view.size)
+				for id: int in [q["first"], q["second"]]:
+					assert_true(room.has_point(view.stage.pixel(figures._states[id]["at"])), "%s: both are in the picture" % how)
+			if struck < INF:
+				shoved = maxf(shoved, ((victim["at"] as Vector2) - (q["at"] as Vector2)).dot(q["way"]))
+				if view.stage.near() > 0.9:
+					torches = mini(torches, figures.torches.size())
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
-			shots = shots or view.stage.gunfire.on()
 			assert_false(view.stage.stickers.visible, "no sticker lies before them")
-			if pressed and shots:
+			if how == "press" and struck < INF:
 				view.finish()
-		assert_true(shots)
-		if not pressed:
-			assert_almost_eq(named, met, 0.15, "the name lands on the collision")
-			assert_lt(apart, view.look.body_high * view.stage.bulk, "they are in each other's arms")
+		assert_lt(struck, INF)
+		if how != "press":
+			assert_between(named - struck, 0.0, 0.2, "%s: the name lands on the shot" % how)
+			assert_lt(flew, 0.4, "%s: one short shot that stands, no stream of fire" % how)
+			assert_gt(stood, 1.0, "%s: it is there as long as the name is read" % how)
+			assert_lt(loose, 0.4, "%s: and not without it" % how)
+			assert_gt(shoved, view.look.number(&"STRUCK_SHOVES") * 0.8, "%s: it is thrown on, away from who shot" % how)
+			assert_eq(torches, 2, "%s: no light but those two" % how)
 		simulate(view, 40, 0.05)
 		assert_false(view.stage.gunfire.on(), "nobody shoots on the map")
+		assert_null(part._lamp, "the dead lamp is away")
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays")
+		assert_eq(view.stage.props.unseen, -1, "our sign stands there again")
 		assert_false(view.stage.stickers.away, "and the stickers may lie there again")
 
 
@@ -911,3 +969,19 @@ func test_a_blackout_on_the_map_has_them_grope_and_collide() -> void:
 			assert_eq(told.get("by", Vector2.ZERO), Vector2.ZERO, "each is back in its place")
 		assert_gt(lit, 1, "they keep their torches while it is dark")
 	Settings.reduce_motion = false
+
+
+func test_the_machines_are_lit_by_what_burns() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.stage.lamps[&"test"] = Vector4(1.0, 2.0, 30.0, 1.0)
+	view.stage.set_light(view.marks.frame())
+	simulate(view, 1, 0.02)
+	var fires: PackedVector4Array = (view.stage._mats["road"] as ShaderMaterial).get_shader_parameter(&"fire_spots")
+	assert_gt(fires[0].w, 0.0, "it burns")
+	assert_false(view.stage.figures._states.is_empty())
+	for id: int in view.stage.figures._states:
+		var on: Variant = (view.stage.figures._states[id]["mat"] as ShaderMaterial).get_shader_parameter(&"fire_spots")
+		assert_eq(on, fires, "on the machines as on the street")

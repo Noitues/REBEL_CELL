@@ -47,6 +47,15 @@ patch_says = Dictionary[String, String]({
 "LIGHTS": "Stronger combos with blackout",
 "ROADS": "Stronger combos with late roadblocks"
 })
+post_says = Dictionary[String, String]({
+"HQ": "Room for everybody",
+"FREIGHT": "A container shuts a street",
+"HARBOR": "A boat takes evidence away",
+"MARKET": "A roadblock right at them",
+"POWER": "Traps last longer",
+"GARAGE": "One more roadblock a round",
+"RADIO": "More traps on their way"
+})
 cut_pale = Color(0.86, 0.69, 0.48, 1)
 tags_at = PackedVector2Array(-60, 330, 1090, 60, 900, 470, 60, 60)
 strip_tape = Color(0.93, 0.89, 0.78, 1)

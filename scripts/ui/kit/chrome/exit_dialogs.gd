@@ -2,7 +2,7 @@ class_name ExitDialogs
 extends RefCounted
 ## The three ways out (designer ruling 2026-10-05, GDD 4.5), as the pause menus ask them:
 ## abandon run and abandon campaign are 4C's AbandonDialog (round 33 `abandon_dialog`:
-## `> CONFIRM // ABANDON RUN`, CANNOT UNDO, the costs, yellow CANCEL with the default focus,
+## `> CONFIRM // ABANDON RUN`, CANNOT UNDO, the costs, white CANCEL with the default focus,
 ## pink BURN IT held 0.8 s on the pad / keyboard); quit is 2D's ConfirmDialog
 ## (`> CONFIRM // QUIT`, not destructive) with its key hints. Each dialog's numbers are the
 ## rules' own preview (NetrunSession.abandon_preview, ExitRules.abandon_campaign_preview), so

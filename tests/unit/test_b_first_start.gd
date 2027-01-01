@@ -81,6 +81,7 @@ func test_start_leads_through_the_night_to_the_morning_on_the_map() -> void:
 	await _landed()
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_OPS, "who goes first is chosen in the night")
 	assert_true(FirstNight.waits)
+	assert_eq(WorldPanels.layer().tabs.shown, PanelTabs.of_mode(&"first"), "no HQ and no CREW before there is anybody")
 	_pick_first()
 	var page := game.view as BCityPage
 	assert_not_null(page)

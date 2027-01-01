@@ -20,6 +20,7 @@ func _init(street: WorldStreet, kinds: Dictionary) -> void:
 	_mat.shader = SHUTTER
 	_mat.set_shader_parameter(&"street_at", street.mats[0].get_shader_parameter(&"street_at"))  # the World told it before they hung
 	street.mats.append(_mat)
+	street.fronts.also(_mat)
 	var ids: Array = street.fronts.rooms.keys()
 	IdSort.sort_ids(ids)
 	for i in ids.size():

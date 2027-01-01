@@ -39,6 +39,7 @@ func _refresh(animate: bool, seconds: float) -> void:
 		overlay.arrow_beside = float(HelixRouteData.helix()["arrow"])
 		overlay.behind = (rig as HelixRouteRig).behind_bridge
 		overlay.line_share = float(HelixRouteData.helix()["line"])
+		overlay.ahead_share = float(HelixRouteData.helix()["ahead"])
 		overlay.target_left = true
 		overlay.target_word = Vector2(HelixRouteData.helix()["target"][0], HelixRouteData.helix()["target"][1])
 		overlay.add_sibling(powers)

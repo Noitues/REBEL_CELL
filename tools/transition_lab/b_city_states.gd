@@ -82,6 +82,8 @@ func _open(sites: int, crew: int, moves: bool = false) -> void:
 		if moves:
 			g.c.stn_at[g.c.crew[go.y].id] = site
 		g.to_city(true)
+	while not RaidBGains.offer(g).is_empty():  # the sheet of the raid upgrades would lie over the city
+		g.move(RaidBGains.move_of("", ""))
 	game.refresh()
 
 

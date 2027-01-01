@@ -4,7 +4,7 @@
 
 ; JAM from close. PINCH_FACED: metres a trooper may stand further off than the nearest and still be the one; PINCH_FACES: degrees the camera looks into its face; PINCH_HIGH, PINCH_ROOM: what is in the picture round it.
 ; PINCH_BEHIND, PINCH_BEFORE: metres from it to each bumper; PINCH_SECOND: the car before it touches so much later; they come from PINCH_FROM metres in PINCH_COMES seconds, turned by PINCH_SKEW, and jerk PINCH_JERK metres; no other car within PINCH_CLEAR of their lengths; PINCH_PAINT which paint.
-; PINCH_LAMP, PINCH_LIGHT, PINCH_REACH, PINCH_LIT_HIGH: their headlights and that light on it; PINCH_SEES: it sees them so long before; PINCH_SHOVES: metres it is pushed; PINCH_FALLS: seconds until it is up and beats; PINCH_DUST.
+; PINCH_LAMP, PINCH_LIGHT, PINCH_REACH, PINCH_LIT_HIGH: their headlights and that light on it; PINCH_SEES: it sees them so long before; PINCH_SHOVES: metres it is pushed; PINCH_FALLS: seconds until it is up and beats; PINCH_HEEDS: so much of the light of the hit is on it. PINCH_QUEUE: so many more behind each, PINCH_CLOSES seconds later, PINCH_APART of their length on.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -41,15 +41,17 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "do": "look", "behind": true, "look": "pinch", "wide": 84.0, "at": Vector2(0.5, 0.56), "to": 0.6},
 {"on": "there", "do": "spring"},
 {"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
-{"on": "sprung", "after": 2.2, "do": "leave", "to": 0.6},
-{"on": "sprung", "after": 2.2, "do": "out"}
+{"on": "sprung", "after": 1.35, "do": "look", "behind": true, "look": "pinch", "wide": 200.0, "at": Vector2(0.5, 0.56), "to": 0.7},
+{"on": "sprung", "after": 2.9, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 2.9, "do": "out"}
 ],
 &"JAM_LATER": [
 {"on": "called", "do": "look", "behind": true, "look": "pinch", "wide": 84.0, "at": Vector2(0.5, 0.56), "to": 0.5},
 {"on": "there", "do": "spring"},
 {"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
-{"on": "sprung", "after": 1.6, "do": "leave", "to": 0.6},
-{"on": "sprung", "after": 1.6, "do": "out"}
+{"on": "sprung", "after": 1.1, "do": "look", "behind": true, "look": "pinch", "wide": 200.0, "at": Vector2(0.5, 0.56), "to": 0.6},
+{"on": "sprung", "after": 2.2, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 2.2, "do": "out"}
 ],
 &"JAM_ALONE": [
 {"on": "called", "do": "look", "look": "trap+near", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
@@ -91,11 +93,14 @@ numbers = Dictionary[StringName, float]({
 &"PINCH_FROM": 110.0,
 &"PINCH_JERK": 2.0,
 &"PINCH_PAINT": 3.0,
-&"PINCH_DUST": 0.3,
+&"PINCH_HEEDS": 0.4,
+&"PINCH_QUEUE": 2.0,
+&"PINCH_CLOSES": 0.14,
+&"PINCH_APART": 1.06,
 &"PINCH_LAMP": 0.55,
 &"PINCH_LIT_HIGH": 8.0,
 &"PINCH_REACH": 60.0,
-&"PINCH_LIGHT": 3.0,
+&"PINCH_LIGHT": 1.0,
 &"PINCH_SHOVES": 2.0,
 &"PINCH_SEES": 0.4,
 &"PINCH_FALLS": 0.45,

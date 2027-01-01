@@ -55,6 +55,9 @@ const TOLD_H := 38.0
 const TOLD_H_UNIQUE := 66.0
 const FOOT_GAP := 31.0
 const REROLL_X := 150.0
+## Three rows leave no room for REROLL at the page's foot: then it hangs from the page's edge, beside the row it is for.
+const REROLL_LOWEST := 640.0
+const REROLL_BESIDE := Vector2(1046.0, 226.0)
 const ROW_Y := 212.0
 ## A four-wedge sticker's box: as large as the page is wide for so many, smaller when other rows lie under them. Its face has air round it: boxes of a
 ## row stand FACE_STEP of their width apart.
@@ -62,6 +65,9 @@ const FACE_BOX := 182.0
 const FACE_ROW_Y := 188.0
 const FACE_BOX_ROWS := 150.0
 const FACE_STEP := 0.96
+const FACE_BOX_ALL := 124.0  # programs, implant and uniques on one page
+const UNIQUE_SIZE_ALL := Vector2(130, 95)
+const ROW_GAP_ALL := 28.0
 const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
 const ROW_WORD_DY := -20.0
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
@@ -380,7 +386,7 @@ func skip_mode() -> bool:
 	return not all_resolved()
 
 
-## PTR1 RW11: SKIP: every reward still unresolved is skipped (picks already selected stay); the sticker then reads CONTINUE.
+## PTR1 RW11: SKIP: every reward still unresolved is skipped (picks already selected stay).
 func skip_rest() -> bool:
 	var o: StreetOfferState = gs.c.offer if gs != null else null
 	if o == null or _flying or all_resolved():
@@ -395,12 +401,10 @@ func skip_rest() -> bool:
 	return true
 
 
-## The foot sticker and [SPACE]: SKIP the rest while something is unresolved, else send the picks (CONTINUE).
+## The foot sticker and [SPACE]: sends the picks; what is still open is skipped (the sticker says SKIP then, else CONTINUE).
 func _press_continue() -> void:
-	if skip_mode():
-		skip_rest()
-	else:
-		confirm()
+	skip_rest()
+	confirm()
 
 
 ## HOOK (art's AcidHalo.frame_on): the control the single halo frames now (the selected pick), null when none.
@@ -578,6 +582,18 @@ func _leave_legal() -> bool:
 	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and not gs.c.offer.ev_new and gs.ss.stash_leave_why().is_empty()
 
 
+## The stash holds one thing only: it is chosen from the start, TAKE IT takes it. "" where there is a choice.
+func _only_thing() -> String:
+	if gs.c.offer == null or kind() != K_TERMINAL or gs.c.offer.ev_new or not gs.c.fw_goods:
+		return ""
+	var there := PackedStringArray()
+	if gs.c.offer.imp != "":
+		there.append("implant")
+	if gs.c.street.hp < gs.c.street.max_hp:
+		there.append("heal")
+	return there[0] if there.size() == 1 else ""
+
+
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
 func _press_leave() -> void:
 	sel_term = "leave"
@@ -613,7 +629,7 @@ func _rebuild() -> void:
 		sel_card = ""
 		sel_imp = ""
 		sel_uq = ""
-		sel_term = ""
+		sel_term = _only_thing()
 		sel_upg = 0
 		_pix = &""
 	if c.offer == null:
@@ -725,7 +741,7 @@ func _confirm_at() -> Vector2:
 func _bottom_of(n: Control, base: float) -> float:
 	var top: float = base + n.position.y
 	var low: float = 0.0
-	if n.anchor_right < 1.0 and (n is Control) and not (n is Label and (n as Label).text == ""):
+	if n.anchor_right < 1.0 and (n is Control) and not (n is Label and (n as Label).text == "" and n.custom_minimum_size.y <= 0.0):  # a line kept free for words counts
 		low = top + maxf(n.size.y, n.get_combined_minimum_size().y)
 	for ch in n.get_children():
 		var c := ch as Control
@@ -781,7 +797,6 @@ func _build_confirm(k: StringName) -> void:
 	b.position = home + (CONFIRM_SIZE - b.size) * 0.5
 	var moves: PackedStringArray = pending_moves()
 	b.disabled = moves.is_empty() and not skipping
-	b.lock_outside = true
 	b.set_meta("move", "skip_rest" if skipping else (moves[0] if moves.size() == 1 else "confirm"))
 	b.pressed.connect(_press_continue)
 	if not skipping:
@@ -803,17 +818,12 @@ func _build_confirm(k: StringName) -> void:
 func _build_left(k: StringName) -> void:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
-	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var beaten := _beaten()
 	var log_l: Label = BNotebookLook.word(beaten, UiTheme.font_px(UiTheme.TITLE)) if beaten != "" else \
 		BNotebookLook.small(("loot log" if k == K_TERMINAL else "hacker's log"), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	log_l.name = "LootLog"
 	log_l.position = Vector2(BNotebookLook.LEFT_X, LOG_Y)
 	_left.add_child(log_l)
-	if n != null and beaten == "":
-		var at: Label = BNotebookLook.small("- node %d, %s" % [n.layer, BWords.node_word(n.type).to_lower()], UiTheme.font_px(UiTheme.BODY))
-		at.position = log_l.position + Vector2(log_l.get_minimum_size().x + UiTheme.SP_S, 4.0)
-		_left.add_child(at)
 	_build_pocket(k)
 	var y: float = _build_checklist(k, CHECK_Y) if k == K_TERMINAL else _build_hacker_log(_build_print(HLOG_Y))
 	if k == K_RACK_MID or k == K_RACK_FINAL:
@@ -864,22 +874,30 @@ func _build_print(y: float) -> float:
 	return y
 
 
-## The log of the fight just won, only what there is to tell: credits stolen, integrity lost, Heat raised. Returns the y under it.
+## The credits the last fight brought. While the page tells them they are its one figure for credits (BGame leaves out what the cell has).
+static func stolen(c: BCampaignState) -> int:
+	return int(c.last.get("credWin", 0)) + int(c.last.get("credFast", 0)) + int(c.last.get("credOver", 0))
+
+
+## The log of the fight just won, only what there is to tell: what it took, credits stolen, Heat raised. Returns the y under it.
 func _build_hacker_log(y0: float) -> float:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var lost: int = maxi(0, _integrity(int(s.hp_at.get(n.layer, s.hp))) - _integrity(s.hp)) if n != null else 0
-	var stolen: int = int(rec.get("credWin", 0)) + int(rec.get("credFast", 0)) + int(rec.get("credOver", 0))
 	var rows: Array[Array] = []  # [row id, what, the value, the value's ink]
-	if stolen > 0:
-		rows.append(["stolen", "credits stolen", "+$%d" % stolen, Palette.CELL_ACID])
-	if lost > 0:
-		rows.append(["integrity", "integrity lost", "-%d" % lost, Palette.HARM_INK])
+	if stolen(c) > 0:
+		rows.append(["stolen", "credits stolen", "+$%d" % stolen(c), Palette.CELL_ACID])
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", "heat raised", ContentText.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
+	if lost > 0:
+		var took: Label = BNotebookLook.small("%d health lost" % lost, UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+		took.name = "Took"
+		took.position = Vector2(BNotebookLook.LEFT_X, y)
+		_left.add_child(took)
+		y += HLOG_STEP
 	for r in rows:
 		var row := Control.new()
 		row.name = "Log_" + String(r[0])
@@ -955,7 +973,7 @@ func _build_pocket(k: StringName) -> void:
 	var hpx: int = UiTheme.font_px(UiTheme.HEADING)
 	if k == K_TERMINAL or adds == 0:
 		line.name = "DeckCount"
-		line.add_child(BNotebookLook.word("%d STICKERS" % n, hpx, ink))
+		line.add_child(BNotebookLook.word(Counted.of(n, "STICKER"), hpx, ink))
 	else:
 		var eq := HBoxContainer.new()
 		eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1009,7 +1027,7 @@ func _build_pocket(k: StringName) -> void:
 	_pocket.visible = false
 	p.visible = false
 	var mouth_in_p: Vector2 = _pocket.position + Vector2(_pocket.size.x * 0.5, _pocket.size.y - NotebookLook.shared().pocket_size.y)
-	var tab := DogEarTab.new("Slap Stack", false)
+	var tab := DogEarTab.new("Deck", false)
 	tab.name = "SlapStackTab"
 	tab.position = STACK_TAB_AT
 	tab.pressed.connect(open_stack)
@@ -1104,8 +1122,7 @@ func _build_bank(y: float) -> float:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(p)
 	items["bank"] = p
-	p.add_child(BNotebookLook.section("SERVER RACK  >  BANK", Vector2.ZERO))
-	var amt: Label = BNotebookLook.word("%d CREDITS" % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
+	var amt: Label = BNotebookLook.word(Counted.of(s.unb_credits, "CREDIT"), UiTheme.font_px(UiTheme.DISPLAY))
 	amt.text = amt.text.to_upper()
 	amt.position = Vector2(0, 24)
 	p.add_child(amt)
@@ -1296,7 +1313,7 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 ## PTR1 RW7 / RW8: one reward sticker in a box of `box`, nothing under it, no tooltip (the Slap Stack holds the text).
 func _reward_sticker(pg: Control, key: String, at: Vector2, box: Vector2 = STICKER_SIZE) -> BRewardSticker:
 	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
-	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty()
+	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty() and UniqueCard.card_of(key) == ""  # a unique finds its card by its data
 	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box)
 	st.position = at
 	pg.add_child(st)
@@ -1346,8 +1363,6 @@ func _build_reward(k: StringName) -> void:
 	var note: String = ""
 	if o.power_pick:
 		note = "POWER stickers"
-	elif o.rich:
-		note = "%s  -  %s" % ["elite pool", "a POWER sticker can appear"]
 	# SV1 (SY29 SUPPLY LINES): the page before the first node says who takes the payload; the ordinary moves (card:K / card:skip / reroll) stand
 	# AV1: the sentence sits on the note line under the head (on the head's own line it ran off the page)
 	if o.supply:
@@ -1355,13 +1370,14 @@ func _build_reward(k: StringName) -> void:
 		note = supply if note == "" else supply + "  -  " + note
 	_page_head(pg, "TAKE ONE" if pages.has(P_CARDS) else "STICKERS", "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
+	var gap := ROW_GAP if pages.size() < 3 else ROW_GAP_ALL
 	if pages.has(P_CARDS):
-		y = _build_cards_row(pg, o) + ROW_GAP
+		y = _build_cards_row(pg, o) + gap
 	if pages.has(P_IMPS):
-		y = _build_imps_row(pg, o, y) + ROW_GAP
+		y = _build_imps_row(pg, o, y) + gap
 	if pages.has(P_UNIQ):
-		y = _build_uniq_row(pg, o, y) + ROW_GAP
-	_build_foot(pg, o, y - ROW_GAP + FOOT_GAP)
+		y = _build_uniq_row(pg, o, y) + gap
+	_build_foot(pg, o, y - gap + FOOT_GAP)
 
 
 ## What the sticker under the mouse does (empty without one), and REROLL under it.
@@ -1376,7 +1392,7 @@ func _build_foot(pg: Control, o: StreetOfferState, y: float) -> void:
 		pg.add_child(_told)
 		y += high
 	if _pages_now(o).has(P_CARDS):
-		_build_reroll(pg, o, y)
+		_build_reroll(pg, o, Vector2(BNotebookLook.RIGHT_X + REROLL_X, y) if y <= REROLL_LOWEST else REROLL_BESIDE)
 
 
 ## While the mouse is on `st`, the foot of the page tells what its sticker does.
@@ -1412,19 +1428,19 @@ func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 func _card_box(o: StreetOfferState) -> Vector2:
 	if o.loot.is_empty():
 		return STICKER_SIZE
-	var side := minf(FACE_BOX if _pages_now(o).size() == 1 else FACE_BOX_ROWS, BNotebookLook.RIGHT_W / (FACE_STEP * maxf(1.0, o.cards.size())))
+	var side := minf([FACE_BOX, FACE_BOX_ROWS, FACE_BOX_ALL][clampi(_pages_now(o).size(), 1, 3) - 1], BNotebookLook.RIGHT_W / (FACE_STEP * maxf(1.0, o.cards.size())))
 	return Vector2(side, side)
 
 
 ## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price struck out when it is not covered.
-func _build_reroll(pg: Control, o: StreetOfferState, y: float) -> void:
+func _build_reroll(pg: Control, o: StreetOfferState, at: Vector2) -> void:
 	if o.power_pick:
 		return
 	var pr: int = PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 	var rr := BTakeTag.new("REROLL", pr, {} if gs.c.purse() >= pr else {"why": StreetSession.WHY_CREDITS}, 0)
 	rr.name = "Move_reroll"
 	rr.set_meta("move", "reroll")
-	rr.hang_at(Vector2(BNotebookLook.RIGHT_X + REROLL_X, y))
+	rr.hang_at(at)
 	rr.disabled = rr.disabled or _card_inked(o) or sel_card != ""
 	rr.pressed.connect(func() -> void: intent.emit("reroll"))
 	pg.add_child(rr)
@@ -1494,14 +1510,15 @@ func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 ## A tier 3 site's UNIQUE pick (RewardRules.unique_roll): the options as stickers; returns the y under the row.
 func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var opts: Array = o.uq["opts"]
-	_row_word(pg, "UNIQUE  -  pick 1 of %d" % opts.size(), y)
+	_row_word(pg, "UNIQUE", y)
 	var n: int = opts.size()
-	var step: float = _row_step(n, STICKER_SIZE.x)
-	var x: float = _row_x(n, step, STICKER_SIZE.x)
+	var box := STICKER_SIZE if _pages_now(o).size() < 3 else UNIQUE_SIZE_ALL
+	var step: float = _row_step(n, box.x)
+	var x: float = _row_x(n, step, box.x)
 	var row: Array[BRewardSticker] = []
 	for i in n:
 		var key: String = String(opts[i])
-		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, y))
+		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, y), box)
 		_tells(st)
 		st.name = "Unique_" + key
 		st.set_selected(sel_uq == key)
@@ -1509,7 +1526,7 @@ func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 		items["uniq:" + key] = st
 		row.append(st)
 	_cap_row(row, step)
-	return y + STICKER_SIZE.y
+	return y + box.y
 
 
 # ---------------------------------------------------------------- STASH (was the terminal)

@@ -96,7 +96,7 @@ void fragment() {
 		paint += bare * lamp_color * lamp_at.w * (1.0 - rb_dark(at.xz)) * (to_lamp > 0.6 ? 0.48 : (to_lamp > 0.2 ? 0.2 : 0.0));
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
 		paint *= mix(vec3(1.0), vec3(0.75, 0.4, 0.34), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0) * (1.0 - 0.75 * hot)); // beside a fire what it does not reach is dark and red
-		paint += (bare + 0.05) * flames * 4.6;
+		paint += (bare + 0.05) * flames * 4.6 + (bare * 1.6 + 0.4) * rb_fire_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))), rc_time(TIME)) * (1.0 - hot);
 		if (door_at.w > 0.0) {
 			vec3 to = door_at.xyz - at;
 			float near = 1.0 - length(to.xz) / door_at.w, face = dot(way, normalize(to));
@@ -117,7 +117,7 @@ void fragment() {
 			paint += vec3(1.0, 0.42, 0.1) * 1.4 * dent.y * step(0.35, dent.x);
 		}
 		paint *= dim;
-		paint += (bare * 1.1 + 0.05) * rb_struck(at, way);
+		paint += (bare * 1.1 + 0.05) * rb_struck(at, way) + (bare * 0.8 + 0.25) * rb_struck_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))));
 		paint = mix(paint, vec3(1.0, 0.4, 0.07) * (0.5 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by an orange rim
 		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (1.0 + 0.9 * hollow) * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
