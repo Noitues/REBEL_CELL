@@ -1,4 +1,4 @@
-# CONTACT, third round, and ONE HAND in the raid: dd6834a1a
+# CONTACT, third round, and ONE HAND in the raid, finished: e6a8d111a
 
 ## CONTACT: your six points (51231decd)
 **Pairs** (`pairs/`, 1280x720, 24 frames a second). All twelve new sides are fresh. Old side as before: b45dd7fcc, and 447c6a4dd for the three CAR FIRE ones. **The combo's name now looks different too (ONE HAND below): in burning_name, dust_crush and foam_boomerang_name please judge the scene, not the name.**
@@ -9,19 +9,21 @@
 5. **Black tears** are teal hollows; fewer beads at the edge, in the spray and in splashes.
 6. **CAR FIRE:** stronger warm light on body and legs, plates and ink kept.
 
-**Flash** (light / red, limit 25 %): FOAM 1.3 / 0, FLASHOVER 8.6 / 1.9, CAR FIRE 4.2 / 0.5, CRUSH 12.5 / 0.1, BOOMERANG 0.3 / 0.1, roadblock rammed 0.2 / 0. 
-**Tests on this state:** 10 raid scripts, 240 tests, 0 failing. Not the whole raid set again.
+7. **Clock's find in ROADBLOCK FOR GOOD** (a tube in the air, lower left): my cut threw away the awnings of a cut house, so its tube stood there without a shop. They stay now (e6a8d111a). Pair `roadblock_for_good` (old side 559e1f117, 12 frames a second; new side 24).
+
+**Flash** (light / red, limit 25 %, measured on 51231decd; only awnings and the verdict's ink changed after): FOAM 1.3 / 0, FLASHOVER 8.6 / 1.9, CAR FIRE 4.2 / 0.5, CRUSH 12.5 / 0.1, BOOMERANG 0.3 / 0.1, roadblock rammed 0.2 / 0. 
+**Tests on this state:** 10 raid scripts, 240 tests, 0 failing, on 51231decd; on e6a8d111a again raid_hold, raid_end, raid_above: 85 tests, 0 failing. Not the whole raid set again.
 **For clock:** `debris.dust` is back to three arguments (`along` is gone; only my own call used it). `splash`, `rim`, `hit` as they were.
 Joiner's files touched: `raid_board_figures.gd` (one condition).
 
-## ONE HAND: combos' names, report, spoils, PRACTICE, kit (dd6834a1a)
+## ONE HAND: combos' names, report, spoils, PRACTICE, kit (e6a8d111a)
 **Pairs:** `one_hand/`; names in the three pairs above.
 - **Print, not vinyl:** combo names, CELL HOLDS / ALL BURNED and PRACTICE are `RaidPrint` (`scripts/ui/kit/raid_print.gd`): one ink in a frame, worn edge, no rim, no shadow, tilted 5 degrees or more. Over the city on a dark ground; on paper our green, measured 3.4 : 1.
 - **White:** GET OUT, BACK, SKIP, KEEP NOTHING; the last three at 45. Pink stays for the act.
 - **Lock in a black circle:** gone from `KitState` and `StickerButton`.
 - Dialogs already had their keys under the stickers; nothing changed there.
 
-**Tests:** 17 scripts, 272 tests, 0 failing, on f017ff873; after that only the stamp's ink on paper became stronger (seen in the picture, no tests again).
+**Tests:** 17 scripts, 272 tests, 0 failing, on f017ff873; after that only the stamp's ink on paper became stronger (seen in the picture; raid_end run again).
 **Not seen by me:** PRACTICE itself and BACK on the combos page. PRACTICE is the same part as the names, BACK the same as SKIP.
 Joiner's files touched: `raid_board_view.gd` (colour and size of two buttons), `raid_board_marks.gd` (the name).
 
