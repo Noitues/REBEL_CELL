@@ -99,7 +99,7 @@ func _services(right: Control) -> void:
 		["INVENTORY", "%d of %d built" % [u["inv"], gs.K.lv("buyInvMax")], "BUILD", "ws:inv", gs.ws_why("inv", ""), gs.ws_cost("inv")],
 		["DEPOT", "%d of %d built" % [u["depot"], gs.K.lv("depotMax")], "BUILD", "ws:depot", gs.ws_why("depot", ""), gs.ws_cost("depot")],
 		["VAULT", "%d of %d built" % [u["vault"], gs.K.lv("vaultMax")], "BUILD", "ws:vault", gs.ws_why("vault", ""), gs.ws_cost("vault")],
-		["REPAIR HQ", "%d sectors at once" % gs.K.lv("shopHq"), "REPAIR", "shop:hq", gs.shop_why("hq", ""), gs.shop_hq_cost()],
+		["REPAIR HQ", "%s at once" % Counted.of(gs.K.lv("shopHq"), "sector"), "REPAIR", "shop:hq", gs.shop_why("hq", ""), gs.shop_hq_cost()],
 		["DEFLECT HEAT", "Heat -%d" % gs.K.lv("shopHeatDown"), "DEFLECT", "shop:heat", gs.shop_why("heat", ""), gs.K.lv("shopHeat")],
 	]:
 		_pen(right, String(it[0]), Vector2(LOOK.chest_head.x, y), LOOK.name_px)

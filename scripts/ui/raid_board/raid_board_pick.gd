@@ -95,6 +95,8 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 		var q: Dictionary = list[i]
 		var b := RaidUpgradeSticker.new(_look, book, q["id"], int(q["rank"]), true)
 		b.had = int(q["rank"]) - 1
+		if String(q.get("words", "")) != "":
+			b.say(q["words"])
 		b.rotation_degrees = TILT[i % TILT.size()]
 		b.pivot_offset = RaidUpgradeSticker.BIG * 0.5
 		b.toggle_mode = true

@@ -105,8 +105,7 @@ static func forecast_line(s: TakeoverState, k: TakeoverContent, oid: int, i: int
 		return ""
 	var took: int = (f["ev"] as TakeoverEvent).took.size()
 	var end: Dictionary = f["end"]
-	var head: String = "Takes %d wedge now." % took if took == 1 \
-		else "Takes %d wedges now." % took
+	var head: String = "Takes %s now." % Counted.of(took, "wedge")
 	return head + " " + "Then END TURN: %d taken, %d health lost." % [int(end["taken"]), int(end["lost"])]
 
 

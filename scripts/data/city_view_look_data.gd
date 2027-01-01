@@ -211,7 +211,6 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var raid_at: Vector2 = Vector2(1256, 700)
 ## The sign FOR THIS RAID right of the row over the hand, and how high over the pieces it is said how many there may be.
 @export var pieces_gap: float = 16.0
-@export var pieces_over: float = 9.0
 ## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
 @export var stay_at: Vector2 = Vector2(-44, -20)
 @export var stay_gap: float = 8.0

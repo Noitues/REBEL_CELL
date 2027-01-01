@@ -257,6 +257,38 @@ func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
 	assert_eq(_campaign.model().powers, [false, true, true, true, true] as Array[bool])
 
 
+func test_the_ring_of_a_raid_at_hand_stays_while_its_way_is_found_and_drawn() -> void:
+	var view := _open()
+	Motion.force_live = true
+	_campaign.raid_due = true
+	var m := _campaign.model()
+	var way: PackedVector2Array = m.raid["way"]
+	m.raid["way"] = PackedVector2Array()  # the rules have still to find it
+	view.show_model(m)
+	for i in 80:
+		view._process(0.05)
+	var to := int(m.raid["to"])
+	assert_eq(view.marks.hit, to)
+	view.show_model(m)
+	var gone := 0
+	for i in 40:
+		gone += int(view.marks.hit != to)
+		view._process(0.05)
+	m.raid["way"] = way
+	view.draw_way_again()
+	for i in 40:
+		gone += int(view.marks.hit != to)
+		view._process(0.05)
+		if view.moves.at("raid") < 1.0:
+			assert_eq(view.moves.at("alarm"), 0.0, "the flare waits for their way")
+	assert_eq(gone, 0, "it never goes off again")
+	assert_gt(view._dashes.size(), 5, "the way is drawn")
+	_campaign.raid_due = false
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	assert_eq(view.marks.hit, CityViewModel.NOWHERE, "and goes with the raid")
+
+
 func test_an_announced_raid_flares_red_on_the_place_they_want_once() -> void:
 	var view := _open()
 	_campaign.raid_due = true

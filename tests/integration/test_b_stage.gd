@@ -69,6 +69,9 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			assert_null(_game.view, "the page is gone in the street")
 			assert_null(street.room_now(), "and so is the hall")
 			assert_null(stage.lock)
+			for kid: Node in stage.get_children():
+				if kid is SubViewport:
+					assert_ne((kid as SubViewport).render_target_update_mode, SubViewport.UPDATE_ALWAYS, "no ring is drawn that nobody sees")
 			assert_eq(street.run_state()["options"], stage.run.options)
 			assert_true(_game.card.visible)
 		else:
@@ -154,10 +157,9 @@ func test_nothing_lies_over_what_a_store_sells() -> void:
 	await _play_to("safe")
 	var v := _game.view as BOfferView
 	await get_tree().process_frame
-	var hit := (v.find_child("BoxHit", true, false) as Control).get_global_rect()
-	for b: Button in v.find_children("Move_*", "Button", true, false):
-		if b.is_visible_in_tree() and not v.get_node("SeamCounter").is_ancestor_of(b):
-			assert_false(hit.intersects(b.get_global_rect()), "%s can be pressed" % b.name)
+	var box := v.find_child("StashBox", true, false) as Control
+	for c: Control in [box] + box.find_children("*", "Control", true, false):
+		assert_eq(c.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the box is only looked at: %s" % c.name)
 
 
 ## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.
@@ -212,7 +214,7 @@ func test_a_room_is_pressed_with_the_mouse_and_a_second_press_goes_in() -> void:
 		at += p / frame.size()
 	_press_at(at)
 	assert_eq(street.selected_id, id, "the first press chooses")
-	assert_eq(((street as WorldRouteView)._words as RoomWords).says(id), RoomWords.GO, "and its sign says what the next one does")
+	assert_eq(((street as WorldRouteView)._words as RoomWords).says(id), RoomWords.WORDS[(street as WorldRouteView).overlay.kind_name(id)], "and its sign goes on saying what it is: that it lifts is enough")
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
 	_press_at(at)
 	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN, "the second goes in")

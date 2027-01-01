@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_always;
 // Riot foam as one body that lies in the street (raid_board_foam.gd): wet and torn at its edge, a crest where it comes, trodden where something
-// went through. When fire takes it a white-hot line runs through it and leaves a sunken crust full of holes.
+// went through. When fire takes it a white-hot line runs through it and leaves a sunken crust that tears open.
 // UV = metres to the middle of the street, metres from where it burst; UV2 = seconds until it is there, seconds the fire that eats it takes.
 // `front` = seconds since it burst, `burnt` since the fire began (-1 = none), `melt` 1 when it is gone.
 #include "res://shaders/lib/rc_common.gdshaderinc"
@@ -19,7 +19,7 @@ uniform float wide = 15.0; // metres it lies to either side
 uniform float top = 10.0; // metres it lies high down in the street
 uniform float map_top = 20.0; // and on the map
 uniform float crest = 0.8; // so much higher is it where it comes (share of its height)
-uniform float lean = 5.0; // metres the crest leans on
+uniform float lean = 7.0; // metres the crest leans on
 uniform vec4 stands[12]; // units (world x, z, reach, 1: tall): it is trodden down round them
 uniform vec4 ways[WAYS]; // where something went through: from, to (world x, z)
 uniform float way_wide[WAYS]; // half as wide (world units), 0 = none
@@ -89,7 +89,7 @@ vec3 taken(vec2 p, float comes) {
 
 // Its front is torn: so much later (seconds) it comes to `m`.
 float late(vec2 m) {
-	return 0.13 * relief(m * 1.7 + 40.0, 1.0).z;
+	return 0.17 * relief(m * 2.4 + 40.0, 1.0).w + 0.03 * relief(m * 1.7 + 40.0, 1.0).z;
 }
 
 void vertex() {
@@ -97,7 +97,7 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	lies = at.xz / metre;
 	float ran = front - UV2.x - late(lies) * close;
-	float up = smoothstep(0.0, 0.07, ran), comes = exp(-pow((ran - 0.09) / 0.12, 2.0)) * close; // the crest runs with its front
+	float swells = clamp(ran / 0.17, 0.0, 1.0), up = sqrt(1.0 - (1.0 - swells) * (1.0 - swells)), comes = exp(-pow((ran - 0.16) / 0.12, 2.0)) * close; // the crest runs with its front
 	float eaten = burnt < 0.0 ? -1.0 : burnt - taken(at.xz, UV2.y).x;
 	float h = height(lies, UV.x, close) * up * (1.0 + crest * comes) * (1.0 - 0.16 * close * smoothstep(0.7, 2.2, ran));
 	h *= (1.0 - melt) * (1.0 - 0.72 * smoothstep(0.02, 0.8, eaten));
@@ -150,7 +150,7 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	float grain = rb_noise(lies * 0.8) - 0.5;
 	lit += grain * 0.03;
-	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.46 ? vec3(0.76, 0.88, 0.89) : (lit > 0.08 ? vec3(0.4, 0.57, 0.61) : vec3(0.17, 0.29, 0.35)))); // three flat tones, and the dark under a lip
+	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.46 ? vec3(0.9, 0.98, 0.98) : (lit > 0.16 ? vec3(0.52, 0.68, 0.71) : vec3(0.17, 0.29, 0.35)))); // three flat tones, and the dark under a lip
 	// its skin: small bubbles, seen where the light turns
 	float pore = length(off) / r;
 	bool froth = relief(mid * cell, close).x < 0.42 || own < 0.1; // it gathers in the folds
@@ -172,17 +172,18 @@ void fragment() {
 		float eaten = burnt - q.x - 0.3 * ragged * (1.0 - q.y), ahead = -(burnt - q.x) * 150.0; // metres, as fast as it mostly runs
 		if (eaten > 0.0) {
 			float heat = clamp(eaten / 1.15, 0.0, 1.0);
-			vec2 g = lies / 2.7 + (vec2(rb_noise(lies * 0.4), rb_noise(lies * 0.4 + 9.0)) - 0.5) * 0.8;
-			vec2 c = rb_facet(g, 11.0);
-			float hole = length(g - c) / mix(0.12, 0.72, clamp(heat * 1.25 - 0.2 * rb_hash(c * 9.0), 0.0, 1.0)); // bubbles burst one by one
+			// dark tongues that tear open along the way the fire runs, sink, and glow at their edge
+			vec2 bent = lies + (vec2(rb_noise(lies * 0.16), rb_noise(lies * 0.16 + 9.0)) - 0.5) * 9.0;
+			float tongue = rb_noise(vec2(UV.y * 0.05 + 3.0 * rb_noise(lies * 0.07), dot(bent, vec2(0.31, 0.24)))) * 0.62 + relief(bent * 1.5 + 20.0, 1.0).z * 0.38;
+			float hole = (tongue - 0.16) / mix(0.12, 0.66, heat); // less than 1: open
 			vec3 crust = lit > 0.6 ? vec3(0.5, 0.075, 0.01) : (lit > 0.2 ? vec3(0.19, 0.03, 0.012) : vec3(0.05, 0.016, 0.014));
 			crust = mix(crust, vec3(0.045, 0.026, 0.024), smoothstep(0.55, 0.9, heat));
-			col = hole < 0.72 ? vec3(0.016, 0.01, 0.012) : (hole < 1.0 ? mix(vec3(1.3, 0.5, 0.05), vec3(0.5, 0.08, 0.01), smoothstep(0.3, 0.95, heat)) : crust);
-			if (heat > 0.93 && hole < 0.72) discard;
+			col = hole < 0.9 ? vec3(0.016, 0.01, 0.012) : (hole < 1.0 ? mix(vec3(1.3, 0.5, 0.05), vec3(0.42, 0.06, 0.01), smoothstep(0.3, 0.95, heat)) : crust);
+			if (heat > 0.93 && hole < 0.62) discard;
 			float hot = q.y > 0.0 ? 0.05 : 0.055;
 			if (eaten < hot * 3.4) col = lit > 0.45 ? vec3(1.3, 0.56, 0.06) : vec3(0.85, 0.2, 0.014);
 			if (eaten < hot) col = vec3(1.7, 1.5, 1.05); // white-hot, and thin
-			if (q.y > 0.0 && eaten >= hot) col = hole < 0.72 ? vec3(0.4, 0.07, 0.01) : (lit > 0.6 ? vec3(1.3, 0.6, 0.07) : (lit > 0.25 ? vec3(0.95, 0.25, 0.018) : vec3(0.4, 0.06, 0.01)));
+			if (q.y > 0.0 && eaten >= hot) col = hole < 0.9 ? vec3(0.4, 0.07, 0.01) : (lit > 0.6 ? vec3(1.3, 0.6, 0.07) : (lit > 0.25 ? vec3(0.95, 0.25, 0.018) : vec3(0.4, 0.06, 0.01)));
 			if (q.z > 0.5) col = lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06));
 			glows = 1.0 - smoothstep(0.5, 0.9, heat);
 		} else if (ahead < glow_far) { // its light on what is next

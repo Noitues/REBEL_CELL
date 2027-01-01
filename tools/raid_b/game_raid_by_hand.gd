@@ -70,6 +70,7 @@ func _ready() -> void:
 	await _wait(3.0)
 	var c := _game.gs.c
 	_say("screen %s, HQ %d of %d, raids %d, crew %s" % [c.screen, c.hq_hp, c.hq_max, c.raid_b.raids if c.raid_b != null else -1, c.crew.map(func(o: BOperativeState) -> String: return o.cs)])
+	_say("raids have shown %s" % [_game.gs.raid_seen])
 	print("BY HAND DONE %.1f" % _t)
 	through.emit()
 	if asked.is_empty():

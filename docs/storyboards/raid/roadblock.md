@@ -1,6 +1,9 @@
 # ROADBLOCK: they turn away, a truck breaks it, it is moved
 Drawn: `roadblock.jpg`. Facts: `raid_hand.json` 12-15, `raid_wall.json` 4-7. Metres = picture width.
 
+## 0. Set down, as built (1 Jan 2027)
+On the map (`RaidBoardSlam`). In the picture in which it lands the red line through it breaks: a gap at the block, its two ends spring aside and lie there for 0.3 s. The way round is written at once, in one go, and stands about 0.4 s later. A car brakes late and nudges the block. Nothing waits for it.
+
 ## 1. Idea
 The same wall says: *not this way* (they turn), *not for long* (the truck), *not here any more* (we moved it). Only the second is a scene: their own wall dies; it cost the truck time, and now the street is open for all.
 
@@ -43,6 +46,18 @@ If the rules hold them for it: symbols jolt back, **lime** beads, +0.3 s.
 |---|---|---|---|
 | C1 | 0.0-0.22 | It slaps down in the new street; the old outline wipes off | New place |
 | C2 | 0.22-0.6 | Ticks swing where their way changed; a truck that was ramming the old one rocks forward and stops | Ticks |
+
+### D. It comes down (planning): map only, 2.5 s, blocks nothing. Built in `raid_board_slam.gd`, numbers `SLAM_*`
+| Time | What happens | Eye |
+|---|---|---|
+| 0.0-0.22 | It falls and lands: knock, dust to both sides, the edges of the street jump | The bar |
+| 0.36-0.62 | A car on its way there brakes late (tail lamps, tyre marks, it slews) and touches it; the bar gives 6 px and swings back | The car, then the bar |
+| 0.8-1.0 | The rest of their line is wiped; the line stands flat against the bar | Red against the stripes |
+| 1.0-1.5 | It feels to the wrong side, takes that back, feels to the right one | The feeler |
+| 1.5-1.8 | It is written on from its corner, in one direction | Along the red line |
+| 1.5-2.5 | The car backs off and is gone | none |
+
+A street too short for a car has none; a street their line did not use has no line. Reduce motion: bar and line are there.
 
 ## 5. Repeats and skips
 A: several a raid. B: about one; later in the same raid 2.3 s (B2 and B6 go). C: once a round, more with a GUNNER. A press ends any. Reduce motion: rubble, mark gone.

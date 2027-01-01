@@ -45,6 +45,7 @@ func look(inside: String) -> void:
 		now = _nearest(now, eye)
 	for id: String in halls:
 		halls[id].visible = id in now
+		halls[id].see_from(eye, id == inside)
 	if now == _seen:
 		return
 	_seen = now

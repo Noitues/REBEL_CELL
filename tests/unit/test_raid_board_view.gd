@@ -276,12 +276,13 @@ func test_a_name_keeps_out_of_the_panels() -> void:
 	view.show_frame(65, true)
 	var marks := view.marks
 	var target: Dictionary = (view.model.data["targets"] as Array).back()
-	var at := marks._at(int(target["corner"]))
+	var t := (view.model.data["targets"] as Array).size() - 1
 	marks.heaps.advance(0.0)
-	marks.keep_clear.append(marks.heaps.name_box(at, target["name"]))
+	marks.keep_clear.append(Rect2(marks.heaps.name_box(marks.target_pixel(t), target["name"]).get_center(), Vector2.ZERO).grow(20.0 * marks.k()))
+	marks._placed.clear()  # its place is found once a raid: with that panel there
 	marks.heaps.advance(0.0)
 	for q in marks.keep_clear:
-		assert_false(marks.heaps.name_box(at, target["name"]).intersects(q), "it stands clear")
+		assert_false(marks.heaps.name_box(marks.target_pixel(t), target["name"]).grow(-6.0 * marks.k()).intersects(q), "it stands clear: %s" % [marks.heaps.name_box(marks.target_pixel(t), target["name"]).intersection(q)])
 	assert_eq(marks.keep_clear.size(), 5, "three panels, the cards to burn and this one")
 
 

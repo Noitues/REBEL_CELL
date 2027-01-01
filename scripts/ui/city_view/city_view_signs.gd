@@ -319,6 +319,12 @@ func _gives(at: Vector2) -> void:
 				draw_line(c + Vector2(-10, 0), c + Vector2(10, 0), Palette.VINYL_INK, 5.0)
 			"boss":
 				CityPowerSign.paint(self, int(model.free[picked]["power"]), c, 13.0, true)
+	var note := String(model.sites[picked].get("note", ""))
+	if note != "" and moves.at("gift0") >= 1.0:  # by hand, under the row, as long as such a place was never ours
+		var wide := Palette.hand().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+		var from := at + Vector2(-wide * 0.5, 32.0 + look.text_name * 1.5)
+		draw_string_outline(Palette.hand(), from, note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, 7, Palette.VINYL_EXTRUDE)
+		draw_string(Palette.hand(), from, note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, Palette.STICKER_SAFE)
 
 
 ## Our HQ: a pink house, its health as blocks under it.

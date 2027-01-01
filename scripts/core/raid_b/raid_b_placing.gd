@@ -112,7 +112,7 @@ static func no_drive(s: RaidBState, e: int, to: int) -> String:
 		return "No such street."
 	var far := drive_far(s)
 	if apart(s.map, e, to) > far:
-		return "Too far: a roadblock moves %d blocks at most." % far
+		return "Too far: a roadblock moves %s at most." % RaidBNames.blocks(far)
 	# as if it stood nowhere while it is on its way
 	var was := s.blocks
 	var out := _counts_outside(s, e)
@@ -322,7 +322,7 @@ static func _none_left(s: RaidBState, e: int) -> String:
 	if run and s.live_block and not minute and not RaidBTalents.is_behind(s, e):
 		return THEY_WALK
 	if not run and minute and s.placed_blocks.size() >= s.rules.minute_blocks:
-		return "LAST MINUTE: only %d roadblocks while you plan. The rest while they walk." % s.rules.minute_blocks
+		return "LAST MINUTE: only %s while you plan. The rest while they walk." % Counted.of(s.rules.minute_blocks, "roadblock")
 	if s.hand_blocks > 0 or _brick_for(s, e) >= 0:
 		return ""
 	for i in s.bricks.size():
@@ -346,7 +346,7 @@ static func no_ground(s: RaidBState, whose: int, free: bool, places: PackedInt32
 		return "Corp ground. Pieces go on your own blocks or in the DMZ."
 	var hacker := s.skill == "HACKER" or s.is_last() and not RaidBCrew.on_duty(s, "HACKER", places).is_empty()
 	if s.rules.outside + (s.rules.scavenge if hacker else 0) + more - s.outside < 1 and not free:
-		return "No more in the DMZ: %s a raid." % ("1 piece" if s.outside == 1 else "%d pieces" % s.outside)
+		return "No more in the DMZ: %s a raid." % Counted.of(s.outside, "piece")
 	return ""
 
 
@@ -382,7 +382,7 @@ static func _nearest(s: RaidBState, e: int) -> int:
 
 ## Why nothing may go up `d` blocks from the nearest unit.
 static func too_near(s: RaidBState, d: int) -> String:
-	return "%s. Pieces go at least %d blocks of walking from every unit." % ["A unit stands here" if d < 1 else "A unit is 1 block away", s.rules.ahead]
+	return "%s. Pieces go at least %s of walking from every unit." % ["A unit stands here" if d < 1 else "A unit is 1 block away", RaidBNames.blocks(s.rules.ahead)]
 
 
 static func _sealed_with(s: RaidBState, streets: PackedInt32Array) -> RaidBUnit:

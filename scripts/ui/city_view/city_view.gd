@@ -67,6 +67,7 @@ var _dashes: Array[PackedVector2Array] = []
 var _leads: Array[PackedVector2Array] = []
 var _lead_to := Vector2.INF
 var _lead_way := PackedVector2Array()
+var _ringed := CityViewModel.NOWHERE  # the place whose ring the raid at hand has been given: it stays
 var _alarmed := CityViewModel.NOWHERE  # the place whose raid has been announced
 var _cut_at := Vector3.ZERO  # where the camera stood when the dashes were laid
 var _tip := ""
@@ -262,7 +263,7 @@ func _follow(seconds: float) -> void:
 	for i in 4:
 		moves.put("gift%d" % i, 0.0)
 	_route_of = CityViewModel.NOWHERE
-	marks.hit = CityViewModel.NOWHERE
+	marks.hit = _ringed if _has_ring() else CityViewModel.NOWHERE
 	_preview(model.free[choice.site]["heat"] if choice.site != CityViewModel.NOWHERE else 0)
 	if not raid.is_empty():
 		moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x, maxf(look.raid_after.x, seconds))
@@ -331,6 +332,11 @@ func draw_way_again() -> void:
 	_route_of = CityViewModel.NOWHERE
 	moves.put("raid", 0.0)
 	moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x)
+
+
+## The ring of the raid at hand has been on the map: whatever else is drawn anew, it stays.
+func _has_ring() -> bool:
+	return not model.raid.is_empty() and _ringed == int(model.raid["to"])
 
 
 ## Somebody else draws the raid at hand: its way, its ring, the name.
@@ -408,7 +414,8 @@ func _apply() -> void:
 		verb.pressed.connect(go)
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
-	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 and not _told() else CityViewModel.NOWHERE
+	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if (moves.at("raid") >= 1.0 or _has_ring()) and not _told() else CityViewModel.NOWHERE
+	_ringed = marks.hit if not model.raid.is_empty() and marks.hit != CityViewModel.NOWHERE else _ringed if _has_ring() else CityViewModel.NOWHERE
 	_alarm()
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
@@ -433,7 +440,7 @@ func _alarm() -> void:
 	if model.raid.is_empty():
 		_alarmed = CityViewModel.NOWHERE
 		moves.put("alarm", 0.0)
-	elif _alarmed != int(model.raid["to"]) and marks.hit == int(model.raid["to"]) and not (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
+	elif _alarmed != int(model.raid["to"]) and marks.hit == int(model.raid["to"]) and moves.at("raid") >= 1.0 and not (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
 		_alarmed = marks.hit
 		if not _instant():
 			moves.go("alarm", 1.0, look.alarm_seconds * 0.25)
@@ -508,7 +515,7 @@ func _draw_plan() -> void:
 	_pencil.begin()
 	var raid := _raid() if not _told() else {}
 	var share := moves.at("raid")
-	if not raid.is_empty() and share > 0.0:
+	if not raid.is_empty() and (share > 0.0 or _has_ring()):
 		if _route_of != int(raid["to"]) or _cut_at != _pose:  # it lies on the ground, also while the camera moves
 			_cut_at = _pose
 			_route_of = int(raid["to"])
@@ -520,7 +527,7 @@ func _draw_plan() -> void:
 			if i == _dashes.size() - 1:
 				dash = PencilShapes.arrow(_dashes[i], 22.0, 5)
 			_pencil.stroke("way%d" % i, dash, GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, 5, true)
-		if share >= 1.0:
+		if share >= 1.0 or _has_ring():
 			_pencil.circle("hit", marks.px(int(raid["to"])), Vector2(34, 27), GreasePencilMark.Ink.THREAT, 9, 1.0, true)
 	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
 		if model.goods[hand.hot]["do"] == "repair":

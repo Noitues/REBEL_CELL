@@ -53,6 +53,8 @@ static func save(gs: BCampaignSession) -> Dictionary:
 	var d: Dictionary = _save0(gs)
 	if not gs.raid_left.is_empty():
 		d["raid_left"] = gs.raid_left.duplicate()  # an added key: a save without it begins the waiting raid at its beginning
+	if not gs.raid_seen.is_empty():
+		d["raid_seen"] = gs.raid_seen.duplicate()  # an added key: a save without it has seen nothing
 	if has_dev_input(gs.inputs):
 		d["dev"] = true  # JS1: a jump start's save; only a build with the dev gate on loads it
 	return d
@@ -73,8 +75,8 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
-		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
-		"shopGoods": gs.fw_goods_from}
+		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "plainStart": 1 if gs.plain_start else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
+		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from, "powerHack": 1 if gs.power_hack else 0}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -106,6 +108,17 @@ static func why_not(d: Variant) -> Dictionary:
 ## city; the replay must land on the saved city seed.
 ## `seen` (Callable(BCampaignSession, int)) is called after each input that is made again, with its place among them.
 static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null, city_maker: Callable = Callable(), seen: Callable = Callable()) -> Variant:
+	if not d is Dictionary or (d as Dictionary).has("raidsFrom"):
+		return _load(d, K, RK, city_maker, seen)
+	# up to batch 31 raids were made another way than in batch 32, and neither says so in its saves: the way that leads to where the save stood is the right one
+	var out: Variant = _load((d as Dictionary).merged({"raidsFrom": BCampaignSession.NEVER}), K, RK, city_maker, seen)
+	if out is BCampaignSession or (out as Dictionary)["why"] != WHY_DRIFT:
+		return out
+	return _load((d as Dictionary).merged({"raidsFrom": 0}), K, RK, city_maker, seen)
+
+
+## `load_save` of a save that says from which input on its raids were made as today.
+static func _load(d: Variant, K: TakeoverContent, RK: RaidContent, city_maker: Callable, seen: Callable) -> Variant:
 	var why: Dictionary = why_not(d)
 	if not why.is_empty():
 		return why
@@ -129,9 +142,13 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 			int(d.get("signatureDraft", 0)) == 1, nf, goods_from == 0)  # FWB14: a save without the key was played before drafting
 	gs.guided_first = int(d.get("guidedFirst", 0)) == 1  # FWB36: a save without the key had no guided fight
 	gs.old_raid_out = int(d["version"]) >= 15 and int(d.get("raidUpgrades", 0)) == 1
+	gs.plain_start = int(d.get("plainStart", 0)) == 1  # a save without the key began with any three upgrades, dear goods and 5 health in the guided fight
 	gs.fw_goods_from = goods_from
+	gs.deal_power_hack(int(d.get("powerHack", 1)) == 1)  # a save without the key had it
 	gs.c.fw_goods = false
 	gs.goods_step()
+	gs.raids_from = int(d["raidsFrom"]) if d.has("raidsFrom") else BCampaignSession.NEVER  # NEVER: without signatures and with the browser's evidence
+	gs.raids_step()
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= 8 else 0  # SY28 migration: format 7 = wheel2 0
@@ -178,6 +195,7 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	if (want is Dictionary or d.has("route")) and RaidDigest.canon(BRaidState.normalize(route_of(gs))) != RaidDigest.canon(BRaidState.normalize(d.get("route"))):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	gs.sell_four_wedge()
+	gs.raids_as_today()
 	if d.get("log") is Array:
 		var L: Array[Dictionary] = []
 		for x in d["log"]:
@@ -187,6 +205,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 		gs.ensure_signatures()
 	if d.get("raid_left") is Dictionary and gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		gs.raid_left = d["raid_left"]
+	if d.get("raid_seen") is Array:
+		gs.raid_seen.assign((d["raid_seen"] as Array).filter(func(x: Variant) -> bool: return x is String))
 	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
 

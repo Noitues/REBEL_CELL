@@ -75,8 +75,8 @@ func _ready() -> void:
 
 
 ## The word lies at this height (px of the frame) instead of over the wheel's middle, `k` times its size.
-func lay(y: float, k: float) -> void:
-	_root.position.y = y
+func lay(at: Vector2, k: float) -> void:
+	_root.position = at
 	_root.scale = Vector2(k, k)
 
 

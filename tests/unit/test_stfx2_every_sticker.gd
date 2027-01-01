@@ -13,7 +13,8 @@ const CONVERTED: Array[String] = [
 ## STFX3: verb / holo / vinyl stickers wear the kit peel through the VinylSticker they hold (its own fold, grow and lift are gone).
 const VIA_VINYL: Array[String] = ["res://scripts/ui/kit/chrome/verb_sticker.gd", "res://scripts/ui/kit/holo_sticker.gd", "res://scripts/ui/campaign_end/vinyl_button.gd",
 	"res://scripts/ui/kit/send_it_sticker.gd", "res://scripts/ui/kit/materials/system_word_sticker.gd", "res://scripts/ui/kit/site_marker_view.gd",
-	"res://scripts/ui/campaign_end/corp_down_poster.gd", "res://scripts/ui/campaign_end/audit_dossier.gd", "res://scripts/ui/campaign_end/ransom_lock.gd"]
+	"res://scripts/ui/campaign_end/corp_down_poster.gd", "res://scripts/ui/campaign_end/audit_dossier.gd", "res://scripts/ui/campaign_end/ransom_lock.gd",
+	"res://scripts/ui/rooms/room_words.gd"]
 
 ## STFX4: the OPEN list is empty. Every sticker-like script is converted (CONVERTED / VIA_VINYL / wears a StickerFx), a documented NOT_STICKER or
 ## RAID_PENDING. Art-pass rule (2026-12-12): a die-cut sticker with a white paper rim, slapped on, peels even on a plate or panel; plates,
@@ -52,6 +53,7 @@ const NOT_STICKER: Array[String] = [
 	"title_sticker_canvas",  # the baker canvas of tools/art/title_sticker_baker; the title words are baked textures
 	"nb_tab_dock",
 	"defence_card_face",  # the print on a card; the die-cut body round it is a VinylSticker
+	"room_sign",  # the print on a room's sticker in the street; the body round it is a VinylSticker (RoomWords)
 	"helix_boss_memo",  # a corp print, a sheet of paper; GO IN and BACK on it are StickerButtons (fx)
 	"panel_sheet",  # the open book of a panel, a page
 	"title_paper",  # a page of the notebook on the title; no sticker on it

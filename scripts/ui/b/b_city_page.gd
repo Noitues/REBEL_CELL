@@ -9,6 +9,8 @@ signal in_street
 signal raid_requested
 ## The raid at hand has come so far: the campaign keeps it, should the player leave (`RaidLive.left_off`).
 signal raid_noted(left: Dictionary)
+## A raid has shown a combo or a trap for the first time in this campaign, which keeps `seen`.
+signal raid_saw(seen: Array[String])
 ## A raid is over and told: the screen of the rules may come.
 signal raid_done
 signal workshop_requested(tab: String)
@@ -29,7 +31,14 @@ const MARKET := "MARKET"
 ## Tests and labs: the city is the map whatever the look data says.
 static var forced := false
 ## The run that is open, as the city stood when somebody went: it outlives this page.
-static var _run: CityAnswer
+static var _run: CityAnswer:
+	set(value):
+		_run = value
+		if value != null and not _ends:
+			_ends = true
+			(Engine.get_main_loop() as SceneTree).root.tree_exiting.connect(func() -> void: _run = null, CONNECT_ONE_SHOT)
+## `_run` is let go when the program ends: with a whole campaign still held by a script the engine released memory twice, and died at quitting.
+static var _ends := false
 
 ## The last picture of the run that is over: the city takes its photo and Heat line over.
 var brings: RunEndStage = null
@@ -264,6 +273,7 @@ func play_raid() -> void:
 	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
 	raid.noted.connect(raid_noted.emit)
+	raid.saw.connect(raid_saw.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()

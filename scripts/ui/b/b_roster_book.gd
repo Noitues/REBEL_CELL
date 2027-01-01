@@ -74,6 +74,7 @@ const TALLY_PX := 20
 const PAGE_PAD := Vector2(24.0, 18.0)
 ## A trap somebody brings: so much larger than in the raid's hand.
 const BRINGS_GROW := 1.3
+const BRINGS_JOB := 180.0
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
 ## the circuit's box in the right page, the chip's die.
@@ -495,7 +496,6 @@ func _verbs(o: BOperativeState, line: Rect2, benched: bool) -> Control:
 		var b: VerbSticker = part[0]
 		b.name = "Move_" + String(part[1]).replace(":", "_")
 		b.set_meta("move", part[1])
-		b.lock_outside = true
 		b.disabled = not gs.crew_why(String(part[1]).get_slice(":", 0), str(o.id)).is_empty()
 		BVerb.seat(b, part[2], one)
 		box.add_child(b)
@@ -686,7 +686,7 @@ func _spread(o: BOperativeState) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
 
 
-## The traps `o` brings to a raid, as the cards they are in its hand, on the left page `L`.
+## The traps `o` brings to a raid, as the cards they are in its hand, on the left page `L`; who brings none has the print of what they do there.
 func _brings(o: BOperativeState, L: Control) -> void:
 	var head: Label = NotebookPieces.pen("BRINGS TO A RAID", 18)
 	head.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
@@ -695,7 +695,15 @@ func _brings(o: BOperativeState, L: Control) -> void:
 	L.add_child(line)
 	L.add_child(head)
 	var at := Vector2(PAGE_PAD.x, WEAPONS_Y + 6.0)
-	for kind: String in (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(o.cls).brings:
+	var brings := (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(o.cls).brings
+	if brings.is_empty():
+		var job := JobPrint.new(JobPrint.RAID, JobPrint.raid_of(o.cls), Vector2(BRINGS_JOB, BRINGS_JOB * JOB_H), _tilt(o.id + 2) * 0.6)
+		job.position = at
+		L.add_child(job)
+		var word := NotebookPieces.pen(job.word(), NEXT_PX)
+		word.position = at + Vector2(job.size.x + 14.0, (job.size.y - word.size.y) * 0.5)
+		L.add_child(word)
+	for kind: String in brings:
 		var titled: Array = RaidBoardView.CARDS.filter(func(q: Array) -> bool: return q[0] == kind)[0]
 		var card := RaidBoardCard.new(kind, titled[1], RaidBoardView.LOOK.trap_color(kind))
 		card.name = "Brings_" + kind
@@ -770,7 +778,6 @@ func _level_sticker(o: BOperativeState, page: Control) -> void:
 	var b := BVerb.sticker("LEVEL UP", VerbSticker.Fill.YELLOW, MATE_VERB_PX, 0.0)
 	b.name = "LevelSticker"
 	var no := level_why(o)
-	b.lock_outside = true
 	b.disabled = not no.is_empty()
 	b.pressed.connect(pick_asked.emit)
 	BVerb.seat(b, Vector2(page.size.x - PAGE_PAD.x - LEVEL.x, PAGE_PAD.y), LEVEL)
@@ -833,7 +840,7 @@ func _deck_and_back(o: BOperativeState) -> void:
 	_back_sticker(true)
 	if not decks:
 		return
-	var dk: VerbSticker = BVerb.sticker("Slap Stack", VerbSticker.Fill.YELLOW, 15.0, 0.0)
+	var dk: VerbSticker = BVerb.sticker("Deck", VerbSticker.Fill.YELLOW, 15.0, 0.0)
 	dk.name = "DeckSticker"
 	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))
 	var oid: int = o.id
@@ -907,7 +914,7 @@ func _talent_name(k: String) -> String:
 	var d: Resource = gs.RK.talents.get(k)
 	if d == null:
 		d = gs.RK.traits.get(k)
-	return ContentText.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else TalentW2Text.name_of(k)  # what is learned of another class stands only on the wheel
 
 
 func _talent_text(k: String) -> String:
@@ -915,4 +922,4 @@ func _talent_text(k: String) -> String:
 	if d != null:
 		return TalentW2Text.words(k, d)
 	d = gs.RK.traits.get(k)
-	return ContentText.t(d, "text") if d != null else ""
+	return ContentText.t(d, "text") if d != null else String(TalentWheel2.row(k).get("text_netrun", ""))

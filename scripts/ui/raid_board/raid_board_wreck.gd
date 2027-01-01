@@ -23,6 +23,8 @@ const DROPS := 0.6
 const CRASHES := 0.72
 const RUN := 0.34
 const TAIL := 0.42
+## Its tail stays up so much of that: its nose is under the container.
+const STAYS := 0.45
 const AXLE := Vector3(0.0, 0.155, 0.5)
 const SPRINGS := 0.05
 ## Its sign goes out so many seconds after the blow; before that it dims in so many steps, by so much.
@@ -83,7 +85,7 @@ static func tail(seconds: float) -> float:
 	var up := smoothstep(RAMS, REARS, seconds)
 	var down := clampf((seconds - DROPS) / (CRASHES - DROPS), 0.0, 1.0)
 	var springs := sin(PI * clampf((seconds - CRASHES) / 0.16, 0.0, 1.0)) * SPRINGS
-	return TAIL * up * (1.0 - down * down) + springs
+	return TAIL * up * (1.0 - (1.0 - STAYS) * down * down) + springs
 
 
 ## How far (own heights) it pushes the container then.
