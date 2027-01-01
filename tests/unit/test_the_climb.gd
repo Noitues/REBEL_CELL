@@ -93,6 +93,7 @@ func test_what_waits_is_seen_through_every_window_of_a_choice_and_never_twice_fr
 			var side := signf(hall.to_local(r["eye"]).x)
 			assert_eq(hall.what.layout, int(side > 0.0), "%s: its thing stands at the wall one sees" % id)
 			assert_eq(stands != null and stands.visible, hall.is_steep(r["eye"]), "%s: or right behind the window" % id)
+			assert_ne((hall.find_child("Thing", true, false) as Node3D).visible, stands != null and stands.visible, "%s: once, never twice" % id)
 		if stands == null:
 			continue
 		steep += 1
@@ -494,6 +495,43 @@ func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall(
 			assert_between(there.size.y, wall.y * 0.2, wall.y * 0.37, "under the icons and over SEND IT")
 
 
+func test_something_moves_in_every_ordinary_enemy_and_stays_in_its_place() -> void:
+	var story: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
+	var wall := Vector2(3.66, 3.56)
+	for foe: String in story["unnamed"]["fight"]:
+		var what := RoomWhat.of("router", false, 1, 0, foe)
+		var moved := 0
+		for left: int in [0, 1]:
+			what.layout = left
+			var kit := LockKit.new()
+			RoomStory.lay(kit, what, wall, 2.6, Color.WHITE)
+			var a := kit.commit().surface_get_arrays(0)
+			var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var own: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+			var box: Rect2 = _lit_box(func(k: LockKit) -> void: RoomStory.lay(k, what, wall, 2.6, Color.WHITE))[0]
+			var sum := 0.0
+			for i in at.size():
+				if own[i * 4 + 3] > RoomStory.HERO:
+					var way := Vector2(own[i * 4 + 1], own[i * 4 + 2])
+					moved += int(way.length() > 0.01)
+					sum += way.x * (at[i].x - box.get_center().x)
+					assert_true(box.grow(wall.x * 0.05).has_point(Vector2(at[i].x, at[i].y) + way), "%s: it stays in its place" % foe)
+			if left == 1:
+				assert_almost_eq(sum, float(what.get_meta("sum")), 0.05, "%s: the other side is its mirror" % foe)
+			what.set_meta("sum", sum)
+		assert_gt(moved, 0, "%s is no prop" % foe)
+
+
+func test_over_the_whole_run_what_lies_behind_us_is_the_line_alone() -> void:
+	var view := await _stand_after(3)
+	var run := view.run_state()
+	for far: float in [0.0, 1.0]:
+		view.overlay.spread = far
+		for id: String in view.climb().rooms():
+			var behind := StreetRouteRules.node_state(view.data.run_graph, id, run["current"], run["visited"], run["options"]) in ["walked", "cut"] and id != String(run["current"])
+			assert_eq(view.overlay.sticker_share(id), 1.0 - far if behind else 1.0, id)
+
+
 ## [the box, how many corners] of what shines of the lit thing.
 func _lit_box(build: Callable) -> Array:
 	var kit := LockKit.new()
@@ -504,7 +542,7 @@ func _lit_box(build: Callable) -> Array:
 	var out := Rect2()
 	var n := 0
 	for i in at.size():
-		if marks[i * 4 + 3] == RoomStory.HERO:
+		if marks[i * 4 + 3] >= RoomStory.HERO:
 			out = Rect2(at[i].x, at[i].y, 0.0, 0.0) if n == 0 else out.expand(Vector2(at[i].x, at[i].y))
 			n += 1
 	return [out, n]

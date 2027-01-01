@@ -135,6 +135,7 @@ uniform vec4 tanks = vec4(0.0);
 
 void vertex() {
 	face = CUSTOM0;
+	rt_live(VERTEX, face, rc_time(TIME));
 	v_l = VERTEX + seat;
 	v_eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz + seat;
 	v_bu = length(MODEL_MATRIX[0].xyz);
@@ -654,7 +655,7 @@ void fragment() {
 	c = mix(c, vec3(rcl_luma(c)), drain);
 	float rests = pow(still, key.x > 0.0 ? key_rests.y : 2.2);
 	vec3 bare = c * energy * tint; // before the dark of a fight
-	c = hero ? rt_drawn(max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)), UV - vec2(1.0)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, hero_rests) : bare * given * rests;
+	c = hero ? rt_drawn(max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)), UV - vec2(1.0)) * rt_glows(face.w, rc_time(TIME)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, hero_rests) : bare * given * rests;
 	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
 		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
 		float band = d < 0.30 ? 1.0 : (d < 0.52 ? 0.58 : (d < 0.78 ? 0.28 : (d < 1.05 ? 0.10 : 0.0)));

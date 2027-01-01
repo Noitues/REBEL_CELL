@@ -30,6 +30,8 @@ var key := Palette.WHITE_HOT
 var cool := Palette.WHITE_HOT
 var tint := Palette.WHITE_HOT
 var body := Palette.WHITE_HOT
+## What that thing keeps of its light while the wheel is played.
+var rests := 0.5
 
 
 ## What a `kind` room is where `p_foe` waits; null for a room nobody fights in. Without one (labs, old saves) its place in the run says who: the `lane`th of
@@ -53,6 +55,7 @@ static func of(kind: String, elite: bool, layer: int, lane: int, p_foe: String =
 	out.cool = RoomMaterial.rgb(look["cool"])
 	out.tint = RoomMaterial.rgb(look["tint"])
 	out.body = RoomMaterial.rgb(look["body"])
+	out.rests = float(look.get("rests", story["rests"]))
 	return out
 
 

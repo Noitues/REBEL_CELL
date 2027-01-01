@@ -34,6 +34,7 @@ var _stand_in: MeshInstance3D = null  # `show_to`
 var _steep := 1.0  # its own thing is seen so far from the middle of the window (share of its half), or so far while one goes in
 var _into := 1.0
 var _story: MeshInstance3D = null
+var _known: MeshInstance3D = null  # what the room is known by; away while its copy stands behind the window
 var _world: World = null
 
 
@@ -158,6 +159,7 @@ func show_to(eye: Vector3, steep: Dictionary) -> void:
 	_stand_in.rotation.y = atan2(across.x, across.y)
 	add_child(_stand_in)
 	_stand_in.set_instance_shader_parameter(&"seat", _stand_in.position)
+	_swap(true)
 
 
 ## Whether who looks in from `eye` outside does not see through the window what the room is known by: a wall is before it.
@@ -175,7 +177,13 @@ func is_steep(eye: Vector3, into := false) -> bool:
 ## The eye is at `eye` (the World's) now; `into`: on its way into this room.
 func see_from(eye: Vector3, into := false) -> void:
 	if _stand_in != null:
-		_stand_in.visible = is_steep(eye, into)
+		_swap(is_steep(eye, into))
+
+
+func _swap(copied: bool) -> void:
+	_stand_in.visible = copied
+	if _known != null:
+		_known.visible = not copied
 
 
 ## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them; while a lock hangs in it it stays bare.
@@ -192,7 +200,8 @@ func _tell() -> void:
 	var told: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
 	var size := Vector2(look["wide"], look["high"])
 	var kit := LockKit.new()
-	RoomStory.lay(kit, what, size, float(look["props"]), RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["prop"]))
+	var thing := LockKit.new()
+	RoomStory.lay(kit, what, size, float(look["props"]), RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["prop"]), thing)
 	_story = MeshInstance3D.new()
 	_story.name = "Story"
 	_story.mesh = kit.commit()
@@ -201,6 +210,13 @@ func _tell() -> void:
 	_story.position = _wall + Vector3.DOWN * size.y * 0.5
 	add_child(_story)
 	_story.set_instance_shader_parameter(&"seat", _story.position)
+	_known = MeshInstance3D.new()
+	_known.name = "Thing"
+	_known.mesh = thing.commit()
+	_known.material_override = _mat
+	_known.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_story.add_child(_known)
+	_known.set_instance_shader_parameter(&"seat", _story.position)
 	_mat.set_shader_parameter(&"wall_of", RoomWhat.WALLS[what.what])
 	var side := -1.0 if what.layout == 1 else 1.0
 	var at: Array = told["key_at"]  # shares of the wall: out from its middle, up; BU off it: the lit thing itself
@@ -209,6 +225,7 @@ func _tell() -> void:
 	_mat.set_shader_parameter(&"key", Vector3(told["key"][0], told["key"][1], told["key"][2]))
 	_mat.set_shader_parameter(&"key_rests", Vector2(told["key_rests"][0], told["key_rests"][1]))
 	_mat.set_shader_parameter(&"cool_col", what.cool)
+	_mat.set_shader_parameter(&"hero_rests", what.rests)
 	_mat.set_shader_parameter(&"cool", Vector2(told["cool"][0], told["cool"][1]))
 	_mat.set_shader_parameter(&"tint", what.tint)
 	_mat.set_shader_parameter(&"store_fill", what.store)
