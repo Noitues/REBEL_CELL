@@ -60,3 +60,30 @@ func test_what_hides_an_endless_link_is_looked_for_only_in_sight() -> void:
 	assert_eq(seen.size(), 1)
 	assert_almost_eq(seen[0][0].x, 640.0, 1.0)
 	assert_almost_eq(seen[0][-1].x, 840.0, 10.0, "it ends where something hides it")
+
+
+func test_a_link_far_from_the_screen_is_left_out_at_once() -> void:
+	var over := StreetRouteOverlay.new()
+	autofree(over)
+	assert_false(over._out_of_sight(PackedVector2Array([Vector2(FAR, 0), Vector2(FAR, 9)])), "no size yet: nothing is known")
+	over.size = Vector2(1280, 720)
+	assert_true(over._out_of_sight(PackedVector2Array([Vector2(3000, 300), Vector2(4000, 300)])))
+	assert_false(over._out_of_sight(PackedVector2Array([Vector2(-3000, 300), Vector2(4000, 300)])), "it runs right through")
+	assert_false(over._out_of_sight(PackedVector2Array([Vector2(1300, 300), Vector2(4000, 300)])), "its thick end may still show")
+
+
+func test_the_pencil_stays_clear_of_what_stands_by_the_line() -> void:
+	var over := StreetRouteOverlay.new()
+	autofree(over)
+	var line := PencilShapes.resample(PackedVector2Array([Vector2.ZERO, Vector2(1000, 0)]), 4.0)
+	var none: Array[Rect2] = []
+	over._stick_px = {"far": Vector2(500, 400)}
+	assert_eq(over._runs_clear(line, 30.0, none), [line] as Array[PackedVector2Array], "nothing is near: the line as it is")
+	over._stick_px["beside"] = Vector2(300, 29)  # not on the line, but nearer than 30
+	over.avoid = [Rect2(600, -5, 50, 10)]
+	var runs := over._runs_clear(line, 30.0, [Rect2(800, -5, 50, 10)] as Array[Rect2])
+	assert_eq(runs.size(), 4, "a gap for the sticker, the rect of the screen and the chip")
+	for run in runs:
+		for p in run:
+			assert_gte(p.distance_to(Vector2(300, 29)), 30.0)
+			assert_false(Rect2(600, -5, 50, 10).has_point(p) or Rect2(800, -5, 50, 10).has_point(p))
