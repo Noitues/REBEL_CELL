@@ -38,9 +38,10 @@ var _broken: Array[PackedVector2Array] = []
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
 var drawn := -1.0
-## So long (seconds) the new part waits once the wrong one is wiped: the line looks for its way first (RaidBoardSlam).
-var pause := 0.0
 var _flat: Array[Dictionary] = []  # their points and dots: line, from (its share), and head, or at and r (px)
+## What has just come down on the wrong part (RaidBoardSlam): {at, gap, kick (px at 1080p): it breaks there, its ends spring apart, stays: seconds they lie there}. The new part is written at
+## once then. Empty: it is wiped first.
+var cut: Dictionary = {}
 var _marks: RaidBoardMarks
 ## Of each route: way (corners, with those they have passed), gone (how many of them those are), passes (how many more with this frame's
 ## walk), old (the way before, empty when all of it is right), kept (how many corners at its start and end are the same), whole (nothing of it is: the one before
@@ -135,11 +136,16 @@ func advance(delta: float) -> void:
 		_change()
 	for q in _lines:
 		q["t"] = float(q["t"]) + delta
-		if float(q["t"]) >= look.route_wipe + pause + look.route_write:
+		if float(q["t"]) >= _changes():
 			q["old"] = []
 		if int(q["passes"]) > 0 and not _marks.walking():
 			q["gone"] = int(q["gone"]) + int(q["passes"])
 			q["passes"] = 0
+
+
+## Seconds a change takes.
+func _changes() -> float:
+	return look.route_wipe + look.route_write if cut.is_empty() else maxf(look.route_write, float(cut["stays"]) + look.route_wipe)
 
 
 ## All of it is there at once.
@@ -193,13 +199,19 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			strokes[0] = PencilShapes.trim(shaft, here.y, long)
 		if kept.x > 1:
 			strokes.push_front(PencilShapes.trim(shaft, 0.0, here.x))
-		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe - pause) / look.route_write, 0.0, 1.0))
+		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - (look.route_wipe if cut.is_empty() else 0.0)) / look.route_write, 0.0, 1.0))
 		var opx := at_sign(_pixels(old), int(old[-1])) if on_map else _pixels(old)
 		var olong := PencilShapes.length_of(opx) - stop
 		if olong > maxf(stop, HEAD * _marks.k()) and not q["whole"]:
 			var before := by_hand(PencilShapes.trim(opx, 0.0, olong), i)
 			var there := _middle(old, kept, olong) * PencilShapes.length_of(before)
-			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+			var wrong := PencilShapes.trim(before, there.x, there.y)
+			if cut.is_empty():
+				_lay(pencil, "route%d_old" % i, [wrong] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+			else:
+				var ends := _torn(wrong)
+				for e in ends.size():
+					_lay(pencil, "route%d_end%d" % [i, e], [ends[e]] as Array[PackedVector2Array], i, 1.0, clampf((t - float(cut["stays"])) / look.route_wipe, 0.0, 1.0))
 	if strokes.is_empty():
 		return
 	var line := _lay(pencil, "route%d" % i, strokes, i, drawn if drawn >= 0.0 else (1.0 if q["whole"] else PencilSet.AUTO))
@@ -310,6 +322,36 @@ func _bowed(px: PackedVector2Array, goal: int) -> PackedVector2Array:
 			way.append(mid + (a - mid).rotated(turn * j / n))
 		way.append_array(out.slice(from))
 		out = way
+	return out
+
+
+## `line` (px) as it lies when it is broken at `cut`: its two ends, each from the break on, sprung aside.
+func _torn(line: PackedVector2Array) -> Array[PackedVector2Array]:
+	var at: Vector2 = cut["at"]
+	var gap := float(cut["gap"]) * _marks.k()
+	var long := PencilShapes.length_of(line)
+	var there := 0.0
+	var best := INF
+	var step := gap * 0.25
+	for i in ceili(long / step) + 1:
+		var off := RaidBoardMarks.along(line, minf(long, i * step)).distance_to(at)
+		if off < best:
+			best = off
+			there = minf(long, i * step)
+	var out: Array[PackedVector2Array] = []
+	if best > gap * 2.0:  # it did not go through here
+		return [line]
+	for side: float in [-1.0, 1.0]:
+		var end := PencilShapes.trim(line, 0.0, there - gap) if side < 0.0 else PencilShapes.trim(line, there + gap, long)
+		if end.size() < 2:
+			continue
+		if side < 0.0:
+			end.reverse()
+		var whole := by_hand(end, 1)
+		var off := (whole[0] - at).normalized().orthogonal() * float(cut["kick"]) * _marks.k()
+		for i in whole.size():
+			whole[i] += off * pow(maxf(0.0, 1.0 - whole[i].distance_to(whole[0]) / (gap * 4.0)), 2.0) if i > 0 else off
+		out.append(whole)
 	return out
 
 

@@ -6,10 +6,12 @@ extends RaidBoardPart
 
 const STROKES := 9
 const DARK := "DARK"
-## Who has a face, an arm to hold before it and a torch in its hand.
+## Who has a face, an arm to hold before it and a lamp on its head.
 const FACED := "TROOPER"
-## Where it holds that torch (shares of its height): how high, how far before it, how far to its right.
-const HELD := Vector3(0.6, 0.3, 0.42)
+## Where its lamp sits on its head, as that is built: at the temple, before the ear. It shines the way the head looks.
+const LAMPS := {"TROOPER": Vector3(-0.115, 0.16, 0.07), "SCOUT": Vector3(-0.1, 0.09, 0.2), "COMMANDER": Vector3(-0.14, 0.06, 0.12)}
+## How far (radians) and how often a second a head turns to and fro with it, and how low it looks.
+const SEARCHES := Vector3(0.75, 0.42, 0.12)
 ## A spot is black this far inside its edge (shares of it, raid_board.gdshaderinc).
 const EDGE := 1.3
 ## A torch flickers so often as it clicks on.
@@ -350,33 +352,29 @@ func stands(units: Dictionary, _delta: float) -> void:
 			continue
 		var q: Dictionary = units[id]
 		var since := _t - float(_torches[id])
-		var way: Vector2 = q["look"]
+		var head := view.stage.figures.head_of(id)
 		if _t < _takes:
 			var u: Dictionary = (q["unit"] as Dictionary).duplicate()
-			u["dark"] = false
+			u["dark"] = (q["at"] as Vector2).distance_to(view.model.corners[_corner]) < run(_t)  # the tubes beside it are out: nothing of them stays on it
 			q["unit"] = u
 		if id == _feels and view.at_event() and _mine() and int(view.what()["corner"]) == _corner and q["unit"]["kind"] == FACED:
 			_gropes(units, id, since)
-			way = q["torch"]
+		elif since >= 0.0 and LAMPS.has(q["unit"]["kind"]):
+			q["pose"] = {"head": Vector3(SEARCHES.z, SEARCHES.x * sin(since * TAU * SEARCHES.y + id * 2.1), 0.0) * smoothstep(0.0, 0.4, since)}
 		var lit := since >= 0.0 and (since >= _n(&"TORCH_ON") or fmod(since / _n(&"TORCH_ON") * FLICKS, 1.0) <= 0.5)
-		if not lit and _t >= _takes:
+		if not lit:
 			q["torch"] = Vector2.ZERO  # it looks where it looked, and has no light
+		elif head != Transform3D.IDENTITY:
+			q["torch"] = Vector2(head.basis.z.x, head.basis.z.z).normalized()
 		if id == _feels and not q.has("does"):
 			var t := since - _n(&"FEEL_AFTER")
 			var takes := _n(&"FEEL_TAKES")
 			var goes := smoothstep(0.0, takes, t) - smoothstep(0.0, takes, t - takes - _n(&"FEEL_STAYS"))
 			q["at"] += (q["look"] as Vector2) * view.look.body_high * view.stage.bulk * _n(&"FEEL_FAR") * goes
-		if lit and q["unit"]["kind"] == FACED and way != Vector2.ZERO:
-			lamps.append([_held(q), way.normalized(), 1.0])
+		if lit and LAMPS.has(q["unit"]["kind"]) and head != Transform3D.IDENTITY:
+			lamps.append([head * (LAMPS[q["unit"]["kind"]] as Vector3), Vector2(head.basis.z.x, head.basis.z.z).normalized(), 1.0])
 	if _lamps != null:
 		_lamps.shine(lamps, view.stage.figures.facing.z)
-
-
-## Where unit `q` holds its torch, in the world.
-func _held(q: Dictionary) -> Vector3:
-	var tall := view.look.body_high * view.stage.bulk
-	var way := (q["look"] as Vector2).normalized()
-	return view.stage.props.world((q["at"] as Vector2) + (way * HELD.y - way.orthogonal() * HELD.z) * tall, tall * HELD.x)
 
 
 ## Unit `id` has seen what stands at the corner.
@@ -408,4 +406,4 @@ func _gropes(units: Dictionary, id: int, since: float) -> void:
 	var step := sin(PI * clampf((since - _n(&"FEEL_AFTER")) / _n(&"FEEL_TAKES"), 0.0, 1.0))
 	q["look"] = (q["look"] as Vector2).slerp(q["torch"], 0.5 * bends)
 	q["pose"] = {"turn": Vector3(_n(&"FEEL_STOOP"), 0.0, 0.0) * bends, "hip": Vector3(0.0, -0.09, 0.02) * bends, "free": bends, "hand": Vector3(0.42, 1.02, 0.62 + 0.06 * sin(since * 7.0)),
-		"lead": Vector3(0.05, 0.12 * step, 0.2 * bends), "head": Vector3(-0.2, 0.3 * sin(since * 5.0), 0.0) * bends}
+		"lead": Vector3(0.05, 0.12 * step, 0.2 * bends), "head": Vector3(0.0, 0.25 * sin(since * 3.0), 0.0) * bends}

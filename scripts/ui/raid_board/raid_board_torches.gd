@@ -7,8 +7,11 @@ extends Node3D
 const SPREAD := 0.2
 const THROAT := 0.012
 ## The lamp as we see it: a round white core and a wide soft glare round it, as rings: how far out (shares of the glare), how strong.
-const GLARE: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(0.075, 1.0), Vector2(0.11, 0.5), Vector2(0.26, 0.24), Vector2(0.55, 0.09), Vector2(1.0, 0.0)]
+const GLARE: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(0.075, 1.0), Vector2(0.11, 0.42), Vector2(0.24, 0.16), Vector2(0.5, 0.045), Vector2(1.0, 0.0)]
 const ROUND := 32
+## The beam, across (-1 to 1) and along (0 to 1): how strong it is there.
+const ACROSS: Array[Vector2] = [Vector2(-1.0, 0.0), Vector2(-0.55, 0.45), Vector2(-0.18, 1.0), Vector2(0.18, 1.0), Vector2(0.55, 0.45), Vector2(1.0, 0.0)]
+const LONG: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(0.2, 0.62), Vector2(0.55, 0.24), Vector2(1.0, 0.0)]
 ## It dazzles only as it swings right past us.
 const SHARP := 40.0
 
@@ -25,7 +28,7 @@ func _init(look: RaidBoardLookData) -> void:
 	_look = look
 	name = "Torches"
 	_core = glare()
-	_wedge = _beam()
+	_wedge = beam()
 	_hot = RaidBoardGlare.light(2)
 	_hot.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	_hot.billboard_keep_scale = true
@@ -65,17 +68,17 @@ func _add(mesh: Mesh, mat: Material) -> MeshInstance3D:
 	return node
 
 
-## A flat wedge from the lamp along +z, 1 long, that thins out.
-func _beam() -> ArrayMesh:
+## A flat wedge from the lamp along +z, 1 long, that thins out to its end and to both sides, as light does in rain.
+static func beam() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var a := Vector3(-THROAT, 0.0, 0.0)
-	var b := Vector3(THROAT, 0.0, 0.0)
-	var c := Vector3(SPREAD, 0.0, 1.0)
-	var d := Vector3(-SPREAD, 0.0, 1.0)
-	for q: Array in [[a, 1.0], [b, 1.0], [c, 0.0], [a, 1.0], [c, 0.0], [d, 0.0]]:
-		st.set_color(Color(Palette.NO_TINT, q[1]))
-		st.add_vertex(q[0])
+	for k in LONG.size() - 1:
+		for i in ACROSS.size() - 1:
+			for q: Array in [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]:
+				var side: Vector2 = ACROSS[q[0]]
+				var along: Vector2 = LONG[q[1]]
+				st.set_color(Color(Palette.NO_TINT, side.y * along.y))
+				st.add_vertex(Vector3(side.x * lerpf(THROAT, SPREAD, along.x), 0.0, along.x))
 	return st.commit()
 
 

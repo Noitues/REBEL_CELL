@@ -32,7 +32,7 @@ void vertex() {
 	float lean = length(e.xz) / max(e.y, 0.2); // how far before it a thing stands in the wet, for each metre it is high
 	vec2 out_of = NORMAL.xz, d = vec2(-out_of.y, out_of.x);
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float lit = step(0.01, stuff) * (1.0 - step(0.5, rb_out(p.xz, 1.0)));
+	float lit = step(0.01, stuff) * (1.0 - step(0.5, rb_out(p.xz)));
 	if (CUSTOM1.z > 0.0 && open_at.w > 0.0) { // a house that was taken out of the way has no light either
 		vec2 back = -e.xz / e.y * max(0.0, CUSTOM1.w - COLOR.a * CUT_MOST * metre), o = open_at.xy - CUSTOM1.xy;
 		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);

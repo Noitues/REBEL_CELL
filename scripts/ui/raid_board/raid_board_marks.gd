@@ -1811,8 +1811,6 @@ func _draw_under() -> void:
 		if not missing.has(ROUTES):
 			route.draw_bed(_under)
 		_works()
-	for z: Dictionary in _now["dark"]:
-		_dark(z, tilt)
 	for z: Dictionary in (_now["jams"] as Array) if stage.near() < 0.5 else []:  # up close the cars say it
 		for n: float in z["area"]:
 			_shut(_at(int(n)), look.jam)
@@ -2004,16 +2002,6 @@ func _burns(corner: int) -> bool:
 		if (z["area"] as Array).has(float(corner)):
 			return true
 	return false
-
-
-## The edge of a BLACKOUT: a dashed ring of moon blue where the windows go out.
-func _dark(z: Dictionary, tilt: float) -> void:
-	var at := model.corners[int(z["at"])]
-	var r := stage.px(stage.reach_of(z))
-	_under.draw_set_transform(stage.pixel(at), 0.0, Vector2(1.0, tilt))
-	for i in 40:
-		_under.draw_arc(Vector2.ZERO, r, TAU * i / 40.0, TAU * (i + 0.55) / 40.0, 5, Color(look.dark, 0.8), 2.5 * k(), true)
-	_under.draw_set_transform(Vector2.ZERO)
 
 
 ## A corner or street nobody enters: a cross of hazard tape.

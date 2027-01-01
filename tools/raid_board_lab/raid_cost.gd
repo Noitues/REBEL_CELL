@@ -8,6 +8,7 @@ extends Control
 ##   --views: what each viewport draws
 ##   --shots=<dir>: no times but pictures, each at the same moment every time, to be laid over those of another version (`tools/dev/same_picture.py`)
 ##   --mark: says on stdout when each stand begins and ends, for `script_profile.gd`     --only=map,plan,close,turn,event,end     --still: motion reduced
+##   --afresh: all marks are drawn anew in every picture, whether they changed or not: what they have to look like
 ## The stands: `map` at rest between two steps, `plan` at rest while a round is planned, `close` at rest with the camera down at an event, `turn` a plain
 ## step from the first moment to the last, `event` a trap that goes off, all of it, `end` (only when asked for) what the raid leaves, at rest.
 
@@ -180,6 +181,8 @@ func _watch(s: String, on: Callable) -> void:
 
 
 func _process(_delta: float) -> void:
+	if arg.has("afresh") and view != null:
+		view.marks._drawn_for = []
 	_began = Time.get_ticks_usec()
 
 

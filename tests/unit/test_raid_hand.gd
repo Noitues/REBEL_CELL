@@ -91,11 +91,21 @@ func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_car
 	var placing: RaidBoardPlacing = _part(view, "RaidBoardPlacing")
 	var way: Array = view.marks.route._lines[0]["way"]
 	view.show_frame(5)
-	view._process(_n(&"SLAM_LINE") - 0.05)
-	view.marks._process(_n(&"SLAM_LINE") - 0.05)
+	var lands := view.look.slap_seconds
+	view._process(lands - 0.05)
+	view.marks._process(lands - 0.05)
 	assert_eq(view.marks.route._lines[0]["way"], way)
-	view.marks._process(0.1)
-	assert_ne(view.marks.route._lines[0]["way"], way)
+	view.marks._process(0.06)
+	assert_ne(view.marks.route._lines[0]["way"], way, "it breaks as the bar lands")
+	var wrong := view.marks.route._pixels(way)
+	var ends := view.marks.route._broken(wrong)
+	assert_eq(ends.size(), 2, "at the bar")
+	for end in ends:
+		assert_gt(end[0].distance_to(view.marks.route.cut["at"]), view.look.barrier_px * 0.3 * view.marks.k(), "nothing red runs through it")
+	view.marks._process(view.look.route_write)
+	assert_true(view.marks.route.moving(), "the broken ends still lie there")
+	view.marks._process(_n(&"SLAM_ENDS") + view.look.route_wipe)
+	assert_false(view.marks.route.moving())
 	view.show_frame(6)
 	assert_eq(placing._flights.size(), 1)
 	var card: RaidBoardCard = view.cards["WALL"]
@@ -225,10 +235,10 @@ func test_a_burned_card_acts_where_its_ash_lands() -> void:
 		assert_eq(view.marks.frame(), before, "%s: the board waits for the ash" % q[0])
 		assert_false(view.go.visible)
 		assert_gt(ash._targets.size(), 0)
-		for i in 8:
+		for i in ceili((ash.contact() + (_n(&"KILL_DARK") if q[1] == "KILL" else 0.0)) / 0.15) + 1:
 			view._process(0.15)
 		assert_eq(view.marks.frame(), now, "%s: it has landed" % q[0])
-		for i in 14:
+		for i in ceili((ash._ends() + RaidBoardAsh.HIT_SECONDS) / 0.1) + 1:
 			view._process(0.1)
 		assert_eq(ash._id, "", "%s is over" % q[0])
 		assert_true(view.go.visible)
@@ -309,12 +319,19 @@ func test_kill_switch_shows_whom_it_ends_large_over_the_map() -> void:
 			Settings.reduce_motion = false
 			continue
 		assert_not_null(ash._looms)
-		assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(ash._looms.position, ash._looms.size)), "all of it is on the board")
+		var takes := RaidBoardLooming.room_of(ash._looms._foot, ash._looms._tall, ash._looms._falls)
+		assert_true(Rect2(Vector2.ZERO, view.size).encloses(takes), "all of it is on the board")
+		for at in ash._signs(int(ash._dies["id"])):
+			assert_false(at.intersects(takes), "it hides no other sign, standing or as it lies")
 		while ash._hit < -0.05:
 			view._process(0.05)
 		assert_almost_eq(ash._looms.scale.x, 1.0, 0.1, "it stands there before it is struck")
 		assert_false(ash._looms._broken)
 		assert_eq(view.stage.near(), 0.0)
+		assert_eq(ash._looms._struck(0.0, 1.0).get("hip", Vector3.ZERO), Vector3.ZERO)
+		assert_lt((ash._looms._struck(0.6, 1.0)["hip"] as Vector3).y, -0.3, "its knees give")
+		assert_gt(absf((ash._looms._struck(1.0, 1.0)["whole"] as Vector3).z), 1.3, "it lies")
+		assert_lt(ash._n(&"KILL_FALLS"), ash._n(&"KILL_DARK"), "and only then it breaks")
 		if how == "press":
 			ash.pressed()
 			assert_null(ash._looms)
@@ -342,7 +359,7 @@ func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> 
 	var part: RaidBoardAlarm = _part(view, "RaidBoardAlarm")
 	var at := {}  # who -> the second it faces the other way
 	var ahead := Vector2.ZERO
-	for i in 200:
+	for i in 280:
 		view._process(0.03)
 		view.marks._process(0.03)
 		if part._run.is_empty() or part._over:
@@ -357,6 +374,8 @@ func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> 
 				at[id] = part._t
 	assert_eq(at.size(), us.size(), "all of them turn")
 	assert_eq(at.values().max(), at.get(us[0]), "the one in front is the last to notice")
+	assert_eq(RaidBoardAlarm.fooled(view.model, frames[2], frames[3]).filter(func(id: int) -> bool: return us.has(id)).size(), us.size(), "on the map each of them flips, and all the others it reaches")
+	assert_true(part._fooled.is_empty() and view.marks.sizes.is_empty(), "and that is over")
 	assert_false(view.at_event(), "and the map is back")
 	assert_false(part.siren.visible)
 	assert_true(view.event.of(frames[2], frames[3]).is_empty(), "the second time the map tells it")
@@ -365,7 +384,20 @@ func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> 
 		assert_true(other.event.of(other.model.frames[2], other.model.frames[3]).is_empty(), raid)
 
 
-## A roadblock that comes down is nudged by the car behind it and stands where it belongs in the end; the line waits, looks to both sides and is there. A press ends it.
+## The beam goes from the rear to the front whatever side it stands on, each when it points at it, the one in front last.
+func test_the_beam_touches_them_from_the_rear_to_the_front() -> void:
+	var line: Array[Vector2] = [Vector2(0, 0), Vector2(-20, 4), Vector2(-32, -5), Vector2(-42, 3)]
+	for side: float in [-14.0, 14.0]:
+		for n: int in [2, 3, 4]:
+			var q := RaidBoardAlarm.sweep(n, Vector2.RIGHT, Vector2(-50, side), func(i: int) -> Vector2: return line[i], 2.6, 0.14)
+			for i in range(1, n):
+				assert_gte(float(q["touched"][i - 1]), float(q["touched"][i]) + 0.139)
+			var points := float(q["from"]) + float(q["turns"]) * 2.6 * float(q["touched"][n - 1])
+			var is_at := (line[n - 1] - Vector2(-50, side)).angle()
+			assert_almost_eq(absf(cos(points - is_at)), 1.0, 0.03, "it points at the last one as that turns")
+
+
+## A roadblock that comes down is nudged by the car behind it and stands where it belongs in the end; the line breaks and the way round is there. A press ends it.
 func test_a_roadblock_comes_down_with_weight_and_leaves_nothing() -> void:
 	var view := _view("hand", 4)
 	var slam: RaidBoardSlam = _part(view, "RaidBoardSlam")
