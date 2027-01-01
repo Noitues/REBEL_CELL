@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "ENERGY"
+band = "OK"
+cell = "boss"
+class_id = "FIXER"
+strength_row = 6
+boss = true
+deck = PackedStringArray("BATTERY+", "BREACH", "BREACH", "BUFFER", "DISCHARGE+", "DISCHARGE++", "DISCHARGE++", "DYNAMO+", "FLYWHEEL+", "FUSION CORE++", "GRID TIE", "OVERDRIVE", "OVERLOAD", "REACTOR", "SCRAMBLE", "SIPHON", "SURGE+", "SURGE+", "SURGE+")
+deck_size = 19
+implants = PackedStringArray("CAPACITOR", "ZERODAY", "REGULATOR", "HEATSINK", "FAILSAFE", "DEEPWELL")
+id = &"b_ref_deck_energy_ok_boss"
+proto_id = "ENERGY/OK/boss"

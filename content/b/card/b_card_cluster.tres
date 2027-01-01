@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CLUSTER CHARGE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "uncommon"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "DELAYED: put a charge on a corp segment (anywhere) and on each of its corp neighbors that has none. In 2 END TURNs each goes off for 3 damage (no splash)."
+text_up1 = "DELAYED: put a charge on a corp segment (anywhere) and on each of its corp neighbors that has none. In 2 END TURNs each goes off for 5 damage (no splash)."
+text_up2 = "DELAYED: put a charge on a corp segment (anywhere) and on each of its corp neighbors that has none. In 2 END TURNs each goes off for 5 damage (no splash). ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = "CLUSTER CHARGE"
+ops = {
+"base": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 0,
+"lv": "clusterDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_with_charge_none_adj",
+"splash": 0
+}],
+"up1": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 2,
+"lv": "clusterDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_with_charge_none_adj",
+"splash": 0
+}],
+"up2": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 2,
+"lv": "clusterDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_with_charge_none_adj",
+"splash": 0
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_cluster"
+proto_id = "CLUSTER"

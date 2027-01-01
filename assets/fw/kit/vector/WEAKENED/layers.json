@@ -1,0 +1,207 @@
+{
+ "id": "WEAKENED",
+ "family": "CLOVER",
+ "layers": [
+  {
+   "role": "zine",
+   "leaves": 228,
+   "file": "refs/vector/cards/WEAKENED/zine.svg"
+  },
+  {
+   "role": "emblems",
+   "leaves": 187,
+   "file": "refs/vector/cards/WEAKENED/emblems.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/WEAKENED/title.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/WEAKENED/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 8,
+   "file": "refs/vector/cards/WEAKENED/icons.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/WEAKENED/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "zine",
+   "leaves": 228
+  },
+  {
+   "role": "emblems",
+   "leaves": 187
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 8
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "title",
+   "args": {
+    "text": "WEAKENED",
+    "fs": 42.90220820189275,
+    "col": "#e9f2ff",
+    "rot": -28,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "\u00d72",
+    "x": -128,
+    "y": 2,
+    "w": 78,
+    "h": 76,
+    "style": "sten",
+    "col": "#b052ff"
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "CLEANSE",
+    "x": 128,
+    "y": 4,
+    "s": 72
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "IMMUNE",
+    "x": 0,
+    "y": 128,
+    "s": 72
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "DOWN",
+    "x": 2,
+    "y": -122,
+    "s": 66
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/WEAKENED.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

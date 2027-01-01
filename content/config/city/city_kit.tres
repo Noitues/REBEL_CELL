@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CityKitConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_kit_config_data.gd" id="1_kit1"]
+
+[resource]
+script = ExtResource("1_kit1")
+; Art city kit 1 (A-208 keyframe, D:/rc_tmp/critic/alts/raid_a207/RECIPE.md sections 6, 7, 9, 10 + src/look208.json): signs, holo ads,
+; storefronts, clutter, beacons, steam. Every piece ships OFF: in the kit1 blind panels (city_kit1a / 1b) no piece raised STYLE
+; beyond noise (+0.1 at best) and billboards + string lights dropped HOUSE 0.2-0.6 (docs/DECISIONS.md, "A-208 city kit 1").
+; A-223.5 (designer, 2026-11-20): the beacon piece ships ON with red bright lights ("Keep them Red and actually make them bright
+; lights"; red beacons are exempt from the no-new-red rule). Every other piece stays OFF.
+kit_on = true
+blades_on = false
+billboards_on = false
+holo_on = false
+storefront_on = false
+clutter_on = false
+lights_on = false
+beacon_on = true
+life_on = false
+street_light_on = false
+roof_shapes_on = true
+palette = Array[Color]([Color(1, 0.3, 0.65, 1), Color(0.3, 0.85, 1, 1), Color(1, 0.62, 0.15, 1), Color(0.75, 0.45, 1, 1), Color(0.4, 1, 0.6, 1), Color(1, 0.85, 0.45, 1), Color(0.55, 0.48, 1, 1)])
+fascia_warm = Array[Color]([Color(1, 0.75, 0.45, 1), Color(1, 0.85, 0.6, 1), Color(0.95, 0.9, 0.75, 1)])
+awning_cols = Array[Color]([Color(0.25, 0.55, 0.45, 1), Color(0.55, 0.3, 0.45, 1), Color(0.3, 0.3, 0.5, 1), Color(0.55, 0.42, 0.2, 1), Color(0.2, 0.45, 0.55, 1)])
+roof_light_cols = Array[Color]([Color(1, 0.8, 0.45, 1), Color(1, 0.55, 0.8, 1), Color(0.55, 0.9, 1, 1)])
+cloth_cols = Array[Color]([Color(0.95, 0.9, 0.8, 1), Color(0.3, 0.85, 1, 1), Color(1, 0.45, 0.7, 1), Color(1, 0.75, 0.3, 1), Color(0.55, 0.85, 0.5, 1), Color(0.75, 0.7, 0.95, 1)])
+beacon_cols = Array[Color]([Color(1, 0.1, 0.06, 1)])

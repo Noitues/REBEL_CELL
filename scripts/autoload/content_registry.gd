@@ -16,35 +16,87 @@ const MOTION_PATH := "res://content/config/ui_motion.tres"
 const MOTION_KEY := &"__motion__"
 
 ## The single global tuning resource, or null until scan_directory() finds it.
-var config: CampaignConfigData = null
+var config: CampaignConfigData = null:
+	get:
+		_have()
+		return config
 ## The UI motion table, or null until scan_directory() finds it. Only content validation
 ## requires it (the Motion kit loads it by path; rules never read it).
-var motion: UiMotionData = null
+var motion: UiMotionData = null:
+	get:
+		_have()
+		return motion
 
 var _by_id: Dictionary = {}          # StringName -> Resource
 var _source_of: Dictionary = {}      # StringName -> String (file path)
 var _resources: Array[Resource] = [] # every distinct resource seen, scan order
 var _seen_instances: Dictionary = {} # instance id -> true
 var _errors: PackedStringArray = PackedStringArray()
+## The game's content is read when it is first asked for, or before that on a thread (`ahead`): the title does without it.
+var _due := false
+var _thread: Thread = null  # not the pool: a load in one of its tasks leaves an engine object behind each time
+var _reader := -1  # the thread that reads it now
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	_due = true
+
+
+## Reads it all on a thread while the picture goes on. Who asks for something before that is done waits for it.
+func ahead() -> void:
+	if _due and _thread == null:
+		_thread = Thread.new()
+		_thread.start(_read, Thread.PRIORITY_LOW)
+
+
+func _exit_tree() -> void:
+	_join()
+
+
+func _have() -> void:
+	if not _due or _reader == OS.get_thread_caller_id():
+		return
+	if _thread == null:
+		_read()
+		return
+	_join()
+
+
+func _join() -> void:
+	if _thread == null:
+		return
+	while _thread.is_alive():
+		RenderingServer.force_sync()  # a texture it reads may wait for this thread
+		OS.delay_usec(200)
+	_thread.wait_to_finish()
+	_thread = null
+
+
+func _read() -> void:
+	_reader = OS.get_thread_caller_id()
 	var errors := scan_directory(CONTENT_ROOT)
 	errors.append_array(validate())
 	if OS.is_debug_build():
 		for e in errors:
 			push_error("ContentRegistry: " + e)
+	_tell.call_deferred(errors.size())
+	_due = false
+	_reader = -1
+
+
+func _tell(errors: int) -> void:
 	# Resolved by path, not by name: tools/validate_content.gd preloads this script from a
 	# `-s` SceneTree script, which compiles before autoload singletons exist.
 	var bus: Node = get_tree().root.get_node_or_null(^"SignalBus")
 	if bus != null:
-		bus.content_loaded.emit(_by_id.size(), errors.size())
+		bus.content_loaded.emit(_by_id.size(), errors)
 
 
 ## Forgets everything scanned or registered so far.
 func clear() -> void:
+	_have()
 	config = null
 	motion = null
 	_by_id.clear()
@@ -58,6 +110,7 @@ func clear() -> void:
 ## nested resources. Returns the load and duplicate-id errors found while scanning.
 ## Files are visited in sorted path order so results never depend on OS listing order.
 func scan_directory(root: String) -> PackedStringArray:
+	_have()
 	var errors := PackedStringArray()
 	var paths := _collect_resource_paths(root)
 	if paths.is_empty():
@@ -86,6 +139,7 @@ func scan_directory(root: String) -> PackedStringArray:
 ## duplicate-id errors, if any, and records them for validate(). `source` names the
 ## file for error messages.
 func register(res: Resource, source: String = "") -> PackedStringArray:
+	_have()
 	var errors := PackedStringArray()
 	_walk(res, source, errors)
 	if source == "":
@@ -95,6 +149,7 @@ func register(res: Resource, source: String = "") -> PackedStringArray:
 
 ## The resource with content id `id`, or null (with an error) when unknown.
 func get_content(id: StringName) -> Resource:
+	_have()
 	if not _by_id.has(id):
 		push_error("ContentRegistry: no content with id '%s'." % id)
 		return null
@@ -103,11 +158,13 @@ func get_content(id: StringName) -> Resource:
 
 ## True when `id` is registered.
 func has_content(id: StringName) -> bool:
+	_have()
 	return _by_id.has(id)
 
 
 ## Every registered id, sorted for deterministic iteration.
 func all_ids() -> Array[StringName]:
+	_have()
 	var ids: Array[StringName] = []
 	for id in _by_id.keys():
 		ids.append(id)
@@ -117,31 +174,22 @@ func all_ids() -> Array[StringName]:
 
 ## Number of distinct resources seen (files and nested resources).
 func resource_count() -> int:
+	_have()
 	return _resources.size()
 
 
 ## Runs validate() on every registered resource and on the config. Returns all
 ## problems found, including duplicate ids recorded during scanning/registration.
 func validate() -> PackedStringArray:
+	_have()
 	var errors := PackedStringArray()
 	errors.append_array(_errors)
 	if config == null:
 		errors.append("No CampaignConfigData found (expected %s)." % CONFIG_PATH)
-	var min_exploits: int = config.min_exploits_for_breach if config != null else 3
 	for res in _resources:
 		if not res.has_method("validate"):
 			continue
-		# StoryPathData.validate() needs the breach minimum; the others default it.
-		# EnemyData.validate() reads the per-class phase counts (plan 2 N3).
-		var problems: Variant
-		if res is StoryPathData:
-			problems = res.validate(min_exploits)
-		elif res is EnemyData or res is ClassData:
-			problems = res.validate(config)  # N12: ClassData reads the operative slice cap
-		elif res is EffectData and config != null:
-			problems = res.validate(config.status_stack_cap)  # N8: stacks above the cap
-		else:
-			problems = res.validate()
+		var problems: Variant = res.validate()
 		for p in problems:
 			errors.append("%s: %s" % [_describe(res), String(p)])
 	return errors
@@ -213,8 +261,11 @@ func _collect_resource_paths(root: String) -> PackedStringArray:
 		var full := root.path_join(name)
 		if dir.current_is_dir():
 			paths.append_array(_collect_resource_paths(full))
-		elif RESOURCE_EXTENSIONS.has(name.get_extension()):
-			paths.append(full)
+		else:
+			## An exported build lists a remapped resource as `<file>.tres.remap`: load it by its source name.
+			var listed: String = name.trim_suffix(".remap")
+			if RESOURCE_EXTENSIONS.has(listed.get_extension()):
+				paths.append(root.path_join(listed))
 		name = dir.get_next()
 	dir.list_dir_end()
 	paths.sort()

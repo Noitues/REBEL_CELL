@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REGULATOR"
+rarity = "uncommon"
+price_credits = 30
+text = "Regulator: the free-sticker limit is gone (zero-cost stickers stay free). Build: ENERGY."
+plus = "+1 energy on the first turn (ENERGY bonus)"
+spike = false
+build = "ENERGY"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"field": "free_per_turn",
+"mode": "set",
+"n": 0,
+"op": "start_mod"
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 15
+carrier = "ONE_OPERATIVE"
+price_base = 15
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_regulator"
+proto_id = "REGULATOR"

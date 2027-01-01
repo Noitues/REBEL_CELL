@@ -81,7 +81,10 @@ static func full_city_problems(m: CityModel, corp_list: Array[CorporationData]) 
 	var net := CityLayoutRuler.fixed_net(p_seed, cfg, corp_list, func(c: CorporationData) -> Dictionary: return CityLayout.site_points_in(c, plan))
 	var cells: Dictionary = NetrunArtLayout.street_cells(city)
 	var ctx := {}
+	var stubbed := hq_stub_links(net["links"], corp_list)
 	for link: Dictionary in net["links"]:
+		if stubbed.has(link):
+			continue  # PG4s: the corp's HQ fight and design are a stub (CityConfig.hq_stub): its HQ approach is not checked
 		var a: Array = link["pts"][0]
 		var b: Array = link["pts"][1]
 		for end: Array in [a, b]:
@@ -108,3 +111,40 @@ static func full_city_problems(m: CityModel, corp_list: Array[CorporationData]) 
 		if ca != cb and r == [a, [b[0], a[1]], b]:
 			out.append("%s-%s: no street route" % [link["a"], link["b"]])
 	return out
+
+
+## PG4s: the links of `links` (a fixed net's) that end on the HQ approach of a corporation whose `CityConfig.hq_stub` flag is on: an end
+## that is the corporation's boss site or a site of tier `hq_stub_min_tier` or above. Link dictionary -> true (by identity of the entry).
+static func hq_stub_links(links: Array, corp_list: Array[CorporationData]) -> Dictionary:
+	var out := {}
+	var approach := {}  # "<corp>:<site>" -> true
+	for corp in corp_list:
+		if not bool(CITY_CONFIG.hq_stub.get(corp.id, false)):
+			continue
+		for sd in corp.city_grid.sites:
+			if sd != null and (sd.id == corp.city_grid.boss_site_id or sd.tier >= CITY_CONFIG.hq_stub_min_tier):
+				approach["%s:%s" % [corp.id, sd.id]] = true
+	for link: Dictionary in links:
+		if approach.has(link["a"]) or approach.has(link["b"]):
+			out[link] = true
+	return out
+
+
+## PG4s: a Site's lot `l` has a building (surface, underground or an HQ stand-in on a plaza lot) within `reach` lots (Chebyshev) in `lots` (`CityA2Builder.lots_for`).
+static func site_has_building(lots: Dictionary, l: Vector2i, reach: int) -> bool:
+	var R: Rect2i = lots["rect"]
+	var kind: PackedByteArray = lots["kind"]
+	var front: Dictionary = lots["front"]
+	var cells: Array = lots["cells"]
+	for dj in range(-reach, reach + 1):
+		for di in range(-reach, reach + 1):
+			var q := l + Vector2i(di, dj)
+			if not R.has_point(q):
+				continue
+			var k := (q.y - R.position.y) * R.size.x + (q.x - R.position.x)
+			if kind[k] == CityA2Builder.K_BUILDING or kind[k] == CityA2Builder.K_PLAZA or (front.has(k) and (cells[front[k]] as Dictionary).has("underground")):
+				return true
+			# PTN1 fix: a parcel building (S4 / S5) is homed on a block lot that keeps its K_GROUND kind; its record carries the prisms.
+			if kind[k] == CityA2Builder.K_GROUND and front.has(k) and not ((cells[front[k]] as Dictionary).get("extrusions", []) as Array).is_empty():
+				return true
+	return false

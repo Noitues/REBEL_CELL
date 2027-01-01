@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHATTER [counters: POINTER]"
+layout = "SPAWNER:3,NODE:3,TURRET:3,ICE:1,RELAY:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"ICE": 1,
+"NODE": 3,
+"RELAY": 1,
+"SPAWNER": 3,
+"TURRET": 3
+}
+plan_id = "shatter"
+plan_steps = PackedStringArray("frg", "fr2", "st2")
+wall_rule = "arc"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = "wave"
+hp = -1
+counters = "POINTER"
+how = "Take fewer segments the turn after FRACTURE, or clear FRAGILE with DEBUG."
+how_to_beat = []
+wst = PackedStringArray()
+rule = "Plan: FRACTURE (segments you take enter 1 lower for 2 turns), fracture and summon, big strike."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_shatter"
+proto_id = "shatter"

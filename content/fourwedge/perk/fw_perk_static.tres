@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "JAM"
+cls = "HACKER"
+cost_line = ""
+cost_when = ""
+display_name = "JAM"
+family = "disable"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_static"
+kind = "SIGNATURE"
+line = ""
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "STATIC"
+sig_number = "the JAM its wedge applies"
+sig_reach = "wedge"
+state = "CORE"

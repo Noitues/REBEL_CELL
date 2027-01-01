@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "HACKER"
+plan = "Thin the deck, cycle fast, play everything every turn."
+weak = "Cycling does no damage by itself; THROTTLE limits draws."
+counter = "throttle"
+capstone = "OVERFLOW"
+answers = PackedStringArray("OVERLOAD", "SHRAPNEL", "SPLICE")
+cards = PackedStringArray("BOOTSTRAP", "SKIM", "RECURSION", "OVERFLOW", "PROBE", "ARCHIVE", "MINDMELD", "HOTBOOT", "DATASPIKE", "BROADCAST", "RECYCLE")
+imps = PackedStringArray("NEURAL", "PRIMED", "BUFFERED", "ANTIBODY", "FILTER")
+payoff = PackedStringArray("DATASPIKE", "BROADCAST", "ARCHIVE", "RECURSION")
+scaling = PackedStringArray("MOMENTUM", "SLIPSTREAM")
+setup = PackedStringArray("PROBE", "SKIM", "BOOTSTRAP")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("PROBE", "ARCHIVE", "MINDMELD", "HOTBOOT", "DATASPIKE", "BROADCAST")
+implant_up_text = "draw 1 extra payload in the opening hand"
+implant_up_ops = {
+"base": [{
+"field": "opening_draw",
+"n": 1,
+"op": "start_mod"
+}]
+}
+id = &"b_build_draw"
+proto_id = "DRAW"

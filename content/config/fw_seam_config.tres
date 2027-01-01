@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FwSeamConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_seam_config_data.gd" id="1_fs"]
+
+[resource]
+script = ExtResource("1_fs")
+netrun_fight = "four_wedge"
+mode = "block"
+enemy_by_arch = {
+"berserk": "strike",
+"breach": "strike",
+"bunker": "purge",
+"citadel": "purge",
+"defuse": "firebreak",
+"drain": "sepsis",
+"failover": "intake",
+"firebreak": "firebreak",
+"firewall": "firebreak",
+"gyro": "intake",
+"gyrolock": "intake",
+"immune": "purge",
+"landfill": "sepsis",
+"mimic": "strike",
+"mirror": "purge",
+"noise": "intake",
+"null": "intake",
+"phoenix": "sepsis",
+"piledriver": "strike",
+"purge": "purge",
+"quar": "sepsis",
+"shatter": "strike",
+"swarm": "sepsis",
+"throttle": "intake",
+"tracer": "strike",
+"tsunami": "sepsis",
+"vault": "purge",
+"warden": "strike"
+}
+enemy_default = "intake"
+elite_integrity_malus = 0
+elite_corp_hp_bonus = 0
+elite_enrage_shift = 0
+first_street_elite_hp = -2
+card_changes = true
+integrity_scale = 15
+health_counts = false
+health_even = 30
+health_step = 2
+win_credits = 6
+elite_win_credits = 10
+guided_first = 1
+shop_goods = true
+boss_enemy = "autoclave"
+starter_deck = PackedStringArray("AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE")
+family_dir = "res://content/fourwedge/family/"

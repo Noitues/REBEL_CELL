@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "PINBALL"
+title = "PINBALL"
+needs = "FALSE ORDERS or REVOLVING DOOR + CAR FIRE"
+text = "Whoever was turned back before and comes up to the fire is turned back again, {b}."
+by = Array[String](["FIRE"])
+with = Array[String](["ORDERS", "DOOR"])
+family = "GAS"
+state = "TURNED"
+effect = "TURN"
+n = PackedInt32Array(3, 9, 14, 14)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FIREBREAK [counters: CHAIN]"
+layout = "FIREWALL:2,NODE:4,TURRET:2,ICE:1,SPAWNER:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 2,
+"ICE": 1,
+"NODE": 4,
+"SPAWNER": 1,
+"TURRET": 2
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = "arc"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("CHAIN")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "CHAIN"
+how = ""
+how_to_beat = [{
+"answers": ["SALVO", "LOCKON", "CROSSFIRE"],
+"build": "CHAIN",
+"weak": "Slow starts; FIREBREAK caps a long chain of payloads."
+}]
+wst = PackedStringArray()
+rule = "FIREBREAK: while any corp FIREWALL stands, every hit your payloads deal after the 2nd payload you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs."
+cnt = {
+"k": "firebreak"
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_firebreak"
+proto_id = "firebreak"

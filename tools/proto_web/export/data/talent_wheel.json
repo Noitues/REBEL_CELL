@@ -1,0 +1,553 @@
+{
+ "note": "Port content/talent_wheel/*.tres (BTalentData, game-owned wheel talents: 4 new SIGNATUREs, 8 MINORs, the chain seam effect W_CHAIN), one row per .tres in content id order. ops = the .tres ops dictionary (op r_act / r_aura; field names as in the port act vocabulary). The page applies them in wCalc / opCalc (see ENGINE_ORDER section N).",
+ "talents": [
+  {
+   "id": "b_talent_w_acid",
+   "proto_id": "W_ACID",
+   "display_name": "ACID TIPS",
+   "text": "Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "vs_hurt_dmg",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "SHRED",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "VIRUS"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_chain",
+   "proto_id": "W_CHAIN",
+   "display_name": "CHAIN SEAM",
+   "text": "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "dmg",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "",
+   "grower_tier": "SEAM",
+   "tag": "",
+   "retired_wheel2": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_deadshot",
+   "proto_id": "W_DEADSHOT",
+   "display_name": "DEADSHOT",
+   "text": "Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it.",
+   "class_id": "GUNNER",
+   "ops": {
+    "base": [
+     {
+      "field": "far_dmg",
+      "mode": "add",
+      "n": 2,
+      "op": "r_act"
+     },
+     {
+      "field": "exec",
+      "mode": "set",
+      "n": 2,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
+   "tag": "SNIPE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "GUNNER",
+   "family": [
+    "MARK"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_edge",
+   "proto_id": "W_EDGE",
+   "display_name": "SHARP EDGE",
+   "text": "Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "dmg",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "DAMAGE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_foreman",
+   "proto_id": "W_FOREMAN",
+   "display_name": "FOREMAN",
+   "text": "Fixer signature: barricades on nodes within 2 of its spot +2 hp.",
+   "class_id": "FIXER",
+   "ops": {
+    "base": [
+     {
+      "field": "wall_hp",
+      "mode": "add",
+      "n": 2,
+      "op": "r_aura",
+      "radius": 2,
+      "to": "walls"
+     }
+    ]
+   },
+   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
+   "tag": "BLOCK",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "FIXER",
+   "family": [
+    "REFLECT"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_fuse",
+   "proto_id": "W_FUSE",
+   "display_name": "SHORT FUSE",
+   "text": "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "splash_add",
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      },
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "BOMBARD",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_ghost",
+   "proto_id": "W_GHOST",
+   "display_name": "GHOST HAND",
+   "text": "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit.",
+   "class_id": "HACKER",
+   "ops": {
+    "base": [
+     {
+      "field": "jam",
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      },
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     },
+     {
+      "field": "vs_jam_dmg",
+      "mode": "add",
+      "n": 2,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
+   "tag": "SLOW",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_patch",
+   "proto_id": "W_PATCH",
+   "display_name": "PATCH KIT",
+   "text": "Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "wall_mend",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "MEND",
+   "new_1129": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_relay",
+   "proto_id": "W_RELAY",
+   "display_name": "RELAY",
+   "text": "Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "reach_bonus",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "SUPPORT",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "DRAW"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_rig",
+   "proto_id": "W_RIG",
+   "display_name": "RIG",
+   "text": "Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "armor_sup",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "KIT",
+   "new_1129": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "REWIRE"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_sandbag",
+   "proto_id": "W_SANDBAG",
+   "display_name": "SANDBAGS",
+   "text": "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "wall_hp",
+      "mode": "add",
+      "n": 1,
+      "op": "r_aura",
+      "radius": 1,
+      "to": "walls"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "BLOCK",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_spike",
+   "proto_id": "W_SPIKE",
+   "display_name": "JAM SPIKE",
+   "text": "Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "jam_dmg",
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      },
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "SLOW",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_till",
+   "proto_id": "W_TILL",
+   "display_name": "TILL",
+   "text": "Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "pay",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "ECON",
+   "new_1129": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "ENERGY"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_tracer",
+   "proto_id": "W_TRACER",
+   "display_name": "TRACER",
+   "text": "Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "far_dmg",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "SNIPE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_trigger",
+   "proto_id": "W_TRIGGER",
+   "display_name": "HAIR TRIGGER",
+   "text": "Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "t1extra",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "grower_tier": "MINOR",
+   "tag": "DAMAGE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "b_talent_w_wreck",
+   "proto_id": "W_WRECK",
+   "display_name": "WRECKING CREW",
+   "text": "Sapper signature: +1 damage per hit and one more action on tick 1.",
+   "class_id": "SAPPER",
+   "ops": {
+    "base": [
+     {
+      "field": "dmg",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     },
+     {
+      "field": "t1extra",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
+   "tag": "DAMAGE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "SAPPER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

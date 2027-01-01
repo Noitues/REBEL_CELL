@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FwCardChangesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_changes_data.gd" id="1_cc"]
+
+[resource]
+script = ExtResource("1_cc")
+quick_powers = PackedStringArray("AMPLIFIER", "CAPACITOR", "CARRIER", "DEADLINE", "DEEPSCAN", "INCUBATE", "MOMENTUM", "SIDEEFFECT")
+cost = 0
+draws = 1
+capacitor = 1
+deep_scan = 1
+side_effect = 2
+words = Dictionary[String, String]({
+"AMPLIFIER": "Draw 1. Statuses you apply are +1.",
+"CAPACITOR": "Draw 1. Unspent energy carries over, and each turn gives 1 more.",
+"CARRIER": "Draw 1. A corp wedge that breaks passes its virus to its neighbors.",
+"DEADLINE": "Draw 1. Late actions +1.",
+"DEEPSCAN": "Draw 1, and 1 more card each turn. Dashed blue marks always show where the needles land next turn.",
+"INCUBATE": "Draw 1. Virus on corp wedges does not fade.",
+"MOMENTUM": "Draw 1. FOLLOW-UP gives two more actions instead of one.",
+"SIDEEFFECT": "Draw 1. Each status you put on a corp wedge also deals 2 to it."
+})
+face_numbers = Dictionary[String, Dictionary]({
+"SIDEEFFECT": {
+"1": "2"
+}
+})

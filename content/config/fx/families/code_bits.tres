@@ -1,0 +1,272 @@
+[gd_resource type="Resource" script_class="FxFamilyData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"sticker_slap"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 0
+size_px = 26.0
+spread_px = 4.0
+cone_deg = 10.0
+fade_share = 0.0
+color = Color(1.0, 0.933333, 0.376471, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 2
+clock = 1
+start = 1.0
+length_ms = 135.0
+anchor = &"at"
+count = 15
+size_px = 16.0
+spread_px = 60.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_card_play_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_card_play"
+budget_motion = &"card_slap_ring"
+overlap_motion = &"psa1_overlap"
+tier = &"fx_beat"
+anticipation_ms = 90.0
+hitstop_ms = 0.0
+impact_ms = 50.0
+settle_ms = 160.0
+shake_px = 2.0
+shake_hz = 24.0
+shake_decay = 25.0
+windup_px = 0.0
+reach_px = 0.2
+strike_share = 0.65
+knock = 0.14
+effects = Array[ExtResource("1_fx")]([SubResource("f1"), SubResource("f2")])
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 10
+size_px = 14.0
+spread_px = 50.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_credits_flight_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_credits_flight"
+budget_motion = &"home_number_fly"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 40.0
+settle_ms = 260.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f3")])
+
+[sub_resource type="Resource" id="f4"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 340.0
+anchor = &"at"
+count = 10
+size_px = 14.0
+spread_px = 50.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_gain_ram_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_gain_ram"
+budget_motion = &"ram_gain_bits"
+overlap_motion = &"psa1_overlap"
+tier = &"fx_beat"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 60.0
+settle_ms = 190.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f4")])
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 12
+size_px = 16.0
+spread_px = 60.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_reward_bits_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_reward_bits"
+budget_motion = &"market_fly"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 60.0
+settle_ms = 240.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f5")])
+
+[sub_resource type="Resource" id="f6"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 12
+size_px = 16.0
+spread_px = 60.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_room_bits_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_room_bits"
+budget_motion = &"bits_flight"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 60.0
+settle_ms = 240.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f6")])
+
+[sub_resource type="Resource" id="f7"]
+script = ExtResource("1_fx")
+kind = &"bits_water"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 16
+size_px = 20.0
+spread_px = 70.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_take_us_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_take_us"
+budget_motion = &"psa1_take"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 60.0
+settle_ms = 440.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f7")])
+
+[sub_resource type="Resource" id="f8"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 15
+size_px = 16.0
+spread_px = 40.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_dissolve_a"]
+script = ExtResource("2_ev")
+id = &"code_bits_dissolve"
+budget_motion = &"bits_flight"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 60.0
+settle_ms = 240.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f8")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"code_bits"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e_card_play_a"), SubResource("e_credits_flight_a"), SubResource("e_gain_ram_a"), SubResource("e_reward_bits_a"), SubResource("e_room_bits_a"), SubResource("e_take_us_a"), SubResource("e_dissolve_a")])

@@ -1,0 +1,72 @@
+{
+ "note": "Port BCellConfigData (content/config/b_cell_config.tres). Master lever cellRule (campaign lever, 1 = the PCW1 / PHB2 cell layer, 0 = v52). The layer applies in city mode only (the page: every campaign; scenarios are built with cellRule 0). bench_talents: key = the talent's proto id (page talent id), value {effect, n}; effects xp_active (+n XP to each ACTIVE operative), credits (+n credits), repair (+n HQ integrity, mends the lowest-index cracked wedge first); applied after each claimed netrun, crew order then talent order, for each benched operative that holds the talent.",
+ "lever": "cellRule",
+ "cellRule": 1,
+ "config": {
+  "doctrine_on": true,
+  "slots_max": 6,
+  "pick_n": 3,
+  "milestones": [
+   "tier:1",
+   "held:1",
+   "hack:1",
+   "netruns:5",
+   "tier:2",
+   "netruns:10"
+  ],
+  "bench_talents": {
+   "BANK": {
+    "effect": "credits",
+    "n": 4
+   },
+   "LEARN": {
+    "effect": "xp_active",
+    "n": 1
+   },
+   "MENDER": {
+    "effect": "repair",
+    "n": 1
+   }
+  }
+ },
+ "page_levers": {
+  "doctrine_on": "cellRule (1 = true)",
+  "slots_max": "cellSlots",
+  "pick_n": "cellPickN",
+  "milestones": "cellMilestones (comma list kind:n)",
+  "bench_talents": "table CELL_BENCH in the page"
+ },
+ "milestone_kinds": {
+  "tier": "a site of tier n is claimed",
+  "held": "raids held on a claimed site (site raids only) >= n",
+  "hack": "hacks extracted >= n",
+  "netruns": "claimed netruns completed >= n"
+ },
+ "streams": {
+  "crack": "seed = to_int32(imul(campaign seed, to_int32(0x9E3779B1)) ^ imul(cracks so far + 1, to_int32(0x85EBCA6B)) ^ 0x0D0C7); one draw: whole wedges in index order, pick floor(next * count)",
+  "offer": "seed = to_int32(imul(campaign seed, to_int32(0x9E3779B1)) ^ imul(milestones reached + 1, to_int32(0xC2B2AE35)) ^ 0x0D0C8); pool = pick stickers (combo_of empty) not on /root, content id order; Fisher-Yates from the end (the page shuffle); first pick_n"
+ },
+ "moves": {
+  "doctrine": [
+   "doc:pick:N@W (sticker N of the open pick onto free wedge W; screens map, brief, after, nreward)",
+   "doc:move:A@B (a placed sticker to a free wedge; free)"
+  ],
+  "repair": [
+   "ws:repair:W / shop:hq:W (mend /root wedge W first; refused when W is not cracked); ws:repair / shop:hq with no wedge mend the lowest-index cracked wedge first"
+  ]
+ },
+ "state": {
+  "C.cellOn": "0/1 (set at campaign creation from the lever; scenarios are built with 0)",
+  "C.cell.rootDmg": "cracked wedge indices, ascending; always hqMax - hqHp of them (synced after every move)",
+  "C.cell.rootHits": "cracks ever made (crack stream seed)",
+  "C.cell.doc": "wedge index -> doctrine id",
+  "C.cell.ms": "milestones reached, in order",
+  "C.cell.offer": "the open pick (doctrine ids)",
+  "C.cell.q": "picks waiting behind it",
+  "C.cell.runs": "claimed netruns completed",
+  "C.cell.held": "site raids held",
+  "C.cell.scorch": "corp HQ integrity taken by SCORCHED EARTH",
+  "C.cell.fx": "derived: active effect totals {effect or lever:NAME: n}",
+  "C.cell.combos": "derived: [{id, wedges:[a,b]}]"
+ }
+}

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DRAIN [counters: ENERGY]"
+layout = "CACHE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,SPAWNER:1"
+layout_counts = {
+"CACHE": 3,
+"FIREWALL": 1,
+"NODE": 3,
+"RELAY": 1,
+"SPAWNER": 1,
+"TURRET": 2
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("ENERGY")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "ENERGY"
+how = ""
+how_to_beat = [{
+"answers": ["SCRAMBLE", "OVERLOAD", "DISARM"],
+"build": "ENERGY",
+"weak": "Energy does nothing without a payoff; DRAIN caps it."
+}]
+wst = PackedStringArray()
+rule = "DRAIN (standing): while a corp CACHE stands that is not scrambled or disarmed, your energy at the start of every turn is capped at 3. Spend the surplus a turn early (SURGE), or kill (extra integrity, marked), SCRAMBLE or DISARM the CACHEs."
+cnt = {
+"k": "drain",
+"type": "CACHE"
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_drain"
+proto_id = "drain"

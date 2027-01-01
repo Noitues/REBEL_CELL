@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LONER"
+text = "+1 damage and +1 reach while no other operator stands within 2 cells (alone on its stretch of road). Partners: NEST, the Lone Wolf Rig mod, a Relay Mast."
+signature_for = PackedStringArray()
+ops = {
+"base": [{
+"field": "dmg",
+"if": {
+"c": "r_alone"
+},
+"mode": "add",
+"n": {
+"lv": "lonerDmg"
+},
+"op": "r_act"
+}, {
+"field": "reach_bonus",
+"if": {
+"c": "r_alone"
+},
+"mode": "add",
+"n": {
+"lv": "lonerRng"
+},
+"op": "r_act"
+}]
+}
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_POSITION"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_loner"
+proto_id = "LONER"

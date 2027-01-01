@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BPlanStepData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_plan_step_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "THROTTLE"
+effects = [{
+"kind": "inflict",
+"params": {
+"n": 1,
+"st": "THROTTLED"
+}
+}]
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "THROTTLED"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "APPLY"
+}
+id = &"b_plan_step_thr"
+proto_id = "thr"

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GYRO STABILIZER"
+rarity = "common"
+price_credits = 26
+text = "Gyro stabilizer: NUDGE draws 1 more sticker (POINTER)."
+plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
+spike = false
+build = "POINTER"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "card_has_tag",
+"tag": "nudge"
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": 1,
+"op": "draw"
+}]
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DRAW"
+}
+id = &"b_implant_gyrostab"
+proto_id = "GYROSTAB"

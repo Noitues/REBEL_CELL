@@ -1,0 +1,1149 @@
+{
+ "note": "Weapon ops (slice S1x). base = flags of the weapon the row's numeric fields do not carry; star3 / star4 = the riders, applied when the star is >= 3 / >= 4 (wCalc L2403 / L2411).",
+ "weapons": {
+  "SMG": {
+   "engine": [
+    "WPN.SMG L1803",
+    "wCalc L2379 s3 hose",
+    "wCalc L2411 s4 ricochet"
+   ],
+   "base": [],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "hose",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "chain_any",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "chain_max",
+     "mode": "set",
+     "n": {
+      "lv": "s4Chain"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Chain"
+   ]
+  },
+  "RAIL": {
+   "engine": [
+    "WPN.RAIL",
+    "wCalc s3 chain L2403",
+    "wCalc s4 railbreak L2412"
+   ],
+   "base": [],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "chain",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "ap",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "chain",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "chain_max",
+     "mode": "set",
+     "n": {
+      "lv": "s4Chain"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Chain"
+   ]
+  },
+  "GL": {
+   "engine": [
+    "WPN.GL",
+    "wCalc splash L2381",
+    "s3 wide L2403",
+    "s4 cluster L2413"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "splash_behind",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "splash_ahead",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "splash_radius",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ],
+   "text_fixed": {
+    "8": "cells in the square around the target cell"
+   }
+  },
+  "FLAMER": {
+   "engine": [
+    "WPN.FLAMER",
+    "wCalc splash L2381",
+    "s4 napalm L2414"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "slick",
+     "mode": "max",
+     "n": {
+      "lv": "s4Slow"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Slow"
+   ]
+  },
+  "NAIL": {
+   "engine": [
+    "WPN.NAIL (wall row field)",
+    "s4 pin L2416 / dmgOf L2493"
+   ],
+   "base": [],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "vs_held_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "s4VsHeld"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4VsHeld"
+   ]
+  },
+  "CHARGE": {
+   "engine": [
+    "WPN.CHARGE (wall, blast row fields)",
+    "s4 megacharge L2417"
+   ],
+   "base": [],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "blast_radius",
+     "mode": "max",
+     "n": 2,
+     "if": {
+      "c": "r_has",
+      "field": "blast"
+     }
+    }
+   ],
+   "text_fixed": {
+    "1": "the default blast radius it replaces"
+   }
+  },
+  "BARRIER": {
+   "engine": [
+    "WPN.BARRIER (wall row field)",
+    "s3 spikes L2403",
+    "s4 reflect L2418"
+   ],
+   "base": [],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "spikes",
+     "mode": "max",
+     "n": {
+      "lv": "s3Spikes"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "reflect",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    }
+   ],
+   "text_fixed": {
+    "3": "damage a Heavy smash takes back (reflect, units row smash 3)"
+   }
+  },
+  "JAMMER": {
+   "engine": [
+    "WPN.JAMMER (jam row field)",
+    "s3 reach2 L2380",
+    "s4 static L2419"
+   ],
+   "base": [],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": 2
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "jam_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "s4JamDmg"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "jam"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4JamDmg"
+   ]
+  },
+  "DRONES": {
+   "engine": [
+    "WPN.DRONES",
+    "s4 hardened L2420"
+   ],
+   "base": [],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "unpin",
+     "mode": "set",
+     "n": 1
+    }
+   ]
+  },
+  "LANCE": {
+   "engine": [
+    "WPN.LANCE ap row flag L2380",
+    "s4 shred L2421"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "ap",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "shred",
+     "mode": "max",
+     "n": {
+      "lv": "s4Shred"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Shred"
+   ]
+  },
+  "PISTOL": {
+   "engine": [
+    "WPN.PISTOL tag SILENT L2373",
+    "s4 assassin L2422"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_tag",
+      "tag": "SILENT"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "silent_mul"
+     }
+    }
+   ],
+   "text_fixed": {
+    "3": "silent multiplier with the rider (2 + 1)",
+    "4": "silent multiplier with PHANTOM and the rider (3 + 1)"
+   }
+  },
+  "BLADE": {
+   "engine": [
+    "WPN.BLADE tag SILENT",
+    "s3 chain L2403",
+    "s4 lunge L2374"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_tag",
+      "tag": "SILENT"
+     }
+    }
+   ],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "chain",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": {
+      "lv": "s4Reach"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Reach"
+   ]
+  },
+  "LONG": {
+   "engine": [
+    "WPN.LONG big L2380",
+    "s4 antimat L2423"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "big",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_tag",
+      "tag": "SILENT"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "ap",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "band_pct",
+     "mode": "max",
+     "n": 0
+    }
+   ]
+  },
+  "SHOTGUN": {
+   "engine": [
+    "WPN.SHOTGUN",
+    "s3 ap L2403",
+    "s4 buckshot L2424"
+   ],
+   "base": [],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "ap",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    }
+   ]
+  },
+  "MARKS": {
+   "engine": [
+    "WPN.MARKS tag SILENT",
+    "s3 reach2 L2380",
+    "s4 pierce L2425"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_tag",
+      "tag": "SILENT"
+     }
+    }
+   ],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": 2
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "pierce_line",
+     "mode": "set",
+     "n": {
+      "lv": "s4Pierce"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Pierce"
+   ],
+   "text_known_stale": {
+    "base": {
+     "4": "page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale"
+    }
+   }
+  },
+  "COIL": {
+   "engine": [
+    "WPN.COIL vsJam L2380",
+    "s3 wired L2403",
+    "s4 overload3 L2426 / dmgOf L2503"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "vs_jam_mul",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "wired_hits",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "vs_jam_mul",
+     "mode": "set",
+     "n": 3
+    }
+   ],
+   "text_known_stale": {
+    "base": {
+     "3": "page WPN text says reach 3; the row reach is 2 (no reach offset: LANEG / PULSE / MORTAR / CROSS texts match their rows). Q designer: page text stale"
+    }
+   }
+  },
+  "WIRE": {
+   "engine": [
+    "WPN.WIRE (wall, spikes row fields)",
+    "s4 crowd L2427"
+   ],
+   "base": [],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "crowd",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    }
+   ]
+  },
+  "SLICK": {
+   "engine": [
+    "WPN.SLICK (slick row field)",
+    "wCalc splash L2381",
+    "s3 wide L2403",
+    "s4 sticky L2415"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [
+    {
+     "op": "r_act",
+     "field": "splash_behind",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "splash_ahead",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "slick",
+     "mode": "add",
+     "n": {
+      "lv": "s4Slow"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Slow"
+   ]
+  },
+  "LANEG": {
+   "engine": [
+    "WPN.LANEG shape row (n 1 = row, 2 = diamond) inShape L1989",
+    "s4 rowbarrage L2375"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "shape",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": {
+      "lv": "s4RowReach"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4RowReach"
+   ]
+  },
+  "PULSE": {
+   "engine": [
+    "WPN.PULSE shape row, ap L2380",
+    "s4 arc L2428"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "shape",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "ap",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "wired_hits",
+     "mode": "set",
+     "n": 1
+    }
+   ]
+  },
+  "MORTAR": {
+   "engine": [
+    "WPN.MORTAR shape diamond, splash",
+    "s4 tubecluster L2413"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "shape",
+     "mode": "set",
+     "n": 2
+    },
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "splash_radius",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ],
+   "text_fixed": {
+    "8": "cells in the square around the target cell"
+   }
+  },
+  "CROSS": {
+   "engine": [
+    "WPN.CROSS xb L2397 / dmgOf L2493",
+    "s4 crosssplash L2429"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "cross_dmg",
+     "mode": "set",
+     "n": {
+      "lv": "xBonus"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "cross_splash",
+     "mode": "set",
+     "n": 1
+    }
+   ]
+  },
+  "BULWARK": {
+   "engine": [
+    "WPN.BULWARK (wall row field)",
+    "s4 mend L2430"
+   ],
+   "base": [],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "wall_mend",
+     "mode": "max",
+     "n": {
+      "lv": "s4Mend"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Mend"
+   ]
+  },
+  "FLAK": {
+   "engine": [
+    "WPN.FLAK splash",
+    "s4 bigflak L2431"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "splash",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "splash_behind",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "splash_ahead",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ]
+  },
+  "BOUNTYG": {
+   "engine": [
+    "WPN.BOUNTYG tag SILENT, pay row field L2397",
+    "s4 bounty2 L2432"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_tag",
+      "tag": "SILENT"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": [
+    {
+     "op": "r_act",
+     "field": "pay",
+     "mode": "set",
+     "n": {
+      "lv": "s4Bounty"
+     }
+    }
+   ],
+   "text_levers": [
+    "s4Bounty"
+   ]
+  },
+  "EMP": {
+   "engine": [
+    "WPN.EMP disrupt (C6): hit() u.dis, DISRUPT tag breaks a shield pool"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "disrupt_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "disruptTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "held",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "DISRUPTED"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "WORMP": {
+   "engine": [
+    "WPN.WORMP corrupt (C6): hit() u.cor, tick-start DOT, kill() spread"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "corrupt_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "corTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "corrupt_dot",
+     "mode": "set",
+     "n": {
+      "lv": "corDot"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "corrupt_spread",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "CORRUPTED"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "corrupt_spread_r",
+     "mode": "set",
+     "n": {
+      "lv": "corSpreadR"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "corrupt_dot"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "GAUSS": {
+   "engine": [
+    "WPN.GAUSS pline (C6), PIERCE tag in WDT"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "pierce_shield",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "pierce_line"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "pierce_line",
+     "mode": "set",
+     "n": {
+      "lv": "gaussLine"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "SONIC": {
+   "engine": [
+    "WPN.SONIC aura (C6): act loop"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "aura",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "stun_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "stunTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "held",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "STUNNED"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "CRYO": {
+   "engine": [
+    "WPN.CRYO cryo (C6): hit() u.cry then u.frz"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "slow_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "slowTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "freeze_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "frzTicks"
+     },
+     "if": {
+      "c": "r_unit_state",
+      "tag": "SLOWED"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "held",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "FROZEN"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "THERM": {
+   "engine": [
+    "WPN.THERM trap (C6): setup trap, move-step trigger, tick-start DOT"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "trap_uses",
+     "mode": "set",
+     "n": {
+      "lv": "trapUses"
+     },
+     "if": {
+      "c": "r_tag",
+      "tag": "TRAP"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "trap_burn_dot",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "BURNING"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "burn_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "burnTicks"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "trap_uses"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "TESLA": {
+   "engine": [
+    "WPN.TESLA jump (C6): shot loop arc"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "arc_jumps",
+     "mode": "set",
+     "n": {
+      "lv": "teslaJumps"
+     },
+     "if": {
+      "c": "r_tag",
+      "tag": "RATE"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "arc_range",
+     "mode": "set",
+     "n": {
+      "lv": "teslaR"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "PRISM": {
+   "engine": [
+    "WPN.PRISM ramp (C6): dmgOf"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "ramp_step",
+     "mode": "set",
+     "n": {
+      "lv": "rampStep"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "ramp_max",
+     "mode": "set",
+     "n": {
+      "lv": "rampMax"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "ramp_step"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "POD": {
+   "engine": [
+    "WPN.POD split (C6b): runActs, one salvo of podMissiles missiles on different units; skeet (+2 on a flying or fast unit)"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "split_missiles",
+     "mode": "set",
+     "n": {
+      "lv": "podMissiles"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "skeet_dmg",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "ORBIT": {
+   "engine": [
+    "WPN.ORBIT orbit (C6b): runActs mark, orbStrikes strike (s.orb)"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "orbit_delay",
+     "mode": "set",
+     "n": {
+      "lv": "beaconDelay"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "orbit_radius",
+     "mode": "set",
+     "n": {
+      "lv": "beaconRadius"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "orbit_delay"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  }
+ }
+}

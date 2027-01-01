@@ -1,0 +1,85 @@
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 63e57e763..96ab9f29a 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -460,6 +460,7 @@ func _process(delta: float) -> void:
+ 		return
+ 	_t += delta
+ 	_land_to(_t)
++	_fx_start()
+ 	var off: float = 0.0
+ 	for b in _active():
+ 		if String(b["kind"]) == K_SPIN:
+@@ -472,6 +473,17 @@ func _process(delta: float) -> void:
+ 	queue_redraw()
+ 
+ 
++## FX1a seam (ART-FX1): a beat the effects kit plays (FxFightCtx.event_of: attack, hit, shield, shatter) starts its
++## FxKit event once, as the beat starts, fitted into the beat's seconds (never longer); the beat's own drawing then
++## steps aside. Motion off (headless, reduce effects): no player, the beat draws as before.
++func _fx_start() -> void:
++	for b in _active():
++		if b.has("fx_on"):
++			continue
++		var ev: StringName = FxFightCtx.event_of(String(b["kind"]))
++		b["fx_on"] = ev != &"" and FxKit.play(ev, FxFightCtx.of_beat(view, b, float(b["dur"])), self) != null
++
++
+ func _land_to(t: float) -> void:
+ 	var moved: bool = false
+ 	while _next < beats.size():
+@@ -554,6 +566,8 @@ func _draw() -> void:
+ 		return
+ 	for b in _active():
+ 		var u: float = _u(b)
++		if bool(b.get("fx_on", false)):
++			continue  # FX1a: the kit draws it
+ 		match String(b["kind"]):
+ 			K_ATTACK:
+ 				_draw_attack(b, u)
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index d1f4c0c38..3740a24e5 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -165,7 +165,7 @@ func _rebuild() -> void:
+ 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
+ 	var still: Image = _page_still(s)
+ 	for ch in get_children():
+-		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay):  # PSA1: a playback frees itself
++		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay) and not (ch is FxPlayer):  # PSA1 / FX1a: they free themselves
+ 			bury(ch)
+ 	_faces.clear()
+ 	_page = null
+@@ -1183,6 +1183,7 @@ func press_card(hi: int) -> void:
+ 	if TakeoverSession.TARGETED.has(d.target):
+ 		if hover >= 0 and fs.can_target(c, hover):
+ 			held = -1
++			_fx_card(hi, hover)
+ 			intent.emit("play:%d@%d" % [hi, hover])
+ 			return
+ 		held = -1 if held == hi else hi
+@@ -1194,9 +1195,16 @@ func press_card(hi: int) -> void:
+ 		_rebuild()
+ 		return
+ 	held = -1
++	_fx_card(hi, -1)
+ 	intent.emit("play:%d" % hi)
+ 
+ 
++## FX1a / FX1b seam (ART-FX1): the card play (FxKit fx_card_play): hand sticker `hi` lifts off its card, slaps down and
++## decompiles into code bits that stream to wedge `i` (-1: the hub); the board already shows the result.
++func _fx_card(hi: int, i: int) -> void:
++	FxKit.play(FxKit.CARD_PLAY, FxFightCtx.of_card(self, hi, i), self, true)
++
++
+ ## A click on wedge `i`: the held program runs there, or the reason it cannot is shown.
+ func click_wedge(i: int) -> void:
+ 	if replay != null:
+@@ -1210,6 +1218,7 @@ func click_wedge(i: int) -> void:
+ 		return
+ 	var hi: int = held
+ 	held = -1
++	_fx_card(hi, i)
+ 	intent.emit("play:%d@%d" % [hi, i])
+ 
+ 

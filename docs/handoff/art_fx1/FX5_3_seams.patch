@@ -1,0 +1,116 @@
+FX5-3 seams (ART-FX1, designer notes #126-#128): notebook_open page turns LEFT and RIGHT on the splayed spread.
+Applies on art/fx4's FX_seams.patch (and FX3_E_seams.patch). The family and its seam calls are in the tree
+(FxNotebookOpen.turn / FxESeams.turn, FxESeams.still, FxESeams.page_rects); the view call sites below are for build
+(PNC1 hosts the notebook). The FX5-3 clips were filmed with exactly this diff applied (the lab only clicked the views).
+
+  FxESeams.turn(host, &"page_turn"|&"archive_tab"|&"sheet_back", dir, old, left, right, seed)
+      dir -1 = LEFT turn (on: the RIGHT page lifts, bends, travels left and lands; its back is the new left page)
+      dir +1 = RIGHT turn (back: the LEFT page travels right). `old` = FxESeams.still(host) taken BEFORE the rebuild;
+      call turn AFTER the rebuild: the new spread is the real book under the sheet (its back reads the screen).
+      Null (motion off / headless): the rebuilt book simply shows.
+  ARCHIVE (BDossierScreen): turn_to(n) -> page_turn, left when n > spread; show_kind(k) -> archive_tab, left when k is
+      further along KINDS. ROSTER (BRosterBook): open_op(id) -> page_turn left (crew page to the operative's file);
+      back() from a file -> sheet_back right. Same kind / same spread / same operative: no turn.
+  The slap stack's StickerSheet is one page, not a spread: it keeps PageFlip (fight page flip) for now; NEEDS a ruling
+  if its page arrows should become the spread turn too.
+
+diff --git a/scripts/ui/b/b_roster_book.gd b/scripts/ui/b/b_roster_book.gd
+index d1985de69..1ebe56a8d 100644
+--- a/scripts/ui/b/b_roster_book.gd
++++ b/scripts/ui/b/b_roster_book.gd
+@@ -76,9 +76,13 @@ func _notification(what: int) -> void:
+ func open_op(id: int) -> bool:
+ 	if gs == null or gs.c.op(id) == null:
+ 		return false
++	var was: int = op_id
+ 	op_id = id
+ 	picked.emit(id)
+-	_rebuild()
++	if was == id:
++		_rebuild()
++	else:
++		_turned(&"page_turn", -1, _rebuild)
+ 	return true
+ 
+ 
+@@ -86,12 +90,23 @@ func open_op(id: int) -> bool:
+ func back() -> bool:
+ 	if op_id >= 0:
+ 		op_id = -1
+-		_rebuild()
++		_turned(&"sheet_back", 1, _rebuild)
+ 		return true
+ 	closed.emit()
+ 	return false
+ 
+ 
++## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
++## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
++func _turned(ev: StringName, dir: int, change: Callable) -> void:
++	var old: Texture2D = FxESeams.still(self)
++	change.call()
++	if old == null or _book == null:
++		return
++	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
++	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
++
++
+ ## PRS3: a SELL press asks first; only SELL on the post-it sends the move.
+ func _ask_sell(who: String, price: int, move: String) -> void:
+ 	if has_node("SellConfirm"):
+diff --git a/scripts/ui/b_hq/b_dossier_screen.gd b/scripts/ui/b_hq/b_dossier_screen.gd
+index 47ec6443f..904c84779 100644
+--- a/scripts/ui/b_hq/b_dossier_screen.gd
++++ b/scripts/ui/b_hq/b_dossier_screen.gd
+@@ -69,10 +69,17 @@ func _subtitle() -> String:
+ func show_kind(k: String) -> bool:
+ 	if not KINDS.has(k):
+ 		return false
+-	kind = k
+-	spread = 0
+-	picked = -1
+-	refresh()
++	var dir: int = -1 if KINDS.find(k) > KINDS.find(kind) else 1
++	var same: bool = k == kind
++	var go: Callable = func() -> void:
++		kind = k
++		spread = 0
++		picked = -1
++		refresh()
++	if same:
++		go.call()
++	else:
++		_turned(&"archive_tab", dir, go)
+ 	return true
+ 
+ 
+@@ -175,9 +182,26 @@ func spreads(k: String) -> int:
+ 
+ ## Turns the book to spread `n` (clamped).
+ func turn_to(n: int) -> void:
+-	spread = clampi(n, 0, spreads(kind) - 1)
+-	picked = -1
+-	refresh()
++	var to: int = clampi(n, 0, spreads(kind) - 1)
++	var go: Callable = func() -> void:
++		spread = to
++		picked = -1
++		refresh()
++	if to == spread:
++		go.call()
++	else:
++		_turned(&"page_turn", -1 if to > spread else 1, go)
++
++
++## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
++## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
++func _turned(ev: StringName, dir: int, change: Callable) -> void:
++	var old: Texture2D = FxESeams.still(self)
++	change.call()
++	if old == null or _book == null:
++		return
++	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
++	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
+ 
+ 
+ ## Lays entry `i` (of the whole kind) as the one whose rule shows.

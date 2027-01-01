@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PARALLAX"
+rarity = "uncommon"
+price_credits = 32
+text = "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER."
+plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
+spike = false
+build = "POINTER"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"on": "pointer.lands_ours",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"lv": "posParallaxHp"
+},
+"op": "heal",
+"sel": "self"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 16
+carrier = "ONE_OPERATIVE"
+price_base = 16
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "BLOCK"
+}
+id = &"b_implant_parallax"
+proto_id = "PARALLAX"

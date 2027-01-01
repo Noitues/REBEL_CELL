@@ -167,13 +167,11 @@ func _init(p_text: String = "SEND IT", p_hint: String = "", p_color: Color = DRI
 	font_size = p_size
 	drips = p_drips
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_fit_size()
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(_set_hot.bind(true))
-	focus_exited.connect(_set_hot.bind(false))
 	KitState.track(self)  # ART-0 F (art pass W2, §6): the six states
 
 
@@ -220,7 +218,7 @@ func set_key_hint(hint: String) -> void:
 static func draw_drip_text(ci: CanvasItem, base: Vector2, raw_text: String, size: int, col: Color, p_drips: Array, shadow: bool = true, outline: bool = true,
 		translate: bool = true) -> void:
 	# Drawn words translate (H24: SEND IT stayed English in the scrambled storyboard).
-	var text := String(TranslationServer.translate(raw_text)) if translate else raw_text
+	var text := String(String(raw_text)) if translate else raw_text
 	var f := Palette.marker()
 	if shadow:
 		ci.draw_string(f, base + Vector2(3, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.7))
@@ -320,14 +318,11 @@ static func auto_drips(text: String, count: int = 3) -> Array:
 	return out
 
 
-## The lettering as shown (translated) and the font size it is drawn at: the button is
-## laid out for the source word, so a longer translation shrinks to that width instead of
-## running off the screen's edge (ANIM-R1: SEND IT was cut under pseudolocalisation).
-## ANIM-R4 C1: `tag_text` is a key, translated here once (LOOT / CONTINUE came translated
-## and were translated again); a translation too long even at the smallest size widens
+## The lettering as shown and the font size it is drawn at: a word longer than the one the
+## button was laid out for shrinks to its width; one too long even at the smallest size widens
 ## the room (`lettering_room`), so what is drawn always fits the button.
 func shown_lettering() -> Array:
-	var shown := String(TranslationServer.translate(tag_text))
+	var shown := String(String(tag_text))
 	var f := Palette.marker()
 	var room := lettering_room()
 	var fs := font_size
@@ -341,7 +336,7 @@ func shown_lettering() -> Array:
 ## size, or the translation's at the smallest size when that is wider.
 func lettering_room() -> float:
 	var f := Palette.marker()
-	var shown := String(TranslationServer.translate(tag_text))
+	var shown := String(String(tag_text))
 	var floor_size := maxi(1, roundi(font_size * FIT_MIN_SHARE))
 	return maxf(f.get_string_size(tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x,
 		f.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, floor_size).x)
@@ -408,7 +403,7 @@ func _draw() -> void:
 		_draw_glyph(Vector2(12 + tw * 0.5 + hs * GLYPH_W, size.y - 6 - hs * 0.5), hs, col)
 	# ART-0 F (§6): the disabled lock and the refused mark; focus is the lettering's own lime
 	# halo (the screen's sticker verb, v2 §2.10), never brackets.
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state())
 
 
 ## ANIM-R1 C7: a drawn "▶▶" (the end-turn mark, readable in any language), right edge at

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LOCK-ON"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer]."
+text_up1 = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer]. Costs 0."
+text_up2 = "Pick one of your segments: it also [FIRES|fires] at END TURN, like a [POINTER|pointer]. Costs 0. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = "LOCK-ON"
+ops = {
+"base": [{
+"op": "lockon",
+"sel": "target"
+}],
+"up1": [{
+"op": "lockon",
+"sel": "target"
+}],
+"up2": [{
+"op": "lockon",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_lockon"
+}], [{
+"c": "seg_not_lockon"
+}], [{
+"c": "seg_not_lockon"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "plate"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_lockon"
+proto_id = "LOCKON"

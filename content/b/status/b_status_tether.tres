@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TETHER"
+holder = "seg"
+side = "debuff"
+icon = "TET"
+text = "When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left."
+ops = {
+"base": [{
+"on": "hit.taken",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "hit_dmg"
+},
+"op": "hit",
+"reach": {
+"lv": "stTetherLink"
+},
+"sel": "self_link",
+"src": "tether"
+}]
+}]
+}
+levers = PackedStringArray("stTetherLink")
+duration_rule = "decay"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "MARKED"
+state_holder = "THEIRS"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "EQUAL_TO",
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "DAMAGE"
+}
+id = &"b_status_tether"
+proto_id = "TETHER"

@@ -1,0 +1,18 @@
+ok   selftest7.py (M7 .. M3) still passes
+ok   (c1) capacity: base 1 + 0 sockets -> no run holds more than 1 chips (max seen 1)
+ok   (c1) capacity: base 1 + 2 sockets -> no run holds more than 3 chips (max seen 3)
+ok   (c1) capacity: base 2 + 0 sockets -> no run holds more than 2 chips (max seen 2)
+ok   (c1) capacity: base 2 + 2 sockets -> no run holds more than 4 chips (max seen 4)
+ok   (c1) the extra sockets matter only when earned chips exceed the base slots (base 1: max 1; with 2 sockets: max 3)
+ok   (c1) no capacity (None) and a cap of 99 give identical runs (no sockets)
+ok   (c1) a socket adds no chip by itself: a run with no Elite / Rack win holds 0 chips at Rank 3 (capbase 2, 2 sockets)
+ok   (c1) deterministic: the same bank draws the same runs twice
+ok   (c2) breach k=0: full ring (w6) < M7 and Adjuster HP 12 (h12) < M7
+ok   (c2) breach k=0: 8 fights <= 7 fights and Core +25 % <= Core x1.0 for every pool set
+ok   (c2) breach k=1: full ring (w6) < M7 and Adjuster HP 12 (h12) < M7
+ok   (c2) breach k=1: 8 fights <= 7 fights and Core +25 % <= Core x1.0 for every pool set
+ok   (c2) breach k=2: full ring (w6) < M7 and Adjuster HP 12 (h12) < M7
+ok   (c2) breach k=2: 8 fights <= 7 fights and Core +25 % <= Core x1.0 for every pool set
+ok   (c2) breach odds fall with INFECTED 0 -> 1 on every pool set
+ok   (c3) h12 T3 pools present (N, E, R, 60 each)
+M8 SELFTEST PASS (17 checks)

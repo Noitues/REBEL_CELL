@@ -1,19 +1,19 @@
 class_name MenuMotion
 extends Control
 ## Terminal menu motion (Animation pass ANIM-6, ANIMATION_HANDOFF 4.18, STYLE_GUIDE 5.3): on a
-## list of menu lines (the title's main menu, the HQ deck menu, the pause menu) the focus
-## highlight slides from the old line to the new one (`menu_highlight`), the new line
+## list of menu lines (the title's main menu, the HQ deck menu, the pause menu; A-219.2: the line the mouse is over,
+## no UI focus) the highlight slides from the old line to the new one (`menu_highlight`), the new line
 ## types in (`menu_type`: seconds per character, at most its amplitude for a line) and a
 ## block caret blinks at the end of the focused line's words (`menu_cursor_blink`, the
 ## terminal's `> ITEM_` cursor).
 ##
-## The caret and the sliding box are drawn by this control, a child of the focused line
-## (it moves with focus; no container lays it out). The line's own focus box is hidden only
+## The caret and the sliding box are drawn by this control, a child of the hovered line
+## (it moves with the mouse; no container lays it out). The line's own hover box is hidden only
 ## while the box slides. Typing is drawn (ANIM-R1): the line's own words stay whole (its
 ## `text` never changes, so screen readers and tests read it all and nothing re-lays out);
 ## its font colours go clear while this control draws the typed part on top, a character
 ## at a time. A press completes the motion; a press that works the menu passes on (ANIM-R2,
-## MotionSkip): a focus move (arrows, D-pad, Tab), an accept (Enter, Space, A) and a click
+## MotionSkip): a focus move (arrows, Tab), an accept (Enter, Space) and a click
 ## on one of the menu's lines, since a menu must never drop a fast tap (Down then Enter the
 ## next frame activates the new line). Other presses are consumed. The first focus
 ## after `attach` (a page opening or refreshing) shows at once: the page's own entrance is
@@ -25,6 +25,8 @@ const NODE_NAME := "MenuCursor"
 const CARET_W := 0.5
 const CARET_H := 0.8
 const CARET_GAP := 3.0
+## The caret's alpha over the hovered line's hover colour.
+const CARET_ALPHA := 0.85
 ## Share of the blink period the caret shows.
 const CARET_ON_SHARE := 0.5
 
@@ -60,8 +62,9 @@ static func attach(p_menu: Control) -> MenuMotion:
 	p_menu.set_meta(&"menu_motion", m)
 	for b in p_menu.get_children():
 		if b is Button:
-			(b as Button).focus_entered.connect(m._on_focus.bind(b))
-			(b as Button).focus_exited.connect(m._on_blur.bind(b))
+			# A-219.2 (no UI focus): the mouse's hover is the line the motion follows.
+			(b as Button).mouse_entered.connect(m._on_focus.bind(b))
+			(b as Button).mouse_exited.connect(m._on_blur.bind(b))
 			if m.get_parent() == null:
 				# Lives on the first line until a line takes focus (freed with the menu).
 				b.add_child(m)
@@ -143,9 +146,9 @@ func _start_slide(from: Rect2) -> void:
 	if not Motion.live(&"menu_highlight"):
 		return
 	_from = from
-	_had_focus_override = _line.has_theme_stylebox_override(&"focus")
-	_hidden_focus = _line.get_theme_stylebox(&"focus")
-	_line.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	_had_focus_override = _line.has_theme_stylebox_override(&"hover")
+	_hidden_focus = _line.get_theme_stylebox(&"hover")
+	_line.add_theme_stylebox_override(&"hover", StyleBoxEmpty.new())
 	_slide = 0.0
 	var e := Motion.entry(&"menu_highlight")
 	_slide_tween = create_tween()
@@ -164,9 +167,9 @@ func _end_slide() -> void:
 	_slide_tween = null
 	if _slide < 1.0 and _line != null and is_instance_valid(_line):
 		if _had_focus_override and _hidden_focus != null:
-			_line.add_theme_stylebox_override(&"focus", _hidden_focus)
+			_line.add_theme_stylebox_override(&"hover", _hidden_focus)
 		else:
-			_line.remove_theme_stylebox_override(&"focus")
+			_line.remove_theme_stylebox_override(&"hover")
 	_slide = 1.0
 	_hidden_focus = null
 	queue_redraw()
@@ -186,9 +189,9 @@ func _start_typing() -> void:
 	_type_tween.tween_callback(_end_typing)
 
 
-## The line's words as it draws them (translated when it translates).
+## The line's words as it draws them.
 func _shown_words() -> String:
-	return _line.atr(_line.text) if _line != null else ""
+	return _line.text if _line != null else ""
 
 
 func _set_typed(k: int) -> void:
@@ -210,7 +213,7 @@ func typed_count() -> int:
 ## The line's own lettering goes clear (this control draws the typed part on top).
 func _hide_words() -> void:
 	_saved_colors.clear()
-	_type_color = _line.get_theme_color(&"font_focus_color")
+	_type_color = _line.get_theme_color(&"font_hover_color")
 	_type_outline = _line.get_theme_color(&"font_outline_color")
 	for c in FONT_COLORS:
 		_saved_colors[c] = _line.get_theme_color(c) if _line.has_theme_color_override(c) else null
@@ -351,5 +354,5 @@ func _draw() -> void:
 		if outline > 0 and _type_outline.a > 0.0:
 			draw_string_outline(font, base, part, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, _type_outline)
 		HighContrast.draw_text(self, font, base, part, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _type_color)
-	if _line.has_focus() and _caret_on() and _line.text != "" and _line.alignment == HORIZONTAL_ALIGNMENT_LEFT:
-		draw_rect(caret_rect(), Color(_line.get_theme_color(&"font_focus_color"), 0.85))
+	if _caret_on() and _line.text != "" and _line.alignment == HORIZONTAL_ALIGNMENT_LEFT:
+		draw_rect(caret_rect(), Color(_line.get_theme_color(&"font_hover_color"), CARET_ALPHA))

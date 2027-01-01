@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "UNBROKEN LINE"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "+1 PER TAKE",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "FOLLOW-UP"
+id = &"fw_card_uline"
+is_status = false
+kind = "KIND_POWER"
+only_on = ""
+plays_as = "power"
+proto_id = "ULINE"
+rarity = "Q"
+readings = PackedStringArray()
+rule_text = "During SEND IT, every wedge you take gives your later actions that turn +1. COST: At the end of SEND IT, every corp wedge your wedges did not hit this turn heals 1."
+tags = PackedStringArray()
+target = "TG_NO_TARGET"

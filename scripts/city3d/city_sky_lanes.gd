@@ -74,8 +74,13 @@ static func build(cfg: CityMotionConfigData, site: CityMotionSite) -> CitySkyLan
 	# Street traffic: every avenue busy enough, both ways at street height.
 	for av in site.avenues:
 		if float(av["traffic"]) >= cfg.street_min_traffic:
-			var pts := l._line_pts(cfg, site, av["a"], av["b"], func(_u: float) -> float: return cfg.street_height)
-			l._add_rows(cfg, l.street_rows, -1, pts, false)
+			# G1 round 9: only along the street lots (an avenue's gaps are plazas, parks and water), on the ground the road stands on (terrain, bridge deck).
+			for run: Dictionary in site.avenue_runs(av, cfg.street_run_min_lots):
+				var pts := l._line_pts(cfg, site, run["a"], run["b"], func(_u: float) -> float: return 0.0)
+				for q in pts.size():
+					var pq := pts[q]
+					pts[q] = Vector3(pq.x, site.road_height(site.world_to_lot(pq), cfg.street_height), pq.z)
+				l._add_rows(cfg, l.street_rows, -1, pts, false)
 	return l
 
 

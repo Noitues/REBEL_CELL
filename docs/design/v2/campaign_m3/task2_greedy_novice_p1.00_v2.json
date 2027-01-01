@@ -1,0 +1,76 @@
+{
+ "greedy": {
+  "n": {
+   "N": 120,
+   "N-": 120,
+   "E": 120,
+   "K": 120,
+   "R": 120
+  },
+  "met": {
+   "scrap": 0.112,
+   "card": 0.005,
+   "daemon": 0.027,
+   "clean": 0.245
+  },
+  "before": {
+   "survive": 86.4,
+   "clear": 79.2,
+   "jack": 7.2,
+   "patches": 0,
+   "met_per_fight": 0.323
+  },
+  "after": {
+   "survive": 86.7,
+   "clear": 78.4,
+   "jack": 8.3,
+   "patches": 1.29,
+   "met_per_fight": 0.324
+  },
+  "ci_before": [
+   83.0,
+   89.3
+  ],
+  "ci_after": [
+   82.7,
+   89.7
+  ]
+ },
+ "novice": {
+  "n": {
+   "N": 120,
+   "N-": 120,
+   "E": 120,
+   "K": 120,
+   "R": 120
+  },
+  "met": {
+   "scrap": 0.153,
+   "card": 0.0,
+   "daemon": 0.002,
+   "clean": 0.027
+  },
+  "before": {
+   "survive": 34.4,
+   "clear": 7.8,
+   "jack": 26.7,
+   "patches": 0,
+   "met_per_fight": 0.187
+  },
+  "after": {
+   "survive": 35.1,
+   "clear": 9.7,
+   "jack": 25.4,
+   "patches": 0.72,
+   "met_per_fight": 0.188
+  },
+  "ci_before": [
+   29.0,
+   36.0
+  ],
+  "ci_after": [
+   29.7,
+   37.7
+  ]
+ }
+}

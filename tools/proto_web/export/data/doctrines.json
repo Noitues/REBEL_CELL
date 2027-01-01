@@ -1,0 +1,268 @@
+{
+ "note": "A doctrine reshapes the waves (doctrineWave) and says what counters it (ctr, pun). Order = DOK. Unlocked from Heat per CL.doctrineFrom.",
+ "order": [
+  "STANDARD",
+  "ARMORED",
+  "SWARM",
+  "BLITZ",
+  "SIEGE",
+  "SHELLING",
+  "JAMMING",
+  "FLANKING"
+ ],
+ "doctrines": [
+  {
+   "id": "ARMORED",
+   "ctr": "PIERCE (Pulse Lance, AP ROUNDS), HEAVY hits (Rail Rifle, Monoblade) or a Shaped Charge",
+   "n": "Armored",
+   "pun": "WIDE",
+   "tx": "Riots (armor 2) replace some Troopers, Troopers replace Bikes: 1-damage hits do nothing. Bring HEAVY, AP or BLACKOUT.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_wave",
+      "from": "T",
+      "to": "R",
+      "every": 3,
+      "at": 1
+     },
+     {
+      "op": "r_wave",
+      "from": "B",
+      "to": "T",
+      "every": 1,
+      "at": 0
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "CONVERT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BLITZ",
+   "ctr": "jams (Jammer Rig), barricades (Barrier Kit, Nail Gun) and reach",
+   "n": "Blitz",
+   "pun": "BANK",
+   "tx": "Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_wave",
+      "from": "T",
+      "to": "B",
+      "every": 3,
+      "at": 0
+     },
+     {
+      "op": "r_wave_append",
+      "to": "B"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "CONVERT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FLANKING",
+   "ctr": "a DECOY, an operator far back with reach, a SENTRY or TURRET behind the line, spreading out",
+   "n": "Flanking",
+   "pun": "FORTRESS",
+   "tx": "Three Flankers every round from round 2 (every raid): they come in from behind and shoot the operator nearest to them, so the back line is not free. Bring a DECOY, a rear guard, a SENTRY or reach.",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_flank",
+      "n": {
+       "lv": "flankN"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "JAMMING",
+   "ctr": "a DECOY (it draws the EMP), SMG / Drone Swarm to shoot them down, damage that needs no jam (Rail Rifle, Pulse Lance, barricades)",
+   "n": "Jamming",
+   "pun": "LOCKDOWN",
+   "tx": "EMP Drones replace some Troopers and Bikes: they fly over devices and barricades and suppress your TECH operators first. Bring a DECOY, shoot them early, or win with damage that needs no jam.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_wave",
+      "from": "T",
+      "to": "E",
+      "every": 3,
+      "at": 1
+     },
+     {
+      "op": "r_wave",
+      "from": "B",
+      "to": "E",
+      "every": 2,
+      "at": 0
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "CONVERT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHELLING",
+   "ctr": "spreading out (no LINKS), a DECOY, long reach, killing Mortars early",
+   "n": "Shelling",
+   "pun": "NEST",
+   "tx": "Mortars replace some Troopers: they shell the operator nearest to them and everyone linked to it, so clumping is punished. Spread out (no LINKS), keep reach, or give them a DECOY.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_wave",
+      "from": "T",
+      "to": "M",
+      "every": 3,
+      "at": 2
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "CONVERT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SIEGE",
+   "ctr": "DECOY devices, long reach, staying DUG IN (armor), not standing at the front",
+   "n": "Siege",
+   "pun": "BRAWLER, ENGINEER",
+   "tx": "Snipers replace some Troopers and Wreckers replace the Bikes: Snipers pin your nearest operator, Wreckers smash your devices. Bring reach, DUG IN, a DECOY, and kill Snipers first.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_wave",
+      "from": "T",
+      "to": "S",
+      "every": 4,
+      "at": 1
+     },
+     {
+      "op": "r_wave",
+      "from": "B",
+      "to": "W",
+      "every": 1,
+      "at": 0
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "CONVERT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "STANDARD",
+   "ctr": "nothing special: any mix works",
+   "n": "Standard",
+   "tx": "The plain column.",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  {
+   "id": "SWARM",
+   "ctr": "AUTO (SMG, Drone Swarm) and EXPLOSIVE splash (Grenade Launcher, Flamer)",
+   "n": "Swarm",
+   "pun": "TALL, KILLZONE",
+   "tx": "Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_wave",
+      "from": "T",
+      "to": "D",
+      "every": 2,
+      "at": 1
+     },
+     {
+      "op": "r_wave",
+      "from": "H",
+      "to": "BDD",
+      "every": 1,
+      "at": 0
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "CONVERT",
+    "scaler": null
+   }
+  }
+ ],
+ "punish": {
+  "ARMORED": "WIDE",
+  "BLITZ": "BANK",
+  "FLANKING": "FORTRESS",
+  "JAMMING": "LOCKDOWN",
+  "SHELLING": "NEST",
+  "SIEGE": "BRAWLER, ENGINEER",
+  "SWARM": "TALL, KILLZONE"
+ },
+ "doctrine_synergy": {
+  "ARMORED": [
+   "BREACHER",
+   "BLACKOUT"
+  ],
+  "BLITZ": [
+   "BLACKOUT",
+   "UPLINK",
+   "KILL BOX"
+  ],
+  "FLANKING": [
+   "UPLINK",
+   "MORTAR"
+  ],
+  "JAMMING": [
+   "UPLINK"
+  ],
+  "SHELLING": [
+   "UPLINK",
+   "MORTAR"
+  ],
+  "SIEGE": [
+   "UPLINK",
+   "MORTAR",
+   "BLACKOUT"
+  ],
+  "STANDARD": [],
+  "SWARM": [
+   "AKIMBO",
+   "BULLET HOSE",
+   "DEMOLITION",
+   "MORTAR"
+  ]
+ }
+}

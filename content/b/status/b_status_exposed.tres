@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "EXPOSED"
+holder = "seg"
+side = "debuff"
+icon = "EXP"
+text = "Takes +50% damage from your stickers and area damage (rounded up). Stacks = turns left; loses 1 each END TURN."
+ops = {
+"base": [{
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "damage_mod",
+"pct": {
+"lv": "stExposedPct"
+},
+"prio": 4,
+"round": "up",
+"src": "card",
+"stage": "hitmods_card"
+}, {
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "damage_mod",
+"pct": {
+"lv": "stExposedPct"
+},
+"prio": 4,
+"round": "up",
+"src": "area",
+"stage": "hitmods_card"
+}]
+}
+levers = PackedStringArray("stExposedPct")
+duration_rule = "decay"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "EXPOSED"
+state_holder = "THEIRS"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_exposed"
+proto_id = "EXPOSED"

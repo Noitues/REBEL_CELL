@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TitleStickerIndex" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/materials/title_sticker_index.gd" id="1_dqd8d"]
+
+[resource]
+script = ExtResource("1_dqd8d")
+entries = {
+"BREACH": {
+"bursts": [],
+"lettering_px": 120.0,
+"rest": "res://assets/ui/menus/stickers/breach.png",
+"seed": 50
+}
+}

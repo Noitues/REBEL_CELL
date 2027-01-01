@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "BOXED"
+title = "BOXED IN"
+needs = "container behind + roadblock ahead"
+text = "Everyone between them, {r} apart at most, is stuck {n}."
+by = Array[String](["BOX"])
+with = Array[String](["WALL"])
+family = "LIFT"
+state = "BETWEEN"
+effect = "STUCK"
+n = PackedInt32Array(2, 4, 5, 5)
+r = PackedInt32Array(3, 3, 4, 4)
+x = PackedInt32Array()
+b = PackedInt32Array()

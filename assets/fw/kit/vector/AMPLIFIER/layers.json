@@ -1,0 +1,212 @@
+{
+ "id": "AMPLIFIER",
+ "family": "POWER",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 2,
+   "file": "refs/vector/cards/AMPLIFIER/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2,
+   "file": "refs/vector/cards/AMPLIFIER/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2,
+   "file": "refs/vector/cards/AMPLIFIER/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/AMPLIFIER/halftone.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/AMPLIFIER/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 18,
+   "file": "refs/vector/cards/AMPLIFIER/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/AMPLIFIER/title.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 2
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 18
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "1",
+     "@ORB"
+    ],
+    "x": 0,
+    "y": 30,
+    "s": 72
+   },
+   "matrix": [
+    0.8866,
+    0,
+    0,
+    0.8866,
+    140.5423,
+    130.6365
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "1",
+    "x": -36.72,
+    "y": 30,
+    "w": 51.839999999999996,
+    "h": 74.88,
+    "style": "sten",
+    "col": "#ffd21f"
+   },
+   "matrix": [
+    0.8866,
+    0,
+    0,
+    0.8866,
+    140.5423,
+    130.6365
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "ORB",
+    "x": 29.375999999999998,
+    "y": 30,
+    "s": 72
+   },
+   "matrix": [
+    0.8866,
+    0,
+    0,
+    0.8866,
+    140.5423,
+    130.6365
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "AMPLIFIER",
+    "fs": 37.5,
+    "col": "#ff9a1f",
+    "rot": -14,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    242.332
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M51.9,-77.1 A98,98 0 1 1 -51.9,-77.1",
+   "stroke_width": 46.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M0,-126 V-50",
+   "stroke_width": 50.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/AMPLIFIER.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

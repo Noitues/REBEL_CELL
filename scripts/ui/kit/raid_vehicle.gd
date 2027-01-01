@@ -8,16 +8,33 @@ extends RefCounted
 ## 100 / 75 / 50 / 25 / 0 %), RING = the dashed corp circle with its status pip (slowed, frozen),
 ## UPGRADED = two chevrons and a double rim. The game only picks the image and, on hover, draws the
 ## yellow heading arrow riding the ring (it turns with the threat, so it is drawn). The type
-## comes from what the threat does in the rules (ThreatData): FAST moves two links a step,
+## comes from what the threat does in the rules: FAST moves two links a step,
 ## SPECIAL freezes or alters links, the rest HEAVY; FLYING has no rule yet. View only.
 
 const FAST := "fast"
 const HEAVY := "heavy"
 const SPECIAL := "special"
 const FLYING := "flying"
+## RU1 (C5 units, tools/art_pipeline/raid/icons_c5.py): walker (shield down) / walker_shield (up), rover (revealed) /
+## rover_hidden (stealth, dashed outline), crawler, swarm / swarm2 / swarm1 (bodies left).
+const WALKER := "walker"
+const WALKER_SHIELD := "walker_shield"
+const ROVER := "rover"
+const ROVER_HIDDEN := "rover_hidden"
+const CRAWLER := "crawler"
+const SWARM := "swarm"
+const SWARM2 := "swarm2"
+const SWARM1 := "swarm1"
 ## Statuses a threat can carry in the current rules (ICE Lock / a stationed Ghost's hold).
 const STATUS_FROZEN := "frozen"
 const STATUS_SLOWED := "slowed"
+## RW1 (tools/art_pipeline/raid/statuses_c6.py): the C6 weapons' unit statuses, baked for every type.
+const STATUS_BURNING := "burning"
+const STATUS_CORRUPTED := "corrupted"
+const STATUS_DISRUPTED := "disrupted"
+const STATUS_STUNNED := "stunned"
+## Every status the ring can carry (the file name part; "" = none).
+const STATUSES: Array[String] = [STATUS_SLOWED, STATUS_FROZEN, STATUS_BURNING, STATUS_CORRUPTED, STATUS_DISRUPTED, STATUS_STUNNED]
 
 const DIR := "res://assets/raid/icons/"
 ## The baked icon's shape radius and image size (px; manifest.json: icons22 `size` 56).
@@ -34,17 +51,6 @@ const HP_STEPS: Array[int] = [100, 75, 50, 25, 0]
 static var _cache: Dictionary = {}
 
 
-## The icon type of threat `t` from its rules.
-static func type_of(t: ThreatData) -> String:
-	if t == null:
-		return HEAVY
-	if t.freezes_edges or t.alters_edges:
-		return SPECIAL
-	if t.edges_per_step >= 2:
-		return FAST
-	return HEAVY
-
-
 ## The baked step for health `hp` (0..1): the nearest of HP_STEPS, never 0 while it lives.
 static func hp_step(hp: float) -> int:
 	var best := HP_STEPS[0]
@@ -58,6 +64,8 @@ static func hp_step(hp: float) -> int:
 
 ## The concept icon's path for corp `corporation_id`, `type`, `status` ("" none) and health.
 static func path_of(type: String, corporation_id: StringName, hp: float = 1.0, status: String = "", upgraded: bool = false) -> String:
+	if type == ROVER_HIDDEN:
+		return DIR + "%s_rover_hidden.png" % corporation_id
 	if upgraded:
 		return DIR + "%s_%s_up_hp100.png" % [corporation_id, type]
 	return DIR + "%s_%s_%s_hp%03d.png" % [corporation_id, type, status if status != "" else "none", hp_step(hp)]

@@ -13,6 +13,13 @@ uniform float branch_boost = 1.35;
 uniform vec2 mask_texel = vec2(0.004, 0.007);
 uniform float blur = 1.0;
 
+// The page's own light on this picture (its modulate): the grade writes COLOR anew, so it has to be carried over.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (k <= 0.0) {
@@ -30,4 +37,5 @@ void fragment() {
 		vec3 g = mix(outside, inside, m);
 		COLOR = vec4(mix(c.rgb, g, k), c.a);
 	}
+	COLOR *= tint;
 }

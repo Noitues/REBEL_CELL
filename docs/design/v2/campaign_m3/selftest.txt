@@ -1,0 +1,29 @@
+PASS sentry of the line type blocks it (t3 hit before it, t1 / home untouched)
+PASS a blocking sentry shields its Site from the next beam
+PASS a sentry of another type does not block
+PASS a Site is hit at most once per raid; home is hit once per raid
+PASS DOWN -> TAKEN on a hit; a STREET never hits home
+PASS the ghost blocks the home hit
+PASS fall rule: DOWN with no sentry falls, a sentried DOWN Site stays DOWN
+PASS band table: known beams 1/1/1/2/3, home hit 5/10/13/29/43
+PASS early raid known beams are ROUTEs, count by band (Heat 0)
+PASS early raid known beams are ROUTEs, count by band (Heat 60)
+PASS early raid known beams are ROUTEs, count by band (Heat 80)
+PASS early raid known beams are ROUTEs, count by band (Heat 100)
+PASS after raid 4 the known beams are STREETs aimed at the most-owned spoke
+PASS 3 sealed candidates, distinct types, through the most owned spokes first
+PASS hand is 5 at HUNTED (no Heat growth)
+PASS SPREAD: 2 Sites lost -> +1 INFECTED, cancelled by a DOSE, then a DOSE removes one
+PASS CITY LOST when INFECTED outnumber healthy cards (8 start)
+PASS DOSEs count as healthy for CITY LOST
+PASS preview == result in 300 raids (assert inside raid()); seeded raid replays identically
+PASS Elite +2 Heat each, final Rack T1 +2
+PASS death: +10 + tier Heat and the operative is lost (recruit refills when Schematics allow)
+PASS Exploit taken: +5 Heat and held
+PASS a DOSE card after every 4th closed netrun
+PASS clean defense: -5 Heat and the band Schematics
+PASS CLEAN at HQ: -1 INFECTED for 10 Schematics
+PASS patch home: 1 Schematic per point
+PASS seeded campaign replays identically
+PASS new challenge pools replay the old pools seed for seed (1032 fights compared, 0 differ)
+SELFTEST PASS

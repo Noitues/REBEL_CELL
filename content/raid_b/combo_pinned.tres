@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "PINNED"
+title = "PINNED"
+needs = "JAM + BLACKOUT"
+text = "It holds everyone in the dark within {r}[, {n} longer]."
+by = Array[String](["JAM"])
+with = Array[String](["DARK"])
+family = "GLUE"
+state = "DARKNEAR"
+effect = "WIDER"
+n = PackedInt32Array(0, 3, 4, 4)
+r = PackedInt32Array(2, 3, 4, 4)
+x = PackedInt32Array()
+b = PackedInt32Array()

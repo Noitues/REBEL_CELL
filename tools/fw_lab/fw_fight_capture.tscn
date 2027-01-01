@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/fw_lab/fw_fight_capture.gd" id="1_fwc"]
+
+[node name="FwFightCapture" type="Node"]
+script = ExtResource("1_fwc")

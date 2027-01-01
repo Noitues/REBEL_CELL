@@ -164,8 +164,12 @@ func test_look_blend_zero_is_the_old_page_within_one_level() -> void:
 	if _headless():
 		return
 	var states: Array[float] = [0.0, NetrunInstancePack.pack(10.0, 3.8, 0.5, 1.0, 0.5), NetrunInstancePack.pack(10.0, 99.0, 0.18, 0.6, 0.0), 1.0]
-	var old: Image = await _shot(_row(_building_mat(true, 0.0), [0.0, 0.0, 0.0, 1.0]), 24.0, Vector3(0, 5, 40))
-	var now: Image = await _shot(_row(_building_mat(false, 0.0), states), 24.0, Vector3(0, 5, 40))
+	CityLookApply.lab_off = true  # the old page is from before the A-208 city look, which every building wears since: compare without it
+	var old_mat := _building_mat(true, 0.0)
+	var now_mat := _building_mat(false, 0.0)
+	CityLookApply.lab_off = false
+	var old: Image = await _shot(_row(old_mat, [0.0, 0.0, 0.0, 1.0]), 24.0, Vector3(0, 5, 40))
+	var now: Image = await _shot(_row(now_mat, states), 24.0, Vector3(0, 5, 40))
 	assert_gt(_drawn(old, 0), 100, "the old page draws the buildings")
 	assert_lte(_max_diff(old, now), 1, "at look_blend 0 the page is unchanged (<= 1/255) whatever the per-instance state")
 

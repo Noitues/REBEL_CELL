@@ -1,0 +1,333 @@
+<title>Rebel Cell Sysadmin Duel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: two concentric wheels on the left (sysadmin outside, yours inside, the PORT at the top where they meet), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.box{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.box .n{color:var(--bad)}.box .g{color:var(--good)}.box .s{color:var(--gold)}.box .d{color:var(--dim)}
+.box h3{font-family:var(--display);font-size:13px;margin:0 0 4px;font-weight:700;letter-spacing:.04em}
+.hab{display:grid;grid-template-columns:auto 1fr;gap:2px 8px}.hab b{font-family:var(--display)}
+table.fc{border-collapse:collapse;font-size:12px;width:100%}
+table.fc th,table.fc td{border:1px solid var(--line);padding:3px 4px;text-align:center;white-space:nowrap}
+table.fc th{font-weight:400;color:var(--dim);font-size:11px;line-height:1.3}
+table.fc td.rl{text-align:left;cursor:pointer}table.fc tr.pl td{background:#1a2a2a}table.fc tr.pl td.rl{box-shadow:inset 3px 0 0 var(--us)}
+table.fc tr:hover td.rl{color:var(--us)}
+.cW{color:var(--good);font-weight:600}.cL{color:var(--bad);font-weight:600}.cT{color:var(--dim)}.cU{color:var(--warn)}
+.hc{display:inline-block;font-family:var(--display);font-weight:700;font-size:10px;border-radius:3px;padding:0 3px;margin:0 1px;color:#0d1117}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:160px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display)}
+</style>
+
+<div class="top"><h1>Sysadmin Duel</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">You are jacked into a corp node, duelling its sysadmin. Your wheel (inside) and the sysadmin's wheel (outside) each hold 6 slices; they meet at the PORT at the top. Each END TURN you both turn your wheels in secret, then the two slices at the PORT flip and clash: EXPLOIT beats FIREWALL, FIREWALL beats PROBE, PROBE beats EXPLOIT. Your slices are face down to the sysadmin and its slices are face down to you, until they flip or you SCAN them. Each win in a row is worth more data (1, 2, 3...); a loss raises your trace and breaks the chain. The sysadmin is a creature of habit: read which habit it runs, SCAN the slices it can reach, and you know where it will stop. Steal the target data before your trace fills.</p>
+<div class="wrap">
+  <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Duel wheels"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Data <b id="data" style="color:var(--good)"></b>/<span id="tgt"></span></span><span>Trace <b id="trace" style="color:var(--bad)"></b>/<span id="tmax"></span></span><span>Chain <b id="chain" style="color:var(--gold)"></b></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span></div>
+    <div class="box" id="read"></div>
+    <div class="box"><h3>Forecast: what each of your turns would meet</h3><div id="fct"></div><div class="note" id="fcnote" style="margin-top:4px"></div></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="pickRow" hidden></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button id="rotL">Turn ↻ (Q)</button><button id="rotR">Turn ↺ (E)</button><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>Habits and slices</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Choose your turn: click a row of the forecast, click one of your slices, or Q / E. Turning 1 step either way is free; each step past that costs 1 energy. Pick a card (1-3), then its target. Space ends the turn, Z undoes, R restarts.<br>
+    END TURN: the sysadmin turns its wheel by its habit (JAM stops it; HOOK then turns it one more step), your wheel turns as planned, and the two PORT slices clash. Win: chain +1 and data = the chain (SPIKE multiplies it by <span id="spTx"></span>); your EXPLOIT turns the FIREWALL it beats into a ROOT you own. Hitting its DATA always wins and pays <span id="dbTx"></span> more; a ROOT at the PORT is a win too. ICE beats anything but FIREWALL (trace +<span id="iceTx"></span>); any other loss is trace +<span id="lossTx"></span> and the chain breaks. A tie keeps the chain. Trace also rises by <span id="pasTx"></span> every turn. Win <span id="ratTx"></span> clashes in a row and the sysadmin is rattled: it switches to its next habit (the order is shown) and its reboot breaks your chain; a DECOY that makes your win look like a tie or a loss hides it. Hard: every <span id="reiTx"></span> turns it re-images (its slices reshuffle, face down again).<br>
+    The sysadmin remembers the last slice of yours it saw (a DECOY lies about it once), its own last slice, and whether it won. Each forecast column is one place it could stop; the letters on a column are the habits that point there (only once every slice in its reach is face up). "Called it" counts how often each habit's pointer was right since its last switch.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const N=6;
+const TYPES={
+  EXPLOIT:{g:"EXPLOIT",c:"#ff9e6b",tx:"Beats FIREWALL (and turns it into your ROOT)."},
+  FIREWALL:{g:"FIREWALL",c:"#6bb6ff",tx:"Beats PROBE. Blocks ICE (a win)."},
+  PROBE:{g:"PROBE",c:"#ffd36b",tx:"Beats EXPLOIT."},
+  ICE:{g:"ICE",c:"#a8ecff",tx:"Sysadmin only. Beats everything but FIREWALL; hurts more."},
+  DATA:{g:"DATA",c:"#7ee787",tx:"Sysadmin only. Its data cache: any slice that meets it wins, with bonus data. It never stops here if it can help it."},
+  ROOT:{g:"ROOT",c:"#36d6c3",tx:"A sysadmin FIREWALL you cracked. Meeting it is a win. It never stops here if it can help it."}
+};
+const BEATS={EXPLOIT:"FIREWALL",FIREWALL:"PROBE",PROBE:"EXPLOIT"};
+const BEATER={FIREWALL:"EXPLOIT",PROBE:"FIREWALL",EXPLOIT:"PROBE"};
+const MINE=["EXPLOIT","FIREWALL","PROBE"];
+const HABITS={
+  HOLDER:{l:"H",c:"#ffb547",tx:"After a win or a tie it keeps the same slice. After a loss it steps ↺ to the next slice it can use."},
+  COUNTER:{l:"C",c:"#ff7eb6",tx:"Brings up the slice that beats the slice of yours it saw last."},
+  LEAPER:{l:"L",c:"#b4a0ff",tx:"Expects you to answer its last slice, so it brings up the slice its last slice beats."}
+};
+const SHARED_TX="All habits: never stop on DATA or a ROOT when another slice is in reach. If the wanted slice is out of reach: go to ICE, else stay. First turn: stay.";
+const CARDS={
+  SCAN:{cost:1,t:"theirs",tx:"Flip face up one sysadmin slice and the next one ↻ from it."},
+  DECOY:{cost:0,t:"mine",tx:"One of your slices reads as a type you pick the next time it flips. The sysadmin judges that clash by the lie: a hidden win does not rattle it."},
+  JAM:{cost:1,t:"none",tx:"The sysadmin wheel does not turn this END TURN."},
+  HOOK:{cost:1,t:"dir",tx:"After the sysadmin turns, its wheel turns 1 more step your way."},
+  SPIKE:{cost:1,t:"none",tx:"A win this turn pays double data."},
+  REWRITE:{cost:1,t:"mine",tx:"Change one of your slices to EXPLOIT, FIREWALL or PROBE for good."}
+};
+const BASE={energy:1,hand:3,target:15,traceMax:13,passive:1,lossTrace:2,iceTrace:3,dataBonus:2,spike:2,rootBonus:0,myReach:1,saReach:1,rattle:3,reboot:1,reimage:0,
+  mine:"EXPLOIT,EXPLOIT,PROBE,FIREWALL,FIREWALL,PROBE",theirs:"EXPLOIT,FIREWALL,FIREWALL,PROBE,ICE,DATA",habits:"HOLDER,COUNTER",
+  deck:{SCAN:3,DECOY:2,JAM:1,HOOK:2,SPIKE:1,REWRITE:1}};
+const FIGHTS={easy:{},hard:{traceMax:12,saReach:2,habits:"HOLDER,COUNTER,LEAPER",theirs:"EXPLOIT,FIREWALL,PROBE,ICE,ICE,DATA",reimage:5}};
+const LEVERS=[["energy","Energy per turn","n"],["hand","Hand size","n"],["target","Data to win","n"],["traceMax","Trace limit","n"],["passive","Trace per turn","n"],["lossTrace","Trace on a loss","n"],["iceTrace","Trace on an ICE loss","n"],["dataBonus","Bonus for hitting DATA","n"],["spike","SPIKE multiplier","n"],["myReach","Your free turn (steps)","n"],["saReach","Sysadmin reach (steps)","n"],["rattle","Wins in a row that switch its habit","n"],["reboot","Switch breaks your chain (1 yes, 0 no)","n"],["rootBonus","Data per ROOT you own, on each win","n"],["reimage","Re-image every N turns (0 off)","n"],
+  ["mine","Your wheel (6, in order)","t"],["theirs","Sysadmin wheel (6, shuffled)","t"],["habits","Habit cycle","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);const mod=a=>((a%N)+N)%N;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const list=(t,ok)=>t.split(",").map(x=>x.trim().toUpperCase()).filter(ok);
+const habitList=()=>{const h=list(cfg.habits,x=>HABITS[x]);return h.length?h:["COUNTER"]};
+const MYROTS=[0,1,-1,2,-2,3];
+const rotCost=r=>Math.max(0,Math.abs(r)-cfg.myReach);
+const rotName=r=>r===0?"stay":(r>0?"↺"+r:"↻"+(-r));
+/* ---------- engine ---------- */
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,turn:1,data:0,trace:0,chain:0,en:cfg.energy,plan:0,jam:false,hook:0,spike:false,hand:[],draw:[],discard:[],uid:1,outcome:"",hist:[],
+    me:{w:[],pos:0,decoy:{}},sa:{w:[],pos:0,known:Array(N).fill(false),habit:"",rattle:0,epoch:0,lastRes:null,lastSeen:null,lastOwn:null}};
+  const mw=list(cfg.mine,x=>MINE.includes(x));while(mw.length<N)mw.push("PROBE");mw.length=N;s.me.w=mw;
+  const tw=list(cfg.theirs,x=>TYPES[x]&&x!=="ROOT");while(tw.length<N)tw.push("PROBE");tw.length=N;s.sa.w=shuffle(s,tw);
+  let p=Math.floor(rnd(s)*N);for(let k=0;k<N&&s.sa.w[p]==="DATA";k++)p=mod(p+1);s.sa.pos=p;
+  const hl=habitList();s.sa.habit=hl[Math.floor(rnd(s)*hl.length)];
+  for(const [k,v] of Object.entries(cfg.deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const spare=s=>s.en-rotCost(s.plan);
+const roots=s=>s.sa.w.filter(t=>t==="ROOT").length;
+function setPlan(s,r){if(s.outcome||rotCost(r)>s.en)return false;s.plan=r;return true}
+function rotTo(s,i){const d=mod(i-s.me.pos);return d<=3?(d===3&&rotCost(-3)<rotCost(3)?-3:d):d-6}
+/* clash: my slice type vs theirs, from your side */
+function clash(m,t){
+  if(t==="ROOT")return{res:"W",bonus:0};
+  if(t==="DATA")return{res:"W",bonus:cfg.dataBonus};
+  if(t==="ICE")return m==="FIREWALL"?{res:"W",bonus:0}:{res:"L",ice:true};
+  if(m===t)return{res:"T"};
+  if(BEATS[m]===t)return{res:"W",bonus:0,crack:m==="EXPLOIT"};
+  return{res:"L"}}
+function canTarget(s,k,tg){const t=CARDS[k].t;
+  if(t==="theirs")return tg.slot!=null&&(!s.sa.known[tg.slot]||!s.sa.known[mod(tg.slot+1)]);
+  if(t==="mine")return tg.mine!=null&&(tg.type==null||(MINE.includes(tg.type)&&tg.type!==(k==="DECOY"?s.me.w[tg.mine]:s.me.w[tg.mine])));
+  return true}
+function play(s,hi,tg){tg=tg||{};const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>spare(s))return false;
+  if(c.k==="SCAN"){if(!canTarget(s,"SCAN",tg))return false;s.sa.known[tg.slot]=true;s.sa.known[mod(tg.slot+1)]=true}
+  else if(c.k==="DECOY"||c.k==="REWRITE"){if(tg.mine==null||!MINE.includes(tg.type)||tg.type===s.me.w[tg.mine])return false;
+    if(c.k==="DECOY")s.me.decoy[tg.mine]=tg.type;else{s.me.w[tg.mine]=tg.type;delete s.me.decoy[tg.mine]}}
+  else if(c.k==="JAM"){if(s.jam)return false;s.jam=true}
+  else if(c.k==="HOOK"){if(s.hook||(tg.dir!==1&&tg.dir!==-1))return false;s.hook=tg.dir}
+  else if(c.k==="SPIKE"){if(s.spike)return false;s.spike=true}
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
+/* the sysadmin's choice of turn under a habit; known=true uses only face-up slices (null when its reach is not all face up) */
+function saChoose(s,habit,known){const R=cfg.saReach,sa=s.sa;
+  const typeAt=r=>{const i=mod(sa.pos+r);return known&&!sa.known[i]?null:sa.w[i]};
+  const rs=[0];for(let k=1;k<=R;k++)rs.push(k,-k);
+  const reach=[...new Set(rs.map(r=>mod(sa.pos+r)))];
+  if(known&&reach.some(i=>!sa.known[i]))return null;
+  const ok=r=>!["DATA","ROOT"].includes(typeAt(r));
+  const fallback=()=>{for(const r of rs)if(typeAt(r)==="ICE")return r;if(ok(0))return 0;for(const r of rs)if(ok(r))return r;return 0};
+  if(sa.lastRes==null)return ok(0)?0:fallback();
+  let want=null;
+  if(habit==="HOLDER"){if(sa.lastRes!=="loss")return ok(0)?0:fallback();for(let k=1;k<=R;k++)if(ok(k))return k;return fallback()}
+  if(habit==="COUNTER")want=BEATER[sa.lastSeen];
+  if(habit==="LEAPER")want=BEATS[sa.lastOwn]||null;
+  if(want)for(const r of rs)if(typeAt(r)===want)return r;
+  return fallback()}
+function nextHabit(h){const hl=habitList();const i=hl.indexOf(h);return hl[(i+1)%hl.length]}
+function endTurn(s,force){const ev={};if(s.outcome)return ev;
+  const preds={};for(const h of habitList())preds[h]=s.jam?null:saChoose(s,h,true);
+  const choice=force!=null?force:saChoose(s,s.sa.habit,false);const saRot=s.jam?0:choice;
+  s.me.pos=mod(s.me.pos+s.plan);s.sa.pos=mod(s.sa.pos+saRot+s.hook);
+  const mine=s.me.w[s.me.pos],theirs=s.sa.w[s.sa.pos];s.sa.known[s.sa.pos]=true;
+  const r=clash(mine,theirs);let gain=0,tr=0;
+  if(r.res==="W"){if(r.crack)s.sa.w[s.sa.pos]="ROOT";s.chain++;gain=(s.chain+(r.bonus||0)+cfg.rootBonus*roots(s))*(s.spike?cfg.spike:1);s.data+=gain}
+  else if(r.res==="L"){s.chain=0;tr=r.ice?cfg.iceTrace:cfg.lossTrace}
+  tr+=cfg.passive;s.trace+=tr;
+  const seen=s.me.decoy[s.me.pos]||mine;delete s.me.decoy[s.me.pos];
+  const felt=clash(seen,theirs).res;/* it judges the clash by what it saw */
+  s.sa.lastSeen=seen;s.sa.lastOwn=theirs;s.sa.lastRes=felt==="W"?"loss":felt==="L"?"win":"tie";
+  const epoch=s.sa.epoch;let switched=false;
+  if(felt==="W"&&r.res==="W"){s.sa.rattle++;if(cfg.rattle>0&&s.sa.rattle>=cfg.rattle){s.sa.habit=nextHabit(s.sa.habit);s.sa.rattle=0;s.sa.epoch++;switched=true;if(cfg.reboot)s.chain=0}}else s.sa.rattle=0;
+  let reimaged=false;
+  if(cfg.reimage>0&&s.turn%cfg.reimage===0&&!(s.data>=cfg.target)){const idx=[];for(let i=0;i<N;i++)if(s.sa.w[i]!=="ROOT")idx.push(i);const ty=shuffle(s,idx.map(i=>s.sa.w[i]));idx.forEach((i,k)=>{s.sa.w[i]=ty[k];s.sa.known[i]=false});reimaged=true}
+  const h={turn:s.turn,plan:s.plan,mine,seen,saRot:s.jam?null:choice,jam:s.jam,hook:s.hook,theirs,res:r.res,crack:!!r.crack,gain,tr,preds,epoch,switched,reimaged};s.hist.push(h);
+  s.turn++;if(s.data>=cfg.target)s.outcome="won";else if(s.trace>=cfg.traceMax)s.outcome="lost";
+  s.plan=0;s.jam=false;s.hook=0;s.spike=false;for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy;if(!s.outcome)draw(s);
+  Object.assign(ev,h);return ev}
+/* forecast: for my turn r and the sysadmin's own turn q, what happens (only from face-up info) */
+function landIdx(s,q){return mod(s.sa.pos+(s.jam?0:q)+s.hook)}
+function unknownPool(s){const p={};for(let i=0;i<N;i++)if(!s.sa.known[i])p[s.sa.w[i]]=(p[s.sa.w[i]]||0)+1;return p}
+function cell(s,r,q){const i=landIdx(s,q);
+  if(!s.sa.known[i]){const pool=unknownPool(s);const m=s.me.w[mod(s.me.pos+r)];const parts=Object.entries(pool).map(([t,n])=>`${n}× ${t}: ${({W:"win",L:"loss",T:"tie"})[clash(m,t).res]}`);return{unk:true,tip:"Face down. Could be "+parts.join(", ")}}
+  const c=clone(s);c.plan=r;const ev=endTurn(c,q);return{res:ev.res,gain:ev.gain,tr:ev.tr-cfg.passive,crack:ev.crack,won:c.outcome==="won",lost:c.outcome==="lost",theirs:ev.theirs,mine:ev.mine}}
+function saRots(){const a=[];for(let q=-cfg.saReach;q<=cfg.saReach;q++)a.push(q);return a}
+function habitRecord(s,h){let hit=0,n=0;for(const e of s.hist)if(e.epoch===s.sa.epoch&&e.saRot!=null&&e.preds[h]!=null){n++;if(e.preds[h]===e.saRot)hit++}return[hit,n]}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,pend=null,hoverRow=null,log=[];
+const C=280,RO=236,RI=170,R2O=162,R2I=86,RC=78;
+const ang=k=>-Math.PI/2+k*Math.PI*2/N;
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+function seg(r1,r2,a1,a2){return `M${P(r1,a1)} L${P(r2,a1)} A${r2},${r2} 0 0 1 ${P(r2,a2)} L${P(r1,a2)} A${r1},${r1} 0 0 0 ${P(r1,a1)} Z`}
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;pend=null;hoverRow=null;log=["Fight start. Its slice at the PORT is face down: SCAN it, or test it."];render()}
+function txt(x,y,s,o){return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" pointer-events="none" ${o||""}>${s}</text>`}
+function render(){const st=S;const plan=hoverRow!=null?hoverRow:st.plan;const svg=$("wh");let o="";const c=S.hand[sel];const ct=c?CARDS[c.k].t:null;
+  const preds={};for(const h of habitList())preds[h]=st.jam?null:saChoose(st,h,true);
+  const landMarks={};for(const h of habitList())if(preds[h]!=null){const i=landIdx(st,preds[h]);(landMarks[i]=landMarks[i]||[]).push(h)}
+  // sysadmin wheel (outside)
+  for(let i=0;i<N;i++){const k=i-st.sa.pos;const am=ang(k),a1=am-Math.PI/N+0.015,a2=am+Math.PI/N-0.015;const t=st.sa.w[i];const kn=st.sa.known[i];
+    const lit=ct==="theirs"&&canTarget(st,"SCAN",{slot:i});const root=t==="ROOT";
+    o+=`<path data-slot="${i}" d="${seg(RI,RO,a1,a2)}" fill="${root?"#123c39":kn?"#24162f":"#161b24"}" stroke="${lit?"#ffe066":root?"#36d6c3":"#6b4a86"}" stroke-width="${lit?3:1.5}" style="cursor:${lit?"pointer":"default"}"/>`;
+    o+=txt(C+206*Math.cos(am),C+206*Math.sin(am)+6,kn?TYPES[t].g:"?",`font-family="Oxanium" font-weight="700" font-size="${kn?16:22}" fill="${kn?TYPES[t].c:"#4a5566"}"`);
+    const inReach=Math.min(mod(k),N-mod(k))<=cfg.saReach&&!st.jam;
+    if(inReach)o+=txt(C+184*Math.cos(am),C+184*Math.sin(am)+4,k===0?"stays":(mod(k)<=3&&mod(k)!==0?(mod(k)===3?"":"↺"+mod(k)):"↻"+(N-mod(k))),`font-size="12" fill="#8d9bac"`);
+    const hs=landMarks[i]||[];hs.forEach((h,j)=>{const aa=am+(j-(hs.length-1)/2)*0.16;const x=C+254*Math.cos(aa),y=C+254*Math.sin(aa);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${HABITS[h].c}"/>`+txt(x,y+4,HABITS[h].l,`font-family="Oxanium" font-weight="700" font-size="12" fill="#0d1117"`)});
+    o+=`<title>Sysadmin slice: ${kn?t+". "+TYPES[t].tx:"face down"}${hs.length?` · ${hs.join(", ")} would stop here`:""}</title>`}
+  // my wheel (inside), drawn at the planned turn
+  const mp=mod(st.me.pos+plan);
+  for(let i=0;i<N;i++){const k=i-mp;const am=ang(k),a1=am-Math.PI/N+0.02,a2=am+Math.PI/N-0.02;const t=st.me.w[i];const lit=ct==="mine"&&!pend;const cost=rotCost(rotTo(st,i));
+    o+=`<path data-mine="${i}" d="${seg(R2I,R2O,a1,a2)}" fill="#123c39" stroke="${lit?"#ffe066":pend&&pend.mine===i?"#ffe066":"#36d6c3"}" stroke-width="${lit||pend&&pend.mine===i?3:1.5}" style="cursor:pointer"/>`;
+    o+=txt(C+138*Math.cos(am),C+138*Math.sin(am)+5,TYPES[t].g,`font-family="Oxanium" font-weight="700" font-size="13" fill="${TYPES[t].c}"`);
+    const dc=st.me.decoy[i];if(dc)o+=txt(C+104*Math.cos(am),C+104*Math.sin(am)+4,"reads "+TYPES[dc].g,`font-size="10" fill="#ffe066"`);
+    else if(cost>0&&!S.outcome)o+=txt(C+104*Math.cos(am),C+104*Math.sin(am)+4,cost+"⚡",`font-size="11" fill="#7d8b9c"`);
+    o+=`<title>Your ${t}${dc?` (reads as ${dc} to the sysadmin)`:""}. ${TYPES[t].tx} Click to turn it to the PORT (${rotName(rotTo(st,i))}, ${cost} energy).</title>`}
+  // the PORT
+  const pa=ang(0);o+=`<path d="${seg(R2I-2,RO+2,pa-Math.PI/N,pa+Math.PI/N)}" fill="none" stroke="#ffe066" stroke-width="2.5" pointer-events="none"/>`;
+  o+=`<polygon points="${P(RO+6,pa)} ${P(RO+22,pa-0.05)} ${P(RO+22,pa+0.05)}" fill="#ffe066" pointer-events="none"/>`;
+  o+=txt(C+64,C-RO-10,"PORT",`font-family="Oxanium" font-weight="700" font-size="12" fill="#ffe066"`);
+  // core
+  o+=`<circle cx="${C}" cy="${C}" r="${RC}" fill="#151b24" stroke="#283241"/>`;
+  o+=txt(C,C-28,"chain",`font-size="11" fill="#7d8b9c"`)+txt(C,C,"×"+st.chain,`font-family="Oxanium" font-weight="700" font-size="28" fill="#ffe066"`);
+  o+=txt(C,C+22,`next win +${(st.chain+1)*(st.spike?cfg.spike:1)}${st.spike?" (SPIKE)":""}`,`font-size="11" fill="#7ee787"`);
+  o+=txt(C,C+40,st.jam?"its wheel is JAMMED":st.hook?`HOOK ${rotName(st.hook)}`:`rattle ${st.sa.rattle}/${cfg.rattle}`,`font-size="10" fill="${st.jam||st.hook?"#ffe066":"#7d8b9c"}"`);
+  svg.innerHTML=o;
+  $("data").textContent=st.data;$("tgt").textContent=cfg.target;$("trace").textContent=st.trace;$("tmax").textContent=cfg.traceMax;$("chain").textContent="×"+st.chain;
+  $("en").textContent=spare(st)+"/"+cfg.energy;$("turn").textContent=st.turn;
+  // read panel
+  const sa=st.sa;let rd=`<h3>Read the sysadmin</h3>`;
+  rd+=sa.lastRes==null?`<span class="d">No clash yet: every habit stays put on the first turn.</span><br>`:`It saw your <b>${sa.lastSeen}</b>${S.hist.length&&S.hist[S.hist.length-1].seen!==S.hist[S.hist.length-1].mine?' <span class="s">(decoy)</span>':""} · its last slice <b>${sa.lastOwn}</b> · it <b class="${sa.lastRes==="win"?"n":sa.lastRes==="loss"?"g":"d"}">${sa.lastRes==="win"?"won":sa.lastRes==="loss"?"lost":"tied"}</b> · rattle ${sa.rattle}/${cfg.rattle}${cfg.reimage?` · re-image in ${cfg.reimage-((st.turn-1)%cfg.reimage)}`:""}<br>`;
+  rd+=`<div class="hab">`;for(const h of habitList()){const [hit,n]=habitRecord(st,h);const p=preds[h];const li=p!=null?landIdx(st,p):null;
+    rd+=`<span><span class="hc" style="background:${HABITS[h].c}">${HABITS[h].l}</span><b>${h}</b></span><span>${st.jam?'<span class="d">jammed: it cannot turn</span>':p==null?'<span class="d">its reach is not all face up: SCAN</span>':`turns <b>${rotName(p)}</b> → <b style="color:${TYPES[sa.w[li]].c}">${sa.w[li]}</b>${st.hook?` (with HOOK)`:""}`} · <span class="${n&&hit===n?"g":n&&hit<n?"n":"d"}">called it ${hit}/${n}</span></span>`}
+  rd+=`</div><span class="d">Win ${cfg.rattle} in a row (that it notices) and it switches habit: ${habitList().join(" → ")} → ${habitList()[0]}${cfg.reboot?", and the reboot breaks your chain":""}.</span>`;
+  $("read").innerHTML=rd;
+  // forecast table
+  const qs=st.jam?[0]:saRots();let tb=`<table class="fc"><tr><th>your turn</th>`;
+  for(const q of qs){const i=landIdx(st,q);const hs=habitList().filter(h=>preds[h]===q);
+    tb+=`<th>${st.jam?"jammed":"it "+rotName(q)}<br><b style="color:${st.sa.known[i]?TYPES[st.sa.w[i]].c:"#4a5566"}">${st.sa.known[i]?TYPES[st.sa.w[i]].g:"?"}</b><br>${hs.map(h=>`<span class="hc" style="background:${HABITS[h].c}">${HABITS[h].l}</span>`).join("")||"&nbsp;"}</th>`}
+  tb+=`</tr>`;
+  for(const r of MYROTS){const cost=rotCost(r);const can=cost<=st.en;const m=st.me.w[mod(st.me.pos+r)];
+    tb+=`<tr data-rot="${r}" class="${r===st.plan?"pl":""}" style="${can?"":"opacity:.35"}"><td class="rl" data-rot="${r}">${rotName(r)} <b style="color:${TYPES[m].c}">${TYPES[m].g}</b>${cost?` <span class="s">${cost}⚡</span>`:""}</td>`;
+    for(const q of qs){const x=cell(st,r,q);
+      if(x.unk)tb+=`<td class="cU" title="${x.tip}">?</td>`;
+      else if(x.res==="W")tb+=`<td class="cW" title="${x.mine} beats ${x.theirs}">${x.won?"WIN":"+"+x.gain}${x.crack?" ROOT":""}</td>`;
+      else if(x.res==="L")tb+=`<td class="cL" title="${x.theirs} beats ${x.mine}">${x.lost?"TRACED":"trace +"+x.tr}</td>`;
+      else tb+=`<td class="cT" title="tie: chain kept">tie</td>`}
+    tb+=`</tr>`}
+  tb+=`</table>`;$("fct").innerHTML=tb;
+  $("fcnote").textContent=S.outcome?"":`Rows: where you turn (click to plan). Columns: where it could stop. "?" = that slice is face down (hover for the odds). Trace also rises ${cfg.passive} each turn. Sysadmin wheel holds: ${cfg.theirs.split(",").map(x=>x.trim()).join(", ")}.`;
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Data stolen":"Traced and kicked"} on turn ${S.turn-1}. R restarts.</div>`:"";
+  const hd=$("hand");hd.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===sel?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;if(d.cost>spare(S))b.style.opacity=.5;b.onclick=()=>cardClick(i);hd.append(b)});
+  const pr=$("pickRow");pr.innerHTML="";
+  if(c&&ct==="dir"){pr.hidden=false;for(const d of [-1,1]){const b=el("button","","HOOK "+rotName(d)+(d<0?" (Q)":" (E)"));b.onclick=()=>doPlay({dir:d});pr.append(b)}}
+  else if(c&&pend){pr.hidden=false;for(const t of MINE){if(t===S.me.w[pend.mine])continue;const b=el("button","",c.k+" → "+t);b.style.color=TYPES[t].c;b.onclick=()=>doPlay({mine:pend.mine,type:t});pr.append(b)}}
+  else pr.hidden=true;
+  $("hint").textContent=S.outcome?"":!c?`Plan: ${rotName(S.plan)} brings your ${S.me.w[mod(S.me.pos+S.plan)]} to the PORT. Space ends the turn.`:ct==="dir"?"HOOK: which way?":ct==="theirs"?"SCAN: click a sysadmin slice (it and the next one ↻ flip face up).":pend?`${c.k}: pick the type.`:`${c.k}: click one of your slices.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("spTx").textContent=cfg.spike;$("dbTx").textContent=cfg.dataBonus;$("iceTx").textContent=cfg.iceTrace;$("lossTx").textContent=cfg.lossTrace;$("pasTx").textContent=cfg.passive;$("ratTx").textContent=cfg.rattle;$("reiTx").textContent=cfg.reimage||5}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;pend=null;if(CARDS[cd.k].t==="none"){const k=cd.k;sel=-1;act(()=>{const ok=play(S,i,{});if(ok)log.unshift(`T${S.turn}: ${k}`);return ok});return}sel=sel===i?-1:i;render()}
+function doPlay(tg){const hi=sel;const k=S.hand[hi].k;sel=-1;pend=null;act(()=>{const ok=play(S,hi,tg);if(ok)log.unshift(`T${S.turn}: ${k}${tg.slot!=null?" a sysadmin slice":tg.mine!=null?" your "+S.me.w[tg.mine]+" → "+tg.type:tg.dir?" "+rotName(tg.dir):""}`);return ok})}
+function plan(r){if(S.outcome)return;act(()=>setPlan(S,r))}
+$("wh").addEventListener("click",e=>{const c=S.hand[sel];const ts=e.target.closest("[data-slot]"),tm=e.target.closest("[data-mine]");
+  if(c&&CARDS[c.k].t==="theirs"&&ts){const tg={slot:+ts.dataset.slot};if(canTarget(S,"SCAN",tg))doPlay(tg);return}
+  if(c&&CARDS[c.k].t==="mine"&&tm){pend={mine:+tm.dataset.mine};render();return}
+  if(!c&&tm){plan(rotTo(S,+tm.dataset.mine))}});
+$("fct").addEventListener("click",e=>{const t=e.target.closest("[data-rot]");if(t)plan(+t.dataset.rot)});
+$("fct").addEventListener("mouseover",e=>{const t=e.target.closest("tr[data-rot]");const r=t?+t.dataset.rot:null;if(r!==hoverRow&&(r==null||rotCost(r)<=S.en)){hoverRow=r;render()}});
+$("fct").addEventListener("mouseleave",()=>{hoverRow=null;render()});
+$("rotL").onclick=()=>stepPlan(-1);$("rotR").onclick=()=>stepPlan(1);
+function stepPlan(d){let r=S.plan+d;if(r>3)r-=6;if(r<-2)r+=6;plan(r)}
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;pend=null;hoverRow=null;const ev=endTurn(S);undo=[];
+  const pm=habitList().filter(h=>ev.preds[h]!=null&&ev.saRot!=null).map(h=>`${HABITS[h].l}${ev.preds[h]===ev.saRot?"✓":"✗"}`).join(" ");
+  log.unshift(`T${ev.turn}: your ${ev.mine}${ev.seen!==ev.mine?` (it saw ${ev.seen})`:""} vs its ${ev.theirs} (it ${ev.jam?"was jammed":"turned "+rotName(ev.saRot)}${ev.hook?", hooked "+rotName(ev.hook):""}) → ${ev.res==="W"?"WIN +"+ev.gain+(ev.crack?", cracked to ROOT":""):ev.res==="L"?"LOSS, chain broken":"tie"} · trace +${ev.tr}${pm?" · called: "+pm:""}${ev.switched?" · RATTLED: it switches habit":""}${ev.reimaged?" · RE-IMAGE: its slices reshuffle face down":""}`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;pend=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="150px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.saReach=Math.max(1,Math.min(3,cfg.saReach));cfg.myReach=Math.min(3,cfg.myReach);cfg.energy=Math.max(1,cfg.energy);for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(HABITS)){const x=el("b","",k);x.style.color=t.c;b.append(x);b.append(el("span","",t.tx))}
+  b.append(el("b","","")),b.append(el("span","",SHARED_TX));
+  for(const [k,t] of Object.entries(TYPES)){const x=el("b","",k);x.style.color=t.c;b.append(x);b.append(el("span","",t.tx))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();const c=S.hand[sel];
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if((k==="q"||k==="e")&&c&&CARDS[c.k].t==="dir")doPlay({dir:k==="q"?-1:1});
+  else if(k==="q")stepPlan(-1);else if(k==="e")stepPlan(1);
+  else if(k==="escape"){sel=-1;pend=null;render()}else if(/^[1-5]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+/* ---------- bots (for the balance check; drive the engine directly) ---------- */
+function botRandom(s,mem){const r=mod(Math.floor(rnd(mem)*3))-1;setPlan(s,r);
+  for(let k=0;k<4;k++){if(!s.hand.length)break;const hi=Math.floor(rnd(mem)*s.hand.length);if(rnd(mem)<0.5)continue;const t=CARDS[s.hand[hi].k].t;
+    const tg=t==="theirs"?{slot:Math.floor(rnd(mem)*N)}:t==="mine"?{mine:Math.floor(rnd(mem)*N),type:MINE[Math.floor(rnd(mem)*3)]}:t==="dir"?{dir:rnd(mem)<.5?-1:1}:{};play(s,hi,tg)}}
+function val(s,res,spikeOn){if(res.res==="W")return (s.chain+1+(res.bonus||0)+cfg.rootBonus*(roots(s)+(res.crack?1:0)))*(spikeOn?cfg.spike:1)+(res.crack?1+cfg.rootBonus*2:0)+0.5;if(res.res==="L")return-(res.ice?cfg.iceTrace:cfg.lossTrace)*(s.trace>cfg.traceMax*0.6?1.6:1)-s.chain*0.5;return 0}
+function belief(s,cands){const dist={};const add=(q,p)=>dist[q]=(dist[q]||0)+p;const cs=[...cands];
+  for(const h of cs){const p=saChoose(s,h,true);if(p!=null)add(p,1/cs.length);else{const qs=saRots().filter(q=>{const i=mod(s.sa.pos+q);return!(s.sa.known[i]&&["DATA","ROOT"].includes(s.sa.w[i]))});for(const q of qs)add(q,1/cs.length/qs.length)}}return dist}
+function expected(s,dist,m,jam,hook,spikeOn){let v=0;const agg={};for(const [q,p] of Object.entries(dist)){const i=mod(s.sa.pos+(jam?0:+q)+hook);agg[i]=(agg[i]||0)+p}
+  const pool=unknownPool(s);const pn=Object.values(pool).reduce((a,b)=>a+b,0);
+  for(const [i,p] of Object.entries(agg)){if(s.sa.known[i])v+=p*val(s,clash(m,s.sa.w[i]),spikeOn);else for(const [t,n] of Object.entries(pool))v+=p*n/pn*val(s,clash(m,t),spikeOn)}return v}
+function botRead(s,mem,ban){
+  const idxOf=k=>k===ban?-1:s.hand.findIndex(c=>c.k===k);
+  // SCAN what it can reach (plus a HOOK step) while unknown
+  for(let g=0;g<3;g++){const hi=idxOf("SCAN");if(hi<0||spare(s)<1)break;let best=null,bn=0;for(const R of [cfg.saReach,cfg.saReach+(idxOf("HOOK")>=0?1:0)]){if(best!=null)break;
+    for(let q=-R;q<=R;q++){const u=mod(s.sa.pos+q);for(const t of [u,mod(u-1)]){const n=(!s.sa.known[t]&&Math.abs(q)<=R?1:0)+(!s.sa.known[mod(t+1)]?1:0);if(!s.sa.known[u]&&n>bn){bn=n;best=t}}}}
+    if(best==null)break;play(s,hi,{slot:best})}
+  const dist=belief(s,mem.cands);
+  const has=k=>idxOf(k)>=0;let best=null;
+  for(const r of MYROTS){const rc=rotCost(r);if(rc>s.en)continue;
+    for(const jam of has("JAM")?[false,true]:[false])for(const hook of has("HOOK")?[0,1,-1]:[0])for(const sp of has("SPIKE")?[false,true]:[false])for(const rw of has("REWRITE")?[null,...MINE]:[null]){
+      const cost=rc+(jam?CARDS.JAM.cost:0)+(hook?CARDS.HOOK.cost:0)+(sp?CARDS.SPIKE.cost:0)+(rw?CARDS.REWRITE.cost:0);if(cost>s.en)continue;const m=rw||s.me.w[mod(s.me.pos+r)];if(rw&&rw===s.me.w[mod(s.me.pos+r)])continue;
+      const v=expected(s,dist,m,jam,hook,sp)-cost*0.15;if(!best||v>best.v+1e-9)best={v,r,jam,hook,sp,rw}}}
+  if(best){if(best.rw){const hi=idxOf("REWRITE");play(s,hi,{mine:mod(s.me.pos+best.r),type:best.rw})}
+    setPlan(s,best.r);if(best.jam)play(s,idxOf("JAM"),{});if(best.hook)play(s,idxOf("HOOK"),{dir:best.hook});if(best.sp)play(s,idxOf("SPIKE"),{})}
+  // DECOY: only when this turn's landing is certain and face up; look one turn ahead with each label
+  const di=idxOf("DECOY");if(di>=0&&spare(s)>=CARDS.DECOY.cost){const d2=belief(s,mem.cands);const qs=Object.keys(d2);
+    const qb=qs.reduce((a,b)=>d2[b]>d2[a]?b:a,qs[0]);if(qb!=null&&d2[qb]>=0.5&&s.sa.known[landIdx(s,+qb)]){qs[0]=qb;const at=mod(s.me.pos+s.plan);const look=lab=>{const c=clone(s);const m2={cands:new Set(mem.cands)};
+        if(lab){const h2=c.hand.findIndex(x=>x.k==="DECOY");play(c,h2,{mine:at,type:lab})}endTurn(c,+qs[0]);if(c.outcome)return c.outcome==="won"?99:-99;botUpdate(c,m2);
+        const dd=belief(c,m2.cands);let b=-1e9;for(const r of MYROTS)if(rotCost(r)<=c.en)b=Math.max(b,expected(c,dd,c.me.w[mod(c.me.pos+r)],false,0,false));return b};
+      const base=look(null);let bl=null,bv=base+0.5;for(const t of MINE){if(t===s.me.w[at])continue;const v=look(t);if(v>bv){bv=v;bl=t}}
+      if(bl)play(s,di,{mine:at,type:bl})}}
+}
+function botUpdate(s,mem){const e=s.hist[s.hist.length-1];if(!e)return;if(e.saRot!=null)for(const h of [...mem.cands])if(e.preds[h]!=null&&e.preds[h]!==e.saRot)mem.cands.delete(h);
+  if(e.switched)mem.cands=new Set([...mem.cands].map(nextHabit));if(!mem.cands.size)mem.cands=new Set(habitList())}
+function runBots(fight,seeds,kind,ban,over){const keep=cfg;cfg=mk(fight);if(over)for(const [k,v] of Object.entries(over))if(k==="deck")Object.assign(cfg.deck,v);else cfg[k]=v;const out={wins:0,n:0,turns:0,data:0,trace:0,wonTurns:0,clashW:0,clashN:0};
+  for(const sd of seeds){const s=newFight(sd);const mem={rng:sd*7919+13,cands:new Set(habitList())};let g=0;
+    while(!s.outcome&&g++<40){if(kind==="read")botRead(s,mem,ban);else botRandom(s,mem);const ev=endTurn(s);if(ev.res==="W")out.clashW++;out.clashN++;botUpdate(s,mem)}
+    out.decoys=(out.decoys||0)+s.hist.filter(e=>e.seen!==e.mine).length;out.n++;if(s.outcome==="won"){out.wins++;out.wonTurns+=s.turn-1}out.turns+=s.turn-1;out.data+=s.data;out.trace+=s.trace}
+  cfg=keep;return{fight,kind,ban:ban||"",wins:out.wins+"/"+out.n,avgTurns:+(out.turns/out.n).toFixed(1),avgData:+(out.data/out.n).toFixed(1),clashWinPct:Math.round(100*out.clashW/out.clashN),decoys:out.decoys}}
+cfg=mk("easy");legend();buildLevers();start();
+window.DUE={get S(){return S},newFight,play,endTurn,setPlan,saChoose,clash,cell,clone,canTarget,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS,runBots};
+</script>

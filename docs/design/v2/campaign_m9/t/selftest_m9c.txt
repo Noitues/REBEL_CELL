@@ -1,0 +1,2 @@
+M9 combat (Hold folded into SET): 840 turns, 1323 Trigger previews == resolve, 5142 END TURN previews == resolve, 1193 SET 0 options offered; replay lost 0; selftest_m7: M7 COMBAT SELFTEST PASS; problems: none
+M9C PASS

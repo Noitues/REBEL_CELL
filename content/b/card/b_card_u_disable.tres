@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD AIR"
+cost = 2
+cost_up1 = 1
+cost_up2 = 0
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). COST: your first implant is switched off in every fight."
+text_up1 = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). Costs 1. COST: your first implant is switched off in every fight."
+text_up2 = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). Costs 1. COST: your first implant is switched off in every fight. ++: costs 0."
+has_ok_rule = true
+has_why = false
+nm = "DEAD AIR"
+ops = {
+"base": [{
+"id": "U_DISABLE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_DISABLE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_DISABLE",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = ""
+unique_def = {
+"build": "DISABLE",
+"class": "HACKER",
+"cost": {
+"k": "implant",
+"n": 1,
+"tx": "your first implant is switched off in every fight"
+}
+}
+rarity5 = "UNIQUE"
+tag_class = "HACKER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
+id = &"b_card_u_disable"
+proto_id = "U_DISABLE"

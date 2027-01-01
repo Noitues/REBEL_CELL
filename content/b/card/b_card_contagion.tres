@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CONTAGION"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "VIRUS"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray("VIRUS")
+price_credits = 18
+text_base = "Every infected corp segment passes 1 [VIRUS|virus] to each corp neighbor, then takes 1 damage per virus it carries (at most 3, ignores shields). Partners: WORM, OUTBREAK, PANDEMIC."
+text_up1 = "Every infected corp segment passes 1 [VIRUS|virus] to each corp neighbor, then takes 1 damage per virus it carries (at most 4, ignores shields). Costs 1. Partners: WORM, OUTBREAK, PANDEMIC."
+text_up2 = "Every infected corp segment passes 1 [VIRUS|virus] to each corp neighbor, then takes 1 damage per virus it carries (at most 4, ignores shields). Costs 1. Partners: WORM, OUTBREAK, PANDEMIC. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"from": "corp_infected_snap",
+"n": 1,
+"op": "virus_spread"
+}, {
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18ContCap"
+},
+"count": "seg_virus"
+},
+"op": "hit",
+"sel": "corp_infected_snap",
+"src": "virus"
+}],
+"up1": [{
+"from": "corp_infected_snap",
+"n": 1,
+"op": "virus_spread"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18ContCap"
+},
+"count": "seg_virus"
+},
+"op": "hit",
+"sel": "corp_infected_snap",
+"src": "virus"
+}],
+"up2": [{
+"from": "corp_infected_snap",
+"n": 1,
+"op": "virus_spread"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18ContCap"
+},
+"count": "seg_virus"
+},
+"op": "hit",
+"sel": "corp_infected_snap",
+"src": "virus"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}], [{
+"c": "exists",
+"sel": "corp_infected"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_PLAY",
+"verb": "SPREAD"
+}
+id = &"b_card_contagion"
+proto_id = "CONTAGION"

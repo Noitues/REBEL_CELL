@@ -1,5 +1,8 @@
 # Hand-off prompt: art reintegration orchestrator (M14) and the development cycle revived
 
+> **SUPERSEDED (G5c, 2026-11-21):** do not paste this prompt. Art decisions are in `docs/design/campaign_b/ART_CANDIDATES.md`;
+> the port is `docs/design/campaign_b/PORT_SPEC.md`. Kept as the record.
+
 Open a new Claude Code session at `D:\Godot\rebel_cell` (a fresh clone, branch `main`)
 and paste everything below the line. Re-check the facts in "Where things stand" with `git log`
 first: if main or art-pass has moved, update them before acting.

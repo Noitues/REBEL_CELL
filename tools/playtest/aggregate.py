@@ -46,7 +46,7 @@ def names(v: str) -> list[str]:
     return [] if not v or v.lower().startswith("none") or v.startswith("<") else [x.strip() for x in v.split(",") if x.strip()]
 
 
-FIGHT = re.compile(r"FIGHT (won|lost) turns=(\d+) hp_lost=(\d+) perfects=(\d+)", re.I)
+FIGHT = re.compile(r"FIGHT (won|lost) turns=(\d+) hp_lost=(\d+)(?: perfects=\d+)?", re.I)
 SESSIONS = ROOT / ".playtest_sessions"
 
 
@@ -57,24 +57,24 @@ def skill_section(batch: str, rows: list) -> list[str]:
     if manifest.exists():
         tiers = {t["handle"]: t.get("tier", "?") for t in json.loads(manifest.read_text(encoding="utf-8"))["testers"]}
     out = ["## Combat skill (from the testers' FIGHT lines)", "",
-           "Difficulty signals only count from testers who play well (designer: Perfects on high slices take almost no damage).", "",
-           "| Tester | Tier | Fights | Won | Avg turns | Avg HP lost | Perfects / turn |", "|---|---|---|---|---|---|---|"]
+           "Difficulty signals only count from testers who play well (a strong player loses little HP over a run); read difficulty from fights won and HP lost.", "",
+           "| Tester | Tier | Fights | Won | Avg turns | Avg HP lost |", "|---|---|---|---|---|---|"]
     any_row = False
     for f, s in rows:
         h = s.get("handle", f.stem)
         j = SESSIONS / batch / h / "journal.md"
         if not j.exists():
             continue
-        fights = [(m.group(1).lower(), int(m.group(2)), int(m.group(3)), int(m.group(4)))
+        fights = [(m.group(1).lower(), int(m.group(2)), int(m.group(3)))
                   for m in FIGHT.finditer(j.read_text(encoding="utf-8"))]
         if not fights:
-            out.append("| %s | %s | 0 | — | — | — | — |" % (h, tiers.get(h, "?")))
+            out.append("| %s | %s | 0 | — | — | — |" % (h, tiers.get(h, "?")))
             continue
         any_row = True
         turns = sum(x[1] for x in fights)
-        out.append("| %s | %s | %d | %d | %.1f | %.1f | %.2f |" % (
+        out.append("| %s | %s | %d | %d | %.1f | %.1f |" % (
             h, tiers.get(h, "?"), len(fights), sum(1 for x in fights if x[0] == "won"), turns / len(fights),
-            sum(x[2] for x in fights) / len(fights), sum(x[3] for x in fights) / max(1, turns)))
+            sum(x[2] for x in fights) / len(fights)))
     if not any_row:
         out.append("")
         out.append("(No FIGHT lines yet: testers from before 2026-10-12 evening did not log them.)")
@@ -123,11 +123,6 @@ def main() -> int:
               "**Called weak:** " + (", ".join("%s ×%d" % kv for kv in weak.most_common()) or "none"),
               ""]
     lines += skill_section(a.batch, rows)
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import audit_summary
-    truth = audit_summary.table(sorted((SESSIONS / a.batch).glob("*/replay_audit.jsonl")))
-    if truth:
-        lines += ["", "## Combat skill, ground truth (fights rebuilt from replays)", "", truth]
     lines += ["", "## Top frustrations", ""]
     lines += ["- **%s** (%s): %s" % (s.get("handle", f.stem), s.get("persona", ""), s.get("top_frustration", "")) for f, s in rows]
     lines += ["", "## One change each", ""]

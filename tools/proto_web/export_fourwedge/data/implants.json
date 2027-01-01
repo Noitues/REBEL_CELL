@@ -1,0 +1,1119 @@
+{
+ "note": "The 54 Campaign B implants read for four-wedge (ids = I_ + the Campaign B id, so the implant OVERSEER and the implant CAPACITOR do not collide with the signature and the card). Same fields as talents.json.",
+ "states": {
+  "FIGHT": "a rule inside the fight: pass the id in the fight's perks list",
+  "INPUT": "the campaign sets a fight input (deck, enBonus); no fight rule",
+  "SEAM": "campaign only; nothing in the fight",
+  "CORE": "a signature: picks the family",
+  "NEEDS_LINE": "no four-wedge line yet (designer)",
+  "NOT_BUILT": "has a line, not in the engine yet",
+  "WAIT": "waits for something that does not exist yet",
+  "DROP": "dropped for four-wedge"
+ },
+ "implants": [
+  {
+   "id": "I_BLASTDOORS",
+   "campaign_b_id": "BLASTDOORS",
+   "name": "BLAST DOORS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your DEFEND wedges give 1 more block.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_BUFFERED",
+   "campaign_b_id": "BUFFERED",
+   "name": "BUFFERED CACHE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 4,
+   "line": "The 4th card you play each turn draws 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_DOSSIERCHIP",
+   "campaign_b_id": "DOSSIERCHIP",
+   "name": "DOSSIER CHIP",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first corp wedge under a needle each fight gets 1 MARK.",
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_FAILSAFE",
+   "campaign_b_id": "FAILSAFE",
+   "name": "FAILSAFE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Enrage starts 1 turn later.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_GHOSTPTR",
+   "campaign_b_id": "GHOSTPTR",
+   "name": "GHOST POINTER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "A fourth needle at position 2 that counts only for your wedges.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_GYROSTAB",
+   "campaign_b_id": "GYROSTAB",
+   "name": "GYRO STABILIZER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "NUDGE draws 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_HOLLOWPOINT",
+   "campaign_b_id": "HOLLOWPOINT",
+   "name": "HOLLOW POINT",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "Your hits deal +1 to a corp wedge with 3 or less health.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_HOTSTREAK",
+   "campaign_b_id": "HOTSTREAK",
+   "name": "HOT STREAK",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 3,
+   "line": "The 3rd wedge you take in one turn: +2 energy and +2 cards next turn.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_IRONHIDE",
+   "campaign_b_id": "IRONHIDE",
+   "name": "IRON HIDE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 3,
+   "n2": 1,
+   "line": "Every wedge of yours starts the fight with 3 block that stays through the first corp turn; your hand is 1 smaller.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LEDGERCHIP",
+   "campaign_b_id": "LEDGERCHIP",
+   "name": "LEDGER CHIP",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "End a turn with 0 energy: +1 energy next turn.",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LIVEWIRE",
+   "campaign_b_id": "LIVEWIRE",
+   "name": "LIVE WIRE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first wedge you take each turn acts at once.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "REPEAT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LONGNUDGE",
+   "campaign_b_id": "LONGNUDGE",
+   "name": "LONG NUDGE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "NUDGE can turn the wheel up to 2 steps.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_MARKSMAN",
+   "campaign_b_id": "MARKSMAN",
+   "name": "MARKSMAN CHIP",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your hits deal +1 to MARKED wedges.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_NEURAL",
+   "campaign_b_id": "NEURAL",
+   "name": "NEURAL CACHE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Hand +1.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_OVERCHARGE",
+   "campaign_b_id": "OVERCHARGE",
+   "name": "OVERCHARGE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "At the end of SEND IT, unspent energy (up to 2) heals your weakest wedge.",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "I_OVERSEER",
+   "campaign_b_id": "OVERSEER",
+   "name": "OVERSEER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "At the end of SEND IT, your weakest wedge heals 1 per power in play.",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "I_OVERVOLT",
+   "campaign_b_id": "OVERVOLT",
+   "name": "OVERVOLT",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "+1 energy every turn; a corp ATTACK under a needle hits for 1 more.",
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_PARALLAX",
+   "campaign_b_id": "PARALLAX",
+   "name": "PARALLAX",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your wedge under a needle heals 1 before it acts.",
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_PLAGUE",
+   "campaign_b_id": "PLAGUE",
+   "name": "PLAGUE VECTOR",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Virus ticks on corp wedges are +1.",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_POWERCELL",
+   "campaign_b_id": "POWERCELL",
+   "name": "POWER CELL",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Power cards cost 1 less.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_PRIMED",
+   "campaign_b_id": "PRIMED",
+   "name": "PRIMED",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "The first NOW card that takes a wedge each fight draws 2.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_PYRE",
+   "campaign_b_id": "PYRE",
+   "name": "PYRE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "A virus tick is +1 on a corp wedge with 3 or more VIRUS.",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_ROOTACCESS",
+   "campaign_b_id": "ROOTACCESS",
+   "name": "ROOT ACCESS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "JAM, BLACKOUT and SCRAMBLE draw 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_SLEEPER",
+   "campaign_b_id": "SLEEPER",
+   "name": "SLEEPER CELL",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Start every fight owning one more wedge: the first corp wedge clockwise from the top.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "TAKE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_TRACKER",
+   "campaign_b_id": "TRACKER",
+   "name": "TRACKER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "At the start of SEND IT, every MARKED corp wedge takes 1 (block does not stop it; the mark stays).",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_ZERODAY",
+   "campaign_b_id": "ZERODAY",
+   "name": "ZERO DAY",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first card you play each turn costs 1 less.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_ACIDTIP",
+   "campaign_b_id": "ACIDTIP",
+   "name": "ACID TIP",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first VIRUS you apply each turn also gives the wedge 1 MARK.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_ANTIBODY",
+   "campaign_b_id": "ANTIBODY",
+   "name": "ANTIBODY",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first JAM the corp puts on your wedges each turn does not land.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_AUTODOC",
+   "campaign_b_id": "AUTODOC",
+   "name": "AUTO-DOC",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "At the start of SEND IT, one status is cleared from your weakest wedge that holds one.",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEANSE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_AUTOLOADER",
+   "campaign_b_id": "AUTOLOADER",
+   "name": "AUTOLOADER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge of yours that holds a buff and is not under a needle acts for +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_BACKDOOR",
+   "campaign_b_id": "BACKDOOR",
+   "name": "BACKDOOR",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Your ATTACK wedges also reach every corp wedge that has VIRUS.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_CLUSTERPACK",
+   "campaign_b_id": "CLUSTERPACK",
+   "name": "CLUSTER PACK",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "Your first action each turn that reaches 3 or more wedges also gives the corp wedges among them 1 MARK.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_CORTEX",
+   "campaign_b_id": "CORTEX",
+   "name": "OVERCLOCKED CORTEX",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first time each fight a wedge of yours acts twice in one activation: +1 energy next turn.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_EMITTER",
+   "campaign_b_id": "EMITTER",
+   "name": "SHROUD EMITTER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "When the corp takes one of your wedges, your wedges right beside it get 2 block.",
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_FUSEWIRE",
+   "campaign_b_id": "FUSEWIRE",
+   "name": "FUSE WIRE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "The late step happens before the corp's ATTACK wedges act.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_HAIRTRIGGER",
+   "campaign_b_id": "HAIRTRIGGER",
+   "name": "HAIR TRIGGER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "+1 energy on turn 1 of every fight; the first wedge you lose costs 2 integrity pips.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_HEATSINK",
+   "campaign_b_id": "HEATSINK",
+   "name": "HEATSINK",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp ATTACK under a needle hits for 1 less.",
+   "hook": {
+    "trigger": "ON_ACT",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_MOMCELL",
+   "campaign_b_id": "MOMCELL",
+   "name": "MOMENTUM CELL",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "Every 3rd wedge you take in a fight: +1 energy next turn.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_SHAPED",
+   "campaign_b_id": "SHAPED",
+   "name": "SHAPED CHARGES",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "A damaging action of yours that reaches 3 or more wedges deals +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_SNARE",
+   "campaign_b_id": "SNARE",
+   "name": "SNARE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge you JAM also gets 1 MARK.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_THORNCOAT",
+   "campaign_b_id": "THORNCOAT",
+   "name": "THORN COAT",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "A corp hit your block fully stops returns 1 to the attacker (3 times a fight).",
+   "hook": {
+    "trigger": "ON_BLOCKED",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_PILOTLIGHT",
+   "campaign_b_id": "PILOTLIGHT",
+   "name": "PILOT LIGHT",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Your STATUS wedges count as under a needle.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_CAPACITOR",
+   "campaign_b_id": "CAPACITOR",
+   "name": "CAPACITOR",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 4,
+   "line": "The first turn each fight you spend 4 or more energy, draw 2.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_CHAINRX",
+   "campaign_b_id": "CHAINRX",
+   "name": "CHAIN REACTOR",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "A wedge you take keeps the buffs the corp had on it; they are yours.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_DEMOLITIONS",
+   "campaign_b_id": "DEMOLITIONS",
+   "name": "DEMOLITIONS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Your late actions cannot be jammed (the JAM stays on the wedge).",
+   "hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LENS",
+   "campaign_b_id": "LENS",
+   "name": "EXPOSURE LENS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first status you apply each turn also lands (1) on every other corp wedge under a needle.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "SPREAD",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_VIRALLOAD",
+   "campaign_b_id": "VIRALLOAD",
+   "name": "VIRAL LOAD",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "A wedge you take that had VIRUS arrives with that much block.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "BLOCK",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "I_DEEPWELL",
+   "campaign_b_id": "DEEPWELL",
+   "name": "DEEP WELL",
+   "kind": "IMPLANT",
+   "state": "INPUT",
+   "n": 2,
+   "n2": 0,
+   "line": "Skip a card reward: the next fight starts with +2 energy.",
+   "hook": {
+    "trigger": "ON_REWARD",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_DEADMAN",
+   "campaign_b_id": "DEADMAN",
+   "name": "DEAD MAN'S SWITCH",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.",
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_FILTER",
+   "campaign_b_id": "FILTER",
+   "name": "TRASH FILTER",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first GLITCH you draw each fight is exhausted and you draw another card.",
+   "hook": {
+    "trigger": "ON_DRAW",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_PLATED",
+   "campaign_b_id": "PLATED",
+   "name": "PLATED CHASSIS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first card you play on a wedge of yours each turn also gives it 1 block.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_ETCHING",
+   "campaign_b_id": "ETCHING",
+   "name": "ETCHING ACID",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "VIRUS you apply to a corp wedge that holds block also gives it 1 CORRODE.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_REGULATOR",
+   "campaign_b_id": "REGULATOR",
+   "name": "REGULATOR",
+   "kind": "IMPLANT",
+   "state": "DROP",
+   "n": 0,
+   "n2": 0,
+   "line": "The free-card limit does not exist in four-wedge.",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_SNAPNUDGE",
+   "campaign_b_id": "SNAPNUDGE",
+   "name": "SNAP NUDGE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "The first NUDGE each turn costs 0.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LEECH",
+   "campaign_b_id": "LEECH",
+   "name": "LEECH LINE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "When TOXIN turns a heal on a corp wedge into damage, your weakest wedge heals 1.",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_BLOODBANK",
+   "campaign_b_id": "BLOODBANK",
+   "name": "BLOOD BANK",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Health your wedges pay for a card (OVERDRAW) is 1 less.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_QUICKCHANGE",
+   "campaign_b_id": "QUICKCHANGE",
+   "name": "QUICK-CHANGE RIG",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first mode card you play each turn draws 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_SPAREPARTS",
+   "campaign_b_id": "SPAREPARTS",
+   "name": "SPARE PARTS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge of yours whose type you changed this turn heals 1 before it acts.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_STRAY",
+   "campaign_b_id": "STRAY",
+   "name": "STRAY VOLTAGE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first time each turn a corp wedge damages a corp wedge, the wedge that was hit gets 1 EXPOSED.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_REMOTE",
+   "campaign_b_id": "REMOTE",
+   "name": "REMOTE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "HAYWIRE and PUPPET draw 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_RECLAIM",
+   "campaign_b_id": "RECLAIM",
+   "name": "RECLAIM",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Retaking a wedge the corp took from you restores one shield pip (once a fight).",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_BALLAST",
+   "campaign_b_id": "BALLAST",
+   "name": "BALLAST",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "One more free shield pip every fight.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LASTLINE",
+   "campaign_b_id": "LASTLINE",
+   "name": "LAST LINE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "When your last shield pip is lost, every wedge of yours gains 2 block, kept through the corp's next turn.",
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  }
+ ],
+ "not_in_the_54": [
+  "RECLAIM, BALLAST, LAST LINE: built in v24 as I_RECLAIM, I_BALLAST, I_LASTLINE (block integrity only)",
+  "v24 also adds 8 majors, 7 minors and 6 implants with new ids (no Campaign B id): see perks with a line and no campaign row"
+ ]
+}

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "STOIC"
+text = "+1 armor against suppression (Snipers, Mortars, EMP Drones, Flankers cost it fewer shots). Partners: LOCKDOWN vs JAMMING, NEST vs SHELLING."
+signature_for = PackedStringArray()
+ops = {
+"base": [{
+"field": "armor_sup",
+"mode": "add",
+"n": {
+"lv": "stoicArmor"
+},
+"op": "r_act"
+}]
+}
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_stoic"
+proto_id = "STOIC"

@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHORT FUSE"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "common"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "Every DELAYED charge you have counts down 1 END TURN sooner (never below 1). Needs TIME BOMB, TIME LOCK, CLUSTER CHARGE."
+text_up1 = "Every DELAYED charge you have counts down 2 END TURNs sooner (never below 1). Needs TIME BOMB, TIME LOCK, CLUSTER CHARGE."
+text_up2 = "Every DELAYED charge you have counts down 2 END TURNs sooner (never below 1). Needs TIME BOMB, TIME LOCK, CLUSTER CHARGE. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = "SHORT FUSE"
+ops = {
+"base": [{
+"floor": 1,
+"n": {
+"add": 0,
+"lv": "fuseStep"
+},
+"op": "charges_advance"
+}],
+"up1": [{
+"floor": 1,
+"n": {
+"add": 1,
+"lv": "fuseStep"
+},
+"op": "charges_advance"
+}],
+"up2": [{
+"floor": 1,
+"n": {
+"add": 1,
+"lv": "fuseStep"
+},
+"op": "charges_advance"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "charge_left_gt1"
+}], [{
+"c": "charge_left_gt1"
+}], [{
+"c": "charge_left_gt1"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "ADVANCE"
+}
+id = &"b_card_shortfuse"
+proto_id = "SHORTFUSE"

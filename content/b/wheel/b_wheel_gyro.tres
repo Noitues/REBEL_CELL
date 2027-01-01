@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GYRO"
+layout = "NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1"
+layout_counts = {
+"ICE": 2,
+"NODE": 4,
+"RELAY": 1,
+"SPAWNER": 1,
+"TURRET": 3
+}
+plan_id = "gyro"
+plan_steps = PackedStringArray("st1", "ch", "st2")
+wall_rule = "ptr"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = false
+crush_type = ""
+hp = 1
+counters = ""
+how = ""
+how_to_beat = []
+wst = PackedStringArray()
+rule = "Spins twice: each END TURN the wheel spins, the pointers fire and arm, then it spins back the other way and they fire and arm again (a type runs at most once per END TURN: the second pass can arm types that have not run yet). JAM stops both; NUDGE and REVERSE change the first. RETAKE: a corp NODE that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign)."
+cnt = {}
+retake = "NODE"
+reboot_type = ""
+sig_plan = false
+spins_back = true
+brood = false
+id = &"b_wheel_gyro"
+proto_id = "gyro"

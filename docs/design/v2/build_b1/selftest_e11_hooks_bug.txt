@@ -1,0 +1,7 @@
+selftest: 302 turns (18 with a V3 Twist), preview==resolve mismatches 0 (log accounting failures 0); rim-preview (after guns)==landing checks 97, mismatches 0
+selftest E7 carry-over: Trigger preview==resolve 1116 triggers (1115 unit hits, 901 tower hits); wide landing sectors 581; lineup-spent==win 40 fights; rotation 150; hold 20; ward strikes 160; outcome forecast 211 units (43 printed as shot dead); problems: none
+selftest E8: sealed Ring, armor vs gun / Strike / Trigger, shield order, chip slices, V3 Twist preview==resolve 480 twists; problems: none
+selftest E9: Brace hand-built + 720 Braces preview==resolve; whole-landing SHIELD 80 turns; soak 709 END TURN options preview==resolve (409 soaked); seal: 12 Ring climaxes land under idle guns (7 shots eaten by the seal); problems: none
+selftest E10: refund 6704 Triggers preview==resolve (refunds ram/1 355, ram/2 399, draw/1 355, draw/2 399); HP-first order 54 turns, 33541 lines (7701 at 0 HP), pip-order breaks 0; defaults RAM_EARLY [] HAND_EARLY [] EARLY_WAVES [] EARLY_GROW 0; opening wave units over 40 seeds 80 plain -> 120 dense; problems: ["early turn 1 ram 2 hand ['Firewall', 'Spin3', 'Twist']", "early turn 3 ram 3 hand ['Nudge', 'Pull', 'Strike', 'Trigger']", "early turn 2 ram 2 hand ['Shove', 'Trigger', 'Twist']", "early turn 1 ram 2 hand ['Hold', 'Nudge', 'Twist']"]
+selftest E11: no Trace (374 cards cost RAM only); netrun carry-over 120 runs / 524 fights over 4 heal modes; elite / Rack lineups; preview==resolve 801 elite / Rack END TURN options; problems: none
+FAIL

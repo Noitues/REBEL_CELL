@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "ISOLATION UNIT"
+enrage_from = 6
+guide = false
+id = &"fw_enemy_isolation"
+layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
+layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "DEFEND", "HEAL", "ATTACK", "ATTACK", "HEAL", "STATUS", "DEFEND", "DEFEND", "ATTACK")
+loop = [[[-1, "AMP"], [5, "RANGE"]], [[-1, "AMP"], [11, "AMP"]], [[-1, "AMP"], [-1, "AMP"], [1, "RANGE"]]]
+opening = [[], [[-1, "AMP"]]]
+power = ""
+power_text = ""
+proto_id = "isolation"
+signature_status = "JAM"
+spins = PackedInt32Array(1, -2, 3, 2, -1)
+tier = "RACK"
+walls = PackedInt32Array(3, 9)
+wedge_hp = 10

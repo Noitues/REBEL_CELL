@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CLUSTER PACK"
+rarity = "uncommon"
+price_credits = 31
+text = "Cluster pack: the first area sticker you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH)."
+plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+spike = false
+build = "SPLASH"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "card_has_tag",
+"tag": "aoe"
+},
+"on": "play.after",
+"once": "turn",
+"op": "trigger",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 16
+carrier = "ONE_OPERATIVE"
+price_base = 16
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": ["IF_FAMILY", "IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_implant_clusterpack"
+proto_id = "CLUSTERPACK"

@@ -1,0 +1,197 @@
+[gd_resource type="Resource" script_class="BCampaignRulesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_campaign_rules_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+corps = PackedStringArray("Solace")
+city_chains = "ABCDEFGH"
+avenue_names = PackedStringArray("Neon Avenue", "Copper Row", "Gantry Way", "Slate Street", "Harbor Line", "Vector Road", "Ember Drive", "Static Alley")
+cross_street_names = PackedStringArray("Mercer St", "Dockside", "Foundry Rd", "Lantern Ln", "Ward Gate", "Tanner St", "Spire St", "Ninth Cross")
+district_names = PackedStringArray("Kowloon Stack", "Neon Flats", "Rustbelt", "Canal Ward", "Old Spine", "Glasshouse", "Low Docks", "Ashgrove", "Static Row", "Iron Market", "Blackwater", "Sunken Mile")
+hacks = [{
+"id": "KILL",
+"name": "Kill switch",
+"text": "the BLOCK SERVER's escalation starts 4 turns later"
+}, {
+"id": "ARMOR",
+"name": "Armor strip",
+"text": "every BLOCK SERVER segment has 2 less integrity"
+}, {
+"id": "VOLT",
+"name": "Overvolt",
+"text": "+8 operative health on the HQ street"
+}, {
+"id": "POWER",
+"name": "Black market",
+"text": "the HQ operative starts with 1 free POWER sticker"
+}, {
+"id": "PLANS",
+"name": "Floor plans",
+"text": "the HQ street has no ELITE nodes"
+}]
+heat_mark_levers = PackedStringArray("heatRaid1", "heatRaid2", "heatRaid3", "heatPurge")
+heat_marks = PackedInt32Array(25, 50, 75, 100)
+xp_thresholds = PackedInt32Array(8, 19, 35, 58)
+starter_weapon_bias = {
+"FIXER": ["SMG", "GL", "BARRIER"],
+"GUNNER": ["SMG", "RAIL", "PISTOL"],
+"HACKER": ["JAMMER", "DRONES", "PISTOL"],
+"SAPPER": ["NAIL", "BARRIER", "FLAMER", "CHARGE"]
+}
+flow_refs = {
+"aftermath": "$fn:campaign.aftermath",
+"beginRaid": "$fn:campaign.beginRaid",
+"claimSite": "$fn:campaign.claimSite",
+"finishFight": "$fn:campaign.finishFight",
+"genCity2": "$fn:campaign.genCity2",
+"heatAdd": "$fn:campaign.heatAdd",
+"maybeRaid": "$fn:campaign.maybeRaid",
+"newCampaign": "$fn:campaign.newCampaign",
+"nextThr": "$fn:campaign.nextThr"
+}
+station_pin_rules = [{
+"id": 0,
+"last_runner_pinned": true,
+"name": "A locked cells",
+"others_pinned": true,
+"pin_text": "locked cells: a cell moves only by advancing on a win, or in the free regroup after a raid",
+"regroup_unpins": true,
+"restation_free": true
+}, {
+"id": 1,
+"last_runner_pinned": false,
+"name": "B paid restation",
+"others_pinned": false,
+"pin_text": "",
+"regroup_unpins": false,
+"restation_free": false
+}, {
+"id": 2,
+"last_runner_pinned": true,
+"name": "C last runner fixed",
+"others_pinned": false,
+"pin_text": "ran the last netrun: held at their tap until the next raid has resolved",
+"regroup_unpins": false,
+"restation_free": true
+}, {
+"id": 3,
+"last_runner_pinned": true,
+"name": "last runner fixed, the rest pay",
+"others_pinned": false,
+"pin_text": "ran the last netrun: held at their tap until the next raid has resolved",
+"regroup_unpins": false,
+"restation_free": false
+}]
+station_moves = [{
+"code": "$fn:campaign.stationMove",
+"id_form": "station:<opid>@<HQ|site id>:<heat|cr|free>",
+"rule": "restation an operative; the price is Heat (restationHeat), credits (restationCost + restationStep x paid moves since the last raid) or free (pin rules A and C, the regroup, or the dead-end fallback)",
+"screen": "map"
+}, {
+"code": "$fn:campaign.advanceMove",
+"id_form": "advance:<yes|no>",
+"rule": "the winner stays or moves into the site just taken, free whatever the pins",
+"screen": "map (after a won netrun, state C.adv)"
+}, {
+"code": "$fn:campaign.evacMove",
+"id_form": "evac:<opid>",
+"rule": "an operative stationed on the raid's road gives the site up without a fight (the site becomes taken) and fights at HQ; needs lever evacuate",
+"screen": "brief (raid briefing)"
+}]
+station_reach_rule = "A netrun is launched by one operative at a site ADJACENT to their station. Adjacent = one step along a chain (tier 1 - 2 - 3 of one chain) or one step to the next chain at the same tier; our HQ is next to every tier 1 site; a tier 3 site is also next to the Corp HQ. An operative at HQ may run REMOTE at any open site next to a claimed site: Heat +remoteHeat at launch. A claimed site with nobody in it is a dormant tap."
+station_raid_rule = "Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."
+station_raid_refs = {
+"after_raid": "$fn:campaign.stnAfterRaid",
+"anchor": "$fn:campaign.stnAnchor",
+"auto_place": "$fn:campaign.stnAutoPlace",
+"forecast": "$fn:campaign.raidForecast",
+"roster": "$fn:campaign.rosterOf",
+"trace_road": "$fn:campaign.traceRoad"
+}
+station_flow_refs = {
+"advMoves": "$fn:campaign.advMoves",
+"advanceMove": "$fn:campaign.advanceMove",
+"claimedIds": "$fn:campaign.claimedIds",
+"enterSite": "$fn:campaign.enterSite",
+"evacMove": "$fn:campaign.evacMove",
+"evacWhy": "$fn:campaign.evacWhy",
+"makeRaid": "$fn:campaign.makeRaid",
+"moveFree": "$fn:campaign.moveFree",
+"nbrIds": "$fn:campaign.nbrIds",
+"noRun": "$fn:campaign.noRun",
+"occupants": "$fn:campaign.occupants",
+"pinOf": "$fn:campaign.pinOf",
+"raidCrew": "$fn:campaign.raidCrew",
+"raidForecast": "$fn:campaign.raidForecast",
+"reachInfo": "$fn:campaign.reachInfo",
+"restPrice": "$fn:campaign.restPrice",
+"rosterOf": "$fn:campaign.rosterOf",
+"routeFor": "$fn:campaign.routeFor",
+"runnable": "$fn:campaign.runnable",
+"stOf": "$fn:campaign.stOf",
+"stationMove": "$fn:campaign.stationMove",
+"stationMoves": "$fn:campaign.stationMoves",
+"stationWhy": "$fn:campaign.stationWhy",
+"stn": "$fn:campaign.stn",
+"stnActive": "$fn:campaign.stnActive",
+"stnAfterRaid": "$fn:campaign.stnAfterRaid",
+"stnAnchor": "$fn:campaign.stnAnchor",
+"stnAutoPlace": "$fn:campaign.stnAutoPlace",
+"stnOn": "$fn:campaign.stnOn",
+"traceRoad": "$fn:campaign.traceRoad",
+"traceSite": "$fn:campaign.traceSite"
+}
+site_raid_rules = PackedStringArray("The Heat 25 / 50 / 75 raids (not raid scenarios unless the spec has site) take routeFor -> siteRaidRoute; the PURGE (heatPurge) stays a road raid.", "Target (siteRaidTarget): the claimed site with the most netruns launched from it since the last raid (traceSite; ties: smaller id), else the latest claimed site (largest claimedAt; ties: smaller id), else our HQ.", "Layout (siteRaidRoute): a cross of lanes siteRaidRadius cells long (at least 3) meeting on the target cell, padded by siteRaidPad; the core cell sits one step behind the target on the side of the first neighbor that is ours (order W, N, S, E; none: W); one lane per other side whose neighbor is not ours; no such side: one lane from the nearest site not claimed (ties: smaller id). Target HQ: siteRaidHqLanes lanes (E, N, S).", "Size (makeRaid): ROUNDS = siteRaidRounds, CORE = siteRaidCore, INCOME = round(INCOME x siteRaidIncomePct / 100) (smallLv); smallTrim keeps round(n x siteRaidWavePct<tier> / 100) units of each wave (at least 1, evenly spaced: unit floor(i x n / k)); smallHp scales unit health by siteRaidHp<tier> percent (at least 1). tier = the Heat tier 25 / 50 / 75 (srTier).", "Roster (siteRosterOf): the target operative (kind site), with siteRaidSupport every operative at a claimed site next to the target (kind support, side = the direction of their site: W / E by column, else N / S by row; placed within stnSupSpread cells of the target); everyone else sits out (kind out); the operative away on a netrun (awayCs) is away. Target HQ: the operatives at HQ (kind hq). An empty roster is allowed (the slots defend alone).", "Result (aftermath): lost (outcome lost, or the target contested) = the site is taken back, its operative falls back to HQ, no HQ damage, Heat as an overrun; held = Heat vents as held. Evacuate ends the raid at once as lost without a fight (smallEvacEnd).", "PURGE with purgeRecall (recallRosterOf): every living operative is recalled to HQ (kind recall) and fights on the full road, placed freely; the road is the usual random road (no trace); HQ damage as in v36.")
+site_raid_state_fields = {
+"C.claimSeq": "claims so far",
+"C.rctx.route.sr": "the site raid of the current raid: {small, kind site|hq, target, why launches|latest|hq, n, core, lanes [{side, from, far}], neighbors}",
+"roster where[op]": "site | support {site, from, side} | hq | recall | out {at} | away",
+"site.claimedAt": "claim order of a site (C.claimSeq + 1 at each claim): the latest claimed site is the fallback target"
+}
+site_raid_flow_refs = {
+"isPurgeThr": "$fn:campaign.isPurgeThr",
+"recallRosterOf": "$fn:campaign.recallRosterOf",
+"siteNbr": "$fn:campaign.siteNbr",
+"siteRaidOn": "$fn:campaign.siteRaidOn",
+"siteRaidRoute": "$fn:campaign.siteRaidRoute",
+"siteRaidTarget": "$fn:campaign.siteRaidTarget",
+"siteRosterOf": "$fn:campaign.siteRosterOf",
+"smallEvacEnd": "$fn:campaign.smallEvacEnd",
+"smallHp": "$fn:campaign.smallHp",
+"smallLv": "$fn:campaign.smallLv",
+"smallTrim": "$fn:campaign.smallTrim",
+"srTier": "$fn:campaign.srTier"
+}
+callsigns = PackedStringArray("Vex", "Rook", "Juno", "Kestrel", "Mox", "Tallow", "Wren", "Dice", "Sable", "Ozzy", "Pike", "Lark", "Nyx", "Bram", "Cinder", "Fuse", "Halo", "Ivo", "Jinx", "Koda", "Lux", "Mako", "Nell", "Quill", "Rhee", "Sixer", "Tamsin", "Ursa")
+op_classes = PackedStringArray("SAPPER", "HACKER", "GUNNER", "FIXER")
+class_order = PackedStringArray("SAPPER", "HACKER", "GUNNER", "FIXER")
+starter_core = PackedStringArray("BREACH", "BREACH", "BREACH", "FORTIFY", "FORTIFY", "NUDGE", "BREACH", "FORTIFY", "NUDGE", "BREACH", "FORTIFY", "BREACH")
+workshop_devices = PackedStringArray("BARRICADE", "MINE", "TAR", "SHOCK", "DECOY", "BEACON", "SENTRY")
+relic_order = PackedStringArray("longrifle", "armorer", "claymore", "fence", "quarter")
+carry_relic = "quarter"
+slot_kinds = PackedStringArray("TURRET", "FIREWALL", "RELAY", "NODE", "SPAWNER", "CACHE")
+slot_default = "TURRET"
+raid_tiers = PackedStringArray("easy", "medium", "hard")
+doctrine_shape = PackedStringArray("ARMORED", "SWARM", "BLITZ")
+doctrine_counter = PackedStringArray("SIEGE", "SHELLING", "JAMMING", "FLANKING")
+rbuild_order = PackedStringArray("BRAWLER", "NEST", "LOCKDOWN", "FORTRESS", "ENGINEER", "TALL", "WIDE", "KILLZONE", "BANK")
+device_stars = {
+"BARRICADE": [["devBarHp", "dsBarHp"]],
+"BEACON": [["devBeaconDmg", "dsBeaconDmg"], ["beaconReach", "dsBeaconReach"]],
+"DECOY": [["devDecoyHp", "dsDecoyHp"]],
+"MINE": [["devMineDmg", "dsMineDmg"], ["devMineSplash", "dsMineSplash"]],
+"SENTRY": [["devSentryDmg", "dsSentry"]],
+"SHOCK": [["devShockDmg", "dsShockDmg"]],
+"TAR": [["tarTurns", "dsTarTurns"]]
+}
+hack_effects = {
+"hackBossHp": "ARMOR",
+"hackEsc": "KILL",
+"hackPower": "POWER",
+"hackRunHp": "VOLT",
+"noElite": "PLANS"
+}
+boss_pool = PackedStringArray("boss1")
+id = &"b_campaign_rules"
+proto_id = "campaign_rules"

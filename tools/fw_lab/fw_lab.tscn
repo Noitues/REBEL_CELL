@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/fw_lab/fw_lab.gd" id="1"]
+
+[node name="FwLab" type="Node"]
+script = ExtResource("1")

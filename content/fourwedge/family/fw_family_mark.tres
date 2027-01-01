@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "HACKER"
+counter_enemy = ""
+display_name = "MARK"
+grow = PackedStringArray("KILLLIST", "PAINT", "EXECUTE", "EXPOSED", "EXPLOIT", "SIDEEFFECT")
+id = &"fw_family_mark"
+idea = "pick a wedge, everyone piles on"
+proto_id = "mark"
+signature = "MARK"

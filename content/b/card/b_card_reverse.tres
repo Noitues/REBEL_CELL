@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REVERSE"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("POINTER")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "This END TURN the corp spin goes the other way."
+text_up1 = "This END TURN the corp spin goes the other way. Costs 0."
+text_up2 = "This END TURN the corp spin goes the other way. Costs 0. ++: draw a payload."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"flag": "rev",
+"op": "turn_flag"
+}],
+"up1": [{
+"flag": "rev",
+"op": "turn_flag"
+}],
+"up2": [{
+"flag": "rev",
+"op": "turn_flag"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "flag_unset",
+"flag": "rev"
+}], [{
+"c": "flag_unset",
+"flag": "rev"
+}], [{
+"c": "flag_unset",
+"flag": "rev"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_card_reverse"
+proto_id = "REVERSE"

@@ -1,0 +1,414 @@
+{
+ "note": "spd = cells per tick, br = barricade smash, armor = hits of that damage or less do nothing unless they ignore armor.",
+ "units": [
+  {
+   "id": "A",
+   "br": 2,
+   "col": "#4dd0e1",
+   "hp": "HPA",
+   "n": "Aegis Walker",
+   "new_1201": true,
+   "shield": "shA",
+   "smash": 2,
+   "spd": 1,
+   "tx": "A two-legged walker under a field emitter: a shield pool soaks hits before its hp (ENERGY is absorbed twice; PIERCE passes, SONIC and DISRUPT break it). It does not regrow. Smashes a barricade for 2.",
+   "hp_value": 10,
+   "hp_lever": "HPA",
+   "shield_value": 5,
+   "shield_lever": "shA",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_shield",
+      "n": {
+       "lv": "shA"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "B",
+   "br": 2,
+   "col": "#ffb547",
+   "fast": true,
+   "hp": "HPB",
+   "n": "Bike",
+   "smash": 1,
+   "spd": 2,
+   "tx": "2 cells a tick. Smashes a barricade for 1.",
+   "hp_value": 7,
+   "hp_lever": "HPB",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  {
+   "id": "D",
+   "air": true,
+   "br": 1,
+   "col": "#8fd3ff",
+   "hp": "HPD",
+   "n": "Drone",
+   "smash": 0,
+   "spd": 1,
+   "tx": "Flies over barricades and claymores.",
+   "hp_value": 5,
+   "hp_lever": "HPD",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_air",
+      "n": 1
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "E",
+   "air": true,
+   "br": 1,
+   "col": "#7be0ff",
+   "hp": "HPE",
+   "n": "EMP Drone",
+   "rng": "emp",
+   "smash": 0,
+   "spd": 1,
+   "tell": "EMP Drones suppress your TECH operators first (their shots and jams are lost); a DECOY in their reach takes the fire instead.",
+   "tx": "Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams.",
+   "hp_value": 8,
+   "hp_lever": "HPE",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_air",
+      "n": 1
+     },
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "emp"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "F",
+   "br": 0,
+   "col": "#ff8a65",
+   "flank": true,
+   "hp": "HPF",
+   "n": "Flanker",
+   "rng": "flank",
+   "smash": 0,
+   "spd": 1,
+   "tell": "Flankers come from behind (round 3+, round 2+ in your first raid): they hit the operator nearest to THEM, so the back is not free. A lane's Flanker is shown one round ahead.",
+   "tx": "Enters 4 cells before the Safehouse on a path in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire.",
+   "hp_value": 6,
+   "hp_lever": "HPF",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_flank",
+      "n": {
+       "lv": "flankBack"
+      }
+     },
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "flank"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "H",
+   "armor": 1,
+   "br": 4,
+   "col": "#c792ea",
+   "hp": "HPH",
+   "n": "Heavy",
+   "smash": 3,
+   "spd": 1,
+   "tx": "Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3.",
+   "hp_value": 18,
+   "hp_lever": "HPH",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_armor",
+      "n": 1
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "K",
+   "armor": 1,
+   "br": 4,
+   "col": "#a1887f",
+   "hp": "HPK",
+   "n": "Crawler",
+   "new_1201": true,
+   "slowN": 1,
+   "smash": 3,
+   "spd": 1,
+   "tx": "A siege tracked hauler: moves on every 2nd step only. Armor 1. Smashes a barricade for 3.",
+   "hp_value": 16,
+   "hp_lever": "HPK",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_slow",
+      "n": {
+       "lv": "slowEvery"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "M",
+   "br": 2,
+   "col": "#b388ff",
+   "hp": "HPM",
+   "n": "Mortar",
+   "rng": "mortar",
+   "smash": 1,
+   "spd": 1,
+   "tell": "Mortars shell the operator nearest to them AND every operator linked to it: clumping is punished, spread out.",
+   "tx": "Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1.",
+   "hp_value": 10,
+   "hp_lever": "HPM",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "mortar"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "N",
+   "br": 1,
+   "col": "#ffd6a5",
+   "hp": "HPN",
+   "n": "Scrap Swarm",
+   "new_1201": true,
+   "smash": 1,
+   "spd": 1,
+   "swarm": 1,
+   "tx": "One wave entry brings a pack of 3 scuttling bodies with 3 hp each. Splash and mines kill several at once. Smashes a barricade for 1.",
+   "hp_value": 3,
+   "hp_lever": "HPN",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_swarm",
+      "n": {
+       "lv": "swarmPack"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "R",
+   "armor": 2,
+   "br": 2,
+   "col": "#ff7eb6",
+   "hp": "HPR",
+   "n": "Riot",
+   "smash": 2,
+   "spd": 1,
+   "tx": "Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2.",
+   "hp_value": 11,
+   "hp_lever": "HPR",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_armor",
+      "n": 2
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "S",
+   "br": 2,
+   "col": "#ff9ec4",
+   "hp": "HPS",
+   "n": "Sniper",
+   "rng": "snipe",
+   "smash": 1,
+   "spd": 1,
+   "tell": "Snipers shoot the operator NEAREST to them every tick (it loses shots; DUG IN armor resists; GHOST is picked last; a DECOY in their reach takes the fire instead).",
+   "tx": "Walks 1 cell a tick and shoots every tick: it hits the operator NEAREST to it in reach (GHOST last; a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1.",
+   "hp_value": 7,
+   "hp_lever": "HPS",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_ranged",
+      "n": 1,
+      "tag": "snipe"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "T",
+   "br": 2,
+   "col": "#ff5d6c",
+   "hp": "HPT",
+   "n": "Trooper",
+   "smash": 1,
+   "spd": 1,
+   "tx": "Walks 1 cell a tick. Smashes a barricade for 1.",
+   "hp_value": 8,
+   "hp_lever": "HPT",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  {
+   "id": "W",
+   "br": 2,
+   "col": "#ffd166",
+   "hp": "HPW",
+   "n": "Wrecker",
+   "smash": 2,
+   "spd": 1,
+   "tell": "Wreckers destroy your devices first (a device in their reach is smashed before they move).",
+   "tx": "Smashes ONE device within 1 cell each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2.",
+   "wreck": true,
+   "hp_value": 12,
+   "hp_lever": "HPW",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_wreck",
+      "n": {
+       "lv": "wreckDmg"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "Z",
+   "br": 2,
+   "col": "#8d99ae",
+   "hp": "HPZ",
+   "n": "Shade Rover",
+   "new_1201": true,
+   "smash": 2,
+   "spd": 1,
+   "stealth": 1,
+   "tx": "A low rover with a dampened hull: hidden (no weapon or jam picks it) until it is within 3 cells of an operative or a BEACON, or is hit (area, mine, fence). Smashes a barricade for 2.",
+   "hp_value": 8,
+   "hp_lever": "HPZ",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_stealth",
+      "n": {
+       "lv": "stealthR"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

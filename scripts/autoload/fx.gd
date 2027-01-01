@@ -46,6 +46,8 @@ var _frozen: bool = false
 var input_gate: JackInputGate
 ## ART-7 3B: the netrun jack along a link (`jack_in_link`).
 var jack_link: JackSequence
+## The edge between two screens that plays or played last (`cross`; docs/storyboards/SHARED.md).
+var edge: EdgeLayer
 ## ANIM-R2 R5: "CONNECTING TO <place>" and its progress mark on the cover while the arriving
 ## screen builds (the wait was ~3 s of an empty tunnel with no words).
 var connect_label: Label
@@ -106,6 +108,8 @@ func _ready() -> void:
 	distortion.material.set_shader_parameter("intensity", 0.0)
 	distortion.visible = false
 	flash_rect = _full_rect(Color(1, 1, 1, 0))
+	edge = EdgeLayer.new()
+	add_child(edge)
 	jack_cover = _full_rect(Color.WHITE)
 	jack_cover.material = ShaderMaterial.new()
 	jack_cover.material.shader = JACK_SHADER
@@ -121,7 +125,6 @@ func _ready() -> void:
 	connect_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	connect_label.add_theme_constant_override("outline_size", 6)
 	connect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	connect_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	connect_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	connect_label.visible = false
 	add_child(connect_label)
@@ -131,7 +134,6 @@ func _ready() -> void:
 	connect_dest.add_theme_color_override("font_color", Palette.PAPER)
 	connect_dest.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	connect_dest.add_theme_constant_override("outline_size", 8)
-	connect_dest.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	connect_dest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	connect_dest.visible = false
 	add_child(connect_dest)
@@ -152,7 +154,6 @@ func _ready() -> void:
 	ruled.set_content_margin_all(NOTE_PAD)
 	note_label.add_theme_stylebox_override("normal", ruled)
 	note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note_label.visible = false
 	add_child(note_label)
@@ -165,6 +166,7 @@ func _ready() -> void:
 	connect_fill.color = Palette.NET_CYAN
 	connect_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	connect_bar.add_child(connect_fill)
+	add_child(edge.carries)
 	fps_label = Label.new()
 	fps_label.add_theme_font_override("font", Palette.mono())
 	fps_label.add_theme_font_size_override("font_size", 12)
@@ -189,14 +191,14 @@ func _ready() -> void:
 	saved_label.add_theme_stylebox_override("normal", glass)
 	saved_label.add_theme_color_override("font_color", HudSkin.TERMINAL_TEXT)
 	# H24 S4: translated when shown (show_saved), shown as given.
-	saved_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	saved_label.text = tr("SAVED")
+	saved_label.text = "SAVED"
 	saved_label.position = Vector2(1200, 690)
 	saved_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	saved_label.modulate.a = 0.0
 	add_child(saved_label)
 	if has_node("/root/SignalBus"):
 		get_node("/root/SignalBus").save_completed.connect(func(_path: String) -> void: show_saved())
+		get_node("/root/SignalBus").save_failed.connect(func(_path: String, _error: int) -> void: show_saved(true))
 	Settings.changed.connect(apply_settings)
 	apply_settings()
 	input_gate = JackInputGate.new()
@@ -214,6 +216,7 @@ func _warm_materials() -> void:
 	_set_cover(0.0, 0.0)
 	jack_cover.visible = true
 	distortion.visible = true
+	edge.visible = true
 	_warm_left = WARM_FRAMES
 	get_tree().process_frame.connect(_warm_step)
 
@@ -229,6 +232,8 @@ func _warm_step() -> void:
 	get_tree().process_frame.disconnect(_warm_step)
 	if not _jacking:
 		jack_cover.visible = false
+	if not edge.running():
+		edge.visible = false
 	if _pulse_tween == null or not _pulse_tween.is_valid():
 		distortion.visible = false
 
@@ -239,7 +244,7 @@ func _warm_step() -> void:
 ## ANIM-R5 P17: and every resource a script's static variable caches (fonts, the terminal
 ## material, the chevron), so none is freed with its script after the servers are gone.
 func _exit_tree() -> void:
-	CityBakeCache.shutdown()
+	ExitJobs.finish(true)
 	Motion.use_config(null)
 	Palette.release_fonts()
 	UiTheme.release()
@@ -247,16 +252,15 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		CityBakeCache.shutdown()
+		ExitJobs.finish(true)
 
 
 func _process(_delta: float) -> void:
-	if _jacking and input_gate != null:
+	if (_jacking or edge.running()) and input_gate != null:
 		input_gate.stay_last()
 	if fps_label.visible:
 		fps_label.text = "%d fps" % Engine.get_frames_per_second()
-	# H24 S7: while the stamp shows, it follows the layout (a page built after the save,
-	# a pad prompt row appearing) and never sits on a control.
+	# H24 S7: while the stamp shows, it follows the layout (a page built after the save) and never sits on a control.
 	if _saved_live and saved_label.modulate.a > 0.0:
 		place_saved(saved_screen)
 	elif _saved_live and (_saved_tween == null or not _saved_tween.is_valid()):
@@ -269,19 +273,25 @@ func _process(_delta: float) -> void:
 ## laid out (a save runs before its new page is built, so the stamp was placed on the old
 ## page's geometry: over the Daemons button after a new campaign), and placed again every
 ## frame while it shows. Holds and fades per the `saved_stamp` motion entry
-## (Animation pass).
-func show_saved() -> void:
+## (Animation pass). `failed`: it says NOT SAVED, in HARM; a save that works while that stands (the profile's, right after the
+## campaign's) does not wipe it away.
+func show_saved(failed: bool = false) -> void:
+	if not failed and saved_failed and (_saved_waits or saved_showing() or (saved_held and saved_queued)):
+		return
+	saved_failed = failed
 	if saved_held:
 		saved_queued = true  # NA-25b r5: the jack-in transition owns the screen; the stamp waits for the hub to burn open
 		return
-	saved_label.text = SAVED_PROMPT + tr("SAVED")
+	saved_label.text = SAVED_PROMPT + ("NOT SAVED" if failed else "SAVED")
 	saved_label.visible_characters = -1
 	saved_label.modulate.a = 0.0
 	_saved_look()
 	if _saved_tween != null and _saved_tween.is_valid():
 		_saved_tween.kill()
 	_saved_live = false
+	_saved_waits = true
 	await get_tree().process_frame
+	_saved_waits = false
 	if saved_held:  # a jack transition began while this waited a frame: it queues like a save that came in during it
 		saved_queued = true
 		return
@@ -318,7 +328,7 @@ func show_saved() -> void:
 ## least HighContrast.outline_px thick (the pink, lifted to 7:1 on black, read 4.3:1 on the city).
 func _saved_look() -> void:
 	var hc := HighContrast.on()
-	saved_label.add_theme_color_override("font_color", HighContrast.TEXT if hc else HudSkin.TERMINAL_TEXT)
+	saved_label.add_theme_color_override("font_color", HighContrast.TEXT if hc else (Palette.HARM if saved_failed else HudSkin.TERMINAL_TEXT))
 
 
 ## The stamp is up and follows the layout (H24 S7), and its fade.
@@ -342,12 +352,15 @@ func hold_saved(on: bool) -> void:
 		_saved_live = false
 	elif was and saved_queued:
 		saved_queued = false
-		show_saved()
+		show_saved(saved_failed)
 
 
 ## True while a jack transition holds the stamp, and whether a save is waiting behind it.
 var saved_held: bool = false
 var saved_queued: bool = false
+## Whether the stamp (up, or waiting) says NOT SAVED, and whether it waits for the page to lay out.
+var saved_failed: bool = false
+var _saved_waits: bool = false
 ## How many times the stamp has been put up (tests).
 var saved_shown: int = 0
 
@@ -465,11 +478,11 @@ static func sticker_safe_rect(screen: Rect2) -> Rect2:
 
 ## B5c: whether `c` is a sticker (a verb or title on vinyl), not a sticker's own inner art.
 static func is_sticker(c: Node) -> bool:
-	if c is VerbSticker or c is HoloSticker or c is VinylButton or c is SendItSticker or c is RaidSticker or c is HudNameSticker:
+	if ScriptKind.is_any(c, STICKERS):
 		return true
 	if c is VinylSticker:
 		var p := c.get_parent()
-		return not (p is VerbSticker or p is HoloSticker or p is VinylButton or p is SendItSticker or p is RaidSticker or p is HudNameSticker)
+		return not ScriptKind.is_any(p, STICKERS)
 	return false
 
 
@@ -478,7 +491,7 @@ static func is_sticker(c: Node) -> bool:
 static func _in_top_bar(c: Node) -> bool:
 	var p := c.get_parent()
 	while p != null:
-		if p is HudBar:
+		if ScriptKind.is_a(p, &"HudBar"):
 			return true
 		p = p.get_parent()
 	return false
@@ -509,8 +522,15 @@ static func stickers_outside_safe(root: Node, screen: Rect2) -> Array:
 	return out
 ## ANIM-R3 B13: the step of the whole-screen grid tried after the edges (px).
 const SAVED_INNER_STEP := 40.0
-## M14 12Q-MENUS: meta on a control the SAVED stamp never covers though it is no button (a pad prompt pair).
+## M14 12Q-MENUS: meta on a control the SAVED stamp never covers though it is no button.
 const META_SAVED_AVOID := &"saved_avoid"
+## Asked by name (`ScriptKind`): Fx is read before the title, these are not needed for it.
+const STICKERS: Array[StringName] = [&"VerbSticker", &"HoloSticker", &"VinylButton", &"SendItSticker", &"RaidSticker", &"HudNameSticker"]
+const AVOIDED: Array[StringName] = [&"MapLegend", &"RouteLegend", &"RaidSpeedStrip", &"RamBar", &"HudNameSticker", &"OnAirTicker"]
+const BORDERED: Array[StringName] = [&"HoloSticker", &"VerbSticker", &"MapLegend"]
+const PANELS: PanelLook = preload("res://content/config/panel_look.tres")
+## The tile of the city's grid (`NeonCity.TILE_A`, `TILE_B`).
+const JACK_TILE := Vector2(34.0, 17.0)
 
 
 ## Screen rects of the controls on screen under `root` the stamp must not cover: usable
@@ -519,6 +539,9 @@ const META_SAVED_AVOID := &"saved_avoid"
 func avoid_rects(root: Node) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	_collect_avoid(root, out)
+	for p in get_tree().get_nodes_in_group(PanelLook.LAYERS):
+		if (p.get(&"tabs") as Control).is_visible_in_tree():
+			out.append(PANELS.tabs_at)
 	return out
 
 
@@ -531,23 +554,23 @@ func _collect_avoid(node: Node, out: Array[Rect2]) -> void:
 		if child is Control:
 			var c := child as Control
 			var usable := (c is BaseButton and c.mouse_filter != Control.MOUSE_FILTER_IGNORE) or c is LineEdit or (c is Range and not (c is ScrollBar))
-			if c is HudBar:
+			if ScriptKind.is_a(c, &"HudBar"):
 				# PT-003 fix 6: the whole bar (its Heat gauge and every header line), not just its title and tags:
 				# the stamp sat on the Heat gauge.
 				var bar := _shown_rect(c)
 				if bar.has_area():
 					out.append(bar)
 				# ANIM-R3 B13: the screen's title (at 1.6 SAVED landed on "CITY GRID").
-				var tb: Control = (c as HudBar).title_box
+				var tb: Control = c.get(&"title_box")
 				if tb != null and tb.is_visible_in_tree():
 					out.append(tb.get_global_rect())
 			if c is Label and c.name == &"TerminalTitle":
 				# ANIM-R3 B13: and the windows' titles.
 				out.append(_shown_rect(c.get_parent() as Control))
-			if c is HudStats:
+			if ScriptKind.is_a(c, &"HudStats"):
 				# ANIM-R1 M12: the top bar's tags carry numbers (at 1.6 the stamp sat on CREW).
 				var xf := c.get_global_transform()
-				for r: Rect2 in (c as HudStats).tag_rects():
+				for r: Rect2 in c.call(&"tag_rects"):
 					out.append(Rect2(xf * r.position, r.size * xf.get_scale()))
 				# ANIM-R2 R13: and its captions (at 1.6 SAVED sat on CAMPAIGN).
 				var caps: Variant = c.get("_caption_rects")
@@ -558,19 +581,18 @@ func _collect_avoid(node: Node, out: Array[Rect2]) -> void:
 			# buttons: SAVED landed on SKIP).
 			# S-COMBAT-HUD (parity CMB-08): and the fight's RAM panel and name sticker (SAVED sat inside
 			# the RAM plate).
-			# M14 12Q-MENUS (QA matrix P3: SAVED sat on the title's ON AIR ticker and on a page's "back" prompt): and
-			# the ticker and every pad prompt pair (PadPrompts.make_pair marks them META_SAVED_AVOID).
-			if usable or c is MapLegend or c is RouteLegend or c is PadPrompts or c is RaidSpeedStrip or c is RamBar or c is HudNameSticker \
-					or c is OnAirTicker or c.has_meta(META_SAVED_AVOID):
+			# M14 12Q-MENUS (QA matrix P3: SAVED sat on the title's ON AIR ticker): and the ticker, and whatever is marked
+			# META_SAVED_AVOID.
+			if usable or ScriptKind.is_any(c, AVOIDED) or c.has_meta(META_SAVED_AVOID):
 				var r := _shown_rect(c)
-				if c is MapLegend and c.top_level:
+				if ScriptKind.is_a(c, &"MapLegend") and c.top_level:
 					# G2R-7: a top-level key (the raid setup's, in the top bar) is not under its page's scroll and draws
 					# as its folded chip: that chip's rect, not the scroll-clipped one.
-					r = Rect2(c.global_position, (c as MapLegend).fit_size())
+					r = Rect2(c.global_position, c.call(&"fit_size"))
 				if r.has_area():
 					# B5 (art director, D8): a sticker's die-cut border, shadow and tilt reach past its control rect
 					# (SAVED sat against CONTINUE): the stamp keeps a sticker's clearance from it.
-					if c is HoloSticker or c is VerbSticker or c is MapLegend:  # G2R-7: the MAP KEY chip too (its border and glow reach past the control)
+					if ScriptKind.is_any(c, BORDERED):  # G2R-7: the MAP KEY chip too (its border and glow reach past the control)
 						r = r.grow(SAVED_STICKER_CLEAR * Settings.text_scale)
 					out.append(r)
 				if usable:
@@ -770,7 +792,7 @@ func freeze_frames(frames: int = -1) -> void:
 ## duration; amplitude = the push zoom). No frame shows both scenes: the old one is only
 ## ever under a partial cover before the switch, the new one only after it. Reduce
 ## effects: one short fade (`jack_fade_reduced`); headless (tests): the switch at once.
-## ANIM-R2 R5: `destination` (translated) is named on the cover while the arriving screen
+## ANIM-R2 R5: `destination` is named on the cover while the arriving screen
 ## builds ("CONNECTING TO <place>").
 ## ANIM-R6 B13: `tier` (1-4) shows the Site's tier icon beside its name (0: none).
 func jack_in(on_switch: Callable, seconds: float = -1.0, destination: String = "", note: String = "", tier: int = 0) -> void:
@@ -796,6 +818,7 @@ func jack_in_link(on_switch: Callable, link: Dictionary, destination: String = "
 			or not Motion.live(&"entry_collapse" if street else &"jack_crt_collapse"):
 		await jack_in(on_switch, -1.0, destination, note, tier)
 		return
+	edge.end()
 	_destination = destination
 	_note = note
 	_destination_tier = tier
@@ -818,6 +841,7 @@ func jack_out_link(on_switch: Callable, link: Dictionary, destination: String = 
 	if link.is_empty() or headless or not effects_enabled() or not Motion.camera_moves_allowed() or not Motion.live(&"jack_out") 			or not Motion.live(&"entry_collapse"):
 		await jack_out(on_switch, -1.0, destination)
 		return
+	edge.end()
 	_destination = destination
 	_destination_tier = 0
 	_set_jacking(true)
@@ -864,6 +888,59 @@ func jack_out(on_switch: Callable, seconds: float = -1.0, destination: String = 
 	await _transition(on_switch, seconds, &"jack_out")
 
 
+## MO2 M3: a short dark cover over a scene change that has no jack of its own (the route's fight entry): the screen dips to dark over
+## `id`'s duration, `on_switch` runs under it, and the arriving scene shows as the cover lifts (the same time). No hard cut. One press
+## skips the dip to its end state in the same frame (the press reaches no screen). Headless, reduce effects or the entry off: the
+## switch at once. A jack running already: nothing is asked twice.
+func cover_switch(on_switch: Callable, id: StringName) -> void:
+	if _jacking:
+		return
+	if DisplayServer.get_name() == "headless" and not Motion.force_live:
+		on_switch.call()
+		return
+	if not effects_enabled() or not Motion.live(id):
+		on_switch.call()
+		return
+	_set_jacking(true)
+	var e := Motion.entry(id)
+	var secs := Motion.seconds(id)
+	var tw := create_tween()
+	tw.tween_property(transition_rect, "color:a", 1.0, secs).set_ease(e.ease).set_trans(e.trans)
+	if input_gate != null:
+		input_gate.on_press = func() -> void:
+			if tw.is_valid():
+				tw.custom_step(secs + 1.0)
+	await tw.finished
+	_cover_opaque = true
+	if input_gate != null:
+		input_gate.on_press = Callable()
+	on_switch.call()
+	for f in 2:
+		await get_tree().process_frame
+	# MO2 M5: an arriving screen that is not built yet is never shown as a near-empty dark screen: the cover holds, saying
+	# CONNECTING with its moving bar (the jack's line), until the screen is ready (at most `jack_arrival_wait`).
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method(ARRIVAL_READY_METHOD) and not bool(scene.call(ARRIVAL_READY_METHOD)):
+		_destination = ""
+		_destination_tier = 0
+		_note = ""
+		_show_connect()
+	await _wait_arrival()
+	_hide_connect()
+	_cover_opaque = false
+	cover_lifting.emit()
+	var tw2 := create_tween()
+	tw2.tween_property(transition_rect, "color:a", 0.0, secs).set_ease(e.ease).set_trans(e.trans)
+	if input_gate != null:
+		input_gate.on_press = func() -> void:
+			if tw2.is_valid():
+				tw2.custom_step(secs + 1.0)
+	await tw2.finished
+	if input_gate != null:
+		input_gate.on_press = Callable()
+	_set_jacking(false)
+
+
 ## ANIM-R2 R5: the CONNECTING line (translated once here) over the opaque cover, its bar
 ## empty; it fades in over `jack_connect` (at once when motion doesn't play). The bar shows
 ## only when the line may animate (reduce effects: the words alone).
@@ -871,7 +948,7 @@ func _show_connect() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var fs := UiTheme.font_px(CONNECT_FONT)
 	connect_label.add_theme_font_size_override("font_size", fs)
-	connect_label.text = tr("CONNECTING TO") if _destination != "" else tr("CONNECTING")
+	connect_label.text = "CONNECTING TO" if _destination != "" else "CONNECTING"
 	_show_note(vp)
 	connect_label.size = Vector2(vp.x, 0.0)
 	connect_label.size = Vector2(vp.x, connect_label.get_combined_minimum_size().y)
@@ -1056,7 +1133,127 @@ func connecting() -> bool:
 const PULSE_RISE_MOTION := &"heat_pulse_rise"
 
 
-## True while a jack transition runs (views hold their own effects till it ends).
+## One edge between two screens (docs/storyboards/SHARED.md): the cover and the carried things of `plan`, `on_switch` exactly once under
+## the full cover, then the arriving screen out of it. Await it, or do not. During a jack or another edge's cover it does nothing, as
+## a second jack; an edge that is only opening ends first. Reduce motion or effects: the reduced jack's short fade, nothing flies.
+## Headless: `on_switch` at once in this frame.
+func cross(plan: EdgePlan, on_switch: Callable) -> void:
+	if _jacking:
+		return
+	edge.end()
+	if DisplayServer.get_name() == "headless" and not Motion.force_live:
+		await edge.at_once(plan, on_switch)
+	elif plan.cover == EdgePlan.Cover.COLLAPSE:
+		await _cross_jack(plan, on_switch)
+	elif effects_enabled() and Motion.camera_moves_allowed():
+		_set_jacking(true)
+		if input_gate != null:
+			input_gate.keep = edge.keep
+			input_gate.first = edge.take
+		edge.begin(plan, on_switch)
+		await edge.finished
+		if input_gate != null:
+			input_gate.first = Callable()
+	elif plan.cover == EdgePlan.Cover.NONE:
+		await edge.at_once(plan, on_switch)
+	else:
+		await _cross_reduced(plan, on_switch)
+
+
+## Lights out (docs/storyboards/transitions/P4_quit.md): everything is saved; the night closes over the picture with SAVED on it, then
+## `on_dark` once, which closes the window. A press closes at once; so do reduce motion or effects and headless. Never over
+## `EdgeLook.quit_most`.
+func lights_out(on_dark: Callable) -> void:
+	if _jacking or not effects_enabled() or not Motion.camera_moves_allowed() or (DisplayServer.get_name() == "headless" and not Motion.force_live):
+		on_dark.call()
+		return
+	hold_saved(true)  # the word stands in the middle, not in the corner
+	for asked in OpenModals.of(self):
+		asked.visible = false  # the question is answered: gone with the press
+	for panels: Node in get_tree().get_nodes_in_group(PanelLook.LAYERS):
+		var page: Control = panels.call(&"page")
+		if page != null:
+			page.visible = false  # the dark picture under it stays
+	for house: Node in get_tree().get_nodes_in_group(LIGHTS):
+		if house.put_out(on_dark):
+			return
+	var plan := EdgePlan.new(&"quit")
+	plan.says = "SAVED"
+	plan.says_on_the_way = true
+	_leaving = true
+	cross(plan, on_dark)
+	_leaving = false
+	get_tree().create_timer(EdgeLayer.LOOK.quit_most, true, false, true).timeout.connect(func() -> void:
+		if edge.plan == plan:
+			edge.end())
+
+
+## Screens over a living city, which put its lights out themselves: `put_out(done) -> bool`.
+const LIGHTS := &"lights_of_the_city"
+
+## True while `lights_out` begins: the open panel stays, so the game stands still until the window closes.
+var _leaving := false
+
+
+## The edge layer: the cover is full (the scene may change) or lifts (the arriving screen has its presses).
+func edge_covered(on: bool) -> void:
+	_cover_opaque = on
+	if on:
+		return
+	if input_gate != null:
+		input_gate.keep = Callable()
+	_set_jacking(false)
+	cover_lifting.emit()
+
+
+func _cross_reduced(plan: EdgePlan, on_switch: Callable) -> void:
+	_destination = ""
+	_note = ""
+	_destination_tier = 0
+	_set_jacking(true)
+	if input_gate != null:
+		input_gate.keep = edge.keep
+	var open := edge.ask.bind(plan, EdgeLayer.OPEN)
+	cover_lifting.connect(open, CONNECT_ONE_SHOT)
+	await _fade_switch(on_switch)
+	if input_gate != null:
+		input_gate.keep = Callable()
+	_set_jacking(false)
+	if cover_lifting.is_connected(open):  # the fade is switched off: nothing lifted
+		cover_lifting.disconnect(open)
+		await get_tree().process_frame
+		open.call()
+	edge.ask(plan, EdgeLayer.DONE)
+	edge.give_back()
+
+
+## An edge over the jack's own collapse: the jack as it is, and what the plan carries over it.
+func _cross_jack(plan: EdgePlan, on_switch: Callable) -> void:
+	var flies := effects_enabled() and Motion.camera_moves_allowed()
+	var lifts := edge.land if flies else edge.ask.bind(plan, EdgeLayer.OPEN)
+	if flies:
+		edge.ride(plan)
+	cover_lifting.connect(lifts, CONNECT_ONE_SHOT)
+	if input_gate != null:
+		input_gate.keep = edge.keep  # the jack skips itself (`on_press`); a panel's press is kept for the new screen
+	if plan.outward:
+		await jack_out_link(on_switch, plan.link, plan.destination)
+	else:
+		await jack_in_link(on_switch, plan.link, plan.destination, plan.note, plan.tier)
+	if input_gate != null:
+		input_gate.keep = Callable()
+	if cover_lifting.is_connected(lifts):  # the jack is switched off: nothing lifted
+		cover_lifting.disconnect(lifts)
+		lifts.call()
+	if not flies:
+		edge.ask(plan, EdgeLayer.DONE)
+	elif edge.running():
+		await edge.finished
+	edge.give_back()
+
+
+## True while a jack transition runs (views hold their own effects till it ends). True too while an edge covers the screen
+## (`cross`), not while it opens.
 func transitioning() -> bool:
 	return _jacking
 
@@ -1071,6 +1268,7 @@ func _transition(on_switch: Callable, seconds: float, id: StringName) -> void:
 	# scene change is never made).
 	if _jacking:
 		return
+	edge.end()
 	if DisplayServer.get_name() == "headless" and not Motion.force_live:
 		on_switch.call()
 		return
@@ -1097,7 +1295,7 @@ func _transition(on_switch: Callable, seconds: float, id: StringName) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var m := jack_cover.material as ShaderMaterial
 	m.set_shader_parameter("screen", vp)
-	m.set_shader_parameter("tile", Vector2(NeonCity.TILE_A, NeonCity.TILE_B))
+	m.set_shader_parameter("tile", JACK_TILE)
 	m.set_shader_parameter("scan", Motion.amplitude(SCANLINE_MOTION))
 	m.set_shader_parameter("lattice", Palette.NET_CYAN)
 	# ANIM-R3 B5: a calm wave from the CRT (`jack_dissolve`), not scattered hard cells.
@@ -1174,6 +1372,8 @@ func _wait_arrival(tick: Callable = Callable()) -> void:
 ## Jacking on / off (ANIM-R1 M1): the cover takes the mouse and `_input` swallows every
 ## other press while a jack runs, so the page under it (or arriving) takes no input.
 func _set_jacking(on: bool) -> void:
+	if on and not _leaving:
+		get_tree().call_group(PanelLook.LAYERS, &"close_now")
 	_jacking = on
 	# ANIM-R2 R3: the gate sees every press before the scene's own `_input` handlers.
 	if input_gate != null:

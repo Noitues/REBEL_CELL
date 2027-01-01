@@ -1,0 +1,340 @@
+<title>Rebel Cell War Lineup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district map on the left (canal across the middle; squads and columns on it, clash playback over it), roster and squads on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .c{color:var(--corp)}.fc .q{color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.ros{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.op{text-align:left;display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:4px 7px}
+.op .nm{font-family:var(--display);font-size:14px;color:var(--us)}.op .hp{font-family:var(--display);font-size:14px}.op .sub{grid-column:1/3;font-size:10px;color:var(--dim)}.op .tr{grid-column:1/3;font-size:10px;color:var(--gold)}
+.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.out{opacity:.5}.op.cap{border-color:#6b2a35}.op.lost{opacity:.3;text-decoration:line-through}.op.dep .sub{color:var(--us)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.5}
+.box h3{font-family:var(--display);font-size:14px;margin:0 0 2px 0;font-weight:600}
+.pick{border-color:var(--gold)}.pick button{margin:3px 4px 0 0;text-align:left}
+.cl{font-size:11px;line-height:1.5}.cl .c{color:var(--corp);font-family:var(--display);font-size:13px}.cl .q{color:var(--warn)}.cl .d{color:var(--dim)}
+.chip{display:inline-block;margin:2px 4px 0 0;padding:2px 6px}.chip.sel{border-color:var(--gold);color:var(--gold)}
+</style>
+
+<div class="top"><h1>War Lineup</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">You command the Cell through a corp offensive of <b id="introN">6</b> nights. Corp columns (purple) march one node a night toward our districts and the Hideout; each column is a corp lineup, front row and back row. Each night you send your operatives out in squads (up to <b id="introS">4</b> each, front and back row) onto the nodes the columns will stand on or walk into. Every squad that meets a column fights a short autobattle. <b>Where</b> matters as much as <b>who</b>: rooftops sharpen the back row, streets shield the front, our own ground armors it, and squads on neighboring nodes lend each other their auras. Your people carry their wounds from night to night, turn veteran, get captured and can be rescued, and new recruits come from the districts you still hold. You only see a column's back row if a Ghost is near it or it stands by our ground: the forecast is exact only for what you know. Hold the Hideout to dawn of the last night. Score: districts held plus operatives still free.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="District map with squads and corp columns"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Night <b id="night"></b>/<span id="nights"></span></span><span>Districts <b id="dist"></b>/5</span><span>Free <b id="free"></b></span><span>Captured <b id="capd"></b></span><span>Columns <b id="cols"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div id="picks"></div>
+    <div class="ros" id="roster"></div>
+    <div class="box" id="sq"></div>
+    <div class="row"><button class="end" id="endBtn">END NIGHT (Space)</button><button id="undo">Undo (Z)</button><button id="flipB">Front/back (F)</button><button id="recallB">Recall (X)</button><button id="speed">Speed x4 (V)</button><button id="skip">Skip clash (Enter)</button></div>
+    <details open><summary>Columns (what your intel shows)</summary><div class="cl" id="colsP"></div></details>
+    <details><summary>Operatives, ground and auras</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note"><b>Deploy.</b> Click an operative (or 1-9), then a gold-ringed node: it joins the squad there (melee goes front, ranged back; F flips, X recalls). You can deploy on any node we own or one link from it (not the gates), at most <span id="mxSq"></span> squads, up to <span id="mxSz"></span> operatives each, one squad per node. A squad fights every column that stands on its node or walks into it tonight.<br>
+    <b>The night.</b> Columns act in order A, B, C... A resting column stays (a squad on its node attacks it). Otherwise a squad on the column's node hits it before it moves, then a squad on the node it walks into meets it there. Each clash is an autobattle: <b>BROKEN</b> (corp lineup wiped: the column is gone), <b>HELD</b> (both still stand after tick <span id="tkTx"></span>: the column does not move tonight), or <b>LOST</b> (your squad is wiped: every member is captured on that node and the column walks on). Corp units keep their wounds, so a weakened column can be hit again down the road. A column that walks into one of our districts takes it and rests <span id="restTx"></span> night; one that walks into the Hideout ends the war. A column whose target is taken heads for the Hideout.<br>
+    <b>The autobattle</b> (Lineup rules, by rows). Each unit acts every ⟳ ticks. Melee acts only from the front row and steps up when its front row is empty; ranged acts from either row. Hits go to the enemy front row (first in line), and to the back row only once the front is empty; Ghosts and Snipers go for the back row first. Armor takes 1 off each hit; shield soaks damage first and is gone after the clash. All hits in a tick land together, then heals.<br>
+    <b>After the night.</b> A squad still standing on a node with no column on it takes the node (it becomes ours) and frees anyone captured there. Captives not freed within <span id="capTx"></span> nights are lost. Operatives downed in a clash you broke or held are wounded: they sit out <span id="wndTx"></span> night and come back at half HP. Operatives who stayed home heal <span id="healTx"></span>. Every <span id="vetTx"></span> clashes an operative ends standing (broken or held), it becomes a veteran: pick 1 of 2 traits. Each night you may recruit 1 of 2 operatives offered by the districts you hold (each district trains one kind).<br>
+    <b>Forecast.</b> The panel and the map badges come from resolving END NIGHT on a copy of the board. Back rows you have not seen are left out of that copy, so a forecast with a <span style="color:#ffb547">?</span> is only as good as your intel. A column's back row is seen while it stands on or next to our ground (by road; the canal blocks sight across a bridge), while a Ghost or SCOUT is deployed on its node or 1 link away, and for good once you have fought it.<br>
+    <b>Keys.</b> 1-9 pick an operative, F front/back, X recall, Space END NIGHT, Z undo, R restart, Esc deselect; during playback Enter skips a clash, V changes speed.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- map (fixed; War Room's city, with ground types) ---------- */
+const NODES=[
+  {n:"North Gate",x:118,y:52,k:"gate",t:""},{n:"Corp Plaza",x:280,y:40,k:"gate",t:""},{n:"East Gate",x:446,y:52,k:"gate",t:""},
+  {n:"Arcology",x:74,y:146,k:"street",t:"roof"},{n:"Market",x:212,y:142,k:"street",t:"street"},{n:"Towers",x:350,y:146,k:"street",t:"roof"},{n:"Rail Yard",x:488,y:162,k:"street",t:"street"},
+  {n:"West Docks",x:72,y:318,k:"ours",t:"street"},{n:"Night Mkt",x:206,y:306,k:"ours",t:"street"},{n:"Old Church",x:350,y:312,k:"ours",t:"roof"},{n:"Foundry",x:488,y:322,k:"street",t:"roof"},
+  {n:"Slums",x:120,y:424,k:"ours",t:"roof"},{n:"Clinic",x:286,y:418,k:"ours",t:"street"},{n:"Substation",x:448,y:432,k:"street",t:"street"},
+  {n:"Hideout",x:276,y:512,k:"hideout",t:""}];
+const HQ=14,GATES=[0,1,2],DISTRICTS=[7,8,9,11,12];
+const LINKS=[[0,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,4],[4,5],[5,6],[3,7,1],[4,8,1],[5,9,1],[6,10,1],[7,8],[8,9],[9,10],[7,11],[8,11],[8,12],[9,12],[9,13],[10,13],[11,12],[12,13],[11,14],[12,14],[13,14]];
+const REC={7:"SAPPER",8:"GHOST",9:"ENFORCER",11:"GUNNER",12:"MEDIC",14:"HACKER"};
+const GROUND={roof:"Rooftops: your back row +#roofAtk attack.",street:"Street: your front row starts with +#streetSh shield.",own:"Our ground: your front row armor +#ownArmor."};
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"E",hp:8,atk:2,cd:3,role:"melee",tx:"Tough melee. Holds the front.",aura:"COVER: squads next door start with +#coverSh shield on their front row."},
+  GUNNER:{n:"Gunner",l:"G",hp:5,atk:2,cd:2,role:"ranged",tx:"Ranged, fires from either row.",aura:"FIRE: clashes next door get a #fireAtk-damage shot every #fireCd ticks."},
+  HACKER:{n:"Hacker",l:"H",hp:4,atk:1,cd:2,role:"ranged",delay:1,tx:"Ranged. Each hit delays the target's next action 1 tick.",aura:"HACK: the first corp Drone in its own clash and in each clash next door fights for you."},
+  GHOST:{n:"Ghost",l:"S",hp:5,atk:3,cd:3,role:"melee",assassin:true,tx:"Melee. Strikes the back row first.",aura:"SCOUT: reveals the back row of columns on its node or 1 link away (also across the canal)."},
+  MEDIC:{n:"Medic",l:"M",hp:5,atk:0,heal:2,cd:3,role:"ranged",tx:"Heals the most hurt squadmate 2.",aura:"CARE: clashes next door get a #careHeal-HP heal every #careCd ticks."},
+  SAPPER:{n:"Sapper",l:"X",hp:6,atk:2,cd:3,role:"melee",vsArmor:true,tx:"Melee. Double damage to Heavies and Drones.",aura:"MINES: in clashes next door every corp front-row unit starts #mines HP down."}};
+const CALL={ENFORCER:["Brick","Anvil","Bulwark"],GUNNER:["Vex","Flint","Rook"],HACKER:["Wire","Glitch","Byte"],GHOST:["Wisp","Shade","Moth"],MEDIC:["Patch","Suture","Halo"],SAPPER:["Fuse","Cinder","Pike"]};
+const CORP={
+  TROOPER:{n:"Trooper",l:"T",hp:4,atk:1,cd:2,role:"melee",v:1},
+  HEAVY:{n:"Heavy",l:"H",hp:8,atk:2,cd:3,role:"melee",armor:1,v:3},
+  BREACHER:{n:"Breacher",l:"B",hp:5,atk:2,cd:3,role:"melee",splash:1,v:2},
+  DRONE:{n:"Drone",l:"D",hp:2,atk:1,cd:2,role:"ranged",v:1},
+  SNIPER:{n:"Sniper",l:"S",hp:3,atk:3,cd:4,role:"ranged",assassin:true,v:2}};
+const TRAITS={TOUGH:"+2 max HP.",SHARP:"+1 attack (a Medic heals +1).",QUICK:"Acts 1 tick sooner (⟳ −1, min 1).",ARMORED:"Armor +1.",SCOUT:"Reveals back rows like a Ghost.",RALLY:"Squadmates start each clash with +2 shield."};
+const BASE={nights:6,maxSquads:3,squadMax:4,maxTicks:24,restHeal:2,woundNights:1,captiveNights:2,vetWins:2,rosterMax:10,rest:1,
+  roofAtk:1,streetSh:2,ownArmor:1,coverSh:2,fireAtk:1,fireCd:3,careHeal:1,careCd:3,mines:1,tickMs:600,
+  roster:"ENFORCER,GUNNER,GHOST,MEDIC,HACKER,SAPPER",
+  columns:"4@?>?:1,5@?>?:1,6@?>H:2,6@?>?:3,7@?>H:4"};
+const FIGHTS={easy:{},hard:{roster:"ENFORCER,GUNNER,GHOST,MEDIC,HACKER",columns:"5@?>?:1,6@?>?:1,7@?>H:2,7@?>?:3,8@?>H:3,7@?>H:4"}};
+const LEVERS=[["nights","Nights to hold","n"],["maxSquads","Squads per night","n"],["squadMax","Operatives per squad","n"],["maxTicks","Clash tick limit (then HELD)","n"],["rest","Nights a column rests after taking","n"],
+  ["restHeal","HP healed by staying home","n"],["woundNights","Nights a wounded operative sits out","n"],["captiveNights","Nights to rescue a captive","n"],["vetWins","Clashes to a veteran trait","n"],["rosterMax","Roster cap (no recruits above)","n"],
+  ["roofAtk","Rooftops: back row attack +","n"],["streetSh","Street: front row shield +","n"],["ownArmor","Our ground: front row armor +","n"],["coverSh","COVER shield (Enforcer next door)","n"],
+  ["fireAtk","FIRE damage (Gunner next door)","n"],["fireCd","FIRE every ticks","n"],["careHeal","CARE heal (Medic next door)","n"],["careCd","CARE every ticks","n"],["mines","MINES HP (Sapper next door)","n"],["tickMs","Ms per tick at x1","n"],
+  ["roster","Starting roster (KEY,KEY,...)","t"],["columns","Columns budget@gate>target:night (? = seed picks, H = Hideout; Trp/Drn 1, Brc/Snp 2, Hvy 3)","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f])));return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const NM=i=>NODES[i].n;
+function txt(t){return t.replace(/#(\w+)/g,(m,k)=>cfg[k])}
+/* ---------- engine ---------- */
+function nbrs(n){const r=[];for(const l of LINKS){if(l[0]===n)r.push(l[1]);else if(l[1]===n)r.push(l[0])}return r.sort((a,b)=>a-b)}
+const ROAD=n=>LINKS.filter(l=>!l[2]&&(l[0]===n||l[1]===n)).map(l=>l[0]===n?l[1]:l[0]);
+function bfs(src){const d=Array(NODES.length).fill(Infinity);d[src]=0;const q=[src];while(q.length){const u=q.shift();for(const v of nbrs(u))if(d[v]===Infinity){d[v]=d[u]+1;q.push(v)}}return d}
+const active=(s,c)=>c.alive&&c.arrive<=s.night;
+function tgt(s,c){return c.target!==HQ&&s.own[c.target]!=="us"?HQ:c.target}
+function planned(s,c){if(c.rest>0)return c.node;const d=bfs(tgt(s,c));if(d[c.node]===0||d[c.node]===Infinity)return c.node;return nbrs(c.node).find(v=>d[v]===d[c.node]-1)}
+function road(s,c){const out=[c.node];const d=bfs(tgt(s,c));let u=c.node;for(let k=0;k<12&&d[u]>0&&d[u]<Infinity;k++){u=nbrs(u).find(v=>d[v]===d[u]-1);out.push(u)}return out}
+function addOp(s,k){const n=s.ops.filter(o=>o.k===k).length;const d=OPS[k];const L=CALL[k];s.ops.push({id:s.uid++,k,nm:L[n%L.length]+(n>=L.length?" "+(1+Math.floor(n/L.length)):""),hp:d.hp,max:d.hp,traits:[],wins:0,st:"ok",out:0,wOn:0,cap:-1,capLeft:0,capOn:0,vet:null,vetDue:0})}
+function genLineup(s,b){const F=[],B=[];
+  while(b>0){const ok=Object.keys(CORP).filter(k=>CORP[k].v<=b&&(CORP[k].role==="melee"?F.length<3:B.length<3)&&(F.length||CORP[k].role==="melee"));if(!ok.length)break;
+    const k=ok[Math.floor(rnd(s)*ok.length)];(CORP[k].role==="melee"?F:B).push({k,hp:CORP[k].hp,max:CORP[k].hp});b-=CORP[k].v}
+  const o=(a,b)=>CORP[b.k].v-CORP[a.k].v||a.k.localeCompare(b.k);F.sort(o);B.sort(o);return{F,B}}
+function newFight(seed){const s={rng:(seed*2654435761)|0,night:1,own:NODES.map(n=>n.k==="ours"||n.k==="hideout"?"us":n.k==="gate"?"corp":"none"),cols:[],ops:[],plan:{},seq:1,offers:[],outcome:"",broken:0,uid:1};
+  cfg.roster.split(",").map(x=>x.trim().toUpperCase()).filter(k=>OPS[k]).forEach(k=>addOp(s,k));
+  cfg.columns.split(",").forEach(p=>{const m=p.trim().match(/^(\d+)@([\d?]+)>([\dH?]+):(\d+)$/);if(!m)return;
+    const gate=m[2]==="?"?GATES[Math.floor(rnd(s)*GATES.length)]:Math.min(14,+m[2]);const target=m[3]==="H"?HQ:m[3]==="?"?DISTRICTS[Math.floor(rnd(s)*DISTRICTS.length)]:Math.min(14,+m[3]);
+    const L=genLineup(s,+m[1]);const i=s.cols.length;s.cols.push({id:i,lb:"ABCDEFGH"[i]||"Z",front:L.F,back:L.B,node:gate,prev:-1,target,arrive:Math.max(1,+m[4]),rest:0,alive:true,seen:false})});
+  rollOffers(s);return s}
+const freeOps=s=>s.ops.filter(o=>o.st!=="lost"&&o.st!=="captured");
+function rollOffers(s){s.offers=[];if(freeOps(s).length>=cfg.rosterMax)return;const pool=Object.keys(REC).map(Number).filter(n=>s.own[n]==="us").map(n=>REC[n]);if(!pool.length)return;
+  for(let i=0;i<2;i++)s.offers.push(pool[Math.floor(rnd(s)*pool.length)])}
+const usable=op=>op.st==="ok"&&op.hp>0;
+function reach(s){const r=[];for(let n=0;n<NODES.length;n++){if(NODES[n].k==="gate")continue;if(s.own[n]==="us"||nbrs(n).some(m=>s.own[m]==="us"))r.push(n)}return r}
+function squads(s){const m={};for(const op of s.ops){const p=s.plan[op.id];if(!p)continue;(m[p.node]??=[]).push({op,row:p.row,seq:p.seq})}for(const k in m)m[k].sort((a,b)=>a.row-b.row||a.seq-b.seq);return m}
+const scoutOp=op=>op.k==="GHOST"||op.traits.includes("SCOUT");
+/** True when the column's back row is known: fought before, on or by road next to our ground, or a Ghost/SCOUT deployed within 1 link. */
+function visible(s,c){if(c.seen)return true;const n=c.node;if(s.own[n]==="us"||ROAD(n).some(m=>s.own[m]==="us"))return true;
+  for(const op of s.ops){const p=s.plan[op.id];if(p&&scoutOp(op)&&(p.node===n||nbrs(n).includes(p.node)))return true}return false}
+function place(s,id,node){const op=s.ops.find(o=>o.id===id);if(!op||!usable(op)||s.outcome)return false;if(!reach(s).includes(node))return false;const cur=s.plan[id];if(cur&&cur.node===node)return false;
+  const sq=squads(s);if((sq[node]||[]).filter(x=>x.op.id!==id).length>=cfg.squadMax)return false;
+  const nodes=new Set(Object.keys(sq).map(Number));if(cur&&sq[cur.node].length===1)nodes.delete(cur.node);nodes.add(node);if(nodes.size>cfg.maxSquads)return false;
+  s.plan[id]={node,row:OPS[op.k].role==="melee"?0:1,seq:s.seq++};return true}
+function flip(s,id){const p=s.plan[id];if(!p||s.outcome)return false;p.row=1-p.row;p.seq=s.seq++;return true}
+function recall(s,id){if(!s.plan[id]||s.outcome)return false;delete s.plan[id];return true}
+function recruit(s,i){const k=s.offers[i];if(!k||s.outcome)return false;addOp(s,k);s.offers=[];return true}
+function pickTrait(s,id,i){const op=s.ops.find(o=>o.id===id);if(!op||!op.vet||!op.vet[i]||s.outcome)return false;const t=op.vet[i];op.traits.push(t);if(t==="TOUGH"){op.max+=2;if(op.st==="ok")op.hp+=2}op.vet=null;rollVet(s,op);return true}
+function rollVet(s,op){if(op.vet||op.vetDue<=0||op.st==="lost")return;const pool=Object.keys(TRAITS).filter(t=>!op.traits.includes(t));if(!pool.length){op.vetDue=0;return}
+  const a=[];while(a.length<Math.min(2,pool.length)){const t=pool[Math.floor(rnd(s)*pool.length)];if(!a.includes(t))a.push(t)}op.vet=a;op.vetDue--}
+function auraAt(s,node,sq){const a={cover:0,fire:0,care:0,mines:0,hack:0,from:[]};for(const m of nbrs(node)){const g=sq[m];if(!g)continue;const got=[];
+  for(const {op} of g){const k={ENFORCER:"cover",GUNNER:"fire",MEDIC:"care",SAPPER:"mines",HACKER:"hack"}[op.k];if(k){a[k]++;got.push(k.toUpperCase())}}if(got.length)a.from.push(`${got.join("+")} from ${NM(m)}`)}return a}
+/** One clash: rows autobattle (Lineup's resolver, by rows). Pure on its inputs; returns result, frames and units. */
+function battle(us,corp,ph,hack){const U=[...us,...corp];let h=hack;
+  for(const u of corp.filter(u=>u.k==="DRONE").sort((a,b)=>a.row-b.row||a.idx-b.idx)){if(h<=0)break;u.side="hack";h--}
+  ph.forEach((p,i)=>U.push({id:"p"+i,side:"us",off:true,n:p.n,k:"PH",row:2,idx:i,hp:1,max:1,atk:p.atk||0,heal:p.heal||0,cd:p.cd,role:"ranged",armor:0,sh:0}));
+  for(const u of U)u.t=u.cd;const snap=()=>U.map(u=>({id:u.id,hp:u.hp,sh:u.sh,row:u.row}));
+  const frames=[{tick:0,u:snap(),hits:[]}];const rank={us:0,hack:1,corp:2};let tick=0,result="";
+  const pick=(u,foes)=>{for(const r of (u.assassin?[1,0]:[0,1])){const c=foes.filter(f=>f.row===r).sort((a,b)=>a.idx-b.idx);if(c.length)return c[0]}return null};
+  const strike=(u,tg,d,main,hits)=>{if(main&&u.vsArmor&&(tg.k==="HEAVY"||tg.k==="DRONE"))d*=2;d=Math.max(0,d-tg.armor);const a=Math.min(tg.sh,d);tg.sh-=a;tg.hp-=d-a;if(main&&u.delay)tg.t+=u.delay;hits.push({a:u.id,b:tg.id,d,sp:main?0:1})};
+  while(true){tick++;const alive=U.filter(u=>u.hp>0);const hits=[],heals=[];
+    for(const u of alive.slice().sort((a,b)=>rank[a.side]-rank[b.side]||a.row-b.row||a.idx-b.idx)){u.t--;if(u.t>0)continue;if(u.role==="melee"&&u.row===1){u.t=1;continue}u.t=u.cd;
+      if(u.heal){const al=alive.filter(a=>a.side==="us"&&!a.off&&a.hp>0&&a.hp<a.max).sort((a,b)=>(b.max-b.hp)-(a.max-a.hp)||a.row-b.row||a.idx-b.idx);if(al.length)heals.push([u,al[0],u.heal]);continue}
+      if(!u.atk)continue;const foes=alive.filter(f=>!f.off&&(u.side==="corp"?f.side==="us":f.side==="corp"));const tg=pick(u,foes);if(!tg)continue;strike(u,tg,u.atk,true,hits);
+      if(u.splash)for(const f of foes)if(f!==tg&&f.row===tg.row&&Math.abs(f.idx-tg.idx)===1)strike(u,f,u.splash,false,hits)}
+    for(const [m,a,v] of heals)if(a.hp>0){const g=Math.min(v,a.max-a.hp);if(g>0){a.hp+=g;hits.push({a:m.id,b:a.id,d:-g})}}
+    for(const side of ["us","corp"]){const live=U.filter(u=>u.hp>0&&u.side===side&&!u.off);if(!live.some(u=>u.row===0))for(const u of live)if(u.row===1&&u.role==="melee")u.row=0}
+    frames.push({tick,u:snap(),hits});
+    const cA=U.some(u=>u.side==="corp"&&u.hp>0),uA=U.some(u=>u.side==="us"&&!u.off&&u.hp>0);
+    if(!cA){result="broken";break}if(!uA){result="lost";break}if(tick>=cfg.maxTicks){result="held";break}}
+  return{result,tick,frames,U}}
+function clash(s,node,col,sq,ev,aura){const g=(sq[node]||[]).filter(x=>usable(x.op));if(!g.length)return null;
+  const t=NODES[node].t,owned=s.own[node]==="us";const rally=g.filter(x=>x.op.traits.includes("RALLY")).length;const us=[];let fi=0,bi=0;
+  for(const x of g){const op=x.op,d=OPS[op.k],tr=op.traits,row=x.row;
+    us.push({id:"o"+op.id,opId:op.id,side:"us",k:op.k,n:op.nm,row,idx:row?bi++:fi++,hp:op.hp,max:op.max,
+      atk:d.atk?d.atk+(tr.includes("SHARP")?1:0)+(t==="roof"&&row===1?cfg.roofAtk:0):0,heal:d.heal?d.heal+(tr.includes("SHARP")?1:0):0,
+      cd:Math.max(1,d.cd-(tr.includes("QUICK")?1:0)),role:d.role,armor:(tr.includes("ARMORED")?1:0)+(owned&&row===0?cfg.ownArmor:0),
+      sh:(row===0&&t==="street"?cfg.streetSh:0)+(row===0?aura.cover*cfg.coverSh:0)+2*(rally-(tr.includes("RALLY")?1:0)),assassin:!!d.assassin,delay:d.delay||0,vsArmor:!!d.vsArmor})}
+  if(aura.mines)for(const cu of col.front)cu.hp=Math.max(1,cu.hp-aura.mines*cfg.mines);
+  const corp=[];[col.front,col.back].forEach((arr,row)=>arr.forEach((cu,i)=>{const d=CORP[cu.k];corp.push({id:"c"+row+i,side:"corp",k:cu.k,n:d.n,row,idx:i,hp:cu.hp,max:cu.max,atk:d.atk,heal:0,cd:d.cd,role:d.role,armor:d.armor||0,sh:0,assassin:!!d.assassin,delay:0,splash:d.splash||0})}));
+  const hack=g.filter(x=>x.op.k==="HACKER").length+aura.hack;const ph=[];
+  for(let i=0;i<aura.fire;i++)ph.push({atk:cfg.fireAtk,cd:cfg.fireCd,n:"FIRE"});for(let i=0;i<aura.care;i++)ph.push({heal:cfg.careHeal,cd:cfg.careCd,n:"CARE"});
+  const hid=!!col.hid;const res=battle(us,corp,ph,hack);
+  for(const u of us){const op=s.ops.find(o=>o.id===u.opId);op.hp=Math.max(0,Math.min(op.max,u.hp))}
+  const F=[],B=[];for(const u of corp)if(u.hp>0)(u.row===0?F:B).push({k:u.k,hp:u.hp,max:u.max});col.front=F;col.back=B;col.seen=true;
+  const r=res.result;if(r==="broken"){col.alive=false;s.broken++}
+  const names=[];
+  for(const u of us){const op=s.ops.find(o=>o.id===u.opId);
+    if(r==="lost"){op.st="captured";op.cap=node;op.capLeft=cfg.captiveNights;op.capOn=s.night;op.hp=0}
+    else if(u.hp<=0){op.st="wounded";op.wOn=s.night;op.out=cfg.woundNights;op.hp=0;names.push(op.nm)}
+    else{op.wins++;if(op.wins%cfg.vetWins===0)op.vetDue++}}
+  const sqn=g.map(x=>x.op.nm).join(", ");const q=hid?" ?":"";
+  ev.clashes.push({node,col:col.id,lb:col.lb,res,hid,ph:ph.map(p=>p.n),aura:aura.from,terr:t,owned,night:s.night});
+  if(r==="broken")ev.lines.push(["g",`${NM(node)}: ${sqn} BREAK column ${col.lb} (tick ${res.tick})${names.length?`; wounded: ${names.join(", ")}`:""}${q}`]);
+  else if(r==="held")ev.lines.push(["s",`${NM(node)}: ${sqn} HOLD column ${col.lb} (${F.length+B.length} left)${names.length?`; wounded: ${names.join(", ")}`:""}${q}`]);
+  else ev.lines.push(["n",`${NM(node)}: ${sqn} LOST to column ${col.lb} (tick ${res.tick}): captured${q}`]);
+  return r}
+/** Resolves one night on s (mutating it). Returns lines, clashes (with frames) and column moves. */
+function resolveNight(s){const ev={lines:[],clashes:[],moves:[],taken:[],libs:[]};if(s.outcome)return ev;const L=(k,t)=>ev.lines.push([k,t]);
+  const sq=squads(s);const auras={};for(const n in sq)auras[n]=auraAt(s,+n,sq);const deployed=new Set(Object.keys(s.plan).map(Number));
+  for(const c of s.cols)if(active(s,c)&&visible(s,c))c.seen=true;
+  const fight=(n,col)=>sq[n]?clash(s,n,col,sq,ev,auras[n]):null;
+  for(const col of s.cols){if(!active(s,col))continue;const from=col.node;
+    if(col.rest>0){col.rest--;const r=fight(from,col);ev.moves.push({col:col.id,from,to:from,why:"rests"});if(r!=="broken")L("d",`column ${col.lb} rests at ${NM(from)}`);continue}
+    let r=fight(from,col);if(r==="broken")continue;if(r==="held"){ev.moves.push({col:col.id,from,to:from,why:"held"});continue}
+    col.target=tgt(s,col);const to=planned(s,col);if(to===from){ev.moves.push({col:col.id,from,to,why:"no road"});continue}
+    r=fight(to,col);if(r==="broken")continue;if(r==="held"){ev.moves.push({col:col.id,from,to:from,why:"held",want:to});continue}
+    col.prev=from;col.node=to;ev.moves.push({col:col.id,from,to,why:""});L("c",`column ${col.lb} ${NM(from)} → ${NM(to)}`);
+    if(s.own[to]==="us"){s.own[to]="corp";ev.taken.push(to);if(to===HQ){s.outcome="lost";L("n",`column ${col.lb} takes the HIDEOUT`);break}col.rest=cfg.rest;L("n",`column ${col.lb} takes ${NM(to)}`)}}
+  for(const n in sq){const node=+n;if(!sq[n].some(x=>usable(x.op)))continue;if(s.cols.some(c=>active(s,c)&&c.node===node))continue;
+    if(NODES[node].k!=="gate"&&s.own[node]!=="us"){s.own[node]="us";ev.libs.push(node);L("g",`${NM(node)} is ours`)}
+    for(const op of s.ops)if(op.st==="captured"&&op.cap===node){op.st="wounded";op.wOn=s.night;op.out=cfg.woundNights;op.hp=0;L("g",`${op.nm} is rescued at ${NM(node)}`)}}
+  for(const op of s.ops){
+    if(op.st==="captured"&&op.capOn<s.night){op.capLeft--;if(op.capLeft<=0){op.st="lost";L("n",`${op.nm} is shipped to a corp black site: lost`)}}
+    else if(op.st==="wounded"&&op.wOn<s.night){op.out--;if(op.out<=0){op.st="ok";op.hp=Math.max(op.hp,Math.ceil(op.max/2))}}
+    else if(op.st==="ok"&&!deployed.has(op.id))op.hp=Math.min(op.max,op.hp+cfg.restHeal)}
+  for(const op of s.ops)rollVet(s,op);
+  s.plan={};s.night++;
+  if(!s.outcome){if(s.cols.every(c=>!c.alive))s.outcome="won";else if(s.night>cfg.nights)s.outcome="won"}
+  if(!s.outcome)rollOffers(s);else s.offers=[];return ev}
+const endNight=s=>resolveNight(s);
+/** END NIGHT on a copy with unseen back rows removed: what your intel says will happen. */
+function forecast(s){const f=clone(s);let hidden=0;for(const c of f.cols){if(!active(f,c))continue;if(!visible(s,c)){hidden+=c.back.length;c.back=[];c.hid=true}}const ev=resolveNight(f);return{f,ev,hidden}}
+const held=s=>DISTRICTS.filter(i=>s.own[i]==="us").length;
+const score=s=>held(s)+freeOps(s).length;
+/* ---------- UI ---------- */
+let S=null,undo=[],selOp=-1,selNode=-1,log=[],PB=null,speed=4,pbTimer=0;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){stopPB();S=newFight(+$("seed").value||1);undo=[];selOp=-1;selNode=HQ;log=["Night 1. The columns gather at the gates."];render()}
+const opById=id=>S.ops.find(o=>o.id===id);
+const colTxt=(s,c,vis)=>`${c.front.map(u=>CORP[u.k].l).join("")}|${vis?c.back.map(u=>CORP[u.k].l).join("")||"-":"?".repeat(c.back.length)}`;
+function render(){const F=S.outcome?null:forecast(S);const ev=F?F.ev:{moves:[],clashes:[],taken:[],libs:[]};const o=[];const sq=squads(S);const rc=selOp>=0&&usable(opById(selOp))?reach(S):[];
+  o.push(`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c792ea"/></marker></defs>`);
+  o.push(`<path d="M0,236 C110,256 190,214 290,238 S460,258 560,230" fill="none" stroke="#0f2b3c" stroke-width="30"/><text x="420" y="270" text-anchor="middle" font-size="10" fill="#2f5f7a" font-family="Oxanium" letter-spacing="3">CANAL</text><text x="140" y="206" text-anchor="middle" font-size="10" fill="#5a4670" font-family="Oxanium" letter-spacing="2">CORP SIDE</text><text x="140" y="276" text-anchor="middle" font-size="10" fill="#1f6a62" font-family="Oxanium" letter-spacing="2">OUR SIDE</text>`);
+  for(const l of LINKS){const A=NODES[l[0]],B=NODES[l[1]];if(l[2]){o.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#566577" stroke-width="7"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#0d1117" stroke-width="3"/>`)}else o.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2c3644" stroke-width="2"/>`);
+    if(sq[l[0]]&&sq[l[1]])o.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#36d6c3" stroke-width="3" stroke-dasharray="3 5" opacity=".9"/>`)}
+  for(const c of S.cols){if(!active(S,c))continue;const r=road(S,c);if(r.length>1)o.push(`<polyline points="${r.map(i=>NODES[i].x+","+NODES[i].y).join(" ")}" fill="none" stroke="#8a5fb0" stroke-width="1.5" stroke-dasharray="2 5" opacity=".7"/>`)}
+  for(const m of ev.moves){const to=m.to!==m.from?m.to:m.want;if(to==null)continue;const A=NODES[m.from],B=NODES[to];const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy);
+    o.push(`<line x1="${A.x+dx/l*20}" y1="${A.y+dy/l*20}" x2="${B.x-dx/l*(m.want!=null?44:24)}" y2="${B.y-dy/l*(m.want!=null?44:24)}" stroke="#c792ea" stroke-width="3" ${m.want!=null?'stroke-dasharray="4 3"':""} marker-end="url(#ah)"/>`)}
+  NODES.forEach((n,i)=>{const ow=S.own[i],isHQ=i===HQ,r=isHQ?21:16,lit=rc.includes(i),sel=i===selNode;
+    o.push(`<circle data-node="${i}" cx="${n.x}" cy="${n.y}" r="${r}" fill="${ow==="us"?"#123c39":ow==="corp"?"#24162f":"#161c25"}" stroke="${lit?"#ffe066":sel?"#e8eef5":ow==="us"?"#36d6c3":ow==="corp"?"#6b4a86":"#465262"}" stroke-width="${lit?3:sel?2.5:1.5}" style="cursor:pointer"/>`);
+    if(ev.taken.includes(i))o.push(`<circle cx="${n.x}" cy="${n.y}" r="${r+5}" fill="none" stroke="#ff5d6c" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`);
+    if(ev.libs.includes(i))o.push(`<circle cx="${n.x}" cy="${n.y}" r="${r+5}" fill="none" stroke="#7ee787" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`);
+    o.push(`<text x="${n.x}" y="${n.y+4}" text-anchor="middle" font-size="${isHQ?11:12}" font-weight="600" fill="${ow==="us"?"#36d6c3":ow==="corp"?"#c792ea":"#7d8b9c"}" pointer-events="none">${isHQ?"HQ":n.t==="roof"?"▲":n.t==="street"?"═":"◆"}</text>`);
+    o.push(`<text x="${n.x}" y="${n.y+r+11}" text-anchor="middle" font-family="Oxanium" font-size="10" fill="#9aa7b6" pointer-events="none">${n.n}${REC[i]&&ow==="us"?` <tspan fill="#5f8f88">+${OPS[REC[i]].l}</tspan>`:""}</text>`);
+    const cap=S.ops.filter(op=>op.st==="captured"&&op.cap===i);if(cap.length)o.push(`<rect x="${n.x-56}" y="${n.y-8}" width="36" height="15" rx="3" fill="#3a1720" stroke="#ff5d6c"/><text x="${n.x-38}" y="${n.y+3}" text-anchor="middle" font-size="10" font-weight="600" fill="#ff8f9a" pointer-events="none">⛓${cap.length} ${Math.min(...cap.map(c=>c.capLeft))}n</text>`);
+    o.push(`<title>${n.n}: ${n.t==="roof"?"rooftops":n.t==="street"?"street":n.k==="gate"?"corp gate":"Hideout"}, ${ow==="us"?"ours":ow==="corp"?"corp":"contested"}${REC[i]?`; trains ${OPS[REC[i]].n}s while ours`:""}</title>`)});
+  // columns
+  const kc={},fc={};
+  for(const c of S.cols){if(!c.alive)continue;const a=active(S,c);const vis=visible(S,c);const tx=c.lb+" "+colTxt(S,c,vis);const w=Math.max(40,tx.length*7.4+8);let x,y;
+    if(a){const k=kc[c.node]=(kc[c.node]??-1)+1;const many=S.cols.filter(q=>active(S,q)&&q.node===c.node).length>1;x=NODES[c.node].x+(many?(k%2?1:-1)*(w/2+3):0);y=NODES[c.node].y-30-Math.floor(k/2)*20}else{const k=fc[c.node]=(fc[c.node]??-1)+1;if(k>=2)continue;x=NODES[c.node].x+(k%2?1:-1)*58;y=NODES[c.node].y+(k>1?20:0)}
+    const cl=ev.clashes.filter(q=>q.col===c.id);const last=cl[cl.length-1];
+    o.push(`<rect data-col="${c.id}" x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="3" fill="${a?"#3a1d4a":"#1a1322"}" stroke="${vis?"#c792ea":"#ffb547"}" stroke-width="1.2" ${a?"":'stroke-dasharray="3 3"'}/>`);
+    o.push(`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="11" fill="#e6c8ff" pointer-events="none">${tx}${a?"":` N${c.arrive}`}</text>`);
+    if(a&&c.rest)o.push(`<text x="${x}" y="${y-12}" text-anchor="middle" font-size="9" fill="#9a86b0" pointer-events="none">rests</text>`);
+    if(last&&last.res.result==="broken")o.push(`<text x="${x+w/2+3}" y="${y+4}" font-size="11" font-weight="700" fill="#7ee787" pointer-events="none">✕${last.hid?"?":""}</text>`);
+    o.push(`<title>Column ${c.lb}${a?` at ${NM(c.node)}, heading for ${NM(tgt(S,c))}`:`, arrives night ${c.arrive} at ${NM(c.node)}`}. Front: ${c.front.map(u=>`${CORP[u.k].n} ${u.hp}/${u.max}`).join(", ")}. Back: ${vis?c.back.map(u=>`${CORP[u.k].n} ${u.hp}/${u.max}`).join(", ")||"none":c.back.length+" unseen"}.</title>`)}
+  // squads
+  for(const n in sq){const node=+n,N=NODES[node];const g=sq[n];const f=g.filter(x=>x.row===0).map(x=>OPS[x.op.k].l).join(""),b=g.filter(x=>x.row===1).map(x=>OPS[x.op.k].l).join("");const tx=`${f||"-"}|${b||"-"}`;const w=tx.length*7.6+12;const y=N.y+(node===HQ?36:30)+8;
+    const cl=ev.clashes.filter(q=>q.node===node);
+    o.push(`<rect data-node="${node}" x="${N.x-w/2}" y="${y-9}" width="${w}" height="18" rx="4" fill="#0f2f2c" stroke="${node===selNode?"#ffe066":"#36d6c3"}" stroke-width="${node===selNode?2.2:1.2}" style="cursor:pointer"/><text x="${N.x}" y="${y+4}" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="11" fill="#bff5ee" pointer-events="none">${tx}</text>`);
+    if(cl.length){const bd=cl.map(q=>({broken:"✓",held:"=",lost:"✕"}[q.res.result]+q.lb+(q.hid?"?":""))).join(" ");const bad=cl.some(q=>q.res.result==="lost");const qq=cl.some(q=>q.hid);
+      o.push(`<text x="${N.x+w/2+4}" y="${y+4}" font-size="11" font-weight="700" fill="${bad?"#ff5d6c":qq?"#ffb547":"#7ee787"}" stroke="#0a0e13" stroke-width="3" paint-order="stroke" pointer-events="none">${bd}</text>`)}}
+  if(PB)drawPB(o);
+  $("map").innerHTML=o.join("");
+  // side
+  $("night").textContent=Math.min(S.night,cfg.nights);$("nights").textContent=cfg.nights;$("dist").textContent=held(S);$("free").textContent=freeOps(S).length;$("capd").textContent=S.ops.filter(o=>o.st==="captured").length;
+  $("cols").textContent=S.cols.filter(c=>active(S,c)).length+(S.cols.some(c=>c.alive&&!active(S,c))?` +${S.cols.filter(c=>c.alive&&!active(S,c)).length}`:"");
+  if(F){const fo=F.f.outcome==="lost"?' <span class="n">THE HIDEOUT FALLS</span>':F.f.outcome==="won"?' <span class="g">THE OFFENSIVE IS OVER</span>':"";
+    $("fc").innerHTML=`<b>END NIGHT ${S.night}:</b> districts ${held(S)} → ${held(F.f)}, free ${freeOps(S).length} → ${freeOps(F.f).length}${fo}<br>`+(F.hidden?`<span class="q">? ${F.hidden} unseen back-row unit${F.hidden>1?"s":""} left out: clashes marked ? may go worse.</span><br>`:`<span class="d">Exact: every column on the board is seen.</span><br>`)+ev.lines.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>")}else $("fc").innerHTML="";
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?`The Hideout held. Score ${score(S)}: ${held(S)} districts + ${freeOps(S).length} operatives free; ${S.broken}/${S.cols.length} columns broken.`:`The Hideout fell on night ${S.night-1}.`} R restarts.</div>`:"";
+  // picks
+  const pk=$("picks");pk.innerHTML="";if(!S.outcome&&!PB){
+    if(S.offers.length){const b=el("div","box pick");b.append(el("h3","","Recruit 1 of 2 (from the districts you hold)"));S.offers.forEach((k,i)=>{const d=OPS[k];const bt=el("button","",`${d.n} ♥${d.hp}: ${d.tx}`);bt.onclick=()=>act(()=>recruit(S,i));b.append(bt)});b.append(el("div","note","Optional. A recruit can deploy tonight."));pk.append(b)}
+    for(const op of S.ops)if(op.vet){const b=el("div","box pick");b.append(el("h3","",`${op.nm} is a veteran: pick a trait`));op.vet.forEach((t,i)=>{const bt=el("button","",`${t}: ${TRAITS[t]}`);bt.onclick=()=>act(()=>pickTrait(S,op.id,i));b.append(bt)});pk.append(b)}}
+  // roster
+  const ro=$("roster");ro.innerHTML="";S.ops.forEach((op,i)=>{const p=S.plan[op.id];const cls=op.st==="lost"?" lost":op.st==="captured"?" cap":op.st==="wounded"?" out":p?" dep":"";
+    const b=el("button","op"+cls+(op.id===selOp?" sel":""));const sub=op.st==="lost"?"lost":op.st==="captured"?`captured at ${NM(op.cap)}: ${op.capLeft} night${op.capLeft>1?"s":""} to rescue`:op.st==="wounded"?`wounded, back after ${op.out>1?op.out+" nights":"tonight"}`:p?`${NM(p.node)}, ${p.row?"back":"front"}`:`home: +${cfg.restHeal} HP tonight`;
+    b.innerHTML=`<span class="nm">${i<9?i+1+" ":""}${op.nm}</span><span class="hp">${op.st==="lost"?"":`♥${op.hp}/${op.max}`}</span><span class="sub">${OPS[op.k].n} · ${sub}</span>${op.traits.length||op.wins?`<span class="tr">${op.traits.join(" ")}${op.wins?` · ${op.wins} win${op.wins>1?"s":""}`:""}</span>`:""}`;
+    b.title=`${OPS[op.k].tx} ${txt(OPS[op.k].aura)}`;b.onclick=()=>{if(PB)return;selOp=op.id===selOp?-1:op.id;if(p)selNode=p.node;render()};ro.append(b)});
+  // squad panel
+  drawSq(sq,ev);
+  // columns panel
+  $("colsP").innerHTML=S.cols.filter(c=>c.alive).map(c=>{const a=active(S,c),vis=visible(S,c);
+    return `<span class="c">${c.lb}</span> ${a?`at ${NM(c.node)}${c.rest?" (resting)":""} → ${NM(tgt(S,c))}`:`night ${c.arrive} at ${NM(c.node)} → ${NM(c.target)}`}<br>&nbsp; front: ${c.front.map(u=>`${CORP[u.k].n} ${u.hp}/${u.max}`).join(", ")}<br>&nbsp; back: ${vis?(c.back.map(u=>`${CORP[u.k].n} ${u.hp}/${u.max}`).join(", ")||"none"):`<span class="q">${c.back.length} unseen</span>`}`}).join("<br>")+(S.broken?`<br><span class="d">${S.broken} broken.</span>`:"");
+  const sel=selOp>=0?opById(selOp):null;
+  $("hint").textContent=S.outcome||PB?"":sel?(usable(sel)?`${sel.nm}: click a gold-ringed node${S.plan[sel.id]?", F flips row, X recalls":""}.`:`${sel.nm} can't deploy tonight.`):"Pick an operative (1-9), then a node. Space ends the night.";
+  $("endBtn").disabled=!!S.outcome||!!PB;$("undo").disabled=!undo.length||!!PB;$("flipB").disabled=!sel||!S.plan[sel.id]||!!PB;$("recallB").disabled=!sel||!S.plan[sel.id]||!!PB;$("skip").disabled=!PB;$("speed").textContent=`Speed x${speed} (V)`;
+  $("log").textContent=log.join("\n")}
+function drawSq(sq,ev){const b=$("sq");const n=selNode;if(n<0){b.innerHTML="";return}const N=NODES[n];const g=sq[n]||[];const own=S.own[n]==="us";
+  const mods=[];if(N.t)mods.push(txt(GROUND[N.t]));if(own)mods.push(txt(GROUND.own));const au=auraAt(S,n,sq);
+  let h=`<h3>${N.n}${n===HQ?" (Hideout)":""}</h3><span class="d" style="color:var(--dim)">${N.k==="gate"?"Corp gate: no deploying here. ":""}${own?"Ours":S.own[n]==="corp"?"Corp held":"Contested"}${REC[n]?` · trains ${OPS[REC[n]].n}s while ours`:""}. ${mods.join(" ")}${au.from.length?` Auras: ${au.from.join("; ")}.`:""}</span><br>`;
+  if(g.length){for(const r of [0,1]){h+=`<b>${r?"Back":"Front"}:</b> `;const rr=g.filter(x=>x.row===r);h+=rr.length?rr.map(x=>`<button class="chip${x.op.id===selOp?" sel":""}" data-op="${x.op.id}">${x.op.nm} ${OPS[x.op.k].l} ♥${x.op.hp}</button>`).join(""):"<span style='color:var(--dim)'>empty</span>";h+="<br>"}
+    const cl=ev.clashes.filter(q=>q.node===n);h+=cl.length?cl.map(q=>`Forecast vs ${q.lb}: <b style="color:${q.res.result==="lost"?"#ff5d6c":q.hid?"#ffb547":"#7ee787"}">${q.res.result.toUpperCase()}</b> on tick ${q.res.tick}${q.hid?" (back row unseen)":""}`).join("<br>"):`<span style="color:var(--dim)">No column meets this squad tonight${Object.keys(sq).some(m=>nbrs(n).includes(+m))?"; it still lends its auras next door":""}.</span>`}
+  else h+=`<span style="color:var(--dim)">No squad here.</span>`;
+  b.innerHTML=h;b.querySelectorAll("[data-op]").forEach(e=>e.onclick=()=>{selOp=+e.dataset.op;render()})}
+/* ---------- playback ---------- */
+function drawPB(o){const cl=PB.ev.clashes[PB.ci];const fr=cl.res.frames[PB.fi];const M={};for(const q of fr.u)M[q.id]=q;const U=cl.res.U;
+  o.push(`<rect x="12" y="60" width="536" height="440" rx="8" fill="#0b0f15" stroke="#ffe066" stroke-width="1.5" opacity=".97"/>`);
+  o.push(`<text x="280" y="84" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="16" fill="#ffe066">Night ${cl.night} · ${NM(cl.node)} · column ${cl.lb} · clash ${PB.ci+1}/${PB.ev.clashes.length}</text>`);
+  o.push(`<text x="280" y="102" text-anchor="middle" font-size="10.5" fill="#7d8b9c">${[cl.terr==="roof"?"rooftops":cl.terr==="street"?"street":"",cl.owned?"our ground":"",...cl.aura].filter(Boolean).join(" · ")||"no ground bonus"} · tick ${fr.tick}/${cfg.maxTicks}</text>`);
+  const RY={corp1:112,corp0:186,us0:290,us1:364};const W=112,H=58;
+  const pos=u=>{const q=M[u.id];const side=u.side==="corp"||u.side==="hack"?"corp":"us";const row=q.row;const peers=U.filter(v=>!v.off&&(v.side==="corp"||v.side==="hack"?"corp":"us")===side&&M[v.id].row===row).sort((a,b)=>a.idx-b.idx||a.id.localeCompare(b.id));
+    const i=peers.indexOf(u),n=peers.length;return[280+(i-(n-1)/2)*(W+8)-W/2,RY[side+row]]};
+  o.push(`<line x1="24" y1="${RY.corp0+H+23}" x2="536" y2="${RY.corp0+H+23}" stroke="#ffb547" stroke-dasharray="6 5"/><text x="30" y="${RY.corp1-4}" font-size="9.5" fill="#7d8b9c">CORP BACK</text><text x="30" y="${RY.us1+H+12}" font-size="9.5" fill="#7d8b9c">YOUR BACK</text>`);
+  const P={};for(const u of U){if(u.off)continue;const [x,y]=pos(u);P[u.id]=[x+W/2,y+H/2];const q=M[u.id];const us=u.side==="us",hk=u.side==="hack";const c=us||hk?"#36d6c3":"#c792ea";const dn=q.hp<=0;
+    o.push(`<g opacity="${dn?.3:1}"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="5" fill="${us?"#10292a":hk?"#123c39":"#21152b"}" stroke="${c}"/><text x="${x+6}" y="${y+16}" font-family="Oxanium" font-weight="700" font-size="13" fill="${c}">${u.n}</text>`);
+    o.push(`<text x="${x+6}" y="${y+31}" font-size="9.5" fill="#ffb547">${hk?"HACKED: yours":us?OPS[u.k].n:CORP[u.k].role}${u.armor?" · armor "+u.armor:""}</text><text x="${x+6}" y="${y+46}" font-size="11" font-weight="600" fill="#d9e2ec">♥${Math.max(0,q.hp)}/${u.max}${q.sh>0?` +${q.sh}sh`:""} ${u.atk?"dmg"+u.atk:""}${u.heal?"heal"+u.heal:""} ⟳${u.cd}</text>`);
+    o.push(`<rect x="${x+6}" y="${y+50}" width="${W-12}" height="4" rx="2" fill="#263040"/><rect x="${x+6}" y="${y+50}" width="${((W-12)*Math.max(0,q.hp)/u.max).toFixed(1)}" height="4" rx="2" fill="${us?"#36d6c3":"#ff5d6c"}"/></g>`)}
+  const phs=U.filter(u=>u.off);phs.forEach((u,i)=>{P[u.id]=[40+i*70,446];o.push(`<text x="${40+i*70}" y="450" font-size="10.5" font-weight="600" fill="#36d6c3">${u.n}${u.atk?` ${u.atk}dmg`:` +${u.heal}`}/⟳${u.cd}</text>`)});
+  const cnt={};for(const h of fr.hits){const a=P[h.a],b=P[h.b];if(!a||!b)continue;const k=cnt[h.b]=(cnt[h.b]||0)+1;const ua=U.find(q=>q.id===h.a);const c=h.d<0?"#7ee787":ua.side==="corp"?"#ff5d6c":"#36d6c3";
+    if(!h.sp)o.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="2" opacity=".6"/>`);o.push(`<text x="${b[0]+(h.sp?24:0)}" y="${b[1]-6-k*14+14}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="16" fill="${c}" stroke="#0a0e13" stroke-width="3" paint-order="stroke">${h.d<0?"+"+(-h.d):h.d===0?"blocked":"−"+h.d}</text>`)}
+  if(PB.fi>=cl.res.frames.length-1){const r=cl.res.result;o.push(`<text x="280" y="480" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${r==="lost"?"#ff5d6c":r==="held"?"#ffe066":"#7ee787"}">${r==="broken"?`COLUMN ${cl.lb} BROKEN`:r==="held"?`HELD: column ${cl.lb} stalls tonight`:`SQUAD LOST: captured at ${NM(cl.node)}`} · Enter next</text>`)}}
+function stopPB(){if(pbTimer)clearTimeout(pbTimer);pbTimer=0;PB=null}
+function stepPB(){pbTimer=0;if(!PB)return;const cl=PB.ev.clashes[PB.ci];if(PB.fi<cl.res.frames.length-1){PB.fi++;render();pbTimer=setTimeout(stepPB,PB.fi>=cl.res.frames.length-1?1200:cfg.tickMs/speed)}else nextClash()}
+function nextClash(){if(!PB)return;if(pbTimer)clearTimeout(pbTimer);pbTimer=0;if(PB.ci<PB.ev.clashes.length-1){PB.ci++;PB.fi=0;render();pbTimer=setTimeout(stepPB,cfg.tickMs/speed)}else{PB=null;render()}}
+function doEnd(){if(S.outcome||PB)return;const n=S.night;const ev=endNight(S);undo=[];selOp=-1;log.unshift(`Night ${n}: `+ev.lines.map(x=>x[1]).join("; ")+".");if(ev.clashes.length){PB={ev,ci:0,fi:0};pbTimer=setTimeout(stepPB,cfg.tickMs/speed)}render()}
+/* ---------- input ---------- */
+$("map").addEventListener("click",e=>{if(PB||S.outcome)return;const nd=e.target.closest("[data-node]");if(!nd)return;const n=+nd.dataset.node;
+  if(selOp>=0&&usable(opById(selOp))&&reach(S).includes(n)&&!(S.plan[selOp]&&S.plan[selOp].node===n)){const id=selOp;if(act(()=>place(S,id,n))){selNode=n;selOp=-1;render()}else{$("hint").textContent=`Can't: ${(squads(S)[n]||[]).length>=cfg.squadMax?"that squad is full":"at most "+cfg.maxSquads+" squads"}.`}return}
+  selNode=n;render()});
+$("endBtn").onclick=doEnd;$("undo").onclick=()=>{if(!PB&&undo.length){S=undo.pop();render()}};
+$("flipB").onclick=()=>{if(selOp>=0&&!PB){const id=selOp;act(()=>flip(S,id))}};$("recallB").onclick=()=>{if(selOp>=0&&!PB){const id=selOp;act(()=>recall(S,id))}};
+$("speed").onclick=()=>{speed=speed===4?1:speed===1?8:4;render()};$("skip").onclick=nextClash;
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();legend();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t"){i.style.width="100%";lb.style.flexDirection="column";lb.style.alignItems="stretch";lb.style.gridColumn="1/-1"}lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.nights=Math.max(1,cfg.nights);cfg.maxSquads=Math.max(1,cfg.maxSquads);cfg.squadMax=Math.max(1,cfg.squadMax);cfg.maxTicks=Math.max(1,cfg.maxTicks);cfg.vetWins=Math.max(1,cfg.vetWins);cfg.fireCd=Math.max(1,cfg.fireCd);cfg.careCd=Math.max(1,cfg.careCd);legend();start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,d] of Object.entries(OPS)){b.append(el("b","",`${d.l} ${d.n}`));b.append(el("span","",`♥${d.hp} ${d.atk?"dmg"+d.atk:"heal"+d.heal} ⟳${d.cd}. ${d.tx} Next door: ${txt(d.aura)}`))}
+  for(const [k,d] of Object.entries(CORP)){b.append(el("b","",`${d.l} ${d.n}`));b.append(el("span","",`corp ${d.role}, ♥${d.hp} dmg${d.atk} ⟳${d.cd}${d.armor?", armor "+d.armor:""}${d.splash?", splash "+d.splash:""}${d.assassin?", back row first":""}`))}
+  b.append(el("b","","▲ Rooftops"));b.append(el("span","",txt(GROUND.roof)));b.append(el("b","","═ Street"));b.append(el("span","",txt(GROUND.street)));b.append(el("b","","Ours (teal)"));b.append(el("span","",txt(GROUND.own)+" Districts also train recruits (+letter under the name)."));
+  for(const [k,t] of Object.entries(TRAITS)){b.append(el("b","",k));b.append(el("span","","Veteran trait: "+t))}
+  $("introN").textContent=cfg.nights;$("introS").textContent=cfg.squadMax;$("mxSq").textContent=cfg.maxSquads;$("mxSz").textContent=cfg.squadMax;$("tkTx").textContent=cfg.maxTicks;$("restTx").textContent=cfg.rest;$("capTx").textContent=cfg.captiveNights;$("wndTx").textContent=cfg.woundNights;$("healTx").textContent=cfg.restHeal;$("vetTx").textContent=cfg.vetWins}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(PB){if(k==="enter"||k===" "){e.preventDefault();nextClash()}else if(k==="v")$("speed").click();return}
+  if(k===" "){e.preventDefault();doEnd()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="f")$("flipB").click();else if(k==="x")$("recallB").click();else if(k==="v")$("speed").click();
+  else if(k==="escape"){selOp=-1;render()}else if(/^[1-9]$/.test(k)){const op=S.ops[+k-1];if(op){selOp=op.id;if(S.plan[op.id])selNode=S.plan[op.id].node;render()}}});
+cfg=mk("easy");legend();buildLevers();start();
+window.WLN={get S(){return S},newFight,place,flip,recall,recruit,pickTrait,resolveNight,endNight,forecast,battle,clone,reach,visible,squads,held,score,freeOps,usable,active,planned,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,OPS,CORP,NODES,LINKS,TRAITS};
+</script>

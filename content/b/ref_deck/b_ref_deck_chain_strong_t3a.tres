@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "CHAIN"
+band = "STRONG"
+cell = "t3a"
+class_id = "GUNNER"
+strength_row = 5
+boss = false
+deck = PackedStringArray("BREACH+", "BREACH+", "BREACH+", "DAISY CHAIN+", "DAISY CHAIN+", "DOMINO++", "FOLLOW-UP+", "FOLLOW-UP++", "LOCK-ON+", "MOMENTUM+", "OPPORTUNIST+", "OPPORTUNIST+", "RAMPAGE++", "RICOCHET++", "SALVO+", "SNOWBALL+", "WARPATH+")
+deck_size = 17
+implants = PackedStringArray("CHAINRX", "HOTSTREAK", "HAIRTRIGGER", "HEATSINK", "FAILSAFE", "MOMCELL", "HOLLOWPOINT", "PLATED")
+id = &"b_ref_deck_chain_strong_t3a"
+proto_id = "CHAIN/STRONG/t3a"

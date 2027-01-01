@@ -49,30 +49,42 @@ static func build(cfg: CityConfig, d: CityDistrict, seed: int) -> CityTraffic:
 ## "line": int, "a": Vector2, "b": Vector2 (lot points along the line's centre),
 ## "traffic": mean traffic}.
 static func avenue_lines(d: CityDistrict) -> Array[Dictionary]:
-	var acc := {}
+	var valid := valid_street_lots(d.streets)
+	var lots := {}
+	var crossings := {}
+	for sx in d.streets:
+		if sx["along_i"] and sx["along_j"]:
+			crossings[sx["lot"]] = true
 	for s in d.streets:
-		if s["along_i"] == s["along_j"]:
+		if s["along_i"] == s["along_j"] or not valid.has(s["lot"]):
 			continue
 		var l: Vector2i = s["lot"]
 		var axis := 0 if s["along_i"] else 1
-		var line := l.x if axis == 0 else l.y
-		var along := l.y if axis == 0 else l.x
-		var key := Vector2i(axis, line)
-		if not acc.has(key):
-			acc[key] = {"axis": axis, "line": line, "lo": along, "hi": along, "sum": 0.0, "n": 0}
-		var e: Dictionary = acc[key]
-		e["lo"] = mini(e["lo"], along)
-		e["hi"] = maxi(e["hi"], along)
-		e["sum"] = float(e["sum"]) + float(s["traffic"])
-		e["n"] = int(e["n"]) + 1
+		var key := Vector2i(axis, l.x if axis == 0 else l.y)
+		if not lots.has(key):
+			lots[key] = {}
+		(lots[key] as Dictionary)[l.y if axis == 0 else l.x] = float(s["traffic"])
 	var out: Array[Dictionary] = []
-	for key: Vector2i in acc:
-		var e: Dictionary = acc[key]
-		var c := float(e["line"]) + 0.5
-		var a := Vector2(c, e["lo"]) if e["axis"] == 0 else Vector2(e["lo"], c)
-		var b := Vector2(c, int(e["hi"]) + 1) if e["axis"] == 0 else Vector2(int(e["hi"]) + 1, c)
-		out.append({"axis": e["axis"], "line": e["line"], "a": a, "b": b, "traffic": float(e["sum"]) / int(e["n"]),
-			"n": e["n"]})
+	for key: Vector2i in lots:
+		var dd: Dictionary = lots[key]
+		var al: Array = dd.keys()
+		al.sort_custom(func(a: int, b: int) -> bool: return a < b)  # lot coordinates (not ids)
+		# Round 37 (rule 19): a line is split wherever its street lots are not consecutive, and only street lots with at least 2 street neighbours carry cars.
+		var i := 0
+		while i < al.size():
+			var j := i
+			while j + 1 < al.size() and (int(al[j + 1]) == int(al[j]) + 1 or (int(al[j + 1]) == int(al[j]) + 2 and crossings.has(Vector2i(key.y, int(al[j]) + 1) if key.x == 0 else Vector2i(int(al[j]) + 1, key.y)))):
+				j += 1
+			var sum := 0.0
+			for q in range(i, j + 1):
+				sum += float(dd[al[q]])
+			var c := float(key.y) + 0.5
+			var lo: int = al[i]
+			var hi: int = al[j]
+			var a := Vector2(c, lo) if key.x == 0 else Vector2(lo, c)
+			var b := Vector2(c, hi + 1) if key.x == 0 else Vector2(hi + 1, c)
+			out.append({"axis": key.x, "line": key.y, "a": a, "b": b, "traffic": sum / float(j - i + 1), "n": hi - lo + 1})
+			i = j + 1
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
 		var tx: float = float(x["traffic"]) * int(x["n"])
 		var ty: float = float(y["traffic"]) * int(y["n"])
@@ -80,8 +92,43 @@ static func avenue_lines(d: CityDistrict) -> Array[Dictionary]:
 			return tx > ty
 		if x["axis"] != y["axis"]:
 			return x["axis"] < y["axis"]
-		return x["line"] < y["line"])
+		if x["line"] != y["line"]:
+			return x["line"] < y["line"]
+		return (x["a"] as Vector2).x + (x["a"] as Vector2).y < (y["a"] as Vector2).x + (y["a"] as Vector2).y)
 	return out
+
+
+## Round 37: the street lots (lot -> true) with at least `min_n` 4-neighbours that are street lots too: the lots ground cars may run on.
+static func valid_street_lots(streets: Array, min_n: int = 2) -> Dictionary:
+	var all := {}
+	for s in streets:
+		all[s["lot"]] = true
+	var out := {}
+	for l: Vector2i in all:
+		var n := 0
+		for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if all.has(l + dd):
+				n += 1
+		if n >= min_n:
+			out[l] = true
+	return out
+
+
+## Traffic audit: the offenders among `lines` (avenue_lines records): a lot of the line that is not a valid street lot, or a line crossing `bad_lots` (lot -> true: the river, water, parks).
+static func audit_lines(lines: Array[Dictionary], streets: Array, bad_lots: Dictionary = {}) -> Array[String]:
+	var valid := valid_street_lots(streets)
+	var bad: Array[String] = []
+	for ln: Dictionary in lines:
+		var a: Vector2 = ln["a"]
+		var axis: int = ln["axis"]
+		var n: int = ln["n"]
+		for k in n:
+			var l := Vector2i(int(ln["line"]), int(a.y) + k) if axis == 0 else Vector2i(int(a.x) + k, int(ln["line"]))
+			if not valid.has(l):
+				bad.append("traffic:not_street_lot")
+			elif bad_lots.has(l):
+				bad.append("traffic:bad_ground")
+	return bad
 
 
 ## World position of car `c` at time `time` (s).

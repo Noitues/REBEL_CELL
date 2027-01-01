@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BCityConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_city_config_data.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+city_mode = true
+corp = "Solace"
+corp_territory = &"solace"
+home_territory = &"rebel_cell"
+station_row_lots = 12.0
+station_search_lots = 24
+road_cut = &"last_stretch"
+raid_cell_lots_min = 1
+site_raid_cell_lots = 1
+raid_entry_gap = 4
+raid_cut_retries = 3
+room_pitch_lots = 2.0
+room_search_lots = 6
+room_search_steps = 1
+room_min_lots = 1
+room_min_bu = 6.0
+underground_rooms = true
+underground_lots = 2
+underground_depth_bu = 9.0
+underground_min_bu = 3.6
+frame_layers = 3.5
+frame_span_max_bu = 44.0
+step_span_max_bu = 242.0
+straight_run = true
+run_door_reach_lots = 6
+run_reach_steps = 3
+run_underground_share = 0.35
+storey_bu = 1.8
+storey_max = 7
+under_street_depth_bu = 3.6
+near_side_lots = 2
+route_pass_lots = 4
+raid_compact = true
+raid_stop_spacing_lots = 9
+run_own_first = false
+run_end_at_site = true
+run_end_adjacent_lots = 1
+run_end_across = true
+run_end_hq_lots = 10
+run_end_across_lots = 3
+run_end_extend_lots = 0
+run_prefer_side = -1
+site_on_straight_run = true
+site_run_layers = 8
+tall_rooms = true
+tall_room_max_storey = 2
+run_stack_storeys = 1
+run_stack_under = true
+run_seat_real_web = false
+final_band_storeys = 3
+final_under_rooms = 1
+final_lot_slots = 4
+final_slot_step_lots = 0.25

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TRACED"
+holder = "runner"
+side = "debuff"
+icon = "TRC"
+text = "The next Integrity you lose is doubled, then this clears."
+ops = {
+"base": [{
+"if": {
+"c": "prev_gt0"
+},
+"on": "end.health",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"mode": "double",
+"op": "health_mod"
+}, {
+"n": 0,
+"op": "status_set",
+"sel": "runner",
+"st": "TRACED"
+}]
+}]
+}
+levers = PackedStringArray()
+duration_rule = "used"
+init_lever = ""
+init_text = false
+runner_debuff = true
+state_id = "MARKED"
+state_holder = "YOU"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_traced"
+proto_id = "TRACED"

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HOT STREAK"
+rarity = "uncommon"
+price_credits = 33
+text = "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN."
+plus = "start with FOCUS 1 (CHAIN bonus)"
+spike = false
+build = "CHAIN"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "nth_take_turn",
+"n": {
+"lv": "hotStreakN"
+}
+},
+"on": "take",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "hotStreakE"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"lv": "hotStreakD"
+},
+"op": "draw"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 17
+carrier = "ONE_OPERATIVE"
+price_base = 17
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("FOLLOW-UP")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "GAIN"
+}
+id = &"b_implant_hotstreak"
+proto_id = "HOTSTREAK"

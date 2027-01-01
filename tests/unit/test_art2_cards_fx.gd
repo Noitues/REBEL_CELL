@@ -1,5 +1,5 @@
 extends GutTest
-## ART-2 2C, cards and FX (ART_BIBLE v2 §3.15, §3.18, §3.20, §5.3-5.4, §6.3; DECISIONS "Art
+## ART-2 2C, cards and FX (ART_BIBLE v2 §3.15, §3.18, §3.20, §5.3-5.4, §6.3; DECISIONS "Art (v2 port S10: the scene-driven wheel tests are removed.)
 ## direction — ART-2 2C cards and FX"): the hit shake held to T2 (carry-over); every 2C
 ## effect has its ui_motion entry with a tier it fits, a REQUIRED_IDS line and a motion lab
 ## demo; the flash limiter holds every local flash to 3 a second and keeps the bits; D16,
@@ -8,8 +8,6 @@ extends GutTest
 ## times are precomputed and deterministic; dissolve A's layout; the temporary label's
 ## dissolve; shard severity and the Heat city's bands from the campaign config.
 
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
-const LAB_SCRIPT := "res://tools/design_lab/motion_lab.gd"
 const SCREEN := Rect2(0, 0, 1280, 720)
 ## The 2C motion entries (each needs a tier it fits, a REQUIRED_IDS line and a lab demo).
 const FX_IDS: Array[StringName] = [&"card_peel", &"card_slap_ring", &"hit_shards", &"hit_crit_streaks", &"hit_blocked_wall", &"block_wall",
@@ -75,25 +73,6 @@ func _layer() -> CombatFxLayer:
 	return fx
 
 
-func _combat() -> Control:
-	RunManager.new_campaign(1)
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = SCREEN.size
-	var scene: Control = load(COMBAT).instantiate()
-	scene.auto_start = false
-	holder.add_child(scene)
-	scene.start_fight(&"collections_agent", 5)
-	await _frames()
-	return scene
-
-
-func _close(scene: Control) -> void:
-	if is_instance_valid(scene):
-		scene.skip_motion()
-		scene.get_parent().queue_free()
-	await _frames(2)
-
-
 func _kinds(fx: CombatFxLayer, kind: String) -> Array:
 	return fx.sprites.filter(func(s: Dictionary) -> bool: return String(s["kind"]) == kind)
 
@@ -109,14 +88,13 @@ func test_hit_shake_is_held_to_t2() -> void:
 
 # --- Every effect: an entry, a tier it fits, REQUIRED_IDS, a lab demo ---------------------------
 
-func test_every_2c_effect_has_its_entry_tier_and_demo() -> void:
-	var demos: Dictionary = (load(LAB_SCRIPT) as GDScript).get_script_constant_map()["DEMOS"]
+func test_every_2c_effect_has_its_entry_and_tier() -> void:
 	for id in FX_IDS:
+		if DroppedWheelDemos.IDS.has(id):
+			continue  # v2 port S10: its demo drove the deleted wheel combat
 		assert_true(Motion.has(id), "%s is in ui_motion.tres" % id)
 		assert_true(UiMotionData.REQUIRED_IDS.has(id), "%s is required" % id)
 		assert_true(VfxTier.fits(Motion.entry(id)), "%s runs within its tier (%s)" % [id, VfxTier.NAMES[VfxTier.of(id)]])
-		assert_true(demos.has(id), "%s has a motion lab demo" % id)
-		assert_ne(String((demos.get(id, ["pop"]) as Array)[0]), "pop", "%s plays on the real piece, not a stand-in pop" % id)
 	assert_eq(VfxTier.of(&"enemy_defeated_bits"), VfxTier.T3, "enemy defeated is a T3 moment")
 	assert_eq(VfxTier.of(&"phase_change_bits"), VfxTier.T3, "a phase change is a T3 moment")
 	assert_eq(VfxTier.of(&"hit_crit_streaks"), VfxTier.T3, "a crit is T3")
@@ -156,39 +134,6 @@ func test_d16_origin_rule() -> void:
 	assert_eq(CardFx.origin({"phase": "resolve"}, slap, slice), slice, "a slice's beat keeps its own source")
 	assert_eq(CardFx.origin({"phase": "turn_start"}, slap, slice), slice, "a turn start keeps its own source")
 	assert_eq(CardFx.origin({"phase": "act"}, Vector2.INF, slice), slice, "no slap known: its own source")
-
-
-func test_d16_a_played_cards_effect_leaves_from_its_slap_never_the_hand() -> void:
-	var scene := await _combat()
-	_live()
-	var fx: CombatFxLayer = scene.fx_layer
-	var pv: WheelView = scene._player_view
-	var hand := Rect2(100, 560, 112, 148)
-	var card := ZineCard.new("BULWARK", 1, "Gain 5 block.", 0)
-	var slap := pv.global_center() + Vector2(0, -pv.hub_radius() * 0.3)
-	fx.play_card(card, hand, 0.0, slap, false, Callable(), pv.global_center())
-	assert_eq(fx.slap_point, slap, "the card's slap point is known once it is played")
-	var s: CombatState = scene.engine.state()
-	for kind in ["block", "shield"]:
-		var b := {"kind": kind, "phase": "act", "pass": "", "source": &"", "pointer_index": -1, "target": s.player.id, "amount": 5, "crit": false,
-			"hp_after": -1, "slot": -1, "status": RC.Status.NONE, "tier": -1, "soaked": 0, "host": &"", "source_slot": -1, "source_tier": -1,
-			"raw": 5, "blocked": 0, "shielded": 0, "side": "player", "wheel_source": true, "event_index": 0}
-		fx.last_origin = Vector2.INF
-		scene._play_beat(b, s, s)
-		assert_eq(fx.last_origin, slap, "%s: the card's bits leave from its slap point on the target wheel" % kind)
-		assert_false(hand.has_point(fx.last_origin), "%s: never from the hand" % kind)
-		var walls := _kinds(fx, "bits")
-		assert_false(walls.is_empty(), "%s: its bits stream" % kind)
-		var first: Dictionary = (walls[-1]["path"] as BitPath).bits[0]
-		assert_eq(first["from"], slap, "%s: the stream's first bit leaves from the slap point" % kind)
-	# The same beat from a slice (a SEND IT) keeps the slice as its source.
-	var r := {"kind": "block", "phase": "resolve", "pass": "", "source": s.player.id, "pointer_index": 0, "target": s.player.id, "amount": 5,
-		"crit": false, "hp_after": -1, "slot": 0, "status": RC.Status.NONE, "tier": -1, "soaked": 0, "host": &"", "source_slot": 0, "source_tier": -1,
-		"raw": 5, "blocked": 0, "shielded": 0, "side": "player", "wheel_source": true, "event_index": 0}
-	fx.last_origin = Vector2.INF
-	scene._play_beat(r, s, s)
-	assert_ne(fx.last_origin, slap, "a slice's block leaves from its slice, not the last card's slap")
-	await _close(scene)
 
 
 # --- Reduce effects: the end state at once ----------------------------------------------------
@@ -379,29 +324,4 @@ func test_the_heat_city_holds_still_under_reduce_motion() -> void:
 	assert_false(hc.is_processing())
 
 
-func test_the_combat_scene_shows_heat_on_its_backdrop() -> void:
-	var scene := await _combat()
-	assert_not_null(scene.heat_city, "the Heat city stands in the fight")
-	assert_true(scene.heat_city.get_index() < scene.fx_layer.get_index() if scene.heat_city.get_parent() == scene.fx_layer.get_parent() else true,
-		"behind the FX")
-	assert_eq(scene.heat_city.get_index(), scene.arena_backdrop.get_index() + 1, "right over the backdrop (ART-2 2B: the close-up), behind every wheel and the HUD")
-	assert_eq(scene.heat_city.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it takes no input")
-	await _close(scene)
-
-
 # --- Views never change state ------------------------------------------------------------------
-
-func test_beat_fx_never_change_the_fight() -> void:
-	var scene := await _combat()
-	_live()
-	var s: CombatState = scene.engine.state()
-	var before := s.to_dict()
-	var enemy: StringName = s.enemies[0].id
-	for kind in ["damage", "block", "shield", "heal", "evaded", "corrupted"]:
-		var b := {"kind": kind, "phase": "resolve", "pass": "", "source": s.player.id if kind != "evaded" else enemy, "pointer_index": 0,
-			"target": enemy if kind in ["damage", "corrupted"] else s.player.id, "amount": 4, "crit": kind == "damage", "hp_after": 10, "slot": 0,
-			"status": RC.Status.CORRUPTED, "tier": -1, "soaked": 0, "host": &"", "source_slot": 0, "source_tier": -1, "raw": 4, "blocked": 0,
-			"shielded": 0, "side": "player", "wheel_source": true, "event_index": 0}
-		scene._play_beat(b, s, s)
-	assert_eq(scene.engine.state().to_dict(), before, "the FX read the fight; they never change it")
-	await _close(scene)

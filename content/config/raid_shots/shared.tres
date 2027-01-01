@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="RaidShotsData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lists = Dictionary[StringName, Array]({
+&"STEP": [
+{"on": "walked", "do": "out"}
+],
+&"HELD": [
+{"on": "sprung", "after": 0.5, "do": "out"},
+{"on": "sprung", "after": 1.6, "do": "leave"}
+],
+&"TRAP": [
+{"on": "called", "do": "look"},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 1.6, "do": "leave", "to": 0.55},
+{"on": "sprung", "after": 1.6, "do": "out"}
+],
+&"AGAIN": [
+{"on": "walked", "after": 0.6, "do": "out"}
+],
+&"FLASHOVER": [
+{"on": "called", "do": "hush", "look": "both", "by": 0.45, "round": 95.0},
+{"on": "called", "do": "look", "look": "both", "wide": 340.0, "at": Vector2(0.5, 0.56), "to": 0.5},
+{"on": "there", "after": 0.05, "do": "spring"},
+{"on": "sprung", "do": "hush", "look": "trap", "by": 0.5, "round": 48.0},
+{"on": "contact", "after": -0.8, "do": "look", "look": "all", "wide": 290.0, "at": Vector2(0.5, 0.57), "until": "contact", "ease": "in"},
+{"on": "contact", "after": -0.3, "do": "hush", "look": "held", "by": 0.76, "round": 62.0},
+{"on": "contact", "after": 0.7, "do": "hush", "look": "rest", "by": 0.68, "round": 80.0},
+{"on": "contact", "after": 0.15, "do": "look", "look": "rest", "wide": 178.0, "at": Vector2(0.5, 0.6), "to": 1.7},
+{"on": "last", "do": "name"},
+{"on": "read", "after": 0.2, "do": "hush", "by": 0.0},
+{"on": "read", "after": 0.3, "do": "leave", "to": 0.7},
+{"on": "read", "after": 0.3, "do": "out"}
+],
+&"FLASHOVER_LATER": [
+{"on": "called", "do": "hush", "look": "both", "by": 0.45, "round": 95.0},
+{"on": "called", "do": "look", "look": "both", "wide": 340.0, "at": Vector2(0.5, 0.56), "to": 0.4},
+{"on": "there", "after": 0.05, "do": "spring"},
+{"on": "sprung", "do": "hush", "look": "trap", "by": 0.5, "round": 48.0},
+{"on": "contact", "after": -0.8, "do": "look", "look": "all", "wide": 290.0, "at": Vector2(0.5, 0.57), "until": "contact", "ease": "in"},
+{"on": "contact", "after": -0.3, "do": "hush", "look": "held", "by": 0.76, "round": 62.0},
+{"on": "contact", "after": 0.7, "do": "hush", "look": "rest", "by": 0.68, "round": 80.0},
+{"on": "contact", "after": 0.15, "do": "look", "look": "rest", "wide": 178.0, "at": Vector2(0.5, 0.6), "to": 1.7},
+{"on": "last", "do": "name"},
+{"on": "read", "after": 0.2, "do": "hush", "by": 0.0},
+{"on": "read", "after": 0.3, "do": "leave", "to": 0.7},
+{"on": "read", "after": 0.3, "do": "out"}
+]
+})
+numbers = Dictionary[StringName, float]({})

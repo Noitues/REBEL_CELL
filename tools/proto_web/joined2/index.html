@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rebel Cell: joined campaign</title>
+<style>
+  * { box-sizing: border-box; } html, body { margin: 0; height: 100%; } body { background: #0a0d13; color: #d8dee9; font: 14px/1.4 system-ui, sans-serif; }
+  #strip { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 14px; background: #161c28; border-bottom: 1px solid #2b3447; white-space: nowrap; position: sticky; top: 0; z-index: 5; }
+  #where { font-size: 16px; font-weight: 800; color: #ffcf7a; letter-spacing: .03em; } #strip .k { color: #8f9ab0; margin-right: 5px; } #strip s { color: #c06a63; } #ups { flex: 0 0 auto; cursor: help; } #hint { white-space: pre-line; } .loose8 { color: #ff8f84; } #gap { flex: 1 1 0; }
+  button { font: inherit; color: #e8edf7; background: #243149; border: 1px solid #3b4c6d; border-radius: 6px; padding: 4px 10px; cursor: pointer; } button:hover { border-color: #ffcf7a; } button.main { background: #2f7d63; border-color: #49b08e; font-weight: 700; } button:disabled { opacity: .4; cursor: default; }
+  #test { display: flex; gap: 5px; align-items: center; font-size: 12px; color: #8f9ab0; } #test button { font-size: 12px; padding: 2px 7px; background: #1b2230; } #strip input { width: 58px; font: inherit; font-size: 12px; color: inherit; background: #0d121b; border: 1px solid #3b4c6d; border-radius: 4px; padding: 2px 5px; }
+  #raid, #net, #own { display: none; } #own { padding: 26px 40px; max-width: 1240px; margin: 0 auto; } #own h1 { font-size: 26px; margin: 0 0 6px; } #own p { font-size: 16px; margin: 6px 0; max-width: 900px; } #own .dim { color: #9aa6bd; } #own .bad { color: #ff8a7d; } #own .good { color: #6fe0b0; }
+  .people { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; } .person { display: flex; flex-direction: column; align-items: flex-start; flex: 1 1 0; min-width: 190px; max-width: 275px; text-align: left; padding: 12px 14px; background: #18202f; white-space: normal; } .person.locked { border: 1px dashed #6a5a34; border-radius: 6px; opacity: .85; } .person .pull8 { margin-top: 8px; } .person b { font-size: 19px; display: block; } .person i { font-style: normal; color: #ffcf7a; } .person small { display: block; color: #aab4c8; font-size: 13px; margin-top: 7px; line-height: 1.45; }
+  .news { font-size: 24px; line-height: 1.5; margin: 26px 0; } table { border-collapse: collapse; margin: 16px 0; font-size: 15px; } td, th { text-align: left; padding: 4px 18px 4px 0; border-bottom: 1px solid #232c3d; } #logged { font-size: 12px; color: #7b879e; } #own .heatup { color: #ffb347; } #own .ex { text-decoration: underline dotted; text-underline-offset: 2px; }
+  #hint { display: none; position: fixed; z-index: 50; max-width: 340px; padding: 7px 10px; background: #05070b; border: 1px solid #ffcf7a; border-radius: 5px; font-size: 14px; line-height: 1.4; color: #e8edf7; pointer-events: none; }
+</style></head>
+<body>
+<div id="strip"><span id="where"></span><span id="hot"></span><span id="hq"></span><span id="crew"></span><span id="ups"></span><span id="credits"></span><span id="gap"></span><span id="test"></span></div>
+<div id="raid"></div><div id="net"></div><div id="own"></div>
+<script src="growth.js"></script><script src="raid.js"></script><script src="fw.js"></script><script src="streetgen.js"></script><script src="street.js"></script><script src="joined.js"></script><script src="log.js"></script><script src="raid_ui.js"></script><script src="fight_ui.js"></script><script src="net_ui.js"></script><script src="hq_ui.js"></script><script src="joined_page.js"></script>
+</body></html>

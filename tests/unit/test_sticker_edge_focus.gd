@@ -2,8 +2,8 @@ extends GutTest
 ## M14 parity STICKER_EDGE (designer 2026-10-05): (1) the die-cut edge of every lettered sticker is
 ## proportional to its lettering and inside the concept's range (round 33 ui31.sticker: border 12 px on
 ## the 1920 board; edge / body height 0.08 for the title's hero verbs up to 0.27 for CANCEL at 28 px);
-## (2) focus on EVERY sticker kind is the PEEL-BACK only (lift and corner curl), the sticker keeping its
-## fill, no brackets and NO rainbow (A-075: the lime die-cut halo of a FOCUSED sticker is test_a075_focus_halo) (designer 2026-10-06, B1d: the rainbow sweep is the one
+## (2) hover on EVERY sticker kind is the PEEL-BACK only (lift and corner curl), the sticker keeping its
+## fill, no brackets and NO rainbow (A-217: no halo; A-219.2: no UI focus, so no sticker takes focus at all: test_a075_focus_halo) (designer 2026-10-06, B1d: the rainbow sweep is the one
 ## scheduled sweep, see test_sticker_sweep_scheduler); under reduce effects the curl is the end state.
 
 ## The concept's edge / body-height range for lettered stickers.
@@ -103,7 +103,7 @@ func test_the_baked_stickers_have_the_thin_proportional_edge() -> void:
 					break
 		var edge := minf(roundf(VinylSticker.EDGE_SHARE * size), BAKED_BORDER)
 		assert_almost_eq(float(bottom - top + 1), base_h + 4.0 * edge, 8.0, "%s: the body is the thin bake's height (edge %.0f)" % [key, edge])
-	for key in ["overthrow", "simulate", "title_options", "title_paused", "title_campaign_slots", "dialog_delete"]:
+	for key in ["overthrow", "title_options", "title_paused", "title_campaign_slots", "dialog_delete"]:
 		assert_true(ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png"), "%s is baked" % key)
 
 
@@ -121,7 +121,7 @@ func test_focus_on_the_kit_sticker_is_the_peel_back_and_no_rainbow() -> void:
 		assert_eq(v.rainbow, 0.0, "fill %d focused: no rainbow" % fill)
 		assert_eq(v.gloss_k, VinylSticker.GLOSS_REST, "fill %d focused: the rest gloss, no sweep" % fill)
 		assert_false(v.sweep_running(), "focus starts no sweep")
-		assert_eq(v.peel_back, 1.0, "fill %d focused: the corner curls" % fill)
+		assert_eq(v.peel_back, 0.0, "fill %d focused: the corner peel is the kit StickerFx's, not the shader fold (STFX3)" % fill)
 		assert_eq(v.fill, fill, "the sticker keeps its own fill")
 		assert_eq((v._mat.get_shader_parameter(&"rainbow") as float), 0.0, "the shader gets none")
 		v.set_state(VinylSticker.State.REST)
@@ -141,7 +141,7 @@ func test_the_curl_end_state_under_reduce_effects() -> void:
 	v.set_state(VinylSticker.State.HOVER)
 	assert_eq(v.rainbow, 0.0)
 	assert_eq(v.gloss_k, VinylSticker.GLOSS_REST, "the rest gloss is the static sheen")
-	assert_eq(v.peel_back, 1.0, "the curl: focus reads without colour")
+	assert_eq(v.peel_back, 0.0, "STFX3: focus reads as the kit StickerFx peel, no shader fold, no colour")
 	assert_false(v.motion_running(), "nothing moves")
 
 
@@ -163,22 +163,21 @@ func test_focus_on_every_sticker_wrapper_reaches_the_vinyl_or_the_shader() -> vo
 	add_child_autofree(raid)
 	await _frames(3)
 	for b: Button in [h, kit, art, drawn, raid]:
-		b.grab_focus()
-		await _frames(2)
-		assert_true(b.has_focus(), "%s takes focus" % b.name)
+		assert_eq(b.focus_mode, Control.FOCUS_NONE, "%s takes no focus (A-219.2)" % b.name)
 	for b: Button in [h, kit, art, drawn, raid]:
-		b.grab_focus()
+		b.mouse_entered.emit()
+		b.queue_redraw()
 		await _frames(2)
 		var v: VinylSticker = b.get("vinyl") as VinylSticker
 		if b is HoloSticker:
 			v = (b as HoloSticker).sticker
 		if v != null:
-			assert_eq(v.state, VinylSticker.State.HOVER, "%s: focus puts the vinyl in HOVER (the peel-back)" % b.get_class())
+			assert_eq(v.state, VinylSticker.State.HOVER, "%s: hover puts the vinyl in HOVER (the peel-back)" % b.get_class())
 			assert_eq(v.rainbow, 0.0)
 		else:
-			assert_ne((b.get("_mat") as ShaderMaterial).get_shader_parameter(&"rainbow"), 1.0, "%s: the drawn sticker's shader runs no rainbow on focus" % b.get("art_key"))
-			assert_true(bool(b.get("_focused")), "and the curl is drawn")
-	art.release_focus()
+			assert_ne((b.get("_mat") as ShaderMaterial).get_shader_parameter(&"rainbow"), 1.0, "%s: the drawn sticker's shader runs no rainbow on hover" % b.get("art_key"))
+			assert_true(bool(b.get("_hovered")), "and the curl is drawn")
+	art.mouse_exited.emit()
 	await _frames(2)
 	assert_not_null(art.vinyl, "B5 follow-up 1: the baked art is shown by a kit sticker")
-	assert_eq(art.vinyl.state, VinylSticker.State.REST, "off focus: no curl")
+	assert_eq(art.vinyl.state, VinylSticker.State.REST, "the mouse gone: no curl")

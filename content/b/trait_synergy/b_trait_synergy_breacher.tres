@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "HEAVY"
+trait_id = "BRAWLER"
+text = "HEAVY hits within 1 node deal ×2 and ignore armor."
+short_text = "HEAVY within 1 node: x2, ignores armor"
+ops = {
+"base": [{
+"field": "breacher",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_breacher"
+proto_id = "BREACHER"

@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TWIN SOUL"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_up2 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health). ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = "TWIN SOUL"
+ops = {
+"base": [{
+"id": "U_TWICE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_TWICE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_TWICE",
+"op": "power"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {
+"build": "DRAW",
+"class": "HACKER",
+"cost": {
+"k": "start",
+"n": 1,
+"st": "TRACED",
+"tx": "you start every fight TRACED (the first segment the corp takes costs double health)"
+}
+}
+rarity5 = "UNIQUE"
+tag_class = "HACKER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
+id = &"b_card_u_twice"
+proto_id = "U_TWICE"

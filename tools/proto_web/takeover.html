@@ -1,0 +1,262 @@
+<title>Rebel Cell Takeover</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the corp wheel on the left (12 segments around the core, 3 fixed pointers), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px}
+.cap{font-size:11px;color:var(--dim);line-height:1.45;margin-top:4px;max-width:560px}.cap b{font-family:var(--display);color:var(--fg)}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-family:var(--display);font-size:15px;line-height:1.5}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.card.kit{border-style:dashed}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.chain{font-family:var(--display);font-size:18px;color:var(--gold);min-height:24px;letter-spacing:.03em}.chain small{font-size:12px;color:var(--dim);letter-spacing:0}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+.changes{margin:6px 0 0;padding-left:18px}
+.bot{font-size:11px;border-collapse:collapse;margin-top:6px}.bot td,.bot th{border:1px solid var(--line);padding:2px 6px;text-align:left}
+</style>
+
+<div class="top"><h1>Takeover</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The corp is the spinner. Its wheel has 12 segments; you start with one beachhead (teal). Break a corp segment next to yours (integrity 0) and you <b>take it over</b>. <b>Chain rule:</b> a segment that changes hands fires at once for its new owner, and every takeover gives you +1 energy. Take a TURRET and it shoots its corp neighbors, which may fall and fire too: one good card can chain through half the wheel. Each END TURN the corp spins its wheel and the fixed pointers (three; four on Hard) fire whatever is under them, for its owner; then every corp segment next to yours hits it back. Own all 12 before lockdown.</p>
+<div class="wrap">
+  <div><svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Corp wheel"></svg>
+  <p class="cap"><b>Reading the wheel.</b> Big letter = segment type, big number = integrity now. Small circle inside = integrity <i>after END TURN</i> (yellow ring: a pointer fires it; teal or red fill: it changes hands). While you aim a card, a gold <b>+</b> band marks every segment that card would take, chain included. The core shows this END TURN's spin and the next three.</p></div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Owned <b id="own"></b>/12</span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span><span>Lockdown after turn <b id="lock"></b></span></div>
+    <div class="chain" id="chain"></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="nudgeRow" hidden><button id="nudgeL">Nudge −1 (Q)</button><button id="nudgeR">Nudge +1 (E)</button></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details open><summary>Segments</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Cards</summary><div class="legend" id="cardLegend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Pick a card (number keys), then click a segment. NUDGE asks for a direction (Q / E). Space ends the turn, Z undoes, R restarts, Esc cancels.<br>
+    A corp segment you break becomes yours with <span id="flipTx"></span> integrity; one of yours broken goes back to the corp the same way. Either way it <b>fires at once for its new owner</b> (its type's effect), so takeovers can chain both ways: a corp TURRET or SPAWNER that it wins back shoots your neighbors. Each segment you take gives +<span id="chainTx"></span> energy now (taken during END TURN: next turn). BREACH, OVERLOAD and SPLICE need a target next to a segment you own; VIRUS can hit anywhere (a segment it breaks becomes a new beachhead).<br>
+    END TURN order: viruses tick; the corp spins its wheel (JAM stops it, NUDGE adds ±1); the pointers fire their segments, top first, clockwise; every corp segment next to one of yours hits it for <span id="ctrTx"></span>; your hand is discarded and you draw a new one. The forecast shows the result of END TURN before you press it.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <details><summary>Bot check (dev)</summary><p class="note">A greedy bot plays seeds 1-N of each fight and a ban check (each card removed). It blocks the page for a while.</p>
+      <div class="row"><label>Seeds <input id="botN" type="number" value="10" style="width:50px"></label><label><input id="botBan" type="checkbox"> ban check (Hard)</label><button id="botBtn">Run</button></div><div id="botOut"></div></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="note changes">
+      <li>Chain rule: a segment that changes hands fires at once for its new owner, and each takeover refunds +1 energy. Taking a TURRET shoots its corp neighbors, which can fall and fire in turn, so a good turn is a combo (soften with OVERLOAD, pop with BREACH or SPLICE, let the chain run), not a grind of BREACHes.</li>
+      <li>NODEs now fire for 1 damage on each enemy neighbor (was +1 to itself): every NODE you take dents the next segment, so takeovers roll forward.</li>
+      <li>The same rule runs at END TURN: line a captured TURRET or NODE up under a pointer (NUDGE or JAM) and the corp's own spin starts your chain. Energy won at END TURN carries to the next turn.</li>
+      <li>It cuts both ways: a corp TURRET or SPAWNER that wins a segment back fires on you, so defending the frontier still matters.</li>
+      <li>A chain counter shows each turn's takeovers and energy; aiming a card marks every segment it would take (gold + band), chain included; the log spells each chain out.</li>
+      <li>Cards: FORTIFY, JAM and NUDGE cost 0 and draw a card (they were dead draws: banning each raised the bot's win rate). SPLICE costs 1, takes up to 3 integrity, and the deck has two. VIRUS does 2 damage now and 2 at the next END TURN (was 1 at each of 3), so it can start a chain anywhere.</li>
+      <li>Shorter fights, about 7-9 turns (were 12-14). Easy: lockdown 11. New Medium: more RELAYs, counterattack 2, lockdown 9. Hard: a fourth pointer, more TURRETs and SPAWNERs (bigger chains both ways), tougher segments, counterattack 2, lockdown 9.</li>
+      <li>Campaign kit: CACHE segments, HIJACK (upgraded SPLICE), SLEEPER CELL (a held second segment), an extra hand slot, and an OVERCLOCK card.</li>
+      <li>A caption under the wheel explains the forecast chips; a Cards list; a built-in bot check with a ban test.</li>
+    </ul></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const N=12;
+const TYPES={
+  NODE:{hp:4,g:"N",tx:"Fires: 1 damage to each neighbor of the other side."},
+  ICE:{hp:7,g:"I",tx:"Tough. Fires: +1 integrity to itself."},
+  TURRET:{hp:5,g:"T",tx:"Fires: 2 damage to each neighbor of the other side. The chain maker."},
+  RELAY:{hp:4,g:"R",tx:"Fires: +2 integrity to each neighbor of its own side."},
+  SPAWNER:{hp:5,g:"S",tx:"Fires for the corp: 3 damage to each of your neighbors. For you: +1 energy."},
+  CACHE:{hp:2,g:"C",kit:"cache",tx:"Fires for you: draw 2 cards. For the corp: +1 integrity to itself."}
+};
+const CARDS={
+  BREACH:{cost:1,t:"adj",tx:"3 damage to a corp segment next to yours."},
+  OVERLOAD:{cost:2,t:"adj",tx:"2 damage to a corp segment next to yours and to its corp neighbors."},
+  FORTIFY:{cost:0,t:"ours",tx:"+2 integrity to one of your segments. Draw a card."},
+  JAM:{cost:0,t:"none",tx:"The corp wheel does not spin this END TURN. Draw a card."},
+  NUDGE:{cost:0,t:"dir",tx:"The corp spin is 1 more or 1 less this END TURN. Draw a card."},
+  VIRUS:{cost:1,t:"corp",tx:"Any corp segment, even far from yours: 2 damage now and 2 more at the next END TURN."},
+  SPLICE:{cost:1,t:"adj",tx:"Take a corp segment next to yours with 3 or less integrity."},
+  OVERCLOCK:{cost:0,t:"ours",kit:"overclock",tx:"One of your segments fires now. Draw a card."}
+};
+/* Campaign kit: unlockable upgrades a run could earn (each backed by cfg.kit and a lever). */
+const KIT=[
+  ["cache","CACHE segments","Two corp NODEs become CACHEs (2 integrity +bonus). Take one and it fires for you: draw 2 cards, so the chain keeps going."],
+  ["hijack","HIJACK","SPLICE upgrade: takes a segment with up to 1 more integrity (4 or less)."],
+  ["sleeper","SLEEPER CELL","A segment you held from a past raid: you start owning the TURRET opposite your beachhead, a second front."],
+  ["slot","Extra hand slot","Hand size +1."],
+  ["overclock","OVERCLOCK card","Two OVERCLOCK cards in the deck (0⚡: one of your segments fires now, draw a card). Fire a captured TURRET to start a chain anywhere on your front."]
+];
+const BASE={energy:3,hand:4,counter:1,hpBonus:0,flipHp:3,startHp:6,chainEnergy:1,seizeFire:1,spliceMax:3,lockdown:11,spins:"1,2,3,-1,-2,1,2",pointers:"0,4,8",
+  layout:"NODE:5,TURRET:2,ICE:2,RELAY:1,SPAWNER:1",deck:{BREACH:4,OVERLOAD:2,FORTIFY:2,JAM:1,NUDGE:2,VIRUS:1,SPLICE:2},kitDeck:{OVERCLOCK:2},
+  kit:{cache:false,hijack:false,sleeper:false,slot:false,overclock:false}};
+const FIGHTS={easy:{hpBonus:2,lockdown:11},medium:{layout:"NODE:4,TURRET:2,ICE:2,RELAY:2,SPAWNER:1",hpBonus:2,counter:2,lockdown:9},hard:{layout:"NODE:2,TURRET:3,ICE:2,RELAY:2,SPAWNER:2",hpBonus:3,counter:2,lockdown:9,pointers:"0,3,6,9"}};
+const LEVERS=[["energy","Energy per turn","n"],["hand","Hand size","n"],["counter","Corp counterattack per neighbor","n"],["hpBonus","Corp integrity bonus (all segments)","n"],["flipHp","Integrity after a takeover","n"],["startHp","Beachhead integrity","n"],["chainEnergy","Energy per takeover","n"],["seizeFire","Taken segments fire (1/0)","n"],["spliceMax","SPLICE takes integrity up to","n"],["lockdown","Lockdown after turn","n"],["spins","Corp spin values (picked at random)","t"],["pointers","Pointer positions (0-11)","t"],["layout","Corp segments TYPE:count (11 total)","t"]];
+let cfg=null;
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);const mod=a=>((a%N)+N)%N;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const ptrs=()=>cfg.pointers.split(",").map(Number).map(mod).sort((a,b)=>a-b);
+const spliceMax=()=>cfg.spliceMax+(cfg.kit.hijack?1:0);
+const cardTx=k=>k==="SPLICE"?`Take a corp segment next to yours with ${spliceMax()} or less integrity.`:CARDS[k].tx;
+/* ---------- engine ---------- */
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,turn:1,rot:0,segs:[],intent:[],en:cfg.energy,bonusE:0,bonusD:0,jam:false,nudge:0,hand:[],draw:[],discard:[],uid:1,outcome:"",phase:"play",depth:0,chain:0,chainE:0,best:0};
+  const types=[];for(const part of cfg.layout.split(",")){const [k,v]=part.split(":");for(let i=0;i<(+v||0);i++)if(TYPES[k.trim()])types.push(k.trim())}
+  while(types.length<N-1)types.push("NODE");types.length=N-1;
+  if(cfg.kit.cache){let n=2;for(let i=0;i<types.length&&n;i++)if(types[i]==="NODE"){types[i]="CACHE";n--}}
+  shuffle(s,types);
+  s.segs.push({owner:"us",type:"NODE",hp:cfg.startHp,virus:0});for(const t of types)s.segs.push({owner:"corp",type:t,hp:TYPES[t].hp+cfg.hpBonus,virus:0});
+  if(cfg.kit.sleeper)s.segs[N/2]={owner:"us",type:"TURRET",hp:cfg.flipHp,virus:0};
+  const sp=cfg.spins.split(",").map(Number).filter(x=>!isNaN(x));for(let t=0;t<cfg.lockdown+4;t++)s.intent.push(sp[Math.floor(rnd(s)*sp.length)]||0);
+  const deck={...cfg.deck};if(cfg.kit.overclock)deck.OVERCLOCK=cfg.kitDeck.OVERCLOCK;
+  for(const [k,v] of Object.entries(deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+const handSize=()=>cfg.hand+(cfg.kit.slot?1:0);
+/* Cards drawn during your turn never reshuffle the discard (so free cards cannot loop); END TURN draws do. */
+function draw1(s){if(!s.draw.length){if(!s.discard.length||s.phase==="play"&&!s.drawing)return false;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop());return true}
+function draw(s){s.drawing=true;while(s.hand.length<handSize())if(!draw1(s))break;s.drawing=false}
+const nb=i=>[mod(i-1),mod(i+1)];
+function adjOurs(s,i){return nb(i).some(j=>s.segs[j].owner==="us")}
+function owned(s){return s.segs.filter(x=>x.owner==="us").length}
+function newEv(){return{fired:[],ptr:[],flips:[],took:[],spin:0}}
+/* A segment changing hands: new owner, flip integrity, +energy if it is ours, then it fires for its new owner (the chain). */
+function flip(s,i,ev){const g=s.segs[i];g.owner=g.owner==="us"?"corp":"us";g.hp=cfg.flipHp;g.virus=0;ev.flips.push(i);
+  if(g.owner==="us"){ev.took.push(i);if(s.phase==="end")s.bonusE+=cfg.chainEnergy;else{s.en+=cfg.chainEnergy;s.chain++;s.chainE+=cfg.chainEnergy;s.best=Math.max(s.best,s.chain)}}
+  if(cfg.seizeFire&&s.depth<40){s.depth++;fire(s,i,ev);s.depth--}}
+function hit(s,i,d,ev){const g=s.segs[i];if(g.hp<=0)return;g.hp-=d;if(g.hp<=0)flip(s,i,ev)}
+function canTarget(s,k,i){const g=s.segs[i];const t=CARDS[k].t;
+  if(t==="adj")return g.owner==="corp"&&adjOurs(s,i)&&(k!=="SPLICE"||g.hp<=spliceMax());if(t==="ours")return g.owner==="us";if(t==="corp")return g.owner==="corp";return false}
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>s.en)return false;
+  if(["adj","ours","corp"].includes(d.t)){if(tg.seg==null||!canTarget(s,c.k,tg.seg))return false}
+  if(c.k==="JAM"&&s.jam)return false;if(c.k==="NUDGE"&&tg.dir!==1&&tg.dir!==-1)return false;
+  const i=tg.seg;const ev=newEv();s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);
+  if(c.k==="BREACH")hit(s,i,3,ev);
+  else if(c.k==="OVERLOAD"){const ns=nb(i).filter(j=>s.segs[j].owner==="corp");hit(s,i,2,ev);for(const j of ns)if(s.segs[j].owner==="corp")hit(s,j,2,ev)}
+  else if(c.k==="FORTIFY"){s.segs[i].hp+=2;draw1(s)}
+  else if(c.k==="JAM"){s.jam=true;draw1(s)}
+  else if(c.k==="NUDGE"){s.nudge+=tg.dir;draw1(s)}
+  else if(c.k==="VIRUS"){s.segs[i].virus+=1;hit(s,i,2,ev)}
+  else if(c.k==="SPLICE")flip(s,i,ev);
+  else if(c.k==="OVERCLOCK"){fire(s,i,ev);draw1(s)}
+  s.last=ev;check(s);return true}
+function spinNow(s){return s.jam?0:s.intent[s.turn-1]+s.nudge}
+function check(s){const o=owned(s);if(o===N)s.outcome="won";else if(o===0)s.outcome="lost"}
+function fire(s,i,ev){const g=s.segs[i];const side=g.owner;ev.fired.push(i);
+  if(g.type==="ICE")g.hp+=1;
+  else if(g.type==="NODE"){for(const j of nb(i))if(s.segs[j].owner!==side)hit(s,j,1,ev)}
+  else if(g.type==="TURRET"){for(const j of nb(i))if(s.segs[j].owner!==side)hit(s,j,2,ev)}
+  else if(g.type==="RELAY"){for(const j of nb(i))if(s.segs[j].owner===side)s.segs[j].hp+=2}
+  else if(g.type==="SPAWNER"){if(side==="corp"){for(const j of nb(i))if(s.segs[j].owner==="us")hit(s,j,3,ev)}else if(s.phase==="end")s.bonusE+=1;else s.en+=1}
+  else if(g.type==="CACHE"){if(side==="corp")g.hp+=1;else if(s.phase==="end")s.bonusD+=2;else{draw1(s);draw1(s)}}}
+function resolve(s){const ev=newEv();if(s.outcome)return ev;s.phase="end";
+  for(let i=0;i<N;i++){const g=s.segs[i];if(g.owner==="corp"&&g.virus>0){g.virus--;hit(s,i,2,ev)}}
+  ev.spin=spinNow(s);s.rot=mod(s.rot+ev.spin);
+  for(const p of ptrs()){const i=mod(p-s.rot);ev.ptr.push(i);fire(s,i,ev)}
+  const dmg=Array(N).fill(0);for(let i=0;i<N;i++)if(s.segs[i].owner==="corp")for(const j of nb(i))if(s.segs[j].owner==="us")dmg[j]+=cfg.counter;
+  for(let j=0;j<N;j++)if(dmg[j]&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev);
+  s.jam=false;s.nudge=0;s.turn++;s.phase="play";check(s);if(!s.outcome&&s.turn>cfg.lockdown)s.outcome="lost";return ev}
+function endTurn(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=cfg.energy+s.bonusE;s.bonusE=0;s.chain=0;s.chainE=0;
+  if(!s.outcome){draw(s);s.drawing=true;for(let k=0;k<s.bonusD;k++)draw1(s);s.drawing=false}s.bonusD=0;return ev}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,hover=null,log=[],flash="";
+const C=280,RO=236,RI=150,RC=70;
+const ang=k=>-Math.PI/2+k*Math.PI*2/N;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=-1;hover=null;flash="";log=["Fight start. Your beachhead is under the top pointer."];render()}
+function view(){let st=S,pv=null;if(sel>=0&&hover){const t=clone(S);if(play(t,sel,hover)){st=t;pv=t.last}}const f=clone(st);const ev=resolve(f);return{st,ev,f,pv}}
+const P=(r,a)=>`${(C+r*Math.cos(a)).toFixed(1)},${(C+r*Math.sin(a)).toFixed(1)}`;
+const nm=(s,i)=>s.segs[i].type;
+function chainText(s,ev){if(!ev||!ev.took.length)return"";return ` → took ${ev.took.map(i=>nm(s,i)).join(", ")}`}
+function render(){const {st,ev,f,pv}=view();const svg=$("wh");let o="";const pt=ptrs();const c=S.hand[sel];
+  for(let i=0;i<N;i++){const g=st.segs[i];const k=mod(i+st.rot);const a1=ang(k)-Math.PI/N+0.012,a2=ang(k)+Math.PI/N-0.012;const am=ang(k);
+    const us=g.owner==="us";const lit=c&&CARDS[c.k].t!=="none"&&CARDS[c.k].t!=="dir"&&canTarget(S,c.k,i);
+    const fg=f.segs[i];const willFire=ev.ptr.includes(i);const swap=fg.owner!==g.owner;const taking=pv&&S.segs[i].owner!=="us"&&g.owner==="us";
+    o+=`<path data-seg="${i}" d="M${P(RI,a1)} L${P(RO,a1)} A${RO},${RO} 0 0 1 ${P(RO,a2)} L${P(RI,a2)} A${RI},${RI} 0 0 0 ${P(RI,a1)} Z" fill="${us?"#123c39":"#24162f"}" stroke="${lit?"#ffe066":us?"#36d6c3":"#6b4a86"}" stroke-width="${lit?3:1.5}" style="cursor:${lit?"pointer":"default"}"/>`;
+    if(taking){o+=`<path d="M${P(RO+3,a1)} A${RO+3},${RO+3} 0 0 1 ${P(RO+3,a2)}" fill="none" stroke="#ffe066" stroke-width="7" pointer-events="none"/><text x="${C+252*Math.cos(am)}" y="${C+252*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="#ffe066" pointer-events="none">+</text>`}
+    const tc=us?"#36d6c3":"#c792ea";
+    o+=`<text x="${C+212*Math.cos(am)}" y="${C+212*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${tc}" pointer-events="none">${TYPES[g.type].g}</text>`;
+    o+=`<text x="${C+186*Math.cos(am)}" y="${C+186*Math.sin(am)+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#d9e2ec" pointer-events="none">${Math.max(0,g.hp)}</text>`;
+    if(g.virus>0)o+=`<text x="${C+164*Math.cos(am)}" y="${C+164*Math.sin(am)+4}" text-anchor="middle" font-size="10" fill="#7ee787" pointer-events="none">v${g.virus}</text>`;
+    const fx=C+128*Math.cos(am),fy=C+128*Math.sin(am);const d=fg.hp-g.hp;
+    if(!S.outcome){const col=swap?(fg.owner==="us"?"#36d6c3":"#ff5d6c"):d<0?"#ff8f9a":d>0?"#7ee787":"#55606e";
+      o+=`<circle cx="${fx}" cy="${fy}" r="12" fill="${swap?(fg.owner==="us"?"#123c39":"#3a1720"):"#10151d"}" stroke="${willFire?"#ffe066":col}" stroke-width="${willFire?2.5:1}"/><text x="${fx}" y="${fy+4}" text-anchor="middle" font-size="11" font-weight="600" fill="${col}" pointer-events="none">${Math.max(0,fg.hp)}</text>`}
+    o+=`<title>${us?"Yours":"Corp"} ${g.type}: ${Math.max(0,g.hp)} integrity${g.virus?`, virus ${g.virus}`:""}. ${TYPES[g.type].tx}${!S.outcome?` After END TURN: ${fg.owner==="us"?"yours":"corp"}, ${Math.max(0,fg.hp)}${willFire?", fired by a pointer":""}.`:""}</title>`}
+  for(const p of pt){const a=ang(p);o+=`<polygon points="${P(RO+6,a)} ${P(RO+26,a-0.07)} ${P(RO+26,a+0.07)}" fill="#ffe066"/>`}
+  const sp=spinNow(st);
+  o+=`<circle cx="${C}" cy="${C}" r="${RC}" fill="#151b24" stroke="#c792ea" stroke-width="2"/><text x="${C}" y="${C-14}" text-anchor="middle" font-size="11" fill="#7d8b9c">corp spin</text>`;
+  o+=`<text x="${C}" y="${C+14}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="28" fill="${st.jam?"#7ee787":"#c792ea"}">${st.jam?"JAM":(sp>0?"↻"+sp:sp<0?"↺"+(-sp):"0")}</text>`;
+  o+=`<text x="${C}" y="${C+34}" text-anchor="middle" font-size="10" fill="#7d8b9c">then ${S.intent.slice(S.turn,S.turn+3).map(x=>x>0?"+"+x:x).join(" ")}</text>`;
+  svg.innerHTML=o;
+  $("own").textContent=owned(S);$("en").textContent=st.en+"/"+cfg.energy;$("turn").textContent=S.turn;$("lock").textContent=cfg.lockdown;
+  const gain=ev.took.length,loss=ev.flips.length-ev.took.length;
+  $("chain").innerHTML=S.outcome?"":S.chain>=2?`CHAIN ×${S.chain} <small>this turn: ${S.chain} taken, +${S.chainE} energy back</small>`:S.chain?`<small>This turn: 1 taken, +${S.chainE} energy back. Take another to start a chain.</small>`:`<small>Chain: every takeover fires the taken segment and gives +${cfg.chainEnergy} energy.</small>`;
+  $("fc").innerHTML=S.outcome?"":`This END TURN: spin <span class="s">${ev.spin>0?"+":""}${ev.spin}</span> · pointers fire ${ev.ptr.map(i=>(st.segs[i].owner==="us"?"your ":"corp ")+st.segs[i].type).join(", ")} · <span class="g">+${gain} taken</span>${f.bonusE?` <span class="g">(+${f.bonusE} energy next turn)</span>`:""} · <span class="n">−${loss} lost</span> → owned ${owned(f)}${st!==S?" (with this play)":""}`;
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"The corp wheel is yours":"Locked out"} on turn ${S.outcome==="won"?S.turn:S.turn-1}. Best chain ×${S.best}. R restarts.</div>`:"";
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===sel?" sel":"")+(d.kit?" kit":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${cardTx(cd.k)}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  $("nudgeRow").hidden=!(c&&CARDS[c.k].t==="dir");
+  $("hint").textContent=S.outcome?"":pv?(pv.took.length?`${c.k} takes ${pv.took.length}: ${pv.took.map(i=>nm(st,i)).join(", ")} (+${pv.took.length*cfg.chainEnergy} energy).`:`${c.k}: no takeover.`):flash?flash:!c?"Pick a card. Space ends the turn.":CARDS[c.k].t==="dir"?"NUDGE: pick −1 or +1.":`Click a highlighted segment for ${c.k}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("flipTx").textContent=cfg.flipHp;$("ctrTx").textContent=cfg.counter;$("chainTx").textContent=cfg.chainEnergy}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome)return;flash="";if(CARDS[cd.k].t==="none"){const k=cd.k;sel=-1;act(()=>{const ok=play(S,i,{});if(ok)log.unshift(`T${S.turn}: ${k}`);return ok});return}sel=sel===i?-1:i;hover=null;render()}
+function doPlay(tg){const hi=sel;const k=S.hand[hi].k;const tn=tg.seg!=null?S.segs[tg.seg].type:"";sel=-1;hover=null;act(()=>{const ok=play(S,hi,tg);if(ok){const ev=S.last;const n=ev.took.length;
+  log.unshift(`T${S.turn}: ${k}${tn?" on "+tn:tg.dir?" "+(tg.dir>0?"+1":"−1"):""}${chainText(S,ev)}${n?` (+${n*cfg.chainEnergy}⚡)`:""}`);
+  flash=n>=2?`CHAIN! ${k} took ${n} segments.`:n?`Took ${ev.took.map(i=>nm(S,i)).join(", ")}.`:""}return ok})}
+function targetOf(e){const s=e.target.closest("[data-seg]");return s?{seg:+s.dataset.seg}:null}
+$("wh").addEventListener("click",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];if(!tg||!canTarget(S,c.k,tg.seg))return;doPlay(tg)});
+$("wh").addEventListener("mousemove",e=>{if(sel<0)return;const tg=targetOf(e);const c=S.hand[sel];const h=tg&&c&&canTarget(S,c.k,tg.seg)?tg:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+$("nudgeL").onclick=()=>doPlay({dir:-1});$("nudgeR").onclick=()=>doPlay({dir:1});
+$("nudgeL").onmouseenter=()=>{hover={dir:-1};render()};$("nudgeR").onmouseenter=()=>{hover={dir:1};render()};
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;hover=null;const before=owned(S);const pre=clone(S);const ev=endTurn(S);undo=[];
+  log.unshift(`T${S.turn-1} END: spin ${ev.spin}, pointers fire ${ev.ptr.map(i=>pre.segs[i].type).join("/")}${ev.took.length?`, took ${ev.took.map(i=>S.segs[i].type).join(", ")}`:""}${ev.flips.length-ev.took.length?`, lost ${ev.flips.length-ev.took.length}`:""}: owned ${before} → ${owned(S)}.`);
+  flash=ev.took.length>=2?`END TURN chain: the corp spin took ${ev.took.length} for you!`:"";render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;hover=null;flash="";render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{const kit=cfg.kit;cfg=mk($("fight").value,kit);buildLevers();legend();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="120px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=(CARDS[k].kit?cfg.kitDeck[k]:cfg.deck[k])||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);for(const k of Object.keys(CARDS))(CARDS[k].kit?cfg.kitDeck:cfg.deck)[k]=Math.max(0,+$("dk_"+k).value||0);legend();start()};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,nmk,tx] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];i.onchange=()=>{cfg.kit[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${nmk}</b> ${tx}`;lb.append(sp);b.append(lb)}}
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(TYPES)){if(t.kit&&!cfg.kit[t.kit])continue;b.append(el("b","",t.g+" "+k));b.append(el("span","",`${t.hp} integrity. ${t.tx}`))}
+  const cl=$("cardLegend");cl.innerHTML="";for(const [k,t] of Object.entries(CARDS)){if(t.kit&&!cfg.kit[t.kit])continue;cl.append(el("b","",`${k} ${t.cost}⚡`));cl.append(el("span","",cardTx(k)))}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();const c=S.hand[sel];
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if((k==="q"||k==="e")&&c&&CARDS[c.k].t==="dir")doPlay({dir:k==="q"?-1:1});
+  else if(k==="escape"){sel=-1;hover=null;render()}else if(/^[1-9]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+cfg=mk("easy");legend();buildKit();buildLevers();start();
+window.TK={get S(){return S},newFight,play,endTurn,resolve,clone,canTarget,owned,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS};
+/* ---------- greedy bot (balance check only; console: TK_BOT.run("hard",10,"BREACH",{kit:{cache:true}})) ---------- */
+window.TK_BOT=(function(){const T=window.TK;
+  function evalS(s){const f=T.clone(s);T.resolve(f);if(f.outcome==="won")return 1e6-f.turn*1e3;if(f.outcome==="lost")return-1e5+T.owned(f);let sc=T.owned(f)*100+f.bonusE*12+f.bonusD*8;
+    for(let i=0;i<N;i++){const g=f.segs[i];if(g.owner==="us")sc+=Math.min(g.hp,8)*3;else if(T.canTarget(f,"BREACH",i))sc-=g.hp*4}return sc}
+  function moves(s){const m=[];const seen=new Set();s.hand.forEach((cd,hi)=>{if(seen.has(cd.k))return;seen.add(cd.k);const d=T.CARDS[cd.k];if(d.cost>s.en)return;if(d.t==="none")m.push([hi,{}]);else if(d.t==="dir"){m.push([hi,{dir:1}]);m.push([hi,{dir:-1}])}else for(let i=0;i<N;i++)if(T.canTarget(s,cd.k,i))m.push([hi,{seg:i}])});return m}
+  let cnt=0;function best(s,depth){let bs=evalS(s),bp=[];if(s.outcome||depth>=6||cnt>3000)return[bs,bp];for(const [hi,tg] of moves(s)){const t=T.clone(s);if(!T.play(t,hi,tg))continue;cnt++;const [sc,p]=best(t,depth+1);if(sc>bs){bs=sc;bp=[[hi,tg],...p]}}return[bs,bp]}
+  function one(seed,used){let s=T.newFight(seed);let n=0;while(!s.outcome&&s.turn<40){cnt=0;const [,p]=best(s,0);if(p.length&&n<30){const [hi,tg]=p[0];const k=s.hand[hi].k;if(T.play(s,hi,tg)){used[k]=(used[k]||0)+1;n++;continue}}n=0;T.endTurn(s)}return{o:s.outcome,t:s.outcome==="won"?s.turn:s.turn-1,own:T.owned(s),best:s.best}}
+  function run(fight,seeds,ban,over){const old=T.cfg();const c=T.mk(fight,over&&over.kit);if(over)for(const k in over)if(k!=="kit")c[k]=over[k];if(ban){if(c.deck[ban]!=null)c.deck[ban]=0;if(c.kitDeck[ban]!=null)c.kitDeck[ban]=0}T.setCfg(c);const used={};const rs=[];
+    try{for(let sd=1;sd<=seeds;sd++)rs.push(one(sd,used))}finally{T.setCfg(old)}
+    const w=rs.filter(r=>r.o==="won");return{fight,ban:ban||"-",wins:w.length,seeds,avgT:w.length?+(w.reduce((a,r)=>a+r.t,0)/w.length).toFixed(1):null,avgBest:+(rs.reduce((a,r)=>a+r.best,0)/rs.length).toFixed(1),used}}
+  /* async batch so the page stays responsive: TK_BOT.jobs([["hard","BREACH",{lockdown:9}]],20); read TK_BOT.Q / TK_BOT.done */
+  const B={run,Q:[],done:true};B.jobs=function(js,n){B.Q=[];B.done=false;(async()=>{for(const [f,b,o] of js){await new Promise(r=>setTimeout(r,10));const r=run(f,n||10,b,o);B.Q.push(`${f} ${b||"-"} ${o?JSON.stringify(o):""} | ${r.wins}/${r.seeds} t${r.avgT} ch${r.avgBest}`)}B.done=true})();return"started"};return B})();
+$("botBtn").onclick=()=>{const n=Math.max(1,Math.min(30,+$("botN").value||10));const rows=[];for(const f of ["easy","medium","hard"])rows.push(TK_BOT.run(f,n));rows.push(TK_BOT.run("hard",n,null,{kit:{cache:true,hijack:true,sleeper:true,slot:true,overclock:true}}));rows[3].fight="hard + full kit";
+  if($("botBan").checked)for(const k of Object.keys(CARDS))if(!CARDS[k].kit)rows.push(TK_BOT.run("hard",n,k));
+  $("botOut").innerHTML=`<table class="bot"><tr><th>fight</th><th>ban</th><th>wins</th><th>avg turns (wins)</th><th>avg best chain</th></tr>${rows.map(r=>`<tr><td>${r.fight}</td><td>${r.ban}</td><td>${r.wins}/${r.seeds}</td><td>${r.avgT??"-"}</td><td>${r.avgBest}</td></tr>`).join("")}</table>`};
+</script>

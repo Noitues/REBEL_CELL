@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "HACKER"
+plan = "Switch off the corp's actions and hit the helpless wheel."
+weak = "Kills slowly; FAILOVER rewards switching off."
+counter = "failover"
+capstone = "LOCKDOWN"
+answers = PackedStringArray("SPLICE", "DETONATE", "EXECUTE")
+cards = PackedStringArray("JAM", "SCRAMBLE", "DISARM", "STALL", "BLACKOUT", "SPOOF", "SOFTSPOT", "LOCKDOWN", "SIGNALLOSS", "DEADLOCK", "FLATLINE", "SHRED", "HIJACK", "CORDON", "WEAKEN", "SHOCK", "FACTORYRESET")
+imps = PackedStringArray("FAILSAFE", "ROOTACCESS", "SNARE")
+payoff = PackedStringArray("DEADLOCK", "SOFTSPOT")
+scaling = PackedStringArray("FLATLINE", "DISARM", "BLACKOUT", "STALL")
+setup = PackedStringArray("SIGNALLOSS", "SCRAMBLE", "SPOOF", "JAM")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("SIGNALLOSS", "DEADLOCK", "FLATLINE", "SHRED", "HIJACK", "CORDON")
+implant_up_text = "every corp segment starts WEAKENED 1"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "corp_all",
+"st": "WEAKENED"
+}]
+}
+id = &"b_build_disable"
+proto_id = "DISABLE"

@@ -1,0 +1,145 @@
+FX3-C seams (ART-FX3, batch C: glass_shatter, impact_punch, holo_glitch, wheel_ratchet). Parse-checked applied, then
+reverted; the captures play the families straight on the real fight view (fx2c_lab), not through this patch. Every
+call is `<Family>.play(event, ctx, host[, own_input])` (null = motion off: show the end state).
+
+The diff below wires the SEND IT playback (BFightPlay) and the nudge (BFightView):
+  BFightPlay._fx3c_start   attack / hit -> ImpactPunch attack / hit; health -> ImpactPunch health_change (at the hub);
+                           shatter -> GlassShatter shatter_seal / shatter_plank / shatter_wall (by apply.sealed / pw /
+                           wall; FxFightCtx.of_beat already sets holo by owner); a BLOCK whose guard reaches 0 ->
+                           GlassShatter block_break on the BLOCK tag; take_corp / flash -> HoloGlitch take_corp /
+                           corp_special_flash. The beat's own drawing steps aside while its family plays (fx_on).
+                           Replaces FX1a_seams.patch's _fx_start (FxKit events) for these kinds.
+  BFightPlay._ratchet_off  K_SPIN reads the ratchet curve: WheelRatchet.spin_off(plan, t, amt) (a hop per slot, landed
+                           by 300 ms, held), spin2 = the beat with apply.rot_add; the pawl, ticks and thunk play once.
+                           With motion off the plan still drives the curve (the old cubic only if the plan is empty).
+  BFightView.nudge         WheelRatchet nudge after the intent: the board already shows the nudged wheel; the turn
+                           callback ratchets it over from where it was (set_spin_off(off - dir); check the sign when
+                           wiring).
+
+Not in the diff (other areas, one call each):
+  HoloGlitch intent_reveal   the intent tag's rect as poly, from = the tag's left edge, poly_color = the corp's (fight
+                             view, when a tag is drawn new: needs the view to know a tag is new this turn).
+  HoloGlitch shield_wall     a corp wall rising (K_SHIELD beat with apply.wall): poly = its wedge, from = CENTER.
+  HoloGlitch corp_plate / hq_open / screen_enter_raid / screen_leave_raid / loading_done   screens area: poly = the
+                             plate / panel / screen rect; enter and loading_done pass reveal = true and was_color = the
+                             outgoing screen's colour; hq_open is called per panel, staggered 50 ms by the screen.
+  ImpactPunch hq_damage      raid view (hq_damage_exec): poly = the HQ panel rect, at = its centre.
+  WheelRatchet double_activation   at = the wedge's point, amt = 0, pulses = 2, when its second firing plays.
+
+Budgets: corp_plate / screen wipes / hq_open stand in on psa1_take, loading_done and intent_reveal on intent_flip,
+hq_damage on psa1_attack, double_activation on psa1_flash (no ui_motion entries of their own: NEEDS entries when the
+screens wire them).
+
+Missing resolver hooks (FX0): corp_special_other (a per-type corp special event; today only K_FLASH, no type);
+double_activation's second firing (no beat marks it; the x2 tag is static); intent_reveal "new this turn".
+
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 63e57e763..76eafa4eb 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -460,10 +460,11 @@ func _process(delta: float) -> void:
+ 		return
+ 	_t += delta
+ 	_land_to(_t)
++	_fx3c_start()
+ 	var off: float = 0.0
+ 	for b in _active():
+ 		if String(b["kind"]) == K_SPIN:
+-			off = float(b["amt"]) * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
++			off = _ratchet_off(b)
+ 	if view != null and is_instance_valid(view) and not is_equal_approx(off, float(view.get("spin_off"))):
+ 		view.call("set_spin_off", off)
+ 	if _t >= total:
+@@ -472,6 +473,68 @@ func _process(delta: float) -> void:
+ 	queue_redraw()
+ 
+ 
++## FX3-C seam (ART-FX3, batch C): the beat's family event (attack / hit / health -> ImpactPunch, shatter / a BLOCK
++## torn -> GlassShatter, take_corp / flash -> HoloGlitch), started once as the beat starts, fitted into the beat's
++## seconds; the beat's own drawing then steps aside. Motion off: no player, the beat draws as before.
++func _fx3c_start() -> void:
++	for b in _active():
++		if b.has("fx_on") or view == null or not is_instance_valid(view):
++			continue
++		var kd: String = String(b["kind"])
++		var ctx: Dictionary = FxFightCtx.of_beat(view, b, float(b["dur"]))
++		var center: Vector2 = (view.get_script() as Script).get_script_constant_map()["CENTER"]
++		var fp: FxPlayer = null
++		match kd:
++			K_ATTACK, K_HIT:
++				fp = ImpactPunch.play(StringName(kd), ctx, self)
++			K_HEALTH:
++				ctx["at"] = center
++				ctx["from"] = center
++				ctx.erase("poly")
++				fp = ImpactPunch.play(&"health_change", ctx, self)
++			K_SHATTER:
++				var ap: Dictionary = b["apply"]
++				var ev: StringName = &"shatter_wall" if ap.has("wall") else (&"shatter_plank" if ap.has("pw") else &"shatter_seal")
++				fp = GlassShatter.play(ev, ctx, self)
++			K_BLOCK:
++				if int((b["apply"] as Dictionary).get("guard", 1)) == 0:
++					var sz: Vector2 = ctx.get("size", Vector2(64, 30))
++					var at: Vector2 = _spot(int(b["tgt"]), String(b["id"]), String(b["word"]))
++					ctx["poly"] = PackedVector2Array([at - sz * 0.5, at + Vector2(sz.x, -sz.y) * 0.5, at + sz * 0.5,
++						at + Vector2(-sz.x, sz.y) * 0.5])
++					ctx["at"] = at
++					ctx["holo"] = false
++					fp = GlassShatter.play(&"block_break", ctx, self)
++			K_TAKE_CORP, K_FLASH:
++				var look: DefaceLook = DefaceLook.shared()
++				ctx["from"] = center
++				ctx["poly_color"] = look.enamel_corp
++				if kd == K_TAKE_CORP:
++					ctx["was_color"] = look.vinyl_ours
++				fp = HoloGlitch.play(&"take_corp" if kd == K_TAKE_CORP else &"corp_special_flash", ctx, self)
++		b["fx_on"] = fp != null
++
++
++## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held
++## on the slot); its pawl, ticks and thunk play once as the beat starts (they do not drive the wheel: this does). The
++## curve is the same with motion off (only the player is skipped).
++func _ratchet_off(b: Dictionary) -> float:
++	var amt: float = float(b["amt"])
++	if not b.has("ratchet"):
++		var ev: StringName = &"spin2" if (b["apply"] as Dictionary).has("rot_add") else &"spin"
++		var k: Dictionary = (view.get_script() as Script).get_script_constant_map() if view != null else {}
++		var ctx: Dictionary = {"seed": hash(["spin", int(b["k"]), amt, float(b["t0"])]), "amt": amt,
++			"budget": float(b["dur"]), "center": k.get("CENTER", Vector2.ZERO), "r_out": k.get("R_OUT", 0.0),
++			"slot_deg": k.get("SLOT_DEG", 30.0), "shake": view}
++		b["ratchet"] = WheelRatchet.plan(ev, ctx)
++		if view != null:
++			WheelRatchet.play(ev, ctx, self)
++	var p: Dictionary = b["ratchet"]
++	if p.is_empty():
++		return amt * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
++	return WheelRatchet.spin_off(p, _u(b) * float(b["dur"]), amt)
++
++
+ func _land_to(t: float) -> void:
+ 	var moved: bool = false
+ 	while _next < beats.size():
+@@ -554,6 +617,8 @@ func _draw() -> void:
+ 		return
+ 	for b in _active():
+ 		var u: float = _u(b)
++		if bool(b.get("fx_on", false)):
++			continue  # FX3-C: the family draws it
+ 		match String(b["kind"]):
+ 			K_ATTACK:
+ 				_draw_attack(b, u)
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index d1f4c0c38..ed46997f4 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -636,6 +636,10 @@ func nudge(dir: int) -> void:
+ 	_carry_override = Vector2.INF
+ 	intent.emit("play:%d@%s" % [hi, "+1" if dir > 0 else "-1"])
+ 	_pending_dissolve = {}
++	# FX3-C seam: the board already shows the nudged wheel; it ratchets over from where it was (one hop, tick, thunk)
++	var fd: float = float(dir)
++	WheelRatchet.play(&"nudge", {"seed": hash(["nudge", hi, dir]), "amt": fd, "center": CENTER, "r_out": R_OUT,
++		"slot_deg": SLOT_DEG, "shake": self, "turn": func(off: float) -> void: set_spin_off(off - fd)}, self)
+ 
+ 
+ ## True when the carried sticker is over the wheel's drop zone (a sticker without an aim plays there).

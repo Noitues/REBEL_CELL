@@ -17,8 +17,7 @@ extends Control
 ## headless or switched off, and ends with any press another helper takes: MotionSkip
 ## passive): `slap` (APPEAR), `peel` (EXIT), `dissolve` (a temporary word into bits),
 ## `sweep` (the one gloss sweep), the idle corner flutter, and the states REST / HOVER /
-## PRESSED / DISABLED. A view; it never changes game state. The per-locale baked atlas of
-## sticker words is ART-4/10's; this is the runtime sticker.
+## PRESSED / DISABLED. A view; it never changes game state.
 
 signal motion_finished(kind: StringName)
 
@@ -39,13 +38,18 @@ const BORDER_PX := 18.0
 ## verbs) to 0.27 (CANCEL at 28 px); `EDGE_SHARE` of the lettering keeps menu stickers at about 0.2.
 const EDGE_SHARE := 0.14
 const EDGE_MAX_PX := 8.0
-## Designer 2026-10-06 (B1d): focus and hover are the PEEL-BACK only (the lift, the grow and the corner curl,
-## HOVER_CURL); the holo-foil (`rainbow`) gloss belongs to the ONE scheduled sweep (StickerSweepQueue), never to focus.
+## Designer 2026-10-06 (B1d): hover is the PEEL-BACK only (A-219.2: no UI focus) (the lift, the grow and the corner curl
+## are the kit peel's, STFX3); the holo-foil (`rainbow`) gloss belongs to the ONE scheduled sweep (StickerSweepQueue), never to hover.
 const KEYLINE_PX := 5.0
 ## draw_string_outline's size is the outline's whole width (both sides of the contour):
 ## a reach of r px out from the glyph takes an outline of r x this.
 const OUTLINE_PER_REACH := 4.0
 const EXTRUDE_PX := 8.0
+## CO2 batch 4 (white stickers read dark on glass): KEYLINE_PX and EXTRUDE_PX are the ink at the full die-cut edge
+## (EDGE_MAX_PX). A smaller lettered sticker scales its ink with its edge (the round 44 ratio), or the fixed 5 px
+## keyline and 8 px extrude bury a 2-4 px white edge and the sticker reads as a dark blob on the navy glass.
+## The white edge never goes below EDGE_MIN_PX.
+const EDGE_MIN_PX := 2.5
 const JITTER_DEG := 4.0
 const TRACK_PX := 1.0
 const LINE_GAP := 0.98
@@ -78,18 +82,13 @@ const PEEL_FADE_SHARE := 0.35
 ## Idle flutter low end (fold), hover's lift and curl, pressed's x squash, disabled's alpha.
 const FLUTTER_LOW := 0.08
 const HOVER_LIFT := 0.6
-const HOVER_CURL := 0.12
-## The focus / hover peel-back's entry (round 44 B_menus: a fixed 45 degree fold at the top-right corner) and the
+## The hover peel-back's entry (round 44 B_menus: a fixed 45 degree fold at the top-right corner) and the
 ## game's reference height its px are measured at (the 1080p concept board).
 const PEEL_BACK := &"sticker_peel_back"
 const PEEL_BACK_BOARD_H := 1080.0
 ## The holographic sweep's band runs at this angle (a diagonal, 45 degrees).
 const SWEEP_BAND_DEG := 45.0
 const PRESS_X := 1.04
-## The keyboard-focus halo (ART_BIBLE §2.10, A-075): a lime border this wide (art px) just outside the die-cut's
-## outline, drawn whenever the owning control has focus (motion or none), gone on focus loss. The colour is
-## `Palette.FOCUS`.
-const FOCUS_HALO_PX := 14.0
 const DISABLED_ALPHA := 0.8
 
 const SLAP := &"sticker_slap"
@@ -195,7 +194,7 @@ var rainbow: float = 0.0:
 		rainbow = v
 		_sync()
 
-## 0..1: the peel-back of the focus / hover (the fold's leg grows to `peel_px()`).
+## 0..1: the peel-back of the hover (the fold's leg grows to `peel_px()`).
 var peel_back: float = 0.0:
 	set(v):
 		peel_back = v
@@ -207,8 +206,6 @@ var band_t: float = -1.0:
 		_sync()
 
 var state: State = State.REST
-## True while the owning control (the parent Control: a sticker button) has focus: the lime die-cut halo shows.
-var focus_halo: bool = false
 ## The body's rect inside this control (px): where the sticker itself is.
 var body_rect: Rect2 = Rect2()
 ## Where the content of an object sticker goes (inside the SubViewport, at the body).
@@ -278,27 +275,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_watch_owner_focus()
 	MotionSkip.register_passive(self)  # ANIM-R6 D7: a slap, peel or dissolve ends with any press that ends a motion
 	_built = true
 	_rebuild()
 	_join_sweep()
-
-
-## A-075: the parent control's focus drives the halo, for every sticker button of the kit alike.
-func _watch_owner_focus() -> void:
-	var owner_ctl := get_parent() as Control
-	if owner_ctl == null or owner_ctl.focus_mode == Control.FOCUS_NONE:
-		return
-	owner_ctl.focus_entered.connect(set_focus_halo.bind(true))
-	owner_ctl.focus_exited.connect(set_focus_halo.bind(false))
-	set_focus_halo(owner_ctl.has_focus())
-
-
-## Shows or hides the lime focus halo (no motion: it is the end state at once).
-func set_focus_halo(on: bool) -> void:
-	focus_halo = on
-	_sync()
 
 
 func _exit_tree() -> void:
@@ -349,7 +329,18 @@ static func art_font() -> FontFile:
 
 ## The die-cut edge (px) of a lettered sticker whose lettering is `px` (see EDGE_SHARE).
 static func edge_for(px: float) -> float:
-	return minf(px * EDGE_SHARE, EDGE_MAX_PX * maxf(1.0, Settings.text_scale))
+	return maxf(EDGE_MIN_PX, minf(px * EDGE_SHARE, EDGE_MAX_PX * maxf(1.0, Settings.text_scale)))
+
+
+## The ink keyline (px) round a lettered sticker's glyphs whose white edge is `edge_px` (CO2 batch 4: at the round
+## 44 ratio to the edge, KEYLINE_PX at the full edge).
+static func keyline_for(edge_px: float) -> float:
+	return minf(KEYLINE_PX, edge_px * KEYLINE_PX / EDGE_MAX_PX)
+
+
+## The extrude's depth (px) under a lettered sticker whose white edge is `edge_px` (EXTRUDE_PX at the full edge).
+static func extrude_for(edge_px: float) -> float:
+	return minf(EXTRUDE_PX, edge_px * EXTRUDE_PX / EDGE_MAX_PX)
 
 
 ## This sticker's die-cut border (px) as drawn.
@@ -359,6 +350,16 @@ func edge() -> float:
 	return edge_for(float(_px)) if shape == Shape.WORD else BORDER_PX
 
 
+## This sticker's ink keyline (px) as drawn.
+func keyline() -> float:
+	return keyline_for(edge()) if shape == Shape.WORD else KEYLINE_PX
+
+
+## This sticker's extrude depth (px) as drawn.
+func extrude() -> float:
+	return extrude_for(edge()) if shape == Shape.WORD else EXTRUDE_PX
+
+
 func _holo() -> bool:
 	return (shape == Shape.WORD and fill == Fill.HOLO) or (shape != Shape.WORD and stock == Stock.HOLO)
 
@@ -366,9 +367,14 @@ func _holo() -> bool:
 func _rebuild() -> void:
 	if not _built:
 		return
+	if fx != null:  # the art changes: the overlay is made again at the next hover
+		fx.set_process(false)  # or its last step, later in this picture, hides the sticker once more
+		fx.queue_free()
+		fx = null
+		self_modulate.a = 1.0  # a lifted overlay had hidden the sticker: with it gone nobody else would show it again
 	_font = art_font()
 	_px = UiTheme.font_px(font_step)
-	var key := KEYLINE_PX
+	var key := keyline()
 	var reach := edge() + key
 	var art := Vector2.ZERO
 	var body_pos := Vector2.ZERO
@@ -377,6 +383,7 @@ func _rebuild() -> void:
 	_lines_y.clear()
 	_baked = _art_override if not _art_override.is_empty() else (StickerArt.lookup(text) if use_baked_art and shape == Shape.WORD else {})
 	_fold_inset = 0.0
+	_glyph_room = INF
 	if _baked.has("scale"):
 		# A VerbSticker's concept art (it carries its own finish and shadow margin): drawn whole at its scale, the
 		# fold and the gloss on its opaque body.
@@ -388,6 +395,7 @@ func _rebuild() -> void:
 		body_sz = opaque.size * k
 		_art_rect = Rect2(Vector2.ZERO, art)
 		_fold_inset = fold_inset(tex.get_image(), opaque, lifted_corner) * k
+		_glyph_room = art_glyph_room(tex.get_image(), opaque, lifted_corner) * k
 	elif not _baked.is_empty():
 		# The art pass's own sticker, at the size this step letters its word.
 		var tex: Texture2D = _baked["tex"]
@@ -409,7 +417,7 @@ func _rebuild() -> void:
 			widest = maxf(widest, widths[-1])
 		var block_h := cap + line_h * float(lines.size() - 1)
 		body_sz = Vector2(widest + reach * 2.0, block_h + reach * 2.0)
-		art = body_sz + Vector2(EXTRUDE_PX * EXTRUDE_SLANT, EXTRUDE_PX)
+		art = body_sz + Vector2(extrude() * EXTRUDE_SLANT, extrude())
 		body_pos = Vector2(SHADOW_PAD, SHADOW_PAD)
 		var gi := 0
 		for li in lines.size():
@@ -562,7 +570,7 @@ const KRAFT_BLOTCH_SHARE := 6
 
 
 func _draw_word_base() -> void:
-	var reach := edge() + KEYLINE_PX
+	var reach := edge() + keyline()
 	# 1. the die-cut body: every glyph grown by the border and the keyline, plus a band
 	# through each line's middle that closes the notches between letters.
 	for g in _glyphs:
@@ -570,7 +578,7 @@ func _draw_word_base() -> void:
 	_base.draw_set_transform(Vector2.ZERO, 0.0)
 	var room := fold_room_rect()
 	if room.has_area():
-		# 1B-STICKER F1: the fold room is a drawn tab of the die-cut (white edge), so the focus fold has a corner to cut
+		# 1B-STICKER F1: the fold room is a drawn tab of the die-cut (white edge), so the hover fold has a corner to cut
 		_draw_tab(room.grow(edge()), Palette.STICKER_DIE_CUT, reach)
 	var cap := float(_px) * CAP_SHARE
 	for y in _lines_y:
@@ -585,20 +593,20 @@ func _draw_word_base() -> void:
 			_base.draw_style_box(sb, band)
 	# 2. the extrude: the keyline shape stepped down-right.
 	var step := 1.0
-	while step <= EXTRUDE_PX:
+	while step <= extrude():
 		for g in _glyphs:
-			_glyph(_base, g, Vector2(step * EXTRUDE_SLANT, step), KEYLINE_PX * OUTLINE_PER_REACH, Palette.VINYL_EXTRUDE)
+			_glyph(_base, g, Vector2(step * EXTRUDE_SLANT, step), keyline() * OUTLINE_PER_REACH, Palette.VINYL_EXTRUDE)
 		step += 1.0
 	if room.has_area():
 		var ex := 1.0
-		while ex <= EXTRUDE_PX:
-			_draw_tab(Rect2(room.position + Vector2(ex * EXTRUDE_SLANT, ex), room.size), Palette.VINYL_EXTRUDE, KEYLINE_PX)
+		while ex <= extrude():
+			_draw_tab(Rect2(room.position + Vector2(ex * EXTRUDE_SLANT, ex), room.size), Palette.VINYL_EXTRUDE, keyline())
 			ex += 1.0
 	# 3. the keyline.
 	for g in _glyphs:
-		_glyph(_base, g, Vector2.ZERO, KEYLINE_PX * OUTLINE_PER_REACH, Palette.VINYL_INK)
+		_glyph(_base, g, Vector2.ZERO, keyline() * OUTLINE_PER_REACH, Palette.VINYL_INK)
 	if room.has_area():
-		_draw_tab(room, Palette.VINYL_INK, KEYLINE_PX)
+		_draw_tab(room, Palette.VINYL_INK, keyline())
 	_base.draw_set_transform(Vector2.ZERO, 0.0)
 
 
@@ -611,14 +619,14 @@ func fold_room_rect() -> Rect2:
 	var last_end := 0.0
 	for g in _glyphs:
 		last_end = maxf(last_end, (g[1] as Vector2).x + f.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _px).x)
-	var reach := edge() + KEYLINE_PX
+	var reach := edge() + keyline()
 	var cap := float(_px) * CAP_SHARE
-	var x0 := last_end - KEYLINE_PX
+	var x0 := last_end - keyline()
 	var x1 := body_rect.end.x - reach
-	var y0 := body_rect.position.y + reach - KEYLINE_PX
-	if x1 - x0 < KEYLINE_PX * 2.0:
+	var y0 := body_rect.position.y + reach - keyline()
+	if x1 - x0 < keyline() * 2.0:
 		return Rect2()
-	return Rect2(Vector2(x0, y0), Vector2(x1 - x0, cap + KEYLINE_PX * 2.0))
+	return Rect2(Vector2(x0, y0), Vector2(x1 - x0, cap + keyline() * 2.0))
 
 
 func _draw_tab(r: Rect2, col: Color, radius: float) -> void:
@@ -652,6 +660,8 @@ func _draw_fill() -> void:
 
 
 func _draw() -> void:
+	if fx != null and fx.visible:
+		return   # STFX3: the StickerFx shows the sticker (peeled, lifted, dissolving)
 	draw_texture(_vp.get_texture(), Vector2.ZERO)
 
 
@@ -660,7 +670,7 @@ func _sync() -> void:
 		return
 	_mat.set_shader_parameter(&"art_tex", _vp.get_texture())
 	_mat.set_shader_parameter(&"body_rect",Vector4(body_rect.position.x, body_rect.position.y, body_rect.size.x, body_rect.size.y))
-	_mat.set_shader_parameter(&"gloss_k", 0.0 if bool(_baked.get("own_finish", false)) else gloss_k)
+	_mat.set_shader_parameter(&"gloss_k", 0.0 if bool(_baked.get("own_finish", false)) else _shine())
 	_mat.set_shader_parameter(&"gloss_pos", gloss_pos)
 	var own := bool(_baked.get("own_finish", false))
 	_mat.set_shader_parameter(&"glossy", 0.0 if stock == Stock.KRAFT or own else 1.0)
@@ -675,9 +685,6 @@ func _sync() -> void:
 	_mat.set_shader_parameter(&"rainbow", rainbow)
 	_mat.set_shader_parameter(&"peel_back", peel_back)
 	_mat.set_shader_parameter(&"peel_px", peel_px())
-	_mat.set_shader_parameter(&"halo_px", FOCUS_HALO_PX if focus_halo else 0.0)
-	_mat.set_shader_parameter(&"halo_color", Palette.FOCUS)
-	_mat.set_shader_parameter(&"halo_ink", Palette.VINYL_INK)
 	_mat.set_shader_parameter(&"band_t", band_t)
 	_mat.set_shader_parameter(&"band_width", band_share())
 	_mat.set_shader_parameter(&"band_alpha", Motion.amplitude(SWEEP) * rainbow)
@@ -846,7 +853,7 @@ func _finish_sweep() -> void:
 	gloss_pos = GLOSS_POS_REST
 	band_t = -1.0
 	rainbow = 0.0
-	StickerSweepQueue.done(self, Time.get_ticks_msec(), Motion.seconds(SWEEP))
+	StickerSweepQueue.done(self, StickerSweepQueue.now(), Motion.seconds(SWEEP))
 
 
 ## StickerSweepQueue interface: the order the screen's sticker is considered primary (0 named, 1 pink, 2 the rest).
@@ -878,7 +885,53 @@ func band_share() -> float:
 ## The peel-back's fold leg in px (round 44: ~34 px at 1080p, 24 on short words; scales with the screen height and
 ## the text size, ~54 px at 1080p and text 1.6): from the `sticker_peel_back` entry.
 func peel_px() -> float:
-	return peel_leg(body_rect.size.x, get_viewport_rect().size.y if is_inside_tree() else 720.0) + _fold_inset
+	var leg: float = peel_leg(body_rect.size.x, get_viewport_rect().size.y if is_inside_tree() else 720.0) + _fold_inset
+	# CO2 batch 2 (BREACH's focus curl hid part of its lettering): the fold never reaches the word's letters.
+	return clampf(leg, 0.0, maxf(_glyph_room - GLYPH_CLEAR_PX, 0.0))
+
+
+## CO2 batch 2: how far (px, this control) the fold's corner square may grow before it covers lettering: the fold of a
+## leg c takes the c x c square at the lifted corner (the corner cut away plus its flap folded over), so this is the
+## smallest Chebyshev distance from that corner to a letter. Measured on a concept image (VerbSticker's baked art:
+## BREACH); INF on a drawn sticker, whose fold room is its die-cut tab (1B-STICKER F1).
+var _glyph_room: float = INF
+## The fold stops this many px short of the lettering.
+const GLYPH_CLEAR_PX := 2.0
+## A baked image's pixel is lettering (ink, extrude or fill, not the white die-cut) when it is opaque and darker than
+## this or more saturated than LETTER_SAT.
+const LETTER_LUM := 0.85
+const LETTER_SAT := 0.25
+
+
+## CO2 batch 2: the glyph room of a concept image `img` (texture px) whose die-cut body is `body`, at `corner`. Each row
+## is walked in from the corner's side: past the image's own rim and shadow to the white die-cut, and the first
+## lettering pixel after the white is that row's nearest letter (the rim outside the die-cut is not lettering).
+static func art_glyph_room(img: Image, body: Rect2, corner: Lift) -> float:
+	if img == null or not body.has_area():
+		return INF
+	var right := corner == Lift.TOP_RIGHT or corner == Lift.BOTTOM_RIGHT
+	var bottom := corner == Lift.BOTTOM_LEFT or corner == Lift.BOTTOM_RIGHT
+	var cx: float = body.end.x if right else body.position.x
+	var cy: float = body.end.y if bottom else body.position.y
+	var x0 := int(body.end.x) - 1 if right else int(body.position.x)
+	var step := -1 if right else 1
+	var n := int(body.size.x)
+	var best: float = INF
+	for y in range(int(body.position.y), int(body.end.y)):
+		var seen_white := false
+		for t in n:
+			var x := x0 + step * t
+			if x < 0 or x >= img.get_width() or y < 0 or y >= img.get_height():
+				break
+			var c: Color = img.get_pixel(x, y)
+			var white := c.a > 0.5 and c.get_luminance() >= LETTER_LUM and c.s <= LETTER_SAT
+			if white:
+				seen_white = true
+			elif seen_white and c.a > 0.5:
+				best = minf(best, maxf(absf(cx - float(x)), absf(float(y) - cy)))
+				break
+	return best
+
 
 
 ## M14 12Q-MENUS (QA matrix P3: the pad's focus on BREACH read as no focus at all): a concept image's die-cut is
@@ -940,12 +993,19 @@ func _sweep_step(t: float) -> void:
 		gloss_k = GLOSS_REST
 
 
+## A fire has blackened `share` (0 to 1) of it and throws `light` on the rest; share 0: as ever.
+func scorch(share: float, light: Color) -> void:
+	_mat.set_shader_parameter(&"scorched", share)
+	_mat.set_shader_parameter(&"scorch_light", light)
+
+
 ## REST / HOVER / PRESSED / DISABLED (round 22 send_it_sticker: hover lifts 0.6 and grows to
 ## `sticker_hover`'s scale with a 0.12 curl and a full sweep; pressed squashes to 1.04 /
 ## `sticker_press`'s y, the shadow snaps in; disabled is greyscale vinyl at 80 %).
 func set_state(s: State) -> void:
 	state = s
 	var id := PRESS if s == State.PRESSED else HOVER
+	_fx_state(s)
 	if not Motion.live(id) or s == State.DISABLED:
 		# (motion_running() is also true for the gloss sweep alone: _tween may be null then.)
 		if _tween != null and _tween.is_valid():
@@ -966,12 +1026,54 @@ func set_state(s: State) -> void:
 		_end_state(id))
 
 
-func _state_values(s: State) -> Dictionary:
+## STFX3 (designer standing rule 2026-12-11): hover is the kit's peel and a press its lift (StickerFx), never a fold, a grow or a
+## lift of this sticker's own shader. The overlay is made at the first hover from the art's viewport texture.
+var fx: StickerFx = null
+
+
+## STFX6: a press on a sticker that stays on screen (a title verb): the slam (fall, squash, rebound, dust) and no dissolve.
+## Returns false when there is no overlay to slam (headless, not sized yet).
+func slam() -> bool:
+	if DisplayServer.get_name() == "headless" or not _fx_make():
+		return false
+	return fx.slam()
+
+
+func _fx_make() -> bool:
+	if fx == null:
+		if _vp == null or size.x < 1.0:
+			return false
+		fx = StickerFx.attach(self)
+		fx.set_texture(_vp.get_texture(), Rect2(Vector2.ZERO, Vector2(_vp.size)))
+		fx.visibility_changed.connect(_fx_shown)
+	return true
+
+
+func _fx_state(s: State) -> void:
+	if (s == State.REST and fx == null) or DisplayServer.get_name() == "headless":
+		return   # (a headless viewport has no texture to peel)
+	if not _fx_make():
+		return
+	fx.set_disabled(s == State.DISABLED)
 	match s:
 		State.HOVER:
-			return {"scale": Vector2.ONE * Motion.amplitude(HOVER), "lift": HOVER_LIFT, "fold": rest_curl, "peel_back": 1.0}
+			fx.set_lifted(false)
+			fx.hover_enter(get_local_mouse_position())
 		State.PRESSED:
-			return {"scale": Vector2(PRESS_X, Motion.amplitude(PRESS)), "lift": 0.0, "fold": rest_curl, "peel_back": 0.0}
+			fx.set_lifted(true)
+		_:
+			fx.set_lifted(false)
+			fx.hover_exit()
+
+
+func _fx_shown() -> void:
+	queue_redraw()
+
+
+func _state_values(s: State) -> Dictionary:
+	match s:
+		State.PRESSED:
+			return {"scale": Vector2.ONE, "lift": 0.0, "fold": rest_curl, "peel_back": 0.0}
 	return {"scale": Vector2.ONE, "lift": 0.0, "fold": rest_curl, "peel_back": 0.0}
 
 
@@ -989,6 +1091,11 @@ func _apply_state_end(s: State) -> void:
 	modulate.a = DISABLED_ALPHA if s == State.DISABLED else 1.0
 
 
+## The gloss as it is drawn: on a word it only passes, at rest nothing lies across the letters.
+func _shine() -> float:
+	return gloss_k if shape != Shape.WORD else maxf(0.0, inverse_lerp(GLOSS_REST, 1.0, gloss_k))
+
+
 func _join_sweep() -> void:
 	if ambient_sweep:
 		StickerSweepQueue.join(self)
@@ -997,9 +1104,9 @@ func _join_sweep() -> void:
 
 
 func _process(delta: float) -> void:
-	if ambient_sweep and StickerSweepQueue.take_turn(self, Time.get_ticks_msec()):
+	if ambient_sweep and StickerSweepQueue.take_turn(self, StickerSweepQueue.tick(delta)):
 		if sweep() <= 0.0:
-			StickerSweepQueue.done(self, Time.get_ticks_msec(), 0.0)
+			StickerSweepQueue.done(self, StickerSweepQueue.now(), 0.0)
 	if flutter and not motion_running() and state == State.REST:
 		if Motion.live(FLUTTER):
 			_flutter_clock += delta

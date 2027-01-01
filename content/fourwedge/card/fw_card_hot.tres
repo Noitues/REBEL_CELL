@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "HOT"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "+2 · +3 · +4",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "HOT"
+id = &"fw_card_hot"
+is_status = false
+kind = "KIND_SIGNATURE"
+only_on = ""
+plays_as = "buff"
+proto_id = "HOT"
+rarity = "C"
+readings = PackedStringArray()
+rule_text = "If the wedge acts more than once this turn (needle, OVERCLOCK, DELAY): 2nd action +2, 3rd +3, 4th +4."
+tags = PackedStringArray("UNIQUE")
+target = "TG_OWN_WEDGE"

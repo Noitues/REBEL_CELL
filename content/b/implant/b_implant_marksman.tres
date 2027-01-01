@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "MARKSMAN CHIP"
+rarity = "common"
+price_credits = 26
+text = "Marksman chip: sticker hits deal +1 on MARKED segments (MARK)."
+plus = "the weakest corp segment starts MARKED too (MARK bonus)"
+spike = false
+build = "MARK"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"add": {
+"lv": "markCard"
+},
+"if": {
+"c": "seg_marked"
+},
+"op": "damage_mod",
+"prio": 1,
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_marksman"
+proto_id = "MARKSMAN"

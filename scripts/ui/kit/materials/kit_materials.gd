@@ -29,6 +29,9 @@ const ALL: Dictionary = {
 	&"ui_scrim_pools": {"component": "UiScrimPools", "tier": T0,
 		"shaders": ["res://shaders/kit/ui_scrim_pools.gdshader"],
 		"motions": []},
+	&"talent_highlight": {"component": "TalentWheelHighlight", "tier": T0,
+		"shaders": ["res://shaders/kit/talent_wheel_highlight.gdshader", "res://shaders/kit/talent_wheel_stencil.gdshader"],
+		"motions": []},
 	&"ui_spill_shadows": {"component": "UiSpillShadows", "tier": T0,
 		"shaders": ["res://shaders/kit/ui_panel_shadows.gdshader", "res://shaders/kit/ui_light_spill.gdshader"],
 		"motions": []},
@@ -41,8 +44,24 @@ const ALL: Dictionary = {
 	&"binary_bits": {"component": "BinaryBits", "tier": T2,
 		"shaders": ["res://shaders/kit/binary_bits.gdshader"],
 		"motions": [&"bits_flight"]},
+	# A lost fight's ring runs empty (LockLosing). Static shader (driven by `gone`, no clock).
+	&"lock_drain": {"component": "LockLosing", "tier": T0,
+		"shaders": ["res://shaders/kit/lock_drain.gdshader"],
+		"motions": []},
 	&"toon_ink": {"component": "ToonInkMaterial", "tier": T0,
 		"shaders": ["res://shaders/kit/toon_ink.gdshader", "res://shaders/kit/toon_ink_hull.gdshader"],
+		"motions": []},
+	# ART-FX1: the combat FX layer's zine grain (FxPlayer; its events carry their own tiers in fx_combat.tres).
+	&"fx_zine_grain": {"component": "FxPlayer", "tier": T2,
+		"shaders": ["res://shaders/kit/fx_zine_grain.gdshader"],
+		"motions": []},
+	# FX5-3: the notebook's page turn (FxNotebookOpen). Static shader (the turn is driven by geometry, no clock).
+	&"fx_page_turn": {"component": "FxPlayer", "tier": T2,
+		"shaders": ["res://shaders/kit/fx_page_turn.gdshader"],
+		"motions": []},
+	# FWB39: the talent wheel's ballpoint ink (TalentWheelView). Static shader (no clock).
+	&"talent_wheel_ink": {"component": "TalentWheelView", "tier": T0,
+		"shaders": ["res://shaders/kit/talent_wheel_ink.gdshader"],
 		"motions": []},
 }
 

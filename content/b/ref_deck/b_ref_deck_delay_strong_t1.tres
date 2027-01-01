@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "DELAY"
+band = "STRONG"
+cell = "t1"
+class_id = "SAPPER"
+strength_row = 3
+boss = false
+deck = PackedStringArray("ACID CHARGE+", "BREACH+", "BREACH+", "CLUSTER CHARGE+", "SLOW BURN+", "SLOW BURN+", "TIME BOMB+", "TIME BOMB+", "TIME LOCK+")
+deck_size = 9
+implants = PackedStringArray("DEMOLITIONS", "FUSEWIRE", "ETCHING")
+id = &"b_ref_deck_delay_strong_t1"
+proto_id = "DELAY/STRONG/t1"

@@ -43,6 +43,8 @@ const CRT_AMBER := Color("#FFB000")
 const RESIST_GOLD := Color("#FFD24D")
 const DESK_DARK := Color("#1B1D21")
 const DESK_METAL := Color("#34383E")
+## HQ round 5: the cell's painted panels (the desk dark toward the server navy; the corp's side is glass).
+const HQ_SLATE := Color("#171A2A")
 const TAPE := Color(0.95, 0.9, 0.6, 0.55)
 ## Neon-night look (STYLE_GUIDE 2, "Neon city" row): the isometric city backdrop, the
 ## terminal panels laid over it and the taped paper notes.
@@ -51,6 +53,13 @@ const NIGHT_BLOCK := Color("#101832")
 const NIGHT_BLOCK_LIT := Color("#1C2A55")
 const NIGHT_STREET := Color("#0A0E22")
 const NEON_VIOLET := Color("#B04DFF")
+## PTT8: the talent wheel stickers' two extra tag inks (teal for SLOW / SUPPORT, dark neon green for MEND / ECON); pink is CELL_PINK,
+## purple NEON_VIOLET, black INK.
+const TALENT_TEAL := Color("#00B3A4")
+const TALENT_GREEN := Color("#19C43A")
+## The cool street-light pool the raid city's grade lays on the stops still to come (critic r3 raid: diegetic world
+## light, not interface chrome and not the net's cyan; the warm pool is CRT_AMBER).
+const NIGHT_LIGHT_COOL := Color("#6EC8FF")
 ## §2.1 CRT terminal ("Screens & Data", the Cell's own systems): navy glass rgba(5,13,28,.95),
 ## a NET_CYAN edge at 78 %, TERMINAL_TEXT lettering.
 const TERMINAL_BG := Color(5.0 / 255.0, 13.0 / 255.0, 28.0 / 255.0, 0.95)
@@ -288,6 +297,52 @@ const HOLO_SCRIM := Color(0.00784314, 0.0117647, 0.0392157, 0.88)
 ## Toon ink lines (3D city and props).
 const TOON_INK := Color("#0C0A16")
 
+## A-196 raid noir stage (the N5 concept's port recipe): the street light strands (warm core, blue mid, blue halo),
+## the raid legs' braids (TARGET gold, THEN pink, END HQ purple), the node crowns' cyan, the dark city's walls,
+## asphalt, sky / fog, the lit windows' warm range, the node walls and the cool rim.
+const NOIR_STRAND_CORE := Color("#FFF0DE")
+const NOIR_STRAND_MID := Color("#6FA4FF")
+const NOIR_STRAND_HALO := Color("#477BFF")
+const NOIR_LEG_TARGET := Color("#FFD98A")
+const NOIR_LEG_THEN := Color("#FF93D3")
+const NOIR_LEG_END := Color("#C78FFF")
+const NOIR_NODE_CYAN := Color("#5CE1FF")
+const NOIR_WALL := Color(0.034, 0.038, 0.05)
+const NOIR_NODE_WALL := Color(0.09, 0.075, 0.062)
+const NOIR_ASPHALT := Color(0.028, 0.030, 0.036)
+const NOIR_SKY := Color(0.008, 0.012, 0.022)
+const NOIR_WIN_WARM_LO := Color(1.0, 0.74, 0.45)
+const NOIR_WIN_WARM_HI := Color(1.0, 0.86, 0.66)
+const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
+## The raid feed (RaidFeedLayer): an enemy HP bar's back and the dark plate under its chips and pop tags.
+const NOIR_HP_BACK := Color("#1A0A0E")
+const NOIR_PLATE_BG := Color("#050D1C")
+## A-205 raid noir look defaults (RaidNoirStageLook): the holo plate, its grid, curbs and buildings, the holo strands,
+## the tactics marks (zone, cell line, used cell, core, tether, plate) and the execution's unit, tracer, pulse and feed tint.
+const NOIR_HOLO_PLATE := Color("#04101F")
+const NOIR_HOLO_GRID_LINE := Color("#163E70")
+const NOIR_HOLO_CURB_LINE := Color("#2E6FC0")
+const NOIR_HOLO_BLDG_LINE := Color("#5FA8E8")
+const NOIR_HOLO_BLDG_FILL := Color("#0C2E55")
+const NOIR_STRAND_HOLO_INK := Color("#3D7DFF")
+const NOIR_STRAND_HOLO_HOT := Color("#9CC2FF")
+const NOIR_TAC_ZONE := Color("#EAF6FF")
+const NOIR_TAC_CELL_LINE := Color("#C2F5C2")
+const NOIR_TAC_CELL_USED := Color("#FFE6A8")
+const NOIR_TAC_CORE := Color("#FF4FB8")
+const NOIR_TAC_TETHER := Color("#B8FF5A")
+const NOIR_TAC_PLATE := Color("#0A0F1C")
+const NOIR_EXEC_UNIT := Color("#F4EFE4")
+const NOIR_EXEC_TRACER := Color("#7FF6FF")
+const NOIR_EXEC_PULSE := Color("#FFE6A8")
+const NOIR_FEED_TINT := Color("#CFF6FF")
+## A-196 int14: the far streets fade toward this cool blue-gray (the legs and nodes own the colour).
+const NOIR_STRAND_FAR := Color("#3A5F9A")
+## A-196 int14: the low mist over the wet streets.
+const NOIR_MIST := Color(0.07, 0.09, 0.14)
+## A-196 blend: a stop the corp took stands dark and burnt on the stage (not lit).
+const NOIR_NODE_LOST := Color(0.3, 0.24, 0.22)
+
 ## §2.9 sticker / display face: Anton (stickers, titles, stamps, bare live numbers).
 const FONT_DISPLAY :="res://assets/fonts/Anton-Regular.ttf"
 ## §2.9 terminal face: Share Tech Mono (the Cell's systems).
@@ -315,22 +370,22 @@ const SLICE_GLYPHS := {
 	RC.SliceType.NULL: "✕",
 }
 const SLICE_NAMES := {
-	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVFL", RC.SliceType.DEFRAG: "BLCK", RC.SliceType.DETOUR: "SBOX", # TR
-	RC.SliceType.SANDBOX: "SHLD", RC.SliceType.TROJAN: "TRJN", RC.SliceType.HOTFIX: "HFIX", RC.SliceType.INFECT: "INFC", # TR
-	RC.SliceType.NULL: "NULL", # TR
+	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVFL", RC.SliceType.DEFRAG: "BLCK", RC.SliceType.DETOUR: "SBOX",
+	RC.SliceType.SANDBOX: "SHLD", RC.SliceType.TROJAN: "TRJN", RC.SliceType.HOTFIX: "HFIX", RC.SliceType.INFECT: "INFC",
+	RC.SliceType.NULL: "NULL",
 }
 ## Whole words for the tags over the spinners (H21: new players read DEF / AFL / BLK as
 ## noise).
 const SLICE_WORDS := {
-	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVERFLOW", RC.SliceType.DEFRAG: "BLOCK", RC.SliceType.DETOUR: "SANDBOX", # TR
-	RC.SliceType.SANDBOX: "SHIELD", RC.SliceType.TROJAN: "TROJAN", RC.SliceType.HOTFIX: "HOTFIX", RC.SliceType.INFECT: "INFECT", # TR
-	RC.SliceType.NULL: "NULL", # TR
+	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVERFLOW", RC.SliceType.DEFRAG: "BLOCK", RC.SliceType.DETOUR: "SANDBOX",
+	RC.SliceType.SANDBOX: "SHIELD", RC.SliceType.TROJAN: "TROJAN", RC.SliceType.HOTFIX: "HOTFIX", RC.SliceType.INFECT: "INFECT",
+	RC.SliceType.NULL: "NULL",
 }
 ## A corporation's own word for a program on its wheels (DECISIONS "Designer rulings: names
 ## for M14", D3 / D4): Meridian's OVERFLOW shows as AIRMAIL, Solace's HOTFIX as GROWTH.
 const CORP_SLICE_WORDS := {
-	&"meridian": {RC.SliceType.OVERFLOW: "AIRMAIL"}, # TR
-	&"solace": {RC.SliceType.HOTFIX: "GROWTH"}, # TR
+	&"meridian": {RC.SliceType.OVERFLOW: "AIRMAIL"},
+	&"solace": {RC.SliceType.HOTFIX: "GROWTH"},
 }
 
 
@@ -341,13 +396,13 @@ static func slice_word(type: int, corporation_id: StringName = &"") -> String:
 	return String(own.get(type, SLICE_WORDS.get(type, "?")))
 
 
-const STATUS_WORDS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "CORRUPTED", RC.Status.OVERCLOCKED: "OVERCLOCKED", RC.Status.ENCRYPTED: "ENCRYPTED", RC.Status.PARASITE: "PARASITE", RC.Status.OUTPUT_DOWN: "OUTPUT DOWN", RC.Status.TIER_DOWN: "TIER DOWN"} # TR
+const STATUS_WORDS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "CORRUPTED", RC.Status.OVERCLOCKED: "OVERCLOCKED", RC.Status.ENCRYPTED: "ENCRYPTED", RC.Status.PARASITE: "PARASITE", RC.Status.OUTPUT_DOWN: "OUTPUT DOWN", RC.Status.TIER_DOWN: "TIER DOWN"}
 ## How well a needle lands, in plain words.
-const TIER_WORDS := {RC.PrecisionTier.PERFECT: "perfect aim", RC.PrecisionTier.GOOD: "good aim", RC.PrecisionTier.WEAK: "half power"} # TR
+const TIER_WORDS := {RC.PrecisionTier.PERFECT: "perfect aim", RC.PrecisionTier.GOOD: "good aim", RC.PrecisionTier.WEAK: "half power"}
 ## A glyph and tag for every status, also readable without colour.
 const STATUS_GLYPHS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "☠", RC.Status.OVERCLOCKED: "⚡", RC.Status.ENCRYPTED: "⌗", RC.Status.PARASITE: "✺", RC.Status.OUTPUT_DOWN: "▼", RC.Status.TIER_DOWN: "▽"}
 const STATUS_TAGS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "CRPT", RC.Status.OVERCLOCKED: "OVCL", RC.Status.ENCRYPTED: "ENC", RC.Status.PARASITE: "PRST", RC.Status.OUTPUT_DOWN: "ODWN", RC.Status.TIER_DOWN: "TDWN"}
-const TIER_NAMES := {RC.PrecisionTier.PERFECT: "PERFECT", RC.PrecisionTier.GOOD: "GOOD", RC.PrecisionTier.WEAK: "WEAK"} # TR
+const TIER_NAMES := {RC.PrecisionTier.PERFECT: "PERFECT", RC.PrecisionTier.GOOD: "GOOD", RC.PrecisionTier.WEAK: "WEAK"}
 
 ## Corporation glow colour (each corporation has its own; see STYLE_GUIDE).
 static func corp_color(corporation_id: StringName) -> Color:
@@ -408,7 +463,7 @@ static func slice_color(type: int) -> Color:
 			return SLICE_NULL
 
 
-## ART_BIBLE §2.5 class accents, keyed by the class content id (content/classes/*.tres).
+## ART_BIBLE §2.5 class accents, keyed by the class content id (the class ids of the class data).
 ## Accents sit only on the class's portrait, hub glow, beacon and dossier stripe. v2 values
 ## (LOCKED round 22 `class_colours_v2`, round 38 portraits; ART-1 1A, App. C #4).
 const CLASS_ACCENTS := {
@@ -626,6 +681,9 @@ const END_TYPE_SOFT := Color("#5A565A")
 ## The auditor's blue ballpoint and the rubber stamp's red.
 const END_BALLPOINT := Color("#1C286E")
 const END_STAMP_RED := Color("#C41E28")
+## SC8b (designer 11-17): the corporation's stamp green (the Threat Assessment's banner, seal, stamps, FILED, fate words);
+## the end screens use no red.
+const END_STAMP_SOLACE := Color("#167848")
 ## The auditor's post-its.
 const END_NOTE_PINK := Color("#FF78AA")
 const END_NOTE_YELLOW := Color("#FFE85A")
@@ -665,6 +723,10 @@ const CHIP_NO_CHANGE := Color("#8C93A3")
 ## ART-6 3A: the raid slow field's blue (round 22 screens22 SLOW_BLUE: the Ghost station's
 ## dashed rings drifting inward).
 const RAID_SLOW_BLUE := Color("#5AAAFF")
+## PTO1 PN1: the cobalt grease pen of a sticker's cost number (the swatch sheet's 31, 79, 191).
+const COST_PEN_COBALT := Color8(31, 79, 191)
+## PTK2 UP1: the yellow of the UPGRADE tag on an upgraded sticker.
+const UPGRADE_TAG_YELLOW := Color8(255, 224, 74)
 ## B5 (round 44 B_menus): the liner's kiss-cut ring and its print, names on the liner (ink and dim).
 const LINER_KISS_CUT := Color("#B0B0AC")
 const LINER_PRINT := Color("#6E6E76")
@@ -694,47 +756,3 @@ const RING_GLITCH_PINK := Color("#FF3DA8")
 const RING_CREAM := Color("#F2EEE4")
 const RING_BLANK := Color("#F2EEE4", 0.8)
 const RING_PLATE_FILL := Color("#0C0A12", 0.95)
-
-
-# --- Phase 3: the Solace Infected Tide raid screen (ported from the raid lab, L14 to L17) -------------------------------
-## The three beam / card types: D drone, N netrunner, E enforcer.
-const TIDE_TYPE_D := Color8(92, 225, 255)
-const TIDE_TYPE_N := Color8(255, 64, 214)
-const TIDE_TYPE_E := Color8(255, 140, 26)
-## The five raid tiers (best to worst: EVADED, HOLDS, SITES LOST, DAMAGED, BREACHED).
-const TIDE_EVADED := Color8(212, 255, 0)
-const TIDE_HOLDS := Color8(63, 224, 176)
-const TIDE_SITES_LOST := Color8(255, 176, 32)
-const TIDE_DAMAGED := Color8(255, 61, 77)
-const TIDE_BREACHED := Color8(255, 255, 255)
-const TIDE_INK := Color8(232, 236, 250)
-const TIDE_DIM := Color8(168, 178, 206)
-const TIDE_LATER := Color8(128, 138, 164)
-const TIDE_OFF := Color8(110, 116, 136)
-const TIDE_GOLD := Color8(255, 210, 77)
-const TIDE_COBALT := Color8(61, 107, 255)
-const TIDE_COBALT_HOT := Color8(159, 192, 255)
-const TIDE_RED := Color8(255, 61, 77)
-const TIDE_GREY := Color8(120, 126, 144)
-const TIDE_PANEL := Color8(9, 13, 30)
-const TIDE_PANEL_GLASS := Color8(9, 13, 30, 232)
-const TIDE_PANEL_HI := Color8(42, 34, 16)
-const TIDE_BUTTON := Color8(14, 22, 48)
-const TIDE_BUTTON_HOT := Color8(26, 40, 84)
-const TIDE_BUTTON_OFF := Color8(14, 16, 24)
-const TIDE_ROW := Color8(12, 18, 38)
-const TIDE_ROW_HOT := Color8(30, 40, 80)
-const TIDE_ROW_PRESSED := Color8(60, 48, 20)
-const TIDE_EDGE := Color8(60, 72, 112)
-const TIDE_EDGE_OFF := Color8(60, 64, 80)
-const TIDE_WOUND := Color8(40, 42, 50)
-const TIDE_HEAT := Color8(255, 122, 40)
-const TIDE_YELLOW := Color8(255, 236, 60)
-const TIDE_BLACK := Color8(0, 0, 0)
-const TIDE_NIGHT := Color8(3, 5, 15)
-## The Bloom front on the city map (a flat tint; the art-pass owns the real look).
-const TIDE_INFECT_FILL := Color(1.0, 0.24, 0.66, 0.34)
-const TIDE_INFECT_EDGE := Color(1.0, 0.24, 0.66, 0.8)
-const TIDE_INFECT_CRACK := Color(1.0, 0.7, 0.88, 1.0)
-const TIDE_FRONT_FILL := Color(1.0, 0.24, 0.66, 0.14)
-const TIDE_TAKEN_FILL := Color(0.24, 0.42, 1.0, 0.28)

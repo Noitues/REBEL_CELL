@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LineSetData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/line_set_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/voice_line_data.gd" id="2"]
+
+; DISPATCH, whoever the corporation is.
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("2")
+key = "stopped"
+text = "We stop here. Lie low."
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("2")
+key = "stopped_whole"
+text = "We stop here. Nobody was lost. Lie low."
+
+[resource]
+script = ExtResource("1")
+id = &"dispatch_any"
+speaker = 4
+lines = Array[ExtResource("2")]([SubResource("l0"), SubResource("l1")])

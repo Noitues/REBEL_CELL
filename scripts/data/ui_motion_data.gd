@@ -48,7 +48,7 @@ const REQUIRED_IDS: Array[StringName] = [
 	# Animation pass ANIM-4 (HQ drag and drop):
 	&"drop_stamp", &"market_fly",
 	# Animation pass ANIM-6 (screens, menus and ambience): ids the screen motion added.
-	&"saved_stamp_in", &"pad_prompts_in", &"focus_tip_in", &"event_outcome_pop", &"event_choice_stamp",
+	&"saved_stamp_in", &"focus_tip_in", &"event_outcome_pop", &"event_choice_stamp",
 	&"sold_stamp", &"caption_crossfade", &"city_sign_pick",
 	# Animation pass ANIM-4b (drag and drop in the run):
 	&"drop_buy", &"shred_feed",
@@ -86,7 +86,9 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"hp_chip_pulse",
 	# Plan 1 ANIM-FLOW: M5 map to fight dissolve and the close-up's reveal, M6 loot sheet dim and the
 	# rewards page's rise, M10 press dip and menu rows rising in.
-	&"combat_enter", &"backdrop_reveal", &"loot_page_dim", &"reward_page_in", &"press_dip", &"menu_page_in", &"raid_continue_in",
+	&"combat_enter", &"backdrop_reveal", &"loot_page_dim", &"reward_page_in", &"press_dip", &"menu_page_in", &"raid_continue_in", &"raid_report_in",
+	# SC7a: the fight's hand page flips when a new hand is drawn (duration; amplitude = the corner's lift, a share of the page's height).
+	&"page_flip",
 	# ANIM-R5 netrun screens: a flight's landing pulses its top bar tag.
 	&"flight_land_pulse",
 	# ANIM-R6 rules: a flight's lift and fade shares and a stamp's down and hold shares
@@ -121,9 +123,15 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"sticker_hover", &"sticker_press",
 	&"pencil_write_on", &"pencil_wipe", &"pencil_glint",
 	&"holo_bands", &"light_spill_breathe", &"bits_flight",
-	# ART-0 F (ported from art-pass W2 / W8a): the pad focus scale, the refused state, and a
-	# modal's open and close (PageTransition.open_modal / close_modal).
-	&"focus_scale", &"button_refused", &"modal_in", &"modal_out",
+	# ART-0 F (ported from art-pass W2 / W8a): the refused state, and a modal's open and close
+	# (PageTransition.open_modal / close_modal). The pad focus scale is gone (A-219.2: no UI focus).
+	&"button_refused", &"modal_in", &"modal_out",
+	# The panels always within reach (PanelLayer): one opens, turns over to another, closes.
+	&"panel_open", &"panel_switch", &"panel_close",
+	# H1b THE CLIMB: the stolen memo about the boss, laid beside the crown and pulled away.
+	&"boss_memo_in", &"boss_memo_out",
+	# HQ as a table of notebooks (HqTable): a book lifts under the pointer, slides to the middle and back.
+	&"hq_book_lift", &"hq_book_slide",
 	# ART-10 4C (ART_BIBLE v2 4.13, round 33 ui_chrome): the title's SIMULATE glitch and neon
 	# sign loops, the ON AIR ticker.
 	&"title_glitch_burst", &"title_sign_flicker", &"on_air_ticker",
@@ -133,6 +141,16 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"entry_terminal", &"entry_rain", &"entry_collapse", &"entry_dive", &"entry_reveal", &"entry_reveal_lead", &"entry_reveal_write", &"entry_reveal_dissolve",
 	&"entry_mark", &"entry_mark_hold", &"entry_mark_slap", &"entry_mark_stagger", &"entry_mark_rings", &"entry_mark_numbers", &"entry_mark_target", &"entry_ui_in",
 	&"entry_zoom", &"entry_zoom_settle", &"entry_toggle", &"entry_select_hold",
+	# PCN1 (CY5 / NR14): the jack-in's map side (pen wipe, pulse) and the map's return (pen and stickers slap).
+	&"pcn1_wipe", &"pcn1_pulse_share", &"pcn1_pulse_fade", &"pcn1_end_slap", &"pcn1_land_hold",
+	&"pcn1_land_dissolve", &"pcn1_pen_trace", &"pcn1_sticker_stagger", &"pcn1_end_wipe", &"pcn1_end_seal", &"pcn1_end_dissolve", &"pcn1_end_fade",
+	# PCN2 (NR13 room to combat, CB27 win): the fight entry and the TAKEN slap.
+	&"pcn2_bits_fly", &"pcn2_unfold", &"pcn2_rim_run", &"pcn2_cascade", &"pcn2_nb_rise", &"hud_book_open", &"pcn2_send_slap", &"pcn2_taken_slap", &"pcn2_taken_shake", &"pcn2_win_pause", &"pcn2_win_rise", &"pcn2_plate_zoom", &"pcn2_plate_pan",
+	# PSA1 (CB20, CB30.7): SEND IT's playback, one entry per effect kind, the overlap share and the turn's budget.
+	&"psa1_attack", &"psa1_hit", &"psa1_take", &"psa1_heal", &"psa1_status", &"psa1_health", &"psa1_block", &"psa1_shield", &"psa1_shatter",
+	&"psa1_gain", &"psa1_spin", &"psa1_flash", &"psa1_overlap", &"psa1_budget",
+	# Storyboard group "rooms" (docs/storyboards/transitions/group_rooms.md): into a room and back to the street.
+	&"room_in_fight", &"room_in_elite", &"room_in_rack", &"room_in_shop", &"room_in_still", &"room_out", &"room_won",
 	&"mainframe_takeover", &"mainframe_rain", &"shop_wheel_spin", &"loot_peel", &"event_cam_noise",  # ART-9 4A
 	# ART-6 3A (raid presentation): pencil marks, routes, panels, stickers and the drag.
 	&"raid_mark_write", &"raid_mark_hold", &"raid_mark_wipe", &"raid_breached_write", &"raid_bits_burst", &"raid_slow_field", &"raid_ice_grow", &"raid_repair_rise", &"raid_route_write", &"raid_route_wipe", &"raid_dock_circle", &"raid_drag_arrow", &"raid_beacon_idle",
@@ -159,12 +177,19 @@ const REQUIRED_IDS: Array[StringName] = [
 	# lights, the Heat / suspicion rig and the day / night crossfade.
 	&"sky_lane_cars", &"street_cars", &"holo_billboard", &"aviation_blink", &"searchlight_sweep", &"chopper_orbit",
 	&"drone_orbit", &"police_strobe", &"alarm_beacon", &"heat_node_light", &"city_light_fade",
-	# ART-8 8w Central Server gate (bible 4.9): the keycards' stagger, the socket's ring, BREACH turning pink.
-	&"gate_keycard_stagger", &"gate_socket_ring", &"gate_breach_ready",
 	# ART-5 5e: the Cell's blackout reveal on the Grid's city (CityView3D.set_cell_reveal).
 	&"cell_fist_reveal",
 	# ABANDON-QUIT (designer ruling 2026-10-05): the hold on an abandon dialog's verb (AbandonDialog).
 	&"dialog_hold_confirm",
+	# MO1 (v2 motion pass): the Waves fight's card plays, END TURN replay and result (WavesMotion).
+	&"waves_hit_flash", &"waves_card_fade", &"waves_turn", &"waves_twist_nudge", &"waves_unit_slide", &"waves_bump_shake",
+	&"waves_fire_gap", &"waves_land_gap", &"waves_phase_gap", &"waves_ring_step", &"waves_slice_pulse", &"waves_star_stagger",
+	&"waves_result_hold", &"waves_replay_dim",
+	&"waves_mark_lead", &"waves_hit_hold", &"waves_hit_number", &"waves_kill_fade", &"waves_shot", &"waves_beat", &"waves_replay_budget",
+	&"waves_turn_lead", &"waves_turn_ghost", &"waves_wave_enter", &"waves_hp_beat", &"waves_guard", &"waves_hurt",
+	&"waves_key_miss_out", &"waves_key_miss_back",
+	# The storyboards' shared edge layer (docs/storyboards/SHARED.md): the cover closing, the cover lifting.
+	&"edge_out", &"edge_in", &"edge_quit_out",
 ]
 
 ## ANIM-R5: what switching an entry off (`enabled = false`) does, by kind of entry.

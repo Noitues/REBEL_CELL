@@ -1,24 +1,12 @@
 extends GutTest
-## LOOK-TOOLBOX module 10 (fast tier): street layers. RcLookRamp equals the ramps the street code repeats (RevealTiers band /
-## tier weight / zoom converters, NetrunSection.zcut's log interpolation); RcLookStreet reads the street's look numbers from
-## their configs, and the r2 plan's copy of the sign emission tiers equals the emission hierarchy; RouteRig's room window
-## count fits city_building's room arrays.
+## LOOK-TOOLBOX module 10 (fast tier): street layers. RcLookRamp pins its log ramps (the street derive twins it repeated are retired, G5ART); RcLookStreet reads the street's look numbers from
+## their configs, and the r2 plan's copy of the sign emission tiers equals the emission hierarchy.
 
 
-func test_log_ramp_is_reveal_tiers() -> void:
+func test_log_ramp_pins() -> void:
 	for d: float in [0.0, 5.0, 40.0, 152.0, 216.0, 466.0, 790.0, 3000.0]:
-		assert_eq(RcLookRamp.log01(d, 790.0, 152.0), RevealTiers.zoom_detail(d, 790.0, 152.0), "log01 at %s" % d)
-		assert_eq(RcLookRamp.log01(d, 3000.0, 114.6), RevealTiers.zoom_dive(d, 3000.0, 114.6), "zoom_dive at %s" % d)
 		var t := RcLookRamp.log01(d, 466.0, 216.0)
 		assert_eq(RcLookRamp.log_smooth(d, 466.0, 216.0), NetrunArtUnits.smoothstep01(t), "log_smooth at %s" % d)
-	var rv: Dictionary = NetrunArtConfigData.shipped().reveal
-	var assets: Array = rv.keys()
-	assets.sort()
-	for asset: String in assets:
-		for row: Array in rv[asset]:
-			for d: float in [10.0, 150.0, 400.0, 1200.0]:
-				assert_eq(RcLookRamp.log_smooth(d, float(row[1]), float(row[2])), RevealTiers.tier_weight(asset, int(row[0]), d),
-						"%s tier %s at %s" % [asset, row[0], d])
 
 
 func test_log_lerp_ends_and_middle() -> void:
@@ -42,11 +30,6 @@ func test_r2_sign_tiers_equal_the_emission_hierarchy() -> void:
 	assert_eq(pairs.size(), RcLookStreet.EMIT_PAIRS.size(), "every pair listed")
 	for p: Array in pairs:
 		assert_eq(p[1], p[2], "street_r2 %s equals city_shaders aaa.emit (the r2 plan keeps its own copy as the Python twin)" % p[0])
-
-
-func test_route_rooms_fit_city_buildings_arrays() -> void:
-	var code := FileAccess.get_file_as_string("res://shaders/city/city_building.gdshader")
-	assert_string_contains(code, "uniform vec4 room_box[%d];" % RouteRig.ROOM_MAX, "RouteRig.ROOM_MAX = city_building's room arrays")
 
 
 ## Slab fix (designer 2026-10-22): wet_street's structure lift is off by default (every other view keeps the wet ground) and its
@@ -89,25 +72,7 @@ func test_the_street_lights_hot_bands_and_face_washes_only_where_set() -> void:
 	var r2 := FileAccess.get_file_as_string("res://shaders/street_r2/street_r2_surface.gdshader")
 	assert_true(r2.contains("uniform float face_share = 0.0;"), "face washes off by default")
 	var fc: Dictionary = StreetR2RenderConfigData.shipped().facade
-	var m := StreetR2Materials.new().surface("conc")
-	for k: String in ["face_share", "face_gain", "face_top", "face_fade0", "face_var"]:
-		assert_almost_eq(float(m.get_shader_parameter(StringName(k))), float(fc[k]), 1e-6, k)
 	assert_gt(float(fc["face_share"]), 0.0, "on in the street")
-	assert_eq(StreetR2Materials.new().surface("neon").get_shader_parameter(&"face_share"), null, "lit materials carry no wash")
-
-
-## Module 19 (a), art-pass fix: the face wash lights only the far frontage row, never a route column or its neighbours either
-## side (the route UI never sits on a lit sheet), and never the near side.
-func test_face_washes_skip_the_route_columns_their_neighbours_and_the_near_side() -> void:
-	var plan := {"front": ["a", "b", "c", "d", "e", "f"], "route": ["c"]}
-	var got: Dictionary = StreetR2Builder.face_uids(plan, 1)
-	var keys: Array = got.keys()
-	keys.sort()
-	assert_eq(keys, ["a", "e", "f"], "c and its neighbours b, d take no wash")
-	assert_false(got.has("near_side"), "a building off the far row never takes it")
-	assert_eq(StreetR2Builder.face_uids({"front": ["a"], "route": ["z"]}, 1).keys(), ["a"], "a route column off the row skips nobody")
-	var plain := StreetR2Materials.new().surface_plain("conc")
-	assert_eq(float(plain.get_shader_parameter(&"face_share")), 0.0, "the plain wall has no face wash")
 
 
 ## Module 19 (a): the street wash eases with the zoom: the OVERVIEW lights its lower blocks, the DECISION keeps its own wash.

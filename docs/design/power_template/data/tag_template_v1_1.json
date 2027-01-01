@@ -1,0 +1,44 @@
+{
+  "note": "Tag template v1.1 addendum (2026-11-30): answers TS-A legacy_map.op_no_word / trigger_approx / unmapped statuses / families with no reader. See ADDENDUM_v1_1.md.",
+  "base_template_sha": "0308cf96f",
+  "answers_prototype_sha": "247427d14",
+  "verbs_added": {
+    "CLEAR": "CLEAR(state, holder, n|all): removes a state; inverse of APPLY",
+    "PREVENT": "PREVENT(what: damage|state|play|move, holder, n): the next X does not happen",
+    "CAPTURE": "CAPTURE(target, new_owner): takeover, both sides and both modes",
+    "MOVE_CARD": "MOVE_CARD(card_filter, from_zone, to_zone): fires ON_EXHAUST / ON_DISCARD / ON_SHUFFLE / ON_CARD_ENTERS",
+    "ADVANCE": "ADVANCE(countdown, +-n): moves any countdown (CHARGED, REBOOT, delayed strike)"
+  },
+  "verbs_v1_1": ["DAMAGE", "APPLY", "CLEAR", "PREVENT", "GAIN", "DRAW", "CREATE", "MOVE", "MOVE_CARD", "BLOCK", "PLACE", "REPEAT", "CONVERT", "CAPTURE", "ADVANCE", "MODIFY_RULE", "SPREAD"],
+  "op_map": {
+    "clear_virus": "CLEAR", "clear_debuffs": "CLEAR", "unmark": "CLEAR", "purge_marks": "CLEAR", "scrub": "CLEAR", "wheel_status_reset": "CLEAR",
+    "defuse": "CLEAR(CHARGED)", "cancel": "PREVENT", "immune": "PREVENT", "play_lock": "PREVENT(play)",
+    "take": "CAPTURE", "retake": "CAPTURE", "junk_exhaust": "MOVE_CARD", "shuffle_discard": "MOVE_CARD", "charges_advance": "ADVANCE",
+    "stack_mul": "APPLY + PER_STACK x MULTIPLY", "spend_hp": "GAIN(HP, -n) tag COST", "power": "MODIFY_RULE lifetime FIGHT",
+    "turn_flag": "MODIFY_RULE lifetime TURN", "fight_flag": "MODIFY_RULE lifetime FIGHT", "health_mod": "MODIFY_RULE",
+    "r_wave_append": "CREATE(unit)", "r_wave": "CONVERT(unit A -> unit B)"
+  },
+  "triggers_added": ["ON_ENEMY_ACTS(kind)", "ON_TICK(start|end)", "ON_RAID_END", "ON_FIGHT_END"],
+  "triggers_widened": {"ON_HIT": "both modes (netrun payload / area hit)"},
+  "trigger_map": {
+    "hit.after": "ON_HIT", "area_hit": "ON_HIT(AREA)", "hit.overkill": "ON_TAKE + EQUAL_TO(overkill)",
+    "proto.run": "ON_ENEMY_ACTS(protocol)", "r.tick_start": "ON_TICK(start)", "r.tick_end": "ON_TICK(end)", "r.aftermath": "ON_RAID_END",
+    "end.energy_left": "ON_TURN_END + PER_COUNT(LEFT energy)", "end.marks": "ON_TURN_END + PER_COUNT(LEFT marks)",
+    "end.hand": "ON_TURN_END + PER_COUNT(LEFT hand)", "turn.energy": "ON_TURN_END + PER_COUNT(LEFT energy)"
+  },
+  "state_holder": ["YOU", "YOURS", "CORP", "UNIT", "THEIRS"],
+  "states_added": {"EMPOWERED": "SURGE", "HASTED": "MOMENTUM", "DRAINED": "FLOW", "RESISTANT": null},
+  "status_map": {
+    "FOCUS": "EMPOWERED(YOU)", "TEMPO": "HASTED(YOU)", "THROTTLED": "DRAINED(YOU)", "STATIC": "WEAKENED(YOU)", "FRAGILE": "EXPOSED(YOU)",
+    "REBOOT": "CHARGED(holder CORP, resolves by CAPTURE)", "REBOOTW": "corp ability: APPLY CHARGED on your key takes",
+    "ADAPT": "RESISTANT(dominant source)(CORP)", "ANTIVIRUS": "RESISTANT(VIRUS)(CORP)", "ENRAGE": "EMPOWERED(CORP) on ON_PLAY(POWER)",
+    "HARDEN": "GUARDED(CORP)", "PWALL": "GUARDED(YOURS)"
+  },
+  "counts_added": ["kills(round|tick)", "shots(tick|round)", "armed_traps(reach)", "charges(wheel|ours|theirs)", "LEFT(energy|marks|hand)"],
+  "family_reader_rule": {
+    "FUSE": ["IF_CHARGED", "ON_CHARGE_SET", "ON_DETONATE", "ADVANCE", "CLEAR(CHARGED)", "PER_COUNT(charges|armed_traps)", "state CHARGED"],
+    "MOMENTUM": ["counts takes_in_turn / taken_this_turn / takes_in_fight / chain_active / kills", "state HASTED", "ON_KILL chains (chain, chain_any, kill_pay, knock) as raid makers"],
+    "SURGE": ["r_auto_ops_near", "RAMP", "vol_shots", "hose", "PER_COUNT(shots)", "state EMPOWERED", "REPEAT"]
+  },
+  "designer_questions": "none: vocabulary calls only (DECISIONS 2026-11-30 v1.1 entry)"
+}

@@ -58,6 +58,10 @@ var neighbourhoods: Array[Dictionary] = []
 ## Parks (m).
 var parks: Array[PackedVector2Array] = []
 var old_city_centre: Vector2 = Vector2.ZERO
+## PG2 (procgen S1): the template's land-use polygons (m) by section name: &"industry", &"informal_housing", &"plazas",
+## &"cemeteries", &"airport" (each an Array of PackedVector2Array, file order), and the market positions (m).
+var land_polys: Dictionary = {}
+var markets: PackedVector2Array = PackedVector2Array()
 
 static var _shared: Dictionary = {}
 static var _mutex: Mutex = Mutex.new()
@@ -239,6 +243,20 @@ func _read_step2(d: Dictionary) -> void:
 				piers.append({"base": _v(p["base"]), "length": float(p.get("length_m", 0.0)), "width": float(p.get("width_m", 0.0)),
 					"bearing_deg": float(p.get("bearing_deg", 0.0))})
 		port = {"terminal": _poly(pt["terminal_polygon"]), "piers": piers}
+	for sec: StringName in [&"industry", &"informal_housing", &"plazas", &"cemeteries"]:
+		var polys: Array[PackedVector2Array] = []
+		for e: Variant in d.get(String(sec), []):
+			if e is Dictionary and _is_poly(e.get("polygon")):
+				polys.append(_poly(e["polygon"]))
+		land_polys[sec] = polys
+	var ap: Variant = d.get("airport", {})
+	var ap_polys: Array[PackedVector2Array] = []
+	if ap is Dictionary and _is_poly(ap.get("polygon")):
+		ap_polys.append(_poly(ap["polygon"]))
+	land_polys[&"airport"] = ap_polys
+	for mk: Variant in d.get("markets", []):
+		if mk is Dictionary and _is_pair(mk.get("position")):
+			markets.append(_v(mk["position"]))
 	var uc: Variant = d.get("undercity", {})
 	if uc is Dictionary:
 		undercity_tunnels = _polys(uc.get("tunnels", []))

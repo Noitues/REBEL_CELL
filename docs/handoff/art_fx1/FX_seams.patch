@@ -1,0 +1,452 @@
+FX4 seams (ART-FX1): the one seam patch for build, every effect family (FX1a kit + batches A-E, 126 events). Replaces
+FX1a_seams.patch and FX3_{A,b,c,D,E}_seams.patch (kept for history). Checked with `git apply --check` on
+origin/port-campaign-b b6ff8ded2 and on art/fx4. Needs the FX kit from art/fx4 (scripts/ui/kit/fx/**,
+content/config/fx/**, the psa1_* / raid_* / panel / book ui_motion entries) merged first.
+`git apply docs/handoff/art_fx1/FX_seams.patch`
+
+Wired in the diff (real pieces):
+  BFightPlay._fx3c_start  attack / hit -> ImpactPunch; hit also number_pop `damage` with the wedge's hp before / after
+                          (_fx4_number: `now` before the beat lands, b.amt); health -> ImpactPunch health_change;
+                          shield -> FxKit fx_shield (FX1a tape); shatter -> GlassShatter shatter_seal / plank / wall;
+                          BLOCK guard 0 -> GlassShatter block_break; take_corp / flash -> HoloGlitch. fx_on: the beat's
+                          own drawing steps aside. Replaces FX1a's _fx_start.
+  BFightPlay._ratchet_off K_SPIN reads the ratchet curve (WheelRatchet.spin_off; spin2 = apply.rot_add); the wheel shakes,
+                          never the view (FxFightCtx.shake_of).
+  BFightPlay._land_to     BLOCK status landing -> FxStickerSlap `block` (fx3a_block).
+  BFightView              card play -> FxFamCodeBits `card_play` (FxFightCtx.of_card: at = to, poly = the target wedge);
+                          SEND IT -> FxFamPressIn `send_it`; refused card / wedge -> FxRefuse; nudge -> WheelRatchet.
+  BRaidView               world effects (WorldKillBurst / WorldSpawnTracer / PlaceSnap via WorldFxRaidCues.of_tick) on
+                          the playback tick, the playback clock held by a kill's hit-stop (WorldFxRaidCues.hold_of).
+  ToastNote._place        FxESeams.drop toast_note / hq_result_toast.
+Shake: every ctx.shake is the view's `_wheel` (FxFightCtx.shake_of); FxPlayer swaps a host target for its `_wheel` too
+(shaking the node the FX layer lives under blanked it for a frame at contact).
+
+Call sites for build (one call each; null = motion off: show the end state; ctx keys in each family's header):
+  FxStickerSlap.play(ctx, host, false, &"<ev>")  retaken bought sold crew brief_sticker outcome_sticker crew_result go_stay heat_tag
+  FxStampThunk.play(ctx, host, false, &"<ev>")   taken lost held target_acquired cleared site_claimed incoming closed saved level_up turn
+  FxPeelAway.play(ctx, host, false, &"<ev>")     discard expiry undo toast_out overlay_close sell_tear_out reward_skip
+  FxRefuse.play(ctx, host, false, &"<ev>")       place price nothing_picked disabled_reason move
+  FxFamPenDrawOn.play(&"<ev>", ctx, host)        route threat_route ring outline x_mark strike chain_link reach_hatch legal_cells frame_select ink_over_pencil
+  FxFamCodeBits.play(&"<ev>", ctx, host)         gain_ram take_us reward_bits room_bits credits_flight
+  FxFamNumberPop.play(&"<ev>", ctx, host)        hp_dip raid_hit counter credits_count charge_tick hud_tag heat_rail
+  FxFamPressIn.play(&"<ev>", ctx, host)          deploy verb chip continue menu_chip (ctx.press = the Control)
+  HoloGlitch.play(&"<ev>", ctx, host)            intent_reveal shield_wall corp_plate hq_open screen_enter_raid screen_leave_raid loading_done corp_special_other
+  ImpactPunch.play(&"hq_damage", ctx, host)      raid view hq_damage_exec (poly = the HQ panel)
+  WheelRatchet.play(&"double_activation", ctx, host)
+  FxESeams.drop / book / moment                  panel_drop (menu_toggle map_door_* menu_open work_order_unfold rows_rise_in
+                                                 map_beacon_pop sign_warmup), notebook_open (PNC1 hosts the book: roster
+                                                 slap_stack archive_door page_turn archive_tab sheet_back), moment_outcome
+                                                 (combat_loss raid_held raid_lost level_up campaign_end)
+
+Resolver hooks build must add (no event today):
+  crew_death (world_kill_burst crew: our crew member dies in the raid), status expiry (peel_away expiry), seal / BULWARK /
+  FIREWALL stops (stamp_thunk held / glass_shatter seal: a stop has no beat of its own), countdowns (stamp_thunk turn /
+  incoming), a LOST / TAKEN result event on the fight (the cine owns it), card undo / put-back, place_refused and
+  move_refused (the reason is shown, no signal), hq / shop purchases (BOUGHT / SOLD), the heat tag change, corp_special_other
+  (a per-type corp special), double_activation's second firing, intent_reveal "new this turn".
+Budgets standing in (NEEDS ui_motion entries when wired): corp_plate / screen wipes / hq_open on psa1_take, loading_done and
+intent_reveal on intent_flip, hq_damage on psa1_attack, double_activation on psa1_flash.
+
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 63e57e763..6546d9d9a 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -460,10 +460,11 @@ func _process(delta: float) -> void:
+ 		return
+ 	_t += delta
+ 	_land_to(_t)
++	_fx3c_start()
+ 	var off: float = 0.0
+ 	for b in _active():
+ 		if String(b["kind"]) == K_SPIN:
+-			off = float(b["amt"]) * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
++			off = _ratchet_off(b)
+ 	if view != null and is_instance_valid(view) and not is_equal_approx(off, float(view.get("spin_off"))):
+ 		view.call("set_spin_off", off)
+ 	if _t >= total:
+@@ -472,6 +473,84 @@ func _process(delta: float) -> void:
+ 	queue_redraw()
+ 
+ 
++## FX3-C seam (ART-FX3, batch C): the beat's family event (attack / hit / health -> ImpactPunch, shatter / a BLOCK
++## torn -> GlassShatter, take_corp / flash -> HoloGlitch), started once as the beat starts, fitted into the beat's
++## seconds; the beat's own drawing then steps aside. Motion off: no player, the beat draws as before.
++func _fx3c_start() -> void:
++	for b in _active():
++		if b.has("fx_on") or view == null or not is_instance_valid(view):
++			continue
++		var kd: String = String(b["kind"])
++		var ctx: Dictionary = FxFightCtx.of_beat(view, b, float(b["dur"]))
++		var center: Vector2 = (view.get_script() as Script).get_script_constant_map()["CENTER"]
++		var fp: FxPlayer = null
++		match kd:
++			K_ATTACK, K_HIT:
++				fp = ImpactPunch.play(StringName(kd), ctx, self)
++				if kd == K_HIT:
++					_fx4_number(b, ctx)
++			K_SHIELD:
++				fp = FxKit.play(FxKit.SHIELD, ctx, self)
++			K_HEALTH:
++				ctx["at"] = center
++				ctx["from"] = center
++				ctx.erase("poly")
++				fp = ImpactPunch.play(&"health_change", ctx, self)
++			K_SHATTER:
++				var ap: Dictionary = b["apply"]
++				var ev: StringName = &"shatter_wall" if ap.has("wall") else (&"shatter_plank" if ap.has("pw") else &"shatter_seal")
++				fp = GlassShatter.play(ev, ctx, self)
++			K_BLOCK:
++				if int((b["apply"] as Dictionary).get("guard", 1)) == 0:
++					var sz: Vector2 = ctx.get("size", Vector2(64, 30))
++					var at: Vector2 = _spot(int(b["tgt"]), String(b["id"]), String(b["word"]))
++					ctx["poly"] = PackedVector2Array([at - sz * 0.5, at + Vector2(sz.x, -sz.y) * 0.5, at + sz * 0.5,
++						at + Vector2(-sz.x, sz.y) * 0.5])
++					ctx["at"] = at
++					ctx["holo"] = false
++					fp = GlassShatter.play(&"block_break", ctx, self)
++			K_TAKE_CORP, K_FLASH:
++				var look: DefaceLook = DefaceLook.shared()
++				ctx["from"] = center
++				ctx["poly_color"] = look.enamel_corp
++				if kd == K_TAKE_CORP:
++					ctx["was_color"] = look.vinyl_ours
++				fp = HoloGlitch.play(&"take_corp" if kd == K_TAKE_CORP else &"corp_special_flash", ctx, self)
++		b["fx_on"] = fp != null
++
++
++## FX4 seam (number_pop `damage`): a hit beat's number stamps from the wedge's hp before the hit to after it (`now`
++## is the board before this beat lands); the view's own label shows the result. Motion off: nothing plays.
++func _fx4_number(b: Dictionary, ctx: Dictionary) -> void:
++	var tgt: int = int(b.get("tgt", -1))
++	if now == null or tgt < 0 or tgt >= now.segs.size():
++		return
++	var amt: int = int(b.get("amt", 0))
++	var hp0: int = now.segs[tgt].hp
++	FxFamNumberPop.play(&"damage", {"seed": int(ctx.get("seed", 0)), "at": ctx.get("at", Vector2.ZERO),
++		"from_text": str(hp0), "to_text": str(hp0 - amt), "delta": "-%d" % amt}, self)
++
++
++## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held
++## on the slot); its pawl, ticks and thunk play once as the beat starts (they do not drive the wheel: this does). The
++## curve is the same with motion off (only the player is skipped).
++func _ratchet_off(b: Dictionary) -> float:
++	var amt: float = float(b["amt"])
++	if not b.has("ratchet"):
++		var ev: StringName = &"spin2" if (b["apply"] as Dictionary).has("rot_add") else &"spin"
++		var k: Dictionary = (view.get_script() as Script).get_script_constant_map() if view != null else {}
++		var ctx: Dictionary = {"seed": hash(["spin", int(b["k"]), amt, float(b["t0"])]), "amt": amt,
++			"budget": float(b["dur"]), "center": k.get("CENTER", Vector2.ZERO), "r_out": k.get("R_OUT", 0.0),
++			"slot_deg": k.get("SLOT_DEG", 30.0), "shake": FxFightCtx.shake_of(view) if view != null else null}
++		b["ratchet"] = WheelRatchet.plan(ev, ctx)
++		if view != null:
++			WheelRatchet.play(ev, ctx, self)
++	var p: Dictionary = b["ratchet"]
++	if p.is_empty():
++		return amt * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
++	return WheelRatchet.spin_off(p, _u(b) * float(b["dur"]), amt)
++
++
+ func _land_to(t: float) -> void:
+ 	var moved: bool = false
+ 	while _next < beats.size():
+@@ -479,6 +558,8 @@ func _land_to(t: float) -> void:
+ 		if float(b["t0"]) + float(b["dur"]) * float(LAND[String(b["kind"])]) > t:
+ 			break
+ 		land(now, b, replay.trace)
++		if String(b["kind"]) == K_STATUS and String(b.get("id", "")) == DefaceMarks.ST_BLOCK and int(b["amt"]) > 0 and view != null 				and is_instance_valid(view):
++			view.call("fx3a_block", int(b["tgt"]), String(b.get("word", "")), _look.status_color(DefaceMarks.ST_BLOCK, "buff"))  # FX3-A seam
+ 		if int(b["k"]) >= 0:
+ 			replay.at = int(b["k"]) + 1
+ 		if String(b["kind"]) == K_SPIN and view != null and is_instance_valid(view):
+@@ -554,6 +635,8 @@ func _draw() -> void:
+ 		return
+ 	for b in _active():
+ 		var u: float = _u(b)
++		if bool(b.get("fx_on", false)):
++			continue  # FX3-C: the family draws it
+ 		match String(b["kind"]):
+ 			K_ATTACK:
+ 				_draw_attack(b, u)
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index d1f4c0c38..0e560bb15 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -165,7 +165,7 @@ func _rebuild() -> void:
+ 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
+ 	var still: Image = _page_still(s)
+ 	for ch in get_children():
+-		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay):  # PSA1: a playback frees itself
++		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay) and not (ch is FxPlayer):  # PSA1 / FX1a: they free themselves
+ 			bury(ch)
+ 	_faces.clear()
+ 	_page = null
+@@ -636,6 +636,10 @@ func nudge(dir: int) -> void:
+ 	_carry_override = Vector2.INF
+ 	intent.emit("play:%d@%s" % [hi, "+1" if dir > 0 else "-1"])
+ 	_pending_dissolve = {}
++	# FX3-C seam: the board already shows the nudged wheel; it ratchets over from where it was (one hop, tick, thunk)
++	var fd: float = float(dir)
++	WheelRatchet.play(&"nudge", {"seed": hash(["nudge", hi, dir]), "amt": fd, "center": CENTER, "r_out": R_OUT,
++		"slot_deg": SLOT_DEG, "shake": self, "turn": func(off: float) -> void: set_spin_off(off - fd)}, self)
+ 
+ 
+ ## True when the carried sticker is over the wheel's drop zone (a sticker without an aim plays there).
+@@ -715,6 +719,7 @@ func _commit_pressed() -> void:
+ 		_end_replay()
+ 		return
+ 	_committing = true
++	FxFamPressIn.play(&"send_it", {"seed": 1, "press": _commit, "at": _commit.position + _commit.size * 0.5, "size": _commit.size, "shake": self}, self)
+ 	intent.emit(TakeoverSession.MOVE_END)
+ 
+ 
+@@ -1178,11 +1183,13 @@ func press_card(hi: int) -> void:
+ 	var c: TakeoverCardState = s.deck.hand[hi]
+ 	var w: Dictionary = fs.why_not(c)
+ 	if not w.is_empty():
++		_fx3a_refuse(&"card", hi)
+ 		return
+ 	var d: BCardData = fs.C.card(c.k)
+ 	if TakeoverSession.TARGETED.has(d.target):
+ 		if hover >= 0 and fs.can_target(c, hover):
+ 			held = -1
++			_fx_card(hi, hover)
+ 			intent.emit("play:%d@%d" % [hi, hover])
+ 			return
+ 		held = -1 if held == hi else hi
+@@ -1194,9 +1201,45 @@ func press_card(hi: int) -> void:
+ 		_rebuild()
+ 		return
+ 	held = -1
++	_fx_card(hi, -1)
+ 	intent.emit("play:%d" % hi)
+ 
+ 
++## FX4 seam (ART-FX1, code_bits card_play): hand sticker `hi` lifts off its card, slaps down on wedge `i` (-1: the
++## hub) and decompiles into code bits that sink into it; the board already shows the result. Motion off: nothing plays.
++func _fx_card(hi: int, i: int) -> void:
++	FxFamCodeBits.play(&"card_play", FxFightCtx.of_card(self, hi, i), self, &"", true)
++
++
++## FX3-A seam: a refused card (`what` = &"card", `i` = hand index) or wedge (&"wedge", `i` = wedge): the pink pen X over it
++## (FxRefuse, whisper, nothing moves). Motion off: nothing plays and the refusal shows as before.
++func _fx3a_refuse(what: StringName, i: int) -> void:
++	var k: Dictionary = (get_script() as Script).get_script_constant_map()
++	var ctx: Dictionary = {"seed": hash([String(what), i, fs.s.turn])}
++	if what == &"card":
++		var card: Control = find_child("Card_%d" % i, true, false) as Control
++		if card == null:
++			return
++		var r := Rect2(card.get_global_rect().position - get_global_rect().position, card.get_global_rect().size)
++		ctx["at"] = r.get_center()
++		ctx["poly"] = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
++	else:
++		ctx["at"] = seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5)
++		ctx["poly"] = wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"]))
++	FxRefuse.play(ctx, self, false, what)
++
++
++## FX3-A seam: a BLOCK sticker lands on wedge `i` (the status gain's landing): the sticker_slap `block` drop, the wheel layer
++## (never this view: shaking the view blanked the FX layer for a frame) taking the 2 px shake. Colour: the owner's.
++func fx3a_block(i: int, word: String, color: Color) -> void:
++	var k: Dictionary = (get_script() as Script).get_script_constant_map()
++	var chord: float = 2.0 * (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5 * sin(deg_to_rad(float(k["SLOT_DEG"])) * 0.5)
++	var ctx: Dictionary = {"seed": hash(["block", i, fs.s.turn]), "label": word, "poly_color": color, "accent": color,
++		"at": seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5),
++		"size": Vector2(maxf(chord * 0.9, 66.0), maxf((float(k["R_OUT"]) - float(k["R_IN"])) * 0.35, 30.0)), "shake": _wheel}
++	FxStickerSlap.play(ctx, self, false, &"block")
++
++
+ ## A click on wedge `i`: the held program runs there, or the reason it cannot is shown.
+ func click_wedge(i: int) -> void:
+ 	if replay != null:
+@@ -1207,9 +1250,11 @@ func click_wedge(i: int) -> void:
+ 	var c: TakeoverCardState = fs.s.deck.hand[held]
+ 	var w: Dictionary = fs.target_why(c, i)
+ 	if not w.is_empty():
++		_fx3a_refuse(&"wedge", i)
+ 		return
+ 	var hi: int = held
+ 	held = -1
++	_fx_card(hi, i)
+ 	intent.emit("play:%d@%d" % [hi, i])
+ 
+ 
+diff --git a/scripts/ui/kit/toast_note.gd b/scripts/ui/kit/toast_note.gd
+index 463f751a7..9c937bfd3 100644
+--- a/scripts/ui/kit/toast_note.gd
++++ b/scripts/ui/kit/toast_note.gd
+@@ -94,6 +94,7 @@ func _place() -> void:
+ 		# its first line only, "...has no f"): take the size again then.
+ 		_resize.call_deferred()
+ 	_put(host)
++	FxESeams.drop(host, self, &"toast_note", &"paper", get_index())  # FX3-E seam: the slip drops on tape
+ 
+ 
+ func _resize() -> void:
+diff --git a/scripts/ui/raid/b_raid_view.gd b/scripts/ui/raid/b_raid_view.gd
+index 2184a0989..d4d9526a1 100644
+--- a/scripts/ui/raid/b_raid_view.gd
++++ b/scripts/ui/raid/b_raid_view.gd
+@@ -98,6 +98,10 @@ var held: String = ""
+ var dev: bool = true
+ var tick: int = 0
+ var playing: bool = false
++## FX3-D (ART-FX1): the playback clock's hit-stop left (real s; a kill holds the tick it lands on) and the Control the
++## world effects' grease pen draws on (over the city's picture).
++var _fx_hold: float = 0.0
++var _fx_pen: Control = null
+ ## The playback's pace (1 or PLAY_FAST; the round bar's 1x / 2x).
+ var play_speed: float = 1.0
+ var seen_round: int = -1
+@@ -428,13 +432,16 @@ func _process(delta: float) -> void:
+ 	if _city != null and not _grounded and _city.model != null:
+ 		_grounded = true
+ 		_place()
+-	if playing and step() == STEP_PLAYBACK:
++	if playing and step() == STEP_PLAYBACK and _fx_hold > 0.0:
++		_fx_hold -= delta  # FX3-D hit-stop: the playback clock holds on the kill's tick (real time)
++	elif playing and step() == STEP_PLAYBACK:
+ 		_play_t += delta * Motion.speed * play_speed
+ 		var e: UiMotionEntryData = Motion.entry(PLAYBACK_MOTION)
+ 		if _play_t >= (e.duration if e != null else 0.5):
+ 			_play_t = 0.0
+ 			if tick + 1 < _frames().size():
+ 				set_tick(tick + 1)
++				_fx_tick(tick)
+ 			else:
+ 				playing = false
+ 				_rebuild()
+@@ -574,7 +581,109 @@ func _frames() -> Array:
+ 
+ 
+ func _keep(n: Node) -> bool:
+-	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen)) or look_skin().keeps(n)
++	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen or n == _fx_pen)) or look_skin().keeps(n)
++
++
++# ---------------------------------------------------------------- FX3-D seam (ART-FX1): world effects on the city
++
++## The world point of board cell `c` (-1 = the core) on the 3D city.
++func _fx_world(c: int) -> Vector3:
++	if c < 0 or board == null or board.rs == null:
++		return _city.ground_world(target_lot())
++	var g: RaidGrid = board.rs.grid
++	var cl: RaidGrid.Cell = g.cells[c]
++	return _city.ground_world(BRaidStage.cell_lot(CityView3D.CONFIG, g, cl.x, cl.y, target_lot()))
++
++
++## The pen host: a full-rect Control over the view, kept across rebuilds.
++func _fx_host() -> Control:
++	if _fx_pen == null or not is_instance_valid(_fx_pen):
++		_fx_pen = Control.new()
++		_fx_pen.name = "WorldFxPen"
++		_fx_pen.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		_fx_pen.set_anchors_preset(Control.PRESET_FULL_RECT)
++		_fx_pen.z_index = 100
++		add_child(_fx_pen)
++	return _fx_pen
++
++
++## The city's picture px to the pen host's px (the city's stop seam).
++func _fx_to_host(q: Vector2) -> Vector2:
++	var seam: CityStopSeam = city_stops()
++	var hp: Vector2 = seam.to_host(q) if seam != null else q
++	return _fx_pen.get_global_transform().affine_inverse() * (get_global_transform() * hp)
++
++
++## Plays world effect `ev` of `fam` at `at` (a snipe from `from`); true when it plays (motion on).
++func _fx_play(fam: StringName, ev: StringName, seed: int, at: Vector3, budget: float = -1.0, from: Vector3 = Vector3.INF) -> bool:
++	if _city == null or _city.camera == null:
++		return false
++	var ctx: Dictionary = {"seed": seed, "at": at, "lot_bu": CityView3D.CONFIG.lot_bu, "owner": Palette.corp_color(raid_corp())}
++	if budget > 0.0:
++		ctx["budget"] = budget
++	if from != Vector3.INF:
++		ctx["from"] = from
++	var seam: CityStopSeam = city_stops()
++	var bpp: float = seam.bpp() if seam != null else 1.0
++	var b: WorldFxBurst = null
++	match fam:
++		WorldFxRaidCues.FAMILY_KILL:
++			b = WorldKillBurst.play(ev, ctx, _city, _city.camera, _fx_host(), _fx_to_host, bpp)
++		WorldFxRaidCues.FAMILY_SPAWN:
++			b = WorldSpawnTracer.play(ev, ctx, _city, _city.camera, _fx_host(), _fx_to_host, bpp)
++		_:
++			b = PlaceSnap.play(ev, ctx, _city, _city.camera, _fx_host(), _fx_to_host, bpp)
++	return b != null
++
++
++## The world effects of playback tick `i` (WorldFxRaidCues), fitted into the tick at the playback's pace plus the
++## hit-stop they ask for, which the playback clock then holds. Motion off (headless, reduce effects): nothing plays and
++## the clock never holds.
++func _fx_tick(i: int) -> void:
++	if not (gs.c.rev is Dictionary) or _city == null:
++		return
++	var cues: Array = WorldFxRaidCues.of_tick(gs.c.rev, i)
++	if cues.is_empty():
++		return
++	var e: UiMotionEntryData = Motion.entry(PLAYBACK_MOTION)
++	var pace: float = maxf(Motion.speed * play_speed, 0.001)
++	var hold: float = WorldFxRaidCues.hold_of(cues) * Motion.speed / pace
++	var tick_s: float = (e.duration if e != null else 0.5) / pace
++	var posts: Dictionary = {}
++	for p in model.posts() if model != null else []:
++		posts[String(p["cs"])] = int(p["cell"])
++	var any: bool = false
++	for q in cues:
++		var ev: StringName = q["event"]
++		var at: Vector3 = _fx_world(int(q["cell"]))
++		var from: Vector3 = Vector3.INF
++		if ev == WorldSpawnTracer.ENEMY_SNIPE:
++			var to: Array = q["to_cs"]
++			if int(q["from_cell"]) < 0 or to.is_empty() or int(posts.get(String(to[0]), -1)) < 0:
++				continue  # a decoy or a benched target: no line to draw (the board's own marks show it)
++			from = _fx_world(int(q["from_cell"]))
++			at = _fx_world(int(posts[String(to[0])]))
++		any = _fx_play(StringName(q["family"]), ev, int(q["seed"]), at, tick_s + hold, from) or any
++	if any:
++		_fx_hold = hold
++
++
++## The place_snap event of setting a piece of `kind` (BRaidPlaceModel) down; `swap` when the cell held another one.
++static func _fx_place_event(kind: String, swap: bool) -> StringName:
++	if swap:
++		return PlaceSnap.REPLACE_SUPPORT
++	match kind:
++		BRaidPlaceModel.DEVICE:
++			return PlaceSnap.DEPLOY_BOT
++		BRaidPlaceModel.OPERATIVE:
++			return PlaceSnap.PLACE_OPERATIVE
++	return PlaceSnap.DOCK_WEAPON
++
++
++## Plays place_snap event `ev` on board cell `c` (seeded by the cell and the round, so a replayed plan shows the same).
++func _fx_place(ev: StringName, c: int) -> void:
++	if _city != null and board != null:
++		_fx_play(&"place_snap", ev, hash([String(ev), c, int(gs.c.rev.get("round", 0)) if gs.c.rev is Dictionary else 0]), _fx_world(c))
+ 
+ 
+ func _rebuild() -> void:
+@@ -2498,6 +2607,7 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
+ 		if int(p.get("at", -1)) == c:
+ 			var lift: String = model.lift_move(held)
+ 			held = ""
++			_fx_place(PlaceSnap.LIFT, c)
+ 			intent.emit(lift)
+ 			return
+ 		var why: Dictionary = model.why(held, c)
+@@ -2505,11 +2615,14 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
+ 			refused.emit(BWords.why(why))
+ 			return
+ 		var m: String = model.move_for(held, c)
++		var ev: StringName = _fx_place_event(String(p.get("kind", "")), model.piece_at(c) != "")
+ 		held = ""
++		_fx_place(ev, c)
+ 		intent.emit(m)
+ 		return
+ 	var at: String = model.piece_at(c)
+ 	if at != "":
++		_fx_place(PlaceSnap.LIFT, c)
+ 		hold(at)
+ 
+ 

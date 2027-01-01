@@ -1,5 +1,9 @@
 # REBEL_CELL — Vertical Slice Milestones
 
+> **Current work (G5c, 2026-11-21):** the **Campaign B port** block at the end of this file (S0 to S10, gates G1 to G5) is the
+> live plan. The M-series above it (M0 to M14, and the queued passes) is the history of the v0.9 wheel game and the Shifting
+> Waves / Infected Tide v2 branch: **superseded, kept as the record, not deleted.** Rules: `docs/GDD.md` (v3).
+
 Goal: prove the core loop is fun with one class (Breaker), one corporation (Solace) and a
 10-Site City Grid before building more content. Work one milestone at a time. A milestone
 is done only when **every** acceptance criterion passes and all tests are green headless.
@@ -32,6 +36,8 @@ Legend (M0-M4, CP-003 ruling 8, 2026-10-13): `[x]` ticked with a named test or s
       _Evidence: `tests/unit/test_content_registry.gd`: `test_duplicate_ids_fail_validation`, `test_real_content_scans_cleanly_and_every_id_resolves`_
 
 ## M1 — Combat Core
+
+_SUPERSEDED for the Waves / Tide rules by "Campaign B port" (2026-11-14, branch port-campaign-b), last section of this file: the Takeover fight, the street and the grid raid replace Shifting Waves and the Infected Tide. Not deleted._
 **Build**
 - `wheel_math`, state classes, `CombatResolver`, turn state machine, effect interpreter
   (effect types used by Appendix A), preview, rewind with checkpoints.
@@ -93,6 +99,8 @@ Legend (M0-M4, CP-003 ruling 8, 2026-10-13): `[x]` ticked with a named test or s
       _SUPERSEDED (designer ruling 3, 2026-10-13); was OPEN (human): not machine-checkable; the simulator counts runs, not minutes. Needs a timed human playtest_
 
 ## M3 — Campaign & Raids
+
+_SUPERSEDED for the Waves / Tide rules by "Campaign B port" (2026-11-14, branch port-campaign-b), last section of this file: the Takeover fight, the street and the grid raid replace Shifting Waves and the Infected Tide. Not deleted._
 **Build**
 - HQ scene (roster, recruit, station, spend), City Grid scene with the A.6 Grid, Site
   selection with rank gating, claiming and 3 node types (Relay, Firewall Relay,
@@ -429,3 +437,54 @@ R7, G1–G16 and horizontal re-evaluations, then H25+ and these passes (see M14 
 - [x] **Skins** (M12's open box): a skin system with procedural palette skins now; art later.
       (Done in ART-12 12s.)
 
+---
+
+## Campaign B port (2026-11-14, branch port-campaign-b)
+
+Source: `docs/design/campaign_b/PORT_SPEC.md` (sections 6 and 8). Replaces the Shifting Waves (v2) combat and the Infected Tide
+raid with Campaign B (Takeover fight, 8-node street, grid autobattler raid on claimed sites). Build beside, then swap; the
+old code is deleted in S10. One agent at a time. Each slice ends with `bash tools/precommit.sh --base game-v2` and updates the
+docs it invalidates. Raids are PROVISIONAL (not approved by the designer).
+
+- [x] **S0 Inventory, name map, export gaps, doc skeletons.** Depends: none. Acceptance: dependency walk confirms the section 2
+      lists (`S0_INVENTORY.md`); name map approved by the designer (`NAME_MAP.md`); export extended (campaign goldens, any gap);
+      the GDD v3 outline and this MILESTONES section are written; DECISIONS entry "Campaign B replaces Shifting Waves and the
+      Infected Tide" with the designer rulings of 11-05 to 11-14 cited.
+- [x] **S1 Schemas, importer, config generation.** Depends: S0. Acceptance: all content imported; counts and hash equal the
+      export; `validate_content` and the schema smoke test pass; the "tuning is data only" test passes on the importer. **G1.**
+- [x] **S1b Operation vocabulary.** Depends: S1. Acceptance: every card, status, unique, device, rider, trait and talent rewritten
+      from its prototype function into operations with numbers in data; vocabulary document approved by the coordinator; every
+      number in a card text comes from a data field; no content id in rule code. Proven by goldens in S3, S4, S6.
+- [x] **S2 `ProtoRng`, number helpers.** Depends: S0. Acceptance: bit-identical streams; rounding and sort helper tables pass.
+- [x] **S3 Fight core: state, card play, statuses, effects.** Depends: S1b, S2. Acceptance: every operation and status has a
+      test; golden fights replay up to their first END TURN.
+- [x] **S4 Fight core: END TURN, plans, walls / seals, crush / wave, escalation, boss phases, forecast, fight end.** Depends: S3.
+      Acceptance: all golden fights replay exactly; forecast equals real on 300 random turns; no turn limit; no unavoidable
+      damage (a test lists every health-loss source and its answer).
+- [x] **S5 Street: generation, session, rewards, shop, prices, uniques, run health, operative loss.** Depends: S4. Acceptance:
+      seeded street replays match; price rules tested; unique roll 33 / 66 / 100 % by the rule in the data; fight types can be
+      masked by a config flag (`maskTypes`).
+- [x] **S6 Raid core: layouts, validator, resolver, roles, chains, emplacements, site slots.** Depends: S1b, S2. Acceptance: all
+      golden raids replay exactly; the validator accepts the 16 library layouts and rejects each rule's counter-example; a layout
+      generated from real city streets passes or is rejected with a reason.
+- [x] **S7 Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, classes, talents, win / lose, session log, save /
+      load.** Depends: S5, S6. Acceptance: full-campaign goldens replay exactly; save, load, replay equals no-save run; old saves
+      refused cleanly. **G2: rule parity** (the designer decides the source-of-truth switch).
+- [x] **S8 Screens with placeholders: campaign map, street, fight, rewards / shop, raid (four steps), HQ, end.** Depends: S7.
+      Acceptance: one flow test per screen; a full campaign playable by mouse; the raid screen passes the readability checklist.
+      **G3: designer playtest in Godot.**
+- [x] **S9 Art integration per `ART_CANDIDATES.md`.** Depends: S8, designer picks. Acceptance: art-pass session owns the look;
+      one comparison sheet per screen approved by the designer. **G4.**
+- [~] **S10 Swap: delete Waves, Tide, old content and tests; final docs pass; full suite once.** Depends: S8 (S9 may trail).
+      Acceptance: suite green in isolation; smoke and validate pass; no doc mentions Shifting Waves or the Infected Tide as
+      current rules. **G5.**
+
+Status 2026-11-21 (G5c): S0 to S7 landed (goldens replay: fights, raids, the 3 full campaigns; importer counts and hash; old saves
+refused, save version 6). S8: the screens are built and BGame is the main scene (G5a); the G3 full suite and playtest pack ran
+2026-11-20 (DECISIONS G3FIX, G3FIX2); the designer's playtest of the raid is still pending (PORT_SPEC section 10, item 1). S9:
+Solace look accepted by the designer 2026-11-21. S10 is split: G5a (BGame main scene, legacy page retired), G5b (delete the Waves,
+Tide and old wheel code, content and tests), G5c (this docs pass). The `[~]` box is S10: not closed until G5b lands and the full
+suite has run once in isolation.
+
+Gates: **G1** data in (end of S1; say that card numbers are not yet data until S1b), **G2** rule parity, headless (end of S7),
+**G3** playable placeholder game, designer playtest (end of S8), **G4** art in (end of S9), **G5** swap (end of S10).

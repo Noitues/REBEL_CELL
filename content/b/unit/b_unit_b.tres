@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Bike"
+color = "#ffb547"
+hp_lever = "HPB"
+hp_value = 7
+spd = 2
+br = 2
+smash = 1
+armor = 0
+air = false
+flank = false
+fast = true
+wreck = false
+rng = ""
+shield = ""
+shield_lever = ""
+shield_value = 0
+stealth = 0
+slow_n = 0
+swarm = 0
+text = "2 cells a tick. Smashes a barricade for 1."
+tell = ""
+ops = {
+"base": []
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_unit_b"
+proto_id = "B"

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FACTORY RESET"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists. Answer to the BERSERKER and MIMIC wheels."
+text_up1 = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists. [DRAW|Draw] a payload. Answer to the BERSERKER and MIMIC wheels."
+text_up2 = "Reset the wheel's ENRAGE to 0 and make ADAPT forget what it resists. [DRAW|Draw] a payload. Answer to the BERSERKER and MIMIC wheels. ++: draw a payload."
+has_ok_rule = true
+has_why = true
+nm = "FACTORY RESET"
+ops = {
+"base": [{
+"op": "wheel_status_reset",
+"sts": ["ENRAGE", "ADAPT"]
+}, {
+"n": 0,
+"op": "draw"
+}],
+"up1": [{
+"op": "wheel_status_reset",
+"sts": ["ENRAGE", "ADAPT"]
+}, {
+"n": 1,
+"op": "draw"
+}],
+"up2": [{
+"op": "wheel_status_reset",
+"sts": ["ENRAGE", "ADAPT"]
+}, {
+"n": 1,
+"op": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "wheel_enrage_or_adapt"
+}], [{
+"c": "wheel_enrage_or_adapt"
+}], [{
+"c": "wheel_enrage_or_adapt"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "the wheel has no ENRAGE or ADAPT to reset"
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CLEAR"
+}
+id = &"b_card_factoryreset"
+proto_id = "FACTORYRESET"

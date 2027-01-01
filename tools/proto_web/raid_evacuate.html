@@ -1,0 +1,409 @@
+<title>Rebel Cell Evacuate and Burn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district (8x7 tiles, top-down) on the left, stars, crew, actions and forecast on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;--fire:#ff9a3c;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.stars{display:flex;flex-direction:column;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+.stars .sr{display:grid;grid-template-columns:22px 76px 1fr;gap:6px;align-items:baseline}.stars .sg{font-size:16px;color:var(--dim)}.stars .on .sg{color:var(--gold)}
+.stars .sn{font-family:var(--display);font-weight:700}.stars .sd{color:var(--dim);font-size:11px}.stars .on .sn{color:var(--gold)}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .w{color:var(--warn)}.fc .f{color:var(--fire)}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:150px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+.op .nm{font-family:var(--display);font-size:14px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim);line-height:1.3}.op .st{font-size:11px}
+.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.down{opacity:.35;cursor:default}.op.spent .nm{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.retake{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:11px;color:var(--dim);margin-top:6px}.retake .p{color:var(--bad);text-align:right}.retake .m{color:var(--good);text-align:right}.retake .t{color:var(--fg);font-family:var(--display);font-size:13px}.retake .q{opacity:.6}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+.changes{margin:6px 0 0;padding-left:18px}.changes li{margin:2px 0}
+</style>
+
+<div class="top"><h1>Evacuate and Burn</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The corp <b>will</b> take this district tonight. The Cell cannot hold it, only decide what the corp finds. Its columns close in from the edges at every END TURN (the <b>T</b> number on a tile is the turn it falls; red = falls this END TURN, orange = the one after). Every asset shows one number: what it adds to your <b>haul</b> if you carry it out to EXIT, and what it adds to the <b>garrison</b> the corp leaves here if they seize it. You cannot carry everything. <b>Burn</b> an asset and nobody gets it, and the fire holds the tiles around it back a turn. <b>Rig</b> a building with a charge from the tunnel and it blows under the garrison: the district is that much easier to retake. When the last turn ends the district falls; anyone not on EXIT is captured. Earn <b>2 of the 3 stars</b> (haul, retake, nobody left behind). The stars are the same on every fight; harder fights just give you less time and more corp.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 490" role="img" aria-label="District map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Turn <b id="turn"></b>/<span id="turns"></span></span><span>Charges <b id="chg"></b></span><span id="smugS" hidden>Smuggler <b id="smug"></b></span></div>
+    <div class="stars" id="stars"></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="ops" id="ops"></div>
+    <div class="row" id="acts"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open><summary>The retake: what the corp leaves here</summary><div class="retake" id="retake"></div></details>
+    <details open class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>Assets and crew</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Pick an operative (1-6 or click it), then click a lit tile to move there (or use the arrow keys). Hover a tile or an action to see the forecast with it. T take, D drop, B burn, G rig, P patch, H hand off, W wipe, Space END TURN, Z undo, R restart, Esc deselect.<br>
+    <b>Moves.</b> Each operative has <span id="apTx"></span> moves a turn (Ghost <span id="gapTx"></span>). One step = 1 move; carrying a <b>heavy</b> asset (key fragment, wounded) costs <span id="hvTx"></span> moves a step, except for the Enforcer. Take and drop are free; stepping onto EXIT with an asset carries it out (haul).<br>
+    <b>Burn</b> (<span id="bcTx"></span> move): torch an asset on your tile, in your hands or on a tile next to you. Nobody gets it (no haul, no garrison). The fire holds the tile it burned on and every free tile next to it back <span id="fhTx"></span> turn (the T number goes green; not past the last turn). The wounded cannot be burned.<br>
+    <b>Rig</b> (<span id="rcTx"></span> moves, Sapper <span id="srTx"></span>): take a charge at EXIT (there are <span id="chTx"></span>; it fills your hands like an asset; D at EXIT puts it back), carry it to a building and rig it. A rigged building blows under the garrison: −its bars from the garrison. When the corp takes it, the blast also holds every free tile next to it back <span id="stTx"></span> turn.<br>
+    <b>Patch</b> (Medic, 1 move): the wounded on your tile gets up and walks out alone (<span id="waTx"></span> moves a turn, select it like an operative; saved on EXIT).<br>
+    <b>END TURN:</b> rigged buildings due to fall blow first; then the corp takes every tile due this turn. Operatives there are captured (the corp seizes what they carry), assets there are seized. On the last turn the whole district falls; operatives on EXIT escape.<br>
+    <b>Stars</b> (the same on every fight): <b>Haul</b> = carried out ≥ <span id="hsTx"></span>. <b>Retake</b> = garrison ≤ <span id="gsTx"></span> (garrison = <span id="gbTx"></span> + everything the corp seized − your rigs). <b>Clean</b> = nobody captured and no wounded left behind. <span id="wsTx"></span> stars win.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="note changes">
+      <li>One number per asset: its haul if you carry it out, the same number added to the corp garrison if they seize it. Burned = neither.</li>
+      <li>The single target score is gone. You win with 2 of 3 stars, and the stars are the same on every fight: Haul (carried out ≥ 12), Retake (garrison ≤ 5), Clean (nobody captured, no wounded left). Harder fights give less time and more corp, never a lower bar.</li>
+      <li>More in the district than you can save (8 assets on Easy, 9 on Medium and Hard), so every asset is a choice: carry it (haul), burn it (deny), or leave it (garrison).</li>
+      <li>The stars panel shows all three stars live, as "if the district fell now"; the forecast shows how an action changes haul and garrison.</li>
+      <li>Burning now buys time: the fire holds its tile and the tiles next to it back one turn. Torch the cash to keep the road open for the wounded.</li>
+      <li>Rigs pay off visibly in a new "retake" panel: the garrison the corp leaves here, line by line, with every rig blowing under it.</li>
+      <li>Burned assets leave ash on the map; rigged buildings show what they take off the garrison.</li>
+      <li>A Medium fight between Easy and Hard (Easy: 8 turns, 2 corp sides; Medium: 8 turns, 3 sides, 2 wounded; Hard: 7 turns, 4 sides, 2 wounded, 3 charges).</li>
+      <li>Campaign kit: a Hacker who wipes intel from anywhere, a getaway van, a safe-house cache, a smuggler contact on the edge, and tripwire charges for the streets.</li>
+      <li>A built-in bot (EVA_BOT) for the balance checks.</li>
+    </ul></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const W=8,H=7,TS=70,NT=W*H;
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"E",tx:"Carries heavy assets at full speed."},
+  GHOST:{n:"Ghost",l:"S",tx:"3 moves a turn."},
+  SAPPER:{n:"Sapper",l:"X",tx:"Rigs a building for 1 move."},
+  MEDIC:{n:"Medic",l:"M",tx:"PATCH: the wounded walks out alone."},
+  HACKER:{n:"Hacker",l:"H",tx:"WIPE: burns an Intel anywhere on the map (1 move)."},
+  WALKER:{n:"Wounded",l:"W",tx:"Patched. Walks out alone; saved on EXIT."}
+};
+const ASSETS={
+  CASH:{n:"Cash",g:"$",col:"#7ee787",heavy:false,burn:true,seize:"buys the corp more guards"},
+  INTEL:{n:"Intel",g:"I",col:"#7fb8ff",heavy:false,burn:true,seize:"maps the Cell's tunnels"},
+  KEY:{n:"Key fragment",g:"K",col:"#ffe066",heavy:true,burn:true,seize:"they seal the vault behind it"},
+  WOUNDED:{n:"Wounded",g:"W",col:"#ff9ec7",heavy:true,burn:false,seize:"a captured comrade talks"}
+};
+/* Campaign kit: unlockable upgrades a run could earn (each backed by levers). */
+const KIT=[["hacker","Hacker joins the Cell","a fifth operative. WIPE (1 move): burns an Intel anywhere on the map, fire and all."],
+  ["van","Getaway van","parked on a street out in the district (VAN). Loads stepped onto it are carried out, like EXIT. It drives off when its tile falls; anyone aboard rides out."],
+  ["cache","Safe-house cache","one building is a Cell cache (CACHE). Step onto it with an asset and it is hidden there: it counts for the haul (up to 2)."],
+  ["smuggler","Smuggler contact","once a fight, an operative on an edge tile hands their load to the smuggler (H, free): it counts for the haul. The edges fall first."],
+  ["trip","Tripwire charges","+2 charges, and a charge can rig a street tile too (a tripwire, worth 1)."]];
+const BASE={turns:8,ap:2,ghostAp:3,walkAp:2,heavyCost:2,rigCost:2,sapperRig:1,burnCost:1,burnReach:1,stall:1,fireHold:1,
+  vCASH:2,vINTEL:3,vKEY:4,vWOUNDED:3,sides:2,bldPct:50,vals:"1,1,1,2,2,3",noise:1,minFall:3,
+  assets:"KEY:1,WOUNDED:1,INTEL:3,CASH:3",team:"ENFORCER,GHOST,SAPPER,MEDIC",charges:4,
+  garBase:6,haulStar:12,garStar:5,winStars:2,
+  wipeCost:1,cacheCap:2,vanMin:4,smugUses:1,tripCharges:2,tripVal:1,botStar:3,
+  kit:{hacker:false,van:false,cache:false,smuggler:false,trip:false}};
+const FIGHTS={easy:{},medium:{sides:3,assets:"KEY:1,WOUNDED:2,INTEL:3,CASH:3"},hard:{turns:7,sides:4,assets:"KEY:1,WOUNDED:2,INTEL:3,CASH:3",charges:3}};
+const LEVERS=[["turns","Turns until the district falls","n"],["haulStar","Haul star: carried out ≥","n"],["garStar","Retake star: garrison ≤","n"],["garBase","Base garrison","n"],["winStars","Stars to win","n"],
+  ["ap","Moves per turn","n"],["ghostAp","Ghost moves per turn","n"],["walkAp","Patched wounded moves","n"],
+  ["heavyCost","Moves per step carrying heavy","n"],["rigCost","Rig cost","n"],["sapperRig","Sapper rig cost","n"],["burnCost","Burn cost","n"],
+  ["burnReach","Burn reaches the next tile (0/1)","n"],["fireHold","Turns a fire holds tiles back","n"],["stall","Turns a blast holds tiles back","n"],
+  ["vCASH","Cash value","n"],["vINTEL","Intel value","n"],["vKEY","Key fragment value","n"],["vWOUNDED","Wounded value","n"],
+  ["sides","Corp entry sides (1-4)","n"],["bldPct","Building tiles %","n"],["noise","Front jaggedness (0-3)","n"],["minFall","Assets sit on tiles falling at turn ≥","n"],
+  ["charges","Charges in the tunnel","n"],["wipeCost","Hacker wipe cost (kit)","n"],["cacheCap","Cache holds (kit)","n"],["vanMin","Van tile falls at turn ≥ (kit)","n"],["smugUses","Smuggler hand-offs (kit)","n"],
+  ["tripCharges","Extra charges (tripwire kit)","n"],["tripVal","Tripwire value (kit)","n"],
+  ["vals","Building values (picked at random)","t"],["assets","Assets TYPE:count","t"],["team","Crew","t"]];
+let cfg=null;
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const X=i=>i%W,Y=i=>Math.floor(i/W),idx=(x,y)=>y*W+x;
+const tname=i=>"ABCDEFGH"[X(i)]+(Y(i)+1);
+function nb4(i){const x=X(i),y=Y(i),r=[];if(y>0)r.push(i-W);if(x<W-1)r.push(i+1);if(y<H-1)r.push(i+W);if(x>0)r.push(i-1);return r}
+const man=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b));
+const isEdge=i=>X(i)===0||X(i)===W-1||Y(i)===0||Y(i)===H-1;
+const val=k=>cfg["v"+k]||0;
+/* ---------- engine ---------- */
+function opAp(k){return k==="GHOST"?cfg.ghostAp:k==="WALKER"?cfg.walkAp:cfg.ap}
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,turn:1,charges:cfg.charges+(cfg.kit.trip?cfg.tripCharges:0),tiles:[],exit:0,assets:[],ops:[],uid:1,outcome:"",sides:[],van:-1,cache:-1,cacheN:0,smug:cfg.kit.smuggler?cfg.smugUses:0};
+  const vals=cfg.vals.split(",").map(Number).filter(v=>v>0);if(!vals.length)vals.push(1);
+  for(let i=0;i<NT;i++){const b=rnd(s)*100<cfg.bldPct;s.tiles.push({b,val:b?vals[Math.floor(rnd(s)*vals.length)]:0,fall:cfg.turns,rig:false,rv:0,taken:false,ash:"",fire:0})}
+  s.exit=idx(3+(rnd(s)<.5?0:1),3);const ex=s.tiles[s.exit];ex.b=false;ex.val=0;
+  const sides=shuffle(s,[0,1,2,3]).slice(0,Math.max(1,Math.min(4,cfg.sides)));s.sides=sides.slice().sort();
+  const cost=s.tiles.map(t=>(t.b?2:1)+Math.floor(rnd(s)*(cfg.noise+1)));
+  const d=Array(NT).fill(Infinity);
+  for(let i=0;i<NT;i++){const x=X(i),y=Y(i);if((sides.includes(0)&&y===0)||(sides.includes(1)&&x===W-1)||(sides.includes(2)&&y===H-1)||(sides.includes(3)&&x===0))d[i]=cost[i]}
+  for(let ch=true;ch;){ch=false;for(let i=0;i<NT;i++)for(const j of nb4(i))if(d[i]+cost[j]<d[j]){d[j]=d[i]+cost[j];ch=true}}
+  // the front: tiles closer to the corp (by path cost) fall first, about the same number every turn; the tunnel and anything as deep falls last
+  const dE=d[s.exit],N=cfg.turns;const early=[];for(let i=0;i<NT;i++){if(i!==s.exit&&d[i]<dE)early.push(i);else s.tiles[i].fall=N}
+  early.sort((a,b)=>d[a]-d[b]||a-b);early.forEach((i,r)=>{s.tiles[i].fall=1+Math.floor(r*(N-1)/early.length)});
+  // assets: heavy first, they prefer tiles 3+ steps from EXIT
+  const want=[];for(const part of cfg.assets.split(",")){const [k,v]=part.split(":");for(let i=0;i<(+v||0);i++)if(ASSETS[k&&k.trim()])want.push(k.trim())}
+  const used=new Set([s.exit]);
+  for(const k of want){let el=[];for(let i=0;i<NT;i++)if(!used.has(i)&&s.tiles[i].fall>=cfg.minFall&&man(i,s.exit)>=2)el.push(i);
+    if(ASSETS[k].heavy){const far=el.filter(i=>man(i,s.exit)>=3);if(far.length)el=far}
+    if(!el.length)continue;const at=el[Math.floor(rnd(s)*el.length)];used.add(at);s.assets.push({id:s.uid++,k,at,state:"map",where:""})}
+  // kit: the cache (a building mid-district) and the van (a street out toward the corp that falls at turn vanMin or later)
+  if(cfg.kit.cache){const c=[];for(let i=0;i<NT;i++){const t=s.tiles[i];if(t.b&&!used.has(i)&&man(i,s.exit)>=2&&t.fall>=3&&t.fall<N)c.push(i)}if(c.length){s.cache=c[Math.floor(rnd(s)*c.length)];used.add(s.cache)}}
+  if(cfg.kit.van){const c=[];for(let i=0;i<NT;i++){const t=s.tiles[i];if(!t.b&&!used.has(i)&&man(i,s.exit)>=3&&t.fall>=cfg.vanMin&&t.fall<N)c.push(i)}if(c.length){s.van=c[Math.floor(rnd(s)*c.length)];used.add(s.van)}}
+  const team=cfg.team.split(",").map(x=>x.trim()).filter(x=>OPS[x]&&x!=="WALKER");if(cfg.kit.hacker&&!team.includes("HACKER"))team.push("HACKER");
+  for(const k of team)s.ops.push({id:s.uid++,k,at:s.exit,ap:opAp(k),carry:null,chg:false,state:"in"});
+  return s}
+const opById=(s,id)=>s.ops.find(o=>o.id===id);const asById=(s,id)=>s.assets.find(a=>a.id===id);
+function stepCost(s,op){if(op.carry==null||op.k==="ENFORCER")return 1;return ASSETS[asById(s,op.carry).k].heavy?cfg.heavyCost:1}
+/** BFS over free tiles from the operative; returns {d,par} in steps. */
+function reach(s,op){const d=Array(NT).fill(null),par=Array(NT).fill(-1);d[op.at]=0;const q=[op.at];
+  while(q.length){const i=q.shift();for(const j of nb4(i))if(d[j]==null&&!s.tiles[j].taken){d[j]=d[i]+1;par[j]=i;q.push(j)}}return{d,par}}
+function canMove(s,op,dest){if(!op||op.state!=="in"||dest===op.at||s.outcome)return false;const r=reach(s,op);return r.d[dest]!=null&&r.d[dest]*stepCost(s,op)<=op.ap}
+/** Where a load on tile i is carried out: "exit", "van", "cache" (assets only, while there is room) or "". */
+function savesAt(s,i,op){if(i===s.exit)return"exit";if(i===s.van&&!s.tiles[i].taken)return"van";
+  if(i===s.cache&&op.k!=="WALKER"&&op.carry!=null&&s.cacheN<cfg.cacheCap)return"cache";return""}
+function deposit(s,op,where){if(op.k==="WALKER"){if(where==="cache")return;const a=asById(s,op.asset);a.state="saved";a.where=where;op.state="out";return}
+  if(op.carry!=null){const a=asById(s,op.carry);a.state="saved";a.at=null;a.where=where;op.carry=null;if(where==="cache")s.cacheN++}}
+function move(s,id,dest){const op=opById(s,id);if(!canMove(s,op,dest))return false;const r=reach(s,op);const c=stepCost(s,op);
+  const path=[];for(let i=dest;i!==op.at;i=r.par[i])path.unshift(i);op.ap-=path.length*c;
+  for(const t of path){op.at=t;const w=savesAt(s,t,op);if(w){deposit(s,op,w);if(op.state!=="in")break}}return true}
+function assetsAt(s,i){return s.assets.filter(a=>a.state==="map"&&a.at===i).sort((a,b)=>a.id-b.id)}
+const handsFree=op=>op.carry==null&&!op.chg;
+const chargeHere=(s,op)=>op.at===s.exit&&s.charges>0;
+function canTake(s,op){return !!op&&op.state==="in"&&op.k!=="WALKER"&&handsFree(op)&&(assetsAt(s,op.at).length>0||chargeHere(s,op))&&!s.outcome}
+function take(s,id){const op=opById(s,id);if(!canTake(s,op))return false;if(chargeHere(s,op)){s.charges--;op.chg=true;return true}const a=assetsAt(s,op.at)[0];a.state="carried";a.at=null;op.carry=a.id;return true}
+function canDrop(s,op){return !!op&&op.state==="in"&&(op.carry!=null||(op.chg&&op.at===s.exit))&&!s.outcome}
+function drop(s,id){const op=opById(s,id);if(!canDrop(s,op))return false;if(op.chg){op.chg=false;s.charges++;return true}
+  const w=savesAt(s,op.at,op);if(w){deposit(s,op,w);return true}const a=asById(s,op.carry);op.carry=null;a.at=op.at;a.state="map";return true}
+/** Fire (from a burn): the tile and every free tile next to it fall cfg.fireHold turns later (not the tunnel, not past the last turn). */
+function fire(s,i){for(const j of [i,...nb4(i)]){const t=s.tiles[j];if(t.taken||j===s.exit||t.fall>=cfg.turns)continue;t.fall=Math.min(cfg.turns,t.fall+cfg.fireHold)}s.tiles[i].fire++}
+function burnAt(s,a,i){a.state="burned";a.at=null;s.tiles[i].ash+=ASSETS[a.k].g;fire(s,i)}
+/** Burnable assets in reach: on your tile, in your hands, then on the tiles next to you (by tile). */
+function burnTargets(s,op){if(!op||op.state!=="in"||op.k==="WALKER")return[];const out=assetsAt(s,op.at).filter(a=>ASSETS[a.k].burn);
+  if(op.carry!=null){const a=asById(s,op.carry);if(ASSETS[a.k].burn)out.push(a)}
+  if(cfg.burnReach>0)for(const j of nb4(op.at).slice().sort((x,y)=>x-y))for(const a of assetsAt(s,j))if(ASSETS[a.k].burn)out.push(a);return out}
+function burnTarget(s,op){return burnTargets(s,op)[0]||null}
+function canBurn(s,op,aid){if(s.outcome||!op||op.ap<cfg.burnCost)return false;const t=burnTargets(s,op);return aid==null?t.length>0:t.some(a=>a.id===aid)}
+function burn(s,id,aid){const op=opById(s,id);if(!canBurn(s,op,aid))return false;const a=aid==null?burnTarget(s,op):asById(s,aid);const at=a.at==null?op.at:a.at;if(op.carry===a.id)op.carry=null;burnAt(s,a,at);op.ap-=cfg.burnCost;return true}
+/** Hacker (kit): Intel anywhere on the map. */
+function wipeTargets(s,op){if(!op||op.state!=="in"||op.k!=="HACKER"||s.outcome||op.ap<cfg.wipeCost)return[];return s.assets.filter(a=>a.state==="map"&&a.k==="INTEL").sort((a,b)=>a.at-b.at)}
+function wipe(s,id,aid){const op=opById(s,id);const a=wipeTargets(s,op).find(z=>aid==null||z.id===aid);if(!a)return false;burnAt(s,a,a.at);op.ap-=cfg.wipeCost;return true}
+function rigCost(op){return op.k==="SAPPER"?cfg.sapperRig:cfg.rigCost}
+function rigOk(s,i){const t=s.tiles[i];return !t.taken&&!t.rig&&i!==s.exit&&i!==s.van&&i!==s.cache&&(t.b||cfg.kit.trip)}
+function rigVal(s,i){const t=s.tiles[i];return t.b?t.val:cfg.tripVal}
+function canRig(s,op){if(!op||op.state!=="in"||op.k==="WALKER"||s.outcome)return false;return op.chg&&rigOk(s,op.at)&&op.ap>=rigCost(op)}
+function rig(s,id){const op=opById(s,id);if(!canRig(s,op))return false;const t=s.tiles[op.at];t.rig=true;t.rv=rigVal(s,op.at);op.chg=false;op.ap-=rigCost(op);return true}
+function canPatch(s,op){return !s.outcome&&op&&op.state==="in"&&op.k==="MEDIC"&&op.ap>=1&&assetsAt(s,op.at).some(a=>a.k==="WOUNDED")}
+function patch(s,id){const op=opById(s,id);if(!canPatch(s,op))return false;const a=assetsAt(s,op.at).find(a=>a.k==="WOUNDED");a.state="walk";a.at=null;op.ap-=1;
+  s.ops.push({id:s.uid++,k:"WALKER",at:op.at,ap:cfg.walkAp,carry:null,state:"in",asset:a.id});return true}
+/** Smuggler (kit): an operative on an edge tile hands its load over; it counts for the haul. Free. */
+function canHandoff(s,op){return !s.outcome&&!!op&&op.state==="in"&&op.k!=="WALKER"&&s.smug>0&&op.carry!=null&&isEdge(op.at)}
+function handoff(s,id){const op=opById(s,id);if(!canHandoff(s,op))return false;deposit(s,op,"smuggler");s.smug--;return true}
+/** The result: haul, garrison (base + seized − rigs) and the three stars. total is only a single number for the bot. */
+function score(s){const b={haul:0,seized:0,rigs:0,burned:0,captured:0,woundedLeft:0};
+  for(const a of s.assets){if(a.state==="saved")b.haul+=val(a.k);else if(a.state==="burned")b.burned++;else if(a.state==="lost"){b.seized+=val(a.k);if(a.k==="WOUNDED")b.woundedLeft++}}
+  for(const t of s.tiles)if(t.rig)b.rigs+=t.rv;
+  for(const o of s.ops)if(o.state==="captured"&&o.k!=="WALKER")b.captured++;
+  b.garrison=Math.max(0,cfg.garBase+b.seized-b.rigs);
+  b.starH=b.haul>=cfg.haulStar;b.starG=b.garrison<=cfg.garStar;b.starC=b.captured===0&&b.woundedLeft===0;b.stars=(b.starH?1:0)+(b.starG?1:0)+(b.starC?1:0);
+  b.total=b.haul-b.garrison-3*b.captured-3*b.woundedLeft;return b}
+/** If the district fell right now: everything not out or burned is seized. */
+function scoreNow(s){const g=clone(s);for(const a of g.assets)if(a.state==="map"||a.state==="carried"||a.state==="walk")a.state="lost";return score(g)}
+function resolve(s){const ev={taken:[],lost:[],captured:[],escaped:[],blasts:[],delayed:[],van:[],final:false};if(s.outcome)return ev;
+  const T=s.turn,final=T>=cfg.turns;ev.final=final;
+  let due=[];for(let i=0;i<NT;i++)if(!s.tiles[i].taken&&(final||s.tiles[i].fall<=T))due.push(i);
+  if(!final){const blow=due.filter(i=>s.tiles[i].rig);const bset=new Set(blow);
+    for(const i of blow){ev.blasts.push(i);for(const j of nb4(i)){const t=s.tiles[j];if(t.taken||bset.has(j)||j===s.exit||t.fall>=cfg.turns)continue;t.fall=Math.min(cfg.turns,t.fall+cfg.stall);if(!ev.delayed.includes(j))ev.delayed.push(j)}}
+    due=due.filter(i=>s.tiles[i].fall<=T)}
+  else for(const o of s.ops)if(o.state==="in"&&o.at===s.exit){o.state="out";ev.escaped.push(o.id)}
+  if(s.van>=0&&due.includes(s.van))for(const o of s.ops)if(o.state==="in"&&o.at===s.van){o.state="out";ev.escaped.push(o.id);ev.van.push(o.id)}
+  for(const i of due){s.tiles[i].taken=true;ev.taken.push(i);
+    for(const o of s.ops)if(o.state==="in"&&o.at===i){o.state="captured";ev.captured.push(o.id);
+      if(o.carry!=null){const a=asById(s,o.carry);a.state="lost";ev.lost.push(a.id);o.carry=null}o.chg=false;
+      if(o.k==="WALKER"){const a=asById(s,o.asset);a.state="lost";ev.lost.push(a.id)}}
+    for(const a of assetsAt(s,i)){a.state="lost";ev.lost.push(a.id)}}
+  s.turn++;for(const o of s.ops)o.ap=opAp(o.k);
+  if(final)s.outcome=score(s).stars>=cfg.winStars?"won":"lost";return ev}
+function endTurn(s){return resolve(s)}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=null,hover=null,log=[];
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=S.ops[0].id;hover=null;const sd=["north","east","south","west"];
+  log=[`The corp comes in from the ${S.sides.map(i=>sd[i]).join(" and ")}. The crew is at the tunnel.`];render()}
+function applyHover(t){if(!hover)return false;const op=opById(t,sel);if(!op)return false;
+  if(hover.move!=null)return move(t,sel,hover.move);if(hover.a==="take")return take(t,sel);if(hover.a==="drop")return drop(t,sel);if(hover.a==="burn")return burn(t,sel,hover.aid);
+  if(hover.a==="rig")return rig(t,sel);if(hover.a==="patch")return patch(t,sel);if(hover.a==="handoff")return handoff(t,sel);if(hover.a==="wipe")return wipe(t,sel,hover.aid);return false}
+function view(){let st=S;if(hover){const t=clone(S);if(applyHover(t))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function chip(x,y,a,dim){const A=ASSETS[a.k];const w=34;return `<rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="4" fill="#0d1117" stroke="${A.col}" stroke-width="1.5" opacity="${dim?.45:1}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="${A.col}" opacity="${dim?.45:1}" pointer-events="none">${A.g}${val(a.k)}</text>`}
+const flame=(x,y)=>`<path d="M${x} ${y-14} C${x+10} ${y-5} ${x+9} ${y+5} ${x} ${y+8} C${x-9} ${y+5} ${x-10} ${y-5} ${x} ${y-14} Z" fill="#ff9a3c" opacity=".9" pointer-events="none"/><path d="M${x} ${y-5} C${x+5} ${y} ${x+5} ${y+5} ${x} ${y+6} C${x-5} ${y+5} ${x-5} ${y} ${x} ${y-5} Z" fill="#ffe066" pointer-events="none"/>`;
+function starRow(on,name,num,desc){return `<div class="sr${on?" on":""}"><span class="sg">${on?"★":"☆"}</span><span class="sn">${name} ${num}</span><span class="sd">${desc}</span></div>`}
+function render(){const {st,ev,f}=view();const svg=$("map");let o="";const op=opById(st,sel);const live=op&&op.state==="in"&&!S.outcome;
+  let r=null,c=1;if(live){r=reach(st,op);c=stepCost(st,op)}
+  o+=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1c1226"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3d2652" stroke-width="3"/></pattern></defs>`;
+  for(let i=0;i<NT;i++){const t=st.tiles[i],ft=f.tiles[i],t0=S.tiles[i];const x=X(i)*TS,y=Y(i)*TS;
+    if(t.taken){o+=`<rect data-t="${i}" x="${x}" y="${y}" width="${TS}" height="${TS}" fill="url(#hatch)"/>`;
+      if(t.rig)o+=`<text x="${x+TS/2}" y="${y+40}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="12" fill="#ff9a3c" pointer-events="none">BLEW −${t.rv}</text>`;
+      if(t.ash)o+=`<text x="${x+TS/2}" y="${y+58}" text-anchor="middle" font-size="10" fill="#7d8b9c" pointer-events="none">ash ${t.ash}</text>`;continue}
+    const dueNow=ft.taken&&!ev.final,next=!ft.taken&&ft.fall===st.turn+1&&!ev.final;
+    const base=t.b?"#1b2331":"#0f141b";const spec=i===S.exit||i===S.van||i===S.cache;
+    o+=`<rect data-t="${i}" x="${x+1}" y="${y+1}" width="${TS-2}" height="${TS-2}" rx="${t.b?5:1}" fill="${dueNow?"#3a1720":next?"#33260f":base}" stroke="${spec?(i===S.cache?"#ffe066":"#36d6c3"):dueNow?"#ff5d6c":t.rig?"#ff9a3c":next?"#ffb547":t.b?"#2c3747":"#1a212b"}" stroke-width="${spec||t.rig?2.5:dueNow||next?1.5:1}" ${i===S.van?'stroke-dasharray="6 3"':""}/>`;
+    // top row: fall turn (left; green with an arrow when a fire or blast holds it back), building bars / rig (right)
+    const fNow=ft.taken?t.fall:ft.fall,delayed=fNow!==t0.fall;
+    o+=`<text x="${x+5}" y="${y+14}" font-size="10" fill="${delayed?"#7ee787":dueNow?"#ff8f9a":next?"#ffb547":"#5d6a7a"}" pointer-events="none">T${t0.fall}${delayed?"→"+fNow:""}</text>`;
+    if(t.b){for(let k=0;k<t.val;k++)o+=`<rect x="${x+TS-9-k*7}" y="${y+6}" width="5" height="9" fill="${t.rig?"#ff9a3c":"#8a7a3a"}" pointer-events="none"/>`}
+    const busy=assetsAt(st,i).length>0;
+    if(t.rig)o+=`<text x="${x+TS/2}" y="${y+(busy?46:35)}" text-anchor="middle" font-family="Oxanium" font-size="13" font-weight="700" fill="#ff9a3c" pointer-events="none">${t.b?"RIG":"WIRE"} −${t.rv}</text>`;
+    if(t.fire)o+=flame(x+(busy||t.rig?14:TS/2),y+(busy||t.rig?32:30));
+    if(t.ash)o+=`<text x="${x+TS-5}" y="${y+66}" text-anchor="end" font-size="10" fill="#9aa7b6" pointer-events="none">ash ${t.ash}</text>`;
+    if(i===S.exit)o+=`<text x="${x+TS/2}" y="${y+31}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#36d6c3" pointer-events="none">EXIT</text><text x="${x+TS-5}" y="${y+14}" text-anchor="end" font-size="10" fill="#ff9a3c" pointer-events="none">C×${st.charges}</text>`;
+    if(i===S.van)o+=`<text x="${x+TS/2}" y="${y+31}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#36d6c3" pointer-events="none">VAN</text>`;
+    if(i===S.cache)o+=`<text x="${x+TS/2}" y="${y+31}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="12" fill="#ffe066" pointer-events="none">CACHE ${st.cacheN}/${cfg.cacheCap}</text>`;
+    const as=assetsAt(st,i);if(as.length&&!spec)o+=chip(x+TS/2,y+31,as[0],false)+(as.length>1?`<text x="${x+TS/2+22}" y="${y+35}" font-size="10" fill="#d9e2ec" pointer-events="none">+${as.length-1}</text>`:"");
+    // reach highlight
+    if(live&&r.d[i]!=null&&i!==op.at&&r.d[i]*c<=op.ap)o+=`<rect x="${x+4}" y="${y+4}" width="${TS-8}" height="${TS-8}" rx="4" fill="none" stroke="#36d6c3" stroke-width="${hover&&hover.move===i?2.5:1.2}" stroke-dasharray="${hover&&hover.move===i?"":"4 3"}" pointer-events="none"/>`;
+    // operatives on the tile
+    const here=st.ops.filter(q=>q.state==="in"&&q.at===i);const n=here.length;const sp=n>1?Math.min(22,58/(n-1)):0;
+    here.forEach((q,k)=>{const cx=x+TS/2+(k-(n-1)/2)*sp,cy=y+54;const capt=f.ops.find(z=>z.id===q.id).state==="captured";
+      const isSel=q.id===sel;const wk=q.k==="WALKER";
+      o+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${capt?"#3a1720":wk?"#3a2030":"#123c39"}" stroke="${isSel?"#ffe066":capt?"#ff5d6c":wk?"#ff9ec7":"#36d6c3"}" stroke-width="${isSel?2.5:1.5}"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="12" fill="${wk?"#ff9ec7":"#d9e2ec"}" pointer-events="none">${OPS[q.k].l}</text>`;
+      if(q.chg)o+=`<text x="${cx}" y="${cy-12}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10" fill="#ff9a3c" pointer-events="none">C</text>`;if(q.carry!=null){const A=ASSETS[asById(st,q.carry).k];o+=`<text x="${cx}" y="${cy-12}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10" fill="${A.col}" pointer-events="none">${A.g}</text>`}});
+    o+=`<title>${tname(i)}${i===S.exit?" EXIT tunnel":i===S.van?" getaway VAN (loads carried out; leaves when this tile falls)":i===S.cache?` Cell CACHE (${st.cacheN}/${cfg.cacheCap} hidden)`:t.b?` building, ${t.val} bars${t.rig?", RIGGED: −"+t.rv+" garrison":""}`:` street${t.rig?", TRIPWIRE: −"+t.rv+" garrison":""}`}. Falls at the end of turn ${t0.fall}${delayed?` (held back: ${fNow})`:""}.${as.map(a=>` ${ASSETS[a.k].n} ${val(a.k)}.`).join("")}${t.ash?" Burned here: "+t.ash+".":""}</title>`}
+  svg.innerHTML=o;
+  $("turn").textContent=Math.min(S.turn,cfg.turns);$("turns").textContent=cfg.turns;$("chg").textContent=S.charges;$("smugS").hidden=!cfg.kit.smuggler;$("smug").textContent=S.smug;
+  // stars: the real result once the district has fallen, otherwise "if it fell now" (everything still in the district seized)
+  const sn=S.outcome?score(S):scoreNow(st),now=S.outcome?"":" if it fell now";
+  $("stars").innerHTML=starRow(sn.starH,"HAUL",sn.haul,`carried out (star at ${cfg.haulStar}+)`)+starRow(sn.starG,"RETAKE",sn.garrison,`garrison${now} (star at ${cfg.garStar} or less)`)+
+    starRow(sn.starC,"CLEAN",sn.captured+sn.woundedLeft?"✗":"✓",`${sn.captured} captured, ${sn.woundedLeft} wounded left${now}`)+`<div class="sd">Win: ${cfg.winStars} of 3 stars. The bars are the same on every fight.</div>`;
+  if(S.outcome)$("fc").innerHTML="";else{const L=[];const nm=id=>{const a=asById(st,id);return a?`${ASSETS[a.k].n} ${val(a.k)}`:"?"};
+    const fsn=ev.final?score(f):null;
+    L.push(`<b>This END TURN${st!==S?" (with this action)":""}:</b> ${ev.final?"<span class='n'>the district falls</span>":`the corp takes <span class="n">${ev.taken.length}</span> tiles`}${ev.final?` · stars <span class="${fsn.stars>=cfg.winStars?"g":"n"}">${fsn.stars}/3 ${fsn.stars>=cfg.winStars?"WIN":"LOSS"}</span> (haul ${fsn.haul}, garrison ${fsn.garrison})`:""}`);
+    for(const i of ev.blasts)L.push(`<span class="w">rig at ${tname(i)} blows${(n=>n?": holds "+n+(n===1?" tile":" tiles")+" back one turn":"")(nb4(i).filter(j=>ev.delayed.includes(j)).length)}</span>`);
+    for(const id of ev.lost)L.push(`<span class="n">seized: ${nm(id)} (garrison +${val(asById(st,id).k)}${asById(st,id).k==="WOUNDED"?", breaks Clean":""})</span>`);
+    for(const id of ev.captured){const q=opById(st,id);L.push(`<span class="n">CAPTURED: ${OPS[q.k].n} at ${tname(q.at)}${q.k!=="WALKER"?" (breaks Clean)":""}</span>`)}
+    for(const id of ev.escaped)L.push(`<span class="g">escapes: ${OPS[opById(st,id).k].n}${ev.van.includes(id)?" (in the van)":""}</span>`);
+    if(st!==S){const a=scoreNow(S),b=scoreNow(st);if(a.haul!==b.haul||a.garrison!==b.garrison)L.push(`<span class="s">this action: haul ${a.haul} → ${b.haul}, garrison${now} ${a.garrison} → ${b.garrison}</span>`);
+      const held=[];for(let i=0;i<NT;i++)if(!S.tiles[i].taken&&st.tiles[i].fall>S.tiles[i].fall)held.push(tname(i));if(held.length)L.push(`<span class="f">fire holds back: ${held.join(" ")}</span>`)}
+    const nextN=f.tiles.filter(t=>!t.taken&&t.fall===f.turn).length;if(!ev.final)L.push(`<span class="d">then turn ${f.turn}: ${f.turn>=cfg.turns?"the last turn, everything falls":nextN+" tiles due"}</span>`);
+    $("fc").innerHTML=L.join("<br>")}
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Lost the ground, on our terms":"The corp got too much"}: ${score(S).stars}/3 stars (haul ${score(S).haul}, garrison ${score(S).garrison}). R restarts.</div>`:"";
+  // the retake: what the corp leaves here, line by line
+  const rk=[];rk.push(["Base garrison","+"+cfg.garBase,"p"]);
+  for(const a of st.assets){if(a.state==="lost")rk.push([`${ASSETS[a.k].n} seized: ${ASSETS[a.k].seize}`,"+"+val(a.k),"p"]);else if(!S.outcome&&a.state!=="saved"&&a.state!=="burned")rk.push([`${ASSETS[a.k].n} still in the district`,"+"+val(a.k),"p q"])}
+  for(let i=0;i<NT;i++){const t=st.tiles[i];if(t.rig)rk.push([`${t.b?"Rig":"Tripwire"} at ${tname(i)} blows under them${t.taken?" (blown)":""}`,"−"+t.rv,"m"])}
+  const nb=st.assets.filter(a=>a.state==="burned").length;if(nb)rk.push([`Burned (the corp finds ash): ${st.assets.filter(a=>a.state==="burned").map(a=>ASSETS[a.k].n).join(", ")}`,"0","d"]);
+  $("retake").innerHTML=rk.map(([a,b,c])=>`<span class="${c.includes("q")?"q":""}">${a}</span><span class="${c}">${b}</span>`).join("")+`<span class="t">Garrison when the Cell comes back${now}</span><span class="t">${sn.garrison}</span>`;
+  // crew
+  const ob=$("ops");ob.innerHTML="";S.ops.filter(q=>q.state!=="out"||q.k!=="WALKER").forEach((q,k)=>{const d=el("div","op"+(q.id===sel?" sel":"")+(q.state!=="in"?" down":"")+(q.state==="in"&&q.ap===0?" spent":""));
+    const cr=q.carry!=null?asById(S,q.carry):null;
+    d.innerHTML=`<span class="nm">${k+1}. ${OPS[q.k].n} (${OPS[q.k].l})</span><span class="st">${q.state==="in"?`moves ${q.ap}/${opAp(q.k)} · ${tname(q.at)}${cr?` · carries <span style="color:${ASSETS[cr.k].col}">${ASSETS[cr.k].n}</span>`:q.chg?' · carries <span style="color:#ff9a3c">a charge</span>':""}`:q.state==="out"?"escaped":"CAPTURED"}</span><span class="tx">${OPS[q.k].tx}</span>`;
+    if(q.state==="in")d.onclick=()=>{sel=q.id;hover=null;render()};ob.append(d)});
+  // actions
+  const ab=$("acts");ab.innerHTML="";const so=opById(S,sel);
+  const A=[["take","Take"+(so&&canTake(S,so)?(chargeHere(S,so)?" charge":" "+ASSETS[assetsAt(S,so.at)[0].k].n):"")+" (T)",canTake(S,so)],["drop",so&&so.chg?"Return charge (D)":"Drop (D)",canDrop(S,so)],
+    ["rig",`Rig (G, ${so?rigCost(so):cfg.rigCost})${so&&canRig(S,so)?" −"+rigVal(S,so.at)+" garrison":""}`,canRig(S,so)],["patch","Patch (P, 1)",canPatch(S,so)]];
+  if(cfg.kit.smuggler)A.push(["handoff",`Hand off to smuggler (H)`,canHandoff(S,so)]);
+  const bts=burnTargets(S,so);if(!bts.length)A.splice(2,0,["burn",`Burn (B, ${cfg.burnCost})`,false]);else bts.forEach((a,n)=>A.splice(2+n,0,["burn",`Burn ${ASSETS[a.k].n}${a.at!=null&&a.at!==so.at?" at "+tname(a.at):a.at==null?" (carried)":""} (${n?"":"B, "}${cfg.burnCost})`,canBurn(S,so,a.id),a.id]));
+  if(so&&so.k==="HACKER"){const wt=wipeTargets(S,so);if(!wt.length)A.push(["wipe",`Wipe Intel (W, ${cfg.wipeCost})`,false]);else wt.forEach((a,n)=>A.push(["wipe",`Wipe Intel at ${tname(a.at)} (${n?"":"W, "}${cfg.wipeCost})`,true,a.id]))}
+  for(const [k,l,ok,aid] of A){if(k==="patch"&&!(so&&so.k==="MEDIC"))continue;const bb=el("button","",l);bb.disabled=!ok;bb.onclick=()=>doAct(k,aid);bb.onmouseenter=()=>{if(ok){hover={a:k,aid};render()}};bb.onmouseleave=()=>{if(hover&&hover.a){hover=null;render()}};ab.append(bb)}
+  $("hint").textContent=S.outcome?"":!so||so.state!=="in"?"Pick an operative (1-6).":so.ap===0?`${OPS[so.k].n} is out of moves. Pick another or END TURN.`:`${OPS[so.k].n}: click a lit tile to move${c>1?" (heavy load: "+c+" moves a step)":""}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("apTx").textContent=cfg.ap;$("gapTx").textContent=cfg.ghostAp;$("hvTx").textContent=cfg.heavyCost;$("bcTx").textContent=cfg.burnCost;$("fhTx").textContent=cfg.fireHold;
+  $("rcTx").textContent=cfg.rigCost;$("srTx").textContent=cfg.sapperRig;$("chTx").textContent=S.charges+S.tiles.filter(t=>t.rig).length;$("stTx").textContent=cfg.stall;$("waTx").textContent=cfg.walkAp;
+  $("hsTx").textContent=cfg.haulStar;$("gsTx").textContent=cfg.garStar;$("gbTx").textContent=cfg.garBase;$("wsTx").textContent=cfg.winStars}
+const FN={take,drop,burn,rig,patch,handoff,wipe};
+const VERB={take:"takes",drop:"drops",rig:"rigs",patch:"patches the wounded",handoff:"hands off to the smuggler",wipe:"wipes Intel",burn:"burns"};
+function doAct(k,aid){const q=opById(S,sel);if(!q)return;const nm=OPS[q.k].n,at=tname(q.at);const bt=k==="burn"?(aid!=null?asById(S,aid):burnTarget(S,q)):null;const bl=bt?ASSETS[bt.k].n+(bt.at!=null&&bt.at!==q.at?" at "+tname(bt.at):""):"";const tk=k==="take"&&canTake(S,q)?(chargeHere(S,q)?{k:"CHARGE"}:assetsAt(S,q.at)[0]):null;
+  hover=null;if(act(()=>FN[k](S,sel,aid)))log.unshift(`T${S.turn}: ${nm} ${k==="take"?"takes "+(tk.k==="CHARGE"?"a charge":ASSETS[tk.k].n):k==="burn"?"burns "+bl:VERB[k]} at ${at}`),render()}
+function doMove(dest){const q=opById(S,sel);if(!q)return;const nm=OPS[q.k].n;const had=q.carry;hover=null;
+  if(act(()=>move(S,sel,dest))){const q2=opById(S,sel);const ha=had!=null?asById(S,had):null;log.unshift(`T${S.turn}: ${nm} → ${tname(dest)}${ha&&q2.carry==null&&ha.state==="saved"?" ("+ASSETS[ha.k].n+" "+(ha.where==="cache"?"hidden in the cache":"carried out")+")":q2.state==="out"?" (wounded saved)":""}`);
+    if(q2.state!=="in"){const nx=S.ops.find(z=>z.state==="in");sel=nx?nx.id:null}render()}}
+function tileOf(e){const r=e.target.closest("[data-t]");return r?+r.dataset.t:null}
+$("map").addEventListener("click",e=>{const i=tileOf(e);if(i==null||S.outcome)return;const q=opById(S,sel);
+  if(q&&canMove(S,q,i)){doMove(i);return}
+  const here=S.ops.filter(z=>z.state==="in"&&z.at===i);if(here.length){const k=here.findIndex(z=>z.id===sel);sel=here[(k+1)%here.length].id;hover=null;render()}});
+$("map").addEventListener("mousemove",e=>{const i=tileOf(e);const q=opById(S,sel);const h=i!=null&&q&&canMove(S,q,i)?{move:i}:null;if(JSON.stringify(h)!==JSON.stringify(hover&&hover.move!=null?hover:null)){hover=h;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover){hover=null;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;hover=null;const t=S.turn;const ev=endTurn(S);undo=[];
+  log.unshift(`T${t} END: corp took ${ev.taken.length}${ev.blasts.length?`, ${ev.blasts.length} rig blast(s)`:""}${ev.lost.length?`, seized ${ev.lost.length}`:""}${ev.captured.length?`, ${ev.captured.length} captured`:""}${ev.van.length?`, the van drove off with ${ev.van.length}`:""}.`);
+  if(!opById(S,sel)||opById(S,sel).state!=="in"){const nx=S.ops.find(z=>z.state==="in");sel=nx?nx.id:null}render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();hover=null;log.shift();render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{const kit=cfg.kit;cfg=mk($("fight").value,kit);legend();buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="150px";lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);legend();start()};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];i.onchange=()=>{cfg.kit[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${t}`;lb.append(sp);b.append(lb)}}
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,a] of Object.entries(ASSETS)){const x=el("b","",a.g+" "+a.n);x.style.color=a.col;b.append(x);
+    b.append(el("span","",`${val(k)}: +${val(k)} haul carried out, +${val(k)} garrison if seized (${a.seize})${a.heavy?"; heavy":""}${a.burn?"; burn it and nobody gets it":"; cannot be burned, left behind it breaks Clean; the Medic can patch it to walk"}.`))}
+  for(const k of ["ENFORCER","GHOST","SAPPER","MEDIC","HACKER"]){if(k==="HACKER"&&!cfg.kit.hacker)continue;b.append(el("b","",OPS[k].l+" "+OPS[k].n));b.append(el("span","",OPS[k].tx))}
+  b.append(el("b","","▮ bars"));b.append(el("span","","Building value: what rigging it takes off the garrison."));
+  b.append(el("b","","flame / ash"));b.append(el("span","","Something burned here; the fire held these tiles back."))}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();const q=opById(S,sel);
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="escape"){sel=null;hover=null;render()}
+  else if(k==="t")doAct("take");else if(k==="d")doAct("drop");else if(k==="b")doAct("burn");else if(k==="g")doAct("rig");else if(k==="p")doAct("patch");else if(k==="h")doAct("handoff");else if(k==="w")doAct("wipe");
+  else if(k.startsWith("arrow")&&q&&q.state==="in"){e.preventDefault();const dx=k==="arrowleft"?-1:k==="arrowright"?1:0,dy=k==="arrowup"?-1:k==="arrowdown"?1:0;const nx=X(q.at)+dx,ny=Y(q.at)+dy;if(nx>=0&&nx<W&&ny>=0&&ny<H)doMove(idx(nx,ny))}
+  else if(/^[1-9]$/.test(k)){const vis=S.ops.filter(z=>z.state!=="out"||z.k!=="WALKER");const z=vis[+k-1];if(z&&z.state==="in"){sel=z.id;hover=null;render()}}});
+cfg=mk("easy");legend();buildKit();buildLevers();start();
+window.EVA={burnTargets,handsFree,chargeHere,get S(){return S},set S(v){S=v;render()},newFight,move,take,drop,burn,rig,patch,handoff,wipe,canMove,canTake,canDrop,canBurn,canRig,canPatch,canHandoff,wipeTargets,
+  burnTarget,rigCost,rigOk,rigVal,stepCost,reach,assetsAt,savesAt,endTurn,resolve,score,scoreNow,clone,nb4,man,opAp,val,
+  cfg:()=>cfg,setCfg:c=>{cfg=c},mk,FIGHTS,OPS,ASSETS,KIT,W,H,NT,render};
+</script>
+<script>
+/* Bot for balance checks (console: EVA_BOT.table("hard",20,"BURN"), or async EVA_BOT.jobs([{f:"easy",ban:"BURN"}],[1..20]) then read EVA_BOT.RES / EVA_BOT.DONE).
+   Greedy: at each step it tries every legal action of every operative (each reachable tile, take, drop, every burn
+   target, rig, patch, hand off, wipe), resolves the coming END TURN on a copy, and scores the result as if the district
+   fell with every operative who can still reach EXIT in time getting there with its load; plus small pulls toward the
+   best asset or building in reach. It takes the best action while that beats doing nothing, then ends the turn.
+   ban: an action (BURN, RIG, PATCH, HANDOFF, WIPE) or an operative (removed from the crew). */
+window.EVA_BOT=(()=>{const T=window.EVA;let api;const BANNED=new Set();
+const val=a=>T.val(a.k);
+function dists(s,from){const d=Array(T.NT).fill(null);const q=[];for(const f of from){d[f]=0;q.push(f)}
+  while(q.length){const i=q.shift();for(const j of T.nb4(i))if(d[j]==null&&!s.tiles[j].taken){d[j]=d[i]+1;q.push(j)}}return d}
+function gainOf(s,a,st){const g=T.clone(s);const x=g.assets.find(z=>z.id===a.id);x.state="lost";for(const o of g.ops)if(o.carry===a.id)o.carry=null;const lo=T.score(g).total;x.state=st;return T.score(g).total-lo}
+function proj(f){const c=T.cfg();const g=T.clone(f);const left=c.turns-g.turn+1;const outs=[g.exit];if(g.van>=0&&!g.tiles[g.van].taken)outs.push(g.van);const dEx=dists(g,outs);const drops=outs.slice();if(g.cache>=0&&g.cacheN<c.cacheCap)drops.push(g.cache);if(g.smug>0)for(let i=0;i<T.NT;i++)if(!g.tiles[i].taken&&(i%T.W===0||i%T.W===T.W-1||i<T.W||i>=T.NT-T.W)&&g.tiles[i].fall>g.turn)drops.push(i);const dDr=dists(g,drops);let pull=0;
+  const live=g.ops.filter(o=>o.state==="in");const targets=g.assets.filter(a=>a.state==="map");const claimed=new Set();const pairs=[];const feas=new Map();
+  for(const o of live){const ap=T.opAp(o.k);const sc=o.carry!=null&&o.k!=="ENFORCER"&&T.ASSETS[g.assets.find(a=>a.id===o.carry).k].heavy?c.heavyCost:1;
+    const de=dEx[o.at],dd=o.carry!=null?dDr[o.at]:de;const viaDrop=dd!=null&&de!=null&&dd<de&&dd*sc+dd+de<=ap*left;const ok=de!=null&&(de*sc<=ap*left||viaDrop);const d=viaDrop?dd:de;
+    if(!ok){o.state="captured";if(o.carry!=null){g.assets.find(a=>a.id===o.carry).state="lost";o.carry=null}if(o.k==="WALKER")g.assets.find(a=>a.id===o.asset).state="lost";continue}
+    pull-=0.01*d*sc;
+    if(o.carry!=null){g.assets.find(a=>a.id===o.carry).state="saved";o.carry=null;continue}
+    if(o.k==="WALKER"){g.assets.find(a=>a.id===o.asset).state="saved";continue}
+    const dOp=dists(g,[o.at]);
+    if(o.chg){let bv=0;for(let i=0;i<T.NT;i++){const t=g.tiles[i];if(!T.rigOk(g,i)||dOp[i]==null)continue;const rc=T.rigCost(o);
+        if(dOp[i]+rc+dEx[i]>ap*left)continue;if(t.fall<g.turn+Math.ceil(dOp[i]/ap))continue;const v=T.rigVal(g,i)*0.7-0.06*dOp[i];if(v>bv)bv=v}pull+=bv;continue}
+    for(const a of targets){const d1=dOp[a.at];if(d1==null)continue;const hv=T.ASSETS[a.k].heavy&&o.k!=="ENFORCER"?c.heavyCost:1;
+      const walk=a.k==="WOUNDED"&&o.k==="MEDIC";const back=walk?0:(dDr[a.at]||0)*hv;if(d1+back>ap*left)continue;if(g.tiles[a.at].fall<g.turn+Math.ceil(d1/ap))continue;
+      const v=a._gain*Math.max(0.3,api.PULL-0.1*d1)-0.04*back;if(v>0){pairs.push([v,o.id,a.id]);feas.set(a.id,Math.max(feas.get(a.id)||0,a._gain))}}}
+  pairs.sort((x,y)=>y[0]-x[0]||x[1]-y[1]||x[2]-y[2]);const usedOp=new Set();for(const [v,oi,ai] of pairs){if(usedOp.has(oi)||claimed.has(ai))continue;usedOp.add(oi);claimed.add(ai);pull+=v}for(const [ai,gn] of feas)if(!claimed.has(ai))pull+=gn*api.SPARE;
+  for(const a of g.assets)if(a.state==="map"||a.state==="carried")a.state="lost";
+  const sc=T.score(g);return sc.total+(sc.stars!=null?sc.stars*c.botStar:0)+pull}
+function value(s){const f=T.clone(s);T.resolve(f);if(f.outcome)return T.score(f).total+(T.score(f).stars||0)*T.cfg().botStar;return proj(f)}
+function opts(s){const out=[];for(const o of s.ops){if(o.state!=="in")continue;const id=o.id;
+    const r=T.reach(s,o),c=T.stepCost(s,o);for(let i=0;i<T.NT;i++)if(r.d[i]!=null&&i!==o.at&&r.d[i]*c<=o.ap)out.push(t=>T.move(t,id,i));
+    if(T.canTake(s,o))out.push(t=>T.take(t,id));if(T.canDrop(s,o))out.push(t=>T.drop(t,id));
+    if(!BANNED.has("BURN"))for(const a of T.burnTargets(s,o))if(T.canBurn(s,o,a.id))out.push(t=>T.burn(t,id,a.id));
+    if(!BANNED.has("RIG")&&T.canRig(s,o))out.push(t=>T.rig(t,id));if(!BANNED.has("PATCH")&&T.canPatch(s,o))out.push(t=>T.patch(t,id));
+    if(T.canHandoff&&!BANNED.has("HANDOFF")&&T.canHandoff(s,o))out.push(t=>T.handoff(t,id));
+    if(T.wipeTargets&&!BANNED.has("WIPE"))for(const a of T.wipeTargets(s,o))out.push(t=>T.wipe(t,id,a.id))}
+  return out}
+function turn(s){for(let k=0;k<40;k++){let bv=value(s)+1e-6,best=null;for(const fn of opts(s)){const t=T.clone(s);if(!fn(t))continue;const v=value(t);if(v>bv){bv=v;best=t}}
+    if(!best)break;for(const k2 of Object.keys(s))delete s[k2];Object.assign(s,best)}}
+function prep(s){for(const a of s.assets)a._gain=gainOf(s,a,"saved")}
+function runOne(fight,seed,ban,over){const keep=T.cfg();const c=T.mk(fight,over&&over.kit);const o={...(over||{})};delete o.kit;Object.assign(c,o);if(c.botStar==null)c.botStar=0;
+  BANNED.clear();if(ban&&T.OPS[ban])c.team=c.team.split(",").filter(x=>x.trim()!==ban).join(",");else if(ban)BANNED.add(ban);
+  T.setCfg(c);const s=T.newFight(seed);prep(s);const used={burn:0,rig:0,patch:0};
+  while(!s.outcome&&s.turn<40){turn(s);T.endTurn(s)}
+  for(const a of s.assets)if(a.state==="burned")used.burn++;used.rig=s.tiles.filter(t=>t.rig).length;used.patch=s.ops.filter(x=>x.k==="WALKER").length;
+  const sc=T.score(s);T.setCfg(keep);BANNED.clear();return{won:s.outcome==="won",turns:s.turn-1,total:sc.total,stars:sc.stars,sc,used,capt:s.ops.filter(x=>x.state==="captured"&&x.k!=="WALKER").length}}
+function agg(rs){const n=rs.length;let w=0,t=0,tot=0,b=0,r=0,p=0,cp=0,st=[0,0,0,0];const hs={};for(const x of rs){if(x.won)w++;t+=x.turns;tot+=x.total;b+=x.used.burn;r+=x.used.rig;p+=x.used.patch;cp+=x.capt;if(x.stars!=null)st[x.stars]++;
+    if(x.sc.starH!=null){hs.H=(hs.H||0)+(x.sc.starH?1:0);hs.G=(hs.G||0)+(x.sc.starG?1:0);hs.C=(hs.C||0)+(x.sc.starC?1:0);hs.haul=(hs.haul||0)+x.sc.haul;hs.gar=(hs.gar||0)+x.sc.garrison}}
+  return `${w}/${n} turns ${(t/n).toFixed(1)} score ${(tot/n).toFixed(1)} burns ${(b/n).toFixed(1)} rigs ${(r/n).toFixed(1)} patch ${(p/n).toFixed(1)} capt ${(cp/n).toFixed(2)}`+(hs.H!=null?` stars0-3 ${st.join("/")} starH ${hs.H} starG ${hs.G} starC ${hs.C} haul ${(hs.haul/n).toFixed(1)} gar ${(hs.gar/n).toFixed(1)}`:"")}
+function table(f,n,ban,over){const rs=[];for(let sd=1;sd<=n;sd++)rs.push(runOne(f,sd,ban,over));return `${f} ban ${ban||"-"}${over&&over.kit?" kit "+Object.keys(over.kit).join("+"):""}: ${agg(rs)}`}
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+  const step=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const a=acc.get(j)||[];a.push(runOne(j.f,sd,j.ban,j.over));acc.set(j,a);
+    if(a.length===seeds.length)api.RES.push(`${j.tag||""} ${j.f} ban ${j.ban||"-"}${j.over&&j.over.kit?" kit "+Object.keys(j.over.kit).filter(k=>j.over.kit[k]).join("+"):""}: ${agg(a)}`);setTimeout(step,0)};setTimeout(step,0)}
+api={PULL:0.85,SPARE:0.3,jobs,runOne,table,value,turn,prep,RES:[],DONE:true};return api})();
+</script>

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 2
+cost_x = false
+display_name = "TARGET ALL"
+exhaust = false
+face = {
+"attack": "ALL FOES",
+"defend": "ALL YOURS",
+"duration": "",
+"heal": "ALL YOURS",
+"line": "",
+"multiplier": "",
+"rewrites": "",
+"status": "ALL FOES",
+"timing": ""
+}
+family = "BLAST"
+id = &"fw_card_all"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "ALL"
+rarity = "U"
+readings = PackedStringArray("all foes", "all yours", "all yours", "all foes")
+rule_text = "Reaches its whole side."
+tags = PackedStringArray("AREA")
+target = "TG_OWN_WEDGE"

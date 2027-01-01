@@ -1,0 +1,33 @@
+{
+ "note": "V57: the 7 campaign goldens as recorded before the gap1129 rules (header levers keep gap1129 0; the move lists are the old ones). Replay: GOLD=tools/proto_web/export/data/golden/campaigns_gap0 node tools/proto_web/export/replay_golden.js",
+ "files": [
+  {
+   "file": "01_seed2_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "02_seed3_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "03_seed3_am2_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "04_seed3_am2scorch_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "05_seed4_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "06_seed5_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "07_seed6_won.json",
+   "kind": "campaign"
+  }
+ ]
+}

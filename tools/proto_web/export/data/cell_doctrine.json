@@ -1,0 +1,330 @@
+{
+ "note": "Port BCellDoctrineData (content/cell_doctrine/*.tres), one row per .tres in content id order; id is the .tres id (a StringName in the port). A pick sticker is offered at a milestone; a combo (combo_of = two pick sticker ids sharing a tag) is never offered and is on while its parts sit on touching uncracked wedges, adding its own effect. effect is one of first_fight_wedge (corp wedges that start ours in the first fight of each netrun), scorch (corp HQ boss integrity bonus drops by the total taken, never below 0), bench_xp_pct (percent of the best active operative's XP gain after a raid, rounded down, to each benched operative), reward_cards (extra cards on every street reward page), raid_lever (raises the raid lever named in lever by amount), route_preview (the reward page shows where the next queued raid comes from).",
+ "rows": [
+  {
+   "id": "b_cell_doctrine_black_budget",
+   "proto_id": "BLACK_BUDGET",
+   "display_name": "BLACK BUDGET",
+   "text": "Every HQ action costs 2 credits less (at least 1).",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "hq_action_discount",
+   "amount": 2,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "hq_action_discount",
+     "amount": 2
+    }
+   ],
+   "page_rule": "HQ: every workshop buy (ws:slot, ws:inv, ws:dev, ws:depot, ws:vault, ws:repair, ws:order) costs blackBudgetOff (2) less, at least 1; the safehouse shop and the raid shop are not HQ actions",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "WAR"
+  },
+  {
+   "id": "b_cell_doctrine_deep_bench",
+   "proto_id": "DEEP_BENCH",
+   "display_name": "DEEP BENCH",
+   "text": "The bench holds one more operative.",
+   "tags": [
+    "CREW"
+   ],
+   "effect": "bench_cap",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "bench_cap",
+     "amount": 1
+    }
+   ],
+   "page_rule": "roster: rosterCap + 1 (bench = roster cap - active max)",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "CREW"
+  },
+  {
+   "id": "b_cell_doctrine_discipline",
+   "proto_id": "CELL_DISCIPLINE",
+   "display_name": "CELL DISCIPLINE",
+   "text": "After a raid, each benched operative gains half the XP of the best active one.",
+   "tags": [
+    "CREW"
+   ],
+   "effect": "bench_xp_pct",
+   "amount": 50,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "After a raid, each benched operative gains half the XP of the best active one.",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "bench_xp_pct",
+     "amount": 50
+    }
+   ],
+   "page_rule": "campaign: cellAfterRaid gives each benched operative floor(best active XP gain x 50 / 100)",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "CREW"
+  },
+  {
+   "id": "b_cell_doctrine_early_warning",
+   "proto_id": "EARLY_WARNING",
+   "display_name": "EARLY WARNING",
+   "text": "A raid shows all its groups from the start.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "wave_preview",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "wave_preview",
+     "amount": 1
+    }
+   ],
+   "page_rule": "raid preview: incomingHtml / incomingText list rounds up to round + 1 + NODE assets + wavePre (wsLv sets wavePre while the sticker is on); the raid engine never reads it",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "INFO"
+  },
+  {
+   "id": "b_cell_doctrine_entrench",
+   "proto_id": "ENTRENCH",
+   "display_name": "ENTRENCH",
+   "text": "Stationing or moving an operative between sites is free.",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "station_free",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "new_1129": true,
+   "text_old": "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "station_free",
+     "amount": 1
+    }
+   ],
+   "page_rule": "stations: moveFree(C,o) is true, so a restation is the free move and has no Heat / credit price (pins still apply)",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "WAR"
+  },
+  {
+   "id": "b_cell_doctrine_ghost",
+   "proto_id": "GHOST_PROTOCOL",
+   "display_name": "GHOST PROTOCOL",
+   "text": "The first netrun after a raid adds no Heat.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "first_netrun_no_heat",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "The first fight of each netrun starts with one corp wedge already yours.",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "first_netrun_no_heat",
+     "amount": 1
+    }
+   ],
+   "page_rule": "netruns: the first enterSite after a raid (K.ghostArm) is live (K.ghostLive) until toCity: clearHeat (netrun, T3 hack), eliteHeat, deathHeat and the remote-launch Heat are 0",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "INFO"
+  },
+  {
+   "id": "b_cell_doctrine_hardline",
+   "proto_id": "HARDLINE",
+   "display_name": "HARDLINE",
+   "text": "/root repairs cost half (rounded up).",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "root_repair_half",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "Barricades +1 hp.",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "root_repair_half",
+     "amount": 1
+    }
+   ],
+   "page_rule": "HQ: ws:repair and shop:hq (/root repairs) cost ceil(price / 2), after BLACK BUDGET",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "WAR"
+  },
+  {
+   "id": "b_cell_doctrine_leak",
+   "proto_id": "LEAK",
+   "display_name": "LEAK",
+   "text": "You see where the next raid comes from one step earlier.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "route_preview",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "Combo: the reward page also shows where the next raid comes from.",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "route_preview",
+     "amount": 1
+    }
+   ],
+   "page_rule": "campaign: cellLeak(C) shows the route of the raid at the next unfired Heat threshold on the netrun-complete page, or of the queued raid (one step earlier than before)",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "INFO"
+  },
+  {
+   "id": "b_cell_doctrine_open_source",
+   "proto_id": "OPEN_SOURCE",
+   "display_name": "OPEN SOURCE",
+   "text": "One extra payload choice on every reward page.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "reward_cards",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "One extra card choice on every reward page.",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "reward_cards",
+     "amount": 1
+    }
+   ],
+   "page_rule": "campaign: C.offer cards = 3 + cellFx(reward_cards) on every reward page (rewardOffer in finishFight)",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "INFO"
+  },
+  {
+   "id": "b_cell_doctrine_safehouse",
+   "proto_id": "SAFEHOUSE",
+   "display_name": "SAFEHOUSE",
+   "text": "One more operative can be active.",
+   "tags": [
+    "CREW"
+   ],
+   "effect": "active_cap",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "active_cap",
+     "amount": 1
+    }
+   ],
+   "page_rule": "roster: activeMax + 1 (the operatives that fight in a raid); no raid lever, no slot",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "CREW"
+  },
+  {
+   "id": "b_cell_doctrine_scorched",
+   "proto_id": "SCORCHED_EARTH",
+   "display_name": "SCORCHED EARTH",
+   "text": "A netrun can still start from a disabled site, as if you owned it.",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "launch_from_taken",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "A site lost in a raid costs the corp HQ 1 integrity.",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "launch_from_taken",
+     "amount": 1
+    }
+   ],
+   "page_rule": "stations: reachInfo / stnFallback treat a site the corp took (state taken) as a tap while the sticker is on: an operative stationed there keeps launching from it with no remote Heat (it sits out raids, as before)",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "WAR"
+  },
+  {
+   "id": "b_cell_doctrine_supply_lines",
+   "proto_id": "SUPPLY_LINES",
+   "display_name": "SUPPLY LINES",
+   "text": "Every runner picks a payload reward at the start of a netrun.",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "start_reward",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [],
+   "text_old": "",
+   "effects": [
+    {
+     "face": "CAMPAIGN",
+     "effect": "start_reward",
+     "amount": 1
+    }
+   ],
+   "page_rule": "netrun start: startStreet opens a reward page (card:K / card:skip / reroll, 3 + reward_cards cards of the runner's class) before the first node",
+   "new_1201": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "WAR"
+  }
+ ]
+}

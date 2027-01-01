@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Shock Fence"
+abbr = "FENCE"
+color = "#ffe066"
+cost_lever = "dcShock"
+hp_lever = "devHp"
+job = "chips every unit"
+rar = 2
+text = "Goes on a ROAD cell. Every ground unit that steps on it takes 4 (ignores armor), every crossing, every unit, on any path through it, all raid. 2x on a unit slowed by Tar."
+roles = PackedStringArray("BOMBARD")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "devShockDmg"
+},
+"op": "rule_mod",
+"rule": "r_dev_shock"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = "ENERGY"
+strong_vs = PackedStringArray("STEALTH")
+applies = PackedStringArray("STUNNED")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_shock"
+proto_id = "SHOCK"

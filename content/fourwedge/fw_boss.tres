@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FwBossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_boss_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+assists = {
+"FIXER": {
+"line": "4 block on a wedge of yours, kept through the corp's turn",
+"tg": "P"
+},
+"GUNNER": {
+"line": "4 damage to a corp wedge (block first)",
+"tg": "C"
+},
+"HACKER": {
+"line": "JAM 2 on a corp wedge",
+"tg": "C"
+},
+"SAPPER": {
+"line": "a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it)",
+"tg": "C"
+}
+}
+bosses = {
+"autoclave": {
+"abilities": PackedStringArray("SECOND", "LONG", "REGROW", "MEND", "DEFUSE"),
+"bars": PackedInt32Array(3, 9, 0),
+"late": 3,
+"life": PackedInt32Array(1, 2, 1),
+"lines": {
+"DEFUSE": "a wedge that crosses a barrier loses its TIME BOMB, DELAY and charge",
+"LONG": "seals last one turn longer",
+"MEND": "sealed corp wedges mend twice as fast",
+"REGROW": "a cleansed corp wedge regains half its health",
+"SECOND": "the 9 o'clock barrier is up from the start"
+},
+"mend": 1,
+"names": {
+"DEFUSE": "DEFUSING BARRIER",
+"LONG": "LONG SEALS",
+"MEND": "FAST MENDING",
+"REGROW": "REGROWTH",
+"SECOND": "SECOND BARRIER"
+},
+"ph2": 6,
+"ph3": 3,
+"quar": PackedInt32Array(2, 2, 4),
+"quar3b": 6,
+"sites": {
+"A3": "SECOND",
+"B3": "LONG",
+"C3": "REGROW",
+"D3": "MEND",
+"E3": "DEFUSE"
+}
+}
+}
+id = &"fw_boss_main"
+order = PackedInt32Array(0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7)
+proto_id = "main"

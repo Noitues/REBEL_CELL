@@ -27,22 +27,22 @@ var face: int = Face.LETTERHEAD
 
 ## Each corporation's words (keys; round 20 lost20.py CORP_STYLE, round 21 letterhead). Solace's
 ## verb is TREATED (the bible's locked verb list; the concept sheet stamped STERILE).
-const HEADS := {&"halcyon": "YOUR CELL HAS BEEN PROCESSED", &"meridian": "CARGO RECLAIMED", &"solace": "YOUR CELL HAS BEEN TREATED", # TR
-	&"orbital": "SIGNAL DE-ORBITED", &"rebel_cell": "DISPATCH HAS YOUR CELL"} # TR
-const SUBS := {&"halcyon": "Civic Order 7/88: network assets taken, operatives reclassified.", # TR
-	&"meridian": "Manifest closed: every node repossessed under freight lien.", # TR
-	&"solace": "Infection contained. Please remain calm while we sterilize your network.", # TR
-	&"orbital": "Your uplink has been reassigned to the commons. Burn-up in progress.", # TR
-	&"rebel_cell": "you were always a copy. the original sends its regards."} # TR
-const VERBS := {&"halcyon": "PROCESSED", &"meridian": "RECLAIMED", &"solace": "TREATED", &"orbital": "DE-ORBITED", &"rebel_cell": "OVERWRITTEN"} # TR
-const REFS := {&"halcyon": "REF HC-7718/CELL", &"meridian": "MANIFEST MF-0041-C", &"solace": "CASE SB-2210/QUARANTINE", # TR
-	&"orbital": "TLE OC-55 / DECAY", &"rebel_cell": "DISPATCH // ECHO 00"} # TR
-const DIVISIONS := {&"halcyon": "COMPLIANCE DIVISION", &"meridian": "LIEN RECOVERY", &"solace": "CONTAINMENT OFFICE", # TR
-	&"orbital": "TRAFFIC CONTROL", &"rebel_cell": "ECHO"} # TR
+const HEADS := {&"halcyon": "YOUR CELL HAS BEEN PROCESSED", &"meridian": "CARGO RECLAIMED", &"solace": "YOUR CELL HAS BEEN TREATED",
+	&"orbital": "SIGNAL DE-ORBITED", &"rebel_cell": "DISPATCH HAS YOUR CELL"}
+const SUBS := {&"halcyon": "Civic Order 7/88: network assets taken, operatives reclassified.",
+	&"meridian": "Manifest closed: every node repossessed under freight lien.",
+	&"solace": "Infection contained. Please remain calm while we sterilize your network.",
+	&"orbital": "Your uplink has been reassigned to the commons. Burn-up in progress.",
+	&"rebel_cell": "you were always a copy. the original sends its regards."}
+const VERBS := {&"halcyon": "PROCESSED", &"meridian": "RECLAIMED", &"solace": "TREATED", &"orbital": "DE-ORBITED", &"rebel_cell": "OVERWRITTEN"}
+const REFS := {&"halcyon": "REF HC-7718/CELL", &"meridian": "MANIFEST MF-0041-C", &"solace": "CASE SB-2210/QUARANTINE",
+	&"orbital": "TLE OC-55 / DECAY", &"rebel_cell": "DISPATCH // ECHO 00"}
+const DIVISIONS := {&"halcyon": "COMPLIANCE DIVISION", &"meridian": "LIEN RECOVERY", &"solace": "CONTAINMENT OFFICE",
+	&"orbital": "TRAFFIC CONTROL", &"rebel_cell": "ECHO"}
 ## Who files the audit dossier (round 21: "filed by: A. VANCE, AUDIT 7"; names, not words).
 const AUDITORS := {&"halcyon": "A. VANCE", &"meridian": "R. OKAFOR", &"solace": "DR. L. MERCER", &"orbital": "K. TANAKA", &"rebel_cell": "ECHO 00"}
 ## A house that signs with a name other than the corporation's (keys).
-const NAMES := {&"rebel_cell": "DISPATCH"} # TR
+const NAMES := {&"rebel_cell": "DISPATCH"}
 const MOTIFS := {&"halcyon": Motif.BLUEPRINT, &"meridian": Motif.HAZARD, &"solace": Motif.CELLS, &"orbital": Motif.STARS, &"rebel_cell": Motif.GLITCH}
 const FACES := {&"halcyon": Face.LETTERHEAD, &"meridian": Face.DISPLAY, &"solace": Face.LETTERHEAD, &"orbital": Face.LETTERHEAD, &"rebel_cell": Face.MONO}
 ## The style a corporation without one of its own wears (Halcyon's: the civic default).
@@ -92,9 +92,9 @@ func accent() -> Color:
 	return Palette.corp_secondary(corp_id)
 
 
-## The house's name as the notice prints it (translated): its own (DISPATCH) or `display_name`.
+## The house's name as the notice prints it: its own (DISPATCH) or `display_name`.
 func name_shown(display_name: String) -> String:
-	return TranslationServer.translate(house_name) if house_name != "" else display_name
+	return String(house_name) if house_name != "" else display_name
 
 
 ## The notice's head-line face.

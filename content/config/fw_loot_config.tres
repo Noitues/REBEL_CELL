@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FwLootConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_loot_config_data.gd" id="1_fl"]
+
+[resource]
+script = ExtResource("1_fl")
+rarity_normal = {
+"C": 60,
+"R": 10,
+"U": 30
+}
+rarity_elite = {
+"C": 30,
+"R": 25,
+"U": 45
+}
+default_weight = 1
+elite_implants = 1
+offer_n = 3
+tables = {
+"firebreak": {},
+"intake": {},
+"purge": {},
+"sepsis": {},
+"strike": {},
+"warden": {},
+"contra": {},
+"scar": {},
+"crash": {},
+"sedate": {},
+"lifesup": {},
+"isolation": {},
+"surgical": {},
+"dialysis": {},
+"defib": {},
+"sterile": {}
+}

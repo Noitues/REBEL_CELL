@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PATCH KIT"
+text = "Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2)."
+class_id = ""
+ops = {
+"base": [{
+"field": "wall_mend",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tier = "MINOR"
+tag = "MEND"
+new_1129 = true
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_patch"
+proto_id = "W_PATCH"

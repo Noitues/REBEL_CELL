@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BTitleLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/b/b_title_look.gd" id="1_look"]
+[ext_resource type="Resource" path="res://content/config/b_title_city_backdrop.tres" id="2_city"]
+
+[resource]
+script = ExtResource("1_look")
+verb_art = {
+&"breach": "breach",
+&"overthrow": "overthrow"
+}
+verb_words = {
+&"breach": {"word": "BREACH"},
+&"overthrow": {"word": "OVERTHROW"}
+}
+city_look = ExtResource("2_city")
+city_corp = &"solace"
+ticker_tag = "PIRATE RADIO 88.1"
+ticker_set = "res://content/voice/dj_rebel_cell.tres"
+ticker_lines = 2

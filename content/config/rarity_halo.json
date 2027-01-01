@@ -1,0 +1,5 @@
+{
+ "doc": "RAR4 (art NF52): the rarity halo's motion numbers (the kit's nf52.json 'states' text, as numbers). The slam's landing time is sticker_fx.json slam.fall_ms.",
+ "puff": {"scale": 1.08, "alpha": 0.7, "ramp_frames": 3, "fps": 60},
+ "dissolve": {"mid_alpha": 0.4, "mid_q": 0.5}
+}

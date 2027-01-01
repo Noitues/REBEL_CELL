@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FALSE FLAG"
+cost = 2
+cost_up1 = 2
+cost_up2 = 1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray("MARK")
+price_credits = 12
+text_base = "TETHER 3 on a corp segment whose opposite is also corp, then 3 damage to it: the opposite segment takes the same. Partners: TETHER LINE, TAG, DETONATE."
+text_up1 = "TETHER 3 on a corp segment whose opposite is also corp, then 4 damage to it: the opposite segment takes the same. Partners: TETHER LINE, TAG, DETONATE."
+text_up2 = "TETHER 3 on a corp segment whose opposite is also corp, then 4 damage to it: the opposite segment takes the same. Partners: TETHER LINE, TAG, DETONATE. ++: costs 1."
+has_ok_rule = true
+has_why = false
+nm = "FALSE FLAG"
+ops = {
+"base": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 3,
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 4,
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "target",
+"st": "TETHER"
+}, {
+"n": 4,
+"op": "hit",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_opposite_corp"
+}], [{
+"c": "seg_opposite_corp"
+}], [{
+"c": "seg_opposite_corp"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = ""
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_POSITION"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_falseflag"
+proto_id = "FALSEFLAG"

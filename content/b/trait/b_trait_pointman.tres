@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "POINT MAN"
+text = "+2 damage on hits on the lead unit (the corp unit farthest down the track)."
+signature_for = PackedStringArray("GUNNER")
+ops = {
+"base": [{
+"field": "pointman",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}]
+}
+tag_class = "GUNNER"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_pointman"
+proto_id = "POINTMAN"

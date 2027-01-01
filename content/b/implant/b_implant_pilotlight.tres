@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PILOT LIGHT"
+rarity = "uncommon"
+price_credits = 32
+text = "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once)."
+plus = "no bonus"
+spike = false
+build = ""
+new_1130 = true
+fw_only = false
+ops = {
+"base": [{
+"on": "turn.start",
+"op": "trigger",
+"then": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 16
+carrier = "ONE_OPERATIVE"
+price_base = 16
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_START",
+"verb": "APPLY"
+}
+id = &"b_implant_pilotlight"
+proto_id = "PILOTLIGHT"

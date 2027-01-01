@@ -161,6 +161,10 @@ static func clear() -> void:
 	_keep.clear()
 
 
+static func _static_init() -> void:
+	ExitJobs.add(shutdown, true)
+
+
 ## ANIM-R2 R10: the game is quitting (or a test resets): every running build is told to stop
 ## and joined (its slices end within a few lots), its painter, slices and viewport freed;
 ## queued bakes are dropped; then `clear()`. Safe to call twice.
@@ -465,7 +469,7 @@ static func _bake(key: String, look: String, painter: NeonCity) -> void:
 		rec["task"] = WorkerThreadPool.add_task(painter.prebuild_lots, true, "city bake: lots")
 		if not await _join(key, rec, "task", false):
 			return
-		rec["group"] = WorkerThreadPool.add_group_task(painter.prebuild_slice, NeonCity.BUILD_SLICES + 1, -1, true, "city bake: slices")
+		rec["group"] = WorkerThreadPool.add_group_task(func(i: int) -> void: FirstRun.run(&"city bake slice", painter.prebuild_slice, i), NeonCity.BUILD_SLICES + 1, -1, true, "city bake: slices")
 		if not await _join(key, rec, "group", true):
 			return
 		rec["task"] = WorkerThreadPool.add_task(painter.prebuild_join, true, "city bake: join")

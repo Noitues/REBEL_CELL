@@ -1,0 +1,7424 @@
+{
+ "grid": [
+  7,
+  5
+ ],
+ "note": "id -> kind, family, numbers (first = the big number; pic = picto key in pictos/), diagram spec (cells [k,r]; NF26 grammar: roads reach gun enemies shot blast walls marks arcs aura texts), glyph id. Values copied from content/b/weapon + device .tres (src names the field).",
+ "cards": {
+  "barrier": {
+   "id": "barrier",
+   "src": "weapon",
+   "name": "BARRIER KIT",
+   "kind": "WALL",
+   "family": "BUILD",
+   "tags": [
+    "BUILD"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 6,
+     "src": "wall"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [
+     [
+      3,
+      2,
+      6
+     ]
+    ],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "barrier",
+   "weak": "",
+   "flags": []
+  },
+  "blade": {
+   "id": "blade",
+   "src": "weapon",
+   "name": "MONOBLADE",
+   "kind": "BLADE",
+   "family": "SILENT",
+   "tags": [
+    "SILENT",
+    "HEAVY"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 4,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "blade",
+   "weak": "",
+   "flags": []
+  },
+  "bountyg": {
+   "id": "bountyg",
+   "src": "weapon",
+   "name": "BOUNTY CARBINE",
+   "kind": "RIFLE",
+   "family": "AUTO",
+   "tags": [
+    "AUTO",
+    "SILENT"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 3,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "coin"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "bountyg",
+   "weak": "",
+   "flags": []
+  },
+  "bulwark": {
+   "id": "bulwark",
+   "src": "weapon",
+   "name": "BULWARK PLATE",
+   "kind": "WALL",
+   "family": "BUILD",
+   "tags": [
+    "BUILD"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 10,
+     "src": "wall"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [
+     [
+      3,
+      2,
+      10
+     ]
+    ],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "bulwark",
+   "weak": "",
+   "flags": []
+  },
+  "charge": {
+   "id": "charge",
+   "src": "weapon",
+   "name": "SHAPED CHARGE",
+   "kind": "BOMB",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE",
+    "BUILD"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 3,
+     "src": "wall"
+    },
+    {
+     "pic": "burst",
+     "v": 4,
+     "src": "blast"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "walls": [
+     [
+      3,
+      2,
+      3
+     ]
+    ],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "charge",
+   "weak": "",
+   "flags": []
+  },
+  "coil": {
+   "id": "coil",
+   "src": "weapon",
+   "name": "OVERLOAD COIL",
+   "kind": "TOWER",
+   "family": "TECH",
+   "tags": [
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "chip"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "coil",
+   "weak": "",
+   "flags": [
+    "vs_jam"
+   ]
+  },
+  "cross": {
+   "id": "cross",
+   "src": "weapon",
+   "name": "CROSSROADS CANNON",
+   "kind": "CANNON",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 3,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      4,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      4,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       4,
+       3
+      ],
+      "m": "cross"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "cross",
+   "weak": "",
+   "flags": [
+    "xb"
+   ]
+  },
+  "cryo": {
+   "id": "cryo",
+   "src": "weapon",
+   "name": "CRYO PROJECTOR",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "snow"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "cryo",
+   "weak": "",
+   "flags": [
+    "cryo"
+   ]
+  },
+  "drones": {
+   "id": "drones",
+   "src": "weapon",
+   "name": "DRONE SWARM",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "TECH",
+    "AUTO"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       2
+      ],
+      "m": "drone"
+     },
+     {
+      "cell": [
+       4,
+       2
+      ],
+      "m": "drone"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "drones",
+   "weak": "swarm is a cloud, no object (EMITTER = nearest tech)",
+   "flags": []
+  },
+  "emp": {
+   "id": "emp",
+   "src": "weapon",
+   "name": "ARC DISRUPTOR",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "plug"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "emp",
+   "weak": "",
+   "flags": [
+    "disrupt"
+   ]
+  },
+  "flak": {
+   "id": "flak",
+   "src": "weapon",
+   "name": "FLAK CANNON",
+   "kind": "CANNON",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY",
+    "EXPLOSIVE"
+   ],
+   "rarity": "RARE",
+   "cost": 4,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 4,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "blast",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [
+     [
+      2,
+      3
+     ]
+    ],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "flak",
+   "weak": "",
+   "flags": [
+    "splash"
+   ]
+  },
+  "flamer": {
+   "id": "flamer",
+   "src": "weapon",
+   "name": "FLAMER",
+   "kind": "TUBE",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE",
+    "AUTO"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "blast",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [
+     [
+      2,
+      3
+     ]
+    ],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "flamer",
+   "weak": "fuel tank + nozzle missing (TUBE)",
+   "flags": [
+    "splash"
+   ]
+  },
+  "gauss": {
+   "id": "gauss",
+   "src": "weapon",
+   "name": "GAUSS RAILGUN",
+   "kind": "CANNON",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY"
+   ],
+   "rarity": "RARE",
+   "cost": 4,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 4,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 3,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      4,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "pierce",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "gauss",
+   "weak": "",
+   "flags": [
+    "pline"
+   ]
+  },
+  "gl": {
+   "id": "gl",
+   "src": "weapon",
+   "name": "GRENADE LAUNCHER",
+   "kind": "TUBE",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "blast",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [
+     [
+      2,
+      3
+     ]
+    ],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "gl",
+   "weak": "",
+   "flags": [
+    "splash"
+   ]
+  },
+  "jammer": {
+   "id": "jammer",
+   "src": "weapon",
+   "name": "JAMMER RIG",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "skip",
+     "v": 2,
+     "src": "jam"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "plug"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "jammer",
+   "weak": "",
+   "flags": []
+  },
+  "lance": {
+   "id": "lance",
+   "src": "weapon",
+   "name": "PULSE LANCE",
+   "kind": "BLADE",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY",
+    "TECH"
+   ],
+   "rarity": "RARE",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 3,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "shield"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "lance",
+   "weak": "spear / lance drawn as a dagger",
+   "flags": [
+    "ap"
+   ]
+  },
+  "laneg": {
+   "id": "laneg",
+   "src": "weapon",
+   "name": "LANE GUN",
+   "kind": "DRUMGUN",
+   "family": "AUTO",
+   "tags": [
+    "AUTO",
+    "TECH"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 3,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 5,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "gun": [
+     0,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      2
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "laneg",
+   "weak": "",
+   "flags": []
+  },
+  "long": {
+   "id": "long",
+   "src": "weapon",
+   "name": "LONG RIFLE",
+   "kind": "SNIPER",
+   "family": "SILENT",
+   "tags": [
+    "SILENT",
+    "HEAVY"
+   ],
+   "rarity": "RARE",
+   "cost": 4,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 3,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 4,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      5,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      5,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       5,
+       3
+      ],
+      "m": "big"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "long",
+   "weak": "",
+   "flags": [
+    "big"
+   ]
+  },
+  "marks": {
+   "id": "marks",
+   "src": "weapon",
+   "name": "MARKSMAN RIFLE",
+   "kind": "SNIPER",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY",
+    "SILENT"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 3,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "marks",
+   "weak": "",
+   "flags": []
+  },
+  "mortar": {
+   "id": "mortar",
+   "src": "weapon",
+   "name": "MORTAR TUBE",
+   "kind": "TUBE",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 4,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 5,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      6,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "blast",
+     "to": [
+      6,
+      3
+     ]
+    },
+    "blast": [
+     [
+      6,
+      3
+     ]
+    ],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "mortar",
+   "weak": "",
+   "flags": [
+    "splash"
+   ]
+  },
+  "nail": {
+   "id": "nail",
+   "src": "weapon",
+   "name": "NAIL GUN",
+   "kind": "DRUMGUN",
+   "family": "BUILD",
+   "tags": [
+    "BUILD",
+    "AUTO"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 3,
+     "src": "wall"
+    },
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "gun": [
+     4,
+     1
+    ],
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      3,
+      2
+     ]
+    },
+    "blast": [],
+    "walls": [
+     [
+      3,
+      2,
+      3
+     ]
+    ],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "nail",
+   "weak": "nail gun is a tool, drawn as the drum gun",
+   "flags": []
+  },
+  "pistol": {
+   "id": "pistol",
+   "src": "weapon",
+   "name": "SUPPRESSED PISTOL",
+   "kind": "PISTOL",
+   "family": "SILENT",
+   "tags": [
+    "SILENT"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "pistol",
+   "weak": "",
+   "flags": []
+  },
+  "prism": {
+   "id": "prism",
+   "src": "weapon",
+   "name": "PRISM LASER",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "RAMP"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 3,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      4,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ramp",
+     "to": [
+      4,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "prism",
+   "weak": "",
+   "flags": [
+    "ramp"
+   ]
+  },
+  "pulse": {
+   "id": "pulse",
+   "src": "weapon",
+   "name": "PULSE BEAM",
+   "kind": "EMITTER",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY",
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 6,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "gun": [
+     0,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "shot": {
+     "t": "pierce",
+     "to": [
+      4,
+      2
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "pulse",
+   "weak": "",
+   "flags": [
+    "ap"
+   ]
+  },
+  "rail": {
+   "id": "rail",
+   "src": "weapon",
+   "name": "RAIL RIFLE",
+   "kind": "RIFLE",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 4,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "rail",
+   "weak": "",
+   "flags": []
+  },
+  "shotgun": {
+   "id": "shotgun",
+   "src": "weapon",
+   "name": "BREACH SHOTGUN",
+   "kind": "SHOTGUN",
+   "family": "HEAVY",
+   "tags": [
+    "HEAVY"
+   ],
+   "rarity": "COMMON",
+   "cost": 3,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "cone",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "shotgun",
+   "weak": "",
+   "flags": []
+  },
+  "slick": {
+   "id": "slick",
+   "src": "weapon",
+   "name": "SLICK GRENADE",
+   "kind": "GRENADE",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE",
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "blast",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [
+     [
+      2,
+      3
+     ]
+    ],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "snail"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "slick",
+   "weak": "",
+   "flags": [
+    "splash"
+   ]
+  },
+  "smg": {
+   "id": "smg",
+   "src": "weapon",
+   "name": "SMG",
+   "kind": "DRUMGUN",
+   "family": "AUTO",
+   "tags": [
+    "AUTO"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 3,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 1,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "smg",
+   "weak": "",
+   "flags": []
+  },
+  "sonic": {
+   "id": "sonic",
+   "src": "weapon",
+   "name": "SONIC RESONATOR",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 2,
+    "texts": []
+   },
+   "glyph": "sonic",
+   "weak": "",
+   "flags": [
+    "aura"
+   ]
+  },
+  "tesla": {
+   "id": "tesla",
+   "src": "weapon",
+   "name": "TESLA COIL",
+   "kind": "TOWER",
+   "family": "TECH",
+   "tags": [
+    "TECH",
+    "AUTO"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [
+     [
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       3
+      ]
+     ]
+    ],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "tesla",
+   "weak": "",
+   "flags": [
+    "jump"
+   ]
+  },
+  "therm": {
+   "id": "therm",
+   "src": "weapon",
+   "name": "THERMITE TRAP",
+   "kind": "THERMITE",
+   "family": "BUILD",
+   "tags": [
+    "BUILD"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "m": "flame"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "therm",
+   "weak": "",
+   "flags": [
+    "trap"
+   ]
+  },
+  "wire": {
+   "id": "wire",
+   "src": "weapon",
+   "name": "RAZOR WIRE",
+   "kind": "WALL",
+   "family": "BUILD",
+   "tags": [
+    "BUILD"
+   ],
+   "rarity": "COMMON",
+   "cost": 2,
+   "price": 2,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 2,
+     "src": "wall"
+    },
+    {
+     "pic": "burst",
+     "v": 2,
+     "src": "spikes"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [
+     [
+      3,
+      2,
+      2
+     ]
+    ],
+    "marks": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "m": "spikes"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "wire",
+   "weak": "coil of wire drawn as a wall slab",
+   "flags": []
+  },
+  "wormp": {
+   "id": "wormp",
+   "src": "weapon",
+   "name": "WORM PROJECTOR",
+   "kind": "EMITTER",
+   "family": "TECH",
+   "tags": [
+    "TECH"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 2,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     3,
+     2
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "worm"
+     }
+    ],
+    "arcs": [
+     [
+      [
+       2,
+       3
+      ],
+      [
+       4,
+       3
+      ]
+     ]
+    ],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "wormp",
+   "weak": "",
+   "flags": [
+    "corrupt"
+   ]
+  },
+  "barricade": {
+   "id": "barricade",
+   "src": "device",
+   "name": "BARRICADE",
+   "kind": "WALL",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 6,
+     "why": "hp"
+    },
+    {
+     "pic": "paths",
+     "v": 2,
+     "why": "paths"
+    },
+    {
+     "pic": "armor",
+     "v": 1,
+     "why": "armor"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [
+     [
+      3,
+      2,
+      6
+     ]
+    ],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "barricade",
+   "weak": "",
+   "flags": []
+  },
+  "beacon": {
+   "id": "beacon",
+   "src": "device",
+   "name": "BEACON",
+   "kind": "BEACON",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "why": "damage"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "why": "cells"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     1
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       3,
+       1
+      ],
+      "m": "wave"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "beacon",
+   "weak": "",
+   "flags": []
+  },
+  "decoy": {
+   "id": "decoy",
+   "src": "device",
+   "name": "DECOY",
+   "kind": "DUMMY",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "reach",
+     "v": 3,
+     "why": "cells"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     1
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "x"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "decoy",
+   "weak": "",
+   "flags": []
+  },
+  "drone": {
+   "id": "drone",
+   "src": "device",
+   "name": "REPAIR DRONE",
+   "kind": "QUAD",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "hp",
+     "v": 1,
+     "why": "hp per tick"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "why": "cells"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     1
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [
+     [
+      5,
+      3,
+      1
+     ]
+    ],
+    "marks": [
+     {
+      "cell": [
+       3,
+       1
+      ],
+      "m": "wave"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "drone",
+   "weak": "",
+   "flags": []
+  },
+  "gate": {
+   "id": "gate",
+   "src": "device",
+   "name": "GATE",
+   "kind": "GATE",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "m": "gate"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "gate",
+   "weak": "",
+   "flags": []
+  },
+  "lure": {
+   "id": "lure",
+   "src": "device",
+   "name": "LURE",
+   "kind": "LURE",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "skip",
+     "v": 1,
+     "why": "move skipped"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "why": "cells"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     1
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       2,
+       3
+      ],
+      "m": "snail"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "lure",
+   "weak": "",
+   "flags": []
+  },
+  "mast": {
+   "id": "mast",
+   "src": "device",
+   "name": "RELAY MAST",
+   "kind": "TOWER",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "reach",
+     "v": 1,
+     "why": "reach"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "why": "cells"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     1
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       3,
+       1
+      ],
+      "m": "wave"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "mast",
+   "weak": "antenna mast shares the coil tower",
+   "flags": []
+  },
+  "mine": {
+   "id": "mine",
+   "src": "device",
+   "name": "MINE",
+   "kind": "MINE",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 8,
+     "why": "first hit"
+    },
+    {
+     "pic": "ring",
+     "v": 3,
+     "why": "within 1 cell"
+    },
+    {
+     "pic": "one",
+     "v": 1,
+     "why": "uses"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "gun": null,
+    "enemies": [
+     [
+      4,
+      2
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "t": "8",
+      "hot": 1
+     },
+     {
+      "cell": [
+       2,
+       2
+      ],
+      "t": "3"
+     },
+     {
+      "cell": [
+       3,
+       1
+      ],
+      "t": "3"
+     },
+     {
+      "cell": [
+       3,
+       3
+      ],
+      "t": "3"
+     }
+    ]
+   },
+   "glyph": "mine",
+   "weak": "",
+   "flags": []
+  },
+  "sentry": {
+   "id": "sentry",
+   "src": "device",
+   "name": "SENTRY",
+   "kind": "TURRET",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 2,
+     "why": "damage"
+    },
+    {
+     "pic": "reach",
+     "v": 2,
+     "why": "cells"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "gun": [
+     3,
+     1
+    ],
+    "enemies": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      2,
+      3
+     ]
+    },
+    "blast": [],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "sentry",
+   "weak": "",
+   "flags": []
+  },
+  "shock": {
+   "id": "shock",
+   "src": "device",
+   "name": "SHOCK FENCE",
+   "kind": "WALL",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 4,
+     "why": "per crossing"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "m": "bolt"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "t": "4",
+      "hot": 1
+     }
+    ]
+   },
+   "glyph": "shock",
+   "weak": "fence drawn as a wall slab",
+   "flags": []
+  },
+  "tar": {
+   "id": "tar",
+   "src": "device",
+   "name": "TAR",
+   "kind": "BUCKET",
+   "family": "DEVICE",
+   "tags": [],
+   "rarity": "",
+   "cost": 0,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "skip",
+     "v": 2,
+     "why": "moves skipped"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "reach": [],
+    "gun": null,
+    "enemies": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "shot": null,
+    "blast": [],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "m": "tar"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": [
+     {
+      "cell": [
+       3,
+       2
+      ],
+      "t": "2"
+     }
+    ]
+   },
+   "glyph": "tar",
+   "weak": "",
+   "flags": []
+  },
+  "orbit": {
+   "id": "orbit",
+   "src": "weapon",
+   "name": "STRIKE MARKER",
+   "kind": "STRIKE",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 4,
+   "price": 4,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 3,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 5,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      6,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": null,
+    "blast": [
+     [
+      6,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "walls": [],
+    "marks": [
+     {
+      "cell": [
+       6,
+       3
+      ],
+      "m": "x"
+     }
+    ],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "orbit",
+   "weak": "",
+   "flags": []
+  },
+  "pod": {
+   "id": "pod",
+   "src": "weapon",
+   "name": "MICRO-MISSILE POD",
+   "kind": "POD",
+   "family": "EXPLOSIVE",
+   "tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "UNCOMMON",
+   "cost": 3,
+   "price": 3,
+   "numbers": [
+    {
+     "pic": "burst",
+     "v": 1,
+     "src": "damage"
+    },
+    {
+     "pic": "bullets",
+     "v": 1,
+     "src": "shots"
+    },
+    {
+     "pic": "reach",
+     "v": 3,
+     "src": "reach"
+    }
+   ],
+   "diagram": {
+    "roads": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "reach": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "gun": [
+     1,
+     2
+    ],
+    "enemies": [
+     [
+      4,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "shot": {
+     "t": "ticks",
+     "to": [
+      4,
+      3
+     ]
+    },
+    "blast": [
+     [
+      4,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "walls": [],
+    "marks": [],
+    "arcs": [],
+    "aura": 0,
+    "texts": []
+   },
+   "glyph": "pod",
+   "weak": "",
+   "flags": []
+  }
+ }
+}

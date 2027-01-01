@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "SPILL"
+title = "SPILL"
+needs = "roadblock + bike about to ride into it"
+text = "The bike is stuck {n}, and those behind it stop."
+hint = "When the bike is {soon} blocks from that street or less."
+by = Array[String](["WALL"])
+with = Array[String]([])
+family = "ROADS"
+state = "RIDING"
+effect = "STUCK"
+n = PackedInt32Array(3, 5, 7, 7)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array(1, 2, 3, 3)

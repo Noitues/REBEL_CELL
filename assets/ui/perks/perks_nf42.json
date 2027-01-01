@@ -1,0 +1,725 @@
+{
+ "note": "NF42: the 49 implants that had no sticker (63 b_implant_* in port-campaign-b minus the 14 of NF13). Same table format as perks_v24.json.",
+ "perks": [
+  {
+   "id": "I_ACIDTIP",
+   "name": "ACID TIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
+   "picto_desc": "a needle tip dripping one drop",
+   "picto": [
+    "f:<path d=\"M-10,-36 L10,-36 L10,-2 L0,22 L-10,-2 Z\"/>",
+    "d:<path d=\"M-10,-14 L10,-14 L10,-9 L-10,-9 Z\"/>",
+    "d:<path d=\"M0,24 C5,30 8,33 8,36 C8,40 4,42 0,42 C-4,42 -8,40 -8,36 C-8,33 -5,30 0,24 Z\"/>"
+   ],
+   "game_id": "b_implant_acidtip"
+  },
+  {
+   "id": "I_ANTIBODY",
+   "name": "ANTIBODY",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Antibody: THROTTLED and JAMMED HAND never land on you.",
+   "picto_desc": "a Y-shaped antibody, a ball on each arm",
+   "picto": [
+    "l:<path data-w=\"9\" d=\"M0,36 L0,4 M0,4 L-22,-20 M0,4 L22,-20\"/>",
+    "f:<circle cx=\"-25\" cy=\"-24\" r=\"9\"/>",
+    "f:<circle cx=\"25\" cy=\"-24\" r=\"9\"/>"
+   ],
+   "game_id": "b_implant_antibody"
+  },
+  {
+   "id": "I_AUTODOC",
+   "name": "AUTO-DOC",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).",
+   "picto_desc": "a first-aid case with a cross",
+   "picto": [
+    "l:<path data-w=\"6\" d=\"M-12,-14 L-12,-28 L12,-28 L12,-14\"/>",
+    "f:<rect x=\"-32\" y=\"-14\" width=\"64\" height=\"48\" rx=\"8\"/>",
+    "d:<path d=\"M-5,-4 L5,-4 L5,6 L15,6 L15,16 L5,16 L5,26 L-5,26 L-5,16 L-15,16 L-15,6 L-5,6 Z\" transform=\"translate(0,-1)\"/>"
+   ],
+   "game_id": "b_implant_autodoc"
+  },
+  {
+   "id": "I_AUTOLOADER",
+   "name": "AUTOLOADER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.",
+   "picto_desc": "a magazine with three rounds feeding up",
+   "picto": [
+    "f:<path d=\"M-7,-6 L-7,-24 Q0,-38 7,-24 L7,-6 Z\" transform=\"translate(-20,0)\"/>",
+    "f:<path d=\"M-7,-6 L-7,-24 Q0,-38 7,-24 L7,-6 Z\" transform=\"translate(0,0)\"/>",
+    "f:<path d=\"M-7,-6 L-7,-24 Q0,-38 7,-24 L7,-6 Z\" transform=\"translate(20,0)\"/>",
+    "f:<rect x=\"-30\" y=\"-6\" width=\"60\" height=\"38\" rx=\"6\"/>",
+    "d:<rect x=\"-22\" y=\"6\" width=\"44\" height=\"5\" rx=\"2\"/>",
+    "d:<rect x=\"-22\" y=\"18\" width=\"44\" height=\"5\" rx=\"2\"/>"
+   ],
+   "game_id": "b_implant_autoloader"
+  },
+  {
+   "id": "I_BACKDOOR",
+   "name": "BACKDOOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
+   "picto_desc": "a door standing ajar on a dark gap",
+   "picto": [
+    "f:<rect x=\"-24\" y=\"-36\" width=\"48\" height=\"72\" rx=\"4\"/>",
+    "d:<rect x=\"-16\" y=\"-28\" width=\"32\" height=\"64\"/>",
+    "w:<path d=\"M-16,-28 L6,-20 L6,40 L-16,36 Z\" transform=\"translate(0,-4)\"/>",
+    "d:<circle cx=\"0\" cy=\"8\" r=\"2.6\"/>"
+   ],
+   "game_id": "b_implant_backdoor"
+  },
+  {
+   "id": "I_BLASTDOORS",
+   "name": "BLAST DOORS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.",
+   "picto_desc": "two heavy hazard-striped doors with a slit",
+   "picto": [
+    "f:<rect x=\"-34\" y=\"-32\" width=\"68\" height=\"64\" rx=\"5\"/>",
+    "d:<rect x=\"-3\" y=\"-32\" width=\"6\" height=\"64\"/>",
+    "d:<path d=\"M-26,-12 L-12,-26 L-6,-26 L-26,-6 Z M-26,10 L-6,-10 L-6,-4 L-20,10 Z\"/>",
+    "d:<path d=\"M26,-12 L12,-26 L6,-26 L26,-6 Z M26,10 L6,-10 L6,-4 L20,10 Z\"/>"
+   ],
+   "game_id": "b_implant_blastdoors"
+  },
+  {
+   "id": "I_BUFFERED",
+   "name": "BUFFERED CACHE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Buffered cache: the 4th payload you play each turn draws 1 (DRAW).",
+   "picto_desc": "a stack of four cache layers, the fourth one dark",
+   "picto": [
+    "f:<rect x=\"-30\" y=\"-36\" width=\"60\" height=\"16\" rx=\"4\"/>",
+    "f:<rect x=\"-30\" y=\"-17\" width=\"60\" height=\"16\" rx=\"4\"/>",
+    "f:<rect x=\"-30\" y=\"2\" width=\"60\" height=\"16\" rx=\"4\"/>",
+    "d:<rect x=\"-30\" y=\"21\" width=\"60\" height=\"16\" rx=\"4\"/>"
+   ],
+   "game_id": "b_implant_buffered"
+  },
+  {
+   "id": "I_CAPACITOR",
+   "name": "CAPACITOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Up to 2 unspent energy carries over to your next turn.",
+   "picto_desc": "a capacitor: two plates with leads",
+   "picto": [
+    "l:<path data-w=\"6\" d=\"M-38,0 L-8,0 M8,0 L38,0\"/>",
+    "f:<rect x=\"-15\" y=\"-30\" width=\"10\" height=\"60\" rx=\"3\"/>",
+    "f:<rect x=\"5\" y=\"-30\" width=\"10\" height=\"60\" rx=\"3\"/>"
+   ],
+   "game_id": "b_implant_capacitor"
+  },
+  {
+   "id": "I_CHAINRX",
+   "name": "CHAIN REACTOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.",
+   "picto_desc": "two linked rings round a spark",
+   "picto": [
+    "l:<circle data-w=\"8\" cx=\"-14\" cy=\"0\" r=\"20\"/>",
+    "l:<circle data-w=\"8\" cx=\"14\" cy=\"0\" r=\"20\"/>",
+    "d:<path d=\"M4,-14 L-6,2 L0,2 L-4,16 L8,-2 L2,-2 Z\"/>"
+   ],
+   "game_id": "b_implant_chainrx"
+  },
+  {
+   "id": "I_CLUSTERPACK",
+   "name": "CLUSTER PACK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
+   "picto_desc": "a crate with three dark bomblets popping out",
+   "picto": [
+    "d:<circle cx=\"-18\" cy=\"-8\" r=\"12\"/>",
+    "d:<circle cx=\"0\" cy=\"-20\" r=\"12\"/>",
+    "d:<circle cx=\"18\" cy=\"-8\" r=\"12\"/>",
+    "w:<circle cx=\"-21\" cy=\"-11\" r=\"3.2\"/>",
+    "w:<circle cx=\"-3\" cy=\"-23\" r=\"3.2\"/>",
+    "w:<circle cx=\"15\" cy=\"-11\" r=\"3.2\"/>",
+    "f:<rect x=\"-32\" y=\"2\" width=\"64\" height=\"32\" rx=\"6\"/>",
+    "d:<rect x=\"-22\" y=\"14\" width=\"44\" height=\"5\" rx=\"2\"/>"
+   ],
+   "game_id": "b_implant_clusterpack"
+  },
+  {
+   "id": "I_CORTEX",
+   "name": "OVERCLOCKED CORTEX",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overclocked cortex: the first time in a fight one of your segments fires twice in one turn, FOCUS 1.",
+   "picto_desc": "a brain, two lobes with a speed bolt",
+   "picto": [
+    "f:<path d=\"M-3,-30 C-16,-38 -34,-28 -32,-14 C-40,-6 -38,10 -30,14 C-30,28 -14,34 -3,28 Z\"/>",
+    "f:<path d=\"M-3,-30 C-16,-38 -34,-28 -32,-14 C-40,-6 -38,10 -30,14 C-30,28 -14,34 -3,28 Z\" transform=\"scale(-1,1)\"/>",
+    "d:<path d=\"M-18,-12 C-26,-8 -22,2 -16,2 M-18,14 C-12,12 -10,18 -14,22\" stroke=\"#14161c\" stroke-width=\"3\"/>",
+    "d:<path d=\"M9,-20 L-1,-2 L5,-2 L1,16 L14,-6 L7,-6 Z\"/>"
+   ],
+   "game_id": "b_implant_cortex"
+  },
+  {
+   "id": "I_DEEPWELL",
+   "name": "DEEP WELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Deep well: when you skip a payload reward, your next fight starts with +2 energy (ENERGY).",
+   "picto_desc": "a deep well shaft with a bolt glowing in it",
+   "picto": [
+    "f:<path d=\"M-28,-10 L-28,24 C-28,38 28,38 28,24 L28,-10 Z\"/>",
+    "f:<ellipse cx=\"0\" cy=\"-10\" rx=\"28\" ry=\"12\"/>",
+    "d:<ellipse cx=\"0\" cy=\"-10\" rx=\"19\" ry=\"7\"/>",
+    "w:<path d=\"M4,6 L-6,18 L0,18 L-4,30 L8,14 L2,14 Z\"/>"
+   ],
+   "game_id": "b_implant_deepwell"
+  },
+  {
+   "id": "I_DEMOLITIONS",
+   "name": "DEMOLITIONS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.",
+   "picto_desc": "a bundle of three dynamite sticks with a fuse",
+   "picto": [
+    "l:<path data-w=\"5\" d=\"M0,-18 C0,-30 12,-28 14,-38\"/>",
+    "f:<rect x=\"-30\" y=\"-18\" width=\"17\" height=\"52\" rx=\"5\"/>",
+    "f:<rect x=\"-8\" y=\"-18\" width=\"17\" height=\"52\" rx=\"5\"/>",
+    "f:<rect x=\"14\" y=\"-18\" width=\"17\" height=\"52\" rx=\"5\"/>",
+    "d:<rect x=\"-30\" y=\"2\" width=\"61\" height=\"8\"/>"
+   ],
+   "game_id": "b_implant_demolitions"
+  },
+  {
+   "id": "I_DOSSIERCHIP",
+   "name": "DOSSIER CHIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Dossier chip: the first corp segment a pointer lands on in each fight is MARKED (MARK).",
+   "picto_desc": "a folder tab with a mark ring",
+   "picto": [
+    "f:<path d=\"M-34,-26 L-8,-26 L-2,-18 L34,-18 L34,32 L-34,32 Z\"/>",
+    "d:<path d=\"M0,-6 A13,13 0 1 0 0.1,-6 Z M0,0 A7,7 0 1 1 -0.1,0 Z\" fill-rule=\"evenodd\"/>",
+    "d:<circle cx=\"0\" cy=\"13\" r=\"4\"/>"
+   ],
+   "game_id": "b_implant_dossierchip"
+  },
+  {
+   "id": "I_EMITTER",
+   "name": "SHROUD EMITTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Shroud emitter: each time the corp takes one of your segments, SHROUD 1.",
+   "picto_desc": "an emitter dome with two signal arcs",
+   "picto": [
+    "l:<path data-w=\"5\" d=\"M-26,22 A26,26 0 0 1 26,22\"/>",
+    "l:<path data-w=\"5\" d=\"M-38,22 A38,38 0 0 1 38,22\"/>",
+    "f:<path d=\"M-14,22 A14,14 0 0 1 14,22 Z\"/>",
+    "f:<rect x=\"-20\" y=\"22\" width=\"40\" height=\"12\" rx=\"4\"/>"
+   ],
+   "game_id": "b_implant_emitter"
+  },
+  {
+   "id": "I_FAILSAFE",
+   "name": "FAILSAFE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Corp escalation starts 1 turn later in every fight.",
+   "picto_desc": "a breaker lever, flipped up in its slot",
+   "picto": [
+    "f:<rect x=\"-24\" y=\"-36\" width=\"48\" height=\"72\" rx=\"9\"/>",
+    "d:<rect x=\"-7\" y=\"-26\" width=\"14\" height=\"52\" rx=\"5\"/>",
+    "f:<rect x=\"-14\" y=\"-24\" width=\"28\" height=\"22\" rx=\"5\"/>",
+    "d:<rect x=\"-8\" y=\"-16\" width=\"16\" height=\"4\" rx=\"1\"/>"
+   ],
+   "game_id": "b_implant_failsafe"
+  },
+  {
+   "id": "I_FUSEWIRE",
+   "name": "FUSE WIRE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY).",
+   "picto_desc": "a burning fuse with a spark",
+   "picto": [
+    "l:<path data-w=\"7\" d=\"M-34,24 C-22,-2 -8,32 4,8 C10,-6 22,0 24,-12\"/>",
+    "f:<path d=\"M24,-37 L27.5,-28.1 L37,-29.5 L31,-22 L37,-14.5 L27.5,-15.9 L24,-7 L20.5,-15.9 L11,-14.5 L17,-22 L11,-29.5 L20.5,-28.1 Z\"/>"
+   ],
+   "game_id": "b_implant_fusewire"
+  },
+  {
+   "id": "I_GHOSTPTR",
+   "name": "GHOST POINTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
+   "picto_desc": "a pointer arrow with a faint ghost copy behind it",
+   "picto": [
+    "f:<path d=\"M-22,-32 L-22,14 L-12,6 L-2,28 L6,24 L-4,4 L10,4 Z\" opacity=\".35\" transform=\"translate(16,10)\"/>",
+    "f:<path d=\"M-22,-32 L-22,14 L-12,6 L-2,28 L6,24 L-4,4 L10,4 Z\"/>"
+   ],
+   "game_id": "b_implant_ghostptr"
+  },
+  {
+   "id": "I_GYROSTAB",
+   "name": "GYRO STABILIZER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Gyro stabilizer: NUDGE draws 1 more payload (POINTER).",
+   "picto_desc": "a gyroscope: rings round a hub",
+   "picto": [
+    "l:<circle data-w=\"6\" cx=\"0\" cy=\"0\" r=\"30\"/>",
+    "l:<ellipse data-w=\"5\" cx=\"0\" cy=\"0\" rx=\"30\" ry=\"12\" transform=\"rotate(-35)\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"9\"/>"
+   ],
+   "game_id": "b_implant_gyrostab"
+  },
+  {
+   "id": "I_HAIRTRIGGER",
+   "name": "HAIR TRIGGER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE).",
+   "picto_desc": "a pistol frame with a trigger guard and a hair-fine trigger",
+   "picto": [
+    "l:<path data-w=\"7\" d=\"M-20,-18 L-20,6 C-20,32 18,32 18,6 L18,-18\"/>",
+    "f:<path d=\"M-6,-20 L6,-20 L10,10 C10,18 -4,18 -6,10 Z\"/>",
+    "f:<rect x=\"-36\" y=\"-38\" width=\"64\" height=\"20\" rx=\"5\"/>",
+    "d:<rect x=\"-28\" y=\"-31\" width=\"26\" height=\"5\" rx=\"2\"/>"
+   ],
+   "game_id": "b_implant_hairtrigger"
+  },
+  {
+   "id": "I_HEATSINK",
+   "name": "HEATSINK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Every corp protocol hit and counterattack deals 1 less to your segments.",
+   "picto_desc": "a finned heatsink on a base",
+   "picto": [
+    "f:<rect x=\"-31\" y=\"-34\" width=\"11\" height=\"56\" rx=\"3\"/>",
+    "f:<rect x=\"-14\" y=\"-34\" width=\"11\" height=\"56\" rx=\"3\"/>",
+    "f:<rect x=\"3\" y=\"-34\" width=\"11\" height=\"56\" rx=\"3\"/>",
+    "f:<rect x=\"20\" y=\"-34\" width=\"11\" height=\"56\" rx=\"3\"/>",
+    "f:<rect x=\"-34\" y=\"20\" width=\"68\" height=\"16\" rx=\"4\"/>"
+   ],
+   "game_id": "b_implant_heatsink"
+  },
+  {
+   "id": "I_HOLLOWPOINT",
+   "name": "HOLLOW POINT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
+   "picto_desc": "a bullet with a hollow nose",
+   "picto": [
+    "f:<path d=\"M-15,36 L-15,-4 C-15,-22 -7,-32 0,-38 C7,-32 15,-22 15,-4 L15,36 Z\"/>",
+    "d:<ellipse cx=\"0\" cy=\"-20\" rx=\"6\" ry=\"11\"/>",
+    "d:<rect x=\"-15\" y=\"20\" width=\"30\" height=\"6\"/>"
+   ],
+   "game_id": "b_implant_hollowpoint"
+  },
+  {
+   "id": "I_HOTSTREAK",
+   "name": "HOT STREAK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.",
+   "picto_desc": "a big flame with a small flame inside",
+   "picto": [
+    "f:<path d=\"M0,-38 C14,-20 26,-8 26,8 C26,24 14,36 0,36 C-14,36 -26,24 -26,8 C-26,-2 -20,-10 -14,-18 C-12,-8 -8,-4 -4,-6 C-2,-16 -4,-28 0,-38 Z\" transform=\"scale(1.05)\"/>",
+    "d:<path d=\"M0,0 C8,10 12,16 12,22 C12,30 6,34 0,34 C-6,34 -12,30 -12,22 C-12,16 -6,10 0,0 Z\"/>"
+   ],
+   "game_id": "b_implant_hotstreak"
+  },
+  {
+   "id": "I_IRONHIDE",
+   "name": "IRON HIDE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK).",
+   "picto_desc": "an iron anvil",
+   "picto": [
+    "f:<path d=\"M-36,-26 L30,-26 C30,-12 16,-10 10,-4 L10,12 L24,12 L24,30 L-24,30 L-24,12 L-10,12 L-10,-4 C-22,-10 -36,-12 -36,-26 Z\"/>",
+    "f:<path d=\"M28,-26 L38,-18 L30,-14 Z\"/>",
+    "d:<rect x=\"-16\" y=\"20\" width=\"32\" height=\"4\" rx=\"1\"/>"
+   ],
+   "game_id": "b_implant_ironhide"
+  },
+  {
+   "id": "I_LEDGERCHIP",
+   "name": "LEDGER CHIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).",
+   "picto_desc": "a ledger book with a coin",
+   "picto": [
+    "f:<rect x=\"-30\" y=\"-34\" width=\"52\" height=\"66\" rx=\"5\"/>",
+    "d:<rect x=\"-22\" y=\"-24\" width=\"36\" height=\"5\" rx=\"1\"/>",
+    "d:<rect x=\"-22\" y=\"-12\" width=\"36\" height=\"5\" rx=\"1\"/>",
+    "d:<rect x=\"-22\" y=\"0\" width=\"22\" height=\"5\" rx=\"1\"/>",
+    "f:<circle cx=\"20\" cy=\"22\" r=\"15\"/>",
+    "d:<circle cx=\"20\" cy=\"22\" r=\"6\"/>"
+   ],
+   "game_id": "b_implant_ledgerchip"
+  },
+  {
+   "id": "I_LENS",
+   "name": "EXPOSURE LENS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.",
+   "picto_desc": "a magnifying lens with a crosshair",
+   "picto": [
+    "l:<path data-w=\"10\" d=\"M14,14 L34,34\"/>",
+    "l:<circle data-w=\"9\" cx=\"-6\" cy=\"-6\" r=\"24\"/>",
+    "d:<path d=\"M-8,-20 L-4,-20 L-4,8 L-8,8 Z M-20,-8 L8,-8 L8,-4 L-20,-4 Z\"/>"
+   ],
+   "game_id": "b_implant_lens"
+  },
+  {
+   "id": "I_LIVEWIRE",
+   "name": "LIVE WIRE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Live wire: the first segment you take each turn fires once for you at once (only the first; its hits do not chain into another fire).",
+   "picto_desc": "a live cable plugged in with a spark",
+   "picto": [
+    "l:<path data-w=\"8\" d=\"M-36,26 C-16,26 -14,-18 2,-18 L10,-18\"/>",
+    "f:<rect x=\"8\" y=\"-34\" width=\"20\" height=\"32\" rx=\"4\"/>",
+    "d:<rect x=\"28\" y=\"-29\" width=\"9\" height=\"6\" rx=\"1\"/>",
+    "d:<rect x=\"28\" y=\"-14\" width=\"9\" height=\"6\" rx=\"1\"/>",
+    "d:<path d=\"M-4,4 L-12,16 L-6,16 L-10,30 L2,12 L-4,12 Z\" transform=\"translate(4,2)\"/>"
+   ],
+   "game_id": "b_implant_livewire"
+  },
+  {
+   "id": "I_LONGNUDGE",
+   "name": "LONG NUDGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Long nudge: NUDGE shifts the corp spin by 2 instead of 1.",
+   "picto_desc": "a long arrow with two notches",
+   "picto": [
+    "l:<path data-w=\"9\" d=\"M-36,2 L16,2\"/>",
+    "f:<path d=\"M10,-18 L36,2 L10,22 Z\"/>",
+    "l:<path data-w=\"6\" d=\"M-20,-12 L-20,-26 M-4,-12 L-4,-26\"/>"
+   ],
+   "game_id": "b_implant_longnudge"
+  },
+  {
+   "id": "I_MARKSMAN",
+   "name": "MARKSMAN CHIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Marksman chip: payload hits deal +1 on MARKED segments (MARK).",
+   "picto_desc": "crosshair rings on a dot",
+   "picto": [
+    "l:<circle data-w=\"6\" cx=\"0\" cy=\"0\" r=\"22\"/>",
+    "l:<path data-w=\"6\" d=\"M0,-38 L0,-12 M0,12 L0,38 M-38,0 L-12,0 M12,0 L38,0\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"6\"/>"
+   ],
+   "game_id": "b_implant_marksman"
+  },
+  {
+   "id": "I_MOMCELL",
+   "name": "MOMENTUM CELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).",
+   "picto_desc": "a circular arrow round a cell, still turning",
+   "picto": [
+    "l:<path data-w=\"8\" d=\"M26,-10 A28,28 0 1 0 14,24\"/>",
+    "f:<path d=\"M18,-34 L36,-6 L8,-8 Z\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"10\"/>",
+    "d:<circle cx=\"0\" cy=\"0\" r=\"4\"/>"
+   ],
+   "game_id": "b_implant_momcell"
+  },
+  {
+   "id": "I_NEURAL",
+   "name": "NEURAL CACHE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Neural cache: hand size +1. Build: DRAW.",
+   "picto_desc": "five linked nodes",
+   "picto": [
+    "l:<path data-w=\"5\" d=\"M-26,-18 L0,0 L26,-18 M-26,18 L0,0 L26,18 M-26,-18 L-26,18 M26,-18 L26,18\"/>",
+    "f:<circle cx=\"-26\" cy=\"-18\" r=\"9\"/>",
+    "f:<circle cx=\"-26\" cy=\"18\" r=\"9\"/>",
+    "f:<circle cx=\"26\" cy=\"-18\" r=\"9\"/>",
+    "f:<circle cx=\"26\" cy=\"18\" r=\"9\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"11\"/>",
+    "d:<circle cx=\"0\" cy=\"0\" r=\"4.5\"/>"
+   ],
+   "game_id": "b_implant_neural"
+  },
+  {
+   "id": "I_OVERCHARGE",
+   "name": "OVERCHARGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment.",
+   "picto_desc": "a battery with a bolt, overflowing",
+   "picto": [
+    "f:<rect x=\"-8\" y=\"-36\" width=\"16\" height=\"9\" rx=\"2\"/>",
+    "f:<rect x=\"-20\" y=\"-28\" width=\"40\" height=\"64\" rx=\"7\"/>",
+    "d:<path d=\"M6,-20 L-8,2 L1,2 L-5,26 L12,-4 L3,-4 Z\"/>"
+   ],
+   "game_id": "b_implant_overcharge"
+  },
+  {
+   "id": "I_OVERSEER",
+   "name": "OVERSEER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER).",
+   "picto_desc": "a watching eye",
+   "picto": [
+    "f:<path d=\"M-36,0 C-18,-26 18,-26 36,0 C18,26 -18,26 -36,0 Z\"/>",
+    "d:<circle cx=\"0\" cy=\"0\" r=\"13\"/>",
+    "w:<circle cx=\"-4\" cy=\"-4\" r=\"4.5\"/>"
+   ],
+   "game_id": "b_implant_overseer"
+  },
+  {
+   "id": "I_OVERVOLT",
+   "name": "OVERVOLT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overvolt: +1 energy every turn, but the counterattack is +1 in every fight (ENERGY).",
+   "picto_desc": "a gauge with the needle in the red",
+   "picto": [
+    "l:<path data-w=\"8\" d=\"M-28,20 A30,30 0 1 1 28,20\"/>",
+    "l:<path data-w=\"7\" d=\"M0,6 L18,-16\"/>",
+    "f:<circle cx=\"0\" cy=\"6\" r=\"9\"/>",
+    "d:<rect x=\"-14\" y=\"26\" width=\"28\" height=\"6\" rx=\"2\"/>"
+   ],
+   "game_id": "b_implant_overvolt"
+  },
+  {
+   "id": "I_PARALLAX",
+   "name": "PARALLAX",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER.",
+   "picto_desc": "two offset rings that overlap on a dot",
+   "picto": [
+    "l:<circle data-w=\"6\" cx=\"-12\" cy=\"0\" r=\"24\"/>",
+    "l:<circle data-w=\"6\" cx=\"12\" cy=\"0\" r=\"24\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"7\"/>"
+   ],
+   "game_id": "b_implant_parallax"
+  },
+  {
+   "id": "I_PILOTLIGHT",
+   "name": "PILOT LIGHT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once).",
+   "picto_desc": "a small pilot flame on a nozzle",
+   "picto": [
+    "f:<rect x=\"-9\" y=\"14\" width=\"18\" height=\"22\" rx=\"3\"/>",
+    "f:<path d=\"M0,-36 C10,-22 14,-12 14,-2 C14,8 8,14 0,14 C-8,14 -14,8 -14,-2 C-14,-12 -10,-22 0,-36 Z\"/>",
+    "d:<path d=\"M0,-6 C5,0 7,4 7,7 C7,11 4,13 0,13 C-4,13 -7,11 -7,7 C-7,4 -5,0 0,-6 Z\"/>"
+   ],
+   "game_id": "b_implant_pilotlight"
+  },
+  {
+   "id": "I_PLAGUE",
+   "name": "PLAGUE VECTOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.",
+   "picto_desc": "a spiked virus",
+   "picto": [
+    "l:<path data-w=\"7\" d=\"M0.0,-14.0 L0.0,-32.0 M9.9,-9.9 L22.6,-22.6 M14.0,0.0 L32.0,0.0 M9.9,9.9 L22.6,22.6 M0.0,14.0 L0.0,32.0 M-9.9,9.9 L-22.6,22.6 M-14.0,0.0 L-32.0,0.0 M-9.9,-9.9 L-22.6,-22.6\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"22\"/>",
+    "f:<circle cx=\"0.0\" cy=\"-33.0\" r=\"6\"/>",
+    "f:<circle cx=\"23.3\" cy=\"-23.3\" r=\"6\"/>",
+    "f:<circle cx=\"33.0\" cy=\"0.0\" r=\"6\"/>",
+    "f:<circle cx=\"23.3\" cy=\"23.3\" r=\"6\"/>",
+    "f:<circle cx=\"0.0\" cy=\"33.0\" r=\"6\"/>",
+    "f:<circle cx=\"-23.3\" cy=\"23.3\" r=\"6\"/>",
+    "f:<circle cx=\"-33.0\" cy=\"0.0\" r=\"6\"/>",
+    "f:<circle cx=\"-23.3\" cy=\"-23.3\" r=\"6\"/>",
+    "d:<circle cx=\"-7\" cy=\"-5\" r=\"4\"/>",
+    "d:<circle cx=\"8\" cy=\"4\" r=\"5\"/>",
+    "d:<circle cx=\"-4\" cy=\"11\" r=\"3\"/>"
+   ],
+   "game_id": "b_implant_plague"
+  },
+  {
+   "id": "I_POWERCELL",
+   "name": "POWER CELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.",
+   "picto_desc": "a power symbol",
+   "picto": [
+    "l:<path data-w=\"9\" d=\"M-19,-22 A28,28 0 1 0 19,-22\"/>",
+    "l:<path data-w=\"9\" d=\"M0,-38 L0,-4\"/>"
+   ],
+   "game_id": "b_implant_powercell"
+  },
+  {
+   "id": "I_PRIMED",
+   "name": "PRIMED",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Primed: the first payload you play each fight that takes a segment draws 2 payloads.",
+   "picto_desc": "a grenade with its pin ring pulled",
+   "picto": [
+    "f:<rect x=\"-8\" y=\"-30\" width=\"16\" height=\"12\" rx=\"2\"/>",
+    "f:<circle cx=\"0\" cy=\"8\" r=\"25\"/>",
+    "l:<path data-w=\"6\" d=\"M8,-26 L26,-22 L26,-2\"/>",
+    "l:<circle data-w=\"4\" cx=\"31\" cy=\"8\" r=\"7\"/>",
+    "d:<path d=\"M-18,4 L18,4 M-20,16 L20,16\" stroke=\"#14161c\" stroke-width=\"3.5\"/>"
+   ],
+   "game_id": "b_implant_primed"
+  },
+  {
+   "id": "I_PYRE",
+   "name": "PYRE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).",
+   "picto_desc": "a flame over crossed logs",
+   "picto": [
+    "f:<path d=\"M0,-38 C14,-20 26,-8 26,8 C26,24 14,36 0,36 C-14,36 -26,24 -26,8 C-26,-2 -20,-10 -14,-18 C-12,-8 -8,-4 -4,-6 C-2,-16 -4,-28 0,-38 Z\" transform=\"translate(0,-8) scale(.8)\"/>",
+    "l:<path data-w=\"9\" d=\"M-32,34 L32,20 M-32,20 L32,34\"/>"
+   ],
+   "game_id": "b_implant_pyre"
+  },
+  {
+   "id": "I_REGULATOR",
+   "name": "REGULATOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.",
+   "picto_desc": "a valve wheel",
+   "picto": [
+    "l:<circle data-w=\"8\" cx=\"0\" cy=\"0\" r=\"25\"/>",
+    "l:<path data-w=\"7\" d=\"M-25,0 L25,0 M0,-25 L0,25\"/>",
+    "f:<circle cx=\"0\" cy=\"0\" r=\"8\"/>"
+   ],
+   "game_id": "b_implant_regulator"
+  },
+  {
+   "id": "I_ROOTACCESS",
+   "name": "ROOT ACCESS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE.",
+   "picto_desc": "a terminal window with a root prompt",
+   "picto": [
+    "f:<rect x=\"-35\" y=\"-28\" width=\"70\" height=\"56\" rx=\"7\"/>",
+    "d:<path d=\"M-24,-14 L-10,-1 L-24,12 L-24,5 L-17,-1 L-24,-8 Z\"/>",
+    "d:<rect x=\"-4\" y=\"8\" width=\"20\" height=\"5\" rx=\"1\"/>"
+   ],
+   "game_id": "b_implant_rootaccess"
+  },
+  {
+   "id": "I_SHAPED",
+   "name": "SHAPED CHARGES",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH.",
+   "picto_desc": "a shaped charge cone firing a jet",
+   "picto": [
+    "f:<path d=\"M-28,-34 L28,-34 L9,10 L-9,10 Z\"/>",
+    "l:<path data-w=\"7\" d=\"M0,12 L0,38\"/>",
+    "d:<path d=\"M-14,-24 L14,-24 L8,-12 L-8,-12 Z\"/>"
+   ],
+   "game_id": "b_implant_shaped"
+  },
+  {
+   "id": "I_SLEEPER",
+   "name": "SLEEPER CELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Sleeper cell: start every fight also owning the segment opposite your beachhead.",
+   "picto_desc": "a crescent moon with a Z",
+   "picto": [
+    "f:<path d=\"M6,-36 A34,34 0 1 0 36,16 A27,27 0 1 1 6,-36 Z\"/>",
+    "d:<path d=\"M12,-24 L32,-24 L32,-18 L22,-8 L32,-8 L32,-2 L12,-2 L12,-8 L22,-18 L12,-18 Z\" transform=\"translate(-2,-2)\"/>"
+   ],
+   "game_id": "b_implant_sleeper"
+  },
+  {
+   "id": "I_SNARE",
+   "name": "SNARE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE).",
+   "picto_desc": "a rope snare loop with crossed tails",
+   "picto": [
+    "l:<path data-w=\"8\" d=\"M-14,22 A24,24 0 1 1 14,22\"/>",
+    "l:<path data-w=\"7\" d=\"M-14,22 L16,38 M14,22 L-16,38\"/>"
+   ],
+   "game_id": "b_implant_snare"
+  },
+  {
+   "id": "I_THORNCOAT",
+   "name": "THORN COAT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Thorn coat: each time a GUARD blocks a hit, THORNS 1 (at most 3 a fight).",
+   "picto_desc": "a spiked thorn ball",
+   "picto": [
+    "f:<path d=\"M0,-38 L6.5,-15.7 L26.9,-26.9 L15.7,-6.5 L38,0 L15.7,6.5 L26.9,26.9 L6.5,15.7 L0,38 L-6.5,15.7 L-26.9,26.9 L-15.7,6.5 L-38,0 L-15.7,-6.5 L-26.9,-26.9 L-6.5,-15.7 Z\"/>",
+    "d:<circle cx=\"0\" cy=\"0\" r=\"7\"/>"
+   ],
+   "game_id": "b_implant_thorncoat"
+  },
+  {
+   "id": "I_TRACKER",
+   "name": "TRACKER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.",
+   "picto_desc": "a map pin on a dark dot",
+   "picto": [
+    "f:<path d=\"M0,38 C-20,14 -24,6 -24,-8 C-24,-24 -12,-34 0,-34 C12,-34 24,-24 24,-8 C24,6 20,14 0,38 Z\"/>",
+    "d:<circle cx=\"0\" cy=\"-8\" r=\"9\"/>"
+   ],
+   "game_id": "b_implant_tracker"
+  },
+  {
+   "id": "I_VIRALLOAD",
+   "name": "VIRAL LOAD",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
+   "picto_desc": "a sample flask of dark liquid with bubbles",
+   "picto": [
+    "f:<path d=\"M-8,-36 L8,-36 L8,-12 L27,26 C29,32 25,37 20,37 L-20,37 C-25,37 -29,32 -27,26 L-8,-12 Z\"/>",
+    "d:<path d=\"M-19,14 L19,14 L26,28 C27,31 25,32 22,32 L-22,32 C-25,32 -27,31 -26,28 Z\"/>",
+    "w:<circle cx=\"-6\" cy=\"22\" r=\"3.5\"/>",
+    "w:<circle cx=\"8\" cy=\"24\" r=\"2.6\"/>"
+   ],
+   "game_id": "b_implant_viralload"
+  },
+  {
+   "id": "I_ZERODAY",
+   "name": "ZERO DAY",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Zero day: the first payload you play each turn costs 1 less.",
+   "picto_desc": "a zero ring cut by a bolt",
+   "picto": [
+    "l:<circle data-w=\"11\" cx=\"0\" cy=\"0\" r=\"25\"/>",
+    "f:<path d=\"M6,-26 L-8,-4 L2,-4 L-6,24 L12,-8 L2,-8 Z\" transform=\"scale(1.1)\"/>"
+   ],
+   "game_id": "b_implant_zeroday"
+  }
+ ]
+}

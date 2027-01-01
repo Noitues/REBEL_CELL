@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_class_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Sapper"
+netrun_archetype = "virus"
+netrun_starter_cards = PackedStringArray("WORM", "VIRUS")
+netrun_passive = "DELAY payloads (TIME BOMB, TIME LOCK) fire 1 END TURN sooner."
+raid_role_text = "in raids: FOAM, CAR FIRE"
+class_starter_deck = PackedStringArray("TIMEBOMB", "TIMELOCK", "WORM", "VIRUS")
+class_pool = PackedStringArray("TIMEBOMB", "TIMELOCK", "WORM", "VIRUS", "PAYLOAD", "INCUBATE", "ROOTKIT", "COUNTERMEASURE", "SIGHTLINE", "SHORTFUSE", "CLUSTER", "DEADLINE", "OUTBREAK", "NECROSIS", "PANDEMIC", "SHRAPNEL", "BARRAGE", "FIRESTORM", "EXPOSE", "RUSTBOMB", "ROT", "CASCADE", "OPENWIDE", "SLOWBURN", "ACIDCHARGE", "TRIPWIRE", "SPORE", "TOXIN", "CONTAGION", "SCATTER", "SHOCKWAVE", "FALLOUT")
+raid_signature_traits = PackedStringArray("DEMO", "BRAWLER", "GHOST")
+takeover_note = "VIRUS payloads in Takeover"
+run_hp = 30
+weapon_types = PackedStringArray("NAIL", "BARRIER", "FLAMER", "CHARGE")
+raid_lean = "leans DEMO / BRAWLER / GHOST"
+class_roles = PackedStringArray("BOMBARD", "BLOCK")
+class_roles_c6 = PackedStringArray("TRAP")
+starter_cards = PackedStringArray("TIMEBOMB", "TIMELOCK", "WORM", "VIRUS")
+tag_class = "SAPPER"
+fire_pattern = PackedStringArray("AUTO", "BUILD")
+object_type = "CLASS"
+scope = "BOTH"
+family = PackedStringArray("REFLECT", "BLAST")
+tag_hook = {}
+id = &"b_class_sapper"
+proto_id = "SAPPER"

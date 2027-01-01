@@ -1,0 +1,591 @@
+[gd_resource type="Resource" script_class="BRaidRulesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_raid_rules_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+reach_shape_levers = {
+"barArmorReach": 1,
+"beaconReach": 2,
+"dockSupReach": 2,
+"droneReach": 2,
+"empReach": 4,
+"flankReach": 2,
+"g1RelayReach": 1,
+"layoutMinReach": 1,
+"linkReach": 1,
+"lureReach": 2,
+"mastReach": 2,
+"mortarReach": 4,
+"reachDiamond": 0,
+"s4Reach": 2,
+"s4RowReach": 3,
+"sentryReach": 2,
+"snipeReach": 3,
+"tinkReach": 1,
+"turretReach": 2,
+"wallReach": 1,
+"wreckReach": 1
+}
+weapon_levers = {
+"RARE_COST": 8,
+"SIDEARM": 1,
+"WCOST": 1,
+"rwC1": 10,
+"rwC2": 10,
+"rwC3": 8,
+"rwC4": 6,
+"rwR1": 0,
+"rwR2": 5,
+"rwR3": 10,
+"rwR4": 12,
+"rwU1": 10,
+"rwU2": 10,
+"rwU3": 10,
+"rwU4": 10,
+"s4Bounty": 2,
+"s4Chain": 5,
+"s4Fee": 6,
+"s4JamDmg": 2,
+"s4Mend": 1,
+"s4Pierce": 1,
+"s4Reach": 2,
+"s4RowReach": 3,
+"s4Shred": 1,
+"s4Slow": 1,
+"s4VsHeld": 2,
+"sellStarCap": 3,
+"starMax": 4
+}
+emplacement_kinds = PackedStringArray("TURRET", "RELAY", "NODE", "SPAWNER", "CACHE", "FIREWALL")
+asset_text = {
+"CACHE": "+2 credits in round 1",
+"FIREWALL": "one BARRICADE device (devBarHp hp) in your device inventory at the start of the raid",
+"NODE": "see one more round of reinforcements ahead",
+"RELAY": "one free shop reroll every round",
+"SPAWNER": "one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",
+"TURRET": "a fixed gun beside the track (reach 2, TURD damage), at a set site"
+}
+slot_kinds = PackedStringArray("TURRET", "FIREWALL", "RELAY", "NODE", "SPAWNER", "CACHE")
+slot_text = {
+"CACHE": "+2 credits in round 1 (does not guard the site)",
+"FIREWALL": "a barricade on the site cell; the site is lost once it falls",
+"NODE": "see one more round of reinforcements (does not guard the site)",
+"RELAY": "a free shop reroll every round (does not guard the site)",
+"SPAWNER": "strikes the toughest unit of the biggest wave (does not guard the site)",
+"TURRET": "a gun beside the site (reach 2); it holds the site until the front is 2 cells past it"
+}
+slot_levers = {
+"dsBarHp": 4,
+"dsBeaconDmg": 1,
+"dsBeaconReach": 1,
+"dsDecoyHp": 6,
+"dsMineDmg": 4,
+"dsMineSplash": 2,
+"dsSentry": 1,
+"dsShockDmg": 2,
+"dsTarTurns": 1,
+"raidWallErode": 2,
+"raidWallErodeFrom": 3,
+"slotRule": 1,
+"slotShare": 0
+}
+emplacement_levers = {
+"CLAYD": 4,
+"FWHP": 2,
+"TURD": 2,
+"fortBase": 4,
+"fortHp": 3,
+"fortMax": 3,
+"fortStep": 3,
+"turretReach": 2
+}
+turret_sites = PackedInt32Array(11, 5, 17, 20)
+emplacement_ops = {
+"CACHE": {
+"asset": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_asset_credits"
+}],
+"slot": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_asset_credits"
+}]
+},
+"FIREWALL": {
+"asset": [{
+"n": {
+"lv": "FWHP"
+},
+"op": "rule_mod",
+"rule": "r_asset_barricade"
+}],
+"slot": [{
+"n": {
+"lv": "dsBarHp"
+},
+"op": "rule_mod",
+"rule": "r_asset_barricade"
+}]
+},
+"NODE": {
+"asset": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_peek"
+}],
+"slot": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_peek"
+}]
+},
+"RELAY": {
+"asset": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_reroll"
+}],
+"slot": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_reroll"
+}]
+},
+"SPAWNER": {
+"asset": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_strike"
+}],
+"slot": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_asset_strike"
+}]
+},
+"TURRET": {
+"asset": [{
+"n": {
+"lv": "turretReach"
+},
+"op": "rule_mod",
+"rule": "r_asset_turret"
+}],
+"slot": [{
+"n": {
+"lv": "turretReach"
+},
+"op": "rule_mod",
+"rule": "r_asset_turret"
+}]
+}
+}
+site_asset_rows = [{
+"delivery": "PLACED",
+"family": ["HOT"],
+"id": "TURRET",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "AURA",
+"family": ["DRAW"],
+"id": "RELAY",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "AURA",
+"family": ["DRAW"],
+"id": "NODE",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "PLACED",
+"family": ["MARK"],
+"id": "SPAWNER",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "PLACED",
+"family": ["ENERGY"],
+"id": "CACHE",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "PLACED",
+"family": ["REFLECT"],
+"id": "FIREWALL",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}]
+emplacement_hooks = {
+"CACHE": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"FIREWALL": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"NODE": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"RELAY": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"SPAWNER": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"TURRET": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+}
+site_slot_levers = {
+"buySlot": 30,
+"buySlotMax": 2,
+"buySlotStep": 15,
+"cellSlots": 6,
+"reclaimDepth": 3,
+"slotRule": 1,
+"slotShare": 0
+}
+raid_level_levers = {
+"doctrineFrom": "easy",
+"heat50Hp": 1,
+"heat75Pct": 40,
+"heatRaidPct0": -15,
+"heatRaidPct1": -10,
+"heatRaidPct2": -5,
+"heatRaidPct3": 0,
+"heatRaidPct4": 8,
+"heatRaidPct5": 16,
+"purgePct": 500,
+"raidCounterFrom": 2,
+"raidCounterPct": 50,
+"raidCreditsKeep": 1,
+"raidHp100": 48,
+"raidHp25": 100,
+"raidHp50": 92,
+"raidHp75": 75,
+"raidJamCap": 1,
+"raidKeepMax": 0,
+"raidRounds": 4,
+"raidRounds2": 6,
+"raidTakeBack": 1,
+"raidTarCap": 1,
+"raidWallErode": 2,
+"raidWallErodeFrom": 3
+}
+raid_round_levers = {
+"ARMORY": 8,
+"CORE": 8,
+"ENTRY": 4,
+"FRONTDEAD": 0,
+"GAP": 2,
+"HPA": 10,
+"HPB": 7,
+"HPD": 5,
+"HPE": 8,
+"HPF": 6,
+"HPH": 18,
+"HPK": 16,
+"HPM": 10,
+"HPN": 3,
+"HPR": 11,
+"HPS": 7,
+"HPT": 8,
+"HPW": 12,
+"HPZ": 8,
+"INCOME": 5,
+"REROLL": 2,
+"ROUNDS": 5,
+"SHOP": 5,
+"START": 7,
+"TICKS": 8,
+"WALLSUM": 1,
+"stepTicks": 2
+}
+heat_hp_pct_samples = {
+"0": -15,
+"10": -12,
+"100": 16,
+"25": -9,
+"26": -8,
+"50": -2,
+"51": -2,
+"75": 6,
+"76": 6
+}
+raid_heats = PackedInt32Array(25, 50, 75, 100)
+doctrine_order = PackedStringArray("STANDARD", "ARMORED", "SWARM", "BLITZ", "SIEGE", "SHELLING", "JAMMING", "FLANKING")
+doctrine_punish = {
+"ARMORED": "WIDE",
+"BLITZ": "BANK",
+"FLANKING": "FORTRESS",
+"JAMMING": "LOCKDOWN",
+"SHELLING": "NEST",
+"SIEGE": "BRAWLER, ENGINEER",
+"SWARM": "TALL, KILLZONE"
+}
+doctrine_synergy = {
+"ARMORED": ["BREACHER", "BLACKOUT"],
+"BLITZ": ["BLACKOUT", "UPLINK", "KILL BOX"],
+"FLANKING": ["UPLINK", "MORTAR"],
+"JAMMING": ["UPLINK"],
+"SHELLING": ["UPLINK", "MORTAR"],
+"SIEGE": ["UPLINK", "MORTAR", "BLACKOUT"],
+"STANDARD": [],
+"SWARM": ["AKIMBO", "BULLET HOSE", "DEMOLITION", "MORTAR"]
+}
+role_order = PackedStringArray("SLOW", "BLOCK", "MEND", "BOMBARD", "SNIPE", "SHRED", "REDIRECT", "SUPPORT", "ECON")
+role_tab = {
+"D": {
+"BARRICADE": ["BLOCK"],
+"BEACON": ["SUPPORT"],
+"DECOY": ["SUPPORT"],
+"DRONE": ["MEND"],
+"GATE": ["REDIRECT"],
+"LURE": ["SLOW", "REDIRECT"],
+"MAST": ["SUPPORT"],
+"MINE": ["BOMBARD"],
+"SENTRY": ["SNIPE"],
+"SHOCK": ["BOMBARD"],
+"TAR": ["SLOW"]
+},
+"M": {
+"ANTIAIR": [],
+"ANTIARM": [],
+"BELT": [],
+"CHOKE": [],
+"HOT": [],
+"OPENER": ["SNIPE"],
+"REACH": ["SUPPORT"],
+"SHRED": ["SHRED"],
+"SLOW": ["SLOW"],
+"SOLO": [],
+"SPLASH": ["BOMBARD"]
+},
+"R": {
+"COOLHAND": ["SNIPE"],
+"DEMO": ["BLOCK", "BOMBARD"],
+"INVESTOR": ["ECON"],
+"LONER": ["SNIPE"],
+"POINTMAN": ["SNIPE"],
+"SCAVENGER": ["ECON"],
+"SPOTTER": ["SUPPORT"],
+"STEADY": ["SUPPORT"],
+"TINKER": ["SUPPORT"],
+"WIRED": ["SLOW"]
+},
+"T": {
+"BANK": ["ECON"],
+"COMBO": ["SHRED"],
+"EXEC": ["SNIPE"],
+"FORT": ["BLOCK"],
+"HAGGLE": ["ECON"],
+"HEAD": ["ECON"],
+"MENDER": ["MEND"],
+"OVERRIDE": ["SHRED"],
+"OVERSEER": ["SUPPORT"],
+"PACK": ["ECON"],
+"RANGEFINDER": ["SNIPE"],
+"REACH": ["SUPPORT"],
+"RESON": ["BOMBARD"],
+"SCOPE": ["SNIPE"],
+"SHRAPNEL": ["BOMBARD"],
+"SIGNAL": ["SLOW"],
+"STATIC": ["SHRED"]
+},
+"W": {
+"BARRIER": ["BLOCK"],
+"BLADE": ["SNIPE"],
+"BOUNTYG": ["ECON", "RATE"],
+"BULWARK": ["BLOCK"],
+"CHARGE": ["BLOCK", "BOMBARD"],
+"COIL": ["SNIPE"],
+"CROSS": ["SNIPE"],
+"CRYO": ["SLOW"],
+"DRONES": [],
+"EMP": ["SLOW"],
+"FLAK": ["BOMBARD"],
+"FLAMER": ["BOMBARD"],
+"GAUSS": ["SNIPE"],
+"GL": ["BOMBARD"],
+"JAMMER": ["SLOW"],
+"LANCE": ["SHRED"],
+"LANEG": [],
+"LONG": ["SNIPE"],
+"MARKS": ["SNIPE"],
+"MORTAR": ["BOMBARD"],
+"NAIL": ["BLOCK"],
+"ORBIT": ["BOMBARD"],
+"PISTOL": [],
+"POD": ["BOMBARD"],
+"PRISM": ["SNIPE"],
+"PULSE": ["SNIPE"],
+"RAIL": ["SNIPE"],
+"SHOTGUN": ["SNIPE"],
+"SLICK": ["SLOW", "BOMBARD"],
+"SMG": [],
+"SONIC": ["SLOW"],
+"TESLA": ["RATE"],
+"THERM": ["TRAP"],
+"WIRE": ["BLOCK", "TRAP"],
+"WORMP": ["SHRED"]
+}
+}
+class_roles = {
+"FIXER": ["BLOCK", "MEND"],
+"GUNNER": ["SNIPE", "SUPPORT"],
+"HACKER": ["SLOW", "SHRED"],
+"SAPPER": ["BOMBARD", "BLOCK"]
+}
+layout_order = PackedStringArray("avenue", "parallel", "tjunction", "cross4", "ring", "corner", "winding", "rush", "fan", "split", "downtown", "bridge", "tall", "wide", "spur", "siege")
+layout_validator_rules = PackedStringArray("the grid size must be whole numbers, at least 3 x 3", "the grid has <x> cells (more than layoutMaxCells <x>)", "the HQ cell is missing or outside the grid", "the layout has no paths", "<x> paths (at most <x>)", "a no-build cell is outside the grid: <x>", "+PATH_LET[i];const cs=p.cells;if(!Array.isArray(cs)||cs.length<2){out.push(`<x> has fewer than 2 cells`);return}\n    let bad=false;cs.forEach((c,k)=>{if(!inG(c)){out.push(`<x> leaves the grid at step <x>: <x>`);bad=true}});if(bad)return;\n    const seen=new Set();cs.forEach((c,k)=>{if(k>0){const d=Math.abs(c[0]-cs[k-1][0])+Math.abs(c[1]-cs[k-1][1]);if(d!==1)out.push(`<x> steps ${d===2&&Math.abs(c[0]-cs[k-1][0])===1?", "} from <x> to <x>`)}\n      if(seen.has(id(c)))out.push(`<x> visits <x> twice (a loop)`);seen.add(id(c));if(!roadOf.has(id(c)))roadOf.set(id(c),new Set());roadOf.get(id(c)).add(i)});\n    const last=cs[cs.length-1];if(id(last)!==hq)out.push(`<x> ends at <x>, not at the HQ <x>`);if(cs.slice(0,-1).some(c=>id(c)===hq))out.push(`<x> passes through the HQ before its end`);\n    starts.push({i,c:cs[0],key:cs.map(id).join(", ")});\n    const cheb=Math.max(Math.abs(cs[0][0]-L.hq[0]),Math.abs(cs[0][1]-L.hq[1]));if(cheb<=lv.campGap)out.push(`<x> enters at <x>, only <x> cell${cheb===1?", "} from the HQ (the closed camp is <x>)`)});\n  for(let a=0;a<starts.length;a++)for(let b=a+1;b<starts.length;b++)if(starts[a].key===starts[b].key)out.push(`paths <x> and <x> are the same path`);\n  for(const s of starts){const o=roadOf.get(id(s.c));if(o){for(const q of o)if(q!==s.i){const other=L.paths[q].cells;const at=other.findIndex(c=>id(c)===id(s.c));if(at>0)out.push(`the entry of path <x> (<x>) lies on the way of path <x> (step <x>): units would spawn on a road another path uses`)}}}\n  for(const c of noB)if(roadOf.has(c))out.push(`<x> is both road and no-build`);\n  const sids=new Set();(L.sites||[]).forEach((c,k)=>{if(!inG(c)){out.push(`site cell <x> is outside the grid`);return}const k2=id(c);if(!roadOf.has(k2))out.push(`site cell <x> is not on a road`);else if(k2===hq)out.push(`site cell <x> is the HQ`);else if(starts.some(s=>id(s.c)===k2))out.push(`site cell <x> is an entry cell`);if(sids.has(k2))out.push(`site cell <x> is listed twice`);sids.add(k2)});\n  /* every path needs at least one legal operative cell within the shortest weapon reach of one of its road cells, outside the entrance camp */\n  const campOf=cell=>starts.some(s=>Math.max(Math.abs(s.c[0]-cell%W),Math.abs(s.c[1]-Math.floor(cell/W)))<=lv.campGap);\n  L.paths.forEach((p,i)=>{if(!p.cells||p.cells.some(c=>!inG(c)))return;let ok=false;for(let k=1;k<p.cells.length-1&&!ok;k++){const r=p.cells[k];for(let dy=-lv.layoutMinReach;dy<=lv.layoutMinReach&&!ok;dy++)for(let dx=-lv.layoutMinReach;dx<=lv.layoutMinReach&&!ok;dx++){const x=r[0]+dx,y=r[1]+dy;if(x<0||y<0||x>=W||y>=H)continue;const c=y*W+x;if(roadOf.has(c)||noB.has(c)||c===hq||campOf(c))continue;ok=true}}\n    if(!ok)out.push(`path <x> has no legal operative cell within reach <x> of its road (every neighbor is road, water or the closed camp)`)});\n  if(L.paths.length>=2){let x=0;for(const [c,set] of roadOf)if(set.size>=2&&c!==hq&&!starts.some(s=>id(s.c)===c))x++;if(!x)out.push(")
+layout_validator_levers = {
+"flankBack": 4,
+"flankFrom": 3,
+"flankFrom1": 2,
+"flankFromDoc": 2,
+"flankN": 1,
+"flankNDoc": 3,
+"flankReach": 2,
+"flankSpawn": 15,
+"flankSup": 2,
+"flankTick": 2,
+"gridH": 5,
+"gridMaxRun": 3,
+"gridMinPath": 12,
+"gridMinPath3": 10,
+"gridW": 9,
+"layoutMaxCells": 300,
+"layoutMinReach": 1,
+"mapMaxH": 404,
+"mapMaxPx": 430,
+"mapMaxW": 648,
+"noGoCells": 1,
+"spotBeside": 2
+}
+layout_generator_note = "genLayout(spec) (source: code_only src.genLayout / src.genPaths) draws on the 'raid layout' stream per attempt (rng.json). Samples: spec {seed,np,sites:[{f}]} -> layout; sites f = place along the route 0..1 (spec.sites is optional)."
+ref_crew_lines = {
+"BOMBARD": {
+"chain": "HELD + BOMBARD (+ BLOCK + MEND)",
+"cls": "SAPPER",
+"nm": "BOMBARD hold",
+"tx": "Hold the column with a mended wall and tar, then grenades and mines on the pile."
+},
+"REDIRECT": {
+"chain": "REDIRECT + HELD",
+"cls": "FIXER",
+"nm": "REDIRECT maze",
+"tx": "Gates and lures send units the long way, held at walls on the longer road."
+},
+"SHRED": {
+"chain": "SHRED + ANY",
+"cls": "HACKER",
+"nm": "SHRED swarm",
+"tx": "Strip and expose with a Lance, then everything else deals more."
+},
+"SNIPE": {
+"chain": "PIN + SNIPE (+ BLOCK + MEND)",
+"cls": "GUNNER",
+"nm": "SNIPE kill box",
+"tx": "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file."
+},
+"SUPPORT": {
+"chain": "SUPPORT + REACH",
+"cls": "GUNNER",
+"nm": "SUPPORT nest",
+"tx": "Spotters, beacons and masts push long guns over two paths."
+}
+}
+ref_crew_heats = PackedInt32Array(25, 50, 75, 100)
+ref_crew_budget = {
+"100": 55,
+"25": 14,
+"50": 26,
+"75": 40
+}
+ref_crew_strength = PackedStringArray("weak", "ok", "strong")
+ref_crew_star = {
+"ok": [[1, 1], [2, 1], [3, 2], [3, 2]],
+"strong": [[2, 1], [3, 2], [4, 3], [4, 3]],
+"weak": [[1, 1], [1, 1], [1, 1], [2, 1]]
+}
+weapon_order = PackedStringArray("SMG", "RAIL", "GL", "FLAMER", "NAIL", "CHARGE", "BARRIER", "JAMMER", "DRONES", "LANCE", "PISTOL", "BLADE", "LONG", "SHOTGUN", "MARKS", "COIL", "WIRE", "SLICK", "LANEG", "PULSE", "MORTAR", "CROSS", "BULWARK", "FLAK", "BOUNTYG", "EMP", "WORMP", "GAUSS", "SONIC", "CRYO", "THERM", "TESLA", "PRISM", "POD", "ORBIT")
+device_order = PackedStringArray("BARRICADE", "MINE", "TAR", "SHOCK", "DECOY", "BEACON", "SENTRY", "MAST", "DRONE", "LURE", "GATE")
+mod_order = PackedStringArray("REACH", "SLOW", "ANTIAIR", "ANTIARM", "SHRED", "CHOKE", "SPLASH", "OPENER", "SOLO", "BELT", "HOT")
+trait_order = PackedStringArray("COOLHAND", "POINTMAN", "DEMO", "TWOGUN", "SPOTTER", "WIRED", "OVERCLOCK", "GHOST", "SCAVENGER", "BRAWLER", "STEADY", "TINKER", "MASTER", "LONER", "CROSSFIRE", "STOIC", "INVESTOR", "OPPORTUNIST")
+talent_order = PackedStringArray("REACH", "DMG", "SHOT", "PIERCE", "FORT", "AP", "HEAD", "SIGNAL", "LEARN", "QUICK", "EXEC", "TANK", "SKEET", "STAR", "CROSS", "HOLSTER", "COMBO", "PACK", "BANK", "SCOPE", "OVERRIDE", "RESON", "SHRAPNEL", "CQB", "STATIC", "SWARMTAC", "RANGEFINDER", "VETHANDS", "MENDER", "OVERSEER", "HAGGLE", "TRAINER")
+talent_stack = PackedStringArray("REACH", "DMG", "SHOT")
+synergy_order = PackedStringArray("DEADEYE", "KNOCKBACK", "DEMOLITION", "KILL BOX", "AKIMBO", "UPLINK", "BLACKOUT", "BULLET HOSE", "PHANTOM", "BOUNTY", "BREACHER", "MORTAR", "VOLLEY", "SCRAPPER")
+chain_order = PackedStringArray("HELD + BOMBARD", "BLOCK + MEND", "PIN + SNIPE", "SHRED + ANY", "REDIRECT + HELD", "SUPPORT + REACH", "ECON + COMBO")
+unit_tags = {
+"skeet": ["B", "D"],
+"skeet_tags": ["FLYING", "FAST"],
+"snipe_resist": ["H"],
+"tank": ["H", "R"]
+}
+strike_rank = {
+"B": 3,
+"D": 1,
+"E": 1,
+"F": 0,
+"H": 5,
+"M": 4,
+"R": 4,
+"S": 3,
+"T": 2,
+"W": 3
+}
+class_weapon_syn = {
+"FIXER": "BUILD",
+"GUNNER": "LONG",
+"HACKER": "TECH",
+"SAPPER": "SHORT"
+}
+link_default = {
+"id": "LINK",
+"k": "armor"
+}
+relic_effects = {
+"armorer": {
+"merge_n": 2
+},
+"claymore": {
+"claymore": 1
+},
+"fence": {
+"income": 1
+},
+"longrifle": {
+"shop_weapon": "LONG"
+}
+}
+auction_rule = {
+"p": 0.5,
+"star_other": 2,
+"star_weapon": 1,
+"weapon": "LONG"
+}
+max_traits = 3
+id = &"b_raid_rules"
+proto_id = "raid_rules"

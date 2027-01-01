@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ANTIVIRUS"
+holder = "wheel"
+side = "buff"
+icon = "ANV"
+text = "A virus tick on this wheel deals at most 1."
+ops = {
+"base": [{
+"cap": {
+"lv": "stAntivirus"
+},
+"op": "damage_mod",
+"src": "virus",
+"stage": "virus_tick"
+}]
+}
+levers = PackedStringArray("stAntivirus")
+duration_rule = ""
+init_lever = "stAntivirus"
+init_text = false
+runner_debuff = false
+state_id = "RESISTANT"
+state_holder = "CORP"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_antivirus"
+proto_id = "ANTIVIRUS"

@@ -1,0 +1,4250 @@
+{
+ "note": "Layout format: W,H grid (x right, y down), hq [x,y], paths [{cells:[[x,y],...]}] each ending at the HQ, sites = claimed-site cells on a path (defense slots), noBuild cells, spur. validator_rules are the error templates of validateLayout (a layout is legal when none fires); source: code_only AM.validateLayout. Order = LAYOUT_ORDER.",
+ "validator_rules": [
+  "the grid size must be whole numbers, at least 3 x 3",
+  "the grid has <x> cells (more than layoutMaxCells <x>)",
+  "the HQ cell is missing or outside the grid",
+  "the layout has no paths",
+  "<x> paths (at most <x>)",
+  "a no-build cell is outside the grid: <x>",
+  "+PATH_LET[i];const cs=p.cells;if(!Array.isArray(cs)||cs.length<2){out.push(`<x> has fewer than 2 cells`);return}\n    let bad=false;cs.forEach((c,k)=>{if(!inG(c)){out.push(`<x> leaves the grid at step <x>: <x>`);bad=true}});if(bad)return;\n    const seen=new Set();cs.forEach((c,k)=>{if(k>0){const d=Math.abs(c[0]-cs[k-1][0])+Math.abs(c[1]-cs[k-1][1]);if(d!==1)out.push(`<x> steps ${d===2&&Math.abs(c[0]-cs[k-1][0])===1?",
+  "} from <x> to <x>`)}\n      if(seen.has(id(c)))out.push(`<x> visits <x> twice (a loop)`);seen.add(id(c));if(!roadOf.has(id(c)))roadOf.set(id(c),new Set());roadOf.get(id(c)).add(i)});\n    const last=cs[cs.length-1];if(id(last)!==hq)out.push(`<x> ends at <x>, not at the HQ <x>`);if(cs.slice(0,-1).some(c=>id(c)===hq))out.push(`<x> passes through the HQ before its end`);\n    starts.push({i,c:cs[0],key:cs.map(id).join(",
+  ")});\n    const cheb=Math.max(Math.abs(cs[0][0]-L.hq[0]),Math.abs(cs[0][1]-L.hq[1]));if(cheb<=lv.campGap)out.push(`<x> enters at <x>, only <x> cell${cheb===1?",
+  "} from the HQ (the closed camp is <x>)`)});\n  for(let a=0;a<starts.length;a++)for(let b=a+1;b<starts.length;b++)if(starts[a].key===starts[b].key)out.push(`paths <x> and <x> are the same path`);\n  for(const s of starts){const o=roadOf.get(id(s.c));if(o){for(const q of o)if(q!==s.i){const other=L.paths[q].cells;const at=other.findIndex(c=>id(c)===id(s.c));if(at>0)out.push(`the entry of path <x> (<x>) lies on the way of path <x> (step <x>): units would spawn on a road another path uses`)}}}\n  for(const c of noB)if(roadOf.has(c))out.push(`<x> is both road and no-build`);\n  const sids=new Set();(L.sites||[]).forEach((c,k)=>{if(!inG(c)){out.push(`site cell <x> is outside the grid`);return}const k2=id(c);if(!roadOf.has(k2))out.push(`site cell <x> is not on a road`);else if(k2===hq)out.push(`site cell <x> is the HQ`);else if(starts.some(s=>id(s.c)===k2))out.push(`site cell <x> is an entry cell`);if(sids.has(k2))out.push(`site cell <x> is listed twice`);sids.add(k2)});\n  /* every path needs at least one legal operative cell within the shortest weapon reach of one of its road cells, outside the entrance camp */\n  const campOf=cell=>starts.some(s=>Math.max(Math.abs(s.c[0]-cell%W),Math.abs(s.c[1]-Math.floor(cell/W)))<=lv.campGap);\n  L.paths.forEach((p,i)=>{if(!p.cells||p.cells.some(c=>!inG(c)))return;let ok=false;for(let k=1;k<p.cells.length-1&&!ok;k++){const r=p.cells[k];for(let dy=-lv.layoutMinReach;dy<=lv.layoutMinReach&&!ok;dy++)for(let dx=-lv.layoutMinReach;dx<=lv.layoutMinReach&&!ok;dx++){const x=r[0]+dx,y=r[1]+dy;if(x<0||y<0||x>=W||y>=H)continue;const c=y*W+x;if(roadOf.has(c)||noB.has(c)||c===hq||campOf(c))continue;ok=true}}\n    if(!ok)out.push(`path <x> has no legal operative cell within reach <x> of its road (every neighbor is road, water or the closed camp)`)});\n  if(L.paths.length>=2){let x=0;for(const [c,set] of roadOf)if(set.size>=2&&c!==hq&&!starts.some(s=>id(s.c)===c))x++;if(!x)out.push("
+ ],
+ "validator_levers": {
+  "flankBack": 4,
+  "flankFrom": 3,
+  "flankFrom1": 2,
+  "flankFromDoc": 2,
+  "flankN": 1,
+  "flankNDoc": 3,
+  "flankReach": 2,
+  "flankSpawn": 15,
+  "flankSup": 2,
+  "flankTick": 2,
+  "gridH": 5,
+  "gridMaxRun": 3,
+  "gridMinPath": 12,
+  "gridMinPath3": 10,
+  "gridW": 9,
+  "layoutMaxCells": 300,
+  "layoutMinReach": 1,
+  "mapMaxH": 404,
+  "mapMaxPx": 430,
+  "mapMaxW": 648,
+  "noGoCells": 1,
+  "spotBeside": 2
+ },
+ "order": [
+  "avenue",
+  "parallel",
+  "tjunction",
+  "cross4",
+  "ring",
+  "corner",
+  "winding",
+  "rush",
+  "fan",
+  "split",
+  "downtown",
+  "bridge",
+  "tall",
+  "wide",
+  "spur",
+  "siege"
+ ],
+ "layouts": [
+  {
+   "H": 5,
+   "W": 9,
+   "hq": [
+    8,
+    2
+   ],
+   "id": "avenue",
+   "name": "Straight avenue",
+   "noBuild": [],
+   "note": "one path, one straight street: the plain case",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     3,
+     2
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 5,
+   "W": 9,
+   "hq": [
+    8,
+    2
+   ],
+   "id": "parallel",
+   "name": "Parallel streets",
+   "noBuild": [],
+   "note": "two streets side by side that never cross; they meet only at the HQ",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       8,
+       1
+      ],
+      [
+       8,
+       2
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       8,
+       2
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     6,
+     1
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 7,
+   "W": 9,
+   "hq": [
+    8,
+    3
+   ],
+   "id": "tjunction",
+   "name": "T junction",
+   "noBuild": [],
+   "note": "a stem from the south meets a main street and they share the last stretch",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       4,
+       6
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 9,
+   "W": 9,
+   "hq": [
+    8,
+    4
+   ],
+   "id": "cross4",
+   "name": "Four-way crossing",
+   "noBuild": [],
+   "note": "a street crosses another in the middle of the map, a third joins from the south",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       8,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       4,
+       8
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       8,
+       4
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 9,
+   "W": 9,
+   "hq": [
+    4,
+    4
+   ],
+   "id": "ring",
+   "name": "Ring road",
+   "noBuild": [],
+   "note": "the HQ sits in the center, a ring road around it, three entries on three edges, two spokes; the ring is two-way",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       7,
+       5
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       4,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       4,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       4,
+       8
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       4
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     1,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 7,
+   "W": 9,
+   "hq": [
+    8,
+    6
+   ],
+   "id": "corner",
+   "name": "Corner L",
+   "noBuild": [],
+   "note": "the HQ in a corner, one long L-shaped approach along two edges",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       7,
+       0
+      ],
+      [
+       8,
+       0
+      ],
+      [
+       8,
+       1
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       8,
+       6
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     4,
+     0
+    ],
+    [
+     8,
+     3
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 7,
+   "W": 9,
+   "hq": [
+    8,
+    6
+   ],
+   "id": "winding",
+   "name": "Winding street",
+   "noBuild": [],
+   "note": "one long serpentine street, more than twice the width of the map",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       7,
+       0
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       8,
+       6
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 5,
+   "W": 9,
+   "hq": [
+    8,
+    2
+   ],
+   "id": "rush",
+   "name": "Short rush",
+   "noBuild": [],
+   "note": "the entry is only four cells from the HQ: little time, little road",
+   "paths": [
+    {
+     "cells": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     4,
+     1
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 7,
+   "W": 11,
+   "hq": [
+    10,
+    3
+   ],
+   "id": "fan",
+   "name": "Fan",
+   "noBuild": [],
+   "note": "three entries merge into one final stretch",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       10,
+       3
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       10,
+       3
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       6
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       10,
+       3
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     8,
+     3
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 9,
+   "W": 11,
+   "hq": [
+    8,
+    4
+   ],
+   "id": "split",
+   "name": "Split",
+   "noBuild": [],
+   "note": "one entry splits into two approaches that reach the HQ from opposite sides",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       8,
+       1
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       8,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       8,
+       7
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       8,
+       4
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     1,
+     4
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 9,
+   "W": 11,
+   "hq": [
+    10,
+    4
+   ],
+   "id": "downtown",
+   "name": "Dense downtown",
+   "noBuild": [],
+   "note": "four paths over a street grid, many crossings",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       10,
+       2
+      ],
+      [
+       10,
+       3
+      ],
+      [
+       10,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       6
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       9,
+       6
+      ],
+      [
+       10,
+       6
+      ],
+      [
+       10,
+       5
+      ],
+      [
+       10,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       10,
+       4
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       7,
+       8
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       7,
+       5
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       10,
+       4
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 7,
+   "W": 11,
+   "hq": [
+    10,
+    3
+   ],
+   "id": "bridge",
+   "name": "Bridge chokepoint",
+   "noBuild": [
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "note": "every path crosses one bridge cell; water on both sides is no-build",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       10,
+       3
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       5
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       10,
+       3
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     2,
+     1
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     8,
+     3
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 9,
+   "W": 5,
+   "hq": [
+    2,
+    8
+   ],
+   "id": "tall",
+   "name": "Tall and narrow",
+   "noBuild": [],
+   "note": "a 5 x 9 map: two streets merging near the HQ at the bottom",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       8
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       4,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       8
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     0,
+     2
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 4,
+   "W": 13,
+   "hq": [
+    12,
+    2
+   ],
+   "id": "wide",
+   "name": "Wide and flat",
+   "noBuild": [],
+   "note": "a 13 x 4 map: two long streets, little room between them",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       10,
+       2
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       12,
+       2
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       10,
+       2
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       12,
+       2
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     3,
+     0
+    ],
+    [
+     10,
+     2
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  },
+  {
+   "H": 5,
+   "W": 9,
+   "hq": [
+    8,
+    2
+   ],
+   "id": "spur",
+   "name": "Dead-end spur",
+   "noBuild": [],
+   "note": "a straight avenue with side-street stubs units never use",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       2
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     3,
+     2
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "spur": [
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "validator_errors": []
+  },
+  {
+   "H": 9,
+   "W": 11,
+   "hq": [
+    9,
+    6
+   ],
+   "id": "siege",
+   "name": "Four-entry siege",
+   "noBuild": [],
+   "note": "four entries from two edges (west and north) closing on one HQ",
+   "paths": [
+    {
+     "cells": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       9,
+       6
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       0,
+       6
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       9,
+       6
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       7,
+       5
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       9,
+       6
+      ]
+     ]
+    },
+    {
+     "cells": [
+      [
+       7,
+       0
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       7,
+       5
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       6
+      ],
+      [
+       9,
+       6
+      ]
+     ]
+    }
+   ],
+   "sites": [
+    [
+     5,
+     4
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "spur": [],
+   "validator_errors": []
+  }
+ ],
+ "generator": {
+  "note": "genLayout(spec) (source: code_only src.genLayout / src.genPaths) draws on the 'raid layout' stream per attempt (rng.json). Samples: spec {seed,np,sites:[{f}]} -> layout; sites f = place along the route 0..1 (spec.sites is optional).",
+  "samples": [
+   {
+    "spec": {
+     "seed": 1,
+     "np": 1,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       4,
+       2
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       1
+      ]
+     ],
+     "used": 0
+    }
+   },
+   {
+    "spec": {
+     "seed": 2,
+     "np": 1,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       2,
+       2
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 0
+    }
+   },
+   {
+    "spec": {
+     "seed": 3,
+     "np": 1,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       3,
+       3
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       7,
+       1
+      ]
+     ],
+     "used": 0
+    }
+   },
+   {
+    "spec": {
+     "seed": 4,
+     "np": 1,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         4
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         0
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       1,
+       0
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       6,
+       2
+      ]
+     ],
+     "used": 0
+    }
+   },
+   {
+    "spec": {
+     "seed": 1,
+     "np": 2,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       2,
+       2
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 4
+    }
+   },
+   {
+    "spec": {
+     "seed": 2,
+     "np": 2,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         0
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       3,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 5
+    }
+   },
+   {
+    "spec": {
+     "seed": 3,
+     "np": 2,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       2,
+       1
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 1
+    }
+   },
+   {
+    "spec": {
+     "seed": 4,
+     "np": 2,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 1
+    }
+   },
+   {
+    "spec": {
+     "seed": 1,
+     "np": 3,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         0
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         4,
+         4
+        ],
+        [
+         5,
+         4
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       2,
+       1
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 63
+    }
+   },
+   {
+    "spec": {
+     "seed": 2,
+     "np": 3,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       2,
+       2
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       7,
+       3
+      ]
+     ],
+     "used": 19
+    }
+   },
+   {
+    "spec": {
+     "seed": 3,
+     "np": 3,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         5,
+         4
+        ],
+        [
+         6,
+         4
+        ],
+        [
+         7,
+         4
+        ],
+        [
+         7,
+         3
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         4,
+         4
+        ],
+        [
+         5,
+         4
+        ],
+        [
+         6,
+         4
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       3,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       6,
+       2
+      ]
+     ],
+     "used": 65
+    }
+   },
+   {
+    "spec": {
+     "seed": 4,
+     "np": 3,
+     "sites": [
+      {
+       "f": 0.3
+      },
+      {
+       "f": 0.6
+      },
+      {
+       "f": 0.85
+      }
+     ]
+    },
+    "layout": {
+     "H": 5,
+     "W": 9,
+     "hq": [
+      8,
+      2
+     ],
+     "id": "generated",
+     "name": "Generated",
+     "note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+     "paths": [
+      {
+       "cells": [
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         4
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         0
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         0
+        ],
+        [
+         5,
+         0
+        ],
+        [
+         6,
+         0
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      }
+     ],
+     "sites": [
+      [
+       3,
+       4
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       7,
+       1
+      ]
+     ],
+     "used": 40
+    }
+   }
+  ]
+ }
+}

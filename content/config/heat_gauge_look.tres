@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-size = Vector2(240, 44)
+size = Vector2(208, 44)
 pad = Vector2(7, 5)
 scale_max = 1.3
 caption_px = 10
-number_px = 28
+number_px = 24
 band_px = 14
 max_px = 10
 number_share = 0.19

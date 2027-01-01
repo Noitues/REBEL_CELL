@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Barricade"
+abbr = "BAR"
+color = "#ff9f43"
+cost_lever = "dcBarricade"
+hp_lever = "devBarHp"
+job = "stops the column"
+rar = 1
+text = "Goes on a ROAD cell more than 0 cells past the front (other devices: 2). Blocks it (6 hp): ground units of EVERY path through that cell cannot pass until the smashes chew through it, so one on a crossing holds two paths (and both smash it). An operator within 1 cell of it gets +1 armor against suppression. Its hp is kept between rounds. Drones fly over."
+roles = PackedStringArray("BLOCK")
+signature_for_classes = PackedStringArray("FIXER")
+ops = {
+"base": [{
+"n": {
+"lv": "devBarHp"
+},
+"op": "rule_mod",
+"rule": "r_dev_wall"
+}, {
+"n": {
+"lv": "barArmor"
+},
+"op": "rule_mod",
+"rule": "r_dev_cover_armor"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "FIXER"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray("HELD")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_barricade"
+proto_id = "BARRICADE"

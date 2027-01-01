@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PURGE DAEMON [counters: MARK]"
+layout = "RELAY:2,NODE:4,TURRET:2,ICE:1,CACHE:1,FIREWALL:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 1,
+"ICE": 1,
+"NODE": 4,
+"RELAY": 2,
+"TURRET": 2
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = "ptr"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("MARK")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "MARK"
+how = ""
+how_to_beat = [{
+"answers": ["SCRAMBLE", "DISARM", "OVERLOAD"],
+"build": "MARK",
+"weak": "Marks are cleared by a PURGE DAEMON; slow if the marks are not cashed."
+}]
+wst = PackedStringArray()
+rule = "PURGE (standing): while a corp RELAY stands that is not scrambled or disarmed, every MARK on the wheel is cleared at END TURN. Kill the RELAYs (extra integrity, marked), SCRAMBLE or DISARM them, or cash your marks the turn you place them."
+cnt = {
+"k": "purge",
+"type": "RELAY",
+"x": 4
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_purge"
+proto_id = "purge"

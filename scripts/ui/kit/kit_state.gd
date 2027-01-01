@@ -2,21 +2,20 @@ class_name KitState
 extends RefCounted
 ## ART_BIBLE v1 §6 (kept by v2, §2.10): the six states every kit component defines, in one
 ## place. A component asks `of(control)` which state it is in and draws its marks with
-## `draw_frame` (focus brackets, the disabled lock, the refused HARM outline and no-entry
+## `draw_frame` (the refused HARM outline and no-entry
 ## mark); hover lifts it by `lift` and glows by `glow`. Tests (and a lab) force a state with
 ## `force`. Theme-styled native Buttons get hover / pressed / focus from UiTheme; their
 ## refused flash is `RefusalMark.flash`. View only; no game state.
-## ART-0 F: ported from art-pass (W2) onto main's kit; the stickers keep their own lime halo
-## for focus (v2 §2.10), the other components draw the brackets.
+## ART-0 F: ported from art-pass (W2) onto main's kit; the stickers show focus by their own
+## peel-back curl (A-217), the other components draw the brackets.
 
 const IDLE := &"idle"
 const HOVER := &"hover"
-const FOCUS := &"focus"
 const PRESSED := &"pressed"
 const DISABLED := &"disabled"
 const REFUSED := &"refused"
 ## The §6 states in the bible's order.
-const ALL: Array[StringName] = [IDLE, HOVER, FOCUS, PRESSED, DISABLED, REFUSED]
+const ALL: Array[StringName] = [IDLE, HOVER, PRESSED, DISABLED, REFUSED]
 
 ## Meta keys on the control: a forced state (lab, tests), the refusal's end (msec), the
 ## pointer over it, a press held on it.
@@ -39,13 +38,12 @@ const FLASH_FILL_SHARE := 0.35
 const OUTLINE_FADE := 0.5
 ## Milliseconds in a second (the refusal's clock).
 const MSEC := 1000.0
-## The disabled lock badge's radius (px) and the lock drawn in it, as shares of the radius.
-const BADGE_R := 7.0
-const LOCK_BODY_W := 0.9
-const LOCK_BODY_H := 0.7
-const SHACKLE_R := 0.36
-const SHACKLE_W := 1.5
-const SHACKLE_SEGMENTS := 8
+## The paper strip that says why something is locked: its letters (px at 1280 x 720, 21 at 1080), the paper round them, how far it is tucked under
+## the sticker, and how much it leans (px from end to end).
+const REASON_PX := 14
+const REASON_PAD := Vector2(7.0, 3.0)
+const REASON_TUCK := 1.0
+const REASON_LEAN := 2.0
 ## Arc segments of the drawn marks.
 const MARK_SEGMENTS := 20
 
@@ -54,8 +52,6 @@ const MARK_SEGMENTS := 20
 static func track(c: Control) -> void:
 	c.mouse_entered.connect(KitState._set_meta_redraw.bind(c, META_HOVER, true))
 	c.mouse_exited.connect(KitState._left.bind(c))
-	c.focus_entered.connect(c.queue_redraw)
-	c.focus_exited.connect(KitState._set_meta_redraw.bind(c, META_PRESS, false))
 	if c is BaseButton:
 		(c as BaseButton).button_down.connect(KitState.set_pressed.bind(c, true))
 		(c as BaseButton).button_up.connect(KitState.set_pressed.bind(c, false))
@@ -148,8 +144,6 @@ static func of(c: Control) -> StringName:
 		pressing = pressing or (c as BaseButton).is_pressed() and not (c as BaseButton).toggle_mode
 	if pressing:
 		return PRESSED
-	if c.has_focus():
-		return FOCUS
 	var hovering := bool(c.get_meta(META_HOVER, false))
 	if c is BaseButton:
 		hovering = hovering or (c as BaseButton).is_hovered()
@@ -189,22 +183,15 @@ static func edge_color(state: StringName, edge: Color = Palette.TERMINAL_EDGE) -
 			return Palette.DISABLED
 		REFUSED:
 			return Palette.HARM
-		HOVER, FOCUS:
+		HOVER:
 			return edge.lightened(UiTheme.FILL_SHIFT)
 	return edge
 
 
-## Draws the state marks over a component's face `rect` (local): focus brackets (unless
-## `brackets` is off: a sticker shows focus by its own halo, v2 §2.10), the disabled lock
-## badge, the refused HARM outline and no-entry mark. The component draws its own face
+## Draws the state marks over a component's face `rect` (local): the refused HARM outline and no-entry mark. The component draws its own face
 ## first (lifted by `lift(state)`).
-static func draw_frame(c: Control, rect: Rect2, state: StringName, brackets: bool = true) -> void:
+static func draw_frame(c: Control, rect: Rect2, state: StringName) -> void:
 	match state:
-		FOCUS:
-			if brackets:
-				StyleBoxBrackets.draw_on(c, rect)
-		DISABLED:
-			draw_lock_badge(c, Vector2(rect.end.x, rect.position.y))
 		REFUSED:
 			var k := refused_progress(c) if c.has_meta(META_REFUSED) and not c.has_meta(META_FORCED) else 0.0
 			var flashing := Motion.live(REFUSED_MOTION)
@@ -223,17 +210,23 @@ static func draw_no_entry(ci: CanvasItem, at: Vector2, r: float) -> void:
 	ci.draw_line(at - Vector2(r * MARK_BAR, 0.0), at + Vector2(r * MARK_BAR, 0.0), Palette.HARM, MARK_STROKE)
 
 
-## A lock in a dark badge centred on `at` (§6 Disabled: the lock or reason; the reason goes in
-## the tooltip). It hangs half outside the corner, so it adds nothing to the control's size.
-static func draw_lock_badge(ci: CanvasItem, at: Vector2, r: float = BADGE_R) -> void:
-	ci.draw_circle(at, r + 1.0, Palette.DISABLED)
-	ci.draw_circle(at, r, Palette.DESK_DARK)
-	var bw := r * LOCK_BODY_W
-	var bh := r * LOCK_BODY_H
-	var body := Rect2(at + Vector2(-bw * 0.5, -bh * 0.15), Vector2(bw, bh))
-	ci.draw_rect(body, Palette.TEXT_MID)
-	var sc := Vector2(at.x, body.position.y)
-	ci.draw_arc(sc, r * SHACKLE_R, PI, TAU, SHACKLE_SEGMENTS, Palette.TEXT_MID, SHACKLE_W, true)
+## Where the strip with the reason `why` lies under a sticker whose die-cut is `body`.
+static func reason_rect(body: Rect2, why: String) -> Rect2:
+	var px := UiTheme.font_px(REASON_PX)
+	var f := Palette.paper_bold()
+	var s := Vector2(f.get_string_size(why, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, f.get_height(px)) + REASON_PAD * 2.0
+	return Rect2(Vector2(body.get_center().x - s.x * 0.5, body.end.y - REASON_TUCK), s)
+
+
+## Why it is locked, on a paper strip under the sticker `body` (ONE HAND: no lock, no circle). It adds nothing to the control's size.
+static func draw_reason(ci: CanvasItem, body: Rect2, why: String) -> void:
+	if why == "":
+		return
+	var r := reason_rect(body, why)
+	ci.draw_colored_polygon(PackedVector2Array([r.position + Vector2(0.0, REASON_LEAN), r.position + Vector2(r.size.x, 0.0), r.end, r.end + Vector2(-r.size.x, REASON_LEAN)]), Palette.PAPER)
+	var px := UiTheme.font_px(REASON_PX)
+	var f := Palette.paper_bold()
+	ci.draw_string(f, r.position + REASON_PAD + Vector2(0.0, f.get_ascent(px) + REASON_LEAN * 0.5), why, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.PAPER_TYPE_INK)
 
 
 ## The node that shows a forced state on a native control (force_native).
@@ -241,8 +234,8 @@ const FORCED_NODE := "ForcedState"
 
 
 ## Shows `state` on a theme-styled native control `c` (tests, a lab): its normal box becomes
-## the state's box (hover, pressed), disabled sets the flag, focus and refused draw their
-## marks over it. IDLE clears it.
+## the state's box (hover, pressed), disabled sets the flag, refused draws its
+## mark over it. IDLE clears it.
 static func force_native(c: Control, state: StringName) -> void:
 	for key in [&"normal", &"hover"]:
 		c.remove_theme_stylebox_override(key)
@@ -266,7 +259,7 @@ static func force_native(c: Control, state: StringName) -> void:
 			if c is Button:
 				var col := c.get_theme_color(&"font_hover_color" if state == HOVER else &"font_pressed_color")
 				c.add_theme_color_override(&"font_color", col)
-		FOCUS, REFUSED, DISABLED:
+		REFUSED, DISABLED:
 			var mark := _ForcedMark.new()
 			mark.name = FORCED_NODE
 			mark.state = state
@@ -277,7 +270,7 @@ static func force_native(c: Control, state: StringName) -> void:
 
 ## Draws a forced focus / refused / disabled frame over a native control (force_native).
 class _ForcedMark extends Control:
-	var state: StringName = FOCUS
+	var state: StringName = IDLE
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE

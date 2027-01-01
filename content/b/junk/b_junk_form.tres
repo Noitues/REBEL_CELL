@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FORM"
+cost = 0
+text = "INFORMED CONSENT fight only. Paperwork: does nothing, cannot be played. It is exhausted (gone for the fight) when you end a turn holding it. SWEEP, DEFRAG and RECYCLE turn it into value."
+why = "FORM: paperwork, cannot be played. It is exhausted at END TURN. SWEEP, DEFRAG and RECYCLE clear it."
+lever_burn_hp = ""
+levers = ""
+playable_junk = false
+exhaust_rank = -1
+removed_1130 = false
+removed_note = ""
+ops = {
+"base": [{
+"on": "end.clean",
+"op": "trigger",
+"then": [{
+"all": false,
+"n": 1,
+"op": "junk_exhaust"
+}]
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("JUNK", "UNPLAYABLE")
+card_target = "NONE"
+lifetime = "FIGHT"
+origin = "CORP"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MOVE_CARD"
+}
+id = &"b_junk_form"
+proto_id = "FORM"

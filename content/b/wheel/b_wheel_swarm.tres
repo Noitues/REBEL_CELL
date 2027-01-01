@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SWARM"
+layout = "SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"NODE": 4,
+"RELAY": 1,
+"SPAWNER": 4,
+"TURRET": 1
+}
+plan_id = "swarm"
+plan_steps = PackedStringArray("rt", "ch", "sh", "st1", "dc")
+wall_rule = ""
+wall_param = 0
+seal_rule = "weak"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = ""
+how = ""
+how_to_beat = []
+wst = PackedStringArray()
+rule = "[BROOD|Brood]: every 2nd END TURN from turn 4 (none before) the corp spawns after the pointers: every corp segment gets +(0.75 x the number of corp SPAWNERs, rounded down) integrity (take SPAWNERs to slow it). The brood adds at most +2 per SPAWNER the wheel started with over the whole fight. Its plan ends each cycle by dumping DEAD CODE into your draw pile (junk that does nothing: SWEEP, DEFRAG and RECYCLE exhaust it)."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = true
+id = &"b_wheel_swarm"
+proto_id = "swarm"

@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REACTOR"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "uncommon"
+kind = "ENERGY"
+exhaust = true
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("ENERGY")
+builds_v18 = PackedStringArray("ENERGY")
+price_credits = 12
+text_base = "+3 energy now and JAMMED HAND 1 (you draw 1 fewer payload next turn). [EXHAUST|Exhaust]. Partners: SURGE, DISCHARGE, ANTIBODY."
+text_up1 = "+4 energy now and JAMMED HAND 1 (you draw 1 fewer payload next turn). [EXHAUST|Exhaust]. Partners: SURGE, DISCHARGE, ANTIBODY."
+text_up2 = "+4 energy now and JAMMED HAND 1 (you draw 1 fewer payload next turn). [EXHAUST|Exhaust]. Partners: SURGE, DISCHARGE, ANTIBODY. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "b18React"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "b18React"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "b18React"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "status",
+"sel": "runner",
+"st": "JAMMED"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "GAIN"
+}
+id = &"b_card_reactor"
+proto_id = "REACTOR"

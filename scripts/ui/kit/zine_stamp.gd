@@ -61,13 +61,11 @@ func _init(p_text: String = "SEND IT", p_color: Color = Palette.CELL_PINK, p_hin
 	hint = p_hint
 	custom_minimum_size = MIN_SIZE
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	# Draws its own hover/focus glow; no theme box around the sticker.
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	mouse_entered.connect(func() -> void: _hot = true; queue_redraw())
 	mouse_exited.connect(func() -> void: _hot = false; queue_redraw())
-	focus_entered.connect(func() -> void: _hot = true; queue_redraw())
-	focus_exited.connect(func() -> void: _hot = false; queue_redraw())
 	KitState.track(self)  # ART-0 F (art pass W2, §6): the six states
 
 
@@ -128,4 +126,4 @@ func _draw() -> void:
 		HighContrast.draw_text(self, Palette.mono(), c + Vector2(-r + WORD_INSET, HINT_BASELINE), hint, HORIZONTAL_ALIGNMENT_CENTER, r * 2 - WORD_BOX_INSET, roundi(HINT_SIZE * Settings.text_scale), col)
 	# ART-0 F (§6): the disabled lock and the refused mark; focus is the stamp's own lime
 	# halo (a sticker's focus, v2 §2.10), never brackets.
-	KitState.draw_frame(self, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), st, false)
+	KitState.draw_frame(self, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), st)

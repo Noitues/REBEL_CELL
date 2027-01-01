@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "BUSY"
+title = "BUSY HANDS"
+needs = "scout cutting a trap + any other trap"
+text = "Within {r} of the other trap the scout is out[, and those beside it are stuck {n}]."
+hint = "While the scout cuts one trap, spring another beside it."
+by = Array[String](["JAM", "FOAM", "FIRE", "DARK", "ORDERS"])
+with = Array[String]([])
+family = "GLUE"
+state = "CUTTING"
+effect = "OUT"
+n = PackedInt32Array(0, 1, 2, 2)
+r = PackedInt32Array(1, 2, 3, 3)
+x = PackedInt32Array()
+b = PackedInt32Array()

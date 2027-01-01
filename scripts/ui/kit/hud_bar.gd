@@ -77,9 +77,30 @@ var theme_chip: ThemeChip
 var loadout_button: Button
 ## One DAEMONS icon (stacked sigils + count) that opens the Daemon tray.
 var daemon_button: Button
+## The place of the panels' tabs (empty: none over this screen), the gap in the row for it, and what stands right of it.
+var _tabs := Rect2()
+var _sheet: Control = null
+var _gap: Control
+var _right: HBoxContainer
 var daemon_ids: Array[StringName] = []
 var _number: String = ""
 var _title: String = ""
+
+
+## CO2-b2: the bar's buttons wear the kit's display face (they showed the engine's default font).
+static func _bar_font(b: Button) -> void:
+	b.add_theme_font_override("font", Palette.display())
+	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+
+
+## DOCK3: the width kept free at the bar's right end for the index-tab dock (`NbTabSlide.dock_reserve()`); 0 = none.
+var dock_reserve: float = 0.0:
+	set(v):
+		dock_reserve = maxf(v, 0.0)
+		if _dock_gap != null:
+			_dock_gap.custom_minimum_size.x = dock_reserve
+			_dock_gap.visible = dock_reserve > 0.0
+var _dock_gap: Control = null
 
 
 func _init() -> void:
@@ -100,9 +121,11 @@ func _init() -> void:
 	row.add_theme_constant_override("separation", ROW_SEPARATION_PX)
 	add_child(row)
 	menu_button = Button.new()
+	menu_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	menu_button.name = "MenuButton"
-	menu_button.text = tr("MENU")
-	menu_button.tooltip_text = UiTip.fold(tr("Pause: options, codex, save and quit."))
+	menu_button.text = "MENU"
+	UiTip.note(menu_button, UiTip.fold("Pause: options, codex, save and quit."))
+	_bar_font(menu_button)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
 	row.add_child(menu_button)
@@ -120,22 +143,35 @@ func _init() -> void:
 	stats = HudStats.new()
 	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(stats)
+	# The three tabs of the panels hang here (make_way): the row keeps their place free.
+	_gap = Control.new()
+	_gap.name = "PanelTabsGap"
+	_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gap.visible = false
+	row.add_child(_gap)
+	_right = HBoxContainer.new()
+	_right.name = "RightOfTabs"
+	_right.alignment = BoxContainer.ALIGNMENT_END
+	_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_right)
 	theme_chip = ThemeChip.new()
-	row.add_child(theme_chip)
+	_right.add_child(theme_chip)
 	# H24 S4: the bar shows its words as given, translated once here.
-	TextDb.shown_as_given(self)
 	loadout_button = Button.new()
+	loadout_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	loadout_button.name = "ViewLoadout"
-	loadout_button.text = tr("VIEW LOADOUT")
-	loadout_button.tooltip_text = UiTip.fold(tr("The operative's deck and spinner (hub core and inner ring included)."))
+	loadout_button.text = "VIEW LOADOUT"
+	UiTip.note(loadout_button, UiTip.fold("The operative's deck and spinner (hub core and inner ring included."))
+	_bar_font(loadout_button)
 	loadout_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	loadout_button.pressed.connect(func() -> void: loadout_pressed.emit())
 	loadout_button.visible = false
 	row.add_child(loadout_button)
 	daemon_button = Button.new()
+	daemon_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	daemon_button.name = "Daemons"
 	daemon_button.flat = true
-	daemon_button.tooltip_text = UiTip.fold(tr("The installed Daemons. Opens the tray: each sigil shows what its Daemon does."))
+	UiTip.note(daemon_button, UiTip.fold("The installed Daemons. Opens the tray: each sigil shows what its Daemon does."))
 	daemon_button.custom_minimum_size = DAEMON_BUTTON_SIZE
 	daemon_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	daemon_button.draw.connect(_draw_daemon_icon)
@@ -147,21 +183,61 @@ func _init() -> void:
 	label = Label.new()
 	label.visible = false
 	row.add_child(label)
+	# DOCK3: the bar's right end stays free for the index-tab dock when the host sets `dock_reserve` (0 = no dock: the bar is as before).
+	_dock_gap = Control.new()
+	_dock_gap.name = "DockGap"
+	_dock_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dock_gap.visible = false
+	row.add_child(_dock_gap)
 	MotionSkip.register_passive(self)  # ANIM-R6 D7: a landing pop ends with any press that ends a motion
 
 
 ## MotionSkip (ANIM-R6 D7): DAEMONS or VIEW LOADOUT pops for a landing.
 func motion_running() -> bool:
-	for b in [daemon_button, loadout_button]:
-		if b != null and Motion.held(b, ^"scale"):
+	for b in [daemon_button, loadout_button, _sheet]:
+		if b != null and is_instance_valid(b) and Motion.held(b, ^"scale"):
 			return true
 	return false
 
 
 ## MotionSkip (ANIM-R6 D7): the pops at rest.
 func complete_motion() -> void:
-	for b in [daemon_button, loadout_button]:
-		Motion.settle(b, ^"scale")
+	for b in [daemon_button, loadout_button, _sheet]:
+		if b != null and is_instance_valid(b):
+			Motion.settle(b, ^"scale")
+
+
+## The panels always within reach stand in this bar's row (PanelLook.tabs_at, on a screen as wide as the bar): PAUSE, HQ and CREW do what
+## MENU, VIEW LOADOUT and the Daemons' icon did here, so those three go and the row leaves the place free.
+func make_way(tabs: Rect2, sheet: Control) -> void:
+	_tabs = tabs
+	_sheet = sheet
+	menu_button.visible = false
+	(menu_button.get_parent().get_child(menu_button.get_index() + 1) as Control).visible = false
+	loadout_button.visible = false
+	daemon_button.visible = false
+	_gap.visible = true
+	_gap.custom_minimum_size.x = tabs.size.x
+	resized.connect(_fit_gap)
+	_fit_gap()
+
+
+## The gap begins where the tabs begin: what is right of it is as wide as the screen leaves there.
+func _fit_gap() -> void:
+	_right.custom_minimum_size.x = maxf(0.0, size.x - BAND_MARGIN_PX - ROW_SEPARATION_PX - _tabs.end.x)
+
+
+## Where a picked thing flies to: the CREW tab, behind which the deck and the Daemons are (global; empty without the panels).
+func crew_tab() -> Rect2:
+	if _tabs.size == Vector2.ZERO:
+		return Rect2()
+	var w := _tabs.size.x / 3.0
+	return Rect2(_tabs.position + Vector2(w * 2.0, 0), Vector2(w, _tabs.size.y))
+
+
+## Shows VIEW LOADOUT where a bar still has it (no panels over this screen).
+func show_loadout(on: bool) -> void:
+	loadout_button.visible = on and _tabs.size == Vector2.ZERO
 
 
 ## Names the current screen ("01", "CYBERDECK HQ"; the title translated by the caller); an
@@ -218,7 +294,7 @@ func _sticker(title: String, px: float) -> VerbSticker:
 func set_heat(value: int, maximum: int, marks: Array[int], interactive: bool, tip: String = "") -> void:
 	heat_gauge.visible = true
 	heat_gauge.interactive = interactive
-	heat_gauge.tooltip_text = tip
+	UiTip.note(heat_gauge, tip)
 	heat_gauge.set_heat(value, maximum, marks)
 	title_box.visible = _title != ""
 
@@ -236,7 +312,7 @@ func set_stats(items: Array, captions: Array = []) -> void:
 	stats.captions = captions
 	stats.items = items
 	stats.queue_redraw()
-	label.tooltip_text = label.text
+	UiTip.note(label, label.text)
 
 
 ## Plan 2 WH-02: fills the theme chip with `text` (translated by the caller) and its live
@@ -260,7 +336,10 @@ func land_pulse(kind: String) -> Control:
 			if daemon_button.is_visible_in_tree():
 				Motion.pop(daemon_button, HudStats.LAND_PULSE)
 				return daemon_button
-			return null
+	if _sheet != null and is_instance_valid(_sheet):
+		_sheet.pivot_offset = crew_tab().get_center() - _tabs.position
+		Motion.pop(_sheet, HudStats.LAND_PULSE)
+		return _sheet
 	if loadout_button.is_visible_in_tree():
 		Motion.pop(loadout_button, HudStats.LAND_PULSE)
 		return loadout_button
@@ -271,15 +350,15 @@ func land_pulse(kind: String) -> Control:
 func set_daemons(ids: Array[StringName]) -> void:
 	daemon_ids = ids
 	# W2-A3: the "D 0" badge says what it counts.
-	daemon_button.tooltip_text = UiTip.fold(tr("Daemons installed: %d (the badge). Opens the tray: each sigil shows what its Daemon does.") % ids.size() if not ids.is_empty()
-		else tr("No Daemons installed (D 0: the badge counts them). Opens the tray."))
+	UiTip.note(daemon_button, UiTip.fold("Daemons installed: %d (the badge). Opens the tray: each sigil shows what its Daemon does." % ids.size() if not ids.is_empty()
+		else "No Daemons installed (D 0: the badge counts them). Opens the tray."))
 	daemon_button.visible = true
 	daemon_button.queue_redraw()
 
 
 func _draw_daemon_icon() -> void:
 	var c := daemon_button.size * 0.5 + Vector2(DAEMON_ICON_SHIFT_X, 0)
-	var hot := daemon_button.is_hovered() or daemon_button.has_focus()
+	var hot := daemon_button.is_hovered()
 	if daemon_ids.size() > 1:
 		DaemonSigil.draw_sigil(daemon_button, c + DAEMON_SIGIL2_OFFSET, DAEMON_SIGIL2_SIZE, daemon_ids[1])
 	if daemon_ids.is_empty():
@@ -290,3 +369,9 @@ func _draw_daemon_icon() -> void:
 	var badge := c + BADGE_OFFSET
 	daemon_button.draw_circle(badge, BADGE_RADIUS, Palette.CELL_ACID if hot else Palette.NEON_VIOLET)
 	HighContrast.draw_text(daemon_button, Palette.display(), badge + BADGE_TEXT_OFFSET, str(daemon_ids.size()), HORIZONTAL_ALIGNMENT_CENTER, BADGE_TEXT_WIDTH, 13, Palette.INK)
+
+
+## v1c: VIEW LOADOUT's tooltip in the words of the campaign's rules (a v2 operative has a Waves deck and a tower, no spinner).
+func set_loadout_words(v2: bool) -> void:
+	UiTip.note(loadout_button, UiTip.fold("The operative's Waves deck and tower (refits included)." if v2
+		else "The operative's deck and spinner (hub core and inner ring included)."))

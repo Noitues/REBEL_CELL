@@ -1,0 +1,1047 @@
+[gd_resource type="Resource" script_class="BTalentWheelConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_wheel_config_data.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+wheel_on = true
+offer_n = 3
+sheet_minors = 2
+ring_counts = PackedInt32Array(3, 3, 3)
+ring_offsets = PackedFloat32Array(0, 60, 0)
+minor_max = 2
+chain_max = 3
+chain_talent = "W_CHAIN"
+tags = PackedStringArray("DAMAGE", "SNIPE", "BOMBARD", "SHRED", "SLOW", "BLOCK", "MEND", "SUPPORT", "ECON", "KIT")
+ring_kinds = PackedStringArray("MAJOR", "MINOR", "MINOR")
+major_slots = PackedInt32Array(0, 1, 2)
+minor_slots = PackedInt32Array(3, 4, 5, 6, 7, 8)
+sheet_majors = 1
+w2_talents = {
+"AFTER": {
+"display_name": "AFTERSHOCK",
+"fw_family": "DELAY",
+"fw_hook": {
+"filters": [],
+"scaler": "",
+"trigger": "ON_DETONATE",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 0,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "Your late actions ignore block.",
+"text_raid": ""
+},
+"AP": {
+"display_name": "AP ROUNDS",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "Your sticker hits ignore shields, ADAPT and dampening on corp wedges.",
+"text_raid": "Its hits ignore armor."
+},
+"BADW": {
+"display_name": "BAD WIRING",
+"fw_family": "HAYWIRE",
+"fw_hook": {
+"filters": ["IF_COUNT"],
+"scaler": "",
+"trigger": "ON_APPLY",
+"verb": "SPREAD"
+},
+"fw_n": 0,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.",
+"text_raid": ""
+},
+"BANK": {
+"bench_major": true,
+"display_name": "BANKER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": [],
+"text_netrun": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next sticker free.",
+"text_old": {
+"text_raid": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next Resupply buy cost 2 less."
+},
+"text_raid": "While benched: after any netrun or raid, gain 4 credits."
+},
+"CHAINB": {
+"display_name": "CHAIN BLAST",
+"fw_family": "BLAST",
+"fw_hook": {
+"filters": ["IF_COUNT"],
+"scaler": "",
+"trigger": "ON_TAKE",
+"verb": "DAMAGE"
+},
+"fw_n": 1,
+"fw_n2": 3,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "When an action of yours that reaches 3 or more wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+"text_raid": ""
+},
+"COMBO": {
+"display_name": "CHAIN RUNNER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": ["G_CHAIN"],
+"text_netrun": "After you take a wedge, your next sticker this turn costs 1 less.",
+"text_raid": "After it kills a unit, it acts once more at once."
+},
+"CQB": {
+"class_id": "SAPPER",
+"display_name": "CLOSE QUARTERS",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 2,
+"raid": 2
+},
+"sig_reach": {
+"netrun": 1,
+"raid": 1
+},
+"sig_reach_applies": true,
+"text_netrun": "Your stickers deal +2 to a corp wedge that touches one of your wedges.",
+"text_raid": "+2 damage on hits within 1 cell."
+},
+"CT_CQB": {
+"cross_of": "CQB",
+"display_name": "CROSS-TRAINED: CLOSE QUARTERS",
+"kind": "MAJOR",
+"not_offered_to_class": "SAPPER",
+"text_netrun": "Puts one BLAST in your deck.",
+"text_raid": "Holds CLOSE QUARTERS at half strength: +1 damage on hits within 1 cell."
+},
+"CT_HAGGLE": {
+"cross_of": "HAGGLE",
+"display_name": "CROSS-TRAINED: HAGGLER",
+"kind": "MAJOR",
+"not_offered_to_class": "FIXER",
+"text_netrun": "Puts one DRAIN in your deck.",
+"text_raid": "Holds HAGGLER at half strength: Every weapon, device and mod in the raid shops costs 1 less."
+},
+"CT_OVERSEER": {
+"cross_of": "OVERSEER",
+"display_name": "CROSS-TRAINED: OVERSEER",
+"kind": "MAJOR",
+"not_offered_to_class": "FIXER",
+"text_netrun": "Puts one TURRET MODE in your deck.",
+"text_raid": "Holds OVERSEER at half strength: Devices right next to it work as if a TINKER stood beside them."
+},
+"CT_RANGEFINDER": {
+"cross_of": "RANGEFINDER",
+"display_name": "CROSS-TRAINED: RANGE FINDER",
+"kind": "MAJOR",
+"not_offered_to_class": "GUNNER",
+"text_netrun": "Puts one AIM in your deck.",
+"text_raid": "Holds RANGE FINDER at half strength: Half the long-range damage penalty."
+},
+"CT_SHRAPNEL": {
+"cross_of": "SHRAPNEL",
+"display_name": "CROSS-TRAINED: SHRAPNEL",
+"kind": "MAJOR",
+"not_offered_to_class": "SAPPER",
+"text_netrun": "Puts one DELAY in your deck.",
+"text_raid": "Holds SHRAPNEL at half strength: Its splash and blast damage +1."
+},
+"CT_STATIC": {
+"cross_of": "STATIC",
+"display_name": "CROSS-TRAINED: STATIC BURST",
+"kind": "MAJOR",
+"not_offered_to_class": "HACKER",
+"text_netrun": "Puts one JAM in your deck.",
+"text_raid": "Holds STATIC BURST at half strength: Each unit its jam hits also takes 1 that ignores armor."
+},
+"CT_SWARMTAC": {
+"cross_of": "SWARMTAC",
+"display_name": "CROSS-TRAINED: SWARM TACTICS",
+"kind": "MAJOR",
+"not_offered_to_class": "HACKER",
+"text_netrun": "Puts one MARK in your deck.",
+"text_raid": "Holds SWARM TACTICS at half strength: Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +2)."
+},
+"CT_VETHANDS": {
+"cross_of": "VETHANDS",
+"display_name": "CROSS-TRAINED: VETERAN HANDS",
+"kind": "MAJOR",
+"not_offered_to_class": "GUNNER",
+"text_netrun": "Puts one HOT in your deck.",
+"text_raid": "Holds VETERAN HANDS at half strength: +1 damage a hit per star above 1 of the weapon."
+},
+"CT_W_DEADSHOT": {
+"cross_of": "W_DEADSHOT",
+"display_name": "CROSS-TRAINED: DEADSHOT",
+"kind": "MAJOR",
+"not_offered_to_class": "GUNNER",
+"text_netrun": "Puts one FOLLOW-UP in your deck.",
+"text_raid": "Holds DEADSHOT at half strength: +1 damage at 4 or more nodes; a hit that leaves a unit at 1 or less kills it."
+},
+"CT_W_FOREMAN": {
+"cross_of": "W_FOREMAN",
+"display_name": "CROSS-TRAINED: FOREMAN",
+"kind": "MAJOR",
+"not_offered_to_class": "FIXER",
+"text_netrun": "Puts one REFLECT in your deck.",
+"text_raid": "Holds FOREMAN at half strength: Barricades within 2 of its spot +1 integrity."
+},
+"CT_W_GHOST": {
+"cross_of": "W_GHOST",
+"display_name": "CROSS-TRAINED: GHOST",
+"kind": "MAJOR",
+"not_offered_to_class": "HACKER",
+"text_netrun": "Puts one HAYWIRE in your deck.",
+"text_raid": "Holds GHOST at half strength: Jams +1, and +1 damage to a jammed unit on every hit."
+},
+"CT_W_WRECK": {
+"cross_of": "W_WRECK",
+"display_name": "CROSS-TRAINED: WRECKER",
+"kind": "MAJOR",
+"not_offered_to_class": "SAPPER",
+"text_netrun": "Puts one VIRUS in your deck.",
+"text_raid": "Holds WRECKER at half strength: +1 damage per hit and one more action on tick 1."
+},
+"DEEP": {
+"display_name": "DEEP CUT",
+"fw_family": "DRAIN",
+"fw_hook": {
+"filters": ["IF_LOW"],
+"scaler": "",
+"trigger": "ON_HEAL",
+"verb": "GAIN"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "A heal is +1 on a wedge of yours at half health or less.",
+"text_raid": ""
+},
+"DMG": {
+"display_name": "HOLLOW POINTS",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"text_netrun": "+1 damage to a wedge that already lost integrity this turn.",
+"text_raid": "+1 damage per hit."
+},
+"EXEC": {
+"display_name": "EXECUTIONER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "A sticker hit that leaves a corp wedge at 2 integrity or less takes it. With DEADSHOT: 3 or less.",
+"text_raid": "A hit that leaves a unit at 2 or less kills it. With DEADSHOT: 3 or less."
+},
+"FAR": {
+"display_name": "FAR EDGE",
+"fw_family": "BLAST",
+"fw_hook": {
+"filters": ["IF_SCOPE"],
+"scaler": "",
+"trigger": "ON_HIT",
+"verb": "DAMAGE"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+"text_raid": ""
+},
+"FORT": {
+"display_name": "FORTIFIER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": ["G_FORT"],
+"text_netrun": "GUARD on your beachhead wedge does not wear off at END TURN.",
+"text_raid": "A barricade next to it cannot be broken in round 1."
+},
+"FRESH": {
+"display_name": "FRESH RECRUIT",
+"fw_family": "FOLLOW-UP",
+"fw_hook": {
+"filters": [],
+"scaler": "",
+"trigger": "ON_TAKE",
+"verb": "GAIN"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "A wedge you take comes in with 1 more health.",
+"text_raid": ""
+},
+"HAGGLE": {
+"class_id": "FIXER",
+"display_name": "HAGGLER",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 2,
+"raid": 1
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": false,
+"text_netrun": "Everything this runner buys on the street costs 2 credits less: shops, removals, upgrades.",
+"text_raid": "Every weapon, device and mod in the raid shops costs 1 less."
+},
+"HANDOFF": {
+"display_name": "HANDOFF",
+"fw_family": "MARK",
+"fw_hook": {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "",
+"trigger": "ON_TAKE",
+"verb": "MOVE"
+},
+"fw_n": 0,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+"text_raid": ""
+},
+"HEAD": {
+"display_name": "HEADHUNTER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "The first wedge you take in each fight pays 3 credits.",
+"text_raid": "Its first kill each round pays 2 credits."
+},
+"HOLSTER": {
+"display_name": "SECOND HOLSTER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "One sticker you choose always starts in your opening hand.",
+"text_raid": "Holds one more weapon."
+},
+"LEARN": {
+"bench_major": true,
+"display_name": "FAST LEARNER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": [],
+"text_netrun": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 sticker.",
+"text_old": {
+"text_raid": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also gives one operative one more action this round."
+},
+"text_raid": "While benched: after any netrun or raid, each operative that took part gains 1 XP."
+},
+"MENDER": {
+"bench_major": true,
+"display_name": "MENDER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": [],
+"text_netrun": "While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest wedge.",
+"text_old": {
+"text_raid": "While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest barricade."
+},
+"text_raid": "While benched: after any netrun or raid, repair 1 /root integrity of your choice."
+},
+"NECRO": {
+"display_name": "NECROSIS",
+"fw_family": "VIRUS",
+"fw_hook": {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "",
+"trigger": "ON_HEAL",
+"verb": "PREVENT"
+},
+"fw_n": 0,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "A corp wedge that holds VIRUS cannot be healed.",
+"text_raid": ""
+},
+"OVERRIDE": {
+"display_name": "OVERRIDE",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": ["G_OVR"],
+"text_netrun": "When a disable wears off a corp wedge, that wedge takes 3.",
+"text_raid": "When a jam wears off a unit, that unit takes 3."
+},
+"OVERSEER": {
+"class_id": "FIXER",
+"display_name": "OVERSEER",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 1,
+"raid": 1
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 1
+},
+"sig_reach_applies": {
+"netrun": false,
+"raid": true
+},
+"text_netrun": "The first POWER sticker you play in each fight costs 0.",
+"text_raid": "Devices right next to it work as if a TINKER stood beside them."
+},
+"PACK": {
+"display_name": "PACK RAT",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "A normal fight gives a second sticker reward: a full offer again, newly rolled.",
+"text_raid": "Keeps one more drafted weapon after a raid."
+},
+"PIERCE": {
+"display_name": "OVERPENETRATION",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "Each sticker hit also deals 1 to the next wedge behind the target.",
+"text_raid": "Each hit also deals 1 to every unit on the node behind the target."
+},
+"QUICK": {
+"display_name": "QUICK DRAW",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": ["G_QUICK"],
+"text_netrun": "A pointer that lands on one of your wedges fires it one more time.",
+"text_raid": "Acts on tick 0, before the corp moves."
+},
+"RANGEFINDER": {
+"class_id": "GUNNER",
+"display_name": "RANGE FINDER",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": false,
+"text_netrun": "Your stickers can target any corp wedge, not only ones next to yours.",
+"text_raid": "No long-range damage penalty at any reach."
+},
+"REACH": {
+"display_name": "LONG ARM",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"plus_to": "r",
+"raid_effect_ids": ["G_R"],
+"text_netrun": "The signature reaches one step further (one more wedge).",
+"text_raid": "The signature reaches one step further (one more cell)."
+},
+"REDLINE": {
+"display_name": "RED LINE",
+"fw_family": "HOT",
+"fw_hook": {
+"filters": ["IF_COUNT"],
+"scaler": "",
+"trigger": "ON_FIRE",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 1,
+"fw_n2": 3,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "A wedge's third action in a turn, and each one after, is +1.",
+"text_raid": ""
+},
+"REFIT": {
+"display_name": "FIELD REFIT",
+"fw_family": "REWIRE",
+"fw_hook": {
+"filters": ["IF_FAMILY"],
+"scaler": "",
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "A corp wedge whose type you change stays changed for its next turn too.",
+"text_raid": ""
+},
+"RESON": {
+"display_name": "RESONANCE",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"text_netrun": "An area sticker deals +1 for each wedge it hits beyond the first (up to +3).",
+"text_raid": "Its splash deals +1 for each other unit on the node (up to +3)."
+},
+"RETOOL": {
+"display_name": "RETOOL",
+"fw_family": "REWIRE",
+"fw_hook": {
+"filters": ["IF_FAMILY"],
+"scaler": "",
+"trigger": "ON_FIRE",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "A wedge of yours whose type you changed this turn acts for +1.",
+"text_raid": ""
+},
+"SCOPE": {
+"display_name": "LONG SHOT",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": ["REACH"],
+"text_netrun": "Your stickers can target one wedge further.",
+"text_raid": "Its weapons reach one node further."
+},
+"SHORTF": {
+"display_name": "SHORT FUSE",
+"fw_family": "HAYWIRE",
+"fw_hook": {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "",
+"trigger": "ON_HIT",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "Corp damage to a corp wedge ignores 1 block.",
+"text_raid": ""
+},
+"SHOT": {
+"display_name": "EXTRA MAG",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"plus_to": "n",
+"raid_effect_ids": ["G_N"],
+"text_netrun": "The signature's number is +1.",
+"text_raid": "The signature's number is +1."
+},
+"SHRAPNEL": {
+"class_id": "SAPPER",
+"display_name": "SHRAPNEL",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 0,
+"raid": 2
+},
+"sig_reach": {
+"netrun": 1,
+"raid": 1
+},
+"sig_reach_applies": true,
+"text_netrun": "When one of your delayed charges goes off, both neighbors of the target take half of it.",
+"text_raid": "Its splash and blast damage +2."
+},
+"SIGNAL": {
+"display_name": "SIGNAL BOOST",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"text_netrun": "Disables you apply last one turn longer.",
+"text_raid": "Jams +1 and jam reach +1."
+},
+"SKEET": {
+"display_name": "SKEET",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"text_netrun": "+2 damage to TURRET and NODE wedges.",
+"text_raid": "+2 damage to flying and fast units."
+},
+"STAR": {
+"display_name": "STAR POWER",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"plus_to": "EXPOSED",
+"raid_effect_ids": ["G_EXP"],
+"text_netrun": "What the signature hits is left EXPOSED.",
+"text_raid": "What the signature hits is left EXPOSED."
+},
+"STATIC": {
+"class_id": "HACKER",
+"display_name": "STATIC BURST",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 2,
+"raid": 2
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": {
+"netrun": false,
+"raid": true
+},
+"text_netrun": "A corp wedge you disable also takes 2 that ignores its shield.",
+"text_raid": "Each unit its jam hits also takes 2 that ignores armor."
+},
+"STEADY": {
+"display_name": "STEADY",
+"fw_family": "AIM",
+"fw_hook": {
+"filters": ["IF_SCOPE"],
+"scaler": "",
+"trigger": "ON_FIRE",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MINOR",
+"text_netrun": "The first action of a wedge of yours under a needle is +1.",
+"text_raid": ""
+},
+"SWARMTAC": {
+"class_id": "HACKER",
+"display_name": "SWARM TACTICS",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 1,
+"raid": 3
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 2
+},
+"sig_reach_applies": {
+"netrun": false,
+"raid": true
+},
+"text_netrun": "A sticker that hits a MARKED wedge also hits every other MARKED wedge for 1.",
+"text_raid": "Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +3)."
+},
+"TANK": {
+"display_name": "TANK BUSTER",
+"kind": "MINOR",
+"old_tier": "MAJOR",
+"text_netrun": "+2 damage to FIREWALL wedges and any wedge with a shield.",
+"text_raid": "+2 damage to armored units."
+},
+"TRAINER": {
+"display_name": "TRAINER",
+"kind": "MAJOR",
+"old_tier": "MAJOR",
+"raid_effect_ids": ["G_TRAIN"],
+"text_netrun": "Each bench assist can be used twice in a fight instead of once.",
+"text_raid": "One more option whenever you choose an upgrade."
+},
+"TRANSF": {
+"display_name": "TRANSFUSION",
+"fw_family": "DRAIN",
+"fw_hook": {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "EQUAL_TO",
+"trigger": "ON_HEAL",
+"verb": "DAMAGE"
+},
+"fw_n": 0,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "Healing that a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+"text_raid": ""
+},
+"VETHANDS": {
+"class_id": "GUNNER",
+"display_name": "VETERAN HANDS",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 1,
+"raid": 1
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": false,
+"text_netrun": "An upgraded sticker deals +1 per upgrade it carries.",
+"text_raid": "+1 damage a hit per star above 1 of the weapon."
+},
+"WARM": {
+"display_name": "WARM BARREL",
+"fw_family": "HOT",
+"fw_hook": {
+"filters": ["IF_FAMILY"],
+"scaler": "",
+"trigger": "ON_FIRE",
+"verb": "MODIFY_RULE"
+},
+"fw_n": 1,
+"fw_n2": 0,
+"fw_only": true,
+"kind": "MAJOR",
+"text_netrun": "HOT's bonus starts at the first action (+1, then +2, +3).",
+"text_raid": ""
+},
+"W_ACID": {
+"display_name": "ACID",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"plus_to": "ACID",
+"raid_effect_ids": ["G_ACID"],
+"text_netrun": "What the signature hits gets 1 virus.",
+"text_raid": "What the signature hits loses 1 armor."
+},
+"W_DEADSHOT": {
+"class_id": "GUNNER",
+"display_name": "DEADSHOT",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 2,
+"raid": 2
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": false,
+"text_netrun": "A sticker hit that leaves a corp wedge at 2 integrity or less takes it.",
+"text_raid": "+2 damage at 4 or more nodes; a hit that leaves a unit at 2 or less kills it."
+},
+"W_EDGE": {
+"display_name": "EDGE",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"raid_effect_ids": ["G_EDGE"],
+"text_netrun": "Your first sticker hit each turn deals +1.",
+"text_raid": "Its first hit each round deals +1."
+},
+"W_FOREMAN": {
+"class_id": "FIXER",
+"display_name": "FOREMAN",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 0,
+"raid": 2
+},
+"sig_reach": {
+"netrun": 1,
+"raid": 2
+},
+"sig_reach_applies": true,
+"text_netrun": "GUARD you place on a wedge also covers its two neighbors at half.",
+"text_raid": "Barricades within 2 of its spot +2 integrity."
+},
+"W_FUSE": {
+"display_name": "FUSE",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"text_netrun": "Your delayed charges deal +1.",
+"text_raid": "Its splash damage +1."
+},
+"W_GHOST": {
+"class_id": "HACKER",
+"display_name": "GHOST",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 0,
+"raid": 2
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": false,
+"text_netrun": "A disabled corp wedge cannot counterattack.",
+"text_raid": "Jams +1, and +2 damage to a jammed unit on every hit."
+},
+"W_PATCH": {
+"display_name": "PATCH",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"text_netrun": "GUARD you place is +1.",
+"text_raid": "Barricades within 2 of it mend +1 a tick."
+},
+"W_RELAY": {
+"display_name": "RELAY",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"raid_effect_ids": ["G_DEVR"],
+"text_netrun": "Draw +1 on turn 1.",
+"text_raid": "Devices it stands next to reach +1."
+},
+"W_RIG": {
+"display_name": "RIG",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"text_netrun": "Start each fight with +1 PLATING.",
+"text_raid": "+1 armor against suppression."
+},
+"W_SANDBAG": {
+"display_name": "SANDBAG",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"text_netrun": "Keep 1 GUARD on each wedge at END TURN.",
+"text_raid": "Barricades within 1 of it +1 integrity."
+},
+"W_SPIKE": {
+"display_name": "SPIKE",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"plus_to": "SPIKE",
+"raid_effect_ids": ["G_SLOW"],
+"text_netrun": "What the signature hits is WEAKENED.",
+"text_raid": "What the signature hits is slowed."
+},
+"W_TILL": {
+"display_name": "TILL",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"text_netrun": "+1 credit for each fight won.",
+"text_raid": "+1 credit for each kill."
+},
+"W_TRACER": {
+"display_name": "TRACER",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"plus_to": "MARKED",
+"raid_effect_ids": ["G_MARK"],
+"text_netrun": "What the signature hits is left MARKED.",
+"text_raid": "What the signature hits is left MARKED."
+},
+"W_TRIGGER": {
+"display_name": "TRIGGER",
+"kind": "MINOR",
+"old_tier": "MINOR",
+"text_netrun": "+1 energy on turn 1.",
+"text_raid": "One more action on tick 1."
+},
+"W_WRECK": {
+"class_id": "SAPPER",
+"display_name": "WRECKER",
+"kind": "SIGNATURE",
+"old_tier": "SIGNATURE",
+"sig_n": {
+"netrun": 2,
+"raid": 1
+},
+"sig_reach": {
+"netrun": 0,
+"raid": 0
+},
+"sig_reach_applies": false,
+"text_netrun": "On turn 1 of every fight, the first sticker you play is played twice.",
+"text_raid": "+1 damage per hit and one more action on tick 1."
+}
+}
+w2_id_map = {
+"AP": ["AP"],
+"BANK": ["BANK"],
+"COMBO": ["COMBO"],
+"CQB": ["CQB"],
+"CROSS": ["CT_CQB", "CT_SHRAPNEL", "CT_W_WRECK", "CT_STATIC", "CT_SWARMTAC", "CT_W_GHOST", "CT_RANGEFINDER", "CT_VETHANDS", "CT_W_DEADSHOT", "CT_HAGGLE", "CT_OVERSEER", "CT_W_FOREMAN"],
+"CT_CQB": [],
+"CT_HAGGLE": [],
+"CT_OVERSEER": [],
+"CT_RANGEFINDER": [],
+"CT_SHRAPNEL": [],
+"CT_STATIC": [],
+"CT_SWARMTAC": [],
+"CT_VETHANDS": [],
+"CT_W_DEADSHOT": [],
+"CT_W_FOREMAN": [],
+"CT_W_GHOST": [],
+"CT_W_WRECK": [],
+"DMG": ["DMG"],
+"EXEC": ["EXEC"],
+"FORT": ["FORT"],
+"HAGGLE": ["HAGGLE"],
+"HEAD": ["HEAD"],
+"HOLSTER": ["HOLSTER"],
+"LEARN": ["LEARN"],
+"MENDER": ["MENDER"],
+"OVERRIDE": ["OVERRIDE"],
+"OVERSEER": ["OVERSEER"],
+"PACK": ["PACK"],
+"PIERCE": ["PIERCE"],
+"QUICK": ["QUICK"],
+"RANGEFINDER": ["RANGEFINDER"],
+"REACH": ["REACH"],
+"RESON": ["RESON"],
+"SCOPE": ["SCOPE"],
+"SHOT": ["SHOT"],
+"SHRAPNEL": ["SHRAPNEL"],
+"SIGNAL": ["SIGNAL"],
+"SKEET": ["SKEET"],
+"STAR": ["STAR"],
+"STATIC": ["STATIC"],
+"SWARMTAC": ["SWARMTAC"],
+"TANK": ["TANK"],
+"TRAINER": ["TRAINER"],
+"VETHANDS": ["VETHANDS"],
+"W_ACID": ["W_ACID"],
+"W_CHAIN": [],
+"W_DEADSHOT": ["W_DEADSHOT"],
+"W_EDGE": ["W_EDGE"],
+"W_FOREMAN": ["W_FOREMAN"],
+"W_FUSE": ["W_FUSE"],
+"W_GHOST": ["W_GHOST"],
+"W_PATCH": ["W_PATCH"],
+"W_RELAY": ["W_RELAY"],
+"W_RIG": ["W_RIG"],
+"W_SANDBAG": ["W_SANDBAG"],
+"W_SPIKE": ["W_SPIKE"],
+"W_TILL": ["W_TILL"],
+"W_TRACER": ["W_TRACER"],
+"W_TRIGGER": ["W_TRIGGER"],
+"W_WRECK": ["W_WRECK"]
+}
+tag_colors = {
+"BLOCK": "INK",
+"BOMBARD": "NEON_VIOLET",
+"DAMAGE": "CELL_PINK",
+"ECON": "TALENT_GREEN",
+"KIT": "INK",
+"MEND": "TALENT_GREEN",
+"SHRED": "CELL_PINK",
+"SLOW": "TALENT_TEAL",
+"SNIPE": "NEON_VIOLET",
+"SUPPORT": "TALENT_TEAL"
+}
+pool = {
+"AP": {
+"tag": "SHRED",
+"tier": "MAJOR"
+},
+"BANK": {
+"tag": "ECON",
+"tier": "MAJOR"
+},
+"COMBO": {
+"tag": "SHRED",
+"tier": "MAJOR"
+},
+"CQB": {
+"tag": "DAMAGE",
+"tier": "SIGNATURE"
+},
+"CROSS": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"DMG": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"EXEC": {
+"tag": "SNIPE",
+"tier": "MAJOR"
+},
+"FORT": {
+"tag": "BLOCK",
+"tier": "MAJOR"
+},
+"HAGGLE": {
+"tag": "ECON",
+"tier": "SIGNATURE"
+},
+"HEAD": {
+"tag": "ECON",
+"tier": "MAJOR"
+},
+"HOLSTER": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"LEARN": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"MENDER": {
+"tag": "MEND",
+"tier": "MAJOR"
+},
+"OVERRIDE": {
+"tag": "SHRED",
+"tier": "MAJOR"
+},
+"OVERSEER": {
+"tag": "SUPPORT",
+"tier": "SIGNATURE"
+},
+"PACK": {
+"tag": "ECON",
+"tier": "MAJOR"
+},
+"PIERCE": {
+"tag": "BOMBARD",
+"tier": "MAJOR"
+},
+"QUICK": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"RANGEFINDER": {
+"tag": "SNIPE",
+"tier": "SIGNATURE"
+},
+"REACH": {
+"tag": "SUPPORT",
+"tier": "MAJOR"
+},
+"RESON": {
+"tag": "BOMBARD",
+"tier": "MAJOR"
+},
+"SCOPE": {
+"tag": "SNIPE",
+"tier": "MAJOR"
+},
+"SHOT": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"SHRAPNEL": {
+"tag": "BOMBARD",
+"tier": "SIGNATURE"
+},
+"SIGNAL": {
+"tag": "SLOW",
+"tier": "MAJOR"
+},
+"SKEET": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"STAR": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"STATIC": {
+"tag": "SHRED",
+"tier": "SIGNATURE"
+},
+"SWARMTAC": {
+"tag": "DAMAGE",
+"tier": "SIGNATURE"
+},
+"TANK": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"TRAINER": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"VETHANDS": {
+"tag": "DAMAGE",
+"tier": "SIGNATURE"
+}
+}

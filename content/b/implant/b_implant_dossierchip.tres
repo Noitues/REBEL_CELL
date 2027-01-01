@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DOSSIER CHIP"
+rarity = "uncommon"
+price_credits = 29
+text = "Dossier chip: the first corp segment a pointer lands on in each fight is MARKED (MARK)."
+plus = "the weakest corp segment starts MARKED too (MARK bonus)"
+spike = false
+build = "MARK"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"on": "pointer.lands_corp",
+"once": "fight",
+"op": "trigger",
+"then": [{
+"n_sel": 1,
+"op": "mark",
+"sel": "it"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = "ON_POINTER_LANDS"
+text_old = "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK)."
+price_credits_old = 15
+carrier = "ONE_OPERATIVE"
+price_base = 15
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "APPLY"
+}
+id = &"b_implant_dossierchip"
+proto_id = "DOSSIERCHIP"

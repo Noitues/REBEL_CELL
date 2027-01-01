@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "SAPPER"
+counter_enemy = "strike"
+display_name = "DELAY"
+grow = PackedStringArray("BOMB", "DEADLINE", "DETONATE")
+id = &"fw_family_delay"
+idea = "the wedge acts again after the corp"
+proto_id = "delay"
+signature = "DELAY"

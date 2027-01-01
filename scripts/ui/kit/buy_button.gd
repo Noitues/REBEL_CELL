@@ -3,9 +3,7 @@ extends StickerButton
 ## A shop item's buy button (H23 S8: the Mainframe's price tags and the BUY / SHRED notes on
 ## its sign did not read as buttons): a taped yellow sticker at the foot of the item's
 ## card or tile reading "BUY ⊙45" (the coin drawn), "BUY ⊙100-150" when the price depends
-## on the slot, and the pad button that presses it ("A") while its item has focus and a
-## pad is in use. The item stays the focus stop (pad focus walks the items as before);
-## pressing the sticker presses the item. Its lettering follows the item's text size and
+## on the slot. Pressing the sticker presses the item. Its lettering follows the item's text size and
 ## shrinks to the item's width. View only.
 
 ## Lettering and height at the item's text scale 1.0 (px), the least lettering (px), and
@@ -57,12 +55,8 @@ func _init(p_host: ZineCard = null, p_verb: String = "BUY") -> void:
 	pressed.connect(_press_host)
 	if host != null:
 		host.resized.connect(refit)
-		host.focus_entered.connect(refit)
-		host.focus_exited.connect(refit)
 		host.mouse_entered.connect(func() -> void: _hot = true; queue_redraw(); flap(true))
 		host.mouse_exited.connect(func() -> void: _hot = false; queue_redraw(); flap(false))
-		host.focus_entered.connect(flap.bind(true))
-		host.focus_exited.connect(flap.bind(false))
 	Settings.hints_changed.connect(refit)
 
 
@@ -79,19 +73,10 @@ func _ready() -> void:
 	refit()
 
 
-## The words on the sticker: "BUY 45", and the pad button while its item has focus
-## ("BUY 45  A").
+## The words on the sticker: "BUY 45".
 func label_text() -> String:
-	var t := ("%s %s" % [tr(verb), host.price_words() if host != null else ""]).strip_edges()
-	var key := pad_key()
-	return ("%s  %s" % [t, key]) if key != "" else t
-
-
-## The pad button that buys (shown while the item has focus and a pad is in use).
-func pad_key() -> String:
-	if not Settings.pad_active or host == null or not host.has_focus():
-		return ""
-	return Settings.key_text(&"ui_accept")
+	var t := ("%s %s" % [String(verb), host.price_words() if host != null else ""]).strip_edges()
+	return t
 
 
 func _scale() -> float:
@@ -142,7 +127,7 @@ func _fit() -> void:
 			pivot_offset = size * 0.5
 			rotation = float(host.get_meta(TAG_TURN, 0.0))
 		disabled = host.disabled
-		tooltip_text = host.tooltip_text
+		UiTip.note(self, UiTip.noted(host))
 
 
 ## The width the sticker needs at lettering `fs`.
@@ -153,15 +138,14 @@ func _needed(fs: int, s: float) -> float:
 ## The width the tag needs to letter its words at the item's full text size on one line (px).
 func full_width() -> float:
 	var s := _scale()
-	# the price alone (the pad button shown while focused may shrink it: the item never resizes on focus)
+	# the price alone
 	return _needed_lines(PackedStringArray([host.price_words() if host != null else ""]), roundi(BUY_FONT * s), s)
 
 
-## The words on the tag: the price (and the pad button while its item has focus).
+## The words on the tag: the price.
 func tag_words() -> String:
 	var t := host.price_words() if host != null else ""
-	var key := pad_key()
-	return ("%s  %s" % [t, key]) if key != "" else t
+	return t
 
 
 ## The width the sticker needs for `lines` at lettering `fs` (the widest line).
@@ -190,6 +174,15 @@ func refit() -> void:
 		host.queue_redraw()  # its text keeps clear of the sticker's height (H24 S10)
 
 
+## STFX4: not a sticker (a CRT plate / a kraft price tag): StickerButton's peel is off.
+func _fx_hover(_on: bool) -> void:
+	pass
+
+
+func _fx_lift(_on: bool) -> void:
+	pass
+
+
 func _press_host() -> void:
 	if host != null and not host.disabled:
 		host.pressed.emit()
@@ -205,8 +198,6 @@ func _draw() -> void:
 	var rr := Rect2(Vector2.ZERO, size)
 	var off := disabled or (host != null and host.disabled)
 	var left := rr.size.y * TAG_LEFT_K
-	if _hot and not off:
-		draw_rect(rr.grow(3), Color(Palette.CELL_ACID, 0.55))
 	# the string it hangs on (shop.tag_on)
 	draw_line(Vector2(left * 0.25, rr.size.y * 0.5), Vector2(-left * 0.3, -rr.size.y * 0.6), Color(Palette.PAPER, 0.85), 1.2 * s, true)
 	MainframeArt.draw_h3(self, "tag_short" if off else "tag", rr, TAG_LEFT_PX, TAG_RIGHT_PX)

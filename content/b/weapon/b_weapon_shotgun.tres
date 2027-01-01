@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Breach Shotgun"
+abbr = "SHG"
+type_tags = PackedStringArray("HEAVY")
+rarity = "common"
+cost = 3
+shots = 2
+damage = 2
+reach = 1
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "ap"
+star3_rider_text = "its pellets ignore armor"
+star4_rider_id = "buckshot"
+star4_rider_text = "★4 BUCKSHOT: each blast hits every unit on the target cell (a splash) - at a crossing, units of both paths."
+ops = {
+"base": [],
+"star3": [{
+"field": "ap",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star4": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("AP")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_shotgun"
+proto_id = "SHOTGUN"

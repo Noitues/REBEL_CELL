@@ -17,7 +17,7 @@ enum Shelf { CARD, FIRMWARE, DAEMON, SLICE, BIN }
 
 ## Rarity colours (§2.7) and words.
 const RARITY_COLOURS: Array[Color] = [Palette.RARITY_COMMON, Palette.RARITY_UNCOMMON, Palette.RARITY_RARE, Palette.CELL_PINK]
-const RARITY_WORDS: Array[String] = ["COMMON", "UNCOMMON", "RARE", "BOSS"] # TR
+const RARITY_WORDS: Array[String] = ["COMMON", "UNCOMMON", "RARE", "BOSS"]
 ## Lettering at text scale 1 (px): the name tape and the small lines.
 const NAME_PX := 15
 const SMALL_PX := 12
@@ -281,9 +281,6 @@ func _shade() -> Color:
 func _draw_object() -> void:
 	var r := object_rect()
 	var name := art_name()
-	if _hot():
-		draw_rect(r.grow(HOT_GLOW_GROW), Color(Palette.CELL_ACID, 0.25), false, HOT_GLOW_WIDTH)
-		draw_rect(r.grow(HOT_EDGE_GROW), Palette.CELL_ACID, false, 2.0)
 	var t := MainframeArt.tex(name)
 	if t != null:
 		draw_texture_rect(t, r, false, _shade())
@@ -382,7 +379,7 @@ func tile_parts() -> Dictionary:
 
 ## The bin's label-maker tape (RECYCLE BIN; the concept's own tape in English) at its top (local).
 func _tape_rect() -> Rect2:
-	var t := MainframeArt.dymo("RECYCLE BIN") if card_title == TranslationServer.translate("RECYCLE BIN") else null
+	var t := MainframeArt.dymo("RECYCLE BIN") if card_title == "RECYCLE BIN" else null
 	if t != null:
 		var k := minf(1.0, size.x / (t.get_size().x * MainframeArt.SCALE * text_scale))
 		var sz := t.get_size() * MainframeArt.SCALE * text_scale * k
@@ -398,7 +395,7 @@ func _tape_rect() -> Rect2:
 
 func _draw_bin() -> void:
 	var tape := _tape_rect()
-	var dy := MainframeArt.dymo("RECYCLE BIN") if card_title == TranslationServer.translate("RECYCLE BIN") else null
+	var dy := MainframeArt.dymo("RECYCLE BIN") if card_title == "RECYCLE BIN" else null
 	if dy != null:
 		draw_texture_rect(dy, tape, false)
 	else:
@@ -416,8 +413,6 @@ func _draw_bin() -> void:
 		var k := r.size.x / MainframeArt.tex("bin_shut").get_size().x
 		var at := r.position + MainframeArt.anchor("bin_shut") * k
 		draw_texture_rect(t, Rect2(at - MainframeArt.anchor(name) * k, t.get_size() * k), false, _shade())
-	if _hot():
-		draw_rect(r.grow(HOT_EDGE_GROW), Color(Palette.CELL_ACID, BIN_HOT_ALPHA), false, 2.0)
 
 
 ## The wedge's outline (annular sector about `hub`, `grow` px out).
@@ -456,17 +451,13 @@ func _draw_wedge() -> void:
 		var a := wedge_angle - WEDGE_HALF + 2.0 * WEDGE_HALF * i / 12.0
 		rim.append(hub + Vector2(sin(a), -cos(a)) * (radius_out + 4.0))
 	draw_polyline(rim, Palette.STICKER_SAFE if live else Palette.CARTRIDGE_EDGE, 5.0 if live else 2.0, true)
-	if _hot():
-		var edge := wedge_points(WEDGE_FOCUS_GROW)
-		edge.append(edge[0])
-		draw_polyline(edge, Palette.CELL_ACID, WEDGE_FOCUS_W, true)
 
 
 func _draw_sold() -> void:
 	var fs := roundi(SOLD_FONT * text_scale)
 	var c := size * 0.5 if shelf != Shelf.SLICE else hub + Vector2(0, -(radius_in + radius_out) * 0.5).rotated(wedge_angle)
 	draw_set_transform(c, SOLD_TILT, Vector2.ONE)
-	var word := tr(SOLD_WORD)
+	var word := String(SOLD_WORD)
 	var w := Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var box := Rect2(Vector2(-w * 0.5 - 6.0, -fs * 0.7), Vector2(w + 12.0, fs * 1.3))
 	draw_rect(box, Palette.KRAFT_RED, false, 3.0)
@@ -474,6 +465,6 @@ func _draw_sold() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## The rarity in words (a key, translated where drawn).
+## The rarity in words.
 static func rarity_word(r: int) -> String:
 	return RARITY_WORDS[clampi(r, 0, RARITY_WORDS.size() - 1)]

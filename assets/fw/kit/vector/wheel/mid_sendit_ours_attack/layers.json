@@ -1,0 +1,442 @@
+{
+ "still": "mid_sendit_ours_attack",
+ "size_px": [
+  1920,
+  1080
+ ],
+ "time_s": 1.876,
+ "full_svg": "refs/vector/wheel/mid_sendit_ours_attack/full.svg",
+ "roles_in_paint_order": [
+  "backdrop",
+  "wheel_base",
+  "wedge_under",
+  "wedge_paper",
+  "wedge_paint",
+  "drips",
+  "wedge_ink",
+  "wedge_inkPen",
+  "hub",
+  "drips_hub_clip",
+  "wedge_st",
+  "needles",
+  "sendit_dim",
+  "sendit_fx_under",
+  "forecast_pen",
+  "sendit_fx_top",
+  "ui"
+ ],
+ "z_runs": [
+  {
+   "role": "backdrop",
+   "leaves": 2
+  },
+  {
+   "role": "wheel_base",
+   "leaves": 2
+  },
+  {
+   "role": "wedge_under",
+   "leaves": 144
+  },
+  {
+   "role": "wedge_paper",
+   "leaves": 78
+  },
+  {
+   "role": "wedge_paint",
+   "leaves": 374
+  },
+  {
+   "role": "drips",
+   "leaves": 144
+  },
+  {
+   "role": "wedge_ink",
+   "leaves": 111
+  },
+  {
+   "role": "wedge_inkPen",
+   "leaves": 6
+  },
+  {
+   "role": "hub",
+   "leaves": 37
+  },
+  {
+   "role": "drips_hub_clip",
+   "leaves": 144
+  },
+  {
+   "role": "wedge_st",
+   "leaves": 62
+  },
+  {
+   "role": "needles",
+   "leaves": 11
+  },
+  {
+   "role": "sendit_dim",
+   "leaves": 4
+  },
+  {
+   "role": "sendit_fx_under",
+   "leaves": 93
+  },
+  {
+   "role": "forecast_pen",
+   "leaves": 107
+  },
+  {
+   "role": "sendit_fx_top",
+   "leaves": 12
+  },
+  {
+   "role": "ui",
+   "leaves": 175
+  }
+ ],
+ "layers": [
+  {
+   "role": "backdrop",
+   "leaves": 2,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/backdrop.svg"
+  },
+  {
+   "role": "wheel_base",
+   "leaves": 2,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wheel_base.svg"
+  },
+  {
+   "role": "wedge_under",
+   "leaves": 144,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_under.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "leaves": 78,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "leaves": 374,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint.svg"
+  },
+  {
+   "role": "drips",
+   "leaves": 144,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/drips.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "leaves": 111,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink.svg"
+  },
+  {
+   "role": "wedge_inkPen",
+   "leaves": 6,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_inkPen.svg"
+  },
+  {
+   "role": "hub",
+   "leaves": 37,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/hub.svg"
+  },
+  {
+   "role": "drips_hub_clip",
+   "leaves": 144,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/drips_hub_clip.svg"
+  },
+  {
+   "role": "wedge_st",
+   "leaves": 62,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st.svg"
+  },
+  {
+   "role": "needles",
+   "leaves": 11,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/needles.svg"
+  },
+  {
+   "role": "sendit_dim",
+   "leaves": 4,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/sendit_dim.svg"
+  },
+  {
+   "role": "sendit_fx_under",
+   "leaves": 93,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/sendit_fx_under.svg"
+  },
+  {
+   "role": "forecast_pen",
+   "leaves": 107,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/forecast_pen.svg"
+  },
+  {
+   "role": "sendit_fx_top",
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/sendit_fx_top.svg"
+  },
+  {
+   "role": "ui",
+   "leaves": 175,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/ui.svg"
+  }
+ ],
+ "wedge_layers": [
+  {
+   "role": "wedge_paper",
+   "wedge": 0,
+   "leaves": 1,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_00.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 1,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_01.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 2,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_02.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 3,
+   "leaves": 1,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_03.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 4,
+   "leaves": 1,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_04.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 5,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_05.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 6,
+   "leaves": 1,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_06.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 7,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_07.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 8,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_08.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 9,
+   "leaves": 1,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_09.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 10,
+   "leaves": 1,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_10.svg"
+  },
+  {
+   "role": "wedge_paper",
+   "wedge": 11,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paper_11.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "wedge": 0,
+   "leaves": 63,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint_00.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "wedge": 3,
+   "leaves": 60,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint_03.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "wedge": 4,
+   "leaves": 60,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint_04.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "wedge": 6,
+   "leaves": 63,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint_06.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "wedge": 9,
+   "leaves": 68,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint_09.svg"
+  },
+  {
+   "role": "wedge_paint",
+   "wedge": 10,
+   "leaves": 60,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_paint_10.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 0,
+   "leaves": 6,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_00.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 1,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_01.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 2,
+   "leaves": 6,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_02.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 3,
+   "leaves": 3,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_03.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 4,
+   "leaves": 3,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_04.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 5,
+   "leaves": 22,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_05.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 6,
+   "leaves": 6,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_06.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 7,
+   "leaves": 12,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_07.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 8,
+   "leaves": 6,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_08.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 9,
+   "leaves": 10,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_09.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 10,
+   "leaves": 3,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_10.svg"
+  },
+  {
+   "role": "wedge_ink",
+   "wedge": 11,
+   "leaves": 22,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_ink_11.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 0,
+   "leaves": 14,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_00.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 2,
+   "leaves": 7,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_02.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 4,
+   "leaves": 5,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_04.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 5,
+   "leaves": 4,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_05.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 6,
+   "leaves": 11,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_06.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 7,
+   "leaves": 4,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_07.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 8,
+   "leaves": 4,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_08.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 9,
+   "leaves": 5,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_09.svg"
+  },
+  {
+   "role": "wedge_st",
+   "wedge": 11,
+   "leaves": 8,
+   "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_11.svg"
+  }
+ ],
+ "roles_note": {
+  "backdrop": "bg + vignette",
+  "wheel_base": "rim ring + hub disc",
+  "wedge_under": "splats outside the paper",
+  "wedge_paper": "torn paper (ours) / clinical plate (corp)",
+  "wedge_paint": "DV8 spray per wedge (ours)",
+  "drips": "pooled drips (WV6)",
+  "wedge_fx": "-",
+  "wedge_ink": "icon, value, hp number",
+  "wedge_inkPen": "hp loop (grease pen)",
+  "hub": "hub + score",
+  "wedge_st": "status stickers / buff tags",
+  "needles": "needle triangles + THREAT / x2 labels",
+  "sendit_dim": "dim overlay on uninvolved wedges",
+  "sendit_fx_under": "SEND IT effects under the forecast pen (normal blend)",
+  "sendit_fx_under_add": "same, additive (mix-blend screen)",
+  "forecast_pen": "grease pen: arches, TAKE / LOSE captions, struck numbers, hatch (stroke data in <still>_pen.json)",
+  "sendit_fx_top": "SEND IT effects over the pen",
+  "sendit_fx_top_add": "same, additive",
+  "ui": "corp plate, hand, SEND IT button, captions (outside the wheel box)"
+ }
+}

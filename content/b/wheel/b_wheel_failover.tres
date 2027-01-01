@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FAILOVER [counters: DISABLE]"
+layout = "NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1"
+layout_counts = {
+"ICE": 2,
+"NODE": 4,
+"RELAY": 1,
+"SPAWNER": 1,
+"TURRET": 3
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("DISABLE")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "DISABLE"
+how = ""
+how_to_beat = [{
+"answers": ["SPLICE", "DETONATE", "EXECUTE"],
+"build": "DISABLE",
+"weak": "Kills slowly; FAILOVER rewards switching off."
+}]
+wst = PackedStringArray()
+rule = "FAILOVER: a corp segment you scrambled or disarmed gets +2 integrity at END TURN; under JAM every corp segment gets +1. Kill or take the segments instead of only switching them off."
+cnt = {
+"k": "failover"
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_failover"
+proto_id = "failover"

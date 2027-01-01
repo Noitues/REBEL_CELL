@@ -1,0 +1,917 @@
+{
+ "summaries": [
+  {
+   "profile": "strong",
+   "campaigns": 10,
+   "results": {
+    "cap": 4,
+    "loss": 5,
+    "win": 1
+   },
+   "wins": 1,
+   "netruns_mean": 16.4,
+   "completed_mean": 11.3,
+   "deaths_mean": 4.8,
+   "raids_mean": 9.2,
+   "raids_clean": 45,
+   "raids_notclean": 49,
+   "exploits_max_mean": 2.7,
+   "exploits_final": [
+    3,
+    3,
+    3,
+    3,
+    2,
+    3,
+    2,
+    3,
+    2,
+    3
+   ],
+   "best_rank_mean": 2.6,
+   "reached_3_exploits": 7,
+   "breach_launched": 3,
+   "wall_min_mean": 33.0,
+   "heat_end_mean": 98,
+   "first_exploit_netrun_mean": [
+    4.5,
+    8.4,
+    9.9
+   ],
+   "heat_at_exploit_mean": [
+    39.3,
+    68.4,
+    79.9
+   ],
+   "fights_by_kind": {
+    "elite": "217/224",
+    "genome_core": "1/1",
+    "rack": "102/133",
+    "rack_l4": "37/40",
+    "router": "437/446"
+   },
+   "netruns_completed_rate": "113/164",
+   "raid_tiers": {
+    "HOLDS": 25,
+    "DAMAGED": 45,
+    "SITES LOST": 17,
+    "BREACHED": 5
+   },
+   "death_heat_est_mean": 57.3,
+   "heat_from_died_netruns_mean": 56.6,
+   "heat_from_other_netruns_mean": 48.2,
+   "heat_from_raids_net_mean": -13.8,
+   "t3_netruns": "6 completed / 18",
+   "t2_netruns": "27 completed / 42",
+   "t1_netruns": "79 completed / 101",
+   "schematics_at_raid_start_mean": 76.2,
+   "first_raid_at_heat75_netrun_mean": 9.6,
+   "campaigns_reaching_heat75_raid": 10,
+   "schematics_at_start_of_the_losing_raid": [
+    0,
+    0,
+    34,
+    16,
+    35
+   ],
+   "home_damage_per_raid_mean": 18.2,
+   "raids_with_home_hit": 50,
+   "raids_total": 92,
+   "ends": [
+    {
+     "seed": 1,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 14,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 2,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 33,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 50,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 7,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 2,
+     "taken": [],
+     "down": [
+      "t1_c"
+     ]
+    },
+    {
+     "seed": 2,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_claim\", \"model\": \"tide\", \"raid\": 8, \"tier\": \"BREACHED\", \"won\": true, \"campaig",
+     "netruns": 14,
+     "heat": 95,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 25,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": true,
+      "down": [
+       "t1_a"
+      ],
+      "heat_delta": -5,
+      "home_after": 0,
+      "home_before": 40,
+      "infected": 0,
+      "raid": 8,
+      "schematics_delta": 25,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 0,
+     "taken": [
+      "t1_b",
+      "t1_c"
+     ],
+     "down": [
+      "t1_a"
+     ]
+    },
+    {
+     "seed": 3,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 14,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 2,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 7,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 50,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 7,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 3,
+     "taken": [],
+     "down": []
+    },
+    {
+     "seed": 4,
+     "result": "win",
+     "cause": "outcome WON; last raid { \"raid_id\": \"raid_retaliation\", \"model\": \"tide\", \"raid\": 8, \"tier\": \"SITES LOST\", \"won\": false, ",
+     "netruns": 14,
+     "heat": 96,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 110,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 50,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 8,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 2,
+     "taken": [
+      "t1_b"
+     ],
+     "down": []
+    },
+    {
+     "seed": 5,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_heat_25\", \"model\": \"tide\", \"raid\": 8, \"tier\": \"BREACHED\", \"won\": true, \"campa",
+     "netruns": 12,
+     "heat": 95,
+     "exploits": [
+      "BREACH",
+      "INTEL"
+     ],
+     "best_rank": 3,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 25,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": true,
+      "down": [
+       "t1_a"
+      ],
+      "heat_delta": -5,
+      "home_after": 0,
+      "home_before": 35,
+      "infected": 0,
+      "raid": 8,
+      "schematics_delta": 25,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 0,
+     "taken": [
+      "t1_b",
+      "t1_c"
+     ],
+     "down": [
+      "t1_a"
+     ]
+    },
+    {
+     "seed": 6,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 24,
+     "heat": 100,
+     "exploits": [
+      "BREACH",
+      "INTEL",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      36,
+      50
+     ],
+     "schematics": 0,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 20,
+      "home_before": 20,
+      "infected": 0,
+      "raid": 11,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 0,
+     "taken": [],
+     "down": [
+      "t1_a",
+      "t1_b",
+      "t1_c"
+     ]
+    },
+    {
+     "seed": 7,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_retaliation\", \"model\": \"tide\", \"raid\": 7, \"tier\": \"BREACHED\", \"won\": true, \"c",
+     "netruns": 13,
+     "heat": 94,
+     "exploits": [
+      "INTEL",
+      "BREACH"
+     ],
+     "best_rank": 2,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 18,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": true,
+      "down": [],
+      "heat_delta": -5,
+      "home_after": 0,
+      "home_before": 37,
+      "infected": 0,
+      "raid": 7,
+      "schematics_delta": 18,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 0,
+     "taken": [
+      "t1_a",
+      "t1_b"
+     ],
+     "down": []
+    },
+    {
+     "seed": 8,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_claim\", \"model\": \"tide\", \"raid\": 8, \"tier\": \"BREACHED\", \"won\": false, \"campai",
+     "netruns": 18,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 16,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": false,
+      "down": [
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 0,
+      "home_before": 36,
+      "infected": 0,
+      "raid": 8,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 0,
+     "taken": [
+      "t1_a"
+     ],
+     "down": [
+      "t1_b",
+      "t1_c"
+     ]
+    },
+    {
+     "seed": 9,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_claim\", \"model\": \"tide\", \"raid\": 10, \"tier\": \"BREACHED\", \"won\": false, \"campa",
+     "netruns": 20,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH"
+     ],
+     "best_rank": 2,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 35,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 0,
+      "home_before": 38,
+      "infected": 0,
+      "raid": 10,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 0,
+     "taken": [],
+     "down": [
+      "t1_a",
+      "t1_b",
+      "t1_c"
+     ]
+    },
+    {
+     "seed": 10,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 21,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 183,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 50,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 10,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 3,
+     "taken": [],
+     "down": []
+    }
+   ]
+  },
+  {
+   "profile": "greedy",
+   "campaigns": 3,
+   "results": {
+    "loss": 2,
+    "cap": 1
+   },
+   "wins": 0,
+   "netruns_mean": 23,
+   "completed_mean": 17.7,
+   "deaths_mean": 5,
+   "raids_mean": 11.3,
+   "raids_clean": 15,
+   "raids_notclean": 19,
+   "exploits_max_mean": 2.7,
+   "exploits_final": [
+    2,
+    3,
+    3
+   ],
+   "best_rank_mean": 2.3,
+   "reached_3_exploits": 2,
+   "breach_launched": 0,
+   "wall_min_mean": 30.6,
+   "heat_end_mean": 98.3,
+   "first_exploit_netrun_mean": [
+    3.7,
+    6,
+    10
+   ],
+   "heat_at_exploit_mean": [
+    33.3,
+    51,
+    68.5
+   ],
+   "fights_by_kind": {
+    "elite": "90/97",
+    "rack": "42/48",
+    "rack_l4": "18/18",
+    "router": "163/166"
+   },
+   "netruns_completed_rate": "53/69",
+   "raid_tiers": {
+    "HOLDS": 7,
+    "DAMAGED": 17,
+    "BREACHED": 2,
+    "SITES LOST": 8
+   },
+   "death_heat_est_mean": 57.3,
+   "heat_from_died_netruns_mean": 56,
+   "heat_from_other_netruns_mean": 56,
+   "heat_from_raids_net_mean": -16,
+   "t3_netruns": "1 completed / 1",
+   "t2_netruns": "15 completed / 23",
+   "t1_netruns": "37 completed / 45",
+   "schematics_at_raid_start_mean": 37.7,
+   "first_raid_at_heat75_netrun_mean": 10.7,
+   "campaigns_reaching_heat75_raid": 3,
+   "schematics_at_start_of_the_losing_raid": [
+    0,
+    26
+   ],
+   "home_damage_per_raid_mean": 17.9,
+   "raids_with_home_hit": 19,
+   "raids_total": 34,
+   "ends": [
+    {
+     "seed": 1,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_heat_25\", \"model\": \"tide\", \"raid\": 7, \"tier\": \"BREACHED\", \"won\": true, \"campa",
+     "netruns": 12,
+     "heat": 95,
+     "exploits": [
+      "INTEL",
+      "BREACH"
+     ],
+     "best_rank": 2,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 25,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": true,
+      "down": [],
+      "heat_delta": -5,
+      "home_after": 0,
+      "home_before": 21,
+      "infected": 0,
+      "raid": 7,
+      "schematics_delta": 25,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 1,
+     "taken": [
+      "t1_a",
+      "t2_intel"
+     ],
+     "down": []
+    },
+    {
+     "seed": 2,
+     "result": "loss",
+     "cause": "outcome LOST; last raid { \"raid_id\": \"raid_claim\", \"model\": \"tide\", \"raid\": 12, \"tier\": \"BREACHED\", \"won\": false, \"campa",
+     "netruns": 27,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 2,
+     "home": [
+      0,
+      50
+     ],
+     "schematics": 26,
+     "last_raid": {
+      "campaign_lost": true,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t2_breach"
+      ],
+      "heat_delta": 0,
+      "home_after": 0,
+      "home_before": 9,
+      "infected": 0,
+      "raid": 12,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "BREACHED"
+     },
+     "sites_ok": 2,
+     "taken": [
+      "t1_c",
+      "t2_intel"
+     ],
+     "down": [
+      "t1_a",
+      "t1_b",
+      "t2_breach"
+     ]
+    },
+    {
+     "seed": 3,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 30,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 1,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t2_breach",
+       "t2_intel"
+      ],
+      "heat_delta": 0,
+      "home_after": 6,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 12,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "DAMAGED"
+     },
+     "sites_ok": 5,
+     "taken": [],
+     "down": [
+      "t1_a",
+      "t1_b",
+      "t2_breach",
+      "t2_intel"
+     ]
+    }
+   ]
+  },
+  {
+   "profile": "whatif_home_hit_30_34",
+   "campaigns": 2,
+   "results": {
+    "cap": 2
+   },
+   "wins": 0,
+   "netruns_mean": 17.5,
+   "completed_mean": 11.5,
+   "deaths_mean": 5,
+   "raids_mean": 10,
+   "raids_clean": 8,
+   "raids_notclean": 12,
+   "exploits_max_mean": 3,
+   "exploits_final": [
+    3,
+    3
+   ],
+   "best_rank_mean": 3,
+   "reached_3_exploits": 2,
+   "breach_launched": 1,
+   "wall_min_mean": 40.1,
+   "heat_end_mean": 100,
+   "first_exploit_netrun_mean": [
+    3,
+    7.5,
+    14
+   ],
+   "heat_at_exploit_mean": [
+    32.5,
+    64.5,
+    90
+   ],
+   "fights_by_kind": {
+    "elite": "46/47",
+    "rack": "20/27",
+    "rack_l4": "7/8",
+    "router": "87/90"
+   },
+   "netruns_completed_rate": "23/35",
+   "raid_tiers": {
+    "HOLDS": 5,
+    "DAMAGED": 12,
+    "SITES LOST": 3
+   },
+   "death_heat_est_mean": 60.5,
+   "heat_from_died_netruns_mean": 54.5,
+   "heat_from_other_netruns_mean": 48,
+   "heat_from_raids_net_mean": -10,
+   "t3_netruns": "2 completed / 4",
+   "t2_netruns": "6 completed / 10",
+   "t1_netruns": "15 completed / 20",
+   "schematics_at_raid_start_mean": 68.8,
+   "first_raid_at_heat75_netrun_mean": 9.5,
+   "campaigns_reaching_heat75_raid": 2,
+   "schematics_at_start_of_the_losing_raid": [],
+   "home_damage_per_raid_mean": 16.6,
+   "raids_with_home_hit": 12,
+   "raids_total": 20,
+   "ends": [
+    {
+     "seed": 2,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 16,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      32,
+      50
+     ],
+     "schematics": 0,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 20,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 8,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "DAMAGED"
+     },
+     "sites_ok": 1,
+     "taken": [],
+     "down": [
+      "t1_b",
+      "t1_c"
+     ]
+    },
+    {
+     "seed": 5,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 19,
+     "heat": 100,
+     "exploits": [
+      "BREACH",
+      "INTEL",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 11,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 46,
+      "home_before": 46,
+      "infected": 0,
+      "raid": 10,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 1,
+     "taken": [],
+     "down": [
+      "t1_b",
+      "t1_c"
+     ]
+    }
+   ]
+  },
+  {
+   "profile": "strong2",
+   "campaigns": 1,
+   "results": {
+    "cap": 1
+   },
+   "wins": 0,
+   "netruns_mean": 18,
+   "completed_mean": 14,
+   "deaths_mean": 3,
+   "raids_mean": 9,
+   "raids_clean": 4,
+   "raids_notclean": 5,
+   "exploits_max_mean": 3,
+   "exploits_final": [
+    3
+   ],
+   "best_rank_mean": 3,
+   "reached_3_exploits": 1,
+   "breach_launched": 0,
+   "wall_min_mean": 40.0,
+   "heat_end_mean": 100,
+   "first_exploit_netrun_mean": [
+    2,
+    5,
+    10
+   ],
+   "heat_at_exploit_mean": [
+    14,
+    47,
+    81
+   ],
+   "fights_by_kind": {
+    "elite": "25/25",
+    "rack": "14/17",
+    "rack_l4": "3/3",
+    "router": "53/53"
+   },
+   "netruns_completed_rate": "14/18",
+   "raid_tiers": {
+    "HOLDS": 4,
+    "DAMAGED": 2,
+    "SITES LOST": 3
+   },
+   "death_heat_est_mean": 35,
+   "heat_from_died_netruns_mean": 33,
+   "heat_from_other_netruns_mean": 67,
+   "heat_from_raids_net_mean": -10,
+   "t3_netruns": "1 completed / 2",
+   "t2_netruns": "3 completed / 3",
+   "t1_netruns": "10 completed / 13",
+   "schematics_at_raid_start_mean": 192,
+   "first_raid_at_heat75_netrun_mean": 10,
+   "campaigns_reaching_heat75_raid": 1,
+   "schematics_at_start_of_the_losing_raid": [],
+   "home_damage_per_raid_mean": 8.2,
+   "raids_with_home_hit": 2,
+   "raids_total": 9,
+   "ends": [
+    {
+     "seed": 10,
+     "result": "cap",
+     "cause": "wall_clock",
+     "netruns": 18,
+     "heat": 100,
+     "exploits": [
+      "INTEL",
+      "BREACH",
+      "VIRUS"
+     ],
+     "best_rank": 3,
+     "home": [
+      50,
+      50
+     ],
+     "schematics": 175,
+     "last_raid": {
+      "campaign_lost": false,
+      "clean": false,
+      "down": [
+       "t1_a",
+       "t1_b",
+       "t1_c"
+      ],
+      "heat_delta": 0,
+      "home_after": 50,
+      "home_before": 50,
+      "infected": 0,
+      "raid": 8,
+      "schematics_delta": 0,
+      "taken": [],
+      "tier": "SITES LOST"
+     },
+     "sites_ok": 3,
+     "taken": [],
+     "down": []
+    }
+   ]
+  }
+ ]
+}

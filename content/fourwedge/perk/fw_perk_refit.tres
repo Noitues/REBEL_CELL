@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "REFIT"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "FIELD REFIT"
+family = ""
+hook_filters = PackedStringArray("IF_FAMILY")
+hook_scaler = ""
+hook_trigger = "ON_PLAY"
+hook_verb = "MODIFY_RULE"
+id = &"fw_perk_refit"
+kind = "MAJOR"
+line = "A corp wedge whose type you change stays changed for its next turn too."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "REFIT"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

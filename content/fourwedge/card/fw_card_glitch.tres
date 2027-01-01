@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "GLITCH"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "NOTHING",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": "NOW"
+}
+family = "BASIC"
+id = &"fw_card_glitch"
+is_status = false
+kind = "KIND_NOW"
+only_on = ""
+plays_as = "now"
+proto_id = "GLITCH"
+rarity = "J"
+readings = PackedStringArray()
+rule_text = "Costs 1, does nothing."
+tags = PackedStringArray("JUNK")
+target = "TG_NO_TARGET"

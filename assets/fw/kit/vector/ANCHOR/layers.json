@@ -1,0 +1,269 @@
+{
+ "id": "ANCHOR",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 6,
+   "file": "refs/vector/cards/ANCHOR/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 6,
+   "file": "refs/vector/cards/ANCHOR/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 6,
+   "file": "refs/vector/cards/ANCHOR/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 6,
+   "file": "refs/vector/cards/ANCHOR/halftone.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 12,
+   "file": "refs/vector/cards/ANCHOR/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/ANCHOR/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/ANCHOR/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/ANCHOR/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 6
+  },
+  {
+   "role": "die_cut",
+   "leaves": 6
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 6
+  },
+  {
+   "role": "halftone",
+   "leaves": 6
+  },
+  {
+   "role": "icons",
+   "leaves": 12
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@NOSPIN"
+    ],
+    "x": 0,
+    "y": 8,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "NOSPIN",
+    "x": 0,
+    "y": 8,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "ANCHOR",
+    "fs": 52,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    228.32
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "2",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-17.0,-88.0 A17,17 0 1 0 17.0,-88.0 A17,17 0 1 0 -17.0,-88.0",
+   "stroke_width": 28.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-3,-72 H3 A8,8 0 0 1 11,-64 V86 A8,8 0 0 1 3,94 H-3 A8,8 0 0 1 -11,86 V-64 A8,8 0 0 1 -3,-72Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-43,-62 H43 A9,9 0 0 1 52,-53 V-51 A9,9 0 0 1 43,-42 H-43 A9,9 0 0 1 -52,-51 V-53 A9,9 0 0 1 -43,-62Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-80,24 C-72,76 -32,96 0,96 C32,96 72,76 80,24",
+   "stroke_width": 38.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-104.0,36.0 L-76.0,4.0 L-62.0,46.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M104.0,36.0 L76.0,4.0 L62.0,46.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/ANCHOR.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

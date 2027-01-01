@@ -1,0 +1,1099 @@
+{
+ "note": "v45: with planRule 1 each fight uses the authored record of fight_plans.json instead of these cycles (the steps and their effects below stay the rule). SEQS: wheel id -> ordered list of plan step ids; the plan cycles (seqCycle / seqStepAt). WALL / SEAL / CRUSH / WAVE steps read the strength row (TIER wall, seal, crush, waveB/S/L) and the wheel's WSMAP rule. BOSSSEQ: boss phases (phase 1, phase 2 ...). Step behavior is hand-written in seqRun (code_only.json).",
+ "steps": [
+  {
+   "id": "bn",
+   "fx": [
+    {
+     "c": "BURN",
+     "k": "junk",
+     "n": 2
+    }
+   ],
+   "nm": "DUMP BURN",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "BURN",
+      "n": 2
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ca",
+   "fx": [
+    {
+     "k": "aimc"
+    }
+   ],
+   "nm": "LOCK ON",
+   "ops": {
+    "base": [
+     {
+      "op": "aim",
+      "kind": "crush"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ch",
+   "fx": [
+    {
+     "k": "charge"
+    }
+   ],
+   "nm": "CHARGE",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  {
+   "id": "cr",
+   "fx": [
+    {
+     "k": "crush"
+    }
+   ],
+   "nm": "CRUSH",
+   "ops": {
+    "base": [
+     {
+      "op": "aim_land",
+      "kind": "crush",
+      "n": {
+       "cfg": "crushDmg"
+      },
+      "pen": {
+       "lv": "crushPen"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "dc",
+   "fx": [
+    {
+     "c": "DEADCODE",
+     "k": "junk",
+     "n": 2
+    }
+   ],
+   "nm": "DUMP DEAD CODE",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "DEADCODE",
+      "n": {
+       "lv": "junkDead"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "fr2",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "FRAGILE"
+    },
+    {
+     "k": "retake"
+    }
+   ],
+   "nm": "FRACTURE AND SUMMON",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "FRAGILE",
+      "n": 2
+     },
+     {
+      "op": "retake",
+      "sel": "ours_weakest_any",
+      "hp_max": {
+       "lv": "seqRetakeHp"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "frg",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "FRAGILE"
+    }
+   ],
+   "nm": "FRACTURE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "FRAGILE",
+      "n": 2
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "gl",
+   "fx": [
+    {
+     "c": "GLITCH",
+     "k": "junk",
+     "n": 2
+    }
+   ],
+   "nm": "DUMP GLITCH",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "GLITCH",
+      "n": 2
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "hs",
+   "fx": [
+    {
+     "c": "HANDSHAKE",
+     "k": "junk",
+     "n": 1
+    }
+   ],
+   "nm": "DUMP HANDSHAKE",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "HANDSHAKE",
+      "n": {
+       "lv": "junkHand"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "lk",
+   "fx": [
+    {
+     "c": "LEAK",
+     "k": "junk",
+     "n": 1
+    }
+   ],
+   "nm": "DUMP LEAK",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "LEAK",
+      "n": {
+       "lv": "junkLeak"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "pg",
+   "fx": [
+    {
+     "k": "purge"
+    }
+   ],
+   "nm": "PURGE",
+   "ops": {
+    "base": [
+     {
+      "op": "purge_marks",
+      "charges": true
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "rt",
+   "fx": [
+    {
+     "k": "retake"
+    }
+   ],
+   "nm": "SUMMON",
+   "ops": {
+    "base": [
+     {
+      "op": "retake",
+      "sel": "ours_weakest_any",
+      "hp_max": {
+       "lv": "seqRetakeHp"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CAPTURE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "sh",
+   "fx": [
+    {
+     "k": "shield",
+     "m": 1
+    }
+   ],
+   "nm": "SHIELD UP",
+   "ops": {
+    "base": [
+     {
+      "op": "heal",
+      "sel": "corp_all",
+      "n": {
+       "lv": "seqShield",
+       "mul": 1,
+       "add": {
+        "cfg": "seqHp"
+       }
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "sig",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 2
+    },
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "TRACED"
+    }
+   ],
+   "nm": "SIGNATURE: CRUSH",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 2,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     },
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": 1
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "sl",
+   "fx": [
+    {
+     "k": "seal"
+    }
+   ],
+   "nm": "SEAL",
+   "ops": {
+    "base": [
+     {
+      "op": "seal_corp"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "sls",
+   "fx": [
+    {
+     "k": "seal"
+    },
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "SEAL AND STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "seal_corp"
+     },
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "st1",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "st2",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 2
+    }
+   ],
+   "nm": "BIG STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 2,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "st3",
+   "fx": [
+    {
+     "k": "strike",
+     "m": 3
+    }
+   ],
+   "nm": "HEAVY STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 3,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "stat",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "STATIC"
+    }
+   ],
+   "nm": "STATIC BURST",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "STATIC",
+      "n": 2
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "stt",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 2,
+     "st": "STATIC"
+    },
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "STATIC THEN HIT",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "STATIC",
+      "n": 2
+     },
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "tcs",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "TRACED"
+    },
+    {
+     "k": "strike",
+     "m": 1
+    }
+   ],
+   "nm": "TRACE AND STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": 1
+     },
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "thr",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "THROTTLED"
+    }
+   ],
+   "nm": "THROTTLE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "THROTTLED",
+      "n": 1
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "tl",
+   "fx": [
+    {
+     "c": "TOLL",
+     "k": "junk",
+     "n": 1
+    }
+   ],
+   "nm": "DUMP TOLL",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "TOLL",
+      "n": {
+       "lv": "junkToll"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "trc",
+   "fx": [
+    {
+     "k": "inflict",
+     "n": 1,
+     "st": "TRACED"
+    }
+   ],
+   "nm": "TRACE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": 1
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "wa",
+   "fx": [
+    {
+     "k": "aimw"
+    }
+   ],
+   "nm": "LOCK WAVE",
+   "ops": {
+    "base": [
+     {
+      "op": "aim",
+      "kind": "wave"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "wl",
+   "fx": [
+    {
+     "k": "wall"
+    }
+   ],
+   "nm": "WALL",
+   "ops": {
+    "base": [
+     {
+      "op": "wall_corp",
+      "rule": "plan"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "wv",
+   "fx": [
+    {
+     "k": "wave"
+    }
+   ],
+   "nm": "WAVE",
+   "ops": {
+    "base": [
+     {
+      "op": "aim_land",
+      "kind": "wave",
+      "pen": {
+       "lv": "wavePen"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
+   }
+  }
+ ],
+ "plans": {
+  "berserk": [
+   "ch",
+   "st1",
+   "st2"
+  ],
+  "bunker": [
+   "sh",
+   "ch",
+   "st2",
+   "st2"
+  ],
+  "citadel": [
+   "wl",
+   "st1",
+   "sh"
+  ],
+  "def": [
+   "ch",
+   "st1",
+   "sh"
+  ],
+  "firewall": [
+   "ch",
+   "st1",
+   "sh"
+  ],
+  "gyro": [
+   "st1",
+   "ch",
+   "st2"
+  ],
+  "immune": [
+   "ch",
+   "st1",
+   "pg"
+  ],
+  "landfill": [
+   "bn",
+   "gl",
+   "pg"
+  ],
+  "mimic": [
+   "st1",
+   "ch",
+   "st1",
+   "st2",
+   "hs"
+  ],
+  "noise": [
+   "stat",
+   "gl",
+   "stt"
+  ],
+  "phoenix": [
+   "rt",
+   "ch",
+   "st2"
+  ],
+  "piledriver": [
+   "ca",
+   "cr"
+  ],
+  "shatter": [
+   "frg",
+   "fr2",
+   "st2"
+  ],
+  "swarm": [
+   "rt",
+   "ch",
+   "sh",
+   "st1",
+   "dc"
+  ],
+  "tracer": [
+   "trc",
+   "st1",
+   "ch",
+   "tcs",
+   "lk"
+  ],
+  "tsunami": [
+   "wa",
+   "wv",
+   "sh"
+  ],
+  "vault": [
+   "sls"
+  ],
+  "warden": [
+   "sh",
+   "ch",
+   "st3",
+   "tl"
+  ]
+ },
+ "boss_phases": [
+  [
+   "wl",
+   "tcs",
+   "gl"
+  ],
+  [
+   "sh",
+   "rt",
+   "sl",
+   "pg"
+  ],
+  [
+   "wl",
+   "st3",
+   "sl",
+   "st3",
+   "thr"
+  ]
+ ],
+ "boss_notes": [
+  "Phase 1 plan: wall its key segment, trace and strike, dump glitch.",
+  "Phase 2 plan: shield up, summon, seal, purge.",
+  "Phase 3 plan: wall, heavy strike, seal, heavy strike, throttle."
+ ],
+ "crush_types": {
+  "berserk": "crush",
+  "bunker": "crush",
+  "landfill": "wave",
+  "mimic": "crush",
+  "noise": "wave",
+  "shatter": "wave"
+ },
+ "wave_levers": [
+  {
+   "id": "crushDmg",
+   "default": 8
+  },
+  {
+   "id": "crushPen",
+   "default": 5
+  },
+  {
+   "id": "sealMaxOwned",
+   "default": 10
+  },
+  {
+   "id": "sealMinCorp",
+   "default": 2
+  },
+  {
+   "id": "sealPay",
+   "default": 1
+  },
+  {
+   "id": "sealPayN",
+   "default": 3
+  },
+  {
+   "id": "waveBase",
+   "default": 3
+  },
+  {
+   "id": "waveLen",
+   "default": 4
+  },
+  {
+   "id": "wavePen",
+   "default": 2
+  },
+  {
+   "id": "waveStep",
+   "default": 3
+  }
+ ],
+ "boss_variants": {
+  "sig": {
+   "name": "SIGNATURE",
+   "every": 3,
+   "append_step": "sig",
+   "ops": []
+  },
+  "a": {
+   "name": "STERILIZE",
+   "every": 1,
+   "ops": [
+    {
+     "op": "scrub",
+     "n": {
+      "lv": "purgeAN"
+     }
+    }
+   ]
+  },
+  "b": {
+   "name": "STERILIZE ALL",
+   "every": {
+    "lv": "purgeBEvery"
+   },
+   "ops": [
+    {
+     "op": "scrub",
+     "all": true
+    }
+   ]
+  },
+  "c": {
+   "name": "AUTOCLAVE C",
+   "every": 0,
+   "ops": [
+    {
+     "op": "fight_flag",
+     "flag": "boss_scrub_fw"
+    },
+    {
+     "op": "start_mod",
+     "field": "corp_layout_fw",
+     "n": {
+      "lv": "purgeCFw"
+     }
+    }
+   ]
+  },
+  "d": {
+   "name": "DEFUSE",
+   "every": {
+    "lv": "defEvery"
+   },
+   "ops": [
+    {
+     "op": "defuse",
+     "n": {
+      "lv": "defN"
+     }
+    }
+   ]
+  },
+  "e": {
+   "name": "COMPARTMENTS",
+   "every": {
+    "lv": "compEvery"
+   },
+   "if": {
+    "c": "step_has_wall",
+    "n": 0
+   },
+   "ops": [
+    {
+     "op": "wall_corp",
+     "rule": "split",
+     "n": {
+      "lv": "compN"
+     }
+    }
+   ]
+  },
+  "f": {
+   "name": "BAFFLE",
+   "every": 0,
+   "ops": [
+    {
+     "op": "fight_flag",
+     "flag": "boss_damp"
+    },
+    {
+     "op": "damage_mod",
+     "stage": "hitmods_pre",
+     "src": "area",
+     "sel": "corp_damped",
+     "pct": {
+      "lv": "dampPct",
+      "mul": -1
+     },
+     "round": "none",
+     "min1": true
+    },
+    {
+     "op": "start_mod",
+     "field": "corp_layout_fw",
+     "n": {
+      "lv": "dampFw"
+     }
+    }
+   ]
+  }
+ }
+}

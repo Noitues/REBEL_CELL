@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "BLOCK"
+band = "WEAK"
+cell = "t3a"
+class_id = "FIXER"
+strength_row = 5
+boss = false
+deck = PackedStringArray("BASTION", "BATTERY", "BREACH", "BREACH", "BREACH", "COUNTERMEASURE", "FORTIFY", "FORTIFY", "GUARD", "NUDGE", "SANDBAG", "SURGE")
+deck_size = 12
+implants = PackedStringArray("HEATSINK", "FAILSAFE")
+id = &"b_ref_deck_block_weak_t3a"
+proto_id = "BLOCK/WEAK/t3a"

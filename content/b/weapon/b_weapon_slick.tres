@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Slick Grenade"
+abbr = "SLK"
+type_tags = PackedStringArray("EXPLOSIVE", "TECH")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 1
+reach = 2
+roles = PackedStringArray("SLOW", "BOMBARD")
+starter_bias_classes = PackedStringArray()
+text = "Hits every unit on the target cell for 1 and slows each (it skips its next move)."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = true
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 1
+spikes = 0
+star3_rider_id = "wide"
+star3_rider_text = "the splash also hits the cells before and behind"
+star4_rider_id = "sticky"
+star4_rider_text = "★4 STICKY: units it hits skip 1 more move (partners: TAR, MINE, SHOCK, a FENCE)."
+ops = {
+"base": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [{
+"field": "splash_behind",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_ahead",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star4": [{
+"field": "slick",
+"mode": "add",
+"n": {
+"lv": "s4Slow"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("TECH")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray("SLOWED")
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("JAM", "BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_slick"
+proto_id = "SLICK"

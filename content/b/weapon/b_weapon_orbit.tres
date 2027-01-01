@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Strike Marker"
+abbr = "ORB"
+type_tags = PackedStringArray("EXPLOSIVE")
+rarity = "uncommon"
+cost = 4
+shots = 1
+damage = 3
+reach = 5
+roles = PackedStringArray("BOMBARD")
+starter_bias_classes = PackedStringArray()
+text = "DELAYED: marks the cell in reach where the forecast says the most corp hp will stand when the strike lands; the cell shows a charge, and a few ticks later the strike hits that cell and its neighbors, whoever stands there then. One charge at a time; it never retargets."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = "diamond"
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = ""
+star4_rider_text = ""
+ops = {
+"base": [{
+"field": "orbit_delay",
+"mode": "set",
+"n": {
+"lv": "beaconDelay"
+},
+"op": "r_act"
+}, {
+"field": "orbit_radius",
+"if": {
+"c": "r_has",
+"field": "orbit_delay"
+},
+"mode": "set",
+"n": {
+"lv": "beaconRadius"
+},
+"op": "r_act"
+}],
+"star3": [],
+"star4": []
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray()
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE", "DELAYED")
+delivery = "DIRECT"
+range_band = "FAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = true
+split = false
+orbit = true
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_orbit"
+proto_id = "ORBIT"

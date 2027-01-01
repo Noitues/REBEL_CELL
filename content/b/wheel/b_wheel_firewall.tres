@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FIREWALL [counters: FIRE]"
+layout = "NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 3,
+"ICE": 1,
+"NODE": 3,
+"RELAY": 1,
+"TURRET": 2
+}
+plan_id = "firewall"
+plan_steps = PackedStringArray("ch", "st1", "sh")
+wall_rule = "key"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("FIRE")
+is_counter_wheel = false
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "FIRE"
+how = ""
+how_to_beat = [{
+"answers": ["OVERLOAD", "SHRAPNEL", "PAYLOAD"],
+"build": "FIRE",
+"weak": "Needs TURRETs and NODEs; a FIREWALL wheel shields everything."
+}]
+wst = PackedStringArray()
+rule = "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, RUPTURE and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign)."
+cnt = {}
+retake = "FIREWALL"
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_firewall"
+proto_id = "firewall"

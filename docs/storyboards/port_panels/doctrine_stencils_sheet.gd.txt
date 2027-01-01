@@ -1,0 +1,51 @@
+extends Control
+## Sheet: all twelve doctrine stencils on the wheel's sprayed paper, large and at 40 px. A picture for review, nothing is wired.
+
+const ST := preload("res://tools/b_capture/doctrine_stencils.gd")
+const TABLE := preload("res://tools/b_capture/hq_table.gd")
+const KEYS := ["discipline", "ghost", "hardline", "leak", "open_source", "scorched", "entrench", "early_warning", "supply_lines", "black_budget", "deep_bench", "safehouse"]
+const PAINT := ["doc_blue", "doc_violet", "doc_amber", "doc_teal", "doc_lime", "doc_orange"]
+var _paper: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	size = Vector2(1280, 720)
+	var wj: Dictionary = FwKit.params()["wheel"]
+	for k: String in TABLE.HUES:
+		(wj["dv8_spray_hues"] as Dictionary)[k] = TABLE.HUES[k]
+	for q in PAINT.size():
+		var b := FwWedgePaint.bake(Vector2.ZERO, -90.0, PAINT[q], 7001 + q * 13, q % 4)
+		_paper.append({"tex": ImageTexture.create_from_image(b["image"]), "size": Vector2(b["w"], b["h"])})
+	for f in 6:
+		await get_tree().process_frame
+	queue_redraw()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT"))
+	print("STILL done")
+	get_tree().quit()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(0, 0, 1280, 720), Color("1a1820"))
+	draw_string(Palette.display(), Vector2(24, 40), "DOCTRINE STENCILS: 6 FROM THE KIT, LEAK AS RULED (DV8), 5 NEW (PINK)", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
+	for i in KEYS.size():
+		var at := Vector2(24 + (i % 6) * 208, 62 + (i / 6) * 326)
+		if _paper.is_empty():
+			continue
+		var p := _paper[i % 6]
+		var sz: Vector2 = p["size"]
+		var k := 236.0 / sz.y
+		draw_texture_rect(p["tex"], Rect2(at + Vector2(98 - sz.x * k * 0.5, 0), sz * k), false)
+		_one(KEYS[i], Rect2(at + Vector2(98 - 46, 58), Vector2(92, 92)))
+		draw_rect(Rect2(at + Vector2(6, 244), Vector2(48, 48)), Color(TABLE.HUES[PAINT[i % 6]][0]))
+		_one(KEYS[i], Rect2(at + Vector2(10, 248), Vector2(40, 40)))
+		draw_string(Palette.display(), at + Vector2(62, 276), (KEYS[i] as String).replace("_", " ").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ff9ad8") if i > 6 else Color.WHITE)
+
+
+func _one(key: String, r: Rect2) -> void:
+	var ink := Color(0.03, 0.03, 0.05, 0.94)
+	if ST.has_key(key):
+		ST.paint(self, key, r, ink)
+	else:
+		HqStickerKit.motif(self, key, r, ink, ink, 1.0)

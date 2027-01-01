@@ -1,0 +1,22 @@
+PASS layer-4 Rack adds no Heat
+PASS final Rack adds its tier Heat (T3: +5)
+PASS clean defense -5
+PASS MAJOR 25 flags a raid
+PASS not re-armed at 20 (5 below)
+PASS re-armed at 15 (10 below)
+PASS a re-armed level fires again
+PASS crossing again without re-arm flags nothing
+PASS raid-internal crossing flags nothing
+PASS raid() crossing 25 (23 + 2) flags nothing
+PASS next close: already above 25, no flag
+PASS gains accumulate to R and queue a raid
+PASS a sink does not delay it: 14 gained < 15, no raid
+PASS and one more gain reaches it
+PASS raid() restarts the gain counter
+PASS raid-internal Heat is not a gain toward the next R
+PASS backstop fires on the 5th netrun with no raid
+PASS major outranks the rest; one raid per close
+PASS retaliation outranks heat step and backstop
+PASS heat step outranks backstop
+PASS seeded campaign replays identically
+SELFTEST PASS

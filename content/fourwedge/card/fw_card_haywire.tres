@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "HAYWIRE"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "HITS BOTH SIDES",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": "NOW"
+}
+family = "HAYWIRE"
+id = &"fw_card_haywire"
+is_status = false
+kind = "KIND_SIGNATURE"
+only_on = ""
+plays_as = "now"
+proto_id = "HAYWIRE"
+rarity = "C"
+readings = PackedStringArray()
+rule_text = "A corp wedge's next action lands on both its neighbors, either side. On a THREAT: both actions."
+tags = PackedStringArray("UNIQUE")
+target = "TG_CORP_WEDGE"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RaidHoloLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_holo_look.gd" id="1_pruwb"]
+
+[resource]
+script = ExtResource("1_pruwb")
+frame_lots = 31.333333333333332
+grid_lots = 0.8333333333333334
+grid_gain = 0.55
+outline_glow_px = 6.666666666666667
+cell_inset = 1.0
+marks_style = "pencil"

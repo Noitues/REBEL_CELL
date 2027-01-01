@@ -1,0 +1,485 @@
+{
+ "note": "v75 BOSS2 (page v75-1): THE BLOOM, the second Solace HQ boss, a dev prototype and, with bossPick boss2, the campaign's HQ fight (docs/design/campaign_b/HQ_BOSSES.md section 2; ENGINE_ORDER.md section AL). Everything here is read from the page; the numbers are the levers boss2* in levers.json (domain netrun) and boss2Proto / bossPick (campaign). Readings marked mine are the prototype's, not the designer's.",
+ "id": "THE BLOOM",
+ "corp": "SOLACE",
+ "master_lever": "boss2Proto",
+ "pick_lever": "bossPick",
+ "wheel_base": "boss (the BLOCK SERVER's wheel, setup, spins, enrage and corp plan: the same plan as AUTOCLAVE, boss_autoclave.json plan)",
+ "mass_model": {
+  "reading": "mine",
+  "text": "the mass = every corp segment that is not a bud: an ordinary corp segment with its own integrity, protocol and counterattack; the mass's integrity is the sum of those segments (shown once). The player starts with segment 0 (small); win = own every segment (no core).",
+  "state": "s.b2 = {held, hp0 (start integrity per wedge; yours = the mean of the corp's), bud {wedge: {cd, t}}, dc (divide cursor), rc (reach cursor), p3at, free}"
+ },
+ "cycle": {
+  "order": [
+   "divide",
+   "consume",
+   "rest"
+  ],
+  "note": "the step of END TURN t, fixed and shown a turn ahead; it runs after the corp plan and before the counterattack. SHORT REST (ability 3 on): rest only in every boss2RestEvery-th cycle (the other cycles are divide, consume).",
+  "short_rest_every": 2
+ },
+ "divide": {
+  "buds": {
+   "phase1": 1,
+   "phase2_3": 2,
+   "with_AC_extra": 1
+  },
+  "bud_integrity": 5,
+  "bud_growth": 1,
+  "position": {
+   "reading": "mine",
+   "rule": "the mass segments nearest (ring distance) to a segment of yours, ties in segment-id order from the divide cursor dc; phase 3: the last bud of a divide is the SEED on your far side: the mass segment furthest from any segment of yours (ties lowest id)"
+  },
+  "shield": "ability 4 on: the new buds are SEALED for the player turn they appear in"
+ },
+ "consume": {
+  "reaches": {
+   "phase1": 1,
+   "phase2_3": 2
+  },
+  "number": {
+   "phase1": 6,
+   "phase2": 9,
+   "phase3": 12,
+   "per_live_bud": 2,
+   "reading": "mine: the buds alive when the consume runs add boss2ReachBud each; the panel shows the number a turn ahead assuming the buds stay"
+  },
+  "hold": "integrity + guard >= the number holds (equal holds); less: the wedge goes back to the mass with its integrity (at least 1), no run health is lost for it",
+  "target_rule": {
+   "reading": "mine",
+   "rule": "your segments beside a mass segment (not scrambled, not sealed) in segment-id order from the reach cursor rc; rc moves to the last one reached + 1"
+  },
+  "keep_last": {
+   "lever": "boss2KeepLast",
+   "value": 1,
+   "reading": "mine",
+   "text": "a consume or bud that would take your LAST segment leaves it at 1 integrity (the wheel's wipe rule would cost run health)"
+  },
+  "heal": {
+   "phase2_3": "the neighbor mass wedge heals boss2HealPct % of the absorbed integrity, up to its start integrity (mine)",
+   "with_AC_fullheal": "the whole mass to full"
+  },
+  "deep": "ability 5 on: an absorbed wedge's neighbor of yours is reached with the same number"
+ },
+ "rest": {
+  "extra_damage_pct": 50,
+  "text": "the mass does nothing; every corp segment takes boss2RestPct % more damage during that player turn (hitMods), virus and charges included"
+ },
+ "phase3": {
+  "countdown": 3,
+  "damage": 10,
+  "rule": "a bud counts down each END TURN; at 0 it hits the segment of yours beside it (clockwise first, else the other side) for boss2BudDmg: more than guard + integrity takes the segment over, else the segment loses (damage - guard) integrity, never below 1; the bud is spent; with none of yours beside it, it waits at 0 (reading: mine; the engine's CHARGED state is not reused: it hits a neighbor of the source, not its own segment)"
+ },
+ "phases": [
+  {
+   "phase": 1,
+   "starts_at_owned": 1
+  },
+  {
+   "phase": 2,
+   "starts_at_owned": 4,
+   "note": "two buds a divide, two reaches a consume, an absorbed wedge heals the mass"
+  },
+  {
+   "phase": 3,
+   "starts_at_owned": 8,
+   "note": "buds count down and hit; the seed on the far side"
+  }
+ ],
+ "abilities": [
+  {
+   "id": "BL_EXTRABUD",
+   "site": "A3",
+   "name": "ONE MORE BUD",
+   "text": "divide makes one more bud"
+  },
+  {
+   "id": "BL_FULLHEAL",
+   "site": "B3",
+   "name": "FULL HEAL",
+   "text": "an absorbed segment heals the mass to full"
+  },
+  {
+   "id": "BL_SHORTREST",
+   "site": "C3",
+   "name": "SHORT REST",
+   "text": "the mass rests only every second cycle"
+  },
+  {
+   "id": "BL_BUDSHIELD",
+   "site": "D3",
+   "name": "SHIELDED BUDS",
+   "text": "buds are shielded on the turn they appear"
+  },
+  {
+   "id": "BL_DEEPREACH",
+   "site": "E3",
+   "name": "DEEP REACH",
+   "text": "consume reaches two segments deep"
+  }
+ ],
+ "sites": {
+  "names": {
+   "A3": "Static Alley at Ward Gate",
+   "B3": "Ember Drive at Ward Gate",
+   "C3": "Copper Row at Ward Gate",
+   "D3": "Gantry Way at Ward Gate",
+   "E3": "Vector Road at Ward Gate"
+  },
+  "default_held": [
+   "A3",
+   "B3",
+   "C3"
+  ]
+ },
+ "ability_rule": "ability k is ON when its tier 3 site is NOT held (boss_abilities.json rows BL_*)",
+ "assists": {
+  "note": "G3 / G4 bench assists (once per class per fight, everyone but the runner; the engine's own effects)",
+  "SAPPER": "a delayed charge on a bud (it goes off in bombDelay END TURNs unless the bud dies or detonates first) or on a mass wedge",
+  "HACKER": "scramble: a scrambled mass wedge is not a source of the consume (a wedge of yours beside only scrambled mass wedges is not reached); a scrambled bud does not count down or go off this END TURN",
+  "GUNNER": "a hit on a bud (kills it: the wedge is yours) or on a mass wedge; a sealed bud refuses it",
+  "FIXER": "guard on a wedge of yours: it counts in integrity + guard against a consume and a bud"
+ },
+ "campaign": {
+  "lever": "bossPick",
+  "default": "boss1",
+  "values": [
+   "boss1",
+   "boss2"
+  ],
+  "needs": [
+   "boss1Camp 1",
+   "boss2Proto 1"
+  ],
+  "pool": "boss_pool.json stays [boss1]: no draw, the pick is the designer's switch later",
+  "loss_line": "THE BLOOM HOLDS. SOLACE STRIKES BACK: defend the HQ."
+ },
+ "plan": {
+  "note": "the same as AUTOCLAVE's (B1PLAN): the BLOCK SERVER's wheel and enrage, no WALL / SEAL step",
+  "setup": {
+   "types": [
+    "NODE",
+    "CORE",
+    "NODE",
+    "TURRET",
+    "SPAWNER",
+    "FIREWALL",
+    "SPAWNER",
+    "ICE",
+    "TURRET",
+    "TURRET",
+    "RELAY"
+   ],
+   "hp": [
+    18,
+    22,
+    18,
+    19,
+    19,
+    18,
+    19,
+    20,
+    19,
+    19,
+    18
+   ],
+   "hpBonus0": 14,
+   "start": 7,
+   "escOrder": [
+    "ICE",
+    "SPAWNER",
+    "FIREWALL",
+    "NODE",
+    "RELAY",
+    "TURRET"
+   ]
+  },
+  "enrage_turn": 16,
+  "phases": [
+   {
+    "openLen": 3,
+    "opening": [
+     [
+      3,
+      0,
+      "st1",
+      0
+     ],
+     [
+      -2,
+      0,
+      "tcs",
+      0
+     ],
+     [
+      1,
+      0,
+      "gl",
+      1
+     ]
+    ],
+    "loop": [
+     [
+      -2,
+      0,
+      "st1",
+      0
+     ],
+     [
+      3,
+      0,
+      "tcs",
+      0
+     ],
+     [
+      2,
+      0,
+      "gl",
+      1
+     ]
+    ]
+   },
+   {
+    "openLen": 3,
+    "opening": [
+     [
+      3,
+      0,
+      "sh",
+      0
+     ],
+     [
+      -2,
+      0,
+      "rt",
+      0
+     ],
+     [
+      1,
+      0,
+      "st1",
+      1
+     ]
+    ],
+    "loop": [
+     [
+      -2,
+      0,
+      "pg",
+      0
+     ],
+     [
+      3,
+      0,
+      "sh",
+      0
+     ],
+     [
+      2,
+      0,
+      "rt",
+      1
+     ],
+     [
+      3,
+      0,
+      "st1",
+      0
+     ],
+     [
+      2,
+      0,
+      "pg",
+      0
+     ],
+     [
+      2,
+      0,
+      "sh",
+      1
+     ],
+     [
+      2,
+      0,
+      "rt",
+      0
+     ],
+     [
+      -1,
+      0,
+      "st1",
+      0
+     ],
+     [
+      3,
+      0,
+      "pg",
+      1
+     ],
+     [
+      -2,
+      0,
+      "sh",
+      0
+     ],
+     [
+      1,
+      0,
+      "rt",
+      0
+     ],
+     [
+      -1,
+      0,
+      "st1",
+      1
+     ]
+    ]
+   },
+   {
+    "openLen": 3,
+    "opening": [
+     [
+      3,
+      0,
+      "frg",
+      0
+     ],
+     [
+      -2,
+      0,
+      "st3",
+      0
+     ],
+     [
+      1,
+      0,
+      "trc",
+      1
+     ]
+    ],
+    "loop": [
+     [
+      -2,
+      0,
+      "st3",
+      0
+     ],
+     [
+      3,
+      0,
+      "thr",
+      0
+     ],
+     [
+      2,
+      0,
+      "frg",
+      1
+     ],
+     [
+      3,
+      0,
+      "st3",
+      0
+     ],
+     [
+      2,
+      0,
+      "trc",
+      0
+     ],
+     [
+      2,
+      0,
+      "st3",
+      1
+     ],
+     [
+      2,
+      0,
+      "thr",
+      0
+     ],
+     [
+      -1,
+      0,
+      "frg",
+      0
+     ],
+     [
+      3,
+      0,
+      "st3",
+      1
+     ],
+     [
+      -2,
+      0,
+      "trc",
+      0
+     ],
+     [
+      1,
+      0,
+      "st3",
+      0
+     ],
+     [
+      -1,
+      0,
+      "thr",
+      1
+     ],
+     [
+      -1,
+      0,
+      "frg",
+      0
+     ],
+     [
+      3,
+      0,
+      "st3",
+      0
+     ],
+     [
+      -1,
+      0,
+      "trc",
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "levers": {
+  "boss2P2": 4,
+  "boss2P3": 8,
+  "boss2Div1": 1,
+  "boss2Div2": 2,
+  "boss2ExtraBud": 1,
+  "boss2BudHp": 5,
+  "boss2BudGrow": 1,
+  "boss2Reaches1": 1,
+  "boss2Reaches2": 2,
+  "boss2Reach1": 6,
+  "boss2Reach2": 9,
+  "boss2Reach3": 12,
+  "boss2ReachBud": 2,
+  "boss2HealPct": 100,
+  "boss2RestPct": 50,
+  "boss2RestEvery": 2,
+  "boss2Shield": 1,
+  "boss2Deep": 1,
+  "boss2Fuse": 3,
+  "boss2BudDmg": 10,
+  "boss2KeepLast": 1,
+  "boss2Hp": 0
+ },
+ "levers_campaign": {
+  "boss2Proto": 1,
+  "bossPick": "boss1"
+ }
+}

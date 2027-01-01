@@ -33,9 +33,22 @@ var ruled_parts: int = 0
 ## CITY-A2 step 2: the city's ground (CityPlan.terrain of this seed), or null (flat at 0).
 var terrain: CityA2Terrain = null
 
+## PG4q: the S5 / PG2 fields of every building (`CityBuildingFields`, indexed by a prism's `bid`), or null (the stack off).
+var fields: CityBuildingFields = null
+## PG4q: the crossings of the street graph (nodes of degree 3 or more; [{"lot": Vector2i, "class": the busiest street class index}]), or
+## [] (no graph): the neon kit picks its hotspots from them.
+var crossings: Array[Dictionary] = []
+var _bid_prisms: Dictionary = {}
+var _party_cache: Dictionary = {}
+
 ## Built models, by config path and seed (a view cache: the layout is a pure function of
 ## the seed; the game's city is built once per process).
 static var _shared: Dictionary = {}
+
+
+## The shared-model key: config, seed and the procgen switch state (a model built with the stack off is not the stack-on city).
+static func _key(cfg_path: String, p_seed: int) -> String:
+	return "%s|%d%s" % [cfg_path, p_seed, CityA2Builder.switches_key(CityPlan.plan_config())]
 
 
 ## The chunk keys covering `rect` (lots), row by row.
@@ -83,7 +96,7 @@ static func build(p_cfg: CityConfig, p_seed: int, rect: Rect2i = Rect2i()) -> Ci
 
 ## The game's city for `p_seed`, built once and shared (every scene reads the same one).
 static func shared(p_cfg: CityConfig, p_seed: int) -> CityModel:
-	var k := "%s|%d" % [p_cfg.resource_path, p_seed]
+	var k := _key(p_cfg.resource_path, p_seed)
 	if not _shared.has(k):
 		_shared[k] = build(p_cfg, p_seed)
 	return _shared[k]
@@ -91,12 +104,12 @@ static func shared(p_cfg: CityConfig, p_seed: int) -> CityModel:
 
 ## The shared model when it is built already, else null.
 static func shared_if_built(p_cfg: CityConfig, p_seed: int) -> CityModel:
-	return _shared.get("%s|%d" % [p_cfg.resource_path, p_seed])
+	return _shared.get(_key(p_cfg.resource_path, p_seed))
 
 
 ## Keeps `m` as the shared model of its config and seed (an async build landing).
 static func keep_shared(m: CityModel) -> void:
-	_shared["%s|%d" % [m.cfg.resource_path, m.city_seed]] = m
+	_shared[_key(m.cfg.resource_path, m.city_seed)] = m
 
 
 ## Adds chunk `key` (lots `r`) from a finished recording. Call in chunk order.
@@ -136,6 +149,12 @@ func add_recording(key: Vector2i, r: Rect2i, rec: CityLayoutRecorder) -> void:
 ## `defer_rules` leaves the layout rules to the caller (`layout_rules_job`, `CityLayoutRuler.run_job` on a worker,
 ## `CityLayoutRuler.land_job`): the async build keeps the ~5 s of pure rules off the main thread.
 func finish(defer_rules: bool = false) -> void:
+	var gen := CityPlan.plan_config()
+	if fields == null and gen.pg_parcels:
+		var pg := CityA2Builder.pg_buildings(CityPlan.for_seed(city_seed))
+		fields = pg.get("fields")
+	if crossings.is_empty() and gen.pg_streets_graph:
+		crossings = _graph_crossings()
 	var ids: Array = hqs.keys()
 	IdSort.sort_ids(ids)
 	for cid: StringName in ids:
@@ -159,10 +178,37 @@ func finish(defer_rules: bool = false) -> void:
 			ch["top"] = maxf(float(ch["top"]), g + (k + 1) * cfg.hq_tier_bu)
 			prisms.append({"poly": poly, "y0": g + k * cfg.hq_tier_bu, "h": cfg.hq_tier_bu, "taper": 1.0,
 				"ink": Palette.corp_color(cid), "terr": cid, "key": 7919 + k, "building": buildings, "cell": r,
-				"centre": Vector2(wc.x, wc.z), "chunk": key, "hq": true, "ground": g})
+				"centre": Vector2(wc.x, wc.z), "chunk": key, "hq": true, "ground": g, "bid": -1, "part": 0, "parts_n": 1,
+				"h_top": (k + 1) * cfg.hq_tier_bu})
 		buildings += 1
 	if not defer_rules:
 		_apply_layout_rules()
+
+
+## The crossings of the cached street graph of this seed (see `crossings`).
+func _graph_crossings() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cs := CityA2Builder.pg_streets_if_built(CityPlan.for_seed(city_seed))
+	if cs == null or cs.graph == null:
+		return out
+	var g := cs.graph
+	var deg := PackedInt32Array()
+	deg.resize(g.nodes.size())
+	var best := PackedInt32Array()
+	best.resize(g.nodes.size())
+	best.fill(99)
+	for e in g.edge_count():
+		var cls: int = g.edge_class[e]
+		if cls < CityStreets.ARTERIAL or cls > CityStreets.LANE:
+			continue
+		for nd: int in [g.edge_a[e], g.edge_b[e]]:
+			deg[nd] += 1
+			best[nd] = mini(best[nd], cls)
+	for nd in g.nodes.size():
+		if deg[nd] >= 3:
+			var p := g.nodes[nd] / cs.mpc
+			out.append({"lot": Vector2i(floori(p.x), floori(p.y)), "class": best[nd]})
+	return out
 
 
 ## NA-11: the layout rules on a whole city (not on a part of it), when the content registry holds the corporations. Sets
@@ -178,17 +224,27 @@ func _apply_layout_rules() -> void:
 ## The inputs of the layout rules (main thread: reads the content registry), or {} when they do not apply: rules off,
 ## a part of the city, no registry, no Grid links. Pass to `CityLayoutRuler.run_job` (any thread), then `land_job`.
 func layout_rules_job() -> Dictionary:
-	if not cfg.layout_rules_on or chunks.size() != chunk_keys(cfg, cfg.city_rect).size():
-		return {}
+	return layout_rules_job_for(layout_corps())
+
+
+## PERF3: the corporations with a Grid layout from the content registry (main thread), or null without a registry.
+static func layout_corps() -> Variant:
 	var loop := Engine.get_main_loop() as SceneTree
 	var reg: Node = loop.root.get_node_or_null("ContentRegistry") if loop != null else null
 	if reg == null:
-		return {}
+		return null
 	var corps: Array = []
 	for cid: StringName in reg.call("all_ids"):
 		var c := reg.call("get_content", cid) as CorporationData
 		if c != null and c.city_grid != null:
 			corps.append(c)
+	return corps
+
+
+## PERF3: layout_rules_job with the registry's corporations read already (`corps`: layout_corps(); any thread).
+func layout_rules_job_for(corps: Variant) -> Dictionary:
+	if not cfg.layout_rules_on or chunks.size() != chunk_keys(cfg, cfg.city_rect).size() or corps == null:
+		return {}
 	var plan := CityPlan.for_seed(city_seed)  # NA-12: this model's city, not the running campaign's
 	return CityLayoutRuler.make_job(self, corps, func(c: CorporationData) -> Dictionary: return CityLayout.site_points_in(c, plan))
 
@@ -210,9 +266,15 @@ static func prism_of(p_cfg: CityConfig, e: Dictionary) -> Dictionary:
 		var w := CityIsoCamera.lot_to_world(p_cfg, p)
 		poly.append(Vector2(w.x, w.z))
 	var wc := CityIsoCamera.lot_to_world(p_cfg, c)
-	return {"poly": poly, "y0": float(e["z0"]) * p_cfg.height_px_bu, "h": float(e["h"]) * p_cfg.height_px_bu,
+	var h_bu := float(e["h"]) * p_cfg.height_px_bu
+	return {"poly": poly, "y0": float(e["z0"]) * p_cfg.height_px_bu, "h": h_bu,
 		"taper": float(e["taper"]), "ink": e["ink"], "terr": e["terr"], "key": int(e["key"]), "cell": e["cell"],
-		"centre": Vector2(wc.x, wc.z), "hq": false}
+		"centre": Vector2(wc.x, wc.z), "hq": false, "bid": int(e.get("bid", -1)), "part": int(e.get("part", 0)),
+		"parts_n": int(e.get("parts_n", 1)), "fld": e.get("fld", {}), "h_top": float(e["h_top"]) * p_cfg.height_px_bu if e.has("h_top") else (float(e["z0"]) * p_cfg.height_px_bu + h_bu)}
+
+
+## PG5c: the chunk box's float32 safety pad (BU).
+const BOX_PAD := 0.01
 
 
 ## The world box of chunk `key`: its lots, grown to every prism it holds (a merged cell or an
@@ -232,9 +294,62 @@ func chunk_aabb(key: Vector2i) -> AABB:
 			lo = Vector3(minf(lo.x, q.x), 0.0, minf(lo.z, q.y))
 			hi = Vector3(maxf(hi.x, q.x), hi.y, maxf(hi.z, q.y))  # CITY-A2 r2: keep the tallest top so far (was reset to 0)
 		hi.y = maxf(hi.y, float(pr["y0"]) + float(pr["h"]))
-	var box := AABB(lo, hi - lo)
+	# float32 rounding of position + size can leave a prism's outermost corner a hair outside (PG5c); pad so culling and the audit never see it out
+	var box := AABB(lo - Vector3.ONE * BOX_PAD, hi - lo + Vector3.ONE * (2.0 * BOX_PAD))
 	ch["box"] = box
 	return box
+
+
+## PG4q: the prisms (massing parts, bottom to top) of S5 building `bid` (empty for a non-S5 building). Built once, in prism order.
+func prisms_of_building(bid: int) -> PackedInt32Array:
+	if _bid_prisms.is_empty():
+		for n in prisms.size():
+			var b: int = prisms[n]["bid"]
+			if b < 0:
+				continue
+			var arr: PackedInt32Array = _bid_prisms.get(b, PackedInt32Array())
+			arr.append(n)
+			_bid_prisms[b] = arr
+		if _bid_prisms.is_empty():
+			_bid_prisms[-1] = PackedInt32Array()
+	return _bid_prisms.get(bid, PackedInt32Array())
+
+
+## PG4q: the share (0..1) of prism `n`'s wall that faces world direction `dir` (FacadeRules DIRS: +x, -x, +z, -z) and is hidden by a
+## neighbour (a party wall: no windows). Only the bottom part of an S5 building has party walls.
+func prism_party_fraction(n: int, dir: int) -> float:
+	var f := _party_dirs(n)
+	return f[dir] if not f.is_empty() else 0.0
+
+
+## The party fractions of prism `n` per world direction (empty when it has none).
+func _party_dirs(n: int) -> PackedFloat32Array:
+	if fields == null:
+		return PackedFloat32Array()
+	if _party_cache.has(n):
+		return _party_cache[n]
+	var out := PackedFloat32Array()
+	var pr: Dictionary = prisms[n]
+	var bid: int = pr["bid"]
+	if bid >= 0 and int(pr["part"]) == 0 and (pr["poly"] as PackedVector2Array).size() == 4:
+		var poly: PackedVector2Array = pr["poly"]
+		var c := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+		var own_m := maxf(float(pr["h"]) * cfg.fr_m_per_bu, 0.01)
+		for e in 4:
+			var ph := fields.party_h[bid * CityBuildingFields.FACES + e]
+			if ph <= 0.0:
+				continue
+			var a := poly[e]
+			var b := poly[(e + 1) % 4]
+			var nrm := (b - a).orthogonal().normalized()
+			if nrm.dot((a + b) * 0.5 - c) < 0.0:
+				nrm = -nrm
+			if out.is_empty():
+				out.resize(4)
+			var d := FacadeRules.dir_of(nrm)
+			out[d] = maxf(out[d], clampf(ph / own_m, 0.0, 1.0))
+	_party_cache[n] = out
+	return out
 
 
 ## The chunk keys, sorted (row by row).

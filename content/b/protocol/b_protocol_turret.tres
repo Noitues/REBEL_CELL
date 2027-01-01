@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 5
+glyph = "T"
+fire_text = "Fires for you: 2 damage to each corp neighbor."
+protocol_name = "VOLLEY"
+protocol_text = "3 damage to each of your neighbors."
+ops = {
+"fire": [{
+"n": {
+"cfg": "turretDmg"
+},
+"op": "hit",
+"sel": "self_foe_reach",
+"src": "plain"
+}],
+"passive": [],
+"proto": [{
+"n": {
+"cfg": "pro.turret"
+},
+"op": "hit",
+"sel": "self_ours_nb",
+"src": "protocol"
+}]
+}
+raid_role = "gun nest beside the route"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "DAMAGE"
+}
+id = &"b_protocol_turret"
+proto_id = "TURRET"

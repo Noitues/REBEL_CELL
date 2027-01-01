@@ -48,13 +48,9 @@ uniform float band_deg = 45.0;
 uniform float peel_back : hint_range(0.0, 1.0) = 0.0;
 uniform float peel_px = 34.0;
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
-// The keyboard-focus halo (ART_BIBLE §2.10, A-075): a border of halo_px in halo_color just outside the die-cut's
-// outline (the folded outline when peeled): halo_px of lime, with a HALO_KEY_PX ink keyline against the white. 0 = none.
-uniform float halo_px = 0.0;
-// The ink keyline's reach between the die-cut and the lime ring (art px).
-const float HALO_KEY_PX = 1.5;
-uniform vec4 halo_ink : source_color = vec4(0.078, 0.067, 0.094, 1.0);
-uniform vec4 halo_color : source_color = vec4(0.831, 1.0, 0.0, 1.0);
+uniform float scorched : hint_range(0.0, 1.0) = 0.0; // how much of it a fire has blackened
+uniform vec4 scorch_light : source_color = vec4(1.0); // what the fire makes of the rest
+// A-217 (user ruling): focus is the peel-back curl only; the lime focus halo (A-075 / A-077) is gone.
 
 float h21(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -114,7 +110,6 @@ float blurred(vec2 px, vec2 tps, float radius, vec2 P, vec2 u, float depth) {
 }
 
 void fragment() {
-	float halo_mask = 0.0;
 	vec2 tps = TEXTURE_PIXEL_SIZE;
 	vec2 px = UV / tps;
 	vec2 P; vec2 u; float depth;
@@ -202,27 +197,6 @@ void fragment() {
 		}
 	}
 
-	// ---- the keyboard-focus halo: a solid ring round the die-cut body (the opaque part: a baked sticker's own
-	// soft shadow in its alpha is not the body), a HALO_KEY_PX ink keyline against the white, then halo_px of lime,
-	// all at full alpha, even round corners. Drawn outside the sticker art's own alpha, so the final alpha keeps halo_mask (not only COLOR.a).
-	if (halo_px > 0.0 && dissolve <= 0.0) {
-		// 16 directions x 3 probes, plus the keyline's probe: the ring and the ink band share one accumulator
-		float score = 0.0;
-		for (int i = 0; i < 16; i++) {
-			float ang = 6.2831853 * float(i) / 16.0;
-			vec2 dir = vec2(cos(ang), sin(ang));
-			score = max(score, 0.5 * smoothstep(0.8, 0.95, folded_alpha(px + dir * halo_px, tps, P, u, depth)));
-			score = max(score, 0.5 * smoothstep(0.8, 0.95, folded_alpha(px + dir * halo_px * 0.66, tps, P, u, depth)));
-			score = max(score, 0.5 * smoothstep(0.8, 0.95, folded_alpha(px + dir * halo_px * 0.33, tps, P, u, depth)));
-			score = max(score, smoothstep(0.8, 0.95, folded_alpha(px + dir * HALO_KEY_PX, tps, P, u, depth)));
-		}
-		float own = smoothstep(0.8, 0.95, a);
-		float ring = step(0.25, score) * (1.0 - own);
-		rgb = mix(rgb, mix(halo_color.rgb, halo_ink.rgb, step(0.75, score)), ring);
-		a = max(a, ring);
-		halo_mask = ring;
-	}
-
 	// ---- dissolve: cells drop out left to right with a white-hot rim
 	if (dissolve > 0.0 && a > 0.0) {
 		vec2 cell = floor(px / dissolve_cell);
@@ -233,6 +207,15 @@ void fragment() {
 		} else if (order < cut) {
 			rgb = mix(rgb, vec3(1.0), 0.9);
 		}
+	}
+
+	// ---- scorched: soot in torn tongues from below, brown at their edge, the rest in the light of the fire
+	if (scorched > 0.0) {
+		vec2 q = px / 13.0, i = floor(q), f = smoothstep(0.0, 1.0, fract(q));
+		float torn = mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0)), f.x), f.y);
+		float low = clamp((px.y - body_rect.y) / max(body_rect.w, 1.0), 0.0, 1.0), soot = low * 0.55 + torn * 0.6;
+		rgb *= scorch_light.rgb;
+		rgb = mix(rgb, soot > 1.12 - 0.5 * scorched ? rgb * 0.12 : (soot > 1.0 - 0.5 * scorched ? rgb * vec3(0.5, 0.34, 0.24) : rgb), 1.0);
 	}
 
 	// ---- disabled: greyscale vinyl
@@ -254,5 +237,5 @@ void fragment() {
 	vec4 under = vec4(shadow_color.rgb, shadow);
 	float out_a = top.a + under.a * (1.0 - top.a);
 	vec3 out_rgb = (top.rgb * top.a + under.rgb * under.a * (1.0 - top.a)) / max(out_a, 0.0001);
-	COLOR = vec4(out_rgb, out_a * opacity) * vec4(1.0, 1.0, 1.0, max(COLOR.a, halo_mask));
+	COLOR = vec4(out_rgb, out_a * opacity) * vec4(1.0, 1.0, 1.0, COLOR.a);
 }

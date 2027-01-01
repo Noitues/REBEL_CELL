@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Beacon"
+abbr = "BCN"
+color = "#ffb547"
+cost_lever = "dcBeacon"
+hp_lever = "devHp"
+job = "boosts damage"
+rar = 2
+text = "Stands BESIDE the road. Operators within 2 cells of it (the square around it, across any path) deal +1 damage on every hit and get +1 reach. Wreckers smash it."
+roles = PackedStringArray("SUPPORT")
+signature_for_classes = PackedStringArray("GUNNER")
+ops = {
+"base": [{
+"n": {
+"lv": "devBeaconDmg"
+},
+"op": "rule_mod",
+"rule": "r_dev_beacon"
+}, {
+"field": "reach_bonus",
+"mode": "add",
+"n": {
+"lv": "beaconRng"
+},
+"op": "r_aura",
+"radius": {
+"lv": "beaconReach"
+},
+"to": "ops"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+delivery = "AURA"
+damage_type = ""
+strong_vs = PackedStringArray("STEALTH")
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_beacon"
+proto_id = "BEACON"

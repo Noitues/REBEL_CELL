@@ -1,0 +1,137 @@
+<title>Maze vs Autobattler Raids</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of report sections, the two variants side by side in every table; A = maze on the left, B = autobattler on the right. Single dark look by choice, matching the prototype pages it reports on. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#8a98a9;--a:#36d6c3;--b:#ffe066;--good:#7ee787;--warn:#ffb547;--bad:#ff5d6c;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;line-height:1.55;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+main{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-size:24px;letter-spacing:.06em;text-transform:uppercase;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:16px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 8px;color:var(--dim)}
+p{margin:0;max-width:72ch}
+.lede{font-size:14px;max-width:80ch}
+.meta{color:var(--dim);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.meta a,a{color:var(--a)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+.card h3{font-family:var(--display);font-size:15px;margin:0 0 6px}
+.card.A h3{color:var(--a)}.card.B h3{color:var(--b)}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.verdict{border-color:var(--b);background:#1a1a12}
+.verdict h3{color:var(--b)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:400;font-family:var(--display);letter-spacing:.03em}
+th.A,td.A{color:var(--a)}th.B,td.B{color:var(--b)}
+td.g{color:var(--good)}td.w{color:var(--warn)}td.n{color:var(--bad)}
+.k{color:var(--fg);font-weight:600}
+.note{color:var(--dim);font-size:11.5px;max-width:90ch}
+.tag{display:inline-block;font-family:var(--display);font-size:10.5px;letter-spacing:.06em;border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--dim);margin-right:6px}
+</style>
+<main>
+<header>
+  <span class="tag">REBEL CELL · PROTOTYPE COMPARISON · 2026-11-08</span>
+  <h1>Maze vs Autobattler Raids</h1>
+  <p class="lede" style="margin-top:8px">Two full campaigns with the same Takeover netruns, same city, same cards and fights on seed 7. Only the raid differs: <span style="color:var(--a)">A</span> defends the district's streets with roadblocks (Roadblock Maze v2), <span style="color:var(--b)">B</span> defends one track with operators paired to drafted weapons (Autobattle Rounds v2). A fresh tester played both through the game-move API; a bot played 20 seeds of each.</p>
+  <div class="meta" style="margin-top:10px">
+    <span>A: <a href="https://claude.ai/artifact/5M3Dj6crfUPR2v41yQ1bsw">campaign.html</a> (cc3fa7e7)</span>
+    <span>B: <a href="https://claude.ai/artifact/RShW7PB5uKDDg17s6TLrQs">campaign_auto.html</a> (a08cb963)</span>
+    <span>Raid protos: <a href="https://claude.ai/artifact/C2GRLtqZzd6FodTkmpxWZz">Roadblock Maze</a> · <a href="https://claude.ai/artifact/NuSprkEfsjaJFL9C7ZKoJY">Autobattle Rounds</a></span>
+  </div>
+</header>
+
+<section>
+  <h2>Verdict (tester, one campaign each)</h2>
+  <div class="card verdict">
+    <h3>Use the Autobattler raid (B), then fix its weapon and difficulty problems</h3>
+    <p>B is the only variant where the crew grows: named operators with rolled traits leveled from 1 to 4 and picked talents between rounds, and that felt like a choice, not bookkeeping. It is also the only one where Heat changed what the player had to buy: an accidental elite pushed Heat to 3, which brought an Armored doctrine and forced Pulse Lances. Each round had a real decision (pair, place, talent) with a forecast that always matched. A's raids read well but were mostly decided before wave 1: every roadblock or relocation previewed equal or worse, a Heavy always got through, and two overruns cost Cover while the crew never improved. Worth keeping from A: the nest move plus one roadblock that turned a wave from 10→4 into 10→10.</p>
+    <p class="note" style="margin-top:8px">This is one tester on one seed plus bot tables. Designer feel is the gate.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The two campaigns, side by side (seed 7)</h2>
+  <div class="tbl"><table>
+    <tr><th>District</th><th class="A">A netrun · assets held</th><th class="A">A raid</th><th class="A">Cover / Heat after</th><th class="B">B netrun · assets held</th><th class="B">B raid</th><th class="B">Cover / Heat after</th></tr>
+    <tr><td class="k">1 Static Row</td><td>2 fights jacked out, event · T4 R1 N7 S1 C1 F1</td><td class="w">DAMAGED, Safehouse 4/10</td><td>9 / 0</td><td>2 fights jacked out, event · T4 R1 N7 S1 F2</td><td class="g">A, ground kept 18/24</td><td>12 / 0</td></tr>
+    <tr><td class="k">2 Sunken Mile</td><td>swarm, event, gyro · T1 R1 N6 S4 C1</td><td class="n">OVERRUN 0/10</td><td>3 / 0</td><td>swarm, elite (misclick, Heat to 3), gyro · T2 R2 N11 S4 C2</td><td class="w">C vs Armored, kept 2/24, core untouched</td><td>9 / 2</td></tr>
+    <tr><td class="k">3 Glasshouse</td><td>firewall, lie low (Cover 3→7), swarm · T3 R1 N6 S2 C1</td><td class="n">OVERRUN 0/10</td><td>1 / 0</td><td>firewall, lie low (Heat 3→1), swarm · T2 R2 N6 S3</td><td class="g">A, kept 24/24, 8/8 killed every round</td><td>12 / 0</td></tr>
+    <tr><td class="k">Corp HQ</td><td colspan="2">BLOCK SERVER won on turn 11</td><td>Campaign WON at Cover 1</td><td colspan="2">BLOCK SERVER won on turn 10</td><td>Campaign WON at Cover 12</td></tr>
+  </table></div>
+  <p class="note" style="margin-top:6px">Both netrun halves played out almost identically (7 of 7 and 8 of 8 fights won, nearly all by JACK OUT at 7 owned). The difference is entirely the raids: A lost 11 Cover to them, B ended at full Cover.</p>
+</section>
+
+<section>
+  <h2>Each raid as played</h2>
+  <div class="tbl"><table>
+    <tr><th>Raid</th><th>What the tester did</th><th>Result</th><th>Forecast clarity</th><th>Felt length</th></tr>
+    <tr><td class="A">A · D1</td><td>Hands-off. Forecast already said 10→10, 10→7, 7→4 and every block or relocation previewed equal or worse.</td><td class="w">Damaged</td><td>5</td><td>6 min, too little to decide</td></tr>
+    <tr><td class="A">A · D2</td><td>Hacker to nest 3 plus one roadblock took wave 1 from 10→4 to 10→10. Wave 3 forecast 5→0 and nothing helped.</td><td class="n">Overrun</td><td>5</td><td>12 min, too hard</td></tr>
+    <tr><td class="A">A · D3</td><td>Gunner to nest 3 plus a block lifted wave 2 from 10→1 to 8. Wave 3: 8→0, two Heavies, 0 relocations left.</td><td class="n">Overrun</td><td>5</td><td>8 min, decided before it started</td></tr>
+    <tr><td class="B">B · D1</td><td>Bought Monoblade and Grenade Launcher, crew on kill spots.</td><td class="g">Grade A</td><td>5</td><td>12 min, slightly long (shopping every round)</td></tr>
+    <tr><td class="B">B · D2</td><td>Armored doctrine at Heat 3: three Pulse Lances merged to ★2, hired a veteran.</td><td class="w">Grade C, kept 2, core never hit</td><td>5</td><td>15 min, too long: a wall of 23 hp Troopers</td></tr>
+    <tr><td class="B">B · D3</td><td>Two Grenade Launchers on the two DEMO operators (DEMOLITION).</td><td class="g">Grade A, front never moved</td><td>5</td><td>8 min, right length but trivial</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Bot check, 20 seeds each</h2>
+  <div class="tbl"><table>
+    <tr><th></th><th class="A">A · maze raids</th><th class="B">B · autobattler, as built</th><th class="B">B · after lever tune</th></tr>
+    <tr><td class="k">Campaigns won</td><td>9/20</td><td>14/20</td><td>16/20</td></tr>
+    <tr><td class="k">Where lost runs ended</td><td>boss 8, raid 3</td><td>boss 6</td><td>boss 4</td></tr>
+    <tr><td class="k">D1 raids clean / damaged / overrun</td><td>6 / 7 / 7</td><td>12 / 5 / 3</td><td>13 / 5 / 2</td></tr>
+    <tr><td class="k">D2</td><td>5 / 9 / 6</td><td>20 / 0 / 0</td><td>11 / 8 / 1</td></tr>
+    <tr><td class="k">D3</td><td>7 / 8 / 3</td><td>20 / 0 / 0</td><td>12 / 5 / 3</td></tr>
+    <tr><td class="k">Cover left at the end (avg)</td><td>6.5</td><td>12.0</td><td>9.6</td></tr>
+    <tr><td class="k">Operator level at HQ (avg)</td><td>no levels</td><td>3.2</td><td>2.9</td></tr>
+    <tr><td class="k">JACK OUT use</td><td>82 of 137 fights</td><td>86 of 149</td><td>same</td></tr>
+  </table></div>
+  <p class="note" style="margin-top:6px">The tune changed lever defaults only: XP thresholds 1.6× slower, corp unit hp +75% per district, Hard waves only at Heat 5. The two raid bots differ in strength (B's searches the exact forecast), so the tables are a floor for A and closer to a ceiling for B. In both variants the BLOCK SERVER boss decides most lost campaigns.</p>
+</section>
+
+<section>
+  <h2>Clarity and growth (tester, 1 to 5)</h2>
+  <div class="tbl"><table>
+    <tr><th></th><th class="A">A · maze</th><th class="B">B · autobattler</th></tr>
+    <tr><td class="k">Raid setup</td><td>3</td><td>4</td></tr>
+    <tr><td class="k">Raid forecast</td><td>5</td><td>5</td></tr>
+    <tr><td class="k">Raid result</td><td>4</td><td>4</td></tr>
+    <tr><td class="k">Aftermath</td><td>3 (an overrun is −6 Cover and no recruit)</td><td>4</td></tr>
+    <tr><td class="k">Did the netrun matter in the raid?</td><td>Barely. No held asset ever changed a forecast; crew mattered only through nest choice.</td><td>Through Heat and the crew's growth, a lot. Through held assets, a little (the cap of 3 wastes most extra NODEs).</td></tr>
+    <tr><td class="k">Did the build grow?</td><td>No. Same three nests, bigger waves.</td><td>Yes. Sixer L1→L4 with 3 talents; Rhee L1→L4 with 28 kills in D3; DEADEYE and DEMOLITION made D3 trivial.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>What to fix next</h2>
+  <div class="two">
+    <div class="card B"><h3>B · autobattler raids</h3><ul>
+      <li>Weapons vanish between raids. Make them persist, or give each operator a starter weapon; stop a 3-copy merge from silently moving a ★ weapon off its operator (it dropped a forecast from 8/9 to 4/9 kills).</li>
+      <li>Difficulty is a wall then a walkover: Armored at Heat 3 is a grind of 23 hp Troopers; D3 at Easy is trivial. Show the doctrine's counter before shopping and scale the tier with the district as well as Heat.</li>
+      <li>Setup is long: keep the previous round's placement, let a pending talent not block START ROUND, add a quick-buy for synergy weapons.</li>
+      <li>Bugs: a "level up" forecast that did not land (Ursa, D1 round 4); a displaced operator silently benched; room ids are global so <code>room:3</code> was the elite.</li>
+    </ul></div>
+    <div class="card A"><h3>A · maze raids</h3><ul>
+      <li>Wave 3 is unbeatable once relocations are spent and two Heavies come: give relocations back each wave and make Heavies counterable so some lever improves the forecast.</li>
+      <li>Held assets never visibly change a forecast: show their numeric effect, and make counts bite (two held segments per asset, or wheels with fewer TURRETs).</li>
+      <li>No crew growth at all across the campaign.</li>
+      <li>Bug: the "raid assets waiting" strip keeps the old tally until the map screen.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Open calls for the designer</h2>
+  <div class="card"><ul style="margin-top:0">
+    <li><span class="k">Which raid goes forward.</span> The tester says B; the bot says B is now the easier campaign. Both say the boss, not the raids, decides most campaigns.</li>
+    <li><span class="k">Takeover energy overflow.</span> SPAWNERs and chains give energy but cards run out; 6 to 10 energy goes unused with an empty hand. Candidates: 2 unspent energy = draw 1 at END TURN, or SPAWNER gives a draw instead of energy. NUDGE is a dead card.</li>
+    <li><span class="k">Asset rate.</span> One full takeover already caps TURRET and NODE at 3. A rate of 2 held segments per asset (lever <code>segPerAsset</code>, default 1) would make the counts matter.</li>
+    <li><span class="k">Lost-fight Cover cap.</span> Now 4 (lever <code>coverLossCap</code>); the uncapped rule took 12 Cover in one lockout.</li>
+    <li><span class="k">The city look.</span> B's raid happens on an abstract track, not on the district's streets. The maze kept the "the network you take is the city you defend" picture; B would need its track dressed as the district.</li>
+  </ul></div>
+</section>
+</main>

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WRECKING CREW"
+text = "Sapper signature: +1 damage per hit and one more action on tick 1."
+class_id = "SAPPER"
+ops = {
+"base": [{
+"field": "dmg",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "t1extra",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tier = "SIGNATURE"
+tag = "DAMAGE"
+new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "SAPPER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_wreck"
+proto_id = "W_WRECK"

@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Pulse Beam"
+abbr = "PLS"
+type_tags = PackedStringArray("HEAVY", "TECH")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 2
+reach = 6
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "1 armor-ignoring beam along its ROW, reach 6, any path. Build: LOCKDOWN (a Hacker), NEST."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = true
+shape = "row"
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "arc"
+star4_rider_text = "★4 ARC: every unit it hits is jammed (partners: BLACKOUT, a Coil)."
+ops = {
+"base": [{
+"field": "shape",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "ap",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "wired_hits",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY", "TECH")
+damage_type = "ENERGY"
+damage_tags = PackedStringArray("AP")
+delivery = "DIRECT"
+range_band = "FAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_pulse"
+proto_id = "PULSE"

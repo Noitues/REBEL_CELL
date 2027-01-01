@@ -197,3 +197,11 @@ func test_real_city_seed_is_sound_and_byte_identical() -> void:
 	CityA2Builder.forget()
 	var b := NetrunArtExport.canonical(KeyLots.export_keys(KeyLots.for_seed(7, corps, LOT_BU), &"solace"))
 	assert_eq(a, b, "byte-identical after a rebuild from scratch")
+
+
+func test_exploit_names_cover_every_key_type() -> void:
+	## VAL1: the names live in the pure ExploitNames (core rules read them without loading the city); KeyLots re-exports.
+	assert_eq(KeyLots.NAMES, ExploitNames.NAMES)
+	for et: int in KeyLots.ORDER:
+		assert_true(ExploitNames.NAMES.has(et), "a name for every key type in KeyLots.ORDER")
+	assert_eq(ExploitNames.NAMES.size(), KeyLots.ORDER.size())

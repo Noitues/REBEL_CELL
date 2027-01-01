@@ -1,0 +1,2880 @@
+{
+ "note": "Stars: star 1 = base; 3 copies merge to star 2 (numbers scale, see merge / wCalc in code_only AM.*), star 3 = s3 rider, star 4 = s4 rider (star 2 has no rider). Reach shape: reachShape / shapeTx. Mods: mods.json.",
+ "reach_shape_levers": {
+  "barArmorReach": 1,
+  "beaconReach": 2,
+  "dockSupReach": 2,
+  "droneReach": 2,
+  "empReach": 4,
+  "flankReach": 2,
+  "g1RelayReach": 1,
+  "layoutMinReach": 1,
+  "linkReach": 1,
+  "lureReach": 2,
+  "mastReach": 2,
+  "mortarReach": 4,
+  "reachDiamond": 0,
+  "s4Reach": 2,
+  "s4RowReach": 3,
+  "sentryReach": 2,
+  "snipeReach": 3,
+  "tinkReach": 1,
+  "turretReach": 2,
+  "wallReach": 1,
+  "wreckReach": 1
+ },
+ "weapon_levers": {
+  "RARE_COST": 8,
+  "SIDEARM": 1,
+  "WCOST": 1,
+  "rwC1": 10,
+  "rwC2": 10,
+  "rwC3": 8,
+  "rwC4": 6,
+  "rwR1": 0,
+  "rwR2": 5,
+  "rwR3": 10,
+  "rwR4": 12,
+  "rwU1": 10,
+  "rwU2": 10,
+  "rwU3": 10,
+  "rwU4": 10,
+  "s4Bounty": 2,
+  "s4Chain": 5,
+  "s4Fee": 6,
+  "s4JamDmg": 2,
+  "s4Mend": 1,
+  "s4Pierce": 1,
+  "s4Reach": 2,
+  "s4RowReach": 3,
+  "s4Shred": 1,
+  "s4Slow": 1,
+  "s4VsHeld": 2,
+  "sellStarCap": 3,
+  "starMax": 4
+ },
+ "weapons": [
+  {
+   "id": "BARRIER",
+   "name": "Barrier Kit",
+   "abbr": "BAR",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [
+    "FIXER",
+    "SAPPER"
+   ],
+   "star3_rider": {
+    "id": "spikes",
+    "tx": "its barricade deals 4 to every unit smashing it, each tick"
+   },
+   "star4_rider": {
+    "id": "reflect",
+    "tx": {
+     "$fn": "$fn:AM.WPN.BARRIER.s4.tx",
+     "text": "★4 REFLECT: every smash on its wall is dealt back to the smashing unit (a Heavy takes 3, a Riot 2)."
+    }
+   },
+   "text": "A 6 hp barricade on its cell.",
+   "wall": 6,
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "spikes",
+      "mode": "max",
+      "n": {
+       "lv": "s3Spikes"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "reflect",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BLADE",
+   "name": "Monoblade",
+   "abbr": "BLD",
+   "type_tags": [
+    "SILENT",
+    "HEAVY"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 4,
+   "reach": 1,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "chain",
+    "tx": "every kill gives another cut (up to 3 a tick)"
+   },
+   "star4_rider": {
+    "id": "lunge",
+    "tx": {
+     "$fn": "$fn:AM.WPN.BLADE.s4.tx",
+     "text": "★4 LUNGE: +2 reach, so the blade no longer has to stand on the road (partners: BRAWLER, KNOCKBACK)."
+    }
+   },
+   "text": "A point-blank cut.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "chain",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": {
+       "lv": "s4Reach"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BOUNTYG",
+   "name": "Bounty Carbine",
+   "abbr": "BNT",
+   "type_tags": [
+    "AUTO",
+    "SILENT"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 3,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "ECON",
+    "RATE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "bounty2",
+    "tx": {
+     "$fn": "$fn:AM.WPN.BOUNTYG.s4.tx",
+     "text": "★4 BLOOD MONEY: each kill pays 2 credits."
+    }
+   },
+   "text": "3 quiet shots at reach 2; each kill pays +1 credit. Build: BANK (stacks with SCRAPPER / BOUNTY / HEADHUNTER).",
+   "pay": 1,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "pay",
+      "mode": "set",
+      "n": {
+       "lv": "s4Bounty"
+      }
+     }
+    ]
+   },
+   "new_1201": true,
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "ENERGY",
+    "HOT"
+   ],
+   "fire_pattern": [
+    "AUTO"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BULWARK",
+   "name": "Bulwark Plate",
+   "abbr": "BLW",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "mend",
+    "tx": {
+     "$fn": "$fn:AM.WPN.BULWARK.s4.tx",
+     "text": "★4 SELF-MENDING: its barricade mends 1 hp a tick."
+    }
+   },
+   "text": "A 10 hp barricade on its cell (no spikes). Build: FORTRESS; a Repair Drone and MENDER keep it standing.",
+   "wall": 10,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "wall_mend",
+      "mode": "max",
+      "n": {
+       "lv": "s4Mend"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CHARGE",
+   "name": "Shaped Charge",
+   "abbr": "CHG",
+   "type_tags": [
+    "EXPLOSIVE",
+    "BUILD"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK",
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [
+    "SAPPER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "megacharge",
+    "tx": {
+     "$fn": "$fn:AM.WPN.CHARGE.s4.tx",
+     "text": "★4 MEGACHARGE: its blast reaches 2 cells instead of 1 (all paths)."
+    }
+   },
+   "text": "A 3 hp barricade that blows when smashed: 4 to every unit on it and the cell before.",
+   "wall": 3,
+   "blast": 4,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "blast_radius",
+      "mode": "max",
+      "n": 2,
+      "if": {
+       "c": "r_has",
+       "field": "blast"
+      }
+     }
+    ]
+   },
+   "new_1201": true,
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "REFLECT",
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "SWARM"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "COIL",
+   "name": "Overload Coil",
+   "abbr": "COIL",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 2,
+   "reach": 2,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "wired",
+    "tx": "every unit it hits is jammed"
+   },
+   "star4_rider": {
+    "id": "overload3",
+    "tx": {
+     "$fn": "$fn:AM.WPN.COIL.s4.tx",
+     "text": "★4 OVERLOAD: ×3 (not ×2) on a JAMMED unit; place it after the Jammer in cell order."
+    }
+   },
+   "text": "2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in cell order).",
+   "vsJam": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "vs_jam_mul",
+      "mode": "set",
+      "n": 2
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "wired_hits",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "vs_jam_mul",
+      "mode": "set",
+      "n": 3
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CROSS",
+   "name": "Crossroads Cannon",
+   "abbr": "XRD",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 3,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "crosssplash",
+    "tx": {
+     "$fn": "$fn:AM.WPN.CROSS.s4.tx",
+     "text": "★4 PILEUP: a shot at a unit on a crossing hits every unit on that crossing."
+    }
+   },
+   "text": "1 shot at reach 3; +3 damage to a unit standing on a CROSSING cell. Put it where the paths meet. Build: NEST, KILLZONE.",
+   "xb": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "cross_dmg",
+      "mode": "set",
+      "n": {
+       "lv": "xBonus"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "cross_splash",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "new_1201": true,
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "SLOW"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CRYO",
+   "name": "Cryo Projector",
+   "abbr": "CRY",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 2,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "CRYO round: a hit unit is SLOWED; a second hit on a SLOWED unit FREEZES it (it cannot move).",
+   "cryo": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "slow_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "slowTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "freeze_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "frzTicks"
+      },
+      "if": {
+       "c": "r_unit_state",
+       "tag": "SLOWED"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "held",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "FROZEN"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "CRYO",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "FAST"
+   ],
+   "applies": [
+    "SLOWED",
+    "FROZEN"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DRONES",
+   "name": "Drone Swarm",
+   "abbr": "DRN",
+   "type_tags": [
+    "TECH",
+    "AUTO"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 1,
+   "reach": 2,
+   "roles": [],
+   "starter_bias_classes": [
+    "HACKER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "hardened",
+    "tx": {
+     "$fn": "$fn:AM.WPN.DRONES.s4.tx",
+     "text": "★4 HARDENED: its shots are never lost to suppression (Snipers, Mortars, EMP Drones, Flankers) - the answer to JAMMING."
+    }
+   },
+   "text": "2 shots at long reach.",
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "unpin",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [],
+   "fire_pattern": [
+    "AUTO",
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "EMP",
+   "name": "Arc Disruptor",
+   "abbr": "EMP",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 2,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY arc: a ROBOT or VEHICLE it hits cannot move or fire for a few ticks, and a shield pool is emptied.",
+   "disrupt": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "disrupt_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "disruptTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "held",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "DISRUPTED"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "DISRUPT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "VEHICLE",
+    "ROBOT",
+    "SHIELD"
+   ],
+   "applies": [
+    "DISRUPTED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FLAK",
+   "name": "Flak Cannon",
+   "abbr": "FLK",
+   "type_tags": [
+    "HEAVY",
+    "EXPLOSIVE"
+   ],
+   "rarity": "rare",
+   "cost": 4,
+   "shots": 1,
+   "damage": 4,
+   "reach": 2,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "bigflak",
+    "tx": {
+     "$fn": "$fn:AM.WPN.FLAK.s4.tx",
+     "text": "★4 AIRBURST: the splash also hits the cells before and behind the target."
+    }
+   },
+   "text": "1 heavy shell, hits every unit on the target cell. Rare. Build: TALL (a MASTER or STAR POWER carry), KILLZONE.",
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash_behind",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "splash_ahead",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FLAMER",
+   "name": "Flamer",
+   "abbr": "FLM",
+   "type_tags": [
+    "EXPLOSIVE",
+    "AUTO"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 2,
+   "damage": 1,
+   "reach": 1,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [
+    "SAPPER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "napalm",
+    "tx": {
+     "$fn": "$fn:AM.WPN.FLAMER.s4.tx",
+     "text": "★4 NAPALM: every unit its bursts hit skips its next 1 move (partners: DEMOLITION, RESONANCE, a TAR pile-up)."
+    }
+   },
+   "text": "2 bursts at reach 1; each hits every unit on the cell.",
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "slick",
+      "mode": "max",
+      "n": {
+       "lv": "s4Slow"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "AUTO"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "GAUSS",
+   "name": "Gauss Railgun",
+   "abbr": "GSS",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "rare",
+   "cost": 4,
+   "shots": 1,
+   "damage": 4,
+   "reach": 3,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY slug that passes shield pools and also hits the unit behind its target on the same path.",
+   "pline": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "pierce_shield",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "pierce_line"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "pierce_line",
+      "mode": "set",
+      "n": {
+       "lv": "gaussLine"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "PIERCE",
+    "LINE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "ARMOR",
+    "SHIELD"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "GL",
+   "name": "Grenade Launcher",
+   "abbr": "GL",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 1,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [
+    "FIXER"
+   ],
+   "star3_rider": {
+    "id": "wide",
+    "tx": "the splash also hits the cells before and behind"
+   },
+   "star4_rider": {
+    "id": "cluster",
+    "tx": {
+     "$fn": "$fn:AM.WPN.GL.s4.tx",
+     "text": "★4 CLUSTER: the splash also hits every unit in the 8 cells around the target cell, on ANY path (a crossing takes both)."
+    }
+   },
+   "text": "Hits every unit on the target cell.",
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "splash_behind",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "splash_ahead",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash_radius",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "JAMMER",
+   "name": "Jammer Rig",
+   "abbr": "JAM",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": 1,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [
+    "HACKER"
+   ],
+   "star3_rider": {
+    "id": "reach2",
+    "tx": "+2 reach"
+   },
+   "star4_rider": {
+    "id": "static",
+    "tx": {
+     "$fn": "$fn:AM.WPN.JAMMER.s4.tx",
+     "text": "★4 STATIC: every unit it jams also takes 2 (ignores armor); partners: BLACKOUT, OVERRIDE, a Coil."
+    }
+   },
+   "text": "Jams 2 units in reach: they skip that tick's move.",
+   "jam": 2,
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 2
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "jam_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "s4JamDmg"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "JAMMED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LANCE",
+   "name": "Pulse Lance",
+   "abbr": "LNC",
+   "type_tags": [
+    "HEAVY",
+    "TECH"
+   ],
+   "rarity": "rare",
+   "cost": 3,
+   "shots": 1,
+   "damage": 3,
+   "reach": 1,
+   "roles": [
+    "SHRED"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "shred",
+    "tx": {
+     "$fn": "$fn:AM.WPN.LANCE.s4.tx",
+     "text": "★4 SHRED: each hit strips 1 armor from the unit for the rest of the round, so the next shot from anyone does more (partners: WIDE, an SMG beside it)."
+    }
+   },
+   "text": "Ignores armor.",
+   "ap": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "shred",
+      "mode": "max",
+      "n": {
+       "lv": "s4Shred"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "VIRUS"
+   ],
+   "fire_pattern": [
+    "HEAVY",
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "EXPOSED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LANEG",
+   "name": "Lane Gun",
+   "abbr": "LANE",
+   "type_tags": [
+    "AUTO",
+    "TECH"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 3,
+   "damage": 1,
+   "reach": 5,
+   "roles": [],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "rowbarrage",
+    "tx": {
+     "$fn": "$fn:AM.WPN.LANEG.s4.tx",
+     "text": "★4 ROW BARRAGE: +3 reach along its row."
+    }
+   },
+   "text": "3 shots down its own ROW of the grid: reach 5 along the row, any path (stand level with the road; the shading shows the row). AUTO + TECH: a HACKER gets its class bonus, an EMP Drone hunts its holder. Build: WIDE, BANK.",
+   "shape": "row",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shape",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": {
+       "lv": "s4RowReach"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "fire_pattern": [
+    "AUTO",
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LONG",
+   "name": "Long Rifle",
+   "abbr": "LNG",
+   "type_tags": [
+    "SILENT",
+    "HEAVY"
+   ],
+   "rarity": "rare",
+   "cost": 4,
+   "shots": 1,
+   "damage": 3,
+   "reach": 4,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "antimat",
+    "tx": {
+     "$fn": "$fn:AM.WPN.LONG.s4.tx",
+     "text": "★4 ANTI-MATERIEL: ignores armor and has no LONG-band penalty at any reach."
+    }
+   },
+   "text": "Shoots the toughest unit in reach. Rare: auction or relic.",
+   "big": true,
+   "rare": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "big",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "band_pct",
+      "mode": "max",
+      "n": 0
+     }
+    ]
+   },
+   "new_1201": true,
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "AP",
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "RANGED",
+    "OPERATIVES"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "MARKS",
+   "name": "Marksman Rifle",
+   "abbr": "MRK",
+   "type_tags": [
+    "HEAVY",
+    "SILENT"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 3,
+   "reach": 2,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "reach2",
+    "tx": "+2 reach (into the LONG band)"
+   },
+   "star4_rider": {
+    "id": "pierce",
+    "tx": {
+     "$fn": "$fn:AM.WPN.MARKS.s4.tx",
+     "text": "★4 PIERCING SLUG: each shot also hits the next 1 unit behind its target on the same path, at full damage, if in reach (partners: a column, BEACON, UPLINK)."
+    }
+   },
+   "text": "1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 2
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "pierce_line",
+      "mode": "set",
+      "n": {
+       "lv": "s4Pierce"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "LINE",
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "MORTAR",
+   "name": "Mortar Tube",
+   "abbr": "MTR",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 4,
+   "shots": 1,
+   "damage": 2,
+   "reach": 5,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "tubecluster",
+    "tx": {
+     "$fn": "$fn:AM.WPN.MORTAR.s4.tx",
+     "text": "★4 BARRAGE: the splash also hits the 8 cells around the target cell."
+    }
+   },
+   "text": "A shell on a DIAMOND of reach 5 (columns + rows together), hits every unit on the target cell. Build: KILLZONE; a MORTAR synergy widens the splash.",
+   "shape": "diamond",
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shape",
+      "mode": "set",
+      "n": 2
+     },
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash_radius",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   },
+   "new_1201": true,
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE",
+    "INDIRECT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [
+    "SLOW"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "NAIL",
+   "name": "Nail Gun",
+   "abbr": "NAIL",
+   "type_tags": [
+    "BUILD",
+    "AUTO"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 2,
+   "damage": 1,
+   "reach": 1,
+   "roles": [
+    "BLOCK"
+   ],
+   "starter_bias_classes": [
+    "SAPPER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "pin",
+    "tx": {
+     "$fn": "$fn:AM.WPN.NAIL.s4.tx",
+     "text": "★4 PIN DOWN: +2 damage to a unit held at a barricade (partners: any wall, BARRICADE, Razor Wire)."
+    }
+   },
+   "text": "Nails a 3 hp barricade on its cell, and fires 2 shots.",
+   "wall": 3,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "vs_held_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "s4VsHeld"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "REFLECT"
+   ],
+   "fire_pattern": [
+    "AUTO",
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ORBIT",
+   "name": "Strike Marker",
+   "abbr": "ORB",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 4,
+   "shots": 1,
+   "damage": 3,
+   "reach": 5,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "DELAYED: marks the cell in reach where the forecast says the most corp hp will stand when the strike lands; the cell shows a charge, and a few ticks later the strike hits that cell and its neighbors, whoever stands there then. One charge at a time; it never retargets.",
+   "shape": "diamond",
+   "orbit": true,
+   "n6b": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "orbit_delay",
+      "mode": "set",
+      "n": {
+       "lv": "beaconDelay"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "orbit_radius",
+      "mode": "set",
+      "n": {
+       "lv": "beaconRadius"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "orbit_delay"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE",
+    "DELAYED"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PISTOL",
+   "name": "Suppressed Pistol",
+   "abbr": "PST",
+   "type_tags": [
+    "SILENT"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 2,
+   "damage": 1,
+   "reach": 1,
+   "roles": [],
+   "starter_bias_classes": [
+    "GUNNER",
+    "HACKER"
+   ],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "assassin",
+    "tx": {
+     "$fn": "$fn:AM.WPN.PISTOL.s4.tx",
+     "text": "★4 ASSASSIN: the SILENT bonus is one higher (×3 on a unit not yet hurt; ×4 with PHANTOM)."
+    }
+   },
+   "text": "2 quiet shots.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "add",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "silent_mul"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "POD",
+   "name": "Micro-Missile Pod",
+   "abbr": "POD",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 1,
+   "reach": 3,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "SPLIT: one salvo of small missiles, each seeking a DIFFERENT unit in reach (nearest first); a spare missile is lost, never stacked on one unit. Homing: +2 on a flying or fast unit.",
+   "split": true,
+   "n6b": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "split_missiles",
+      "mode": "set",
+      "n": {
+       "lv": "podMissiles"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "skeet_dmg",
+      "mode": "set",
+      "n": 2
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE",
+    "SPLIT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "FAST",
+    "FLYING"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PRISM",
+   "name": "Prism Laser",
+   "abbr": "PRM",
+   "type_tags": [
+    "RAMP"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 3,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY beam: every hit on the same unit this round deals one more than the last (RAMP), up to four more.",
+   "ramp": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "ramp_step",
+      "mode": "set",
+      "n": {
+       "lv": "rampStep"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "ramp_max",
+      "mode": "set",
+      "n": {
+       "lv": "rampMax"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "ramp_step"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "RAMP"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "BOSS",
+    "SLOW"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PULSE",
+   "name": "Pulse Beam",
+   "abbr": "PLS",
+   "type_tags": [
+    "HEAVY",
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 6,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "arc",
+    "tx": {
+     "$fn": "$fn:AM.WPN.PULSE.s4.tx",
+     "text": "★4 ARC: every unit it hits is jammed (partners: BLACKOUT, a Coil)."
+    }
+   },
+   "text": "1 armor-ignoring beam along its ROW, reach 6, any path. Build: LOCKDOWN (a Hacker), NEST.",
+   "shape": "row",
+   "ap": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shape",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "wired_hits",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY",
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "RAIL",
+   "name": "Rail Rifle",
+   "abbr": "RAIL",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 4,
+   "reach": 2,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [
+    "GUNNER"
+   ],
+   "star3_rider": {
+    "id": "chain",
+    "tx": "every kill gives another shot (up to 3 a tick)"
+   },
+   "star4_rider": {
+    "id": "railbreak",
+    "tx": {
+     "$fn": "$fn:AM.WPN.RAIL.s4.tx",
+     "text": "★4 RAILBREAK: ignores armor, and every kill gives another shot, up to 5 a tick (partners: DEADEYE, a MASTER)."
+    }
+   },
+   "text": "1 heavy slug at long reach.",
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "chain",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "chain",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "chain_max",
+      "mode": "set",
+      "n": {
+       "lv": "s4Chain"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHOTGUN",
+   "name": "Breach Shotgun",
+   "abbr": "SHG",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "common",
+   "cost": 3,
+   "shots": 2,
+   "damage": 2,
+   "reach": 1,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "ap",
+    "tx": "its pellets ignore armor"
+   },
+   "star4_rider": {
+    "id": "buckshot",
+    "tx": {
+     "$fn": "$fn:AM.WPN.SHOTGUN.s4.tx",
+     "text": "★4 BUCKSHOT: each blast hits every unit on the target cell (a splash) - at a crossing, units of both paths."
+    }
+   },
+   "text": "2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER.",
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SLICK",
+   "name": "Slick Grenade",
+   "abbr": "SLK",
+   "type_tags": [
+    "EXPLOSIVE",
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "SLOW",
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": {
+    "id": "wide",
+    "tx": "the splash also hits the cells before and behind"
+   },
+   "star4_rider": {
+    "id": "sticky",
+    "tx": {
+     "$fn": "$fn:AM.WPN.SLICK.s4.tx",
+     "text": "★4 STICKY: units it hits skip 1 more move (partners: TAR, MINE, SHOCK, a FENCE)."
+    }
+   },
+   "text": "Hits every unit on the target cell for 1 and slows each (it skips its next move).",
+   "splash": true,
+   "slick": 1,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "splash_behind",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "splash_ahead",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "slick",
+      "mode": "add",
+      "n": {
+       "lv": "s4Slow"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM",
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SMG",
+   "name": "SMG",
+   "abbr": "SMG",
+   "type_tags": [
+    "AUTO"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": 3,
+   "damage": 1,
+   "reach": 1,
+   "roles": [],
+   "starter_bias_classes": [
+    "FIXER",
+    "GUNNER"
+   ],
+   "star3_rider": {
+    "id": "hose",
+    "tx": "acts twice every tick (BULLET HOSE)"
+   },
+   "star4_rider": {
+    "id": "ricochet",
+    "tx": {
+     "$fn": "$fn:AM.WPN.SMG.s4.tx",
+     "text": "★4 RICOCHET: every kill gives another shot, up to 5 extra a tick (partners: VOLLEY, BULLET HOSE, SCRAPPER)."
+    }
+   },
+   "text": "3 quick shots.",
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "hose",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "chain_any",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "chain_max",
+      "mode": "set",
+      "n": {
+       "lv": "s4Chain"
+      }
+     }
+    ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "fire_pattern": [
+    "AUTO"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SONIC",
+   "name": "Sonic Resonator",
+   "abbr": "SNC",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "AURA: every visible unit in reach is hit each tick with no aim, and a RANGED unit it hits is STUNNED; shields break.",
+   "aura": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "aura",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "stun_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "stunTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "held",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "STUNNED"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "SONIC",
+   "damage_tags": [],
+   "delivery": "AURA",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "RANGED",
+    "SWARM",
+    "SHIELD"
+   ],
+   "applies": [
+    "STUNNED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TESLA",
+   "name": "Tesla Coil",
+   "abbr": "TSL",
+   "type_tags": [
+    "TECH",
+    "AUTO"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "RATE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY arcs: each shot also arcs to the nearest other unit within two cells of its target.",
+   "jump": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "arc_jumps",
+      "mode": "set",
+      "n": {
+       "lv": "teslaJumps"
+      },
+      "if": {
+       "c": "r_tag",
+       "tag": "RATE"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "arc_range",
+      "mode": "set",
+      "n": {
+       "lv": "teslaR"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HOT"
+   ],
+   "fire_pattern": [
+    "AUTO",
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "CHAIN"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "ROBOT",
+    "SWARM"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "THERM",
+   "name": "Thermite Trap",
+   "abbr": "THM",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "TRAP"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "A TRAP on the track: each unit that steps onto its cell starts BURNING (BURN damage each tick), for two units a round.",
+   "trap": true,
+   "tdmg": 2,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "trap_uses",
+      "mode": "set",
+      "n": {
+       "lv": "trapUses"
+      },
+      "if": {
+       "c": "r_tag",
+       "tag": "TRAP"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "trap_burn_dot",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "BURNING"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "burn_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "burnTicks"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "trap_uses"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "DELAY"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "BURN",
+   "damage_tags": [
+    "TRAP",
+    "DOT"
+   ],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "INFANTRY",
+    "SWARM"
+   ],
+   "applies": [
+    "BURNING"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FAMILY",
+     "IF_TARGET_STATE",
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WIRE",
+   "name": "Razor Wire",
+   "abbr": "WIRE",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "common",
+   "cost": 2,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "BLOCK",
+    "TRAP"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": {
+    "id": "crowd",
+    "tx": {
+     "$fn": "$fn:AM.WPN.WIRE.s4.tx",
+     "text": "★4 BARBED CROWD: its spikes also hit every other unit crowding the smasher's cell, each tick."
+    }
+   },
+   "text": "A 2 hp barricade that deals 2 to every unit smashing it, each tick (ignores armor).",
+   "wall": 2,
+   "spikes": 2,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "crowd",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ]
+   },
+   "new_1201": true,
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT",
+    "DELAY"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WORMP",
+   "name": "Worm Projector",
+   "abbr": "WRM",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "SHRED"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "VIRUS code: every unit hit is CORRUPTED (damage each tick, armor ignored); it passes to the nearest unit when its carrier dies.",
+   "corrupt": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "corrupt_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "corTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "corrupt_dot",
+      "mode": "set",
+      "n": {
+       "lv": "corDot"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "corrupt_spread",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "CORRUPTED"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "corrupt_spread_r",
+      "mode": "set",
+      "n": {
+       "lv": "corSpreadR"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "corrupt_dot"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "VIRUS"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "VIRUS",
+   "damage_tags": [
+    "DOT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "VEHICLE",
+    "ROBOT"
+   ],
+   "applies": [
+    "CORRUPTED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE",
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ADAPT"
+holder = "wheel"
+side = "buff"
+icon = "ADP"
+text = "The wheel resists the damage source that dealt the most last turn (sticker, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
+ops = {
+"base": [{
+"add": {
+"lv": "stAdaptCut",
+"mul": -1
+},
+"min1": true,
+"op": "damage_mod",
+"src": "dominant_prev",
+"stage": "hit0_corp"
+}]
+}
+levers = PackedStringArray("stAdaptCut")
+duration_rule = ""
+init_lever = ""
+init_text = true
+runner_debuff = false
+state_id = "RESISTANT"
+state_holder = "CORP"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_adapt"
+proto_id = "ADAPT"

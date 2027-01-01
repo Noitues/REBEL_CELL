@@ -15,6 +15,12 @@ var stopped: int = 0
 ## ART-7 3B: called for a press while blocking (the link jack's one-press skip, STYLE 5.1);
 ## the press itself still reaches no screen.
 var on_press: Callable = Callable()
+## Called with each stopped event (an edge's cover: `EdgeLayer.keep`).
+var keep: Callable = Callable()
+## Asked before every screen while not blocking (an edge that opens: `EdgeLayer.take`): true = the event is used up.
+## Keeps the panel a key asks for until the gate is open (`PanelLayer.remember`, which says so itself once there are panels).
+static var panels := Callable()
+var first: Callable = Callable()
 
 
 func _init() -> void:
@@ -53,6 +59,14 @@ func stay_last() -> void:
 func _input(event: InputEvent) -> void:
 	if blocking and not (event is InputEventMouseMotion):
 		stopped += 1
+		# A panel's key never skips a jack: it opens when the arriving screen can be seen. An edge keeps it itself (`keep`): it ends first.
+		if not keep.is_valid() and panels.is_valid() and bool(panels.call(event)):
+			get_viewport().set_input_as_handled()
+			return
 		if on_press.is_valid() and event.is_pressed() and not event.is_echo():
 			on_press.call()
+		if keep.is_valid():
+			keep.call(event)
+		get_viewport().set_input_as_handled()
+	elif first.is_valid() and bool(first.call(event)):
 		get_viewport().set_input_as_handled()

@@ -53,17 +53,17 @@ PROFILES: dict[str, dict] = {
         "skips": "expert, motion, parity, LLM sweep",
     },
     "combat": {
-        "about": "combat legibility: 2 novices + 2 intermediates (one keyboard_only) from a netrun save, no combat escalation",
-        "mix": "novice=2,intermediate=1,keyboard_only=1",
-        "starts": {"novice": "{at}", "intermediate": "{at}", "keyboard_only": "{at}"},
+        "about": "combat legibility: 2 novices + 2 intermediates from a netrun save, no combat escalation (GA1: no keyboard persona)",
+        "mix": "novice=2,intermediate=2",
+        "starts": {"novice": "{at}", "intermediate": "{at}"},
         "limits": {"novice": BOX_NOVICE, "intermediate": BOX_INTERMEDIATE},
         "state": "none", "seeds": "", "parity": True,
         "skips": "expert, motion, state sweep",
     },
     "access": {
-        "about": "accessibility / text size / contrast: novice + keyboard_only intermediate at text 2.0 and high contrast",
-        "mix": "novice=1:readability_accessibility,keyboard_only=1:readability_accessibility",
-        "starts": {"novice": "{at}", "keyboard_only": "{at}"},
+        "about": "readability of what the screens show: a novice and an intermediate (GA1: no keyboard persona; text scale deferred)",
+        "mix": "novice=1:readability_accessibility,intermediate=1:readability_accessibility",
+        "starts": {"novice": "{at}", "intermediate": "{at}"},
         "limits": {"novice": BOX_NOVICE, "intermediate": BOX_INTERMEDIATE},
         "state": "none", "seeds": "", "parity": False,
         "skips": "expert, motion, parity, state sweep",
@@ -130,7 +130,8 @@ def seeds_for(mode: str, seeds: str) -> str:
 
 def state_runs(profile: dict, llm_sweep: bool) -> list[str]:
     """The state sweeps this profile runs: the free 'heuristic' one, plus 'llm' only when `llm_sweep` (opt-in, every profile)."""
-    if profile["state"] == "none":
+    # v2 port S10: the state sweep drove the wheel campaign agent (state_agent.py / tools/agent), deleted with the wheel.
+    if profile["state"] == "none" or not (TOOLS / "state_agent.py").exists():
         return []
     return ["heuristic", "llm"] if llm_sweep else ["heuristic"]
 
@@ -239,7 +240,7 @@ def main() -> int:
 
     # 1. build + routes
     run([sys.executable, str(TOOLS / "roll_testers.py"), "--batch", "_gate_build", "--count", "0", "--build", a.build], work / "build.log")
-    routes = sorted({p.stem for p in (TOOLS / "routes").glob("*/*.json")})
+    routes = sorted({p.stem for p in (TOOLS / "routes").glob("*/*.json") if p.parent.name != "_keys"})  # _keys: game v2
     sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT / ".claude" / "worktrees" / "playtest-build",
                          capture_output=True, text=True).stdout.strip()
     want = subprocess.run(["git", "rev-parse", a.build], cwd=ROOT, capture_output=True, text=True).stdout.strip()

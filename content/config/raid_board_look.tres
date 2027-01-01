@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RaidBoardLookData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_board_look_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="2"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/shared.tres" id="shared"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/clock.tres" id="clock"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/hand.tres" id="hand"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/walls.tres" id="walls"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/hold.tres" id="hold"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/voice.tres" id="voice"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/above.tres" id="above"]
+[ext_resource type="Resource" path="res://content/config/raid_shots/blast.tres" id="blast"]
+
+[resource]
+script = ExtResource("1")
+shot_files = Array[ExtResource("2")]([ExtResource("shared"), ExtResource("clock"), ExtResource("hand"), ExtResource("walls"), ExtResource("hold"), ExtResource("voice"), ExtResource("above"), ExtResource("blast")])

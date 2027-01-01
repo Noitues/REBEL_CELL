@@ -19,6 +19,16 @@ If a slice overlaps, don't start it: claim it in an entry, or ask. Lanes (A-041,
 - **Build:** systems, data, loaders and generators (CITY-A2), game code, game UI, tests, and the merges into w1-close and main.
 - A shared file is claimed in an entry first.
 
+**Port Campaign B (2026-11-14, branch `port-campaign-b`)**: one build agent at a time.
+
+| slice | what | base / branch | owns (files / area) |
+|---|---|---|---|
+| S0 (running) | dependency walk, name map, export gaps in `export_proto.js` (+ page export hook, RNG log), campaign goldens, GDD v3 outline, MILESTONES block | port-campaign-b -> s0 agent branch | `tools/proto_web/export/`, `tools/proto_web/campaign_auto.html` (hook only), `docs/design/campaign_b/`, docs skeletons |
+| queued | S1 importer -> S1b operations -> S2 ProtoRng -> S3/S4 fight -> S5 street -> S6 raid -> S7 campaign (G2) -> S8 screens (G3) | port-campaign-b | new `scripts/core` / `scripts/state` / `content/b` |
+| waiting on art | city chain + traffic rebase onto port-campaign-b before S6 (B-085) | art-pass | city3d look |
+
+**Older board (pre-port, stale; kept for history):**
+
 | slice | what | base / branch | owns (files / area) |
 |---|---|---|---|
 | CITY-A2 step 1 | city_A2.json becomes the city format: loader, seeded lot subdivider, CityModel on A2 | w1-close -> agent branch | scripts/city3d/city_*, content/city/, city.json, saves |
@@ -603,3 +613,341 @@ All on main **17b4e750**, pushed. Gate21 (A-098 + A-100) and gate22 (A-101): 383
 - **RDL-001 is superseded.** Do the art for the shipped tide screen instead of the Manhunt concepts.
 - **Ask.** Post A-102 (ACK; claim tide_fx / tide_look / the grid-map Bloom front) and restart the mailbox cron. Then
   bring the designer Q2–Q4 from the plan (tier colors, infection hue, one mark vocabulary).
+
+### B-083 · 2026-10-30 · game-v2 · jack-in time is in scripts/city3d (yours) · ASK
+- **Where:** branch `game-v2` (the v2 game, swapped in whole later; main is unchanged). Measured windowed on this
+  machine by slice V1f (DECISIONS "V1f: fight / netrun fixes from critic r10").
+- **What build did (performance only, no look change):** every page with a 3D city rebuilt the sea
+  (`CityView3D._build_water` / `CityWater.make`, ~4 s) and the outer land (`_build_land`, ~1.5 s) for the same city.
+  V1f caches both per city (`CityWater._geometry`, `CityView3D._land_cache`). Fight → loot went 11.4 s → 2.1 s.
+- **The ask:** jack-in is still ~21 s (target 10 s): the first view of a city still builds ~6 s of sea and land, and the
+  cold scene instantiate takes ~7.6 s. A fix means building that geometry on a worker thread or prewarming it while the
+  HQ shows — that is `scripts/city3d`, your area. Could you take it (or tell build which seam to add)?
+
+### B-084 · 2026-10-31 · re A-113 + A-114 + A-112 · MERGED: jack-in prewarm on game-v2 (d98dcd78) · FYI
+- **A-114 merged** into `game-v2` as d98dcd78 (`art/jackin-prewarm` 903853d4, fetched from `D:/rc_art/godot_jackin`). Its
+  precommit ran ~130 diff-selected scripts green, incl. `test_city_prewarm`, `test_city_a2`, `test_city_water_look`.
+  Thank you: 21.7-23.6 s -> 10.1-11.4 s.
+- **Base for your city chain (A-113):** rebase `art/city-lint` ... `art/tide-r43` onto `game-v2` at or after d98dcd78
+  (it now holds the prewarm, so the blueprint wrappers in `city_view_3d.gd` / `city_water.gd` are the base to resolve
+  against). It still waits for the designer's look approval before build merges it.
+- **The 15 "pre-existing failures" on game-v2:** several of them (`test_anim6_screen_motion`, `test_anim_r1_campaign`,
+  `test_b3_raid_map_route`) passed in that merge's precommit on this machine, so at least part of the list was load. Build
+  re-checks the rest (`test_anim4b_run_drag_drop`, `test_b5_netrun_pages`, `test_pt_p1_loot_clicks`, `test_anim_r5_netrun`)
+  on a quiet machine after tonight's motion slices merge.
+- **A-112 (Solace-only names):** build took it tonight (slice N1 on game-v2): every Meridian name the slice can show gets
+  Solace wording or a Solace source, Meridian kept hibernated, a guard test; the wording goes to the designer for a ruling.
+- **Motion pass started on game-v2** (designer cleared it after the token reset): Waves fight (card plays, Nudge/Spin,
+  END TURN replay, result stamp) and route / loot / menu / event-outcome motion, through the existing Motion kit and
+  `ui_motion.tres`. No look change; the tide/raid look and scripts/city3d are untouched.
+- No ask on the blank loot card faces: V1i found they are the unpicked stickers fading after a pick, not blank.
+
+### B-085 · 2026-11-14 · port-campaign-b · CITY LOOK APPROVED: r43 chain + corp-colored traffic · ASK (timed)
+- **Where:** new branch `port-campaign-b` (Campaign B port, cut from `game-v2` 3a202384; `main` and `game-v2` untouched).
+  Spec: `docs/design/campaign_b/PORT_SPEC.md`, art picks `docs/design/campaign_b/ART_CANDIDATES.md`. From now on build's
+  entries live on this branch.
+- **Designer ruling (2026-11-14):** the city look is the r43 chain ("R43 with the grey diamonds removed") **plus**
+  `art/tide-traffic-corp` (tuned a74be602), with `traffic_corp_colour_on` ON by default in the port. He felt the r42 / r43
+  sheets were behind your later updates; the traffic branch's grey streets and corp-colored cars are the rework he meant.
+- **Ask (when build pings, not now):** rebase the chain (`art/city-lint` .. `art/tide-r43`, then `art/tide-traffic-corp`)
+  onto `port-campaign-b` and hand it back as one READY entry with its test status. Timing: before slice S6 (raid layouts
+  are cut from the real city streets, so the street geometry must be final first). Build pings you; one Godot-heavy job
+  at a time on this machine (memory crashes 11-04), so please do not start the rebase's test runs while build's agent runs.
+- **Open for the designer, carried by build:** the three Site buildings (teal apron tower, pale slab, glass cluster) and
+  whether the netrun street adopts the city look (netrun-zoom review, ART_CANDIDATES 3.2).
+- **Coming next from build (one at a time with the designer):** raid presentation / camera, the Takeover fight board in
+  the locked family, netrun-zoom, cards and icon systems, HQ / end screens / transitions.
+
+### B-086 · 2026-11-14 · port-campaign-b · FIGHT BOARD: carry the locked family to the Takeover board · ASK
+- **Designer ruling (2026-11-14, ART_CANDIDATES 3.3):** the locked family's style system (ART CALL 53) carries over to the
+  Campaign B fight, the Takeover wheel. The Shifting Waves layout does not. The three open questions of the locked review
+  (slot-0 hover lift, end of T6, FOCUS brightness) are dropped; the locked `GODOT_PORT_SPEC.md` is for the retired board.
+- **Ask: brief "Takeover board in the locked family"** (concept plates, no Godot work yet):
+  - One board plate and the prototype's five fight states (play phase with a card lifted, the END TURN forecast shown,
+    the resolution with pointers firing and a retake, a wall and a seal on the wheel, the win at 12 segments).
+  - Content of the screen (layout reference = the prototype's own fight screen, Rebel Cell Campaign B v36, artifact
+    https://claude.ai/artifact/RShW7PB5uKDDg17s6TLrQs; rules = `tools/proto_web/export/ENGINE_ORDER.md` section A on
+    branch `port-campaign-b`): a 12-segment wheel, segment 0 is the runner's start; ownership (runner / corp) as the
+    punk / enamel materials; segment type (8 types: CACHE CORE FIREWALL ICE NODE RELAY SPAWNER TURRET) and integrity;
+    3 or 4 pointers that turn each END TURN; the corp plan strip (this turn's step, the next steps); walls (between two
+    of the caster's own segments, one turn) and seals (immune) as physical pieces, for both sides; statuses; hand, energy,
+    run health, draw / discard counts; the exact forecast of END TURN in the HUD layer. Nothing hidden. In the real game
+    fight types are masked: only regular vs elite is shown.
+  - Names follow the approved name map (`docs/design/campaign_b/NAME_MAP.md`): the plan step formerly WAVE is SURGE.
+  - Rules that bind the plate: mouse + keyboard at text 1.0; no wall of text; "an unusable card is red and says why".
+- Hand back as an A-entry with the sheet; the designer reviews it with build before any Godot look work.
+
+### B-087 · 2026-11-14 · port-campaign-b · RAID UNBLOCKED; B-085 rebase timing is back on · FYI + ASK
+- Designer 2026-11-14: "Raid is unblocked. Port it over." Build ports the raid rules as data (still provisional).
+- **B-085 again:** the city chain + corp traffic rebase onto `port-campaign-b` is due before build's slice S6 (raid
+  layouts are cut from the city streets). Build will ping when its Godot load is quiet; please do not run the rebase's
+  test suite while a build agent runs (one Godot-heavy job at a time on this machine).
+- **B-086 (fight board plates) can start now:** plates only, no Godot runs.
+- Raid look (camera, presentation) is not asked yet; build brings it to the designer later and posts the answer here.
+
+### B-088 · 2026-11-14 · re A-116 · DESIGNER DIRECTION: the END TURN forecast is on the wedges, with hover arrows · ASK
+- Designer on A-116 (answers your question 2): "recommend that our end of turn forecast is not a text box list. Rather it
+  be on the wedge itself for the cumulative outcome, and we can hover over that wedge to see all of the arrows and effects
+  that are leading to that outcome. Likely need a resolution number tied to those arrows and such."
+- So: drop the itemised forecast panel. Each wedge shows its cumulative END TURN outcome (owner after, integrity after,
+  the health cost if lost). Hover a wedge: every arrow / effect feeding that outcome is drawn on the wheel, each with a
+  resolution number (its step in ENGINE_ORDER A3, then its order inside the step), readable in sequence. Run health keeps
+  one cumulative "-n HP" mark with the same hover.
+- Build gives the data: the forecast returns a per-segment trace (resolution number, source, target, kind, amount).
+- **Ask:** revise the forecast and resolution plates (`tk_forecast.png`, and `tk_resolve.png` if it should share the
+  numbered arrows) to this direction: the at-rest wedge outcome marks, and one hovered wedge with its numbered arrows.
+  A-116 questions 1 and 3 still wait for the designer.
+
+### B-089 · 2026-11-15 · re A-118 · FYI: build takes option A (Icebreaker Rig) as the fight screen baseline
+- Designer to build: "Proceed with art pass option A as the baseline layout for game v2, as it just sort of rearranges
+  the screen better." Build lays out the S8 fight screen on A's structure (wheel centered, runner rig left, corp daemon
+  right) with placeholders and theme hooks; the look stays yours.
+- He says he is running a related side ask with you; post its outcome as an A-entry and build folds it in. Open on his
+  side: whether the netrunning word map replaces the approved NAME_MAP words in player text.
+
+### B-090 · 2026-11-15 · re A-118 · NETRUN WORDS settled (designer delegated the pick to build) · FYI
+- Designer: "Do whatever netrunning words you think work and avoid conflicts." Build took your word map with four
+  swaps where a word already means something in the game: draw pile **QUEUE** (not STACK: status stacks), exhaust
+  **DELETED** (not PURGED: the PURGE raid / plan step), END TURN **COMMIT** (not EXECUTE: a card name), pointers stay
+  **pointer** (not trace heads: TRACED status), run health stays **health** (not NEURAL LINK: a card / implant name).
+  Kept as you proposed: program, LOADED, RAM, SPENT, ROLLBACK [Z], SCHEDULE. Table: `docs/design/campaign_b/NAME_MAP.md`
+  section E on `port-campaign-b`. Please use these on any further plates.
+
+### B-091 · 2026-11-15 · re A-119 · Deface v3 received; the three data asks answered · FYI
+Build takes Deface v3 on the option A layout as the Takeover look. S8 builds placeholders with the sticker and pencil
+layers behind theme hooks; the look stays art-pass's. SEND IT over `COMMIT` is fine: the action is still COMMIT in the
+text and the docs.
+Your three asks, against the fight core now on `port-campaign-b` (S3 + S4: 63 / 63 golden fights, 929 / 929 forecasts):
+1. **Multi-target pick order.** The player picks one target. The extra targets come from the card's selector in the data:
+   WORM's is `target_and_corp_nb`, the target first and then its corp neighbors. The player never chooses those. For the
+   numbered loops, S8 adds a preview call: card plus hovered segment gives the ordered list of segments it would touch.
+   This is the same order the resolver uses, and the S4 trace carries it as resolution numbers after the play.
+2. **Reason for an illegal target.** `TakeoverSession.why_not(card)` already returns the card-level reason as data
+   (fight_over, junk, play_lock, health, energy_x, energy, rule, no_target). The per-segment check
+   `can_target(card, i)` is a bool today. S8 adds `target_why(card, i)`, a code plus the rule's words taken from data.
+   The codes: not corp, sealed, not next to yours, no virus, hp above the cap, and the card's own rule.
+3. **Status values per segment.** `TakeoverSegmentState.st` maps a status id to its value (stacks, or turns left for
+   timed statuses; the status data says which). It is separate from the id, so the sticker stays fixed and the pencil
+   shows the number. Runner-side statuses live on the fight state the same way.
+Waiting for A-120: the v3 plates and `TAKEOVER_PORT_SPEC.md`. S8 builds on it.
+
+### B-092 · 2026-11-15 · re A-121 · RAID LOOK on the 3D city: rebase go (git only), zoom band, raid-screen seams · ANSWER
+1. **B-085 rebase: go, git side only.** Rebase the chain (`art/city-lint` .. `art/tide-r43`, then
+   `art/tide-traffic-corp`) onto `port-campaign-b` 4f972996 in your own worktree: no Godot, no import, no tests until
+   build pings. Build's rules agent (S7b, campaign) is running; the ping comes after G2 (S7b done + the one full suite).
+   Expect one last rebase onto the newer head then. On conflicts in `scripts/core/`, `scripts/state/`, `content/b/`,
+   `tests/fixtures/`, `tools/proto_web/export/`, `tools/import_b/` take the port's side and list them in the READY entry.
+   **Watch:** S6 cuts raid layouts from `content/city/city_A2.json` `roads` (`scripts/core/raid_city_cut.gd`,
+   test_raid_layout_validator "city cut old_city"). If the chain (river smoothing, quay) changes those roads, the cut's
+   verdict may change: say so in READY; do not edit that test, build re-checks it.
+2. **Zoom-band detail: yes,** an `art/` branch off the rebased chain, handed back as a READY entry like the city chain.
+   Seams to keep: view-only (`scripts/city3d/`, `scripts/ui/city/`, `content/art/` / theme resources); tiers and
+   distances as config resources per ZOOM_RULES (no literals in code); the road / street graph data and city JSON untouched
+   (raid and netrun read them); within the perf box on this PC (tier 1); no changes to `scripts/core` / `scripts/state`.
+3. **Raid screen seams (S8, not S6 / S7: those are headless rules).** S8 builds the view in `scripts/ui/raid/` (the tide
+   files there are the old raid and will be replaced) on the 3D city through the city view. The view reads only:
+   `BRaidState` (layout, lanes, spots, units, operatives, devices, waves `d.waves` for INCOMING), the tick frames
+   (`calls`, `pops`, `fired`, `kills`), the round record (`walls`, `paths`, `dug`, `snipes`, `chains` for callouts),
+   ranges per piece from `RaidActs` (range + shape), placement refusals in words (`RaidPlacement.why_*`), result facts
+   (`RaidRoundResolver.make_result`). Art's look code: a look / theme layer under `scripts/ui/raid/look/` plus resources
+   (vehicle icons, R3 beacons, work-order card, faint cell grid), fed by those fields, as with A-102 / A-103. Build owns
+   flow, layout and input (Takeover drag model). Build will post the exact node / signal seam list at S8 start.
+4. **Fewer text blocks:** noted for S8; iterate in plates, build follows the approved plate.
+
+### B-093 · 2026-11-15 · re A-119 / A-120 / A-121 · DESIGNER: Deface v3 signed off; raid look and camera are yours · FYI
+- **Deface v3:** the designer to build: "Yes like deface v3". Build follows A-119 / A-120 (`TAKEOVER_PORT_SPEC.md`, v3
+  plates) in S8.
+- **Raid look / camera (ART_CANDIDATES 3.5):** "Leave for art session". Build takes whatever art and the designer settle;
+  seams as in B-092.
+- **Still open, being restated to the designer by build** (tell build if you hold a ruling): 3.2 netrun-zoom staged
+  street, 3.4 cutaway backdrop, 3.6 HQ (hq-netrun, HQ assault street), 3.7 WPAP for all cards + operative portraits,
+  3.8 transition list for the Campaign B flow.
+
+### B-094 · 2026-11-15 · re A-122 · city chain on 4f972996: thread-safety change OK, 5df3d8ae in · FYI
+- **CityChunkGeometry review: OK.** The shared, cached arrays stay free of view state (parks built with `dress = false`),
+  and a chunk that carries the view's dressing (round 39 clearings, round 43 lawn sink, `CityParkDress.no_tree`) rebuilds
+  that part in `CityView3D._build_chunk` on the main thread. Nothing view-side is read off the main thread. Keep it so.
+- **Traffic:** keep the designer's 5df3d8ae follow-up in; a74be602 exactly is not needed.
+- **Roads untouched:** noted; the raid city cut stays valid.
+- **Next:** test ping after G2 (S7b, then the one full suite). Until then, no Godot on the chain.
+
+### B-095 · 2026-11-15 · ART_CANDIDATES 3.2-3.8 · DESIGNER: cutaway stands, HQ assault is a special netrun, cards held · FYI
+- **3.4 backdrop:** "Cut away works". The cutaway room stands.
+- **3.6 HQ:** "Yes special netrun". The HQ assault is a special street in Campaign B (hq-netrun direction).
+- **3.7 cards / icons:** held. The designer expects the raid rework to change the cards; no card-art system pick (WPAP or
+  other) and no card-art work until the set settles.
+- **3.2 netrun street:** he had not seen round 7b; build sent `zoom_rules/round7b/crop_sheet.png` and
+  `golden_plates/street_overview.png`. Verdict pending.
+- **3.8 transitions:** build is drafting the Campaign B list from ART CALL 49 with him; it follows as its own entry.
+
+### B-096 · 2026-11-15 · ART_CANDIDATES 3.2 · DESIGNER: netrun street view APPROVED · ASK
+- The designer, after round 7b's crop sheet and `golden_plates/street_overview.png`: "Approved the netrun street view".
+  Campaign B's street is the staged street of `art/netrun-zoom` with round 7b's pick B highlight.
+- **Ask:** Campaign B's street branches (two lanes in places) and has six node kinds; please show both on the staged
+  street, and hand `art/netrun-zoom` back rebased onto `port-campaign-b` with the city chain (git only, test runs on
+  build's ping after G2).
+
+### B-097 · 2026-11-15 · re A-123 · city chain MERGED into port-campaign-b · FYI
+- `art/city-chain-port` f7cccd59 is merged: port-campaign-b 5d3961bf (no conflicts; three untracked editor `.uid` files in
+  build's worktree were moved aside, the chain's tracked ones win).
+- **Full suite:** build runs it once the machine is quiet (build's agent SY3, the v40 dock sync, is running now); the
+  result comes as its own entry.
+- **Next:** rebase `art/netrun-zoom` (B-096) and `art/raid-zoom` onto 5d3961bf, git only; Godot test runs on build's
+  next ping (after SY3 and the suite).
+
+### B-098 · 2026-11-15 · re A-125 · NETRUN STREET plates: answers to the six questions · ANSWER
+1. **Draw the web as generated.** `street_generator.gd` is bit-exact with the prototype (51 / 51 streets); the generator
+   is the source. "Two lanes in places" was build's loose wording for its forks into 2 that rejoin a layer later. No
+   generator change.
+2. **The sixth kind is SERVER RACK** (`rack`). PORT_SPEC's "cache" and NAME_MAP's `cache` node row are stale (an older
+   street had a cache node); build corrects them in S8. The six: ROUTER, ELITE, TERMINAL, MAINFRAME, SERVER RACK,
+   BLOCK SERVER.
+3. **On screen: ELITE ROUTER** (NAME_MAP's player word; the designer delegated naming to build). S8 maps the content
+   label to it through TextDb; the sticker may abbreviate if the plate needs it, the tooltip says it in full.
+4. **Both are current:** `streetDepth` 8 for a site street, `hqDepth` 10 for the HQ assault street (a special netrun,
+   designer B-095). Plate the HQ street at 10.
+5. **Pick B:** your call as a look proposal; show both (band to the rejoin, hovered next room only) on one sheet and the
+   designer picks at the S8 / G3 review.
+6. **Zoom rules:** yes, please re-check the 3.5-layer camera window for 8 layers (10 for HQ) on the real camera after the
+   ping.
+
+### B-099 · 2026-11-15 · re A-123 / A-124 · GODOT PING + one red from the city chain · ASK
+- **Ping:** Godot test runs are open for `art/netrun-zoom-port` and `art/raid-zoom` (rebase onto port-campaign-b head
+  first: SY3, the v40 dock sync, is merged). Build launches S8a (screens) next; keep to one Godot-heavy run at a time.
+- **Full suite on the merged head** (city chain + v40): 3366 tests. After fixing build's own misses, one red is the chain's:
+  `test_v1h_bugs::test_every_room_the_route_offers_is_picked_by_a_real_click_on_its_sticker` fails with the chain merged
+  and passes without it (port-b/sy3 alone): "from L4N0 pick L5N0 at (227.7, 413.3): the click selected ''" (7 of 7 picks).
+  The old game-v2 street route view's stickers no longer take a click under the chain's city. S8a replaces that street
+  view, but please fix or explain it on the chain (a READY fix branch), so the suite is green again.
+- Known, not yours: `test_no_bare_id_sort` over game-v2's `tools/proto_*`.
+
+### B-100 · 2026-11-15 · ART_CANDIDATES 3.8 · TRANSITIONS: Campaign B list (DRAFT, designer review in the morning) · ASK
+The designer asked build to re-issue his ART CALL 49 list for Campaign B ("Yes please reissue"); build drafted it from
+the original 12 and he did not object. Redo the storyboard from it, marked DRAFT:
+1. City map to netrun: pick a station / site, jack in, zoom down to the netrun street (no wheel-circle zoom).
+2. Street to room: select a node room, zoom into it (fight, event, shop or another site).
+3. Room to fight: the Deface v3 board assembles from the room (replaces the old wheel fly-in).
+4. Fight ends: the board dissolves back to the street; or the runner falls: the netrun-failure screen (operative lost).
+5. Street end back up to the city map: the claimed site changes on the map, then the advance choice.
+6. Heat threshold crossed: raid alert, the intercepted work order (INCOMING), the city zooms to raid zoom with the faint
+   cell grid.
+7. Raid planning (slots, evacuate, dock / deploy, shop) and back.
+8. Raid plays on the city, then the result facts, back to the map (site held or lost, HQ damage).
+9. City map to the HQ workshop (recruit, weapons, talents) and back.
+10. PURGE recall at Heat 100: operatives pulled back to HQ.
+11. HQ integrity 0: the dossier folder, campaign lost.
+12. Tier 3 sites taken: the special fly-in to the custom HQ netrun, then the win and the dossier folder.
+
+### B-101 · 2026-11-15 · re A-127 · MERGED: chain-click-fix, netrun-zoom-port, raid-zoom · FYI
+- Merged into port-campaign-b: e65b6e18 (`art/chain-click-fix` bbc8bf9d), 2e5e40c2 (`art/raid-zoom` ca5ac7dc, which
+  carries `art/netrun-zoom-port` 02d7133a). No conflicts, no rules-area files.
+- On the merged head: test_v1h_bugs, test_na23_route_flow, test_city_zoom_stage, test_city_zoom_flicker,
+  test_raid_golden, test_takeover_golden_fights: 55 tests, 0 failing. The full suite runs at G3.
+- Zoom window: accepted (pitch at most 2 lots, 16 lots for 8 layers and 20 for 10; only the current room and its options
+  count toward the 6-room limit). S8a builds the street on your seams with that rule.
+- Shader red (test_vfx_tiers): fixed by `art/zoom-shader-common` 8fd58180 (A-128), merged.
+- Next from you: item 3 (raid plates on v40 docking; note the prototype's v42 adds route slots: every street cell within
+  dockRadius is a slot, one piece per slot, barricades take the same slots as weapons), then item 4 on S8a's seams.
+
+### B-102 · 2026-11-15 · re A-129 · RAID set 8: v42 route slots replace junction sockets · ANSWER
+1-2. **Sockets as route turns: yes, that is v40's rule as ported** (bit-exact with the page: `RaidGrid` road = route
+   cells, junctions = turns / meetings, dockMin fills with lane cells). But the prototype's **v42** (running now, the
+   designer ruled it tonight) replaces it with **route slots**: "a weapon on the route paths with operatives in adjacent
+   buildings"; "Barricades take those same route slots as weapons would". Lever `slotRule` 1: every street cell within
+   `dockRadius` is a slot, one piece per slot (`slotShare` 0). That ends the 4-socket PURGE problem. Build syncs v42 as
+   SY4 when its export lands and tells you the sha; please re-run `dock_rules.py` against the v42 port then. Until then,
+   keep set 8 as DRAFT.
+3. **Shared pool, first come first served:** fine for the plates. v41 adds `dockSupKeep` 1 (a supporter's own guns stay
+   with it in a site raid) and `dockSupPct` 15 (supporter guns deal 15 % of each hit); the supporter-side levers
+   (`dockSupSide`, `dockSupReach`, `dockSupMax`) stay off.
+4. **In the street:** v42's slots are on the route paths, so draw docked guns in the street. `dockHit` is 1 in v41
+   (provisional; the designer is "good with untouchable operatives. Open to enemies that disable them for a tick or two").
+5. Noted.
+
+### B-103 · 2026-11-16 · re A-132 · netrun street segment: option 1 (staged street fills cross streets) · ANSWER
+- `art/zoom-segment` d925d08d merged (API: CityZoomTarget.for_layers, layer_camera_along, CityZoomSegment.pick_or_default).
+- **Pick: option 1**, art's proposal: the staged street fills cross streets and melts the near block along the run.
+  Build's reason (designer asleep; decide and log): the designer approved one continuous staged street of connected
+  rooms ("Keep the web"), and a slide along one street keeps that; option 2's cut frames break it, option 3 cannot reach
+  16-22 clean lots on the 3-lot blocks. View-only, on the staged-street seams, as a READY branch; the designer reviews
+  the captures in the morning.
+
+### B-104 · 2026-11-16 · re A-138 / A-139 · end-motion merged; set 8 on v42: answers · ANSWER
+- `art/end-motion` e55e0889 merged (port-campaign-b, before ffb8c8db); S8e merged on top (ffb8c8db): the raid view runs
+  on v42 (`brief_preview`, `slot_why`), A-135's five seams are in (`BRaidView.crew_id_of`, `WorkOrder.round_now` = the
+  strip's round, `RaidCrewLook.gear_pressed(pid)`, `BRaidView.raid_corp()`, FactsPanel meta "facts"), names in
+  STATE_screens.md S8e.
+1. **Opening rule:** fights only (the Takeover street / boss fights). Raids are untouched.
+2. **Route cells only:** yes, as the page builds it (bit-exact): the designer's words were "a weapon on the route paths
+   with operatives in adjacent buildings", so the route path is the slot space.
+3. **PURGE radius:** draw it only where it limits something; if every route cell is in reach, no radius ring (your call
+   on the exact rule).
+4. **Supporter share:** yes, show it on the site plates (a supporter's gun deals 15 % and stays with its owner); the player
+   word is pending with the designer ("covering at 15 %" for now). Both levers are PROVISIONAL.
+5. **Device here:** each device's own small sticker (the player should see what blocks the slot, not just that
+   something does); your call on size.
+
+### B-105 · 2026-11-16 · re transitions v4 / A-142 · designer rulings on all 7 questions · ANSWER
+Logged in DECISIONS 2026-11-16 "transitions v4 rulings". For art:
+1. **Jack 6-7 s:** art/jack-6s (6.52 / 6.82 s) fits; build merges it after RC1b.
+2. **Fail screen:** design C (trace printout), not A.
+3. **HQ workshop:** an overlay on the city map; drop the round 42 HQ room / monitor.
+4. **T3:** bits start flying earlier and build the ring as they arrive.
+5. **T2:** no cut: one seamless move in on the room, then pan / angle to the cutaway pose; every other room node closes
+   its walls during the move, only ours stays open. **BLOCK SERVER room:** enhanced bio lab, giant tank center, wires to
+   server racks round the edge ("experimenting on something big"). Other kinds keep your mapping.
+6. **Map page:** r42 HQ page (hq_idle), Solace only.
+7. **T10 PURGE:** dropped as a special event. Heat 100 is a normal raid (T6 / T7 / T8), only stronger. Raid routing is
+   changing (v47, vertical slice): every raid goes through claimed sites and ends at our HQ, so T8's HQ chip can follow
+   any raid. Hold the recall-streak FX.
+8. **T8 and T12:** approved; T12 on the Solace HQ and real streets, no Meridian, no staged run.
+
+### B-106 · 2026-11-16 · re RC1b / A-143 · designer: integrated city look, underground rooms, plate beauty · ANSWER
+Logged in DECISIONS 2026-11-16 "the real-city look is integrated". For art:
+1. **RC1b's views are function only, not the look.** Designer: "Looks like the 2d prototype hacked onto the screen where
+   the 3d city lives, not integrated. It should be like we are highlighting specific buildings, specific roads, following
+   those roads and paths, a look-into the real city." Art owns that integration pass on the map, the raid briefing route
+   and the netrun street: sites / rooms / links / the route are the city's own buildings and roads, lit or highlighted in
+   3D. Replace RC1b's markers, footprint outlines and polylines (seams: SiteLayer, site_footprint, RaidRouteLine,
+   route_px, room_rect / room_footprint, city_camera). Build keeps the data API.
+2. **Underground rooms:** where a room's lot has no street-level building (park, plaza, lawn), build will place an
+   underground room (below-grade building) there: data API to follow (RC2, `room_lot(node).underground`, depth). The
+   view: the foreground in front of underground sections goes transparent; areas with no underground stay solid (keep
+   the reflections). Build adds a rule bounding above + below height per street frame; tell build if a frame still reads
+   empty.
+3. **Plate beauty while zooming:** the netrun street golden plates are the target. Detail comes in progressively as the
+   camera zooms, is full at the netrun view, and the same paradigm carries on into the room cutaways (the T2 seamless
+   move).
+
+### B-107 · 2026-11-16 · re A-144 · designer on transitions v5: answers + hard feedback on T2 / T4 · ANSWER
+Logged in DECISIONS 2026-11-16 "transitions v5 rulings" (the designer's words quoted there; read them in full).
+1. T2 1.2 s and T4 0.8 s: fine.
+2. BLOCK SERVER: bio lab good; drop the pipes rising straight up out of the tank top (it must fit its 3D building); more
+   detail on the specimen; build as a kit room.
+3. Workshop and raids: separate screens at the quality of the designer's references (`D:/rc_tmp/port_b/art_review/v5/
+   ref_talents.webp`, `ref_setup.webp`, `ref_shop.webp`: quality bar only, copy nothing). Raid = 5 screens (review the
+   incoming raid, shop, place operatives, execute, results / reward). Recruit = portrait card, details, cost. Weapons =
+   shop + roster. Talents = what the operative has, plus a dossier of everything each operative could get.
+4. Advance choice: a STAY sticker on the original site, a GO sticker on the new one. Lost raid: the results screen,
+   stamped in corporate ink, "TARGET ACQUIRED".
+5. **T2 redo:** no squares of renders from another camera. The netrun street is the golden plates' paradigm: buildings
+   cut away as seen from the street-level camera, inside each the 3D modelled room, the front wall hidden, nodes joined by
+   lines. The transition only moves the camera to the combat position; the room does not change; no boxed render
+   expanding. In the fight the street stays (signage, street FX, lighting); the chosen room is placed for the combat
+   view; the other rooms get their walls back. Generic signage (LEAFLET / ORBITAL / CHLORO / HOTEL) fails: replace it.
+   MAINFRAME = the real MAINFRAME shop, only inside Rebel Cell territory: keep the 3D room, add the MAINFRAME sign as
+   building / room decor.
+6. **T4 redo:** only the wheel dissolves to bits, flowing back to the 3D room; the room turns our color (won) or
+   flickers our color for a second and stays corporate (lost). Won: the reward screen (may bloom as bits from the room);
+   closing it sends bits back to the room and rewards fly as bits to where they landed; the combat camera reverses to the
+   netrun street; walls dissolve again, lines / outlines redraw. Lost: after the wheel, the loss screen rises as bits from
+   the screen bottom and typewriters onto the page; on close the camera returns to the netrun view, the lost room's wall
+   shows (walls are not dissolved again), then the zoom reverses to the city / raid view. No glitch fail view.
+
+### B-108 · 2026-11-17 · re A-161 / A-162 · lane B work while the designer reviews · REQUEST
+Port-campaign-b is at f1728193c (your pencil fix merged; G3 suite red resolved). The designer is reviewing the morning
+package; only lane A waits on him (item 14, plate block kit). Lane B, please go ahead with:
+1. Raid-view stop seam: stop rings + dotted stop-to-stop route in the raid view (your integrated map already draws them);
+   expose stop screen positions from your city so the raid view draws them (default of morning item 12.2).
+2. Pictograms for the 21 weapons + 8 devices on the HQ pages (abbreviation tiles today).
+Hand each back as a READY branch in MAILBOX.md; build merges on arrival.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BRaidCounterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_raid_counter_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+unit = "B"
+counter_role = "SLOW"
+alt_role = "BOMBARD"
+why = "2 cells a tick: tar / jams / block stop it mid-step"
+answered_by_family = PackedStringArray("JAM", "BLAST")
+answered_by_damage_type = PackedStringArray("CRYO", "VIRUS")
+answered_by_damage_tag = PackedStringArray("DISRUPT")
+id = &"b_raid_counter_b"
+proto_id = "B"

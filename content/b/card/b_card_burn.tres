@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BURN"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "start"
+archetype_name = "Starter"
+rarity = "junk"
+kind = "ATTACK"
+exhaust = false
+junk = true
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads."
+text_up1 = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads."
+text_up2 = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads."
+has_ok_rule = true
+has_why = true
+nm = ""
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN."
+up2_rider = ""
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("JUNK", "UNPLAYABLE")
+card_target = "NONE"
+lifetime = "FIGHT"
+origin = "CORP"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_card_burn"
+proto_id = "BURN"

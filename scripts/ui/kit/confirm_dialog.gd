@@ -1,16 +1,16 @@
 class_name ConfirmDialog
 extends Control
 ## A confirm: a terminal panel (`> CONFIRM // <TITLE>`, ART_BIBLE v2 §4.13, round 33
-## `abandon_dialog`) with the question and its body, a yellow vinyl sticker for the safe
-## answer (CANCEL, default focus) and a pink one for the committing verb (§2.10: two-sticker
+## `abandon_dialog`) with the question and its body, a white vinyl sticker for the safe
+## answer (CANCEL) and a pink one for the committing verb (§2.10: two-sticker
 ## choice), each with its small terminal caption. Emits confirmed or cancelled and frees
 ## itself. Used for quitting, deleting saves and abandoning campaigns.
 ## ART-0 F (ported from art-pass W8a, ART_BIBLE v1 §10 / v2 SCRIM): it is a modal: a
 ## GlassScrim backdrop behind it takes the clicks meant for the page, it opens and closes
 ## with PageTransition's modal motion (`open_modal` / `close_modal`), and a page change
 ## waits for it to close (`PageTransition.after_modals`).
-## ART-2 2D: restyled on F's behaviour (the scrim, the modal motion, the focus trap and the
-## safe answer's default focus are F's, unchanged).
+## ART-2 2D: restyled on F's behaviour (the scrim and the modal motion are F's, unchanged).
+## A-219.2: no UI focus; Enter / Esc (and the unprinted A / B) answer, the mouse clicks.
 
 signal confirmed
 signal cancelled
@@ -21,6 +21,9 @@ var no_button: Button
 var panel: HudDialogPanel
 var _box: VBoxContainer
 var _room: MarginContainer
+var _field: LineEdit = null
+## What the panel is made of as it comes in.
+var enters := PageTransition.Look.GLASS
 
 ## The dialog's width and the question's width at text scale 1.0 (px).
 const DIALOG_W := 560.0
@@ -32,26 +35,31 @@ const TEXT_INSET := 60.0
 const BUTTON_GAP := 48
 ## A-077: the dialog's words sit in from the frame by the title line's inset (`HudDialogPanel.PAD` x 0.5, px at text 1.0).
 const TEXT_PAD := HudDialogPanel.PAD * 0.5
-## A-077: room kept each side of the sticker row for a focused sticker's grow, tilt and lime halo (px at text 1.0),
-## so the focused stickers stay inside the dialog's inner frame.
+## A-077: room kept each side of the sticker row for a hovered sticker's grow, tilt and peel (px at text 1.0),
+## so the hovered stickers stay inside the dialog's inner frame (A-217: no halo; the room is kept as laid out).
 const FOCUS_ROOM := 14.0
-## A-077: room kept between a sticker and its caption for a focused sticker's grow, tilt and halo (px at text 1.0).
-const CAPTION_ROOM := VinylSticker.FOCUS_HALO_PX + 8.0
+## The hovered sticker's reach past its body (px at text 1.0): the grow and tilt (A-077's room, kept as laid out when
+## the halo went, A-217).
+const STICKER_REACH_PX := 14.0
+## A-077: room kept between a sticker and its caption for a hovered sticker's grow and tilt (px at text 1.0).
+const CAPTION_ROOM := STICKER_REACH_PX + 8.0
 ## Layout frames waited before the sticker room is measured (each re-measures), and the slack past the halo (px).
 const FIT_PASSES := 3
 const FIT_SLACK := 2.0
 
 
 ## `question` comes translated (H24 S4: the dialog shows its words as given); the answers,
-## the title and the captions are keys, translated here. `body` (translated) goes under the
+## the title and the captions are keys, translated here. `body` goes under the
 ## question; `destructive` marks the panel CANNOT UNDO in HARM.
-func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL", title: String = "ARE YOU SURE?", # TR
+func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL", title: String = "ARE YOU SURE?",
 		body: String = "", destructive: bool = false, yes_note: String = "", no_note: String = "") -> void:
+	question_words = question
+	yes_word = yes_text
+	no_word = no_text
 	var s := Settings.text_scale
 	custom_minimum_size = Vector2(DIALOG_W * minf(s, MAX_SCALE), 0)
 
-	TextDb.shown_as_given(self)
-	panel = HudDialogPanel.new(tr(title), destructive)
+	panel = _make_panel(String(title), destructive)
 	add_child(panel)
 	panel.custom_minimum_size.x = custom_minimum_size.x  # W0 SCREENSFIX: the panel is as wide as the dialog, so centering the dialog centers the panel
 	panel.resized.connect(func() -> void: size = panel.size)  # the dialog is as big as its panel
@@ -90,7 +98,7 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	var room := MarginContainer.new()
 	room.name = "StickerRoom"
 	_room = room
-	var room_px := roundi((VinylSticker.FOCUS_HALO_PX + FOCUS_ROOM) * s)
+	var room_px := roundi((STICKER_REACH_PX + FOCUS_ROOM) * s)
 	room.add_theme_constant_override("margin_left", room_px)
 	room.add_theme_constant_override("margin_right", room_px)
 	box.add_child(room)
@@ -98,18 +106,23 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", BUTTON_GAP)
 	room.add_child(row)
-	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_YELLOW)
+	no_button = _sticker(row, no_text, no_note, HudSkin.VINYL_SAFE)
 	no_button.name = "No"
-	no_button.pressed.connect(func() -> void: cancelled.emit(); _close())
+	no_button.pressed.connect(decline)
 	yes_button = _sticker(row, yes_text, yes_note, HudSkin.VINYL_PINK)
 	yes_button.name = "Yes"
-	yes_button.pressed.connect(func() -> void: confirmed.emit(); _close())
+	yes_button.pressed.connect(accept)
 	# W0 SCREENSFIX: the stickers keep room under them (their fold and tilt) from the panel's bottom edge.
 	var pad := Control.new()
 	pad.name = "StickerPad"
 	pad.custom_minimum_size = Vector2(0, roundi(UiTheme.SP_M * s))
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(pad)
+
+
+## What the question lies on.
+func _make_panel(title: String, destructive: bool) -> HudDialogPanel:
+	return HudDialogPanel.new(title, destructive)
 
 
 ## A vinyl sticker answer with its caption under it (no system word: the caption is the
@@ -121,10 +134,22 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 	b.system_line = note
 	b.caption_room = CAPTION_ROOM * Settings.text_scale if note != "" else 0.0
 	b.tilt = -2.0
-	b.tooltip_text = tr(note) if note != "" else ""
+	UiTip.note(b, String(note) if note != "" else "")
 	b._fit_size()
 	row.add_child(b)
 	return b
+
+
+## TITLE1b: a text field under the question (the new-campaign dialog's seed): `field` is the caller's LineEdit, shown in
+## the terminal's mono; Enter in it answers yes (the field takes a click to type in; A-219.2).
+func add_field(field: LineEdit) -> void:
+	var s := Settings.text_scale
+	field.add_theme_font_override("font", HudSkin.body())
+	field.add_theme_font_size_override("font_size", roundi(QUESTION_FONT * s))
+	field.text_submitted.connect(func(_t: String) -> void: accept())
+	_field = field
+	_box.add_child(field)
+	_box.move_child(field, 1)
 
 
 ## W0 SCREENSFIX (art review G14): a row of two chips under the question, `to_name` going in and `from_name` struck
@@ -198,13 +223,14 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 	row.remove_child(old)
 	old.queue_free()
 	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	b.name = "Yes"
-	b.text = ("%s  %s" % [tr(word), key_hint]).strip_edges()
-	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.text = ("%s  %s" % [String(word), key_hint]).strip_edges()
 	b.theme_type_variation = UiTheme.TERMINAL_BUTTON
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.tooltip_text = b.text
-	b.pressed.connect(func() -> void: confirmed.emit(); _close())
+	UiTip.note(b, b.text)
+	yes_word = word
+	b.pressed.connect(accept)
 	row.add_child(b)
 	row.move_child(b, at)
 	yes_button = b
@@ -216,6 +242,13 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouse and is_inside_tree() and not panel.get_global_rect().has_point((event as InputEventMouse).global_position):
 		get_viewport().set_input_as_handled()
+		return
+	# CO2 batch 3 (keyboard reads [ENTER] / [ESC], never pad letters): Enter is the commit (A-219.2: no
+	# UI focus); a held confirm (AbandonDialog) holds it. Taken before the seed field.
+	var k := event as InputEventKey
+	if k != null and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and is_inside_tree() 			and not is_queued_for_deletion():
+		get_viewport().set_input_as_handled()
+		_yes_key(k.pressed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -223,6 +256,98 @@ func _unhandled_input(event: InputEvent) -> void:
 		cancelled.emit()
 		get_viewport().set_input_as_handled()
 		_close()
+		return
+	# F5 (PB-V2-005 B8): the A and B keys still answer yes / no (CO2 batch 3: no longer printed; the hints are [ENTER] /
+	# [ESC]).
+	var k := event as InputEventKey
+	if k == null or k.echo or k.ctrl_pressed or k.alt_pressed or k.meta_pressed or is_queued_for_deletion():
+		return
+	if k.keycode == KEY_A:
+		get_viewport().set_input_as_handled()
+		_yes_key(k.pressed)
+	elif k.keycode == KEY_B and k.pressed:
+		get_viewport().set_input_as_handled()
+		no_button.pressed.emit()
+
+
+## F5 / CO2 batch 3: an answer whose caption does not print its key gets it printed on it: [ENTER] on the commit,
+## [ESC] on the safe answer (the keyboard's own keys, never pad letters).
+## CO2 batch 3 (house rule 2: nothing pasted over a sticker's cut edge): a sticker answer prints its key on its own line
+## under the die-cut (SendItSticker.key_hint, the row it adds), never as a label over the sticker's corner.
+func _print_answer_keys() -> void:
+	if yes_button != null and not _prints(self, YES_HINT):
+		_put_key(yes_button, KEY_ENTER, YES_HINT)
+	if no_button != null and not _prints(self, NO_HINT):
+		_put_key(no_button, KEY_ESCAPE, NO_HINT)
+
+
+func _put_key(b: Button, key: int, hint: String) -> void:
+	var st := b as SendItSticker
+	if st == null:
+		KeyBind.print_hint(b, key)
+		_caps_hint(b)
+		return
+	st.set_meta(KeyBind.META, key)  # the bound key (KeyBind.bound / the playtest bridge), as print_hint sets it
+	st.set_meta(KeyBind.META_SHIFT, false)
+	st.key_hint = hint
+	st._fit_size()
+
+
+## The key hints the answers print (KeyBind.key_name's "Enter" / "Esc" in the terminal's caps).
+const YES_HINT := "[ENTER]"
+const NO_HINT := "[ESC]"
+
+
+## KeyBind.print_hint's "[Enter]" / "[Esc]" on `b` (its text or its KeyHint label) in caps.
+static func _caps_hint(b: Control) -> void:
+	var l := b.get_node_or_null(KeyBind.HINT_NAME) as Label
+	if l != null:
+		l.text = l.text.to_upper()
+	elif b is Button:
+		var t := (b as Button).text
+		var at := t.rfind("[")
+		if at >= 0:
+			(b as Button).text = t.substr(0, at) + t.substr(at).to_upper()
+
+
+static func _prints(n: Node, needle: String) -> bool:
+	var t := ""
+	if n is Button:
+		t = (n as Button).text
+	elif n is Label:
+		t = (n as Label).text
+	elif n.has_method("_line_words"):
+		t = String(n.call("_line_words"))
+	if t.to_upper().contains(needle):
+		return true
+	for k in n.get_children():
+		if _prints(k, needle):
+			return true
+	return false
+
+
+## The A key went down (`down`) or up: the same as a press of the yes answer (AbandonDialog holds it instead).
+func _yes_key(down: bool) -> void:
+	if down and yes_button != null and not yes_button.disabled:
+		yes_button.pressed.emit()
+
+
+## GA1: the dialog's question and its two answers as given (the answers are keys), for the game-move list.
+var question_words: String = ""
+var yes_word: String = ""
+var no_word: String = ""
+
+
+## The yes answer (its sticker's press, and GA1's `act`): confirmed, then the dialog closes.
+func accept() -> void:
+	confirmed.emit()
+	_close()
+
+
+## The no answer (its sticker's press, and GA1's `act`): cancelled, then the dialog closes.
+func decline() -> void:
+	cancelled.emit()
+	_close()
 
 
 ## Closes the dialog: through PageTransition.close_modal (it fades out, then frees) unless it
@@ -236,10 +361,6 @@ func _close() -> void:
 		queue_free()
 
 
-## Who had focus before the dialog opened; it gets focus back when the dialog closes.
-var _return_focus: Control = null
-
-
 func _enter_tree() -> void:
 	StickerSweepQueue.calm_enter(self)  # no scheduled sweep on any sticker while a confirm is open (B1d)
 
@@ -249,7 +370,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	_return_focus = UiFocus.owner_of(self)
+	_print_answer_keys()
 	# ART-0 F: a modal over a SCRIM (the page behind blurred and dimmed; it takes the clicks
 	# meant for the page), opened with the modal motion.
 	var scrim := GlassScrim.backdrop_for(self, get_viewport_rect().size, Palette.SCRIM_DIALOG_ALPHA)
@@ -257,12 +378,8 @@ func _ready() -> void:
 	panel.z_index = 1  # (a top-level scrim can still draw late: the panel is drawn over it)
 	PageTransition.open_modal(self)
 	# The panel drops in (Animation pass ANIM-6); a press during the drop completes it.
-	PageTransition.enter(panel, PageTransition.Look.GLASS)
-	UiFocus.trap.call_deferred(self)  # Yes <-> No, and never out to the screen behind
-	# Pad / keyboard: the safe answer takes focus.
-	if no_button != null:
-		no_button.grab_focus.call_deferred()
-	# A-077: the focused (grown, tilted, haloed) stickers stay inside the inner frame: measured once the layout is in.
+	PageTransition.enter(panel, enters)
+	# A-077: the hovered (grown, tilted) stickers stay inside the inner frame: measured once the layout is in.
 	for i in FIT_PASSES:
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -270,7 +387,7 @@ func _ready() -> void:
 		_fit_room()
 
 
-## A-077: widens the sticker row's side room by however far a focused sticker (its die-cut grown to the hover
+## A-077: widens the sticker row's side room by however far a hovered sticker (its die-cut grown to the hover
 ## amplitude, tilted, plus the lime halo) would reach past the panel body's frame, on the side it reaches furthest
 ## (the row is centred, so both sides take it). Every two-sticker dialog goes through here.
 func _fit_room() -> void:
@@ -286,7 +403,7 @@ func _fit_room() -> void:
 			continue
 		var t := sticker.art.get_global_transform()
 		var r := sticker.art.body_rect
-		var grow := r.size * maxf(amp - sticker.art.scale.x, 0.0) * 0.5 + Vector2.ONE * (VinylSticker.FOCUS_HALO_PX + FIT_SLACK)
+		var grow := r.size * maxf(amp - sticker.art.scale.x, 0.0) * 0.5 + Vector2.ONE * (STICKER_REACH_PX + FIT_SLACK)
 		for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 			var g: Vector2 = t * c
 			lo = minf(lo, g.x - grow.x)
@@ -298,7 +415,3 @@ func _fit_room() -> void:
 	_room.add_theme_constant_override("margin_left", _room.get_theme_constant("margin_left") + more)
 	_room.add_theme_constant_override("margin_right", _room.get_theme_constant("margin_right") + more)
 
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_EXIT_TREE and _return_focus != null and is_instance_valid(_return_focus) 			and _return_focus.is_inside_tree() and not _return_focus.is_queued_for_deletion():
-		_return_focus.grab_focus.call_deferred()

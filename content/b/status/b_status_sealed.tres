@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SEALED (quarantined)"
+holder = "seg"
+side = "buff"
+icon = "SEL"
+text = "Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after."
+ops = {
+"base": [{
+"op": "immune",
+"to": ["damage", "status", "take", "target", "protocol", "counter", "tick", "expire", "reseal"]
+}]
+}
+levers = PackedStringArray()
+duration_rule = "seal"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "SEALED"
+state_holder = "YOURS"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "PREVENT"
+}
+id = &"b_status_sealed"
+proto_id = "SEALED"

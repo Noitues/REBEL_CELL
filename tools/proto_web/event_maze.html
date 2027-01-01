@@ -1,0 +1,298 @@
+<title>Dead Drop Event</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the 6 x 5 district on the left (streets, nests, roadblocks, every unit's exact route), forecast + controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.dname{font-family:var(--display);color:var(--gold);font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,700px) minmax(280px,1fr);gap:16px;align-items:start}
+@media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:700px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.stats b{font-family:var(--display);font-size:19px}
+.fc{font-size:12px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.fc .hd{font-family:var(--display);font-size:14px;margin-bottom:4px}.fc .u{padding:3px 4px;border-radius:3px;border-left:3px solid var(--line);margin:2px 0}.fc .u:hover,.fc .u.hl{background:#1d2633}
+.fc .u .c{color:var(--dim);font-size:11px}.fc .dead{color:var(--good)}.fc .out{color:var(--bad)}.fc .vs{color:var(--dim);font-size:11px;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.go{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:13px;line-height:1.4;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:80ch}
+.howto{margin:0 0 8px;padding-left:20px;font-size:12px;line-height:1.5;max-width:130ch}.howto b{color:var(--gold);font-family:var(--display)}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.CLEAN{background:#173a22;color:var(--good)}.banner.PARTIAL{background:#3a3017;color:var(--warn)}.banner.MISSED{background:#3a1720;color:var(--bad)}.banner.plan{background:#17222f;color:var(--us)}
+.pay{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.pay b{font-family:var(--display)}.pay .cur{color:var(--gold)}.pay .cur b{color:var(--gold)}
+.pay span.CLEAN b{color:var(--good)}.pay span.PARTIAL b{color:var(--warn)}.pay span.MISSED b{color:var(--bad)}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:60px}.grid2 input[type=text]{width:100px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display);color:var(--fg)}
+.dn{margin:6px 0 0;padding-left:18px}.dn li{margin:3px 0}
+table.bt{border-collapse:collapse;font-size:11px;margin:6px 0}table.bt td,table.bt th{border:1px solid var(--line);padding:2px 6px;text-align:right}table.bt th{font-family:var(--display);color:var(--fg)}table.bt td:first-child,table.bt th:first-child{text-align:left}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:120px;overflow:auto}
+</style>
+
+<div class="top"><h1>Dead drop: cut them off</h1>
+  <label>Difficulty <select id="preset"></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New event</button><button id="nextBtn">Next seed (N)</button>
+  <span class="dname" id="dname"></span></div>
+<ol class="howto">
+  <li>A corp <b>courier column</b> drives from <b>IN</b> to <b>EXIT</b>. Every unit takes its own road, drawn on the map exactly as it will drive. The <b style="color:#ffe066">gold-ringed star</b> is the courier: <b>stop it</b>.</li>
+  <li><b>Your one planning move: click streets to drop <span id="bmax"></span> roadblocks</b> (click a block again to lift it). Hover a street first: the map and the box show the real result of that block. A block that would seal the map is refused.</li>
+  <li><span style="color:#ff5d6c">Troopers</span> take the shortest road. <span style="color:#ffb547">Bikes</span> shy away from streets beside a block. <span style="color:#c792ea">Heavies</span> smash through <b>one</b> block (<span id="smTx"></span> ticks standing still) when that beats the detour, and never fit in an alley (dashed street).</li>
+  <li>The two teal <b>ambush nests</b> hit every unit on their 4 corner nodes (<span id="dmgTx"></span> damage per node a unit enters, or per tick it stands there). Bend routes through the glow; do not open a road for the escorts that you close for the courier.</li>
+  <li>Press <b>Space</b> to run it (about <span id="secTx"></span> seconds, Esc or Skip to jump to the end). CLEAN, PARTIAL or MISSED, and what each pays in the campaign, is in the box below.</li>
+</ol>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 640 420" role="img" aria-label="District street map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Blocks left <b id="left"></b></span><span>Phase <b id="ph"></b></span><span>Run length <b id="tk"></b></span></div>
+    <div class="hint" id="hint"></div>
+    <div class="fc" id="fc"></div>
+    <div class="row"><button class="go" id="runBtn">RUN (Space)</button><button id="skipBtn">Skip (Esc)</button><button id="undoBtn">Undo (Z)</button><button id="clearBtn">Clear blocks (C)</button><button id="againBtn">Try again (R)</button></div>
+    <div class="pay" id="pay"></div>
+    <details open><summary>Units, nests, map</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Design notes</summary><ul class="note dn">
+      <li><b>What it is.</b> The Roadblock Maze (Raid v2: wave of corp units, you shape their routes with blocks, nests hurt what passes) cut down to a netrun event: one planning phase, one run, three tiers. Same engine ideas as <code>raid_ambush_maze.html</code> (own route per unit kind, Heavy ram-versus-detour, never-seal rule, seeded district generator), none of the waves, crew, relocation, turn loop or assets. Nothing in the campaign is touched.</li>
+      <li><b>One decision, one cause per reroute.</b> The units are independent: nothing blocks, pushes or heals anything, so there are no cascades. The routes are fixed functions of the block set, so the preview <i>is</i> the result (the run just plays the same simulation tick by tick; <code>EVM.move("run")</code> returns the same tier that the hover showed). Every changed route names the one block that caused it.</li>
+      <li><b>The tension.</b> A block that detours the courier through a nest may free a shorter road for an escort (a block on a Trooper's road leaves the Bike's, and the Heavy just smashes through). Where the Heavy is smashing matters: it stands still inside the zone for <span id="smTx2"></span> ticks if you let it.</li>
+      <li><b>Tier payout (text only here).</b> CLEAN: an implant and a card upgrade. PARTIAL: one of them. MISSED: +1 Heat.</li>
+      <li><b>Presets (levers, not code).</b> Back streets: courier + 2 escorts, 3 blocks. Ring road: + 3 escorts and 1 Heavy, 3 blocks. Checkpoint row: + 4 escorts and 2 Heavies, 2 blocks. Every number is in the Levers box.</li>
+      <li id="botNote"><b>Bot check (30 seeds, 3 presets; seed = district).</b> Shares are counts of 30 as CLEAN / PARTIAL / MISSED. Greedy = three blocks one at a time, each the best exact preview (tier, then escorts out, then damage dealt). Best possible = every legal set of blocks tried (about 700 with two blocks, about 8,000 with three, per seed), so the gap is what planning two blocks ahead is worth.<table class="bt"><tr><th></th><th>Back streets (3 blocks)</th><th>Ring road (3 blocks)</th><th>Checkpoint row (2 blocks)</th></tr><tr><td>No blocks at all</td><td>20 / 5 / 5</td><td>3 / 25 / 2</td><td>3 / 21 / 6</td></tr><tr><td>Greedy bot</td><td>26 / 2 / 2</td><td>15 / 15 / 0</td><td>11 / 18 / 1</td></tr><tr><td>Best possible placement</td><td>30 / 0 / 0</td><td>25 / 5 / 0</td><td>15 / 15 / 0</td></tr><tr><td>Random placement is CLEAN</td><td>55.5%</td><td>11.7%</td><td>8.5%</td></tr><tr><td>Best set unique (tier and escorts out)</td><td>0 seeds</td><td>0 seeds</td><td>2 seeds</td></tr><tr><td>Best set among 2-5 equal</td><td>0 seeds</td><td>1 seeds</td><td>3 seeds</td></tr><tr><td>Best set among 6+ equal</td><td>28 seeds</td><td>28 seeds</td><td>24 seeds</td></tr><tr><td>Every placement gives the same result</td><td>2 seeds</td><td>1 seeds</td><td>1 seeds</td></tr><tr><td>Best unique counting damage dealt</td><td>0 / 0 (2-5) / 30 (6+)</td><td>0 / 1 (2-5) / 29 (6+)</td><td>2 / 8 (2-5) / 20 (6+)</td></tr><tr><td>Median count of equal-best sets</td><td>4804</td><td>336</td><td>39</td></tr><tr><td>Longest greedy run (ticks)</td><td>12</td><td>19</td><td>21</td></tr></table><b>Reading it.</b> The ladder works (no blocks mostly PARTIAL, greedy about half CLEAN on Ring road, a third on Checkpoint row, best-possible CLEAN in 50 to 100%). The finding is the tie count: on almost every seed MANY placements reach the same best tier, so the decision is rarely "find the one block" and usually "avoid the bad ones"; Back streets is nearly flat (random placement is already CLEAN 55%, and 2 seeds give every placement the same result). <b>What I would tune:</b> (1) Back streets: more escort hp or one nest cell off the plain road, so a careless block can lose it; (2) nests hit every unit, so a Heavy only dies when forced to smash inside a zone: a Heavy-only bonus damage (armor-style) or a smash-time lever would make the Heavy decision the decider on Ring road and Checkpoint row; (3) Checkpoint row with 2 blocks is the only preset with unique best sets (2 seeds) and a real greedy gap (11 vs 15): it is the one to build the campaign tier on; (4) MISSED almost never happens for a planning player (0 of 30 best-possible), so MISSED only appears for no-plan or bad plans: raise courier hp (courierHpBonus) if the designer wants a real chance of failure.</li>
+      <li><b>API.</b> <code>EVM.state()</code>, <code>EVM.move(id)</code> with <code>block:N</code> (toggle street N), <code>clear</code>, <code>run</code>, <code>again</code>, <code>next</code>, <code>preset:easy|medium|hard</code>; <code>EVM.help()</code>; <code>EVM.newEvent(seed,{preset,lv,p})</code>. <code>EVM.state().candidates</code> lists every legal block with its exact result.</li>
+    </ul></details>
+    <details><summary>Levers (apply restarts this seed)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/*ENGINE-BEGIN*/
+/* ---------- grid (6 x 5 district) ---------- */
+const COLS=6,ROWS=5,N=COLS*ROWS;
+const NID=(i,j)=>j*COLS+i,NI=n=>n%COLS,NJ=n=>Math.floor(n/COLS);
+const nname=n=>"ABCDEF"[NI(n)]+(NJ(n)+1);
+function mulberry(seed){let a=seed|0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------- levers: every number the event uses ---------- */
+const LV_DEFAULT={trHp:7,bkHp:5,hvHp:12,courierHpBonus:0,nestDmg:2,blockHp:6,ram:3,bikeSpd:2,bikeWary:2,
+  alleyShare:0.12,carve:0.22,carveSpread:0.05,spawnGap:1,nestCount:2,nestSpacing:2,nestRand:1,tickMs:420};
+const PRESETS={
+  easy:{label:"Back streets",blocks:3,escorts:"T,B",heavies:0,tx:"Courier + 2 escorts, no Heavy, 3 blocks."},
+  medium:{label:"Ring road",blocks:3,escorts:"T,T,B",heavies:1,tx:"Courier + 3 escorts + 1 Heavy, 3 blocks."},
+  hard:{label:"Checkpoint row",blocks:2,escorts:"T,T,B,B",heavies:2,tx:"Courier + 4 escorts + 2 Heavies, 2 blocks."}};
+const PAYOUT={CLEAN:"an implant AND a card upgrade",PARTIAL:"one of them (an implant OR a card upgrade)",MISSED:"+1 Heat"};
+const TIER_RANK={CLEAN:2,PARTIAL:1,MISSED:0};
+const KIND={T:{n:"Trooper",col:"#ff5d6c"},B:{n:"Bike",col:"#ffb547"},H:{n:"Heavy",col:"#c792ea"}};
+const ENTRY_NAMES=["Overpass","Tunnel","Rail Bridge","Freight Ramp","Sewer Mouth"],EXIT_NAMES=["Ferry Slip","Toll Plaza","Dead Drop Dock","Ring Gate","Canal Lock"];
+const DIST_NAMES=["Kowloon Stack","Neon Flats","Rustbelt","Canal Ward","Old Spine","Glasshouse","Low Docks","Ashgrove","Static Row","Iron Market","Blackwater","Sunken Mile"];
+/* District generator (seeded): full 6x5 lattice, one avenue row, ~22% of the side streets carved while the map stays
+   connected and bridgeless (every block has a detour), ~12% of the side streets become alleys (no Heavies) while the
+   Heavy graph still connects entry to exit. The 2 fixed nests go on the cells that cover the plain routes best. */
+function genDistrict(seed,lv){
+  const r=mulberry((Math.imul(seed,0x9E3779B1)^0x51ED27)|0),ri=n=>Math.floor(r()*n);
+  const aveRow=1+ri(ROWS-2);
+  const entryRow=ri(ROWS);let exitRow=ri(ROWS);if(exitRow===entryRow)exitRow=(exitRow+1+ri(ROWS-1))%ROWS;
+  const entry=NID(0,entryRow),exit=NID(COLS-1,exitRow);
+  const L=[];for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){if(i<COLS-1)L.push({a:NID(i,j),b:NID(i+1,j),t:j===aveRow?"ave":"st"});if(j<ROWS-1)L.push({a:NID(i,j),b:NID(i,j+1),t:"st"})}
+  const on=L.map(()=>true);
+  const conn=(skip,noAly,from,to)=>{const A=[...Array(N)].map(()=>[]);L.forEach((e,k)=>{if(on[k]&&k!==skip&&!(noAly&&e.t==="aly")){A[e.a].push(e.b);A[e.b].push(e.a)}});
+    const seen=new Array(N).fill(false);seen[from]=true;const q=[from];while(q.length){const u=q.pop();for(const v of A[u])if(!seen[v]){seen[v]=true;q.push(v)}}
+    return to>=0?seen[to]:seen.every(x=>x)};
+  const bridgeless=()=>{for(let k=0;k<L.length;k++)if(on[k]&&!conn(k,false,0,-1))return false;return true};
+  const target=Math.round(L.length*(lv.carve+lv.carveSpread*r()));let rem=0;
+  for(const k of shuffle(r,L.map((e,k)=>k).filter(k=>L[k].t!=="ave"))){if(rem>=target)break;on[k]=false;if(conn(-1,false,0,-1)&&bridgeless())rem++;else on[k]=true}
+  const stE=L.map((e,k)=>k).filter(k=>on[k]&&L[k].t==="st");let na=0;const tA=Math.round(stE.length*lv.alleyShare);
+  for(const k of shuffle(r,stE)){if(na>=tA)break;L[k].t="aly";if(conn(-1,true,entry,exit))na++;else L[k].t="st"}
+  const edges=[],adj=[...Array(N)].map(()=>[]);
+  L.forEach((e,k)=>{if(on[k]){const id=edges.length;edges.push({id,a:e.a,b:e.b,t:e.t});adj[e.a].push([e.b,id]);adj[e.b].push([e.a,id])}});
+  for(const a of adj)a.sort((x,y)=>x[0]-y[0]);
+  return{seed,name:DIST_NAMES[(seed-1)%DIST_NAMES.length]+(seed>DIST_NAMES.length?" "+(Math.floor((seed-1)/DIST_NAMES.length)+1):""),
+    entry,exit,entryName:ENTRY_NAMES[ri(ENTRY_NAMES.length)],exitName:EXIT_NAMES[ri(EXIT_NAMES.length)],aveRow,edges,adj}}
+const edgeName=(d,e)=>nname(d.edges[e].a)+"-"+nname(d.edges[e].b);
+/* ---------- routing: one fixed rule per unit kind ---------- */
+const smashTicks=S=>Math.max(1,Math.ceil(S.lv.blockHp/Math.max(1,S.lv.ram)));
+function route(S,k,bset,noSmash){const d=S.dist,wn=new Set();for(const e of bset){wn.add(d.edges[e].a);wn.add(d.edges[e].b)}
+  const dist=new Array(N*2).fill(Infinity),prev=new Array(N*2).fill(-1),pe=new Array(N*2).fill(-1),done=new Array(N*2).fill(false);dist[d.entry*2]=0;
+  for(;;){let s=-1;for(let i=0;i<N*2;i++)if(!done[i]&&dist[i]<Infinity&&(s<0||dist[i]<dist[s]))s=i;if(s<0)break;done[s]=true;const node=s>>1,used=s&1;
+    for(const [v,e] of d.adj[node]){const E=d.edges[e];let c=1,nu=used;if(k==="H"&&E.t==="aly")continue;
+      if(bset.has(e)){if(k!=="H"||used||noSmash)continue;c=1+smashTicks(S);nu=1}
+      if(k==="B"&&(wn.has(E.a)||wn.has(E.b)))c+=S.lv.bikeWary;
+      const t=v*2+nu;if(dist[s]+c<dist[t]){dist[t]=dist[s]+c;prev[t]=s;pe[t]=e}}}
+  let end=d.exit*2;if(dist[d.exit*2+1]<dist[end])end=d.exit*2+1;if(dist[end]===Infinity)return null;
+  const nodes=[],es=[];for(let s=end;s>=0;s=prev[s]){nodes.push(s>>1);if(pe[s]>=0)es.push(pe[s])}nodes.reverse();es.reverse();return{nodes,edges:es,cost:dist[end]}}
+function routes(S,blocks,noSmash){const key=blocks.slice().sort((a,b)=>a-b).join(",")+(noSmash?"!":"");let c=S.rc.get(key);if(c)return c;
+  const bs=new Set(blocks);c={T:route(S,"T",bs,noSmash),B:route(S,"B",bs,noSmash),H:route(S,"H",bs,noSmash)};if(S.rc.size>20000)S.rc.clear();S.rc.set(key,c);return c}
+const canBlock=(S,blocks,e)=>{if(!(e>=0&&e<S.dist.edges.length)||blocks.includes(e)||blocks.length>=S.P.blocks)return false;const r=routes(S,blocks.concat([e]));return !!(r.T&&r.B&&r.H)};
+/* ---------- event setup ---------- */
+function makeEvent(seed,opts){opts=opts||{};seed=Math.max(1,Math.floor(+seed)||1);const preset=PRESETS[opts.preset]?opts.preset:"medium";
+  const lv=Object.assign({},LV_DEFAULT,opts.lv||{}),P=Object.assign({},PRESETS[preset],opts.p||{});
+  const dist=genDistrict(seed,lv);const S={seed,preset,lv,P,dist,rc:new Map(),column:[],nests:[]};
+  const r=mulberry((Math.imul(seed,0x85EBCA6B)^0xC2B2AE35)|0);
+  const esc=String(P.escorts).split(",").map(x=>x.trim().toUpperCase()).filter(x=>KIND[x]);
+  const col=[{k:r()<0.5?"T":"B",courier:true}].concat(esc.map(k=>({k,courier:false})),[...Array(P.heavies|0)].map(()=>({k:"H",courier:false})));
+  shuffle(r,col);
+  let nT=0,nB=0,nH=0;col.forEach((u,i)=>{u.id=i;u.spawn=i*lv.spawnGap;u.hp=(u.k==="T"?lv.trHp:u.k==="B"?lv.bkHp:lv.hvHp)+(u.courier?lv.courierHpBonus:0);u.spd=u.k==="B"?lv.bikeSpd:1;
+    u.label=u.courier?"COURIER ("+KIND[u.k].n+")":KIND[u.k].n+" "+(u.k==="T"?++nT:u.k==="B"?++nB:++nH)});
+  S.column=col;
+  const base=routes(S,[]);const cnt=new Array(N).fill(0);for(const k of ["T","B"])for(const n of base[k].nodes)cnt[n]++;
+  const cells=[];for(let j=0;j<ROWS-1;j++)for(let i=0;i<COLS-1;i++){const cn=[NID(i,j),NID(i+1,j),NID(i,j+1),NID(i+1,j+1)];if(cn.includes(dist.entry))continue;
+    cells.push({i,j,corners:cn,score:cn.reduce((s,n)=>s+cnt[n],0)})}
+  cells.sort((a,b)=>b.score-a.score||(a.j*COLS+a.i)-(b.j*COLS+b.i));if(lv.nestRand){const hot=cells.filter(c=>c.score>=lv.nestRand),cold=cells.filter(c=>c.score<lv.nestRand);shuffle(r,hot);cells.length=0;cells.push(...hot,...cold)}const cheb=(a,b)=>Math.max(Math.abs(a.i-b.i),Math.abs(a.j-b.j));
+  for(const sp of [lv.nestSpacing,1,0])for(const c of cells){if(S.nests.length>=lv.nestCount)break;if(S.nests.some(x=>x.i===c.i&&x.j===c.j)||S.nests.some(x=>cheb(x,c)<sp))continue;S.nests.push({k:S.nests.length,i:c.i,j:c.j,corners:c.corners})}
+  S.zoneHits=new Array(N).fill(0);for(const nst of S.nests)for(const n of nst.corners)S.zoneHits[n]++;
+  S.base=base;return S}
+/* ---------- the run: every unit is independent, so the result is a pure function of the blocks ---------- */
+function runUnit(S,u,rt,bset){const hits=n=>S.zoneHits[n]*S.lv.nestDmg;const tl=[];let hp=u.hp,node=S.dist.entry,t=u.spawn,idx=0,smash=0,fate="",at=-1,hpLost=0;
+  const take=n=>{const h=hits(n);if(h){hp-=h;hpLost+=h}};take(node);tl.push({t,node,hp:Math.max(0,hp),ev:""});if(hp<=0){fate="dead";at=node}
+  const sm=smashTicks(S);
+  while(!fate){t++;let budget=u.spd,ev="";
+    while(budget>0&&idx<rt.edges.length&&!fate){const e=rt.edges[idx];
+      if(u.k==="H"&&bset.has(e)&&smash<sm){smash++;ev="smash "+edgeName(S.dist,e)+" "+smash+"/"+sm;take(node);budget=0;if(hp<=0){fate="dead";at=node}break}
+      node=rt.nodes[idx+1];idx++;budget--;take(node);if(hp<=0){fate="dead";at=node}}
+    tl.push({t,node,hp:Math.max(0,hp),ev});if(!fate&&idx>=rt.edges.length){fate="out";at=node}}
+  return{tl,fate,at,tick:t,hpLost:Math.min(hpLost,u.hp)}}
+function causeOf(S,u,rt,blocks){const d=S.dist,bset=new Set(blocks);const b=S.base[u.k];if(!blocks.length)return"No blocks placed: it takes its plain road.";
+  const first=b.edges.findIndex(e=>bset.has(e)),dl=rt.edges.length-b.edges.length,ds=(dl>=0?"+":"")+dl;
+  if(u.k==="H"){const sm=rt.edges.find(e=>bset.has(e));if(sm!==undefined){const det=routes(S,blocks,true).H;return"Smashes the block on "+edgeName(d,sm)+" ("+smashTicks(S)+" ticks) "+(det?"rather than a detour "+(det.edges.length-b.edges.length)+" streets longer.":"because there is no way around it.")}
+    if(rt.edges.join()===b.edges.join())return"Not affected by your blocks.";return"Detours around "+edgeName(d,first>=0?b.edges[first]:blocks[0])+" ("+ds+" streets): smashing would cost "+smashTicks(S)+" ticks."}
+  if(rt.edges.join()===b.edges.join())return"Not affected by your blocks.";
+  if(first>=0)return"The block on "+edgeName(d,b.edges[first])+" cuts its road: detour "+ds+" streets.";
+  const wn=new Set();for(const e of blocks){wn.add(d.edges[e].a);wn.add(d.edges[e].b)}
+  const w=b.edges.find(e=>wn.has(d.edges[e].a)||wn.has(d.edges[e].b));const wd=w===undefined?null:d.edges[w];
+  const blk=wd?blocks.find(e=>[wd.a,wd.b].includes(d.edges[e].a)||[wd.a,wd.b].includes(d.edges[e].b)):undefined;
+  return"Shies away from the block on "+edgeName(d,blk===undefined?blocks[0]:blk)+" early (streets beside a block cost +"+S.lv.bikeWary+" for a Bike).";}
+function simulate(S,blocks){const bset=new Set(blocks),R=routes(S,blocks);if(!(R.T&&R.B&&R.H))return null;
+  const units=S.column.map(u=>{const rt=R[u.k],run=runUnit(S,u,rt,bset);return Object.assign({},u,{route:rt,run,cause:causeOf(S,u,rt,blocks)})});
+  const courier=units.find(u=>u.courier),others=units.filter(u=>!u.courier),out=others.filter(u=>u.run.fate==="out").length;
+  const tier=courier.run.fate==="out"?"MISSED":out>0?"PARTIAL":"CLEAN";
+  const dmg=units.reduce((s,u)=>s+u.run.hpLost,0),ticks=Math.max(...units.map(u=>u.run.tick));
+  return{blocks:blocks.slice(),units,tier,out,dead:others.length-out,courierFate:courier.run.fate,courierAt:courier.run.at,courierTick:courier.run.tick,dmg,ticks,
+    key:TIER_RANK[tier]*10000-out*100,score:TIER_RANK[tier]*10000-out*100+dmg}}
+/* ---------- bot: greedy picks with the exact preview, plus an exhaustive census of every placement ---------- */
+function validEdges(S,blocks){const o=[];for(let e=0;e<S.dist.edges.length;e++)if(canBlock(S,blocks,e))o.push(e);return o}
+function greedyBot(S){const blocks=[];while(blocks.length<S.P.blocks){let best=null,bs=-1e9;for(const e of validEdges(S,blocks)){const res=simulate(S,blocks.concat([e]));if(res.score>bs+1e-9){bs=res.score;best=e}}
+    if(best===null)break;blocks.push(best)}return simulate(S,blocks)}
+function census(S){const ne=S.dist.edges.length,B=S.P.blocks;const keys={},fine={};let total=0,bestKey=-1e9,bestFine=-1e9;const tiers={CLEAN:0,PARTIAL:0,MISSED:0};
+  const rec=bl=>{const res=simulate(S,bl);if(!res)return;total++;tiers[res.tier]++;keys[res.key]=(keys[res.key]||0)+1;fine[res.score]=(fine[res.score]||0)+1;if(res.key>bestKey)bestKey=res.key;if(res.score>bestFine)bestFine=res.score};
+  const go=(start,bl)=>{if(bl.length===B){rec(bl);return}for(let e=start;e<ne;e++){const nb=bl.concat([e]);const R=routes(S,nb);if(R.T&&R.B&&R.H)go(e+1,nb)}};go(0,[]);
+  const none=simulate(S,[]);
+  return{total,tiers,bestKey,bestTier:bestKey>=20000?"CLEAN":bestKey>=10000-1000?"PARTIAL":"MISSED",bestKeyCount:keys[bestKey],bestFineCount:fine[bestFine],distinctKeys:Object.keys(keys).length,noBlocks:none.tier}}
+/*ENGINE-END*/
+
+/* ---------- page ---------- */
+const $=id=>document.getElementById(id);const GX=100,GY=80,OX=70,OY=50;const NXY=n=>[OX+GX*NI(n),OY+GY*NJ(n)];
+let S=null,blocks=[],phase="plan",hoverE=-1,hoverU=-1,res=null,pt=-1,timer=null,curLv={},curP={},lastSeed=1,logS="";
+const log=m=>{logS=(m+"\n"+logS).split("\n").slice(0,8).join("\n");$("log").textContent=logS};
+function newEvent(seed,opts){opts=opts||{};stopPlay();lastSeed=Math.max(1,Math.floor(+seed)||1);curLv=Object.assign({},opts.lv||curLv);curP=Object.assign({},opts.p||curP);
+  S=makeEvent(lastSeed,{preset:opts.preset||(S&&S.preset)||"medium",lv:curLv,p:curP});blocks=[];phase="plan";res=null;pt=-1;hoverE=-1;hoverU=-1;
+  $("seed").value=lastSeed;$("preset").value=S.preset;syncStatic();render();return state()}
+function syncStatic(){const sec=Math.round(S.lv.tickMs*18/100)/10;$("bmax").textContent=S.P.blocks;$("smTx").textContent=smashTicks(S);$("smTx2").textContent=smashTicks(S);$("dmgTx").textContent=S.lv.nestDmg;$("secTx").textContent="10-20";
+  $("dname").textContent=S.dist.name+": "+S.dist.entryName+" ("+nname(S.dist.entry)+") to "+S.dist.exitName+" ("+nname(S.dist.exit)+")"}
+const current=()=>res||simulate(S,blocks);
+function hypo(){if(phase!=="plan"||hoverE<0)return null;if(blocks.includes(hoverE))return{list:blocks.filter(x=>x!==hoverE),act:"lift"};
+  if(canBlock(S,blocks,hoverE))return{list:blocks.concat([hoverE]),act:"drop"};return{list:null,act:blocks.length>=S.P.blocks?"full":"seal"}}
+function viewSim(){const h=hypo();if(h&&h.list)return{sim:simulate(S,h.list),h};return{sim:current(),h}}
+/* ---------- moves (the game-move API shares them with the buttons) ---------- */
+function toggleBlock(e){if(phase!=="plan")return{ok:false,why:"The run is over. Try again or go to the next seed."};if(!(e>=0&&e<S.dist.edges.length))return{ok:false,why:"No such street."};
+  if(blocks.includes(e)){blocks=blocks.filter(x=>x!==e);return{ok:true,did:"lifted "+edgeName(S.dist,e)}}
+  if(blocks.length>=S.P.blocks)return{ok:false,why:"All "+S.P.blocks+" blocks are down. Lift one first."};if(!canBlock(S,blocks,e))return{ok:false,why:"A block there would seal the map (or leave a unit kind no road)."};
+  blocks.push(e);return{ok:true,did:"dropped on "+edgeName(S.dist,e)}}
+function startRun(instant){if(phase!=="plan")return{ok:false,why:"Not in the planning phase."};res=simulate(S,blocks);phase="play";pt=-1;hoverE=-1;
+  if(instant){pt=res.ticks;finish();return{ok:true}}stopPlay();timer=setInterval(()=>{pt++;if(pt>=res.ticks+1){finish();return}render()},S.lv.tickMs);render();return{ok:true}}
+function stopPlay(){if(timer){clearInterval(timer);timer=null}}
+function finish(){stopPlay();phase="done";pt=res.ticks;render();log("Run over: "+res.tier+" (courier "+(res.courierFate==="dead"?"stopped at "+nname(res.courierAt):"got out")+", "+res.out+" escort"+(res.out===1?"":"s")+" out). Payout: "+PAYOUT[res.tier]+".")}
+function move(id){id=String(id);let m;let r={ok:false,why:"Unknown move. See EVM.help()."};
+  if((m=/^(?:block|pick):(\d+)$/.exec(id)))r=toggleBlock(+m[1]);
+  else if(id==="clear"){if(phase!=="plan")r={ok:false,why:"Not in the planning phase."};else{blocks=[];r={ok:true}}}
+  else if(id==="undo"){if(phase!=="plan"||!blocks.length)r={ok:false,why:"Nothing to undo."};else{blocks.pop();r={ok:true}}}
+  else if(id==="run")r=startRun(true);
+  else if(id==="skip"){if(phase==="play"){finish();r={ok:true}}else r={ok:false,why:"Not running."}}
+  else if(id==="again"){newEvent(lastSeed,{preset:S.preset});r={ok:true}}
+  else if(id==="next"){newEvent(lastSeed+1,{preset:S.preset});r={ok:true}}
+  else if((m=/^preset:(easy|medium|hard)$/.exec(id))){newEvent(lastSeed,{preset:m[1]});r={ok:true}}
+  render();return Object.assign({},r,{state:state()})}
+function describe(sim){return sim?{tier:sim.tier,courier:sim.courierFate==="dead"?"stopped at "+nname(sim.courierAt)+" on tick "+sim.courierTick:"gets out on tick "+sim.courierTick,escortsOut:sim.out,escortsStopped:sim.dead,ticks:sim.ticks}:null}
+function state(){const cur=current();const o={seed:S.seed,preset:S.preset,district:S.dist.name,entry:nname(S.dist.entry),exit:nname(S.dist.exit),phase,blocksMax:S.P.blocks,blocksLeft:S.P.blocks-blocks.length,
+  blocks:blocks.map(e=>({id:e,name:edgeName(S.dist,e)})),nests:S.nests.map(n=>({k:n.k,corners:n.corners.map(nname)})),payout:PAYOUT,
+  streets:S.dist.edges.map(e=>({id:e.id,name:edgeName(S.dist,e.id),type:e.t==="ave"?"avenue":e.t==="aly"?"alley":"street"})),
+  now:describe(cur),units:cur.units.map(u=>({id:u.id,label:u.label,kind:u.k,courier:u.courier,hp:u.hp,route:u.route.nodes.map(nname).join(" "),fate:u.run.fate==="dead"?"stopped at "+nname(u.run.at):"out",tick:u.run.tick,cause:u.cause}))};
+  if(phase==="plan")o.candidates=[...Array(S.dist.edges.length).keys()].map(e=>{const inB=blocks.includes(e);const list=inB?blocks.filter(x=>x!==e):canBlock(S,blocks,e)?blocks.concat([e]):null;
+    return list?Object.assign({move:"block:"+e,name:edgeName(S.dist,e),action:inB?"lift":"drop"},describe(simulate(S,list))):{move:"block:"+e,name:edgeName(S.dist,e),action:"refused"}});
+  if(phase==="done")o.result=Object.assign({payoutText:PAYOUT[res.tier]},describe(res));return o}
+function help(){return"EVM: Dead drop, a Roadblock Maze netrun event. Moves for EVM.move(id): 'block:N' toggles a roadblock on street N (ids in state().streets; state().candidates lists each legal block with its exact result), 'undo', 'clear', 'run' (plays the whole run at once), 'again' (same seed), 'next' (seed+1), 'preset:easy|medium|hard'. EVM.state() gives the board, units, causes, phase and result. EVM.newEvent(seed,{preset,lv:{leverName:n},p:{blocks,escorts:'T,B',heavies:n}}) starts one."}
+/* ---------- drawing ---------- */
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function render(){if(!S)return;const{sim,h}=viewSim();const d=S.dist;let o="";
+  // nest zones
+  for(const n of S.nests){const [x1,y1]=NXY(n.corners[0]),[x2,y2]=NXY(n.corners[3]);o+=`<rect x="${x1-14}" y="${y1-14}" width="${x2-x1+28}" height="${y2-y1+28}" rx="14" fill="#36d6c3" fill-opacity=".10" stroke="#36d6c3" stroke-opacity=".5" stroke-dasharray="4 4"/>`}
+  const hl=hoverU>=0?hoverU:-1;
+  // streets
+  d.edges.forEach(e=>{const [x1,y1]=NXY(e.a),[x2,y2]=NXY(e.b);const w=e.t==="ave"?8:e.t==="aly"?3:5;o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${e.t==="ave"?"#3d4d63":"#2b3748"}" stroke-width="${w}" stroke-linecap="round"${e.t==="aly"?' stroke-dasharray="5 4"':""}/>`});
+  // routes
+  const n=sim.units.length;sim.units.forEach((u,i)=>{const col=KIND[u.k].col,off=(i-(n-1)/2)*3.2,dim=hl>=0&&hl!==u.id;const nd=u.route.nodes;
+    for(let k=0;k<nd.length-1;k++){const [x1,y1]=NXY(nd[k]),[x2,y2]=NXY(nd[k+1]);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,px=-dy/L*off,py=dx/L*off;
+      if(u.courier)o+=`<line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}" stroke="#ffe066" stroke-width="7" stroke-opacity="${dim?.1:.45}" stroke-linecap="round"/>`;
+      o+=`<line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}" stroke="#0a0e13" stroke-width="4.4" stroke-opacity="${dim?.1:.9}" stroke-linecap="round"/><line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}" stroke="${col}" stroke-width="2.4" stroke-opacity="${dim?.15:1}" stroke-linecap="round"/>`}});
+  // placed blocks and the hover
+  const drawBlock=(e,ghost)=>{const E=d.edges[e],[x1,y1]=NXY(E.a),[x2,y2]=NXY(E.b),mx=(x1+x2)/2,my=(y1+y2)/2;
+    return `<g opacity="${ghost?.6:1}"><rect x="${mx-11}" y="${my-11}" width="22" height="22" rx="3" fill="#3a1720" stroke="#ff5d6c" stroke-width="2"${ghost?' stroke-dasharray="3 2"':""}/><path d="M${mx-6} ${my-6}L${mx+6} ${my+6}M${mx+6} ${my-6}L${mx-6} ${my+6}" stroke="#ff5d6c" stroke-width="2.4"/></g>`};
+  const shown=h&&h.list?h.list:blocks;for(const e of shown)o+=drawBlock(e,h&&h.list&&e===hoverE&&h.act==="drop");
+  if(h&&h.act==="lift"){const E=d.edges[hoverE],[x1,y1]=NXY(E.a),[x2,y2]=NXY(E.b);o+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="15" fill="none" stroke="#ffe066" stroke-dasharray="3 3"/>`}
+  // nodes, nest markers, entry and exit
+  for(let i=0;i<N;i++){const [x,y]=NXY(i);o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#0a0e13" stroke="#4a5b73" stroke-width="1.5"/><text x="${x+7}" y="${y-6}" fill="#4a5b73" font-size="9">${nname(i)}</text>`}
+  for(const nst of S.nests){const [x1,y1]=NXY(nst.corners[0]),[x2,y2]=NXY(nst.corners[3]),cx=(x1+x2)/2,cy=(y1+y2)/2;o+=`<g><rect x="${cx-11}" y="${cy-11}" width="22" height="22" fill="#14302c" stroke="#36d6c3" stroke-width="2"/><text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#36d6c3" font-size="12" font-weight="700">N${nst.k+1}</text><text x="${cx}" y="${cy+26}" text-anchor="middle" fill="#36d6c3" font-size="9">-${S.lv.nestDmg} per node</text></g>`}
+  {const [ex,ey]=NXY(d.entry),[xx,xy]=NXY(d.exit);o+=`<g><rect x="${ex-52}" y="${ey-10}" width="38" height="20" rx="3" fill="#17222f" stroke="#7d8b9c"/><text x="${ex-33}" y="${ey+4}" text-anchor="middle" fill="#d9e2ec" font-size="11" font-weight="700">IN</text></g><g><rect x="${xx+14}" y="${xy-10}" width="48" height="20" rx="3" fill="#1d2a1a" stroke="#7ee787"/><text x="${xx+38}" y="${xy+4}" text-anchor="middle" fill="#7ee787" font-size="11" font-weight="700">EXIT</text></g>`}
+  // tokens while running or after
+  if(phase!=="plan")o+=tokens(res,pt);
+  // hit targets last
+  d.edges.forEach(e=>{const [x1,y1]=NXY(e.a),[x2,y2]=NXY(e.b);o+=`<line data-e="${e.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="22" stroke-linecap="round" style="cursor:${phase==="plan"?"pointer":"default"}"/>`});
+  $("map").innerHTML=o;panel(sim,h)}
+function tokens(r,t){let o="";const d=S.dist;const stack={};
+  r.units.forEach(u=>{const tl=u.run.tl;if(t<u.spawn)return;const i=Math.min(t-u.spawn,tl.length-1);const p=tl[i];const gone=u.run.fate==="dead"&&i>=tl.length-1,done=u.run.fate==="out"&&i>=tl.length-1;
+    let [x,y]=NXY(p.node);const k=(stack[p.node]=(stack[p.node]||0)+1)-1;x+=(k%2)*13-5;y+=Math.floor(k/2)*13+(k%2?5:0)-4;if(done){x+=30;y+=k*6-8}
+    const col=KIND[u.k].col;
+    if(gone){o+=`<g><circle cx="${x}" cy="${y}" r="8" fill="#0a0e13" stroke="${col}" stroke-opacity=".5"/><path d="M${x-5} ${y-5}L${x+5} ${y+5}M${x+5} ${y-5}L${x-5} ${y+5}" stroke="${u.courier?"#ffe066":"#ff5d6c"}" stroke-width="2.4"/></g>`}
+    else o+=`<g opacity="${done?.9:1}"><circle cx="${x}" cy="${y}" r="9" fill="${col}" stroke="${u.courier?"#ffe066":"#0a0e13"}" stroke-width="${u.courier?3:1.5}"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="#0a0e13" font-size="11" font-weight="700">${u.courier?"★":u.k}</text><text x="${x+12}" y="${y+14}" fill="#d9e2ec" font-size="9">${p.hp}</text></g>`});return o}
+function panel(sim,h){const plan=phase==="plan";
+  const ban=$("banner");if(plan)ban.innerHTML=`<div class="banner plan">PLAN: drop ${S.P.blocks} roadblocks, then run</div>`;else if(phase==="play")ban.innerHTML=`<div class="banner plan">RUNNING: tick ${Math.max(0,pt)} of ${res.ticks}</div>`;else ban.innerHTML=`<div class="banner ${res.tier}">${res.tier}: ${res.tier==="CLEAN"?"courier stopped, nothing else out":res.tier==="PARTIAL"?"courier stopped, "+res.out+" escort"+(res.out===1?"":"s")+" got out":"the courier got out"}</div>`;
+  $("left").textContent=(S.P.blocks-blocks.length)+" / "+S.P.blocks;$("ph").textContent=phase==="plan"?"plan":phase==="play"?"run":"done";$("tk").textContent=sim.ticks+" ticks";
+  let hint="";if(plan){if(h){const nm=edgeName(S.dist,hoverE),ty=S.dist.edges[hoverE].t;const tyn=ty==="ave"?"avenue":ty==="aly"?"alley":"street";
+    hint=h.act==="drop"?`Hover ${nm} (${tyn}): click to drop a block. Shown: the result if you do.`:h.act==="lift"?`Hover ${nm}: click to lift this block. Shown: the result without it.`:h.act==="full"?`Hover ${nm}: all ${S.P.blocks} blocks are down. Lift one first.`:`Hover ${nm}: refused, a block there would seal the map.`}
+    else hint=blocks.length<S.P.blocks?"Hover a street to see the exact result of a block there, click to drop it.":"All blocks down. Run it (Space), or lift one to change the plan."}
+  else if(phase==="done")hint="Done. Try again (R) with a different plan, or go to the next seed (N).";$("hint").textContent=hint;
+  // forecast
+  const verdict=sim.tier==="CLEAN"?"Courier stopped, nothing else out.":sim.tier==="PARTIAL"?`Courier stopped, ${sim.out} escort${sim.out===1?"":"s"} out.`:"The courier gets out.";
+  let f=`<div class="hd">${plan?(h&&h.list?"If you do this: ":"Right now: "):"Result: "}<span style="color:${sim.tier==="CLEAN"?"var(--good)":sim.tier==="PARTIAL"?"var(--warn)":"var(--bad)"}">${sim.tier}</span> <span class="note">${esc(verdict)}</span></div>`;
+  sim.units.slice().sort((a,b)=>(b.courier-a.courier)||a.id-b.id).forEach(u=>{const col=KIND[u.k].col;const dead=u.run.fate==="dead";
+    f+=`<div class="u${hoverU===u.id?" hl":""}" data-u="${u.id}" style="border-left-color:${col}" title="${esc(u.cause)}"><b style="color:${col}">${u.courier?"★ ":""}${esc(u.label)}</b> hp ${u.hp}: <span class="${dead?"dead":"out"}">${dead?"stopped at "+nname(u.run.at)+", tick "+u.run.tick:"gets OUT, tick "+u.run.tick}</span><div class="c">${esc(u.cause)}</div></div>`});
+  if(plan&&h&&h.list){const cur=simulate(S,blocks);f+=`<div class="vs">Now: ${cur.tier}, ${cur.out} escort${cur.out===1?"":"s"} out. After: ${sim.tier}, ${sim.out} out.</div>`}
+  $("fc").innerHTML=f;
+  $("pay").innerHTML=["CLEAN","PARTIAL","MISSED"].map(t=>`<span class="${t}${sim.tier===t?" cur":""}"><b>${t}</b></span><span class="${sim.tier===t?"cur":""}">${t==="CLEAN"?"Courier stopped, nothing else out":t==="PARTIAL"?"Courier stopped, escorts out":"Courier out"}: pays ${PAYOUT[t]}.</span>`).join("");
+  $("runBtn").disabled=phase!=="plan";$("skipBtn").disabled=phase!=="play";$("undoBtn").disabled=!plan||!blocks.length;$("clearBtn").disabled=!plan||!blocks.length;$("againBtn").disabled=phase==="plan"&&!blocks.length}
+/* ---------- wiring ---------- */
+const MAP=$("map");
+MAP.addEventListener("mousemove",ev=>{const t=ev.target.closest&&ev.target.closest("[data-e]");const e=t?+t.dataset.e:-1;if(e!==hoverE){hoverE=e;render()}});
+MAP.addEventListener("mouseleave",()=>{if(hoverE!==-1){hoverE=-1;render()}});
+MAP.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-e]");if(!t)return;const r=toggleBlock(+t.dataset.e);if(!r.ok)log(r.why);render()});
+$("fc").addEventListener("mouseover",ev=>{const t=ev.target.closest&&ev.target.closest("[data-u]");const u=t?+t.dataset.u:-1;if(u!==hoverU){hoverU=u;render()}});
+$("fc").addEventListener("mouseleave",()=>{if(hoverU!==-1){hoverU=-1;render()}});
+$("runBtn").onclick=()=>{startRun(false)};$("skipBtn").onclick=()=>move("skip");$("undoBtn").onclick=()=>move("undo");$("clearBtn").onclick=()=>move("clear");$("againBtn").onclick=()=>move("again");$("nextBtn").onclick=()=>move("next");
+$("newBtn").onclick=()=>newEvent($("seed").value,{preset:$("preset").value});$("preset").onchange=()=>newEvent($("seed").value,{preset:$("preset").value});
+window.addEventListener("keydown",ev=>{if(ev.target.tagName==="INPUT"||ev.target.tagName==="SELECT"||ev.ctrlKey||ev.metaKey)return;const k=ev.key.toLowerCase();
+  if(k===" "){ev.preventDefault();if(phase==="plan")startRun(false);else if(phase==="play")move("skip");else move("next")}else if(k==="escape"){phase==="play"?move("skip"):move("clear")}
+  else if(k==="z")move("undo");else if(k==="c")move("clear");else if(k==="r")move("again");else if(k==="n")move("next");else if(k==="1")move("preset:easy");else if(k==="2")move("preset:medium");else if(k==="3")move("preset:hard")});
+for(const [k,v] of Object.entries(PRESETS)){const o=document.createElement("option");o.value=k;o.textContent=v.label+" ("+k+")";$("preset").appendChild(o)}
+$("levers").innerHTML=Object.keys(LV_DEFAULT).map(k=>`<label>${k}<input type="number" step="any" data-lv="${k}" value="${LV_DEFAULT[k]}"></label>`).join("")+
+  `<label>blocks<input type="number" data-p="blocks" value="${PRESETS.medium.blocks}"></label><label>escorts<input type="text" data-p="escorts" value="${PRESETS.medium.escorts}"></label><label>heavies<input type="number" data-p="heavies" value="${PRESETS.medium.heavies}"></label>`;
+$("apply").onclick=()=>{const lv={},p={};document.querySelectorAll("[data-lv]").forEach(i=>{lv[i.dataset.lv]=+i.value});document.querySelectorAll("[data-p]").forEach(i=>{p[i.dataset.p]=i.dataset.p==="escorts"?i.value:+i.value});newEvent($("seed").value,{preset:$("preset").value,lv,p})};
+$("legend").innerHTML=`<b style="color:#ff5d6c">T Trooper</b><span>Shortest road. A block stops it.</span><b style="color:#ffb547">B Bike</b><span>Moves 2 nodes a tick; streets beside a block cost extra, so it turns away early.</span><b style="color:#c792ea">H Heavy</b><span>Smashes through one block (standing still while it does), never fits an alley.</span><b style="color:#ffe066">★ Courier</b><span>The marked unit, a Trooper or a Bike. Stopping it is the goal.</span><b style="color:#36d6c3">N1 N2</b><span>Fixed ambush nests: the teal box is the kill zone, 4 corner nodes.</span><b>Dashed street</b><span>An alley. No Heavies. Blocks can go anywhere that does not seal the map.</span>`;
+window.EVM={state,move,help,newEvent};
+newEvent(1,{preset:"medium"});
+</script>

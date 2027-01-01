@@ -1,5 +1,7 @@
 """Summarise replay audits (tools/agent/replay_audit.gd output): how well testers played each turn.
 
+PF1 (2026-11-01): WHEEL GAME (v1) ONLY. Perfect is a v1 tier; game v2 has none and no replay_audit.jsonl, so no v2 path calls this.
+
     python tools/playtest/audit_summary.py .playtest_sessions/_audit/*.jsonl
 
 Per file (one tester): turns, how often a Perfect was reachable, how often the tester landed one, how

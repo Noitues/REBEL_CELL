@@ -1,0 +1,262 @@
+<title>Rebel Cell Lineup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the street on the left (corp wave on top, your 2x4 lineup below), shop and forecast on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#wh{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.fc .big{font-family:var(--display);font-size:16px}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:134px;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold);font-family:var(--display)}.card .tg{font-size:10px;color:var(--warn)}.card .st{font-size:11px}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card .up{font-size:10px;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:14px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.syn{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;color:var(--dim)}.syn b{font-family:var(--display);color:var(--fg)}.syn .on{color:var(--good)}
+.waves{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;font-size:11px;color:var(--dim)}.waves .cur{color:var(--gold)}.waves .w{color:var(--good)}.waves .l{color:var(--bad)}
+</style>
+
+<div class="top"><h1>Lineup</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The corp raids your district <b id="introR">6</b> nights running, each wave bigger, and every wave is posted in advance. Before each raid you hire operatives and kit from the shop and set them on a 2 x 4 lineup (front row meets the corp front row). Matching tags switch on synergies. Then the raid fights itself, tick by tick. The forecast plays the raid on a copy first, so you see exactly how it ends before you commit. Lose a raid and you lose a life; survive all the raids to win.</p>
+<div class="wrap">
+  <svg id="wh" viewBox="0 0 560 560" role="img" aria-label="Corp wave and your lineup"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Raid <b id="rnd"></b>/<span id="rmax"></span></span><span>Lives <b id="lives"></b></span><span>Gold <b id="gold"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="hand" id="shop"></div>
+    <div class="row"><button class="end" id="endBtn">START RAID (Space)</button><button id="reroll">Reroll (D)</button><button id="sell">Sell (S)</button><button id="undo">Undo (Z)</button><button id="speed">Speed x1 (X)</button><button id="skip">Skip</button></div>
+    <details open><summary>Synergies (count of your units with the tag)</summary><div class="syn" id="syn"></div></details>
+    <details open><summary>Corp waves (all posted)</summary><div class="waves" id="waves"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">Click a shop card (or 1-4) to hire it. A copy of a unit you already field raises its level instead (+<span id="lvHpTx"></span> HP, +1 attack, max level <span id="maxLvTx"></span>); to field a second copy, first click an empty slot. Click one of your units, then another slot, to move or swap. S sells the selected unit for 1 gold less than you paid. D rerolls the shop. Space starts the raid; Z undoes; R restarts; X changes speed.<br>
+    <b>The raid.</b> Every unit has an attack timer (the ⟳ number: it acts every that many ticks). Melee units only act from the front row; a melee unit in the back row steps up when the front slot in its column empties. Ranged units act from either row. A unit hits the enemy front row (the same column first, then the nearest, left first) and the back row only once the front row is empty. Ghosts and Snipers go for the back row first. All hits in a tick land together; units at 0 HP go down at the end of the tick, then Medics heal. The corp wins if your lineup is wiped or if it still stands after tick <span id="tickTx"></span>.<br>
+    <b>Armor</b> takes 1 off every hit (a hit can be 0). <b>Dodge</b> cancels one whole hit. Corp Heavies have armor 1; veteran corp units (★) have +<span id="vetTx"></span> HP and +1 attack.<br>
+    <b>Forecast.</b> The panel and the "down t7" marks come from playing this raid on a copy of the current state; hovering a shop card or a slot shows the forecast with that buy or move. The raid you start plays out exactly like the forecast.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const OPS={
+  ENFORCER:{n:"Enforcer",tags:["STREET"],hp:7,atk:2,cd:3,role:"melee",cost:3,tx:"Tough melee. Holds the front."},
+  GUNNER:{n:"Gunner",tags:["STREET","DEMO"],hp:4,atk:2,cd:2,role:"ranged",cost:3,tx:"Ranged. Shoots from either row."},
+  HACKER:{n:"Hacker",tags:["NET","SHADOW"],hp:4,atk:1,cd:2,role:"ranged",cost:3,delay:1,tx:"Ranged. Each hit pushes the target's next attack 1 tick later."},
+  GHOST:{n:"Ghost",tags:["SHADOW"],hp:5,atk:3,cd:3,role:"melee",cost:3,assassin:true,tx:"Melee. From the front row it strikes the corp back row first."},
+  MEDIC:{n:"Medic",tags:["NET"],hp:4,atk:0,heal:2,cd:3,role:"ranged",cost:3,tx:"Heals the most hurt ally 2 (+1 per level). No attack."},
+  SAPPER:{n:"Sapper",tags:["DEMO"],hp:6,atk:2,cd:3,role:"melee",cost:3,vsArmor:true,tx:"Melee. Double damage to Heavies and Drones."},
+  BARRICADE:{n:"Barricade",tags:["STREET"],hp:8,atk:0,cd:0,role:"wall",cost:2,kit:true,tx:"Kit. Soaks hits. Steps up like melee."},
+  CHARGE:{n:"Charge",tags:["DEMO"],hp:3,atk:4,cd:2,role:"bomb",cost:2,kit:true,tx:"Kit. On tick 2 blasts its target for 4, then it is gone."},
+  RIG:{n:"Drone Rig",tags:["NET"],hp:3,atk:1,cd:1,role:"ranged",cost:2,kit:true,tx:"Kit. Light gun, fires every tick."},
+  DECOY:{n:"Decoy",tags:["SHADOW"],hp:5,atk:0,cd:0,role:"wall",cost:2,kit:true,taunt:true,tx:"Kit. In the front row, corp hits aimed within 1 column of it hit it instead."}
+};
+const CORP={
+  TROOPER:{n:"Trooper",s:"Trp",hp:4,atk:1,cd:2,role:"melee",v:1},
+  HEAVY:{n:"Heavy",s:"Hvy",hp:8,atk:2,cd:3,role:"melee",armor:1,v:3},
+  DRONE:{n:"Drone",s:"Drn",hp:2,atk:1,cd:1,role:"ranged",v:1},
+  SNIPER:{n:"Sniper",s:"Snp",hp:3,atk:3,cd:4,role:"ranged",assassin:true,v:2},
+  BREACHER:{n:"Breacher",s:"Brc",hp:5,atk:2,cd:3,role:"melee",splash:1,v:2}
+};
+const THEMES={Patrol:null,"Drone swarm":"DRONE","Armor column":"HEAVY","Sniper nest":"SNIPER","Breach team":"BREACHER"};
+const TAGS=["STREET","DEMO","NET","SHADOW"];
+const SYN={
+  STREET:["STREET units have armor 1.","All your units have armor 1."],
+  DEMO:["DEMO hits splash 1 onto the target's row neighbors.","DEMO splash is 2."],
+  NET:["The first corp Drone is hacked: it fires for you and can't be hit.","All Drones hacked, and every corp unit acts 1 tick late."],
+  SHADOW:["SHADOW units dodge the first hit they take.","SHADOW units' first attack deals double."]
+};
+const BASE={rounds:6,lives:3,startGold:7,income:4,winBonus:0,reroll:1,shopSize:4,maxLv:3,lvHp:2,lvAtk:1,vetHp:2,maxTicks:30,vetMax:2,synA:2,synB:4,netJam:1,tickMs:1200,
+  budgets:"3,7,13,22,32,44",bans:""};
+const FIGHTS={easy:{},hard:{budgets:"3,9,16,25,36,48",vetMax:3,lives:2}};
+const LEVERS=[["rounds","Raid rounds","n"],["lives","Lives","n"],["startGold","Gold for raid 1","n"],["income","Gold per later raid","n"],["winBonus","Extra gold after a win","n"],["reroll","Reroll cost","n"],["shopSize","Shop size","n"],["maxLv","Max level","n"],["lvHp","HP per level","n"],["lvAtk","Attack per level","n"],["vetHp","Veteran corp HP bonus per star","n"],["vetMax","Max veteran stars","n"],["maxTicks","Raid tick limit","n"],["synA","Synergy tier 1 at","n"],["synB","Synergy tier 2 at","n"],["netJam","NET tier 2 corp delay","n"],["tickMs","Ms per tick at x1","n"],["budgets","Corp budget per raid (Trp/Drn 1, Snp/Brc 2, Hvy 3)","t"],["bans","Banned from shop (KEY,KEY)","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,FIGHTS[f]);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const budgets=()=>cfg.budgets.split(",").map(Number).filter(x=>!isNaN(x));
+const bans=()=>cfg.bans.split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+const colOf=slot=>slot%4,rowOf=slot=>slot<4?0:1;
+/* ---------- engine ---------- */
+function genWaves(seed){const g={rng:(seed*40503+977)|0};const W=[];const bs=budgets();const names=Object.keys(THEMES);
+  for(let r=0;r<cfg.rounds;r++){let b=bs[Math.min(r,bs.length-1)]||3;const theme=r===0?"Patrol":names[1+Math.floor(rnd(g)*(names.length-1))];const pref=THEMES[theme];const us=[];
+    while(b>0&&us.length<8){const ok=Object.keys(CORP).filter(k=>CORP[k].v<=b);if(!ok.length)break;let k=pref&&CORP[pref].v<=b&&rnd(g)<0.5?pref:ok[Math.floor(rnd(g)*ok.length)];us.push({k,vet:0});b-=CORP[k].v}
+    while(b>=2&&us.some(u=>u.vet<cfg.vetMax)){const lo=Math.min(...us.map(u=>u.vet));const c=us.filter(u=>u.vet===lo);c[Math.floor(rnd(g)*c.length)].vet++;b-=2}
+    const slots=Array(8).fill(null);const ord=[1,2,0,3];us.sort((a,b)=>CORP[b.k].v-CORP[a.k].v||a.k.localeCompare(b.k));
+    for(const u of us){const want=CORP[u.k].role==="melee"?0:1;let placed=false;for(const row of [want,1-want]){for(const c of ord){const sl=row*4+c;if(!slots[sl]){slots[sl]=u;placed=true;break}}if(placed)break}}
+    W.push({theme,slots})}
+  return W}
+function newFight(seed){const s={seed,rng:(seed*2654435761)|0,round:1,lives:cfg.lives,gold:cfg.startGold,board:Array(8).fill(null),shop:[],waves:genWaves(seed),results:[],outcome:"",uid:1};roll(s);return s}
+function roll(s){const b=bans();const pool=Object.keys(OPS).filter(k=>!b.includes(k));s.shop=[];for(let i=0;i<cfg.shopSize;i++)s.shop.push(pool.length?pool[Math.floor(rnd(s)*pool.length)]:null)}
+function prefSlots(k){const r=OPS[k].role==="ranged"?1:0;const ord=[1,2,0,3];return[...ord.map(c=>r*4+c),...ord.map(c=>(1-r)*4+c)]}
+/** Hire shop card i. slot: an empty slot to place a new copy, or omitted for auto (level up a fielded copy first). */
+function buy(s,i,slot){const k=s.shop[i];if(!k||s.outcome)return false;const c=OPS[k].cost;if(s.gold<c)return false;
+  if(slot==null){const same=s.board.map((b,j)=>[b,j]).filter(([b])=>b&&b.k===k&&b.lv<cfg.maxLv).sort((a,b)=>b[0].lv-a[0].lv||a[1]-b[1]);
+    if(same.length){const b=same[0][0];b.lv++;b.paid+=c}else{const e=prefSlots(k).find(j=>!s.board[j]);if(e==null)return false;s.board[e]={k,lv:1,paid:c,uid:s.uid++}}}
+  else{const b=s.board[slot];if(!b)s.board[slot]={k,lv:1,paid:c,uid:s.uid++};else if(b.k===k&&b.lv<cfg.maxLv){b.lv++;b.paid+=c}else return false}
+  s.gold-=c;s.shop[i]=null;return true}
+function sell(s,slot){const b=s.board[slot];if(!b||s.outcome)return false;s.gold+=Math.max(1,b.paid-1);s.board[slot]=null;return true}
+function move(s,a,b){if(a===b||s.outcome||!s.board[a])return false;[s.board[a],s.board[b]]=[s.board[b],s.board[a]];return true}
+function reroll(s){if(s.gold<cfg.reroll||s.outcome)return false;s.gold-=cfg.reroll;roll(s);return true}
+function tagCount(board){const t={};for(const g of TAGS)t[g]=0;for(const b of board)if(b)for(const g of OPS[b.k].tags)t[g]++;return t}
+function tiers(board){const tc=tagCount(board),T={};for(const g of TAGS)T[g]=tc[g]>=cfg.synB?2:tc[g]>=cfg.synA?1:0;return T}
+/** Plays one raid; pure on its inputs. Returns win, ticks, per-tick frames and the units with their down tick. */
+function fight(board,wave){const T=tiers(board);const U=[];
+  board.forEach((b,slot)=>{if(!b)return;const d=OPS[b.k],l=b.lv-1;const u={id:"u"+slot,side:"us",k:b.k,n:d.n,slot,slot0:slot,lv:b.lv,max:d.hp+cfg.lvHp*l,atk:d.atk?d.atk+cfg.lvAtk*l:0,heal:d.heal?d.heal+l:0,cd:d.cd,role:d.role,armor:0,dodge:0,dbl:0,assassin:!!d.assassin,delay:d.delay||0,vsArmor:!!d.vsArmor,taunt:!!d.taunt,demo:d.tags.includes("DEMO"),down:0};
+    if(T.STREET>=1&&d.tags.includes("STREET"))u.armor=1;if(T.STREET>=2)u.armor=1;
+    if(T.SHADOW>=1&&d.tags.includes("SHADOW"))u.dodge=1;if(T.SHADOW>=2&&d.tags.includes("SHADOW")&&u.atk)u.dbl=1;
+    u.hp=u.max;u.t=u.cd||99;U.push(u)});
+  wave.slots.forEach((w,slot)=>{if(!w)return;const d=CORP[w.k];const u={id:"c"+slot,side:"corp",k:w.k,n:d.n,slot,slot0:slot,lv:1+w.vet,vet:w.vet,max:d.hp+cfg.vetHp*w.vet,atk:d.atk+w.vet,heal:0,cd:d.cd,role:d.role,armor:d.armor||0,dodge:0,dbl:0,assassin:!!d.assassin,delay:0,splash:d.splash||0,down:0};
+    u.hp=u.max;u.t=u.cd+(T.NET>=2?cfg.netJam:0);U.push(u)});
+  if(T.NET>=1){const dr=U.filter(u=>u.side==="corp"&&u.k==="DRONE").sort((a,b)=>a.slot-b.slot);for(const u of (T.NET>=2?dr:dr.slice(0,1))){u.side="hack";u.t=u.cd}}
+  const splash=T.DEMO>=2?2:T.DEMO>=1?1:0;const frames=[{tick:0,u:U.map(u=>({id:u.id,slot:u.slot,hp:u.hp})),hits:[]}];
+  const sideRank={us:0,hack:1,corp:2};let tick=0,win=false,reason="";
+  const strike=(u,tg,base,main,hits)=>{let d=base;if(main){if(u.vsArmor&&(tg.k==="HEAVY"||tg.k==="DRONE"))d*=2;if(u.dbl){d*=2;u.dbl=0}}
+    if(tg.dodge){tg.dodge=0;hits.push({a:u.id,b:tg.id,d:0,dodge:1,sp:main?0:1});return}d=Math.max(0,d-tg.armor);tg.hp-=d;if(main&&u.delay)tg.t+=u.delay;hits.push({a:u.id,b:tg.id,d,sp:main?0:1})};
+  while(true){tick++;const alive=U.filter(u=>u.hp>0);const hits=[],heals=[];
+    const order=alive.slice().sort((a,b)=>sideRank[a.side]-sideRank[b.side]||a.slot-b.slot);
+    for(const u of order){if(u.role==="wall")continue;u.t--;if(u.t>0)continue;
+      if(u.role==="melee"&&u.slot>=4){u.t=1;continue}u.t=u.cd;
+      if(u.heal){const al=alive.filter(a=>a.side==="us"&&a.hp>0&&a.hp<a.max).sort((a,b)=>(b.max-b.hp)-(a.max-a.hp)||a.slot-b.slot);if(al.length)heals.push([u,al[0],u.heal]);continue}
+      const foe=u.side==="corp"?"us":"corp";const foes=alive.filter(f=>f.side===foe);if(!foes.length)continue;
+      const rows=u.assassin?[1,0]:[0,1];let tg=null;
+      for(const r of rows){const c=foes.filter(f=>rowOf(f.slot)===r).sort((a,b)=>Math.abs(colOf(a.slot)-colOf(u.slot))-Math.abs(colOf(b.slot)-colOf(u.slot))||a.slot-b.slot);if(!c.length)continue;tg=c[0];
+        if(foe==="us"&&r===0){const dc=c.filter(f=>f.taunt&&Math.abs(colOf(f.slot)-colOf(tg.slot))<=1).sort((a,b)=>Math.abs(colOf(a.slot)-colOf(u.slot))-Math.abs(colOf(b.slot)-colOf(u.slot))||a.slot-b.slot);if(dc.length)tg=dc[0]}break}
+      if(!tg)continue;strike(u,tg,u.atk,true,hits);
+      const sp=u.side==="corp"?u.splash:(u.demo?splash:0);
+      if(sp>0)for(const f of foes)if(f!==tg&&rowOf(f.slot)===rowOf(tg.slot)&&Math.abs(colOf(f.slot)-colOf(tg.slot))===1)strike(u,f,sp,false,hits);
+      if(u.role==="bomb"){u.hp=0;u.t=99}}
+    for(const u of U)if(u.hp<=0&&!u.down)u.down=tick;
+    for(const [m,a,h] of heals)if(a.hp>0){const g=Math.min(h,a.max-a.hp);if(g>0){a.hp+=g;hits.push({a:m.id,b:a.id,d:-g})}}
+    for(const side of ["us","corp"])for(let c=0;c<4;c++){const live=U.filter(u=>u.hp>0&&u.side===side);if(!live.some(u=>u.slot===c)){const bk=live.find(u=>u.slot===c+4);if(bk&&bk.role!=="ranged")bk.slot=c}}
+    frames.push({tick,u:U.map(u=>({id:u.id,slot:u.slot,hp:u.hp})),hits});
+    const cA=U.some(u=>u.side==="corp"&&u.hp>0),uA=U.some(u=>u.side==="us"&&u.hp>0);
+    if(!cA){win=true;reason="cleared";break}if(!uA){reason="wiped";break}if(tick>=cfg.maxTicks){reason="time";break}}
+  const ours=U.filter(u=>u.side==="us"),corp=U.filter(u=>u.side==="corp");
+  return{win,tick,reason,frames,U,T,usLeft:ours.filter(u=>u.hp>0).length,usN:ours.length,usHp:ours.reduce((a,u)=>a+Math.max(0,u.hp),0),corpHp:corp.reduce((a,u)=>a+Math.max(0,u.hp),0),corpMax:corp.reduce((a,u)=>a+u.max,0),corpLeft:corp.filter(u=>u.hp>0).length,hacked:U.filter(u=>u.side==="hack").length}}
+/** Resolves the current raid and moves on to the next night. Returns the fight result. */
+function raid(s){if(s.outcome)return null;const res=fight(s.board,s.waves[s.round-1]);s.results.push({round:s.round,win:res.win,tick:res.tick});
+  if(!res.win)s.lives--;if(s.lives<=0)s.outcome="lost";else if(s.round>=cfg.rounds)s.outcome="won";else{s.round++;s.gold+=cfg.income+(res.win?cfg.winBonus:0);roll(s)}return res}
+const forecast=(s,r)=>s.waves[r-1]?fight(s.board,s.waves[r-1]):null;
+function score(res){return res.win?100+res.usHp-res.tick*0.2:60*(1-res.corpHp/Math.max(1,res.corpMax))}
+/* ---------- UI ---------- */
+let S=null,undo=[],selSlot=-1,hover=null,log=[],PB=null,speed=1,pbTimer=0;
+const CX=c=>20+c*132,CW=124,CH=88;
+const RY={c1:30,c0:126,u0:262,u1:358};
+const slotY=(side,slot)=>side==="us"?(slot<4?RY.u0:RY.u1):(slot<4?RY.c0:RY.c1);
+function act(fn,txt){undo.push(clone(S));if(!fn()){undo.pop();return}if(txt)log.unshift(`R${S.round}: ${txt}`);selSlot=-1;hover=null;render()}
+function start(){stopPB();S=newFight(+$("seed").value||1);undo=[];selSlot=-1;hover=null;log=["Night 1. The corp patrol is posted; hire your cell."];render()}
+function applyHover(st){if(!hover)return null;const t=clone(st);let ok=false;
+  if(hover.buy!=null)ok=buy(t,hover.buy,selSlot>=0&&!st.board[selSlot]?selSlot:(selSlot>=0&&st.board[selSlot]&&st.board[selSlot].k===st.shop[hover.buy]?selSlot:undefined));
+  else if(hover.to!=null&&selSlot>=0)ok=move(t,selSlot,hover.to);else if(hover.sell)ok=sell(t,selSlot);
+  return ok?t:null}
+const tagTx=a=>a.join(" · ");
+function cell(o,x,y,u,opt){const us=u.side!=="corp";const hack=u.side==="hack";const dn=opt.down;const col=hack?"#36d6c3":us?"#36d6c3":"#c792ea";
+  const fill=hack?"#123c39":us?"#10292a":"#21152b";
+  o.push(`<g opacity="${dn?0.32:1}"><rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="6" fill="${fill}" stroke="${opt.sel?"#ffe066":col}" stroke-width="${opt.sel?3:1.4}" ${us&&!hack&&opt.click?`data-slot="${u.slot0}" style="cursor:pointer"`:""}/>`);
+  o.push(`<text x="${x+8}" y="${y+18}" font-family="Oxanium" font-weight="700" font-size="14" fill="${col}" pointer-events="none">${u.n}</text>`);
+  if(u.lv>1)o.push(`<text x="${x+CW-7}" y="${y+18}" text-anchor="end" font-size="12" fill="#ffe066" pointer-events="none">${"★".repeat(u.lv-1)}</text>`);
+  const sub=hack?"HACKED: yours":us?tagTx(OPS[u.k].tags):(CORP[u.k].role==="melee"?"melee":"ranged")+(CORP[u.k].assassin?", back first":"")+(CORP[u.k].splash?", splash 1":"");
+  o.push(`<text x="${x+8}" y="${y+33}" font-size="9.5" fill="${hack?"#36d6c3":"#ffb547"}" pointer-events="none">${sub}</text>`);
+  const hp=Math.max(0,opt.hp);const st=[`♥${hp}/${u.max}`];if(u.atk)st.push(`dmg${u.atk}`);if(u.heal)st.push(`heal${u.heal}`);if(u.cd)st.push(`⟳${u.cd}`);
+  o.push(`<text x="${x+8}" y="${y+52}" font-size="12" font-weight="600" fill="#d9e2ec" pointer-events="none">${st.join(" ")}</text>`);
+  o.push(`<rect x="${x+8}" y="${y+58}" width="${CW-16}" height="5" rx="2" fill="#263040"/><rect x="${x+8}" y="${y+58}" width="${((CW-16)*hp/u.max).toFixed(1)}" height="5" rx="2" fill="${us?"#36d6c3":"#ff5d6c"}"/>`);
+  const fl=[];if(u.armor)fl.push("armor "+u.armor);if(opt.dodge)fl.push("dodge");if(u.dbl&&opt.fresh)fl.push("2x first");if(u.taunt)fl.push("taunt");
+  o.push(`<text x="${x+8}" y="${y+79}" font-size="10" fill="#7ee787" pointer-events="none">${fl.join(", ")}</text>`);
+  if(opt.mark)o.push(`<text x="${x+CW-7}" y="${y+79}" text-anchor="end" font-size="10.5" font-weight="600" fill="${opt.markC}" pointer-events="none">${opt.mark}</text>`);
+  o.push(`<title>${u.n}${hack?" (hacked corp Drone)":""}: ${hp}/${u.max} HP${u.atk?", attack "+u.atk:""}${u.heal?", heals "+u.heal:""}${u.cd?", acts every "+u.cd+" ticks":""}. ${us&&!hack?OPS[u.k].tx:""}${opt.mark?" Forecast: "+opt.mark+".":""}</title></g>`)}
+function drawField(o,units,hpOf,slotOf,opts){
+  o.push(`<text x="20" y="22" font-size="11" fill="#7d8b9c">CORP BACK ROW</text>`);
+  o.push(`<line x1="16" y1="236" x2="544" y2="236" stroke="#ffb547" stroke-dasharray="6 5" stroke-width="1.2"/><text x="280" y="232" text-anchor="middle" font-size="11" fill="#ffb547">▲ corp front row · front line · your front row ▼</text>`);
+  o.push(`<text x="20" y="466" font-size="11" fill="#7d8b9c">YOUR BACK ROW</text>`);
+  for(let sl=0;sl<8;sl++)for(const sd of ["us","corp"])o.push(`<rect x="${CX(colOf(sl))}" y="${slotY(sd,sl)}" width="${CW}" height="${CH}" rx="6" fill="none" stroke="#1c2430" stroke-width="1"/>`);
+  if(opts.empty)for(let sl=0;sl<8;sl++){if(units.some(u=>u.side==="us"&&u.slot0===sl))continue;const x=CX(colOf(sl)),y=slotY("us",sl);const sel=selSlot===sl;
+    o.push(`<rect data-slot="${sl}" x="${x}" y="${y}" width="${CW}" height="${CH}" rx="6" fill="#0d1218" stroke="${sel?"#ffe066":"#2f3a4a"}" stroke-width="${sel?3:1.2}" stroke-dasharray="5 4" style="cursor:pointer"/><text x="${x+CW/2}" y="${y+CH/2+4}" text-anchor="middle" font-size="11" fill="#55606e" pointer-events="none">empty ${sl<4?"front":"back"}</text>`)}
+  for(const u of units){const sl=slotOf(u);const x=CX(colOf(sl)),y=slotY(u.side==="us"?"us":"corp",sl);cell(o,x,y,u,opts.of(u,hpOf(u)))}}
+function render(){if(PB){const keep=S;S=PB.pre;try{render0()}finally{S=keep}}else render0()}
+function render0(){const svg=$("wh");const o=[];
+  if(PB){const f=PB.res.frames[PB.i];const map={};for(const q of f.u)map[q.id]=q;const res=PB.res;
+    drawField(o,res.U,u=>map[u.id].hp,u=>map[u.id].slot,{of:(u,hp)=>({hp,down:hp<=0&&PB.i>0,dodge:false,fresh:false})});
+    const pos=id=>{const u=res.U.find(q=>q.id===id);const sl=map[id].slot;return[CX(colOf(sl))+CW/2,slotY(u.side==="us"?"us":"corp",sl)+CH/2]};
+    const cnt={};for(const h of f.hits){const [ax,ay]=pos(h.a),[bx,by0]=pos(h.b);const by=by0-16*(cnt[h.b]=(cnt[h.b]||0)+1)+16;const ua=res.U.find(q=>q.id===h.a);const c=h.d<0?"#7ee787":ua.side==="corp"?"#ff5d6c":"#36d6c3";
+      if(!h.sp)o.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="2" opacity=".7"/>`);
+      o.push(`<text x="${bx+(h.sp?22:0)}" y="${by-14}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="16" fill="${c}" stroke="#0a0e13" stroke-width="3" paint-order="stroke">${h.dodge?"dodge":h.d<0?"+"+(-h.d):h.d===0?"blocked":"−"+h.d}</text>`)}
+    o.push(`<text x="280" y="500" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="20" fill="#ffe066">Raid ${PB.round} · tick ${f.tick} / ${cfg.maxTicks}</text>`);
+    const end=PB.i>=res.frames.length-1;if(end)o.push(`<text x="280" y="530" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${res.win?"#7ee787":"#ff5d6c"}">${res.win?"RAID HELD":res.reason==="time"?"TIME UP: THE CORP HOLDS THE STREET":"YOUR CELL IS WIPED"} · Space continues</text>`)}
+  else{const st=applyHover(S)||S;const res=forecast(st,S.round);
+    if(res)drawField(o,res.U,u=>u.max,u=>u.slot0,{empty:!S.outcome,of:(u,hp)=>{const click=!S.outcome;const sel=u.side==="us"&&u.slot0===selSlot;
+      const mark=u.down?(u.role==="bomb"?`blows t${u.down}`:`down t${u.down}`):u.side==="corp"?"survives":"stands";const good=u.side==="corp"?!!u.down:(!u.down||u.role==="bomb");
+      return{hp,click,sel,dodge:!!(res.T.SHADOW>=1&&u.side==="us"&&OPS[u.k].tags.includes("SHADOW")),fresh:true,mark:S.outcome?"":mark,markC:good?"#7ee787":"#ff8f9a"}}});
+    if(res&&!S.outcome){o.push(`<text x="280" y="500" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="${res.win?"#7ee787":"#ff5d6c"}">Forecast: ${res.win?"HELD on tick "+res.tick:res.reason==="time"?"LOST, time up at tick "+res.tick:"LOST, wiped on tick "+res.tick}</text>`);
+      o.push(`<text x="280" y="524" text-anchor="middle" font-size="11" fill="#7d8b9c">raid ${S.round}: ${S.waves[S.round-1].theme}${st!==S?" · with the hovered "+(hover.buy!=null?"hire":hover.sell?"sale":"move"):""}</text>`)}}
+  svg.innerHTML=o.join("");
+  $("rnd").textContent=Math.min(S.round,cfg.rounds);$("rmax").textContent=cfg.rounds;$("introR").textContent=cfg.rounds;$("lives").textContent=S.lives+"/"+cfg.lives;$("gold").textContent=S.gold;
+  // forecast panel
+  const st=applyHover(S)||S;
+  if(!S.outcome&&!PB){const a=forecast(st,S.round),b=forecast(st,S.round+1);const line=(r,res)=>res.win?`<span class="g">HELD</span> on tick ${res.tick} · ${res.usLeft}/${res.usN} of yours standing`:`<span class="n">LOST</span> (${res.reason==="time"?"time up":"wiped"} on tick ${res.tick}) · corp has ${res.corpHp} of ${res.corpMax} HP left`;
+    $("fc").innerHTML=`<span class="big">Raid ${S.round}${st!==S?" (with the hovered "+(hover.buy!=null?"hire":hover.sell?"sale":"move")+")":""}: ${line(S.round,a)}</span>`+(a.hacked?` · <span class="g">${a.hacked} Drone hacked</span>`:"")+(b?`<br><span class="d">Same lineup vs raid ${S.round+1} (${S.waves[S.round].theme}):</span> ${line(S.round+1,b)}`:"")}
+  else $("fc").innerHTML=PB?`Raid ${PB.round} playing (exactly as forecast). X speed, Skip jumps to the end.`:"";
+  $("banner").innerHTML=S.outcome&&!PB?`<div class="banner ${S.outcome}">${S.outcome==="won"?`The district holds: ${S.results.filter(r=>r.win).length}/${cfg.rounds} raids held, ${S.lives} lives left.`:`The cell is broken on raid ${S.round}.`} R restarts.</div>`:"";
+  // shop
+  const sh=$("shop");sh.innerHTML="";S.shop.forEach((k,i)=>{const b=el("button","card");if(!k){b.disabled=true;b.innerHTML=`<span class="tx">sold</span>`;sh.append(b);return}const d=OPS[k];
+    const up=S.board.some(x=>x&&x.k===k&&x.lv<cfg.maxLv);const st=[`♥${d.hp}`];if(d.atk)st.push(`dmg${d.atk}`);if(d.heal)st.push(`heal${d.heal}`);if(d.cd)st.push(`⟳${d.cd}`);
+    b.innerHTML=`<span class="nm">${i+1}. ${d.n}</span><span class="cs">${d.cost}g</span><span class="tg">${tagTx(d.tags)}${d.kit?" · kit":""}</span><span class="st">${st.join(" ")}</span><span class="tx">${d.tx}</span>${up?`<span class="up">★ levels up your ${d.n}</span>`:""}`;
+    b.disabled=!!PB||!!S.outcome||S.gold<d.cost;b.onclick=()=>doBuy(i);b.onmouseenter=()=>{hover={buy:i};render()};b.onmouseleave=()=>{hover=null;render()};sh.append(b)});
+  const sel=selSlot>=0?S.board[selSlot]:null;
+  $("hint").textContent=PB?"":S.outcome?"":sel?`${OPS[sel.k].n} selected: click a slot to move it, S sells it for ${Math.max(1,sel.paid-1)}g, Esc drops it.`:selSlot>=0?"Empty slot selected: the next hire goes here (a second copy, not a level).":"Hire from the shop, arrange the lineup, then START RAID.";
+  $("endBtn").disabled=!!S.outcome&&!PB;$("endBtn").textContent=PB?(PB.i>=PB.res.frames.length-1?"CONTINUE (Space)":"…raid playing"):"START RAID (Space)";
+  $("reroll").disabled=!!PB||!!S.outcome||S.gold<cfg.reroll;$("reroll").textContent=`Reroll ${cfg.reroll}g (D)`;$("sell").disabled=!!PB||!sel;$("undo").disabled=!!PB||!undo.length;
+  $("skip").disabled=!PB;$("speed").textContent=`Speed x${speed} (X)`;
+  $("log").textContent=log.join("\n");
+  // synergies
+  const sy=$("syn");sy.innerHTML="";const tc=tagCount(st.board),T=tiers(st.board);for(const g of TAGS){sy.append(el("b","",`${g} ${tc[g]}`));const d=el("span","");
+    d.innerHTML=SYN[g].map((t,i)=>`<span class="${T[g]>i?"on":""}">${i?cfg.synB:cfg.synA}: ${t}</span>`).join("<br>");sy.append(d)}
+  // waves
+  const wv=$("waves");wv.innerHTML="";S.waves.forEach((w,i)=>{const r=i+1;const rs=S.results.find(x=>x.round===r);const cls=rs?(rs.win?"w":"l"):r===S.round&&!S.outcome?"cur":"";
+    const cnt={};let vet=0;for(const u of w.slots)if(u){cnt[u.k]=(cnt[u.k]||0)+1;vet+=u.vet}
+    wv.append(el("span",cls,`R${r}${rs?(rs.win?" held":" lost"):""}`));wv.append(el("span",cls,w.theme));wv.append(el("span",cls,Object.entries(cnt).map(([k,n])=>`${n} ${CORP[k].s}`).join(" · ")+(vet?` · ${vet}★`:"")))});
+  $("lvHpTx").textContent=cfg.lvHp;$("maxLvTx").textContent=cfg.maxLv;$("tickTx").textContent=cfg.maxTicks;$("vetTx").textContent=cfg.vetHp}
+function doBuy(i){if(PB||S.outcome)return;const k=S.shop[i];if(!k)return;const slot=selSlot>=0&&(!S.board[selSlot]||S.board[selSlot].k===k)?selSlot:undefined;act(()=>buy(S,i,slot),`hired ${OPS[k].n}`)}
+function slotClick(sl){if(PB||S.outcome)return;if(selSlot<0){selSlot=sl;hover=null;render();return}if(selSlot===sl){selSlot=-1;render();return}
+  if(!S.board[selSlot]){selSlot=sl;render();return}const a=selSlot;act(()=>move(S,a,sl),"moved a unit")}
+function stopPB(){if(pbTimer)clearTimeout(pbTimer);pbTimer=0;PB=null}
+function stepPB(){if(!PB)return;if(PB.i<PB.res.frames.length-1){PB.i++;render();pbTimer=setTimeout(stepPB,cfg.tickMs/speed)}else{pbTimer=0;render()}}
+function startRaid(){if(PB){if(PB.i>=PB.res.frames.length-1){stopPB();render()}return}if(S.outcome)return;const r=S.round;const pre=clone(S);const res=raid(S);undo=[];selSlot=-1;hover=null;
+  log.unshift(`R${r}: ${res.win?"HELD":"LOST"} on tick ${res.tick}${res.win?"":" (−1 life)"}.`);PB={res,i:0,round:r,pre};render();pbTimer=setTimeout(stepPB,cfg.tickMs/speed)}
+$("wh").addEventListener("click",e=>{const t=e.target.closest("[data-slot]");if(t)slotClick(+t.dataset.slot)});
+$("wh").addEventListener("mousemove",e=>{if(PB||selSlot<0||!S.board[selSlot])return;const t=e.target.closest("[data-slot]");const h=t&&+t.dataset.slot!==selSlot?{to:+t.dataset.slot}:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}});
+$("endBtn").onclick=startRaid;$("reroll").onclick=()=>{if(!PB)act(()=>reroll(S),"rerolled")};$("sell").onclick=()=>{if(PB||selSlot<0)return;const a=selSlot;const k=S.board[a]?.k;act(()=>sell(S,a),`sold ${k?OPS[k].n:""}`)};
+$("sell").onmouseenter=()=>{if(selSlot>=0&&S.board[selSlot]){hover={sell:1};render()}};$("sell").onmouseleave=()=>{hover=null;render()};
+$("undo").onclick=()=>{if(!PB&&undo.length){S=undo.pop();selSlot=-1;hover=null;render()}};
+$("speed").onclick=()=>{speed=speed===1?4:1;render()};$("skip").onclick=()=>{if(PB){if(pbTimer)clearTimeout(pbTimer);pbTimer=0;PB.i=PB.res.frames.length-1;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="120px";lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.rounds=Math.max(1,cfg.rounds);cfg.maxLv=Math.max(1,cfg.maxLv);cfg.maxTicks=Math.max(1,cfg.maxTicks);start()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();startRaid()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="d")$("reroll").click();else if(k==="s")$("sell").click();else if(k==="x")$("speed").click();
+  else if(k==="escape"){selSlot=-1;hover=null;render()}else if(/^[1-9]$/.test(k)){const i=+k-1;if(i<S.shop.length)doBuy(i)}});
+cfg=mk("easy");buildLevers();start();
+window.LIN={get S(){return S},newFight,buy,sell,move,reroll,raid,fight,forecast,score,tiers,tagCount,clone,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,OPS,CORP};
+</script>

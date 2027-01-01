@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WALL"
+holder = "wheel"
+side = "buff"
+icon = "WAL"
+text = "A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly."
+ops = {
+"base": [{
+"blocks": ["spread", "splash", "carry", "tether"],
+"for": "runner",
+"op": "barrier",
+"turns": 1
+}]
+}
+levers = PackedStringArray()
+duration_rule = ""
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "GUARDED"
+state_holder = "CORP"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "BLOCK"
+}
+id = &"b_status_wall"
+proto_id = "WALL"

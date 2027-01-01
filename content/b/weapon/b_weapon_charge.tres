@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Shaped Charge"
+abbr = "CHG"
+type_tags = PackedStringArray("EXPLOSIVE", "BUILD")
+rarity = "uncommon"
+cost = 3
+shots = -1
+damage = -1
+reach = -1
+roles = PackedStringArray("BLOCK", "BOMBARD")
+starter_bias_classes = PackedStringArray("SAPPER")
+text = "A 3 hp barricade that blows when smashed: 4 to every unit on it and the cell before."
+wall = 3
+pay = 0
+blast = 4
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "megacharge"
+star4_rider_text = "★4 MEGACHARGE: its blast reaches 2 cells instead of 1 (all paths)."
+ops = {
+"base": [],
+"star3": [],
+"star4": [{
+"field": "blast_radius",
+"if": {
+"c": "r_has",
+"field": "blast"
+},
+"mode": "max",
+"n": 2,
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray("SWARM")
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("REFLECT", "BLAST")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_charge"
+proto_id = "CHARGE"

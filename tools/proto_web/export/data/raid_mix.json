@@ -1,0 +1,309 @@
+{
+ "note": "v58-3 (lever mixRule 1; 0 = v58-2 doctrine waves). Applies to SITE raids only (mixApply, after the waves are built and trimmed): the raid seed picks set (raidSeed(C)>>>4) % sets.length of the Heat tier (mixTier: heat >= heatPurge 100, >= heatRaid3 75, >= heatRaid2 50, else 25); unit i of every wave takes type units[i % units.length]; wave sizes, rounds and hp are unchanged. No rng stream: the pick is a hash of the raid seed. With lever soloSplit 1 (default 0) and tier >= 50 and lanes > 1, unit i also moves to lane 1 + (i % lanes). Order: ENGINE_ORDER.md section S.",
+ "levers": [
+  "mixRule",
+  "soloSplit",
+  "behaviorRule"
+ ],
+ "tiers": [
+  25,
+  50,
+  75,
+  100
+ ],
+ "sets": [
+  {
+   "id": "mix25_0",
+   "heat_tier": 25,
+   "set_index": 0,
+   "units": [
+    "T"
+   ]
+  },
+  {
+   "id": "mix25_1",
+   "heat_tier": 25,
+   "set_index": 1,
+   "units": [
+    "B"
+   ]
+  },
+  {
+   "id": "mix25_2",
+   "heat_tier": 25,
+   "set_index": 2,
+   "units": [
+    "H"
+   ]
+  },
+  {
+   "id": "mix50_0",
+   "heat_tier": 50,
+   "set_index": 0,
+   "units": [
+    "H",
+    "B"
+   ]
+  },
+  {
+   "id": "mix50_1",
+   "heat_tier": 50,
+   "set_index": 1,
+   "units": [
+    "R",
+    "D"
+   ]
+  },
+  {
+   "id": "mix50_2",
+   "heat_tier": 50,
+   "set_index": 2,
+   "units": [
+    "B",
+    "S"
+   ]
+  },
+  {
+   "id": "mix50_3",
+   "heat_tier": 50,
+   "set_index": 3,
+   "units": [
+    "H",
+    "W"
+   ]
+  },
+  {
+   "id": "mix75_0",
+   "heat_tier": 75,
+   "set_index": 0,
+   "units": [
+    "H",
+    "B",
+    "S"
+   ]
+  },
+  {
+   "id": "mix75_1",
+   "heat_tier": 75,
+   "set_index": 1,
+   "units": [
+    "R",
+    "D",
+    "W"
+   ]
+  },
+  {
+   "id": "mix75_2",
+   "heat_tier": 75,
+   "set_index": 2,
+   "units": [
+    "H",
+    "D",
+    "M"
+   ]
+  },
+  {
+   "id": "mix75_3",
+   "heat_tier": 75,
+   "set_index": 3,
+   "units": [
+    "R",
+    "B",
+    "F"
+   ]
+  },
+  {
+   "id": "mix100_0",
+   "heat_tier": 100,
+   "set_index": 0,
+   "units": [
+    "H",
+    "B",
+    "S",
+    "D"
+   ]
+  },
+  {
+   "id": "mix100_1",
+   "heat_tier": 100,
+   "set_index": 1,
+   "units": [
+    "R",
+    "D",
+    "W",
+    "M"
+   ]
+  },
+  {
+   "id": "mix100_2",
+   "heat_tier": 100,
+   "set_index": 2,
+   "units": [
+    "R",
+    "B",
+    "S",
+    "F"
+   ]
+  },
+  {
+   "id": "mix100_3",
+   "heat_tier": 100,
+   "set_index": 3,
+   "units": [
+    "H",
+    "D",
+    "W",
+    "E"
+   ]
+  }
+ ],
+ "sets_c5": [
+  {
+   "id": "mix50_0_c5",
+   "heat_tier": 50,
+   "set_index": 0,
+   "units": [
+    "A",
+    "B"
+   ],
+   "replaces": [
+    {
+     "from": "H",
+     "to": "A",
+     "at": 0
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix50_1_c5",
+   "heat_tier": 50,
+   "set_index": 1,
+   "units": [
+    "R",
+    "N"
+   ],
+   "replaces": [
+    {
+     "from": "D",
+     "to": "N",
+     "at": 1
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix75_0_c5",
+   "heat_tier": 75,
+   "set_index": 0,
+   "units": [
+    "H",
+    "B",
+    "Z"
+   ],
+   "replaces": [
+    {
+     "from": "S",
+     "to": "Z",
+     "at": 2
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix75_2_c5",
+   "heat_tier": 75,
+   "set_index": 2,
+   "units": [
+    "K",
+    "D",
+    "M"
+   ],
+   "replaces": [
+    {
+     "from": "H",
+     "to": "K",
+     "at": 0
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix100_0_c5",
+   "heat_tier": 100,
+   "set_index": 0,
+   "units": [
+    "H",
+    "B",
+    "Z",
+    "D"
+   ],
+   "replaces": [
+    {
+     "from": "S",
+     "to": "Z",
+     "at": 2
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix100_1_c5",
+   "heat_tier": 100,
+   "set_index": 1,
+   "units": [
+    "K",
+    "D",
+    "W",
+    "M"
+   ],
+   "replaces": [
+    {
+     "from": "R",
+     "to": "K",
+     "at": 0
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix100_2_c5",
+   "heat_tier": 100,
+   "set_index": 2,
+   "units": [
+    "R",
+    "N",
+    "S",
+    "F"
+   ],
+   "replaces": [
+    {
+     "from": "B",
+     "to": "N",
+     "at": 1
+    }
+   ],
+   "new_1201": true
+  },
+  {
+   "id": "mix100_3_c5",
+   "heat_tier": 100,
+   "set_index": 3,
+   "units": [
+    "A",
+    "D",
+    "W",
+    "E"
+   ],
+   "replaces": [
+    {
+     "from": "H",
+     "to": "A",
+     "at": 0
+    }
+   ],
+   "new_1201": true
+  }
+ ],
+ "c5_note": "v65 (C5, lever behaviorRule 1): the four new units replace ONE existing unit each, one for one, in these sets of the same tier and index (the set of sets above that the raid seed picks stays the same); with behaviorRule 0 the sets above are used as they are. Same set length, same wave size."
+}

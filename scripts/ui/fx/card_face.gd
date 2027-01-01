@@ -14,9 +14,9 @@ extends RefCounted
 ## The kinds of the C-C card (the generator's KIND_COL): spin / nudge / flip cards are WHEEL, harm HACK,
 ## the rest SYSTEM.
 const KINDS := ["wheel", "hack", "system"]
-const KIND_WORDS := {"wheel": "WHEEL", "hack": "HACK", "system": "SYSTEM"} # TR
+const KIND_WORDS := {"wheel": "WHEEL", "hack": "HACK", "system": "SYSTEM"}
 ## S-CARDFACE: a loot offer that is not a card wears the SYSTEM face; its band names what it is.
-const OFFER_WORDS := {"firmware": "FIRMWARE", "daemon": "DAEMON"} # TR
+const OFFER_WORDS := {"firmware": "FIRMWARE", "daemon": "DAEMON"}
 ## The offer's art inside the art panel (share of the panel, aspect kept).
 const OFFER_ART := 0.9
 const RARITY_NAMES := ["common", "uncommon", "rare", "boss"]
@@ -227,9 +227,9 @@ static func key_rect(card: ZineCard) -> Rect2:
 	return Rect2(Vector2(at_px(card, ART.end).x - w - inset, at_px(card, ART.position).y + inset), Vector2(w, fs * KEY_H))
 
 
-## The key hint's words ("" without one): the pad button on the focused card, else the hotkey.
+## The key hint's words ("" without one): the card's hotkey (A-219: no focus, so no pad hint).
 static func key_text(card: ZineCard) -> String:
-	var key := card.pad_hint if card.pad_hint != "" and card.has_focus() else card.hotkey
+	var key := card.hotkey
 	return "[%s]" % key if key != "" else ""
 
 
@@ -304,7 +304,7 @@ static func draw(card: ZineCard) -> void:
 	# The kind word on the band (an offer's own word).
 	var band := Rect2(at_px(card, BAND.position), BAND.size * size / UNIT)
 	var band_word: String = OFFER_WORDS.get(card.offer_kind, KIND_WORDS[kind_of(card)])
-	_centred(card, Palette.body_medium(), band.get_center(), card.tr(band_word), font_px(card, BAND_PX), Palette.INK)
+	_centred(card, Palette.body_medium(), band.get_center(), String(band_word), font_px(card, BAND_PX), Palette.INK)
 	var fit := text_fit(card)
 	# The pictograms: glyph + value, left to right (unless the rules text took their row).
 	var x := at_px(card, PIC_AT).x if bool(fit["pictos"]) else size.x
@@ -351,12 +351,7 @@ static func draw(card: ZineCard) -> void:
 		card.draw_rect(kr, HighContrast.plate(Color(Palette.INK, KEY_CHIP_ALPHA)))
 		HighContrast.draw_text(card, Palette.marker(), Vector2(kr.position.x + KEY_PAD * s, kr.position.y + (kr.size.y + Palette.marker().get_ascent(kfs) - Palette.marker().get_descent(kfs)) * 0.5),
 			key_text(card), HORIZONTAL_ALIGNMENT_LEFT, -1, kfs, Palette.TEXT_HI)
-	# B2 (art director, bible 2.10): focus is the kit's lime corner brackets round the die-cut and
-	# the hover lift (`card_hover`, 18 px at 1080p), never a lime fill behind the card.
-	if card._lifted:
-		# B2 b: drawn under the face's own draw transform, so they move with the lift (and the hover
-		# growth) and sit on the die-cut's edge (the brackets' own OFFSET taken back): the card as drawn.
-		StyleBoxBrackets.draw_on(card, Rect2(Vector2.ZERO, size).grow(ZineCard.CC_EDGE * s - StyleBoxBrackets.OFFSET))
+	# A-219 (no UI focus): a hovered card (`_lifted`) lifts (`card_hover`); no brackets, no fill, no halo behind it.
 	if card.disabled and not card.greyed:
 		card.draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.SHADOW, 0.5))
 	if not card.greyed:
@@ -373,7 +368,7 @@ static func draw_need(ci: CanvasItem, card: ZineCard) -> void:
 	var cc := at_px(card, COST_AT)
 	var cr := COST_R * card.size.x / UNIT.x
 	var nfs := roundi(ZineCard.NEED_FONT * s)
-	var word := card.tr(ZineCard.NEED_WORD) % card.cost
+	var word := String(ZineCard.NEED_WORD) % card.cost
 	var nw := display.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
 	var tag := Rect2(Vector2(cc.x - cr, cc.y + cr + 3.0), Vector2(nw + ZineCard.NEED_PAD * 2.0, nfs * 1.3))
 	ci.draw_rect(tag.grow(2.0), Palette.PAPER)

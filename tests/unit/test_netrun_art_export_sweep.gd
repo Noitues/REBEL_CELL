@@ -1,7 +1,8 @@
 extends GutTest
 ## NA-02 (spec §12.3.1), full tier: building ids are unique across SWEEP_SEEDS city seeds (0
 ## collisions); a FULL-city city.json validates against its schema at 3 seeds (signed seed
-## included); and the exporter CLI run twice in fresh processes writes byte-identical files.
+## included). G5R: the "exporter CLI run twice in fresh processes is byte-identical" test is retired: its runner
+## (tools/netrun_art/export_runner.gd, the NetrunSession.start hook) went with the old shell (G5B), so the CLI wrote 0 files.
 ## CITY-A2 step 2 (perf): every seed is an A2 city (a plan plus a whole-city subdivision, ~0.4 s, before any box is
 ## read), so the id sweep runs 200 seeds, not 1,000 (an A2 building id is its cell's top-left lot and cells never
 ## overlap: the sweep guards the recording, not a random draw); the HQ-overlap sweep builds without the layout rules
@@ -78,24 +79,3 @@ func test_full_city_validates_and_ids_are_unique() -> void:
 		assert_eq(SchemaCheck.validate(doc, sch), PackedStringArray(), "full city.json, seed %d" % s)
 		assert_eq(doc["hqs"].size(), (city["hqs"] as Dictionary).size())
 
-
-func test_fresh_processes_write_identical_bytes() -> void:
-	var root := OS.get_environment("TEMP").path_join("na02_fresh_%d" % OS.get_process_id())
-	var texts := []
-	for k in 2:
-		var dir := root.path_join(str(k))
-		var out := []
-		var code := OS.execute(OS.get_executable_path(), ["--headless", "--audio-driver", "Dummy", "--path",
-			ProjectSettings.globalize_path("res://"), "-s", "tools/netrun_art/export_contract.gd", "--", "--out=" + dir], out, true)
-		assert_eq(code, 0, "export_contract exits 0 (run %d): %s" % [k, str(out).right(400)])
-		var files := {}
-		for name in DirAccess.get_files_at(dir):
-			files[name] = FileAccess.get_file_as_bytes(dir.path_join(name))
-			DirAccess.remove_absolute(dir.path_join(name))
-		DirAccess.remove_absolute(dir)
-		texts.append(files)
-	DirAccess.remove_absolute(root)
-	assert_eq(texts[0].size(), 5, "five files: %s" % str(texts[0].keys()))
-	assert_eq(texts[1].keys(), texts[0].keys())
-	for name: String in texts[0]:
-		assert_true(texts[1].get(name, PackedByteArray()) == texts[0][name], "%s byte-identical across processes" % name)

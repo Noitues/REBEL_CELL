@@ -1,0 +1,398 @@
+{
+ "note": "Segment types (TYPES) and what their PROTOCOL does when the corp pointer arms and fires them (proto() in code_only: TK.PRO). 'fire' = what the segment does for its owner when a pointer lands on it (fire()). Glossary: kw.",
+ "types": [
+  {
+   "id": "CACHE",
+   "hp": 2,
+   "glyph": "C",
+   "fire_text": "Fires for you: draw 2 payloads.",
+   "protocol_name": "LOCKOUT",
+   "protocol_text": "You draw 1 fewer payload next turn.",
+   "protocol_fn": "$fn:TK.PRO.CACHE.tx",
+   "raid_role": "+1 starting energy or a trap",
+   "ops": {
+    "proto": [
+     {
+      "op": "rule_mod",
+      "rule": "draw_pen_next",
+      "n": {
+       "cfg": "pro.cache"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "draw",
+      "n": 2,
+      "when": "now_or_next"
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CORE",
+   "hp": 8,
+   "glyph": "◆",
+   "fire_text": "The block server. Fires for you: 1 damage to every corp segment.",
+   "protocol_name": "OVERRIDE",
+   "protocol_text": "+1 integrity to every corp segment and 2 damage to each of your neighbors.",
+   "protocol_fn": "$fn:TK.PRO.CORE.tx",
+   "raid_role": "server keys (the corp HQ route is shown)",
+   "ops": {
+    "proto": [
+     {
+      "op": "heal",
+      "sel": "corp_all",
+      "n": 1
+     },
+     {
+      "op": "hit",
+      "sel": "self_ours_nb",
+      "n": 2,
+      "src": "protocol"
+     }
+    ],
+    "fire": [
+     {
+      "op": "hit",
+      "sel": "corp_all",
+      "n": 1,
+      "src": "plain",
+      "snap": true,
+      "no_fire_out": true
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FIREWALL",
+   "hp": 4,
+   "glyph": "F",
+   "fire_text": "Shields its own-side neighbors (they take 1 less per hit). Fires for you: +1 integrity to each of your neighbors.",
+   "protocol_name": "SCRUB",
+   "protocol_text": "Clears all virus from itself and its corp neighbors; +1 integrity to each corp neighbor.",
+   "protocol_fn": "$fn:TK.PRO.FIREWALL.tx",
+   "raid_role": "BARRICADE device (the column loses a street)",
+   "ops": {
+    "proto": [
+     {
+      "op": "clear_virus",
+      "sel": "self_and_corp_nb"
+     },
+     {
+      "op": "heal",
+      "sel": "self_corp_nb",
+      "n": {
+       "cfg": "pro.fw"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "heal",
+      "sel": "self_own_nb",
+      "n": 1
+     }
+    ],
+    "passive": [
+     {
+      "op": "damage_mod",
+      "stage": "hit0_shield",
+      "src": "any",
+      "sel": "corp_fw_nb",
+      "add": -1
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ICE",
+   "hp": 6,
+   "glyph": "I",
+   "fire_text": "Tough. Fires for you: +1 integrity to itself.",
+   "protocol_name": "INFECT",
+   "protocol_text": "1 virus on each of your neighbors (it ticks 2 a turn).",
+   "protocol_fn": "$fn:TK.PRO.ICE.tx",
+   "raid_role": "nothing (cold storage)",
+   "ops": {
+    "proto": [
+     {
+      "op": "virus",
+      "sel": "self_ours_nb_open",
+      "n": {
+       "cfg": "pro.ice"
+      },
+      "mode": "add"
+     }
+    ],
+    "fire": [
+     {
+      "op": "heal",
+      "sel": "self",
+      "n": 1
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "NODE",
+   "hp": 4,
+   "glyph": "N",
+   "fire_text": "Fires for you: 1 damage to each corp neighbor.",
+   "protocol_name": "TRACE",
+   "protocol_text": "1 damage to each of your segments within 2.",
+   "protocol_fn": "$fn:TK.PRO.NODE.tx",
+   "raid_role": "intel (see one hidden corp unit)",
+   "ops": {
+    "proto": [
+     {
+      "op": "hit",
+      "sel": "self_ours_within",
+      "reach": {
+       "cfg": "pro.reach"
+      },
+      "n": {
+       "cfg": "pro.node"
+      },
+      "src": "protocol"
+     }
+    ],
+    "fire": [
+     {
+      "op": "hit",
+      "sel": "self_foe_reach",
+      "n": {
+       "cfg": "nodeDmg"
+      },
+      "src": "plain"
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "RELAY",
+   "hp": 4,
+   "glyph": "R",
+   "fire_text": "Fires for you: +2 integrity to each of your neighbors.",
+   "protocol_name": "REPAIR",
+   "protocol_text": "+2 integrity to each corp neighbor.",
+   "protocol_fn": "$fn:TK.PRO.RELAY.tx",
+   "raid_role": "hacked junction (one free fork switch)",
+   "ops": {
+    "proto": [
+     {
+      "op": "heal",
+      "sel": "self_corp_nb",
+      "n": {
+       "cfg": "pro.relay"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "heal",
+      "sel": "self_own_nb",
+      "n": 2
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SPAWNER",
+   "hp": 5,
+   "glyph": "S",
+   "fire_text": "Fires for you: +1 energy.",
+   "protocol_name": "REINFORCE",
+   "protocol_text": "2 damage to each of your neighbors, then takes back one of them with 3 or less integrity left (the weaker; ties: lower index): it becomes corp, but does nothing until the next END TURN.",
+   "protocol_fn": "$fn:TK.PRO.SPAWNER.tx",
+   "raid_role": "one fewer reinforcement in the column",
+   "ops": {
+    "proto": [
+     {
+      "op": "hit",
+      "sel": "self_ours_nb",
+      "n": {
+       "cfg": "pro.spawnDmg"
+      },
+      "src": "protocol"
+     },
+     {
+      "op": "retake",
+      "sel": "self_ours_nb_weakest",
+      "hp_max": {
+       "cfg": "pro.spawn"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "energy",
+      "n": 1,
+      "when": "now_or_next"
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TURRET",
+   "hp": 5,
+   "glyph": "T",
+   "fire_text": "Fires for you: 2 damage to each corp neighbor.",
+   "protocol_name": "VOLLEY",
+   "protocol_text": "3 damage to each of your neighbors.",
+   "protocol_fn": "$fn:TK.PRO.TURRET.tx",
+   "raid_role": "gun nest beside the route",
+   "ops": {
+    "proto": [
+     {
+      "op": "hit",
+      "sel": "self_ours_nb",
+      "n": {
+       "cfg": "pro.turret"
+      },
+      "src": "protocol"
+     }
+    ],
+    "fire": [
+     {
+      "op": "hit",
+      "sel": "self_foe_reach",
+      "n": {
+       "cfg": "turretDmg"
+      },
+      "src": "plain"
+     }
+    ],
+    "passive": []
+   },
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  }
+ ],
+ "kw": {
+  "ARMED": [
+   "armed",
+   "A corp segment with a pointer on it, or of a type escalation names, runs its protocol twice this END TURN (escalation: every segment of that type). Every other corp segment runs once. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment ends its double."
+  ],
+  "BROOD": [
+   "brood",
+   "SWARM wheel: every 2nd END TURN every corp segment gets +1 integrity for each corp SPAWNER."
+  ],
+  "COUNTER": [
+   "counterattack",
+   "At END TURN every corp segment next to one of yours hits it (0 in district 1 and 2 fights, 1 in harder ones; the boss adds 1 in its last phase)."
+  ],
+  "DRAW": [
+   "draw",
+   "Take the top payload of your draw pile. Payloads drawn during your turn never reshuffle the discard."
+  ],
+  "ESCALATION": [
+   "escalation",
+   "From a set turn the corp escalates every END TURN: one more protocol type acts twice (JAM still stops it) and every corp segment gets +1 integrity, up to a small cap; its hits grow slowly, also capped. The caps lift only after a long stall. There is no turn limit: you lose only by owning 0 segments."
+  ],
+  "EXHAUST": [
+   "exhaust",
+   "After you play it, the payload is gone for the rest of this fight."
+  ],
+  "FIRES": [
+   "fires",
+   "The segment does its type's effect for its owner (see Segments)."
+  ],
+  "HQ": [
+   "HQ integrity",
+   "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the operative instead (the first time, the safety net saves them)."
+  ],
+  "NEXT": [
+   "next to yours",
+   "A corp segment touching one of your segments on the wheel."
+  ],
+  "POINTER": [
+   "pointer",
+   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you (every segment of yours also acts once, in segment order, and a pointed one acts twice, two full activations); a pointer on a corp segment makes that segment act twice (every corp segment acts once; a pointed one acts twice)."
+  ],
+  "PROTOCOL": [
+   "protocol",
+   "The corp's END TURN action for one segment. Every corp segment runs its protocol once at END TURN, in segment order; under a pointer it runs twice, two full activations in a row. A DISARMed type, JAM, or a SEALED, SCRAMBLED or STUNNED segment stops it. A segment that changed hands this END TURN does not act (in the boss's last phase the CORE acts like any segment)."
+  ],
+  "SHIELD": [
+   "shield",
+   "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, RUPTURE or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."
+  ],
+  "TAKE": [
+   "take over",
+   "A corp segment broken to 0 integrity becomes yours with 3 integrity (yours broken goes back to the corp the same way). A segment that changes hands does nothing until the next END TURN: it never fires or runs a protocol on the flip. Energy per takeover comes only from the CHAIN REACTOR implant or the CHAIN RUNNER talent."
+  ],
+  "VIRUS": [
+   "virus",
+   "At each END TURN a segment with virus loses 1 virus and takes damage (yours on corp segments: 2; ICE's on your segments: 2). Virus ignores shields. FORTIFY cleans it off one of yours."
+  ],
+  "X": [
+   "X",
+   "An X payload spends all your energy; X is that amount."
+  ]
+ },
+ "pointer_levers": [],
+ "wheel_rows": {
+  "retake": [
+   {
+    "op": "retake",
+    "sel": "self_ours_nb_weakest",
+    "hp_max": {
+     "cfg": "retake.hp"
+    }
+   }
+  ]
+ }
+}

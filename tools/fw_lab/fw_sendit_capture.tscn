@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/fw_lab/fw_sendit_capture.gd" id="1_fws"]
+
+[node name="FwSenditCapture" type="Node"]
+script = ExtResource("1_fws")

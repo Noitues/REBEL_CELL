@@ -1,0 +1,111 @@
+<title>Morning Calls Dec 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1f24;--mut:#5d636e;--card:#ffffff;--line:#d9d6cc;--acc:#0b6e69;--def:#e3f3f1;--warn:#8a4b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0;text-wrap:balance}h2{font-size:19px;margin:18px 0 0;border-bottom:2px solid var(--acc);padding-bottom:4px}
+p{margin:0;color:var(--mut);max-width:75ch}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.q h3{margin:0;font-size:17px}.q .w{color:var(--mut);font-size:14px;max-width:75ch}
+.num{border-left:3px solid var(--warn);padding-left:10px;font-size:14px}
+ol.o{list-style:none;margin:0;padding-left:0;display:flex;flex-direction:column;gap:4px}
+ol.o li{padding:5px 8px;border-radius:6px;border:1px solid var(--line);font-size:15px}ol.o li.d{background:var(--def);border-color:var(--acc)}ol.o li b{color:var(--acc)}
+.fmt{font-family:ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+</style>
+<main>
+<h1>Morning calls, December 1</h1>
+<p>Overnight, eight drops landed in the browser prototype (page v65-1). Each sits behind its own switch, and nothing is pushed. Where a call was yours I took a default so the work could continue; this page asks you to confirm or change each one. The marked option is what is in the page now.</p>
+
+<div class="q"><div class="tw"><table>
+<tr><th>Landed</th><th>What you can see in the page</th></tr>
+<tr><td>AUTOCLAVE boss</td><td>Dev tools, Scenarios, group "HQ boss: AUTOCLAVE", Load. Five checkboxes on the fight screen switch its abilities.</td></tr>
+<tr><td>Doctrines in both modes</td><td>All seven cell doctrines now do something in a netrun and in a raid.</td></tr>
+<tr><td>Talents in both modes</td><td>All 48 talents act in a netrun as well as a raid.</td></tr>
+<tr><td>Implants in raids</td><td>18 of 54 implants also do something in a raid.</td></tr>
+<tr><td>Raid damage types</td><td>Weapon damage types, enemy shields, and four new Solace units in raids.</td></tr>
+</table></div></div>
+
+<h2>Sheet A: how the cell grows (doctrines, talents, implants)</h2>
+
+<div class="q"><h3>A1. What a talent does in a netrun</h3>
+<div class="w">Talents were raid-only. You ruled they must affect netruns too. Now: when the runner starts a fight, each of its talents gives the opening bonus of its family (the same bonus an upgraded implant gives): a virus on every corp wedge, +1 energy, PLATING, SHROUD, a marked wedge and so on. A class signature talent gives the bonus twice. At most three per family.</div>
+<div class="num">Measured: one talent of the virus kind alone adds 7 to 10 points of win rate. The campaign bot did not change, because bots pick talents for raids.</div>
+<ol class="o"><li class="d"><b>A</b> Keep: a talent is an opening bonus of its family (default; simple, already readable in the fight)</li><li><b>B</b> A talent should act during the fight (for example "each BLOCK card gives +1 guard"); bigger rework, one rule per talent</li><li><b>C</b> Only signature talents get a netrun effect; the other 36 stay raid-only</li></ol></div>
+
+<div class="q"><h3>A2. Signature talents, three per class</h3>
+<div class="w">The template wants 2 to 3 talents per class that are the class core. I picked from what exists.</div>
+<div class="tw"><table><tr><th>Class</th><th>Signatures</th></tr>
+<tr><td>SAPPER</td><td>CQB, SHRAPNEL, WRECKER</td></tr><tr><td>HACKER</td><td>STATIC, SWARM TACTICS, GHOST</td></tr><tr><td>GUNNER</td><td>RANGEFINDER, VETERAN HANDS, DEADSHOT</td></tr><tr><td>FIXER</td><td>HAGGLE, OVERSEER, FOREMAN</td></tr></table></div>
+<ol class="o"><li class="d"><b>A</b> Keep these twelve (default)</li><li><b>B</b> Change some: tell me which class and which talent</li></ol></div>
+
+<div class="q"><h3>A3. Implants belong to one operative</h3>
+<div class="w">Implants were owned by the whole cell. To give an implant a raid effect it needs a place to apply, so an implant now has a carrier: the runner that earned it. Its raid effect (for example +1 jam damage, splash +1, +15 % damage) counts only while that operative is stationed in the raid. If the carrier is lost, the implant passes to another operative.</div>
+<ol class="o"><li class="d"><b>A</b> Keep: an implant belongs to one operative (default; matches "6 to 10 implants per operative lifetime")</li><li><b>B</b> Implants stay cell-wide; the raid effect goes to every stationed operative at a smaller number</li><li><b>C</b> A lost carrier's implants are lost with it (harsher than A)</li></ol></div>
+
+<div class="q"><h3>A4. Implant prices</h3>
+<div class="w">You ruled the implant is the most expensive shop item. Today implants cost 9 to 30 credits (16 on average); a raid slot costs 30 or more and a rare card 18. Overnight I only added 4 credits to implants that have a raid effect.</div>
+<ol class="o"><li class="d"><b>A</b> Raise all implants above every other shop item (about 32 to 45 by value), then re-measure how many a campaign buys (default)</li><li><b>B</b> Leave prices; "most expensive" meant among things an operative carries, not slots</li></ol></div>
+
+<div class="q"><h3>A5. SCORCHED EARTH rework</h3>
+<div class="w">You asked for a rework of this doctrine. Proposal in the page: in a netrun, fights open with 1 virus on every corp wedge; in a raid, exposed units take +10 %.</div>
+<div class="num">Measured: +10 points of win rate at tier 3 and at the boss. Too strong as it is.</div>
+<ol class="o"><li class="d"><b>A</b> Keep it at half: virus on every second corp wedge (default)</li><li><b>B</b> Keep it, first fight of a netrun only</li><li><b>C</b> Drop the proposal; I pitch a different rework</li></ol></div>
+
+<div class="q"><h3>A6. The other six doctrines' new halves</h3>
+<div class="w">Each kept its old effect and gained one in the other mode.</div>
+<div class="tw"><table><tr><th>Doctrine</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>HARDLINE</td><td>fights open with PLATING 1 (new)</td><td>barricades +1 integrity</td></tr>
+<tr><td>ENTRENCH</td><td>fights open with a TIME BOMB on the strongest corp wedge (new)</td><td>DUG IN +10 %</td></tr>
+<tr><td>GHOST PROTOCOL</td><td>first-fight wedge is yours</td><td>flankers arrive one round later (new)</td></tr>
+<tr><td>OPEN SOURCE</td><td>+1 reward card</td><td>+1 Resupply offer (new)</td></tr>
+<tr><td>LEAK</td><td>reward page shows the next raid</td><td>Resupply can be rerolled (new)</td></tr>
+<tr><td>CELL DISCIPLINE</td><td>fights open with SHROUD 1 (new)</td><td>bench XP after a raid</td></tr></table></div>
+<ol class="o"><li class="d"><b>A</b> Keep all six (default)</li><li><b>B</b> Change some: tell me which</li></ol></div>
+
+<div class="fmt">Answer like: A1A A2A A3A A4A A5A A6A</div>
+
+<h2>Sheet B: fights and raids</h2>
+
+<div class="q"><h3>B1. AUTOCLAVE hard-counters BLOCK decks</h3>
+<div class="w">The barrier wipes every status on a wedge that passes it, and I read that as including the player's guard. A BLOCK deck lives on guard and plating.</div>
+<div class="num">Measured with three sites held: all builds together win 87 %; BLOCK wins 40 % and its fights last 66 turns. POINTER 63 %, VIRUS 67 %.</div>
+<ol class="o"><li class="d"><b>A</b> The barrier spares the player's guard and plating; it still wipes virus, marks and the corp's buffs (default)</li><li><b>B</b> Keep the hard counter: each boss is allowed to be bad for one build</li><li><b>C</b> The barrier halves guard instead of removing it</li></ol></div>
+
+<div class="q"><h3>B2. AUTOCLAVE readings</h3>
+<div class="w">Your notes left these open; this is how the prototype reads them.</div>
+<div class="tw"><table><tr><th>#</th><th>Reading</th></tr>
+<tr><td>1</td><td>The barrier sits on the line between the 2 and 3 o'clock wedges.</td></tr>
+<tr><td>2</td><td>Quarantine seals corp wedges only, never yours, and always leaves two corp wedges open.</td></tr>
+<tr><td>3</td><td>Phases change when you own 4 wedges, then 8.</td></tr>
+<tr><td>4</td><td>In phase 3 a seal lasts one turn (four to six wedges are sealed each turn).</td></tr>
+<tr><td>5</td><td>"The core can only be hit in the open part" means: while the core is not sealed.</td></tr></table></div>
+<ol class="o"><li class="d"><b>A</b> All five are right (default)</li><li><b>B</b> Some are wrong: give the numbers</li></ol></div>
+
+<div class="q"><h3>B3. Raids got easier with damage types</h3>
+<div class="w">In a raid a weapon's damage type now matters: a strong pairing does +50 %, a weak one -50 %; energy ignores armor; shields soak hits first. Four new Solace units carry the new traits: Aegis Walker (shield), Shade Rover (hidden until close), Crawler (slow and heavy), Scrap Swarm (three small bodies).</div>
+<div class="num">Measured: campaign bot wins went 10 to 14 of 20, HQ damage 231 to 120. The target is 10 to 20 % wins, so this moves the wrong way. Cause: most weapons are kinetic and get +50 % on infantry, and the new units are softer than the ones they replace.</div>
+<ol class="o"><li class="d"><b>A</b> Strong pairing +25 % instead of +50 %, Aegis Walker 10 to 18 integrity, Scrap Swarm bodies 3 to 5 (default)</li><li><b>B</b> Leave it until the new weapons land, then tune raids once</li><li><b>C</b> No bonus for a strong pairing at all; only weak pairings and shields matter</li></ol></div>
+
+<div class="q"><h3>B4. New raid weapons: how many now</h3>
+<div class="w">Your twenty weapon ideas are placed on the template. Several already exist as weapons. The next drop would build the new ones that answer something nothing answers today: EMP (robots, vehicles, shields), a virus weapon, a shield-piercing railgun, sonic, cryo, thermite, tesla, prism laser. Each new weapon needs art.</div>
+<ol class="o"><li class="d"><b>A</b> Build up to ten now, the hole-fillers first (default)</li><li><b>B</b> Build only the three that fill a hole: EMP, virus weapon, piercing railgun</li><li><b>C</b> Hold: tune raids first (B3), weapons after</li></ol></div>
+
+<div class="q"><h3>B5. Three places the engine still reads names, not tags</h3>
+<div class="w">The template says these should follow the tag; I left today's behavior so no result changed.</div>
+<div class="tw"><table><tr><th>#</th><th>Today</th><th>If it followed the tag</th></tr>
+<tr><td>1</td><td>BLOCK and MEND are separate groups for raid chain combos</td><td>both are GUARD, so they would chain together</td></tr>
+<tr><td>2</td><td>SKEET does not hit the EMP Drone</td><td>it flies, so SKEET would hit it</td></tr>
+<tr><td>3</td><td>SOFTSPOT, DEADLOCK, CORDON do not count as disable cards for payoffs</td><td>they are JAM cards, so they would count</td></tr></table></div>
+<ol class="o"><li class="d"><b>A</b> Keep today's behavior for all three (default)</li><li><b>B</b> Follow the tag: list the numbers (for example "B5B 2 3")</li></ol></div>
+
+<div class="q"><h3>B6. What I work on next</h3>
+<div class="w">Left from the plan: the weapons drop, bench assists (a benched operative helps once per fight), the rarity and event tables, and the Power Growth Audit rework. Still open from before: the campaign bot wins far too often, FIRE decks sit at 63 % in tier 2 and 3b.</div>
+<ol class="o"><li class="d"><b>A</b> Fix what measured wrong first (A5, B1, B3, the virus talent), then weapons, assists, tables, audit (default)</li><li><b>B</b> Keep building in plan order (weapons, assists, tables, audit), tune at the end</li><li><b>C</b> Stop new content; you play v65-1 first</li></ol></div>
+
+<div class="fmt">Answer like: B1A B2A B3A B4B B5A B6A</div>
+<p>If a call gets no answer I keep the marked default. Nothing new starts until you answer B4 and B6.</p>
+</main>

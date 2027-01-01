@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "GHOST HAND"
+text = "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
+class_id = "HACKER"
+ops = {
+"base": [{
+"field": "jam",
+"if": {
+"c": "r_has",
+"field": "jam"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "vs_jam_dmg",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}]
+}
+tier = "SIGNATURE"
+tag = "SLOW"
+new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "HACKER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_ghost"
+proto_id = "W_GHOST"

@@ -52,6 +52,10 @@ func record(box: Rect2i) -> void:
 				plazas.append({"lot": Vector2i(i, j), "terr": plazas_in[k]})
 			elif streets_in.has(k):
 				streets.append((streets_in[k] as Dictionary).duplicate())
+				# PG4s: an underground building's entrance stands on its Site's lot even when that lot is a street lot.
+				if front.has(k) and (cells[front[k]] as Dictionary).has("underground"):
+					for e: Dictionary in cells[front[k]]["extrusions"]:
+						extrusions.append(e.duplicate())
 			elif front.has(k):
 				for e: Dictionary in cells[front[k]]["extrusions"]:
 					extrusions.append(e.duplicate())

@@ -7,15 +7,15 @@ script = ExtResource("1")
 district_centre = Vector2(2.5, 2.5)
 district_radius = 120.0
 city_rect = Rect2i(-80, -80, 165, 165)
-chunk_lots = 24
+chunk_lots = 4
 far_lod_on = true
 far_lod_level = 2
 far_lod_shadows = false
-far_lod_snap_bu = 16.0
+far_lod_snap_bu = 97.0
 far_lod_pad_px = 40.0
 far_lod_skip_ink = true
 far_ink_feather_share = 0.03
-backdrop_far_lod_reach_bu = 90.0
+backdrop_far_lod_reach_bu = 545.0
 backdrop_city_wait_s = 2.0
 site_spread = 2.0
 site_aim_deg = {
@@ -30,7 +30,7 @@ water_shore_night = Color(0.01, 0.055, 0.075, 1)
 water_shore_day = Color(0.12, 0.42, 0.66, 1)
 water_void_night = Color(0, 0, 0, 1)
 water_void_day = Color(0.035, 0.05, 0.07, 1)
-water_ripple_bu = 9.0
+water_ripple_bu = 55.0
 water_ripple_speed = 0.12
 water_ripple_gain = 0.35
 water_reflect_reach_lots = 4.0
@@ -52,3 +52,38 @@ pier_color = Color(0.2, 0.19, 0.18, 1)
 pier_lamp_bu = 0.7
 pier_lamp_color = Color(0.55, 0.95, 1, 1)
 solace_plinth = true
+solace_park_tree_colors = Array[Color]([Color(0.384, 0.960, 0.448, 1), Color(0.544, 1.000, 0.480, 1), Color(0.288, 0.768, 0.480, 1), Color(0.704, 1.000, 0.448, 1), Color(0.352, 1.000, 0.864, 1), Color(0.224, 0.640, 0.384, 1), Color(0.768, 1.000, 0.544, 1), Color(0.480, 0.896, 0.320, 1), Color(0.416, 0.992, 0.704, 1), Color(0.608, 1.000, 0.384, 1), Color(0.320, 0.832, 0.416, 1), Color(0.640, 1.000, 0.608, 1), Color(0.256, 0.864, 0.768, 1), Color(0.832, 1.000, 0.416, 1), Color(0.448, 0.704, 0.320, 1), Color(0.512, 0.960, 0.576, 1), Color(0.950, 0.500, 0.700, 1), Color(0.950, 0.520, 0.100, 1), Color(0.800, 0.220, 0.120, 1)])
+park_tree_colors = Array[Color]([Color(0.18, 0.4, 0.12, 1), Color(0.24, 0.48, 0.14, 1), Color(0.14, 0.34, 0.12, 1), Color(0.3, 0.5, 0.15, 1), Color(0.34, 0.5, 0.17, 1), Color(0.12, 0.34, 0.2, 1), Color(0.2, 0.44, 0.22, 1)])
+park_edge = Color(0.03, 0.06, 0.04, 1)
+park_lawn = Color(0.05, 0.09, 0.05, 1)
+park_lawn_b = Color(0.07, 0.12, 0.06, 1)
+park_tree_share = 0.8
+zr_sign_words = PackedStringArray("SOLACE", "SOLACE CARE", "RAMEN", "PHO 88", "DUMPLINGS", "CONGEE", "BAO", "BENTO", "KEBAB", "BAKERY", "SOY MILK", "COFFEE", "KOMBUCHA", "MEI EATS", "NIGHT MKT", "CLINIC", "DENTAL", "OPTICIAN", "HERBALIST", "VET", "PHYSIO", "IV DRIPS", "SLEEP LAB", "GENE TEST", "FLORIST", "SEEDS", "NURSERY", "GROW SHOP", "HYDROPONIC", "LAUNDRY", "TAILOR", "REPAIRS", "LOCKSMITH", "CAPSULES", "BATHHOUSE", "BARBER", "NAILS", "TATTOO", "PRINTS", "PHONES", "CHEMIST", "GROCER", "BOOKS", "MAHJONG", "LOUNGE")
+zr_sign_small = PackedStringArray("OPEN", "MENU", "24H", "ATM", "WIFI", "TAXI")
+r6_saturation = 1.0
+r6_families = PackedColorArray(0.3, 0.33, 0.52, 1, 0.24, 0.22, 0.44, 1, 0.46, 0.3, 0.46, 1, 0.42, 0.38, 0.58, 1, 0.34, 0.24, 0.38, 1)
+r6_window_share = 0.15
+r6_avenue_strength = 0.0
+lane_glow_base = 0.0
+r6_ground_mul = Color(0.78, 0.72, 0.98, 1)
+r6_ground_ramp = Array[Color]([Color(0.12, 0.1, 0.16, 1), Color(0.18, 0.15, 0.24, 1), Color(0.26, 0.22, 0.34, 1)])
+r6_mast_share = 0.0
+r6_ramp = Array[Color]([Color(0.12, 0.09, 0.145, 1), Color(0.235, 0.208, 0.298, 1), Color(0.39, 0.333, 0.455, 1)])
+roof_trim_share = 0.08
+r6_tone = Vector2(0.85, 1.15)
+neon_roof_logo_share = 0.0
+neon_roof_share = 0.08
+r6_ink_alpha = 0.92
+r6_ink_depth = 1.5
+fr_one_win_k = 0.4
+fr_two_win_k = 0.3
+shape_weights = {
+"": [0.15, 0.45, 0.1, 0.05, 0.05, 0.0, 0.0, 0.15, 0.05, 0.0, 0.0],
+"meridian": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"halcyon": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"orbital": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"rebel_cell": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"solace": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0]
+}
+pocket_park_count = 0
+apron_dress_on = false

@@ -26,10 +26,12 @@ const PIP_OFF := Palette.NIGHT_BLOCK_LIT
 ## Vinyl stickers: the pink verb (SEND IT), the yellow safe choice, the die-cut and keyline.
 const VINYL_PINK := Palette.STICKER_COMMIT
 const VINYL_YELLOW := Palette.STICKER_SAFE
+## The safe answer of a dialog (ONE HAND: white, yellow is for taking).
+const VINYL_SAFE := Palette.STICKER_DIE_CUT
 const VINYL_DIE_CUT := Palette.STICKER_DIE_CUT
 const VINYL_KEYLINE := Palette.INK
 const VINYL_DISABLED := Palette.DISABLED
-## The lime focus halo of a sticker (§2.10).
+## The lime focus colour (terminal brackets, chips; A-217: stickers have no halo).
 const FOCUS := Palette.FOCUS
 
 # --- Shape (px at text scale 1.0) ---------------------------------------------------------

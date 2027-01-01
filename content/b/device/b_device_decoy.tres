@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Decoy"
+abbr = "DECOY"
+color = "#36d6c3"
+cost_lever = "dcDecoy"
+hp_lever = "devDecoyHp"
+job = "draws ranged fire"
+rar = 2
+text = "Stands BESIDE the road like an operative. While it lives, Snipers and Mortars within 3 cells of it shoot it (1 hp a shot) instead of your operators; Flankers too. Wreckers within 1 cell smash it."
+roles = PackedStringArray("SUPPORT")
+signature_for_classes = PackedStringArray("HACKER")
+ops = {
+"base": [{
+"n": {
+"lv": "decoyTake"
+},
+"op": "rule_mod",
+"rule": "r_dev_decoy"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray("RANGED", "FLANK", "OPERATIVES")
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_decoy"
+proto_id = "DECOY"

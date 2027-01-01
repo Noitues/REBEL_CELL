@@ -38,6 +38,8 @@ uniform float time_scale = 1.0;
 // Land above the sea (the bay islands) at night: its own colour as emission x this x night, so a dark island lifts like the
 // inland land around the city instead of clipping to black under the map grade.
 uniform float land_night_lift = 0.45;
+// G1: the material class a river vertex (vertex alpha 0.5) writes for the city grade; 0 = the old tag (also the bay).
+uniform float river_class = 0.0;
 varying vec3 v_world;
 varying vec3 v_nw;
 
@@ -61,7 +63,7 @@ void vertex() {
 }
 
 void fragment() {
-	ROUGHNESS = 0.0;
+	ROUGHNESS = COLOR.a < 0.9 ? river_class : 0.0;
 	float d = max(sea_y - v_world.y, 0.0);
 	vec3 V = normalize(CAMERA_POSITION_WORLD - v_world);
 	float path = min(d / max(abs(V.y), 0.12) + d, path_cap);

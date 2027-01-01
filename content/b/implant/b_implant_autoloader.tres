@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "AUTOLOADER"
+rarity = "uncommon"
+price_credits = 34
+text = "Autoloader: TURRETs and NODEs that fire from a sticker (not a pointer) deal 1 more. Build: FIRE."
+plus = "start with THORNS 1 (FIRE bonus)"
+spike = false
+build = "FIRE"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"add": {
+"lv": "fireAuto"
+},
+"if": {
+"c": "phase_is",
+"id": "play"
+},
+"op": "damage_mod",
+"src": "fire_card",
+"stage": "fire_out"
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 18
+carrier = "ONE_OPERATIVE"
+price_base = 18
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": ["IF_SCOPE"],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_autoloader"
+proto_id = "AUTOLOADER"

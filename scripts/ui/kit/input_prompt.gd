@@ -19,11 +19,11 @@ static func chip_text(action: StringName) -> String:
 	return Settings.hint(action).to_upper()
 
 
-## One chip for `action`: a plate with the glyph text inside; its label is `chip_label(chip)`.
-static func make_chip(action: StringName) -> PanelContainer:
+## CO2-b7: the chip's plate with a fixed `text` (a key the screen names by itself, "[O]"): the same bordered plate as
+## the HUD's, no action binding behind it.
+static func make_plate(text: String) -> PanelContainer:
 	var chip := PanelContainer.new()
 	chip.name = CHIP_NAME
-	chip.set_meta(META_ACTION, action)
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var box := StyleBoxFlat.new()
@@ -38,13 +38,20 @@ static func make_chip(action: StringName) -> PanelContainer:
 	chip.add_theme_stylebox_override(&"panel", box)
 	var l := Label.new()
 	l.name = "Glyph"
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override(&"font", Palette.mono())
 	l.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.CAPTION))
 	l.add_theme_color_override(&"font_color", Palette.TEXT_HI)
-	l.text = chip_text(action)
+	l.text = text
 	chip.add_child(l)
+	return chip
+
+
+## One chip for `action`: a plate with the glyph text inside; its label is `chip_label(chip)`.
+static func make_chip(action: StringName) -> PanelContainer:
+	var chip := make_plate(chip_text(action))
+	chip.set_meta(META_ACTION, action)
+	var l: Label = chip_label(chip)
 	chip.visible = l.text != ""
 	var refresh := func() -> void:
 		l.text = chip_text(action)

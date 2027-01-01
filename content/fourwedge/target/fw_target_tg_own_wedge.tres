@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FwTargetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_target_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+id = &"fw_target_tg_own_wedge"
+proto_id = "TG_OWN_WEDGE"
+text = "one of your wedges (every buff; FORTIFY, FIRE NOW, TRIAGE, HARDWIRE). Extra limits: only_on type; a mode card not on a wedge already of that type; TRIAGE not on the core or a full wedge; OVERDRAW needs more than CFG.overdraw health and not the core; FIRE NOW not on a just-taken wedge; HARDWIRE not twice"

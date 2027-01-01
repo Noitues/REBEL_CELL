@@ -9,6 +9,8 @@ extends Button
 
 const PINK := &"pink"
 const YELLOW := &"yellow"
+## A way to somewhere else, not the page's verb.
+const WHITE := &"white"
 ## Room round the body (px) so the die-cut never touches the button's edge.
 const ROOM := 2.0
 
@@ -16,6 +18,10 @@ var step: int = UiTheme.HEADING
 var fill: StringName = PINK
 var tilt_deg: float = -2.0
 var vinyl: VinylSticker
+## It hears only what is pressed on the sticker as drawn: the button is higher than that by its line of type.
+var as_drawn := false
+## The mouse is over the sticker.
+var _hovered: bool = false
 
 
 func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringName = PINK, p_tilt: float = -2.0) -> void:
@@ -25,8 +31,8 @@ func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringNam
 	tilt_deg = p_tilt
 	flat = true
 	clip_text = true
-	focus_mode = Control.FOCUS_ALL
-	add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # focus = the vinyl's rainbow sheen and curl, no brackets
+	focus_mode = Control.FOCUS_NONE
+	add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # A-219.2: no focus look (hover is the curl)
 	for key in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		add_theme_stylebox_override(key, StyleBoxEmpty.new())
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
@@ -34,17 +40,15 @@ func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringNam
 	vinyl = VinylSticker.new()
 	vinyl.name = "Vinyl"
 	vinyl.shape = VinylSticker.Shape.WORD
-	vinyl.fill = VinylSticker.Fill.YELLOW if p_fill == YELLOW else VinylSticker.Fill.PINK
+	vinyl.fill = {YELLOW: VinylSticker.Fill.YELLOW, WHITE: VinylSticker.Fill.WHITE}.get(p_fill, VinylSticker.Fill.PINK)
 	vinyl.font_step = p_step
 	vinyl.tilt_deg = p_tilt
 	vinyl.rotation_degrees = p_tilt
 	vinyl.text = shown_text()
 	vinyl.seed = absi(p_text.hash()) % 997
 	add_child(vinyl, false, Node.INTERNAL_MODE_FRONT)
-	mouse_entered.connect(_state)
-	mouse_exited.connect(_state)
-	focus_entered.connect(_state)
-	focus_exited.connect(_state)
+	mouse_entered.connect(_hover.bind(true))
+	mouse_exited.connect(_hover.bind(false))
 	_fit()
 	MotionSkip.register_passive(self)  # B3: the result stamp-down lands with any press that ends a motion
 
@@ -56,6 +60,11 @@ func _ready() -> void:
 	_fit.call_deferred()
 
 
+func _has_point(at: Vector2) -> bool:
+	var body := body_size() if as_drawn else size
+	return Rect2((size - body) * 0.5, body).has_point(at)
+
+
 ## A sticker that takes no input (CELL HOLDS on the report).
 func stamp_only() -> RaidSticker:
 	focus_mode = Control.FOCUS_NONE
@@ -65,7 +74,7 @@ func stamp_only() -> RaidSticker:
 
 ## The word as drawn (translated, as a Button shows it).
 func shown_text() -> String:
-	return (atr(text) if can_auto_translate() else text).to_upper()
+	return text.to_upper()
 
 
 ## The sticker's body size (the vinyl's, once built; an estimate before).
@@ -97,12 +106,18 @@ func _notification(what: int) -> void:
 		_place()
 
 
+## The mouse on (true) or off the sticker (A-219.2: hover is the only live state).
+func _hover(on: bool) -> void:
+	_hovered = on
+	_state()
+
+
 func _state() -> void:
 	if vinyl == null:
 		return
 	if disabled:
 		vinyl.set_state(VinylSticker.State.DISABLED)
-	elif is_hovered() or has_focus():
+	elif _hovered:
 		vinyl.set_state(VinylSticker.State.HOVER)
 	else:
 		vinyl.set_state(VinylSticker.State.REST)

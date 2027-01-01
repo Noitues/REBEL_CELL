@@ -1,0 +1,293 @@
+<title>REBEL_CELL Motion Rules</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=IBM+Plex+Sans+Condensed:wght@400;600&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Layout: one column of demo strips on asphalt, each a paper card with a replay button; questions sheet at the end. */
+:root{
+  --ink:#0e0d12; --asphalt:#17151d; --paper:#f3efe4; --paper-dim:#d9d3c3;
+  --acid:#d4ff00; --magenta:#ff3d9a; --cyan:#33e0ff; --solace:#3dff8b; --muted:#9a95a6;
+  --f-display:"Sedgwick Ave Display","Permanent Marker",cursive;
+  --f-body:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-mono:"Courier Prime","Courier New",monospace;
+  color-scheme:dark;
+}
+body{background:var(--asphalt);color:var(--paper);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,58px);line-height:1;margin:0;color:var(--acid);text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:400;font-size:28px;margin:0;color:var(--cyan)}
+p{margin:0;max-width:65ch}
+.lede{color:var(--paper-dim)}
+.tag{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 14px var(--f-body);letter-spacing:.04em;text-transform:uppercase;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:3px;padding:7px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--acid)}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pr{background:var(--paper);color:var(--ink);padding:12px 14px;border-radius:2px;transform:rotate(var(--r,0deg));box-shadow:4px 4px 0 #000}
+.pr b{font-family:var(--f-display);font-weight:400;font-size:20px;display:block;line-height:1.1;margin-bottom:4px}
+.pr span{font-size:14px}
+.demo{background:var(--ink);border:2px solid #2a2733;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.demo header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.demo h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px}
+.spec{font-family:var(--f-mono);font-size:13px;color:var(--paper-dim)}
+.stage{position:relative;height:190px;background:
+  radial-gradient(circle at 20% 30%,#ffffff10 0 1px,transparent 1.5px) 0 0/9px 9px,
+  radial-gradient(circle at 70% 60%,#ffffff0c 0 1px,transparent 1.5px) 0 0/13px 13px,#1d1b24;
+  border-radius:3px;overflow:hidden}
+.card{position:absolute;width:92px;height:124px;background:var(--paper);border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 #000;display:grid;place-items:center;color:var(--ink);font:700 15px var(--f-mono)}
+.wheel{position:absolute;width:120px;height:120px;border-radius:50%;border:6px solid var(--ink);background:conic-gradient(var(--solace) 0 25%,#2a2733 0 50%,var(--solace) 0 75%,#2a2733 0);box-shadow:0 0 0 3px var(--paper)}
+.wheel .hp{position:absolute;inset:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font:700 22px var(--f-mono);color:var(--paper)}
+.proj{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--acid);border:3px solid var(--paper);opacity:0}
+.bit{position:absolute;width:8px;height:5px;background:var(--paper)}
+.num{position:absolute;font:400 34px var(--f-display);color:var(--magenta);-webkit-text-stroke:2px var(--ink);opacity:0}
+.sticker{position:absolute;padding:6px 12px;background:var(--acid);color:var(--ink);font:400 26px var(--f-display);border:3px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 #000;opacity:0}
+.stamp{position:absolute;inset:0;display:grid;place-items:center;font:400 72px var(--f-display);color:var(--acid);-webkit-text-stroke:3px var(--ink);opacity:0;pointer-events:none}
+canvas.pen{position:absolute;inset:0;width:100%;height:100%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair .stage{height:150px}
+.pair .tag{margin-top:4px}
+.qs{display:flex;flex-direction:column;gap:12px}
+.q{background:var(--paper);color:var(--ink);padding:14px;border-radius:2px;box-shadow:4px 4px 0 #000;display:flex;flex-direction:column;gap:6px}
+.q b{font-size:17px}
+.q ol{margin:0;padding-left:22px}
+.q .def{font-family:var(--f-mono);font-size:13px}
+.answer{font-family:var(--f-mono);background:#000;color:var(--acid);padding:10px 12px;border-radius:3px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid #2a2733;padding:6px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+@media (max-width:520px){.pair{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div>
+    <span class="tag">Proposal · art lane · 2026-11-28</span>
+    <h1>How REBEL_CELL moves</h1>
+  </div>
+  <p class="lede">One set of defaults for every animation in the game, before we build options for each event. Replay the demos, set the energy level, then answer the seven questions at the bottom. Effects that break a default will be listed with a reason.</p>
+
+  <section class="principles" aria-label="Principles">
+    <div class="pr" style="--r:-1deg"><b>Information first</b><span>Every motion says what happened, to whom, how much. The result is final at once; motion replays it and never blocks a decision.</span></div>
+    <div class="pr" style="--r:.8deg"><b>Zine physics</b><span>Stickers slap and peel, grease pen draws on, spray bursts and drips, stamps thunk, paper tears. Corp and net things move like holo and wireframe.</span></div>
+    <div class="pr" style="--r:-.5deg"><b>Snap, don't float</b><span>Short wind-up, hard impact, quick settle. Fast ease-out on arrival, ease-in on exit.</span></div>
+    <div class="pr" style="--r:1.2deg"><b>Weight by importance</b><span>Four tiers. Bigger tiers get more stop, shake and debris, and happen less often. One focal point at a time.</span></div>
+    <div class="pr" style="--r:-1.1deg"><b>Colour says who</b><span>The cell is acid, the enemy its corp colour, damage magenta. No new red except beacons.</span></div>
+    <div class="pr" style="--r:.6deg"><b>Never slow play</b><span>Fits today's budgets: a SEND IT step 0.25–0.6 s, a turn 3.0 s, a raid tick 0.5 s. Any press completes the motion.</span></div>
+    <div class="pr" style="--r:-.7deg"><b>Seeded variety</b><span>Spray shape, debris and tilt vary by event, so repeats never look pasted and replays always match.</span></div>
+    <div class="pr" style="--r:.9deg"><b>Two spaces</b><span>Paper space (cards, wheels, notebooks) uses zine media. The 3D city uses lit sparks, smoke and decals, with grease-pen marks laid on top.</span></div>
+  </section>
+
+  <div class="demo">
+    <header><h2>Energy level</h2><span class="spec">scales hit-stop, shake and debris in every demo</span></header>
+    <div class="bar" role="group" aria-label="Energy level">
+      <button id="e-low" data-e="0.5">A Restrained</button>
+      <button id="e-mid" data-e="1" aria-pressed="true">B Punchy, readable</button>
+      <button id="e-high" data-e="1.7">C Full arcade</button>
+    </div>
+  </div>
+
+  <div class="demo" id="d-whisper">
+    <header><h3>1 · Whisper</h3><span class="spec">hover, focus · 80–150 ms · no stop, no shake</span></header>
+    <div class="stage"><div class="card" style="left:calc(50% - 46px);top:36px">SLASH</div></div>
+    <div class="bar"><button id="b-whisper">Replay</button><span class="tag">a card lifts 12 px and straightens</span></div>
+  </div>
+
+  <div class="demo" id="d-beat">
+    <header><h3>2 · Beat</h3><span class="spec">card play, place, gain · 180–300 ms · back-out landing</span></header>
+    <div class="stage"><div class="sticker" style="left:calc(50% - 70px);top:70px">+2 RAM</div></div>
+    <div class="bar"><button id="b-beat">Replay</button><span class="tag">a sticker slaps down with a small overshoot</span></div>
+  </div>
+
+  <div class="demo" id="d-punch">
+    <header><h3>3 · Punch</h3><span class="spec">hit, break, kill · wind-up 80 ms · hit-stop 60 ms · shake 6 px · 30 bits</span></header>
+    <div class="stage"><div class="wheel" style="right:14%;top:35px"><div class="hp">14</div></div><div class="proj"></div><div class="num">−6</div></div>
+    <div class="bar"><button id="b-punch">Replay</button><span class="tag">the hit freezes for a beat, the wheel shakes, paper bits fly</span></div>
+  </div>
+
+  <div class="demo" id="d-moment">
+    <header><h3>4 · Moment</h3><span class="spec">win, loss, HQ breached · ~900 ms · stop 120 ms · shake 12 px · screen-wide once</span></header>
+    <div class="stage"><div class="wheel" style="left:calc(50% - 60px);top:35px"><div class="hp">0</div></div><div class="stamp">TAKEN</div></div>
+    <div class="bar"><button id="b-moment">Replay</button><span class="tag">the stamp thunks over the whole stage</span></div>
+  </div>
+
+  <div class="demo">
+    <header><h2>Hand-drawn frames</h2><span class="spec">the same grease-pen stroke</span></header>
+    <div class="pair">
+      <div><div class="stage"><canvas class="pen" id="pen-twos"></canvas></div><span class="tag">A · on twos: 12 drawn frames/s with line boil</span></div>
+      <div><div class="stage"><canvas class="pen" id="pen-smooth"></canvas></div><span class="tag">B · smooth: full frame rate, no boil</span></div>
+    </div>
+    <div class="bar"><button id="b-pen">Replay both</button></div>
+  </div>
+
+  <div class="demo">
+    <header><h2>Tier defaults</h2></header>
+    <div class="tw"><table>
+      <thead><tr><th>Tier</th><th>Used for</th><th>Time</th><th>Hit-stop</th><th>Shake</th><th>Debris</th><th>Screen-wide</th></tr></thead>
+      <tbody>
+        <tr><td>Whisper</td><td>hover, focus, small feedback</td><td>80–150 ms</td><td>none</td><td>none</td><td>none</td><td>never</td></tr>
+        <tr><td>Beat</td><td>card play, place, select, gain</td><td>180–300 ms</td><td>none</td><td>0–2 px</td><td>≤ 12</td><td>never</td></tr>
+        <tr><td>Punch</td><td>hits, breaks, kills, breaches</td><td>80 + impact + 150 ms</td><td>50–80 ms</td><td>4–8 px</td><td>20–40</td><td>local flash only</td></tr>
+        <tr><td>Moment</td><td>win, loss, boss phase, HQ breached</td><td>600–1200 ms</td><td>≤ 120 ms</td><td>10–14 px</td><td>big burst</td><td>once per screen</td></tr>
+      </tbody>
+    </table></div>
+    <p class="spec">Easing: arrive with a fast ease-out; stickers land with a back-out overshoot; leave with ease-in; dice, chains and paper flutter use a short spring; corp holo is linear with stepped glitch frames.</p>
+  </div>
+
+  <section class="qs" aria-label="Questions">
+    <h2>Seven questions</h2>
+    <div class="q"><b>1. Overall energy.</b> How hard should impacts hit, across combat and raids? Use the energy buttons above.
+      <ol type="A"><li>Restrained: small shakes, few bits, calm.</li><li>Punchy but readable: clear impacts, numbers never hidden.</li><li>Full arcade: big shakes, lots of debris.</li></ol>
+      <span class="def">Default B: impacts feel strong while the hit numbers stay easy to read.</span></div>
+    <div class="q"><b>2. Hand-drawn frames.</b> Should drawn things (grease pen, ink, spray, sticker outlines) move at 12 frames a second with a slight boil, while the wheels, camera and 3D city stay smooth?
+      <ol type="A"><li>Yes, drawn things on twos.</li><li>No, everything smooth.</li></ol>
+      <span class="def">Default A: it is what makes the zine look move like a zine.</span></div>
+    <div class="q"><b>3. Hit-stop.</b> On a hit, the game freezes for a split second at the moment of impact (Punch demo).
+      <ol type="A"><li>50–80 ms on Punch, up to 120 ms on Moment.</li><li>No freezes.</li><li>Longer freezes, 120 ms on every hit.</li></ol>
+      <span class="def">Default A: you feel the hit without the turn getting longer.</span></div>
+    <div class="q"><b>4. What breaks off.</b> When something is hit or destroyed, what flies off it?
+      <ol type="A"><li>The cell's things shed paper, ink and spray; corp and net things shed holo shards and glitch pixels.</li><li>Paper, ink and spray for everything.</li></ol>
+      <span class="def">Default A: you can tell whose thing broke from the debris alone.</span></div>
+    <div class="q"><b>5. Screen-wide effects.</b> Full-screen flashes, stamps and big shakes.
+      <ol type="A"><li>Only for Moments: win, loss, boss phase, HQ breached.</li><li>Also for big hits and kills.</li></ol>
+      <span class="def">Default A: they stay special and never cover numbers mid-turn.</span></div>
+    <div class="q"><b>6. Repeats.</b> The same event happening twice.
+      <ol type="A"><li>Seeded variation: different spray shape, tilt and bits each time, identical on replay.</li><li>Exactly the same every time.</li></ol>
+      <span class="def">Default A: repeats look hand-made, not copy-pasted.</span></div>
+    <div class="q"><b>7. Raid effects in the city.</b> Shots, hits and breaches on the 3D city during a raid.
+      <ol type="A"><li>Lit like the city (sparks, smoke, scorch decals), with grease-pen paths and stamps on top as the player's marks.</li><li>Zine-painted effects in the world too (drawn sparks, painted smoke).</li></ol>
+      <span class="def">Default A: it keeps one real city, with the zine as your annotations.</span></div>
+    <p>If you don't answer, I take the defaults on 2026-11-30 and start building options from them.</p>
+    <div class="answer">Answer like: 1B 2A 3A 4A 5A 6A 7A · or 3: free text</div>
+  </section>
+</div>
+
+<script>
+(function(){
+  let E = 1;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // seeded rng so the demo replays identically (principle 7)
+  function rng(seed){ let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function shake(el, px, ms){
+    if (reduce || px <= 0) return;
+    const r = rng(7), frames = [];
+    const n = 8;
+    for (let i = 0; i <= n; i++){ const k = 1 - i / n; frames.push({transform:`translate(${((r()*2-1)*px*k).toFixed(1)}px,${((r()*2-1)*px*k).toFixed(1)}px)`}); }
+    frames[n] = {transform:'translate(0,0)'};
+    el.animate(frames, {duration: ms, easing: 'linear'});
+  }
+  function bits(stage, x, y, count, seed, color){
+    const r = rng(seed);
+    for (let i = 0; i < count; i++){
+      const b = document.createElement('div'); b.className = 'bit';
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+      b.style.background = i % 3 === 0 ? color : (i % 3 === 1 ? 'var(--paper)' : 'var(--ink)');
+      if (i % 3 === 2) b.style.outline = '1px solid var(--paper)';
+      stage.appendChild(b);
+      const a = r() * Math.PI * 2, d = 40 + r() * 90, rot = (r() * 720 - 360) | 0;
+      b.animate([{transform:'translate(0,0) rotate(0)', opacity:1},
+                 {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d + 30}px) rotate(${rot}deg)`, opacity:0}],
+                {duration: 420 + r()*260, easing:'cubic-bezier(.15,.7,.3,1)', fill:'forwards'}).onfinish = () => b.remove();
+    }
+  }
+  // energy toggle
+  document.querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => {
+    E = parseFloat(b.dataset.e);
+    document.querySelectorAll('[data-e]').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+  }));
+  // 1 whisper
+  async function whisper(){
+    const c = document.querySelector('#d-whisper .card');
+    c.animate([{transform:'translateY(0) rotate(-4deg)'},{transform:'translateY(-12px) rotate(0)'}], {duration:120, easing:'cubic-bezier(.2,.9,.3,1)', fill:'forwards'});
+    await sleep(900);
+    c.animate([{transform:'translateY(-12px) rotate(0)'},{transform:'translateY(0) rotate(-4deg)'}], {duration:110, easing:'ease-in', fill:'forwards'});
+  }
+  // 2 beat
+  function beat(){
+    const s = document.querySelector('#d-beat .sticker');
+    s.animate([{opacity:0, transform:'scale(1.6) rotate(-14deg)'},{opacity:1, transform:'scale(.94) rotate(3deg)', offset:.7},{opacity:1, transform:'scale(1) rotate(-2deg)'}],
+              {duration:240, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
+    setTimeout(() => shake(s.parentElement, 2*E, 120), 170);
+  }
+  // 3 punch
+  async function punch(){
+    const st = document.querySelector('#d-punch .stage'), p = st.querySelector('.proj'), w = st.querySelector('.wheel'), hp = w.querySelector('.hp'), num = st.querySelector('.num');
+    hp.textContent = '14';
+    const W = st.clientWidth, wx = w.offsetLeft + 47, wy = w.offsetTop + 47;
+    // wind-up
+    const fly = p.animate([{opacity:1, transform:`translate(30px,80px) scale(.6)`},{opacity:1, transform:`translate(18px,88px) scale(.8)`, offset:.3},{opacity:1, transform:`translate(${wx}px,${wy}px) scale(1.2)`}],
+      {duration:80 + 220, easing:'cubic-bezier(.6,0,.9,.6)', fill:'forwards'});
+    await fly.finished;
+    // hit-stop: hold the frame
+    const stop = Math.round(60 * E);
+    w.style.filter = 'brightness(2.2)';
+    await sleep(reduce ? 0 : stop);
+    w.style.filter = '';
+    p.animate([{opacity:1},{opacity:0}], {duration:60, fill:'forwards'});
+    shake(w, 6*E, 150);
+    bits(st, wx + 10, wy + 10, Math.round(30*E), 3, 'var(--acid)');
+    hp.textContent = '8';
+    num.style.left = (wx - 10) + 'px'; num.style.top = (wy - 60) + 'px';
+    num.animate([{opacity:0, transform:'scale(1.8)'},{opacity:1, transform:'scale(1)', offset:.25},{opacity:1, transform:'translateY(-14px)', offset:.8},{opacity:0, transform:'translateY(-20px)'}],
+                {duration:900, easing:'cubic-bezier(.2,.9,.3,1)', fill:'forwards'});
+  }
+  // 4 moment
+  async function moment(){
+    const st = document.querySelector('#d-moment .stage'), s = st.querySelector('.stamp'), w = st.querySelector('.wheel');
+    w.animate([{transform:'scale(1)'},{transform:'scale(.92)'}], {duration:120, easing:'ease-in', fill:'forwards'});
+    await sleep(120);
+    s.animate([{opacity:0, transform:'scale(2.4) rotate(-12deg)'},{opacity:1, transform:'scale(.95) rotate(-6deg)', offset:.6},{opacity:1, transform:'scale(1) rotate(-7deg)'}],
+              {duration:300, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'forwards'});
+    await sleep(180);
+    st.style.filter = 'brightness(1.8)';
+    await sleep(reduce ? 0 : Math.round(120 * Math.min(E, 1.2)));
+    st.style.filter = '';
+    shake(st, 12*E, 320);
+    bits(st, st.clientWidth/2, 95, Math.round(60*E), 11, 'var(--acid)');
+    w.animate([{transform:'scale(.92)', opacity:1},{transform:'scale(.8) rotate(25deg)', opacity:.15}], {duration:500, delay:150, easing:'ease-in', fill:'forwards'});
+    await sleep(1400);
+    s.animate([{opacity:1},{opacity:0}], {duration:200, fill:'forwards'});
+    w.animate([{opacity:.15},{opacity:1, transform:'scale(1)'}], {duration:200, fill:'forwards'});
+  }
+  // grease pen: same stroke, twos vs smooth
+  function penPath(t){ const x = 20 + t * 300, y = 75 + Math.sin(t * 9) * 26 * (1 - t*0.4); return [x, y]; }
+  function drawPen(canvas, mode){
+    const dpr = window.devicePixelRatio || 1, cw = canvas.clientWidth, ch = canvas.clientHeight;
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    const g = canvas.getContext('2d'); g.scale(dpr, dpr);
+    const sx = cw / 340, dur = 900; let start = null, lastStep = -1;
+    function frame(now){
+      if (start === null) start = now;
+      let t = Math.min((now - start) / dur, 1);
+      if (mode === 'twos'){
+        const step = Math.floor((now - start) / (1000/12));
+        if (step === lastStep && t < 1){ requestAnimationFrame(frame); return; }
+        lastStep = step; t = Math.min(step * (1000/12) / dur, 1);
+      }
+      g.clearRect(0, 0, cw, ch);
+      const boil = mode === 'twos' ? rng(lastStep + 1) : () => .5;
+      g.strokeStyle = '#33e0ff'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      for (let i = 0; i <= 60 * t; i++){
+        const [x, y] = penPath(i / 60);
+        const j = mode === 'twos' ? (boil() - .5) * 2.4 : 0;
+        if (i === 0) g.moveTo(x*sx + j, y + j); else g.lineTo(x*sx + j, y + j);
+      }
+      g.stroke();
+      if (t < 1 || (mode === 'twos' && now - start < dur + 1600)) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function pen(){ drawPen(document.getElementById('pen-twos'), 'twos'); drawPen(document.getElementById('pen-smooth'), 'smooth'); }
+  document.getElementById('b-whisper').onclick = whisper;
+  document.getElementById('b-beat').onclick = beat;
+  document.getElementById('b-punch').onclick = punch;
+  document.getElementById('b-moment').onclick = moment;
+  document.getElementById('b-pen').onclick = pen;
+  // rest state: sticker shown, pen drawn, so the first frame reads
+  document.querySelector('#d-beat .sticker').style.opacity = 1;
+  document.querySelector('#d-beat .sticker').style.transform = 'rotate(-2deg)';
+  pen();
+})();
+</script>

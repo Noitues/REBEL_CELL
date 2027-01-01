@@ -1,0 +1,4 @@
+# Group "rooms": room to room in a netrun
+Read `HELPER.md` first. Edges C1 (room choice to fight, elite, server rack), C3 (to the Mainframe shop), C5 (to rest and workshop), C6 (any room back to the street), D2 (reward to the next room choice). Seen about 150 times in a campaign: the most seen edges of the game, and hard cuts today.
+The idea to test: the street is one place; a room is a building on it; we go to its door and in, and come back out one block further. An elite must feel different before the first card is dealt. Loading hides in the door. Budgets in `../FLOW.md` are the ceiling, not the aim.
+Files: `scripts/ui/netrun_scene.gd`, `street_route_*`, `street_room_kit.gd`, `entry_cover.gd`, `combat_scene.gd` (its opening only). The group "runend" also works in `netrun_scene.gd` (`_show_end` and what follows): keep to your functions and commit small. C2, C4, C7 and D1 are good: join them, do not change them.

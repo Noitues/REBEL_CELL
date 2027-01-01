@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "EMP Drone"
+color = "#7be0ff"
+hp_lever = "HPE"
+hp_value = 8
+spd = 1
+br = 1
+smash = 0
+armor = 0
+air = true
+flank = false
+fast = false
+wreck = false
+rng = "emp"
+shield = ""
+shield_lever = ""
+shield_value = 0
+stealth = 0
+slow_n = 0
+swarm = 0
+text = "Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams."
+tell = "EMP Drones suppress your TECH operators first (their shots and jams are lost); a DECOY in their reach takes the fire instead."
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_air"
+}, {
+"n": 1,
+"op": "rule_mod",
+"rule": "r_unit_ranged",
+"tag": "emp"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unit_e"
+proto_id = "E"

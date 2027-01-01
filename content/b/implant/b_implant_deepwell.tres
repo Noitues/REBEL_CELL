@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEEP WELL"
+rarity = "common"
+price_credits = 26
+text = "Deep well: when you skip a sticker reward, your next fight starts with +2 energy (ENERGY)."
+plus = "+1 energy on the first turn (ENERGY bonus)"
+spike = false
+build = "ENERGY"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"on": "reward.skip",
+"op": "trigger",
+"then": [{
+"field": "energy_turn1",
+"n": {
+"lv": "trigSkipEn"
+},
+"op": "start_mod"
+}]
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = "ON_REWARD"
+text_old = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_REWARD",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_deepwell"
+proto_id = "DEEPWELL"

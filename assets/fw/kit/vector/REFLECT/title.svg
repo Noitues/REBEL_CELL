@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="0 0 288 288"><defs><filter id="f14_sp0" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="b"/>
+ <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.0 0 0 0 .56" result="bm"/>
+ <feComposite in="SourceGraphic" in2="bm" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="pv"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="11" result="g"/>
+ <feDisplacementMap in="pv" in2="g" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+ <feGaussianBlur in="rough" stdDeviation=".45" result="soft"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="dil"/>
+ <feGaussianBlur in="dil" stdDeviation="3.5" result="halo"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="21" result="sp"/>
+ <feColorMatrix in="sp" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 13 -8.3" result="dots"/>
+ <feComposite in="dots" in2="halo" operator="in" result="spk"/>
+ <feColorMatrix in="spk" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .42 0" result="spk2"/>
+ <feMerge><feMergeNode in="spk2"/><feMergeNode in="soft"/></feMerge></filter><filter id="f14_sp1" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="10" result="b"/>
+ <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.0 0 0 0 .56" result="bm"/>
+ <feComposite in="SourceGraphic" in2="bm" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="pv"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="12" result="g"/>
+ <feDisplacementMap in="pv" in2="g" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+ <feGaussianBlur in="rough" stdDeviation=".45" result="soft"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="dil"/>
+ <feGaussianBlur in="dil" stdDeviation="3.5" result="halo"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="22" result="sp"/>
+ <feColorMatrix in="sp" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 13 -8.3" result="dots"/>
+ <feComposite in="dots" in2="halo" operator="in" result="spk"/>
+ <feColorMatrix in="spk" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .42 0" result="spk2"/>
+ <feMerge><feMergeNode in="spk2"/><feMergeNode in="soft"/></feMerge></filter><filter id="f14_sp2" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="17" result="b"/>
+ <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.0 0 0 0 .56" result="bm"/>
+ <feComposite in="SourceGraphic" in2="bm" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="pv"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="13" result="g"/>
+ <feDisplacementMap in="pv" in2="g" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+ <feGaussianBlur in="rough" stdDeviation=".45" result="soft"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="dil"/>
+ <feGaussianBlur in="dil" stdDeviation="3.5" result="halo"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="23" result="sp"/>
+ <feColorMatrix in="sp" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 13 -8.3" result="dots"/>
+ <feComposite in="dots" in2="halo" operator="in" result="spk"/>
+ <feColorMatrix in="spk" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .42 0" result="spk2"/>
+ <feMerge><feMergeNode in="spk2"/><feMergeNode in="soft"/></feMerge></filter><filter id="f12_wax" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".55 1.4" numOctaves="2" seed="17" result="n"/>
+  <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 4.25" result="m"/>
+  <feComposite in="SourceGraphic" in2="m" operator="in" result="c"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="5" result="d"/>
+  <feDisplacementMap in="c" in2="d" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="f9_sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/><feOffset dx="2" dy="5"/></filter></defs><g><g transform="translate(144.0,144.0) scale(0.62)"><g><clipPath id="zcq24"/><g clip-path="url(#zcq24)"><g fill="#5d6370"/></g></g><g><g filter="url(#f9_sh)" opacity=".7"/><clipPath id="c9q25"/><g clip-path="url(#c9q25)"/><g transform="translate(-84.0,-0.0) rotate(0) scale(1.152,1.152)"/></g><g><g filter="url(#f9_sh)" opacity=".7"/><clipPath id="c9q26"/><g clip-path="url(#c9q26)"/><g transform="translate(84.0,0.0) rotate(0) scale(1.184,1.184)"/></g><g><g filter="url(#f9_sh)" opacity=".7"/><clipPath id="c9q27"/><g clip-path="url(#c9q27)"/><g transform="translate(0.0,75.3) rotate(0) scale(1.2480000000000002,1.2480000000000002)"/></g><g><g filter="url(#f9_sh)" opacity=".7"/><clipPath id="c9q28"/><g clip-path="url(#c9q28)"/><g transform="translate(-43.0,-47.0) rotate(-45) scale(1.2160000000000002,1.2160000000000002)"/></g><g><g transform="rotate(-28.0)"><g filter="url(#f9_sh)" opacity=".8"><text x="0" y="17.6" text-anchor="middle" font-family="&quot;Bungee&quot;,&quot;Impact&quot;,sans-serif" font-size="48.9" fill="#000" stroke="#000" stroke-width="29.4" stroke-linejoin="round" paint-order="stroke">REFLECT</text></g><text x="0" y="17.6" text-anchor="middle" font-family="&quot;Bungee&quot;,&quot;Impact&quot;,sans-serif" font-size="48.9" fill="#f3f1ea" stroke="#f3f1ea" stroke-width="29.4" stroke-linejoin="round" paint-order="stroke">REFLECT</text><text x="0" y="17.6" text-anchor="middle" font-family="&quot;Bungee&quot;,&quot;Impact&quot;,sans-serif" font-size="48.9" fill="#14161c" stroke="#14161c" stroke-width="14.7" stroke-linejoin="round" paint-order="stroke">REFLECT</text><g transform="translate(2.4,3.4)"><text x="0" y="17.6" text-anchor="middle" font-family="&quot;Bungee&quot;,&quot;Impact&quot;,sans-serif" font-size="48.9" fill="#14161c">REFLECT</text></g><text x="0" y="17.6" text-anchor="middle" font-family="&quot;Bungee&quot;,&quot;Impact&quot;,sans-serif" font-size="48.9" fill="#e9f2ff">REFLECT</text><clipPath id="tgq29"><rect x="-489.2" y="-58.7" width="978.4" height="30.3"/></clipPath><g opacity=".55" style="mix-blend-mode:screen" clip-path="url(#tgq29)"><text x="0" y="17.6" text-anchor="middle" font-family="&quot;Bungee&quot;,&quot;Impact&quot;,sans-serif" font-size="48.9" fill="#fff">REFLECT</text></g></g></g><g><g filter="url(#f14_sp2)"><g transform="translate(-128.0,2.0) scale(0.720) rotate(0)"/></g></g><g><g filter="url(#f14_sp0)"><g transform="translate(128.0,4.0) scale(0.720)"/></g></g><g><g filter="url(#f14_sp1)"><g transform="translate(0.0,128.0) scale(0.720) rotate(0)"/></g></g><g><g filter="url(#f14_sp0)"><g transform="translate(2.0,-122.0) scale(0.660) rotate(0)"><g transform="translate(8,8) scale(.86)"/><g transform="translate(-26,-26) scale(0.46)"/><g transform="translate(8,8) scale(.86)"/><g transform="translate(-26,-26) scale(0.46)"/></g></g></g><g><g transform="translate(166.0,-166.0) scale(0.92) rotate(-6)"><g filter="url(#f9_sh)" opacity=".7"/></g></g><g><g transform="translate(-158.0,-160.0) rotate(-6.4) scale(0.82)"><g filter="url(#f9_sh)"/><g filter="url(#f12_wax)"/></g></g></g></g></svg>

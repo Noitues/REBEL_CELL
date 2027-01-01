@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "QUICK DRAW"
+text = "One more action on tick 1."
+class_id = ""
+ops = {
+"base": [{
+"field": "t1extra",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "NEUTRAL"
+grower_tier = "MAJOR"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_quick"
+proto_id = "QUICK"

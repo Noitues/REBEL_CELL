@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "NEURAL CACHE"
+rarity = "uncommon"
+price_credits = 34
+text = "Neural cache: hand size +1. Build: DRAW."
+plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
+spike = false
+build = "DRAW"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"field": "hand",
+"n": {
+"lv": "drawNeural"
+},
+"op": "start_mod"
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 20
+carrier = "ONE_OPERATIVE"
+price_base = 20
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_neural"
+proto_id = "NEURAL"

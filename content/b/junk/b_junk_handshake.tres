@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HANDSHAKE"
+cost = 1
+text = "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other sticker this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played."
+why = "HANDSHAKE: play it (1 energy, no effect) before any other payload this turn."
+lever_burn_hp = ""
+levers = "junkHand"
+playable_junk = true
+exhaust_rank = 2
+removed_1130 = false
+removed_note = ""
+ops = {
+"base": [{
+"except_tag": "answer",
+"op": "play_lock"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("EXHAUST", "JUNK")
+card_target = "NONE"
+lifetime = "FIGHT"
+origin = "CORP"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "PREVENT"
+}
+id = &"b_junk_handshake"
+proto_id = "HANDSHAKE"

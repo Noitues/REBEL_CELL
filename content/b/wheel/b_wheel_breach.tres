@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BREACHER [counters: BLOCK]"
+layout = "TURRET:4,NODE:3,FIREWALL:1,ICE:1,RELAY:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 1,
+"ICE": 1,
+"NODE": 3,
+"RELAY": 1,
+"TURRET": 4
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = ""
+wall_param = 0
+seal_rule = "hit"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("BLOCK")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "BLOCK"
+how = ""
+how_to_beat = [{
+"answers": ["DISARM", "SCRAMBLE", "BLACKOUT"],
+"build": "BLOCK",
+"weak": "Wins slowly; a BREACHER ignores the blocks."
+}]
+wst = PackedStringArray()
+rule = "BREACH (standing): while a corp TURRET stands that is not scrambled or disarmed, GUARD and BULWARK do nothing against any corp hit. HEATSINK, BLACKOUT, shields and COUNTERMEASURE still work. Kill the TURRETs (extra integrity, marked), SCRAMBLE or DISARM them."
+cnt = {
+"k": "breach",
+"type": "TURRET",
+"x": 2
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_breach"
+proto_id = "breach"

@@ -182,7 +182,20 @@ func _resize_view() -> void:
 ## so a 1080p window draws the 3D at 1920 x 1080, not 1280 x 720 scaled up).
 func render_px() -> Vector2i:
 	var st := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
-	return Vector2i((size * maxf(st, 1.0)).round()).max(Vector2i(2, 2))
+	return Vector2i((size * maxf(st, 1.0) * _render_share).round()).max(Vector2i(2, 2))
+
+
+## The share of its full size the city is drawn at (a sleeping street gives most of its picture memory back).
+var _render_share := 1.0
+
+
+## Draws the city at `share` of its size from now on.
+func set_render_share(share: float) -> void:
+	if is_equal_approx(share, _render_share):
+		return
+	_render_share = share
+	if view != null:
+		_resize_view()
 
 
 func _instant() -> bool:
@@ -237,9 +250,7 @@ func _mount_rooms() -> void:
 		mi.name = "Room_%s" % id
 		mi.mesh = mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shaders/city/route_room.gdshader")
-		mat.set_shader_parameter(&"energy", float(cfg.rooms["energy_idle"]))
+		var mat := RoomMaterial.make(kind, is_elite, data.corp_id)
 		var layer_i := int(room["layer"])
 		# G is the node's 1-based place in the run graph's order (layer, index): one value per room, so a check can box a room
 		# by G alone (the layer is in B).
@@ -430,6 +441,10 @@ func _build_atmosphere() -> void:
 	fm.set_shader_parameter(&"front_sym", float(atm["front_sym"]))
 	# One fog density on both framings (art-pass 2026-10-22: the OVERVIEW / DECISION pair was equal).
 	fm.set_shader_parameter(&"density_mul", float(atm["density"]))
+	# The night air's one colour (blue-black, as the raid board and the city view have it; the city's own fog leans violet).
+	var air: Array = atm["air"]
+	for tint: StringName in [&"scatter", &"tint_c"]:
+		fm.set_shader_parameter(tint, Vector3(float(air[0]), float(air[1]), float(air[2])))
 	fm.set_shader_parameter(&"haze_mul", float(atm["haze_mul"]))
 	# The street's value-band solve (12.1, both seeds' OVERVIEW) with the dressing on: the exposure of this view.
 	view.set_aaa_exposure(float(atm["exposure"]))
@@ -467,6 +482,48 @@ func _build_dressing() -> void:
 
 
 # --- Camera -----------------------------------------------------------------------------------
+
+## Houses nearer to the camera than `depth` (BU) are not drawn (0 = all are): those before a room's window give way. The street stays.
+func set_near_cut(depth: float) -> void:
+	view.building_material().set_shader_parameter(&"near_cut", depth)
+	for m in _house_part_mats():
+		m.set_shader_parameter(&"near_cut", depth)
+
+
+## Nothing of a house (a neighbour's corner strip, a pipe) stands inside room `id` while the camera goes there ("" = off).
+func keep_clear(id: String) -> void:
+	var on := _room_slot.has(id)
+	for m in _house_part_mats():
+		m.set_shader_parameter(&"clear_box", _win_boxes[_room_slot[id]] if on else Vector4())
+		m.set_shader_parameter(&"clear_z", _win_zs[_room_slot[id]] if on else Vector2())
+
+
+var _part_mats: Array[ShaderMaterial] = []
+
+
+## The materials of the strips, pipes and props that hang on the street's houses (found once the frontage stands).
+func _house_part_mats() -> Array[ShaderMaterial]:
+	if _part_mats.is_empty() and frontage != null and frontage.root != null:
+		var seen := {}
+		for n: Node in frontage.root.find_children("*", "GeometryInstance3D", true, false):
+			var found: Array[Material] = [(n as GeometryInstance3D).material_override]
+			var mesh: Mesh = (n as MeshInstance3D).mesh if n is MeshInstance3D else ((n as MultiMeshInstance3D).multimesh.mesh if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null else null)
+			if mesh != null:
+				for i in mesh.get_surface_count():
+					found.append(mesh.surface_get_material(i))
+			if n is MeshInstance3D:
+				for i in (n as MeshInstance3D).get_surface_override_material_count():
+					found.append((n as MeshInstance3D).get_surface_override_material(i))
+			for m in found:
+				var sm := m as ShaderMaterial
+				if sm != null and sm.shader != null and sm.shader.resource_path == HOUSE_PART_SHADER and not seen.has(sm):
+					seen[sm] = true
+					_part_mats.append(sm)
+	return _part_mats
+
+
+const HOUSE_PART_SHADER := "res://shaders/street_r2/street_r2_surface.gdshader"
+
 
 func _apply_pose() -> void:
 	# NA-25: the dive starts on the HQ page pose, farther than FAR (3833 BU): the far plane follows the camera.
@@ -578,7 +635,7 @@ func set_id_pass(on: bool) -> void:
 
 ## The depth pass of PIPELINE_SPEC 12.0 on or off: a full-screen quad writing the linear camera depth in BU x 100 as 16 bits (R =
 ## high byte, G = low byte). Use it between `set_id_pass(true)` and `set_id_pass(false)` (the id pass hides the fog and the dressing),
-## a few frames before reading `view.get_texture()`; `tools/city/png16.gd` packs the result into `depth.png`.
+## a few frames before reading `view.get_texture()`; `scripts/city3d/png16.gd` packs the result into `depth.png`.
 func set_depth_pass(on: bool) -> void:
 	if on == (_depth_quad != null):
 		return
@@ -656,9 +713,75 @@ func set_room_energy(id: String, energy: float) -> void:
 		m.set_shader_parameter(&"energy", energy)
 
 
+## Room `id` stands in the light of a walked room (lime) by `k` (0 = its kind's own light, 1 = lime).
+func set_room_walked(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"walked_k", k)
+
+
+## The door of fight room `id` stands open by `k` (0 = shut, 1 = both leaves in the wall, the store behind in the light).
+func set_room_door(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null and String(data.rooms()[id]["kind"]) == RoomMaterial.FIGHT_KIND:
+		m.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
+
+
+## Room `id` gives up `k` of its colour (a fight's papers and ring carry the colour then).
+func set_room_drain(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"drain", k)
+
+
+## How far the door of room `id` stands open (0..1).
+func room_door_of(id: String) -> float:
+	var m: ShaderMaterial = _room_mats.get(id)
+	var at: Variant = m.get_shader_parameter(&"door_open") if m != null else null
+	return float(at) / float(StreetRouteConfigData.shipped().rooms["door_gap"]) if at != null else 0.0
+
+
+## How far room `id` stands in the walked rooms' light (0..1).
+func room_walked_of(id: String) -> float:
+	var m: ShaderMaterial = _room_mats.get(id)
+	return float(m.get_shader_parameter(&"walked_k")) if m != null and m.get_shader_parameter(&"walked_k") != null else 0.0
+
+
+## The share of room `id`'s props still drawn (1 = all): a camera going in takes them out of its way at the end.
+func set_room_props(id: String, k: float) -> void:
+	var m: ShaderMaterial = _room_mats.get(id)
+	if m != null:
+		m.set_shader_parameter(&"props_k", k)
+
+
+static func _light_color(rgb: Array) -> Color:
+	return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+
+
 ## The room mesh of node `id` (null when it could not be drawn).
 func room_mesh(id: String) -> MeshInstance3D:
 	return _rooms.get(id)
+
+
+## Room `id` without its props and details (`bare`), or whole again.
+func set_room_bare(id: String, bare: bool) -> void:
+	var m: MeshInstance3D = _rooms.get(id)
+	if m == null:
+		return
+	if not bare:
+		m.mesh = _whole.get(id, m.mesh)
+		return
+	_whole[id] = m.mesh
+	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms
+	var room: Dictionary = data.rooms()[id]
+	var kind := String(room["kind"])
+	var elite := false
+	for n: Dictionary in data.run_graph["nodes"]:
+		elite = elite or String(n["id"]) == id and bool(n["elite"])
+	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true, true)
+
+
+var _whole: Dictionary = {}  # node id -> the mesh with everything in it, while the room is bare
 
 
 ## The node ids that have a drawn room.
@@ -695,6 +818,11 @@ func room_corners_px(id: String, at: NetrunPose = null) -> PackedVector2Array:
 			return PackedVector2Array()
 		out.append(s)
 	return out
+
+
+## The line round room `id`'s opening in screen px, closed by its first point (empty when one is behind the camera).
+func room_outline_px(id: String) -> PackedVector2Array:
+	return room_corners_px(id)
 
 
 ## The bounding box of room `id`'s front in screen px (empty Rect2 when not in front of the camera).

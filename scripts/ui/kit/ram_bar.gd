@@ -55,14 +55,12 @@ func set_ram(value: int, maximum: int) -> void:
 
 
 func _refresh_tip() -> void:
-	tooltip_text = tr("RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.") % [ram, max_ram]
+	UiTip.note(self, "RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn." % [ram, max_ram])
 	# PB-SOL-1 C-05: what a spent cost is (it reads as "debt"): gone for this turn, owed to nothing.
-	tooltip_text += "
-" + tr("A play's RAM leaves at once and comes back with the next refill: there is no debt. A RESPIN locks the plays before it.")
+	var extra: String = "\n" + "A play's RAM leaves at once and comes back with the next refill: there is no debt. A RESPIN locks the plays before it."
 	if next_turn >= 0:
-		tooltip_text += "
-" + tr("If the turn ends as planned, the next one starts with %d RAM.") % next_turn
-	tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		extra += "\n" + "If the turn ends as planned, the next one starts with %d RAM." % next_turn
+	UiTip.note(self, UiTip.noted(self) + extra)
 
 
 ## ANIM-R2 E9: what a respin, a card or an extra nudge just spent rises off the count as
@@ -80,7 +78,7 @@ var _spend_tween: Tween = null
 func float_spend(amount: int) -> void:
 	if amount <= 0:
 		return
-	_float(tr("-%d RAM") % amount, Palette.CELL_PINK, &"ram_spend_float")
+	_float("-%d RAM" % amount, Palette.CELL_PINK, &"ram_spend_float")
 
 
 ## ANIM-R4 C6h: the turn start's RAM comes back as "+N RAM" rising off the chips as they
@@ -88,7 +86,7 @@ func float_spend(amount: int) -> void:
 func float_refill(amount: int) -> void:
 	if amount <= 0:
 		return
-	_float(tr("+%d RAM") % amount, Palette.NET_CYAN, &"ram_refill_float")
+	_float("+%d RAM" % amount, Palette.NET_CYAN, &"ram_refill_float")
 
 
 func _float(text: String, col: Color, id: StringName) -> void:
@@ -163,7 +161,7 @@ func flashing() -> bool:
 ## The refusal's words ("NEED 3 · HAVE 2": the cost against the RAM there is; ANIM-R3 A6j:
 ## "3 > 2" was a sum to decode), "" when none shows.
 func refusal_text() -> String:
-	return tr("NEED %d · HAVE %d") % [_need, ram] if _flash and _need > 0 else ""
+	return "NEED %d · HAVE %d" % [_need, ram] if _flash and _need > 0 else ""
 
 
 ## The lit chips step from `from` to `to`, one chip per `ram_tick`.
@@ -241,7 +239,7 @@ func set_pending(delta: int, from_play: bool = true) -> void:
 
 ## The words after the RAM header for the pending change ("(-1 THIS PLAY)", "(-1 AT SEND IT)").
 func pending_words() -> String:
-	return (tr("(%+d THIS PLAY)") if pending_from_play else tr("(%+d AT SEND IT)")) % pending
+	return ("(%+d THIS PLAY)" if pending_from_play else "(%+d AT SEND IT)") % pending
 
 
 ## W2-A2 (RAM after SEND IT): the RAM the next turn starts with if the turn ended as planned
@@ -258,7 +256,7 @@ func set_next_turn(value: int) -> void:
 
 ## "NEXT TURN 9" as the header writes it ("" = none).
 func next_turn_words() -> String:
-	return "" if next_turn < 0 else tr("NEXT TURN %d") % next_turn
+	return "" if next_turn < 0 else "NEXT TURN %d" % next_turn
 
 
 ## ART-2 2D (ART_BIBLE v2 §3.1): the RAM readout is a terminal panel: a "RAM" header, the
@@ -316,7 +314,7 @@ var _glass: CrtTerminalPanel = null
 
 ## The words a reader gets ("RAM 6/12 (-2)"; the tooltip and tests).
 func _label() -> String:
-	var label := tr("RAM %d/%d") % [ram, max_ram]
+	var label := "RAM %d/%d" % [ram, max_ram]
 	if pending != 0:
 		label += " " + pending_words()
 	if next_turn >= 0:
@@ -364,7 +362,7 @@ func _draw() -> void:
 	HudSkin.draw_terminal_edge(self, Rect2(Vector2.ZERO, size), HudSkin.TERMINAL_EDGE)
 	var hf := roundi(HEADER_FONT * s)
 	var mono := HudSkin.mono()
-	var head := tr("RAM")  # drawn words translate (H24)
+	var head := "RAM"  # drawn words translate (H24)
 	if owner_words != "":
 		head = owner_words  # ART-2 2D: the name sticker's words at big text (the count says RAM)
 	if pending != 0:

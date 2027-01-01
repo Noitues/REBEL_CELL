@@ -52,6 +52,11 @@ const NO_VALUE := "—"
 ## only cue: the name and icon say what each is).
 const EDGES: Array[Color] = [HudSkin.TERMINAL_EDGE, HudSkin.TERMINAL_EDGE, HudSkin.TERMINAL_EDGE, HudSkin.TERMINAL_EDGE]
 
+## OP1: the tags with these icon kinds are dimmed (the CREW chip while the operative pick is open: the crew joins at
+## START), by DIM_ALPHA of the tag's own glass laid over it.
+var dimmed_icons: Array[StringName] = []
+const DIM_ALPHA := 0.65
+
 ## [[name, value, suffix, tooltip, icon kind], ...] (tooltip and icon optional: the icon
 ## defaults to StatIcon.kind_for(name)).
 var items: Array = []:
@@ -399,7 +404,7 @@ static func ice_value(level: int) -> String:
 ## Tag `i`'s name as drawn and measured: translated (H23 S16; the icon still follows the
 ## name's own key). H24 S4: `tr`, so a bar shown as given still translates its keys.
 func tag_name(i: int) -> String:
-	return tr(String(items[i][0])) if i >= 0 and i < items.size() else ""
+	return String(items[i][0]) if i >= 0 and i < items.size() else ""
 
 
 ## ART-10 4C: the Heat tag's band colour (Palette.heat_color, five bands); AUTO for any other
@@ -460,7 +465,7 @@ func tag_rects() -> Array[Rect2]:
 ## Width of a tag fitted to its words at scale 1.0: the longer of the name and the icon
 ## with its value (H22 #14).
 func _fitted_tag_width(it: Array) -> float:
-	var name_w := HudSkin.mono().get_string_size(tr(String(it[0])).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x + NAME_SLACK
+	var name_w := HudSkin.mono().get_string_size(String(it[0]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x + NAME_SLACK
 	return maxf(PAD + name_w + PAD, _compact_tag_width(it))
 
 
@@ -611,26 +616,8 @@ func tag_at(at: Vector2) -> int:
 	return -1
 
 
-func _get_tooltip(at_position: Vector2) -> String:
-	var ci := caption_at(at_position)
-	if ci >= 0:
-		var order := captions.duplicate()
-		order.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
-		_tip_title = String(order[ci][1])
-		return UiTip.fold(String(order[ci][2]) if order[ci].size() > 2 else "")
-	var i := tag_at(at_position)
-	if i < 0:
-		return ""
-	var it: Array = items[i]
-	_tip_title = tr(String(it[0]))
-	var tip := String(it[3]) if it.size() > 3 else ""
-	if tip == "":
-		tip = "%s: %s%s" % [String(StatIcon.NAMES.get(icon_of(i), String(it[0]).capitalize())), String(it[1]), String(it[2]) if it.size() > 2 else ""]
-	return UiTip.fold(tip)
 
 
-func _make_custom_tooltip(for_text: String) -> Object:
-	return UiTip.make(for_text, _tip_title) if for_text != "" else null
 
 
 func _draw() -> void:
@@ -687,4 +674,6 @@ func _draw() -> void:
 				var at := Vector2(r.get_center().x - tw * 0.5, r.end.y + rfs * (li + 1))
 				draw_string_outline(Palette.display(), at, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, rfs, REFUSAL_OUTLINE_W, Palette.NIGHT_SKY)
 				HighContrast.draw_text(self, Palette.display(), at, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, rfs, red)
+		if dimmed_icons.has(icon_of(i)):
+			draw_rect(r, Color(Palette.NIGHT_SKY, DIM_ALPHA), true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -104,6 +104,11 @@ func _ready() -> void:
 	_layout()
 
 
+## How lit the sheet itself is (1: as printed): its shader does not follow `modulate`.
+func dim(share: float) -> void:
+	_mat.set_shader_parameter(&"dim", share)
+
+
 ## The typewriter face (Courier Prime, 1A's `Palette.paper()`).
 static func courier() -> Font:
 	return Palette.paper()
@@ -178,9 +183,9 @@ func letterhead_text() -> String:
 	return letterhead_name if letterhead_name != "" else corp_name
 
 
-## M14 FOLLOW-UP: corporation `corp`'s letterhead name in capitals (its TextDb key), "" for none.
+## M14 FOLLOW-UP: corporation `corp`'s letterhead name in capitals, "" for none.
 static func letterhead_of(corp: Resource) -> String:
-	return TextDb.t(corp, "letterhead_name").to_upper() if corp != null else ""
+	return ContentText.t(corp, "letterhead_name").to_upper() if corp != null else ""
 
 
 ## BIG-TEXT b (4a): the corp name as the letterhead draws it: {"px": int, "lines": PackedStringArray}.

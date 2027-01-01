@@ -1,0 +1,114 @@
+{
+ "layer": "fight",
+ "max_moves": 20000,
+ "max_netruns": 40,
+ "policy": "lookahead",
+ "seeds": [
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "f2e8f678299c50493adc6965be3ca2714757d19bf66fba2802214b81d4523f7a",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 12,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "2878b648b8d987f91bb0610c4e0e7999be2b171aa6cdd0626d85a289111fce9d",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "d7d395aed76bf06e4b9c087dd52defc23a89a2c96d53c37dcafa1a482ee86878",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 19,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "d8e945b9ad52892fa6926d32bd7ab25626a9bb43848b6d76bce5265772b83b49",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 13,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "372ff0d20eb41580acf5a7c88cfc8be961cf26b7608a6fc54be3fc8d8baa77ab",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 16,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "bb898467418ea2c598036c28a5241fbd64cef0ac964bf5e39250beded017e826",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 15,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "0c579e4be526bba677733aa48a979ee237bc84ec596cee9046fbc74022832ccc",
+     "hp": 18,
+     "hp_lost": 12,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "01fd37fc4e63c5512578d239f798262e982fc904cfca2e3a8b50225bb0ce3208",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 9,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 147,
+   "netruns": [],
+   "policy": "lookahead",
+   "raids": [],
+   "seed": 1,
+   "wall_sec": 551.8
+  }
+ ],
+ "time_scale": 1.0
+}

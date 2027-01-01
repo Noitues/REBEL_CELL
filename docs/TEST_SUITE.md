@@ -29,6 +29,35 @@ CLAUDE.md (rule 6) and TECH_SPEC 9; this page is about running the tests.
 - The suite always runs headless (`--headless --audio-driver Dummy`): no window, no
   sound, nothing that can take focus.
 
+## Played by the mouse alone
+
+`python tools/playtest/play_by_mouse.py` plays whole campaigns with nothing but real mouse presses on what is on the screen: signs, cards, photos, the
+places of the city, the street, the ring and the raid. The seed chooses; a repeated run is
+nearly the same, not always (what is loaded beside the game takes its own time), so keep the save of a find. Headless, about four presses a second.
+
+- `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
+  `--steps`, `--jobs` (two on a small machine), `--brisk` looks into few pages, `--campaigns 2` begins a new one after an end, `--save <file>` goes on from a save.
+- `--everywhere` goes home to the title once from every kind of page and continues. LEFT FROM, at the end of a log, counts them (0 = that page was seen and
+  not left); CAME BACK says which signs are gone or new after it (to be read by hand: a page may still be building).
+- `--window` (about five presses a minute without a graphics card): a picture of each find; NOT SEEN is a sign that takes presses and is not in the picture (it is taken
+  away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
+- NO ANSWER, at the end of a log: pressed more than once, and never was anything different.
+- It tells DIED AT QUITTING (the exit code is not 0), STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
+  left in the middle starts over), COVERED, OUTSIDE, CUT OFF and INNER NAME (a word like CT_STATIC on a page), each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+- A raid that is left has to come back with the same moves and the same picture (ANOTHER RAID if not); the log says in which phase it was left and after how many real seconds
+  it stood again. `before_the_end.save` in a run's folder leads to the campaign's end again in a few presses.
+- To repeat a find from its save: `res://tools/playtest/mouse/mouse_play.tscn -- --save=<file> --seed=N --steps=20 --out=<folder>`. A run that did not
+  finish leaves its save in its folder, and one that stands still for 150 s says FROZEN with the script's backtrace.
+- What it does not see: whether a picture is right, and what only the keyboard does. Most fights are won for it after three turns (`--helped`), since chance does not win many.
+- A new board that finds its places itself (no buttons) has to be told to `MouseEyes`, else nothing on it is ever pressed.
+
+- `--seams all` (or names, see `MouseSeam`) sets a state up by moves (`dev:hq:1`, `dev:crew:3`) and by the raid's evidence (8 = won, 150 = lost), and only the way from it is
+  played: a raid won, lost, left in its phases, the HQ falls, the last site, the campaign won. NOT THERE says that it did not come out where it has to.
+  `--seams whole` is one campaign through all doors with won fights. `--pictures` keeps a picture of each press (with `--window`).
+- A save made under `--seams` replays only with the same evidence: it cannot be looked at outside of them.
+
+The short version is a test: `tests/integration/test_play_by_mouse.gd` (every seam, three at a time; tier full).
+
 ## Windowed checks (quiet)
 
 Headless has no renderer, so anything that must draw (Movie Maker captures, the
@@ -123,7 +152,7 @@ pull_request triggers are kept as a commented block to restore after ART-12).
 | Pre-commit: parse-check staged `.gd`, smoke / validate only when touched, diff-selected tests | `bash tools/precommit.sh` | seconds to ~1 min |
 | Hand-back: the same over the whole branch vs main | `bash tools/precommit.sh --base main` | 1–3 min |
 | See which scripts a change selects and why | `python tools/select_tests.py --list [--base main]` | |
-| Several path substrings at once | `python tools/run_tests.py --select wheel --select rng` | |
+| Several path substrings at once | `python tools/run_tests.py --select takeover --select rng` | |
 | Content generators are a no-op against `content/` (regen into a temp copy, diff, exit 1 on any difference) | `python tools/content_gen/check_regen.py [gen_name ...]` | seconds |
 
 `select_tests.py` maps changed files to test scripts (a changed test selects itself; a changed
@@ -138,13 +167,22 @@ hand-back. `--check-only` parse errors (Godot 4.7) show before any test starts.
 `tests/test_manifest.json` lists every test script once with its measured seconds and its
 tier:
 
-- `fast`: every pure-core rule script (wheel math, resistance, targeting, statuses,
-  preview == result, rewind and checkpoints, seeded replay, RNG, map generator, raid
-  resolver, save round trip, content, cards, Firmware, Daemons, campaign and Heat
-  rules...), the suite integrity check, the campaign flow and menus, and the screen
-  scripts that run in under 5 s. 77 scripts, about 115 s of test time.
+- `fast`: every pure-core rule script (the Takeover fight core: card play, END TURN,
+  plans, forecast; the street; the raid round, layout validator and docking; the
+  campaign and Heat rules; content checks; RNG; save round trip; preview == result;
+  seeded replay), the **golden parity** scripts (`test_takeover_golden_fights`,
+  `test_street_golden`, `test_raid_golden`, `test_campaign_golden`: they replay the
+  prototype's recorded fights, raids and full campaigns move for move and compare a
+  state digest after each), the suite integrity check, the **flow** scripts (one per
+  screen of the B game: menu, HQ / city, street, fight, shop, raid, end) and the screen
+  scripts that run in under 5 s. About 420 scripts.
 - `full`: the rest (the big screen, city and animation sweeps). They run only in the
   full suite.
+
+- `importer`: the Campaign B importer test (`test_import_b.gd`; port slice S1). It also runs in the full suite and in
+  `--tier all`; `python tools/run_tests.py --tier importer` runs only it. It writes under `user://b_import_test` and
+  removes it. `tools/precommit.sh` additionally runs `tools/import_b/import_b.gd` and `check_import.gd` when the export,
+  a `scripts/data/b_*` schema or `tools/import_b/` changes.
 
 - `deferred`: scripts whose only purpose is text scale above 1.0, high contrast, gamepad
   (pad focus, pad glyphs) or colour-blind / greyscale checks (designer ruling 2026-10-13:
@@ -161,8 +199,8 @@ tier:
 When you add a test script, add it to the manifest with a tier (`seconds` can be a guess;
 `python tools/run_tests.py --update-times` measures it). `test_suite_integrity.gd` fails
 on a script missing from the manifest, a listed script that does not exist, a script
-with no test, or a fast tier without the rule guards (preview, rewind, replay, RNG, wheel
-math, raid resolver, map generator, save service, the integrity check itself).
+with no test, or a fast tier without the rule guards (preview, replay, RNG, the golden
+parity scripts, the raid resolver, the street, the save service, the integrity check itself).
 
 ## Test-run switches (inert outside GUT)
 
@@ -238,7 +276,7 @@ late or a timer firing before the tween it waits for lands the assert early. Use
   the motion took less its two longest frames, for "ends in its time" asserts.
 - `await BoundedWait.frozen_frames(get_tree(), n)`: `n` frames with `Engine.time_scale`
   0, for an assert that a motion is still under way after the layout's frames.
-- Count events instead of catching a state mid-way (`WheelView.tag_flips`), and poll
+- Count events instead of catching a state mid-way (a view's event counter), and poll
   view-side queries (`motion_busy()`, `PageTransition.running()`, `FlightFx.active_count()`).
 
 `test_suite_integrity.gd` fails on a fixed wait or a wall-clock read in a test script that
@@ -313,6 +351,10 @@ of tests (ANIM-R5; it had grown to 40 s). That every test script compiles is
 most of a minute on its own. The parallel runner also reports any script that did not run.
 
 ## The 2026-09-27 optimization pass
+
+_Historical record of the v0.9 suite: the wheel and v2-era scripts named in the tables below no longer exist. Kept for the
+method, not as a current inventory. End state (G5c): the Waves, Tide and wheel test scripts are deleted by G5b; the tiers
+are `fast`, `full`, `importer` and `deferred`._
 
 ### Before and after
 
@@ -703,3 +745,8 @@ matters. "After" is the final branch, one process, the command in CLAUDE.md.
 | 0.0 | 3 | unit/test_respin_action.gd |
 | 0.0 | 4 | unit/test_boss_telegraph.gd |
 
+## The state is set up, never played for (designer, 2026-12-31)
+- A test that needs a won raid, a late campaign, a hurt HQ or a rich shop **makes** that state and starts there. It never waits for a bot to play well enough, and never searches seeds until one fits.
+- Ways to do it: a fixture or saved state, the campaign's own moves (`BCampaignSession`), numbers in a copy of the rules given back in `after_each` (`test_raid_by_hand`: 8 evidence is won, 150 is lost), the lab keys.
+- Clicking through a screen is tested with as few moves as reach every part of it.
+- A bot that plays whole campaigns measures how well it gets through them (balance). It proves no screen and blocks no merge.

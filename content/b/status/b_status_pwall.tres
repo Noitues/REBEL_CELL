@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "YOUR WALL"
+holder = "wheel"
+side = "buff"
+icon = "PWL"
+text = "A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach)."
+ops = {
+"base": [{
+"blocks": ["protocol_reach"],
+"for": "corp",
+"op": "barrier",
+"turns": 1
+}]
+}
+levers = PackedStringArray()
+duration_rule = ""
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "GUARDED"
+state_holder = "YOURS"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "BLOCK"
+}
+id = &"b_status_pwall"
+proto_id = "PWALL"

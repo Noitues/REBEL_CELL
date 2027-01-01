@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_class_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Hacker"
+netrun_archetype = "control"
+netrun_starter_cards = PackedStringArray("SPLICE", "JAM")
+netrun_passive = "MARK payloads (TAG, EXECUTE, DETONATE) cost 1 less."
+raid_role_text = "in raids: FALSE ORDERS, BLACKOUT"
+class_starter_deck = PackedStringArray("TAG", "DETONATE", "SPLICE", "JAM")
+class_pool = PackedStringArray("TAG", "EXECUTE", "DETONATE", "EXPLOIT", "SPLICE", "JAM", "REVERSE", "SIGHTLINE", "DISARM", "STALL", "PROFILE", "HUNTER", "KILLLIST", "SPOOF", "SOFTSPOT", "LOCKDOWN", "WEAKEN", "SHOCK", "TETHERLINE", "SPOTLIGHT", "RECYCLE", "DOSSIER", "COLLECTOR", "DEATHWARRANT", "SIGNALLOSS", "DEADLOCK", "FLATLINE", "CORDON", "PROBE", "ARCHIVE", "MINDMELD", "DATASPIKE", "BROADCAST")
+raid_signature_traits = PackedStringArray("WIRED", "SPOTTER", "OVERCLOCK")
+takeover_note = "SPLICE / JAM payloads in Takeover"
+run_hp = 27
+weapon_types = PackedStringArray("JAMMER", "DRONES", "PISTOL")
+raid_lean = "leans WIRED / SPOTTER / OVERCLOCK"
+class_roles = PackedStringArray("SLOW", "SHRED")
+class_roles_c6 = PackedStringArray("RATE")
+starter_cards = PackedStringArray("TAG", "DETONATE", "SPLICE", "JAM")
+tag_class = "HACKER"
+fire_pattern = PackedStringArray("AUTO", "TECH")
+object_type = "CLASS"
+scope = "BOTH"
+family = PackedStringArray("JAM", "VIRUS")
+tag_hook = {}
+id = &"b_class_hacker"
+proto_id = "HACKER"

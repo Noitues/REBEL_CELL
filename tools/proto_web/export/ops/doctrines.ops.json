@@ -1,0 +1,147 @@
+{
+ "note": "Doctrine wave rewrites (doctrineWave L2031): rules apply per letter in list order, first match wins; r_wave_append after.",
+ "doctrines": {
+  "STANDARD": {
+   "engine": [
+    "doctrineWave L2031 (no rewrite)"
+   ],
+   "ops": []
+  },
+  "ARMORED": {
+   "engine": [
+    "doctrineWave L2031 ARMORED: T at i%3==1 -> R, every B -> T"
+   ],
+   "ops": [
+    {
+     "op": "r_wave",
+     "from": "T",
+     "to": "R",
+     "every": 3,
+     "at": 1
+    },
+    {
+     "op": "r_wave",
+     "from": "B",
+     "to": "T",
+     "every": 1,
+     "at": 0
+    }
+   ],
+   "text_fixed": {
+    "2": "the Riot armor 2 (units row)"
+   }
+  },
+  "SWARM": {
+   "engine": [
+    "doctrineWave L2031 SWARM: T at i%2==1 -> D, every H -> BDD"
+   ],
+   "ops": [
+    {
+     "op": "r_wave",
+     "from": "T",
+     "to": "D",
+     "every": 2,
+     "at": 1
+    },
+    {
+     "op": "r_wave",
+     "from": "H",
+     "to": "BDD",
+     "every": 1,
+     "at": 0
+    }
+   ]
+  },
+  "BLITZ": {
+   "engine": [
+    "doctrineWave L2031 BLITZ: T at i%3==0 -> B, then one more B per wave"
+   ],
+   "ops": [
+    {
+     "op": "r_wave",
+     "from": "T",
+     "to": "B",
+     "every": 3,
+     "at": 0
+    },
+    {
+     "op": "r_wave_append",
+     "to": "B"
+    }
+   ]
+  },
+  "SIEGE": {
+   "engine": [
+    "doctrineWave L2031 SIEGE: T at i%4==1 -> S, every B -> W"
+   ],
+   "ops": [
+    {
+     "op": "r_wave",
+     "from": "T",
+     "to": "S",
+     "every": 4,
+     "at": 1
+    },
+    {
+     "op": "r_wave",
+     "from": "B",
+     "to": "W",
+     "every": 1,
+     "at": 0
+    }
+   ]
+  },
+  "SHELLING": {
+   "engine": [
+    "doctrineWave L2031 SHELLING: T at i%3==2 -> M"
+   ],
+   "ops": [
+    {
+     "op": "r_wave",
+     "from": "T",
+     "to": "M",
+     "every": 3,
+     "at": 2
+    }
+   ]
+  },
+  "JAMMING": {
+   "engine": [
+    "doctrineWave L2031 JAMMING: T at i%3==1 -> E, B at i%2==0 -> E"
+   ],
+   "ops": [
+    {
+     "op": "r_wave",
+     "from": "T",
+     "to": "E",
+     "every": 3,
+     "at": 1
+    },
+    {
+     "op": "r_wave",
+     "from": "B",
+     "to": "E",
+     "every": 2,
+     "at": 0
+    }
+   ]
+  },
+  "FLANKING": {
+   "engine": [
+    "round setup L2462-2464 (flankers per round are the unit F rule: flankN, flankTick), no wave rewrite"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_flank",
+     "n": {
+      "lv": "flankN"
+     }
+    }
+   ],
+   "text_fixed": {
+    "2": "from round 2 (L2462-2464)"
+   }
+  }
+ }
+}

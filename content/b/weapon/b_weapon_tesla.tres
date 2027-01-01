@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Tesla Coil"
+abbr = "TSL"
+type_tags = PackedStringArray("TECH", "AUTO")
+rarity = "uncommon"
+cost = 3
+shots = 2
+damage = 1
+reach = 2
+roles = PackedStringArray("RATE")
+starter_bias_classes = PackedStringArray()
+text = "ENERGY arcs: each shot also arcs to the nearest other unit within two cells of its target."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = ""
+star4_rider_text = ""
+ops = {
+"base": [{
+"field": "arc_jumps",
+"if": {
+"c": "r_tag",
+"tag": "RATE"
+},
+"mode": "set",
+"n": {
+"lv": "teslaJumps"
+},
+"op": "r_act"
+}, {
+"field": "arc_range",
+"mode": "set",
+"n": {
+"lv": "teslaR"
+},
+"op": "r_act"
+}],
+"star3": [],
+"star4": []
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("AUTO", "TECH")
+damage_type = "ENERGY"
+damage_tags = PackedStringArray("CHAIN")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray("ROBOT", "SWARM")
+applies = PackedStringArray()
+n6 = true
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = true
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_tesla"
+proto_id = "TESLA"

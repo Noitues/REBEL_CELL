@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = "GLITCH"
+campaign_b_id = ""
+card = "PLAGUEHEART"
+cls = "SAPPER"
+cost_line = "A dead card GLITCH (costs 1, does nothing) joins your deck."
+cost_when = "deck"
+display_name = "PLAGUE HEART"
+family = "virus"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_plague"
+kind = "UNIQUE"
+line = "A virus tick on a corp wedge counts as a hit of yours: MARK adds its bonus (and is used up), SIDE EFFECT adds its damage; EXPOSED already counts."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_PLAGUE"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

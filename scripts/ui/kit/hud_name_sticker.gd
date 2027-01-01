@@ -14,15 +14,17 @@ const TILT := -2.5
 const MAX_SCALE := 1.3
 
 var words: String = ""
+## STFX4: hover peels a corner.
+var fx: StickerFx = null
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	material = HudSkin.vinyl_material()
+	fx = StickerFx.wear(self, _paint)
 
 
-## Shows "<name> // <class>" (both already translated); one word when they are the same.
+## Shows "<name> // <class>"; one word when they are the same.
 ## S-COMBAT-HUD (parity CMB-08): an operative still on the class's own numbered name
 ## ("Breaker 1") reads as its cell designation, "CELL-1 // BREAKER" (the concept's
 ## "CELL-9 // BREAKER"; it read "BREAKER 1 // BREAKER", the class word twice); `cell_word`
@@ -34,8 +36,9 @@ func set_names(operative: String, class_word: String, cell_word: String = "") ->
 	if w == words:
 		return
 	words = w
-	tooltip_text = w
+	UiTip.note(self, w)
 	_fit()
+	fx.invalidate()
 	queue_redraw()
 
 
@@ -61,20 +64,25 @@ func _fit() -> void:
 
 
 func _draw() -> void:
+	_paint(self, Vector2.ZERO)
+
+
+## STFX4: the sticker at rest onto `ci` (itself or the StickerFx snapshot), this control's (0, 0) at `origin`. Hover peels it.
+func _paint(ci: CanvasItem, origin: Vector2) -> void:
 	if words == "":
 		return
 	var s := minf(Settings.text_scale, MAX_SCALE)
 	var cut := HudSkin.VINYL_DIE_CUT_PX * s * 0.5
 	var r := Rect2(Vector2(cut, cut), size - Vector2(cut, cut) * 2.0)
-	draw_set_transform(size * 0.5, deg_to_rad(TILT), Vector2.ONE)
+	ci.draw_set_transform(origin + size * 0.5, deg_to_rad(TILT), Vector2.ONE)
 	r.position -= size * 0.5
-	draw_rect(Rect2(r.position + Vector2(3.0, 5.0) * s, r.size).grow(cut), Color(Palette.NIGHT_SKY, 0.5))
-	draw_rect(r.grow(cut), HudSkin.VINYL_DIE_CUT)
-	draw_rect(r, HudSkin.VINYL_PINK.lightened(HudSkin.VINYL_LIGHT * 0.4))
-	draw_rect(Rect2(r.position + Vector2(0.0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), HudSkin.VINYL_PINK)
-	draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.18)), Color(HudSkin.VINYL_DIE_CUT, HudSkin.VINYL_GLOSS_REST))
+	ci.draw_rect(Rect2(r.position + Vector2(3.0, 5.0) * s, r.size).grow(cut), Color(Palette.NIGHT_SKY, 0.5))
+	ci.draw_rect(r.grow(cut), HudSkin.VINYL_DIE_CUT)
+	ci.draw_rect(r, HudSkin.VINYL_PINK.lightened(HudSkin.VINYL_LIGHT * 0.4))
+	ci.draw_rect(Rect2(r.position + Vector2(0.0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), HudSkin.VINYL_PINK)
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.18)), Color(HudSkin.VINYL_DIE_CUT, HudSkin.VINYL_GLOSS_REST))
 	var f := HudSkin.display()
 	var fs := font_px()
 	var base := Vector2(r.position.x + PAD_X * s, r.position.y + (r.size.y + f.get_ascent(fs) - f.get_descent(fs)) * 0.5)
-	HighContrast.draw_text(self, f, base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudSkin.VINYL_KEYLINE)
-	draw_set_transform(Vector2.ZERO)
+	HighContrast.draw_text(ci, f, base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudSkin.VINYL_KEYLINE)
+	ci.draw_set_transform(Vector2.ZERO)

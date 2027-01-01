@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = "DEFEND"
+cost = 1
+cost_x = false
+display_name = "WALL MODE"
+exhaust = false
+face = {
+"attack": "→ DEFEND",
+"defend": "",
+"duration": "",
+"heal": "→ DEFEND",
+"line": "ANY WEDGE, YOURS OR CORP",
+"multiplier": "",
+"rewrites": "",
+"status": "→ DEFEND",
+"timing": ""
+}
+family = "REWIRE"
+id = &"fw_card_wallmode"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "WALLMODE"
+rarity = "C"
+readings = PackedStringArray("→ DEFEND", "·", "→ DEFEND", "→ DEFEND")
+rule_text = "Any wedge, yours or the corp's, acts as a DEFEND this turn."
+tags = PackedStringArray()
+target = "TG_ANY_WEDGE"

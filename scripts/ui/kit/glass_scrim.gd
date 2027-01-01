@@ -15,6 +15,8 @@ const NODE_NAME := "GlassScrim"
 static var _material: ShaderMaterial = null
 ## W0 SCREENSFIX: a lighter dim than SCRIM's (a dialog over a page, not glass over the city); negative = SCRIM's.
 var dim_alpha := -1.0
+## Its own blur (px); negative = SCRIM's.
+var blur_px := -1.0
 
 
 func _init() -> void:
@@ -56,6 +58,9 @@ func sync() -> void:
 		if dim_alpha >= 0.0:
 			material = (material as ShaderMaterial).duplicate() as ShaderMaterial
 			(material as ShaderMaterial).set_shader_parameter(&"tint_alpha", dim_alpha)
+		if blur_px >= 0.0:
+			material = (material as ShaderMaterial).duplicate() as ShaderMaterial
+			(material as ShaderMaterial).set_shader_parameter(&"blur_px", blur_px)
 		# The shader keeps this colour's alpha (a fade on the scrim still fades it).
 		color = Color(Palette.SCRIM, 1.0)
 

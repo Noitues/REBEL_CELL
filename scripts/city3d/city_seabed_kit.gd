@@ -12,9 +12,10 @@ const COAST_KERNEL: Array[int] = [1, 4, 6, 4, 1]
 
 
 ## The seabed over `r` (lots) of `terrain`: `wet` and the shore field `d` (CityWater.shore_field) in row order over `r`,
-## `islands` from CityWater.islands_of; null when nothing is wet.
+## `islands` from CityWater.islands_of; null when nothing is wet. A MeshBlueprint (plain arrays: a worker thread builds it; the
+## main thread makes the mesh with `to_mesh`).
 static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: PackedByteArray, d: PackedFloat32Array,
-		islands: Array[Dictionary]) -> ArrayMesh:
+		islands: Array[Dictionary], ras: CityA2Raster = null) -> MeshBlueprint:
 	var g := maxi(cfg.seabed_step, 1)
 	var w := r.size.x
 	var h := r.size.y
@@ -34,6 +35,7 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 			var s := 0.0
 			var n := 0
 			var wt := false
+			var river := false
 			for o: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
 				var ii := li + o.x
 				var jj := lj + o.y
@@ -41,12 +43,18 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 					s += d[jj * w + ii]
 					n += 1
 					wt = wt or wet[jj * w + ii] != 0
+					river = river or (ras != null and ras.is_river(r.position.x + ii, r.position.y + jj))
 			var at := Vector2(r.position.x + li, r.position.y + lj)
 			var dc := s / float(maxi(n, 1))
 			var z := bed_z(cfg, terrain, at, dc, wt, islands)
 			var k := cj * nx + ci
 			touch[k] = 1 if wt else 0
-			verts[k] = CityIsoCamera.lot_to_world(cfg, at, z)
+			# COV2 (river bed): a river corner's bed lies its depth under the river's surface (the bank's ground less river_wall_h), not under
+			# sea level (CityWater.river_y_of); the colour keeps reading the depth `z`
+			var zy := z
+			if river and terrain != null and terrain.river_bed and z <= 0.0:
+				zy = z + terrain.height_at(at.x, at.y) - cfg.river_wall_h
+			verts[k] = CityIsoCamera.lot_to_world(cfg, at, zy)
 			var tone := lerpf(0.85, 1.15, CityMeshKit.hash01(SEED_TONE, li, lj))
 			var c: Color
 			if z > 0.0:
@@ -54,7 +62,8 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 				c = (tc["beach"] as Color).lerp(tc["meadow"], smoothstep(0.0, 0.35, f)).lerp(tc["forest"], smoothstep(0.4, 0.9, f))
 			else:
 				c = cfg.seabed_sand.lerp(cfg.seabed_deep, clampf((dc - cfg.seabed_tone.x) / (cfg.seabed_tone.y - cfg.seabed_tone.x), 0.0, 1.0))
-			cols[k] = Color(c.r * tone, c.g * tone, c.b * tone)
+			# Alpha 0.5 marks a river vertex (the seabed shader tags it as the river class for the grade); the bay keeps 1.
+			cols[k] = Color(c.r * tone, c.g * tone, c.b * tone, 0.5 if river else 1.0)
 	var idx := PackedInt32Array()
 	# Godot's front faces wind clockwise seen from the front: the up-facing order is the one whose cross product points down.
 	var down := (verts[1] - verts[0]).cross(verts[nx] - verts[0]).y < 0.0
@@ -88,9 +97,7 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 	arr[Mesh.ARRAY_NORMAL] = nrm
 	arr[Mesh.ARRAY_COLOR] = cols
 	arr[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+	return MeshBlueprint.of(arr)
 
 
 ## The bed's height (BU, below 0 under water) at lot point `at`: shore field `dc` lots, `wt` when it touches water.
@@ -111,7 +118,7 @@ static func bed_z(cfg: CityConfig, terrain: CityA2Terrain, at: Vector2, dc: floa
 		z = maxf(z, -cfg.island_shoal_bu - maxf(0.0, (rq - cfg.island_shoal_k) * r) * cfg.lot_bu * cfg.island_shoal_slope)
 		var rho := rq / cfg.island_spread
 		if rho < 1.0:
-			z = lerpf(z, cfg.island_h_bu, pow(1.0 - rho * rho, 1.5))
+			z = lerpf(z, cfg.island_h_bu, DetMath.pow_f(1.0 - rho * rho, 1.5))
 	return z
 
 
@@ -164,13 +171,11 @@ static func depth_image(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet:
 
 
 ## The water plane: one quad `outer_bu` wide at `y`, round the origin.
-static func plane_mesh(outer_bu: float, y: float) -> ArrayMesh:
+static func plane_mesh(outer_bu: float, y: float) -> MeshBlueprint:
 	var hw := outer_bu * 0.5
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-hw, y, -hw), Vector3(hw, y, -hw), Vector3(hw, y, hw), Vector3(-hw, y, hw)])
 	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
 	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+	return MeshBlueprint.of(arr)

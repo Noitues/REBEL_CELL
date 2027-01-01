@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BDeviceLinkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_link_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+effect_id = "FOCUS FIRE"
+effect_key = "focus"
+text = "both deal +1 to units already hurt this round"
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_link",
+"tag": "focus"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_link_gunner_hacker"
+proto_id = "GUNNER+HACKER"

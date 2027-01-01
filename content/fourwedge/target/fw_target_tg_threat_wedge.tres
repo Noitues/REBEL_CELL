@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FwTargetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_target_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+id = &"fw_target_tg_threat_wedge"
+proto_id = "TG_THREAT_WEDGE"
+text = "a corp wedge under a needle"

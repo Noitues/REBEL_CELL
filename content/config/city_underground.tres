@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CityUndergroundConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_underground_config_data.gd" id="1_ug"]
+
+[resource]
+script = ExtResource("1_ug")
+enabled = true
+carriageway_frac = 0.6
+storm_frac = 0.5
+duct_top_m = 0.5
+duct_bottom_m = 1.7
+storm_top_m = 2.0
+storm_bottom_m = 3.4
+sewer_top_m = 2.0
+sewer_d_m = 2.4
+sewer_w_m = 2.4
+gallery_top_m = 4.8
+gallery_bottom_m = 6.6
+metro_top_m = 4.8
+metro_bottom_m = 12.5
+deep_top_m = 7.0
+deep_bottom_m = 14.0
+deep_below_metro_top_m = 13.0
+deep_below_metro_bottom_m = 18.0
+basement_top_m = 1.0
+level_m = 3.6
+basement_min_levels = 2
+basement_max_levels = 4
+floors_per_level = 12
+undercroft_levels = 2
+cbd_top_bu = 20.0
+sidewalk_service_top_m = 3.8
+sidewalk_service_bottom_m = 6.5
+vault_top_m = 16.0
+vault_bottom_m = 22.0
+fill_m = 1.0
+water_table_m = 9.0
+water_thickness_m = 0.6
+rock_top_m = 20.0
+bottom_m = 30.0
+jitter_m = 1.0
+room_min_m = 1.0

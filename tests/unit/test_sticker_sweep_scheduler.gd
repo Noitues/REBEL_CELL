@@ -88,8 +88,7 @@ func test_focus_and_hover_are_the_peel_back_with_no_rainbow_and_no_sweep() -> vo
 	var v := _vinyl("GO", VinylSticker.Fill.PINK)
 	v.set_state(VinylSticker.State.HOVER)
 	v.complete_motion()
-	assert_eq(v.peel_back, 1.0, "the corner curls")
-	assert_gt(v.lift, 0.0, "and lifts")
+	assert_eq(v.peel_back, 0.0, "STFX3: the corner peel is the kit StickerFx's, not the shader fold")
 	assert_eq(v.rainbow, 0.0)
 	assert_false(v.sweep_running())
 	assert_eq(StickerSweepQueue.sweeping(), 0, "focus does not take the sweep's turn")
@@ -117,18 +116,28 @@ func test_motion_skip_completes_a_running_sweep() -> void:
 	assert_eq(StickerSweepQueue.sweeping(), 0)
 
 
-func test_the_drawn_verb_sticker_sweeps_by_the_queue_and_focus_is_only_the_curl() -> void:
+func test_a_white_verb_is_a_way_out_and_never_shines() -> void:
+	var out := VerbSticker.new("OVERVIEW", VerbSticker.Fill.WHITE, 24.0)
+	add_child_autofree(out)
+	await get_tree().process_frame
+	assert_null(StickerSweepQueue.primary() if out.vinyl != null else null)
+	assert_false(out.ambient_sweep)
+
+
+## A-219.2: no UI focus; the hover is the curl.
+func test_the_drawn_verb_sticker_sweeps_by_the_queue_and_hover_is_only_the_curl() -> void:
 	var drawn := VerbSticker.new("OVERTHROW", VerbSticker.Fill.BLUE, 40.0)
 	add_child_autofree(drawn)
 	var kit := VerbSticker.new("RESUME", VerbSticker.Fill.PINK, 34.0)
 	add_child_autofree(kit)
 	await get_tree().process_frame
 	assert_eq(StickerSweepQueue.primary(), kit.vinyl, "the pink kit verb is the screen's primary")
-	drawn.grab_focus()
+	drawn.mouse_entered.emit()
 	await get_tree().process_frame
-	assert_ne(drawn._mat.get_shader_parameter(&"rainbow"), 1.0, "focus: no rainbow")
-	assert_true(bool(drawn.get("_focused")), "focus: the curl")
-	assert_false(drawn.sweep_running(), "no sweep on focus")
+	assert_ne(drawn._mat.get_shader_parameter(&"rainbow"), 1.0, "hover: no rainbow")
+	assert_true(bool(drawn.get("_hovered")), "hover: the curl")
+	assert_false(drawn.sweep_running(), "no sweep on hover")
+	drawn.mouse_exited.emit()
 	kit.vinyl.complete_motion()  # (the queue may already have started the pink verb's sweep)
 	kit.sweep_primary = false
 	drawn.sweep_primary = true

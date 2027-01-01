@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaidBTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_talent_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "FORT"
+title = "FORTIFIER"
+cls = "FIXER"
+signature = false
+at_post = false
+kind = "ANY"
+text = "No scout can cut a trap here. They stop for it all the same."

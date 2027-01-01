@@ -1,0 +1,429 @@
+<title>Rebel Cell Combat Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one operator console; board on the left (our wheel at the left edge, waves coming in from the right), controls on the right; stacks on phones. Single dark look by choice. */
+:root{
+  --bg:#0d1117; --panel:#151b24; --line:#283241; --fg:#d9e2ec; --dim:#7d8b9c;
+  --accent:#36d6c3; --warn:#ffb547; --bad:#ff5d6c; --good:#7ee787; --enemy:#c792ea; --gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --cell:clamp(34px,6.2vw,62px);
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:disabled{opacity:.4;cursor:default}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.top .sp{flex:1}
+.wrap{display:grid;grid-template-columns:minmax(0,auto) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.boardbox{overflow-x:auto;min-width:0}
+.board{display:grid;gap:3px;width:max-content}
+.cell{width:var(--cell);height:var(--cell);border:1px solid var(--line);border-radius:3px;position:relative;background:#10151d}
+.cell.sock{background:#16212c;border-color:#335066}
+.cell.inc{border-style:dashed;background:transparent;opacity:.75}
+.cell.lanehot{outline:2px solid var(--accent);cursor:pointer}
+.colhead{font-size:10px;color:var(--dim);text-align:center;align-self:end}
+.lanelab{font-size:10px;color:var(--dim);display:flex;align-items:center;justify-content:center;width:18px}
+.slice{position:absolute;inset:4px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:calc(var(--cell)*.32)}
+.slice.gun{background:#123c39;color:var(--accent);border:1px solid var(--accent)}
+.slice.shield{background:#3a3016;color:var(--warn);border:1px solid var(--warn)}
+.slice.decoy{background:#2d1838;color:var(--enemy);border:1px dashed var(--enemy)}
+.slice .meta{font-family:var(--mono);font-size:calc(var(--cell)*.16);font-weight:400;color:var(--fg);opacity:.85}
+.slice.fixed{border-style:double;border-width:3px}
+.slice.dying{box-shadow:inset 0 0 0 2px var(--bad)}
+.ens{position:absolute;inset:2px;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center}
+.en{width:calc(var(--cell)*.4);height:calc(var(--cell)*.4);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:calc(var(--cell)*.2);color:#0d1117;background:var(--enemy);position:relative}
+.en.walker{border-radius:50%}
+.en.tough{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#e48ad6}
+.en.drifter{transform:rotate(45deg);border-radius:3px;background:#9fa8ff}
+.en.drifter span{transform:rotate(-45deg)}
+.en.target{box-shadow:0 0 0 2px var(--gold)}
+.en.tough.target{background:var(--gold)}
+.en.dies::after{content:"×";position:absolute;inset:0;color:var(--bad);font-size:calc(var(--cell)*.34);display:flex;align-items:center;justify-content:center;font-weight:700}
+.en.ghost{opacity:.45;background:transparent;border:1px dashed var(--enemy);color:var(--enemy)}
+.tag{position:absolute;top:-6px;right:-6px;font-size:10px;font-weight:600;padding:0 3px;border-radius:3px;z-index:2}
+.tag.hp{background:var(--bad);color:#fff}
+.tag.sl{background:var(--warn);color:#000}
+.tag.ok{background:var(--good);color:#000}
+.arrow{position:absolute;left:1px;bottom:0;font-size:10px;color:var(--dim)}
+.rot{display:flex;gap:4px;justify-content:center}
+.rot button{padding:2px 6px;font-size:11px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.stats b{font-family:var(--display);font-size:20px}
+.forecast{font-family:var(--display);font-size:16px}
+.forecast .n{color:var(--bad);font-size:22px}
+.forecast .z{color:var(--good);font-size:22px}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:112px;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px;letter-spacing:.04em}
+.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}
+.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.card.kept::after{content:"KEPT";position:absolute;bottom:4px;right:6px;font-size:9px;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--accent);font-weight:600;padding:8px 14px}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+details{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--panel)}
+summary{cursor:pointer;font-family:var(--display);letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px;margin-top:8px}
+.grid2 label{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px}
+.grid2 input[type=number]{width:56px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:62ch}
+.banner{font-family:var(--display);font-size:18px;padding:8px 10px;border-radius:4px}
+.banner.won{background:#173a22;color:var(--good)}
+.banner.lost{background:#3a1720;color:var(--bad)}
+textarea{width:100%;font-family:var(--mono);font-size:11px;background:#0a0e13;color:var(--fg);border:1px solid var(--line);border-radius:4px}
+@media (prefers-reduced-motion:no-preference){.cell{transition:outline-color .1s}}
+</style>
+
+<div class="top">
+  <h1>Combat Lab</h1>
+  <label>Idea <select id="preset"></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:70px"></label>
+  <button id="newSeed">New fight</button>
+  <button id="restart">Restart (R)</button>
+  <span class="sp"></span>
+  <button id="copy">Copy settings</button>
+</div>
+<p class="note" id="presetNote"></p>
+<div class="wrap">
+  <div class="boardbox"><div class="board" id="board"></div></div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats">
+      <span>HP <b id="hp"></b></span>
+      <span>Energy <b id="en"></b></span>
+      <span>Turn <b id="turn"></b></span>
+      <span>Waves left <b id="waves"></b></span>
+    </div>
+    <div class="forecast" id="forecast"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row">
+      <button class="end" id="endBtn">END TURN (Space)</button>
+      <button id="undo">Undo (Z)</button>
+      <button id="handMove"></button>
+      <span class="note" id="handNote"></span>
+    </div>
+    <div class="log" id="log"></div>
+    <details id="settings">
+      <summary>Levers (apply restarts the fight)</summary>
+      <div class="grid2" id="levers"></div>
+      <div class="grid2" id="deckLevers"></div>
+      <div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div>
+    </details>
+    <details>
+      <summary>Keys and rules</summary>
+      <p class="note">Pick a card (1-6 or click), then click a lane. Q / E turn the wheel (the gun ring in Twin rings); A / D turn the shield ring. Space ends the turn, Z undoes, R restarts, Esc cancels.<br>
+      END TURN order: guns fire at the nearest enemy in their lane; enemies in column 1 hit their lane's socket (a slice loses 1 HP, an empty socket costs you HP); everyone else steps one column left (drifters also move one lane down, wrapping); the next wave enters. Yellow ring = the enemy a gun will shoot; × = dies this turn; red tag = HP you lose; amber tag = a slice takes a hit. Slice corner number = END TURNs left.</p>
+    </details>
+    <textarea id="copyBox" rows="3" hidden></textarea>
+  </div>
+</div>
+
+<script>
+"use strict";
+const L=6;
+const KINDS={walker:{hp:2,lab:"W"},tough:{hp:3,lab:"T"},drifter:{hp:2,lab:"D"}};
+const CARDS={
+  GUN:{cost:1,t:"lane",tx:"Install a gun (1 HP). Shoots the nearest enemy in its lane every END TURN."},
+  SHIELD:{cost:1,t:"lane",tx:"Install a shield (2 HP). Each hit costs it 1 HP."},
+  DECOY:{cost:1,t:"lane",tx:"Blocks every hit on its lane this END TURN, then goes."},
+  REPEL:{cost:1,t:"lane",tx:"Push the lane's front enemy back 1 column now."},
+  ZAP:{cost:1,t:"lane",tx:"Deal 2 to the lane's front enemy now."},
+  AMP:{cost:1,t:"lane",tx:"Guns in this lane and the one below deal +1 this END TURN."},
+  EXTEND:{cost:1,t:"lane",tx:"Slices in this lane and its neighbours last 1 END TURN longer."},
+  HARDEN:{cost:0,t:"none",tx:"Every slice takes its first hit free this END TURN."},
+  CHARGE:{cost:0,t:"none",tx:"+1 energy now."},
+  BRACE:{cost:1,t:"lane",tx:"Hits on this lane cost nothing this END TURN."}
+};
+const CARD_ORDER=Object.keys(CARDS);
+const BASE={cols:6,entry:6,life:2,rotation:true,free:1,stepCost:1,maxSteps:3,twin:false,energy:2,hand:5,handMove:"swap",
+  gunDmg:1,pierce:false,momentum:false,scrap:false,scrapCap:2,spent:true,emptyHit:3,waves:12,wmin:4,wmax:5,tough:20,drifter:15,hp:32,
+  fixed:"",forecast:true,deck:{GUN:5,SHIELD:4,DECOY:1,REPEL:2,ZAP:0,AMP:2,EXTEND:2,HARDEN:2,CHARGE:2,BRACE:0}};
+const PRESETS={
+  hybrid:{name:"P4 Hybrid (slice cards on the lane wheel)",note:"Last build. Slices last 2 END TURNs, one free wheel turn, 6 columns of warning. Testers: 5/10, guns are just walls, first turns idle.",cfg:{}},
+  salvage:{name:"NEW: Salvage (kills pay, guns build momentum)",note:"Hybrid plus three answers to the testers: a kill gives +1 energy next turn (max 2), a gun that stays in its lane gains +1 damage per END TURN (max +2; turning its ring resets it), and enemies enter at column 4 so turn 1 matters. Turning now costs offense.",
+    cfg:{momentum:true,scrap:true,entry:4,cols:6,hp:30,wmin:4,wmax:5,deck:{GUN:6,SHIELD:4,DECOY:1,REPEL:2,ZAP:1,AMP:1,EXTEND:2,HARDEN:1,CHARGE:0,BRACE:0}}},
+  twin:{name:"NEW: Twin rings (guns outside, shields inside)",note:"Two rings turn on their own: guns go on the outer ring, shields and decoys on the inner ring, one free step per ring each turn. Hits take the inner slice first. Re-aim guns and re-place shields separately.",
+    cfg:{twin:true,cols:5,entry:5,hp:30,energy:2,hand:4,wmin:3,wmax:4,deck:{GUN:6,SHIELD:5,DECOY:1,REPEL:1,ZAP:0,AMP:1,EXTEND:2,HARDEN:1,CHARGE:1,BRACE:0}}},
+  slice:{name:"P2 Slice install (approximation)",note:"Two columns (outer, inner), slices last 1 END TURN, no turning. Approximates proto_slice on lanes: guns hit every enemy in their lane, as there.",
+    cfg:{pierce:true,cols:2,entry:2,life:1,rotation:false,energy:2,hand:4,waves:8,wmin:2,wmax:3,drifter:0,hp:32,emptyHit:3,deck:{GUN:4,SHIELD:4,DECOY:1,REPEL:2,ZAP:0,AMP:2,EXTEND:2,HARDEN:2,CHARGE:2,BRACE:0}}},
+  lanes:{name:"P3 Lane wheel",note:"Slices stay until destroyed, one free wheel turn, 1 energy. Testers: easy is solved, hard is a slow loss.",
+    cfg:{life:0,energy:1,hand:4,hp:27,wmin:3,wmax:4,deck:{GUN:4,SHIELD:3,DECOY:0,REPEL:2,ZAP:0,AMP:0,EXTEND:0,HARDEN:0,CHARGE:0,BRACE:0}}},
+  tower:{name:"P1 Fixed tower",note:"The wheel is pre-built (G G S G S -) and indestructible; enemies stay at the wall and keep hitting until killed. Cards act: ZAP, REPEL, BRACE. Shields block, guns do not.",
+    cfg:{fixed:"GGSGS-",cols:3,entry:3,life:0,spent:false,energy:2,hand:3,waves:5,wmin:5,wmax:6,drifter:0,hp:56,emptyHit:2,deck:{GUN:0,SHIELD:0,DECOY:0,REPEL:3,ZAP:4,AMP:0,EXTEND:0,HARDEN:0,CHARGE:0,BRACE:3}}}
+};
+const LEVERS=[
+  ["cols","Columns (lookahead)","n",1,8],["entry","Enemies enter at column","n",1,8],["life","Slice lifetime (0 = until destroyed)","n",0,6],
+  ["rotation","Wheel turns","b"],["free","Free steps per turn","n",0,3],["stepCost","Energy per extra step","n",0,3],["maxSteps","Max steps per turn","n",1,3],
+  ["twin","Twin rings","b"],["energy","Energy per turn","n",0,6],["hand","Hand size","n",1,8],["handMove","Hand move","s",["none","swap","keep"]],
+  ["gunDmg","Gun damage","n",1,4],["pierce","Guns hit every enemy in the lane","b"],["momentum","Gun momentum","b"],["scrap","Kills pay energy","b"],["spent","Enemy is spent when it hits","b"],
+  ["emptyHit","HP lost per hit on an empty socket","n",1,8],["waves","Waves","n",1,20],["wmin","Enemies per wave, min","n",1,8],["wmax","Enemies per wave, max","n",1,8],
+  ["tough","Tough enemies %","n",0,100],["drifter","Drifters %","n",0,100],["hp","Your HP","n",1,120],["fixed","Fixed tower (G/S/- x6, empty = none)","t"],["forecast","Show HP forecast","b"]
+];
+
+/* ---------- RNG ---------- */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function rint(s,a,b){return a+Math.floor(rnd(s)*(b-a+1))}
+function shuffle(s,arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+const clone=o=>structuredClone(o);
+
+/* ---------- Engine ---------- */
+let cfg=null, presetKey="hybrid";
+function mkCfg(key){const p=PRESETS[key];const c=clone(BASE);Object.assign(c,clone(p.cfg));c.deck=Object.assign({},BASE.deck,p.cfg.deck||{});return c}
+function ringOf(kind){return cfg.twin&&(kind==="SHIELD"||kind==="DECOY")?1:0}
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,hp:cfg.hp,turn:1,enemies:[],nextId:1,waves:[],nextWave:0,rings:[Array(L).fill(null),Array(L).fill(null)],
+    draw:[],discard:[],hand:[],uid:1,spent:0,bonus:0,net:[0,0],amp:[],brace:[],harden:false,swapUsed:false,keep:-1,outcome:"",log:[],kills:0,hpLost:0};
+  for(let i=0;i<cfg.fixed.length&&i<L;i++){const ch=cfg.fixed[i].toUpperCase();if(ch==="G")s.rings[0][i]={k:"gun",hp:Infinity,life:Infinity,fixed:true,streak:0};if(ch==="S")s.rings[0][i]={k:"shield",hp:Infinity,life:Infinity,fixed:true,streak:0}}
+  for(let w=0;w<cfg.waves;w++){const n=rint(s,Math.min(cfg.wmin,cfg.wmax),Math.max(cfg.wmin,cfg.wmax));const lanes=shuffle(s,[...Array(L).keys()]);const wave=[];
+    for(let i=0;i<n;i++){const lane=i<L?lanes[i]:rint(s,0,L-1);let kind="walker";if(w>0){const r=rnd(s)*100;if(r<cfg.tough)kind="tough";else if(r<cfg.tough+cfg.drifter)kind="drifter"}wave.push({lane,kind})}
+    s.waves.push(wave)}
+  for(const k of CARD_ORDER)for(let i=0;i<(cfg.deck[k]||0);i++)s.draw.push({id:s.uid++,k});
+  shuffle(s,s.draw);
+  const gi=s.draw.findIndex(c=>c.k==="GUN");if(gi>=0){const [g]=s.draw.splice(gi,1);s.draw.push(g)} // opening hand holds a gun
+  spawn(s);drawCards(s,cfg.hand);
+  return s;
+}
+function spawn(s){if(s.nextWave>=s.waves.length)return;for(const e of s.waves[s.nextWave]){const k=KINDS[e.kind];s.enemies.push({id:s.nextId++,lane:e.lane,col:Math.min(cfg.entry,cfg.cols),hp:k.hp,kind:e.kind})}s.nextWave++}
+function drawCards(s,n){for(let i=0;i<n;i++){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+function rotCost(s){let c=0;for(const n of s.net)c+=Math.max(0,Math.abs(n)-cfg.free)*cfg.stepCost;return c}
+function energyMax(s){return cfg.energy+s.bonus}
+function avail(s){return energyMax(s)-s.spent-rotCost(s)}
+function front(s,lane){let best=null;for(const e of s.enemies)if(e.lane===lane&&(!best||e.col<best.col||(e.col===best.col&&e.id<best.id)))best=e;return best}
+function canPlay(s,ci){const c=s.hand[ci];return c&&!s.outcome&&CARDS[c.k].cost<=avail(s)}
+function play(s,ci,lane){
+  const c=s.hand[ci];const def=CARDS[c.k];if(!canPlay(s,ci))return false;
+  if(def.t==="lane"&&(lane==null))return false;
+  if((c.k==="GUN"||c.k==="SHIELD"||c.k==="DECOY")){const r=ringOf(c.k);const cur=s.rings[r][lane];if(cur&&cur.fixed)return false;
+    const life=c.k==="DECOY"?1:(cfg.life>0?cfg.life:Infinity);
+    s.rings[r][lane]=c.k==="GUN"?{k:"gun",hp:1,life,streak:0}:c.k==="SHIELD"?{k:"shield",hp:2,life,streak:0}:{k:"decoy",hp:1,life,streak:0}}
+  else if(c.k==="REPEL"){const e=front(s,lane);if(!e)return false;e.col=Math.min(e.col+1,cfg.cols)}
+  else if(c.k==="ZAP"){const e=front(s,lane);if(!e)return false;e.hp-=2;if(e.hp<=0){s.enemies=s.enemies.filter(x=>x!==e);s.kills++;s.turnKills=(s.turnKills||0)+1}}
+  else if(c.k==="AMP"){s.amp.push(lane,(lane+1)%L)}
+  else if(c.k==="EXTEND"){for(const r of s.rings)for(const d of[-1,0,1]){const sl=r[(lane+d+L)%L];if(sl&&isFinite(sl.life))sl.life++}}
+  else if(c.k==="HARDEN"){s.harden=true}
+  else if(c.k==="CHARGE"){s.bonus++}
+  else if(c.k==="BRACE"){s.brace.push(lane)}
+  s.spent+=def.cost;s.hand.splice(ci,1);s.discard.push(c);if(ci===s.keep)s.keep=-1;else if(ci<s.keep)s.keep--;
+  return true;
+}
+function rotate(s,ring,dir){
+  if(!cfg.rotation||s.outcome)return false;if(ring===1&&!cfg.twin)return false;
+  const n=s.net[ring]+dir;if(Math.abs(n)>cfg.maxSteps)return false;
+  const old=s.net[ring];s.net[ring]=n;if(avail(s)<0){s.net[ring]=old;return false}
+  const r=s.rings[ring];const nr=Array(L).fill(null);for(let i=0;i<L;i++)nr[(i+dir+L)%L]=r[i];s.rings[ring]=nr;
+  if(!cfg.twin)s.rings[1]=Array(L).fill(null);
+  return true;
+}
+function resolve(s){
+  const ev={shots:[],hits:[],hpLost:0,kills:0,moves:{}};
+  s.turnKills=s.turnKills||0;
+  // 1. guns fire, top lane first
+  for(let lane=0;lane<L;lane++){const g=s.rings[0][lane];if(!g||g.k!=="gun")continue;
+    const tg=cfg.pierce?s.enemies.filter(x=>x.lane===lane).sort((a,b)=>a.col-b.col||a.id-b.id):[front(s,lane)].filter(Boolean);
+    for(const e of tg){
+    let dmg=cfg.gunDmg+(s.amp.includes(lane)?1:0)+(cfg.momentum&&!g.fixed?Math.min(s.net[0]!==0?0:g.streak,2):0);
+    e.hp-=dmg;const kill=e.hp<=0;ev.shots.push({lane,eid:e.id,dmg,kill});
+    if(kill){s.enemies=s.enemies.filter(x=>x!==e);ev.kills++;s.turnKills++}}}
+  // 2. enemies on column 1 hit their socket
+  const atk=s.enemies.filter(e=>e.col<=1).sort((a,b)=>a.id-b.id);
+  for(const e of atk){const lane=e.lane;let what="hp",amt=0;
+    if(s.brace.includes(lane))what="absorbed";
+    else{const order=cfg.twin?[s.rings[1][lane],s.rings[0][lane]]:[s.rings[0][lane]];
+      const b=order.find(x=>x&&!(x.fixed&&x.k==="gun"));
+      if(b){if(b.k==="decoy")what="absorbed";else if(s.harden&&!b.hu){b.hu=true;what="absorbed"}else if(b.fixed){what="absorbed"}
+        else{b.hp-=1;what="slice";amt=1;if(b.hp<=0){for(const r of s.rings){const i=r.indexOf(b);if(i>=0)r[i]=null}}}}
+      else{amt=cfg.emptyHit;s.hp-=amt;ev.hpLost+=amt}}
+    ev.hits.push({lane,eid:e.id,what,amt});
+    if(cfg.spent)s.enemies=s.enemies.filter(x=>x!==e)}
+  // 3. the rest step left
+  for(const e of s.enemies){const from={lane:e.lane,col:e.col};if(e.col>1){e.col--;if(e.kind==="drifter")e.lane=(e.lane+1)%L}ev.moves[e.id]={from,to:{lane:e.lane,col:e.col}}}
+  // 4. lifetimes and momentum
+  for(let ri=0;ri<2;ri++){const r=s.rings[ri];for(let i=0;i<L;i++){const sl=r[i];if(!sl)continue;delete sl.hu;
+    if(sl.k==="gun")sl.streak=(s.net[ri]!==0?0:sl.streak)+1;
+    if(isFinite(sl.life)){sl.life--;if(sl.life<=0)r[i]=null}}}
+  // 5. next wave
+  spawn(s);
+  s.kills+=ev.kills;s.hpLost+=ev.hpLost;
+  if(s.hp<=0)s.outcome="lost";else if(s.nextWave>=s.waves.length&&!s.enemies.length)s.outcome="won";
+  return ev;
+}
+function endTurn(s){
+  const ev=resolve(s);
+  const keepCard=s.keep>=0?s.hand[s.keep]:null;
+  for(const c of s.hand)if(c!==keepCard)s.discard.push(c);
+  s.hand=keepCard?[keepCard]:[];s.keep=-1;
+  s.bonus=cfg.scrap?Math.min(s.turnKills,cfg.scrapCap):0;s.turnKills=0;
+  s.spent=0;s.net=[0,0];s.amp=[];s.brace=[];s.harden=false;s.swapUsed=false;
+  if(!s.outcome){s.turn++;drawCards(s,cfg.hand-s.hand.length)}
+  return ev;
+}
+function swapCard(s,ci){if(cfg.handMove!=="swap"||s.swapUsed||!s.hand[ci])return false;const [c]=s.hand.splice(ci,1);s.discard.push(c);drawCards(s,1);s.swapUsed=true;return true}
+
+/* ---------- UI state ---------- */
+let S=null, undoStack=[], sel=-1, hoverLane=null, mode="", lastLog="";
+const $=id=>document.getElementById(id);
+function snap(){undoStack.push(clone(S))}
+function act(fn){snap();if(!fn()){undoStack.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1);undoStack=[];sel=-1;mode="";lastLog="Fight started. Enemies enter on the right.";render()}
+
+function view(){ // state to draw + forecast events
+  let base=S;
+  if(sel>=0&&hoverLane!=null&&CARDS[S.hand[sel]?.k]?.t==="lane"){const t=clone(S);if(play(t,sel,hoverLane))base=t}
+  const f=clone(base);const ev=resolve(f);return{st:base,ev}
+}
+function render(){
+  const {st,ev}=view();
+  const twin=cfg.twin;const rings=twin?2:1;
+  const b=$("board");b.innerHTML="";
+  b.style.gridTemplateColumns=`18px repeat(${rings},var(--cell)) repeat(${cfg.cols},var(--cell)) var(--cell)`;
+  // header
+  b.append(el("div","colhead",""));
+  for(let r=0;r<rings;r++){const h=el("div","colhead",twin?(r===0?"guns":"shields"):"wheel");b.append(h)}
+  for(let c=1;c<=cfg.cols;c++)b.append(el("div","colhead","col "+c));
+  b.append(el("div","colhead","next"));
+  // rotate up row
+  b.append(el("div",""));
+  for(let r=0;r<rings;r++)b.append(rotBox(r,-1));
+  for(let c=0;c<=cfg.cols;c++)b.append(el("div",""));
+  const shotsBy={},hitsBy={};for(const s of ev.shots)shotsBy[s.eid]=s;for(const h of ev.hits)(hitsBy[h.lane]=hitsBy[h.lane]||[]).push(h);
+  const hitE={};for(const h of ev.hits)hitE[h.eid]=h;
+  const nextWave=st.waves[st.nextWave]||[];
+  for(let lane=0;lane<L;lane++){
+    b.append(el("div","lanelab",String(lane+1)));
+    for(let r=0;r<rings;r++){
+      const ringIdx=twin?(r===0?0:1):0;
+      const cell=el("div","cell sock");const sl=st.rings[ringIdx][lane];
+      if(sl){const d=el("div","slice "+sl.k+(sl.fixed?" fixed":""));d.append(document.createTextNode(sl.k==="gun"?"G":sl.k==="shield"?"S":"D"));
+        const meta=[];if(!sl.fixed&&sl.k!=="decoy")meta.push(sl.hp+"hp");if(isFinite(sl.life))meta.push(sl.life+"t");
+        if(sl.k==="gun"&&cfg.momentum&&!sl.fixed){const bon=Math.min(st.net[0]!==0?0:sl.streak,2);if(bon)meta.push("+"+bon)}
+        const m=el("div","meta",meta.join(" "));d.append(m);
+        if(isFinite(sl.life)&&sl.life===1)d.classList.add("dying");cell.append(d)}
+      // tags on the socket the hits land on
+      if(ringIdx===(twin?1:0)||(!twin)){const hs=hitsBy[lane]||[];const hpL=hs.filter(h=>h.what==="hp").reduce((a,h)=>a+h.amt,0);const slL=hs.filter(h=>h.what==="slice").length;const ab=hs.filter(h=>h.what==="absorbed").length;
+        if(r===rings-1){if(hpL)cell.append(el("span","tag hp","-"+hpL));else if(slL)cell.append(el("span","tag sl","hit "+slL));else if(ab)cell.append(el("span","tag ok","block "+ab))}}
+      laneTarget(cell,lane,ringIdx);b.append(cell)}
+    for(let c=1;c<=cfg.cols;c++){const cell=el("div","cell");const box=el("div","ens");
+      for(const e of st.enemies.filter(x=>x.lane===lane&&x.col===c).sort((a,b)=>a.id-b.id)){
+        const d=el("div","en "+e.kind);const sp=el("span","",String(e.hp));d.append(sp);
+        const sh=shotsBy[e.id];if(sh){d.classList.add("target");if(sh.kill)d.classList.add("dies")}
+        d.title=`${e.kind} ${e.hp} HP`+(sh?` · shot for ${sh.dmg}`:"")+(hitE[e.id]?" · hits the wheel":"");
+        box.append(d)}
+      cell.append(box);
+      if(st.enemies.some(x=>x.lane===lane&&x.col===c&&x.kind==="drifter"&&c>1))cell.append(el("span","arrow","↙"));
+      laneTarget(cell,lane,-1);b.append(cell)}
+    const inc=el("div","cell inc");const box=el("div","ens");for(const e of nextWave.filter(x=>x.lane===lane)){const d=el("div","en ghost "+e.kind);d.append(el("span","",String(KINDS[e.kind].hp)));box.append(d)}inc.append(box);b.append(inc);
+  }
+  b.append(el("div",""));for(let r=0;r<rings;r++)b.append(rotBox(r,1));
+  // side
+  $("hp").textContent=S.hp+" / "+cfg.hp;$("en").textContent=avail(st)+" / "+energyMax(st);$("turn").textContent=S.turn;$("waves").textContent=(S.waves.length-S.nextWave);
+  $("forecast").innerHTML=cfg.forecast&&!S.outcome?(ev.hpLost?`This END TURN: <span class="n">-${ev.hpLost} HP</span> · ${ev.kills} kills`:`This END TURN: <span class="z">0 HP</span> · ${ev.kills} kills`)+(sel>=0&&hoverLane!=null?" (with this play)":""):"";
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Won":"Lost"} on turn ${S.turn}. HP lost ${S.hpLost}, kills ${S.kills}. Press R or New fight.</div>`:"";
+  const h=$("hand");h.innerHTML="";
+  S.hand.forEach((c,i)=>{const d=CARDS[c.k];const bt=el("button","card"+(i===sel?" sel":"")+(i===S.keep?" kept":""));
+    bt.innerHTML=`<span class="nm">${i+1}. ${c.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;
+    bt.disabled=!S.outcome&&mode===""&&!canPlay(S,i)&&cfg.handMove==="none";
+    if(mode===""&&!canPlay(S,i))bt.style.opacity=.55;
+    bt.onclick=()=>cardClick(i);h.append(bt)});
+  const hm=$("handMove");
+  if(cfg.handMove==="none"){hm.hidden=true;$("handNote").textContent=""}
+  else{hm.hidden=false;
+    if(cfg.handMove==="swap"){hm.textContent=mode==="swap"?"Pick a card to swap…":"Swap a card (S)";hm.disabled=S.swapUsed||!!S.outcome;$("handNote").textContent=S.swapUsed?"Swap used this turn.":"Once a turn: discard one card, draw one."}
+    else{hm.textContent=mode==="keep"?"Pick a card to keep…":"Keep a card (K)";hm.disabled=!!S.outcome;$("handNote").textContent="One card stays in your hand at END TURN."}}
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undoStack.length;
+  $("log").textContent=lastLog;
+}
+function rotBox(r,dir){const box=el("div","rot");const ring=cfg.twin?r:0;
+  if(!cfg.rotation){return box}
+  const n=S.net[ring]+dir;const extra=Math.max(0,Math.abs(n)-cfg.free)-Math.max(0,Math.abs(S.net[ring])-cfg.free);
+  const label=(dir<0?"▲":"▼")+" "+(extra>0?extra*cfg.stepCost+"⚡":extra<0?"refund":"free");
+  const bt=el("button","",label);bt.title=dir<0?"Turn up (Q"+(cfg.twin&&ring===1?" / A":"")+")":"Turn down (E)";
+  bt.onclick=()=>act(()=>rotate(S,ring,dir));
+  if(Math.abs(n)>cfg.maxSteps||S.outcome)bt.disabled=true;
+  box.append(bt);return box}
+function laneTarget(cell,lane,ringIdx){
+  if(sel<0)return;const c=S.hand[sel];if(!c||CARDS[c.k].t!=="lane")return;
+  cell.classList.add("lanehot");
+  cell.onmouseenter=()=>{if(hoverLane!==lane){hoverLane=lane;render()}};
+  cell.onclick=()=>{const ci=sel;const k=S.hand[ci].k;sel=-1;hoverLane=null;act(()=>{const ok=play(S,ci,lane);if(ok)lastLog=`Played ${k} on lane ${lane+1}.`;return ok})};
+}
+function cardClick(i){
+  if(S.outcome)return;
+  if(mode==="swap"){mode="";const k=S.hand[i].k;undoStack=[];if(swapCard(S,i))lastLog=`Swapped ${k}.`;render();return}
+  if(mode==="keep"){mode="";S.keep=S.keep===i?-1:i;render();return}
+  if(!canPlay(S,i))return;
+  const c=S.hand[i];
+  if(CARDS[c.k].t==="none"){sel=-1;act(()=>{const ok=play(S,i,null);if(ok)lastLog=`Played ${c.k}.`;return ok});return}
+  sel=sel===i?-1:i;hoverLane=null;render();
+}
+function doEnd(){
+  if(S.outcome)return;sel=-1;hoverLane=null;mode="";
+  const before=S.hp;const ev=endTurn(S);undoStack=[];
+  const parts=[`Turn ${S.outcome?S.turn:S.turn-1}: guns hit ${ev.shots.length}, killed ${ev.kills}.`];
+  const hp=ev.hits.filter(h=>h.what==="hp").length,sl=ev.hits.filter(h=>h.what==="slice").length,ab=ev.hits.filter(h=>h.what==="absorbed").length;
+  parts.push(`${ev.hits.length} reached the wheel: ${sl} hit slices, ${ab} were blocked, ${hp} hit you (-${ev.hpLost} HP).`);
+  if(cfg.scrap&&S.bonus)parts.push(`Salvage: +${S.bonus} energy this turn.`);
+  lastLog=parts.join(" ")+"\n"+lastLog.split("\n").slice(0,6).join("\n");
+  render();
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* ---------- Levers ---------- */
+function buildLevers(){
+  const box=$("levers");box.innerHTML="";
+  for(const [k,lab,t,a,b] of LEVERS){const l=el("label","");l.append(document.createTextNode(lab));let inp;
+    if(t==="b"){inp=el("input");inp.type="checkbox";inp.checked=!!cfg[k]}
+    else if(t==="s"){inp=el("select");for(const o of a){const op=el("option","",o);op.value=o;inp.append(op)}inp.value=cfg[k]}
+    else if(t==="t"){inp=el("input");inp.value=cfg[k];inp.style.width="70px"}
+    else{inp=el("input");inp.type="number";inp.min=a;inp.max=b;inp.value=cfg[k]}
+    inp.id="lv_"+k;l.append(inp);box.append(l)}
+  const db=$("deckLevers");db.innerHTML="";
+  for(const k of CARD_ORDER){const l=el("label","");l.append(document.createTextNode(k+" ("+CARDS[k].cost+"⚡)"));const inp=el("input");inp.type="number";inp.min=0;inp.max=9;inp.value=cfg.deck[k]||0;inp.id="dk_"+k;l.append(inp);db.append(l)}
+}
+function readLevers(){
+  for(const [k,,t] of LEVERS){const inp=$("lv_"+k);if(t==="b")cfg[k]=inp.checked;else if(t==="s"||t==="t")cfg[k]=inp.value;else cfg[k]=Math.max(+inp.min,Math.min(+inp.max,+inp.value||0))}
+  cfg.fixed=String(cfg.fixed||"").replace(/[^GSgs-]/g,"").slice(0,6);
+  for(const k of CARD_ORDER)cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);
+  if(cfg.entry>cfg.cols)cfg.entry=cfg.cols;
+}
+function loadPreset(k){presetKey=k;$("preset").value=k;cfg=mkCfg(k);$("presetNote").textContent=PRESETS[k].note;buildLevers();start()}
+
+/* ---------- Wiring ---------- */
+for(const k of Object.keys(PRESETS)){const o=el("option","",PRESETS[k].name);o.value=k;$("preset").append(o)}
+$("preset").onchange=e=>loadPreset(e.target.value);
+$("restart").onclick=start;
+$("newSeed").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};
+$("seed").onchange=start;
+$("endBtn").onclick=doEnd;
+$("undo").onclick=()=>{if(undoStack.length){S=undoStack.pop();sel=-1;mode="";render()}};
+$("handMove").onclick=()=>{mode=mode?"":cfg.handMove;sel=-1;render()};
+$("apply").onclick=()=>{readLevers();start()};
+$("copy").onclick=()=>{const txt=JSON.stringify({idea:presetKey,seed:+$("seed").value,cfg});const box=$("copyBox");
+  const show=()=>{box.hidden=false;box.value=txt;box.select()};
+  try{navigator.clipboard.writeText(txt).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy settings",1500)},show)}catch(e){show()}};
+document.querySelector(".boardbox").addEventListener("mouseleave",()=>{if(hoverLane!=null){hoverLane=null;render()}});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,select,textarea"))return;
+  const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();doEnd()}
+  else if(k==="z"){$("undo").click()}
+  else if(k==="r"){start()}
+  else if(k==="escape"){sel=-1;mode="";hoverLane=null;render()}
+  else if(k==="q"||k==="arrowup"){e.preventDefault();act(()=>rotate(S,0,-1))}
+  else if(k==="e"||k==="arrowdown"){e.preventDefault();act(()=>rotate(S,0,1))}
+  else if(k==="a"&&cfg.twin){act(()=>rotate(S,1,-1))}
+  else if(k==="d"&&cfg.twin){act(()=>rotate(S,1,1))}
+  else if(k==="s"&&cfg.handMove==="swap"&&!S.swapUsed){mode="swap";render()}
+  else if(k==="k"&&cfg.handMove==="keep"){mode="keep";render()}
+  else if(/^[1-8]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}
+});
+loadPreset("salvage");
+</script>

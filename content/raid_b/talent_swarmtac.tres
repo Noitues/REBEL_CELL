@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaidBTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_talent_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "SWARMTAC"
+title = "SWARM TACTICS"
+cls = "HACKER"
+signature = true
+at_post = false
+kind = "ORDERS"
+text = "FALSE ORDERS reach 2 blocks round and send back every second unit."

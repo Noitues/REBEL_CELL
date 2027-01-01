@@ -22,7 +22,7 @@ extends RefCounted
 const ROOT := "res://scripts/ui"
 const BASELINE := "res://tools/visual_qa/lint_baseline.json"
 ## Files that hold the colour tokens themselves (§3): their literals are the definition.
-const COLOR_EXEMPT: Array[String] = ["res://scripts/ui/kit/palette.gd"]
+const COLOR_EXEMPT: Array[String] = ["res://scripts/ui/kit/palette.gd", "res://scripts/ui/kit/notebook_art/nb_palette.gd"]
 ## ART_BIBLE §4.2 `caption`: nothing the player reads is smaller.
 const FLOOR_PX := 12
 const RULES: Array[String] = ["color", "font_override", "draw_size", "font_const", "font_size_assign"]

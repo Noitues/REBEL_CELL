@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "OPPORTUNIST"
+text = "+1 damage to a unit that is jammed, slowed (TAR, LURE, Slick) or held at a barricade. Partners: LOCKDOWN, FORTRESS, KILLZONE."
+signature_for = PackedStringArray()
+ops = {
+"base": [{
+"field": "vs_held_dmg",
+"mode": "add",
+"n": {
+"lv": "oppDmg"
+},
+"op": "r_act"
+}]
+}
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_opportunist"
+proto_id = "OPPORTUNIST"

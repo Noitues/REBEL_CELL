@@ -1,0 +1,241 @@
+[gd_resource type="Resource" script_class="FxFamilyEvents" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_set"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 60
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("1_fx")
+kind = &"fleck"
+count = 5
+size_px = 3
+spread_px = 16
+cone_deg = 100
+color = Color(1, 0.23922, 0.65882, 1)
+
+[sub_resource type="Resource" id="v4"]
+script = ExtResource("2_ev")
+id = &"notebook_open_default"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 200
+impact_ms = 310
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 230
+knock = 3
+effects = Array[ExtResource("1_fx")]([SubResource("e1"), SubResource("e2"), SubResource("e3")])
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 60
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("1_fx")
+kind = &"fleck"
+count = 5
+size_px = 3
+spread_px = 16
+cone_deg = 100
+color = Color(1, 0.23922, 0.65882, 1)
+
+[sub_resource type="Resource" id="v8"]
+script = ExtResource("2_ev")
+id = &"notebook_open_roster"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 190
+impact_ms = 300
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 230
+knock = 3
+effects = Array[ExtResource("1_fx")]([SubResource("e5"), SubResource("e6"), SubResource("e7")])
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 60
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("1_fx")
+kind = &"fleck"
+count = 5
+size_px = 3
+spread_px = 16
+cone_deg = 100
+color = Color(1, 0.23922, 0.65882, 1)
+
+[sub_resource type="Resource" id="v12"]
+script = ExtResource("2_ev")
+id = &"notebook_open_slap_stack"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 150
+impact_ms = 250
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 180
+knock = 3
+effects = Array[ExtResource("1_fx")]([SubResource("e9"), SubResource("e10"), SubResource("e11")])
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 60
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="e15"]
+script = ExtResource("1_fx")
+kind = &"fleck"
+count = 5
+size_px = 3
+spread_px = 16
+cone_deg = 100
+color = Color(1, 0.23922, 0.65882, 1)
+
+[sub_resource type="Resource" id="v16"]
+script = ExtResource("2_ev")
+id = &"notebook_open_archive_door"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 180
+impact_ms = 290
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 200
+knock = 3
+effects = Array[ExtResource("1_fx")]([SubResource("e13"), SubResource("e14"), SubResource("e15")])
+
+[sub_resource type="Resource" id="e17"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="v19"]
+script = ExtResource("2_ev")
+id = &"notebook_open_page_turn"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+impact_ms = 240
+settle_ms = 50
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 1
+impact_ease = 2
+reach_px = 0
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e17")])
+
+[sub_resource type="Resource" id="e20"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="v22"]
+script = ExtResource("2_ev")
+id = &"notebook_open_archive_tab"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+impact_ms = 220
+settle_ms = 50
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 1
+impact_ease = 2
+reach_px = 0
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e20")])
+
+[sub_resource type="Resource" id="e23"]
+script = ExtResource("1_fx")
+kind = &"spine"
+length_ms = 33
+size_px = 14
+color = Color(0, 0, 0, 0.5)
+
+[sub_resource type="Resource" id="v24"]
+script = ExtResource("2_ev")
+id = &"notebook_open_sheet_back"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+impact_ms = 220
+settle_ms = 50
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 1
+impact_ease = 2
+reach_px = 0
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e23")])
+
+[sub_resource type="Resource" id="v25"]
+script = ExtResource("2_ev")
+id = &"notebook_open_table"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 30
+impact_ms = 300
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 0
+knock = 3
+effects = Array[ExtResource("1_fx")]([SubResource("e5"), SubResource("e6"), SubResource("e7")])
+
+[resource]
+script = ExtResource("3_set")
+family = &"notebook_open"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("v4"), SubResource("v8"), SubResource("v12"), SubResource("v16"), SubResource("v19"), SubResource("v22"), SubResource("v24"), SubResource("v25")])

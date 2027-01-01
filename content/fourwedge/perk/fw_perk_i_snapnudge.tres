@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "SNAPNUDGE"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "SNAP NUDGE"
+family = ""
+hook_filters = PackedStringArray("IF_COUNT")
+hook_scaler = ""
+hook_trigger = "ON_PLAY"
+hook_verb = "MODIFY_RULE"
+id = &"fw_perk_i_snapnudge"
+kind = "IMPLANT"
+line = "The first NUDGE each turn costs 0."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "I_SNAPNUDGE"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

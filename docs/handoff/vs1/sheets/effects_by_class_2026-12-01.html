@@ -1,0 +1,192 @@
+<title>Effects By Class</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1f24;--mut:#5d636e;--card:#ffffff;--line:#d9d6cc;--acc:#0b6e69;--def:#e3f3f1;--warn:#8a4b00;--chg:#fff6df;--sig:#b3541e;--maj:#2a6fb0;--min:#6a4fb3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;--chg:#2b2616;--sig:#f0935a;--maj:#6fb4f0;--min:#b39cf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;--chg:#2b2616;--sig:#f0935a;--maj:#6fb4f0;--min:#b39cf0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0;text-wrap:balance}h2{font-size:19px;margin:18px 0 0;border-bottom:2px solid var(--acc);padding-bottom:4px}
+p{margin:0;color:var(--mut);max-width:78ch}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q h3{margin:0;font-size:17px}.w{color:var(--mut);font-size:14px;max-width:78ch}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.row>*{min-width:0}
+svg{max-width:100%;height:auto;flex:0 0 auto}svg text{font:600 10.5px system-ui,sans-serif;fill:var(--fg);text-anchor:middle;dominant-baseline:middle}
+ul{margin:0;padding-left:20px;font-size:14px}
+.num{border-left:3px solid var(--warn);padding-left:10px;font-size:14px}
+ol.o{list-style:none;margin:0;padding-left:0;display:flex;flex-direction:column;gap:4px}
+ol.o li{padding:5px 8px;border-radius:6px;border:1px solid var(--line);font-size:15px}ol.o li.d{background:var(--def);border-color:var(--acc)}ol.o li b{color:var(--acc)}
+.fmt{font-family:ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:13.5px;width:100%;min-width:640px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.c{background:var(--chg)}td:first-child{font-weight:600;white-space:nowrap}
+.tag{color:var(--mut);font-weight:400;font-size:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}nav a{color:var(--acc)}
+.k{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+<main>
+<h1>Every growth effect, by class (round 3: ruled, being built)</h1>
+<p><b>Status:</b> you ruled 1B 2B 3B 4A 5A 6A 7A. This page is now the list being built, behind switches. Three things are new in round 3 and still mine: OVERSEER's netrun form, the four class bench assists, and nothing else. The calls at the bottom are answered and kept for the record.</p>
+<p>Rewritten from your review. Still a proposal in words; nothing here is built. Shaded cells changed since round 1 because of a note of yours. Every line is written as the whole rule, with no reference to what the thing did before.</p>
+<nav><a href="#scope">Who affects what</a><a href="#wheel">The talent wheel</a><a href="#sig">Signatures</a><a href="#maj">Majors</a><a href="#min">Minors</a><a href="#doc">Doctrines</a><a href="#imp">Implants</a><a href="#calls">Your calls</a></nav>
+
+<h2 id="scope">Who affects what (your rule 4)</h2>
+<div class="q"><div class="tw"><table>
+<tr><th>Power source</th><th>Acts in</th><th>Where you read it</th></tr>
+<tr><td>Payloads and upgrades</td><td>Netrun fights only</td><td>On the payload</td></tr>
+<tr><td>Implants</td><td>Netruns only: the fight, the bench assist in a fight, and netrun rules (rewards, shops, the street)</td><td>The implant row on the fight screen</td></tr>
+<tr><td>Talents</td><td>The operative: its signature, how it fights in a netrun, how it fights in a raid, what it does on the bench</td><td>The operative page; in a fight or raid, a short "active from talents" list</td></tr>
+<tr><td>Doctrines</td><td>The campaign: how the cell operates between fights</td><td>The HQ; nothing to check during a fight or a raid</td></tr>
+</table></div>
+<div class="num">What this removes: implants no longer do anything in a raid (last night's 18 raid effects are dropped), and doctrines no longer change fights or raids (HARDLINE's barricades, ENTRENCH's DUG IN bonus and GHOST PROTOCOL's free wedge go away; see call 6).</div></div>
+
+<h2 id="wheel">The talent wheel (your note 3.3)</h2>
+<div class="q"><div class="row">
+<svg id="tw" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Talent wheel: signature core, one thick ring of three majors, two thin rings of three minors each"></svg>
+<ul style="flex:1 1 300px">
+<li><span class="k" style="background:var(--sig)"></span><b>Core:</b> the signature, picked at level 2 from the class's three.</li>
+<li><span class="k" style="background:var(--maj)"></span><b>One thick ring, 3 majors.</b> A major is a rule change, in words.</li>
+<li><span class="k" style="background:var(--min)"></span><b>Two thin rings, 6 minors.</b> A minor is a plus: +1 to a number, +1 reach, or one more tag.</li>
+<li><b>No adjacency.</b> Where a sticker sits no longer matters; everything on the wheel feeds the signature or the operative. The chain seam and the "boosts what it touches" rule are gone.</li>
+<li><b>So a finished operative is</b> 1 signature + 3 rule changes + 6 pluses, and the build is which ones.</li>
+</ul></div></div>
+
+<h2 id="sig">Signatures: three per class, class-only</h2>
+<p>Each signature has one number and one reach, so that a minor's "+1" always has something to add to. SAPPER, HACKER and GUNNER are unchanged from round 1; FIXER's netrun forms are reworked.</p>
+<div class="q"><h3>SAPPER</h3><div class="tw"><table><tr><th>Signature</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>CLOSE QUARTERS</td><td>Your payloads deal +2 to a corp wedge that touches one of your wedges</td><td>+2 damage on hits within 1 cell</td></tr>
+<tr><td>SHRAPNEL</td><td>When one of your delayed charges goes off, both neighbors of the target take half of it</td><td>Its splash and blast damage +2</td></tr>
+<tr><td>WRECKER</td><td>On turn 1 of every fight, the first payload you play is played twice</td><td>+1 damage per hit and one more action on tick 1</td></tr>
+</table></div></div>
+<div class="q"><h3>HACKER</h3><div class="tw"><table><tr><th>Signature</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>STATIC BURST</td><td>A corp wedge you disable also takes 2 that ignores its shield</td><td>Each unit its jam hits also takes 2 that ignores armor</td></tr>
+<tr><td>SWARM TACTICS</td><td>A payload that hits a MARKED wedge also hits every other MARKED wedge for 1</td><td>Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +3)</td></tr>
+<tr><td>GHOST</td><td>A disabled corp wedge cannot counterattack, and your hits do not use the disable up</td><td>Jams +1, and +2 damage to a jammed unit on every hit</td></tr>
+</table></div></div>
+<div class="q"><h3>GUNNER</h3><div class="tw"><table><tr><th>Signature</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>RANGE FINDER</td><td>Your payloads can target any corp wedge, not only ones next to yours</td><td>No long-range damage penalty at any reach</td></tr>
+<tr><td>VETERAN HANDS</td><td>An upgraded payload deals +1 per upgrade it carries</td><td>+1 damage a hit per star above 1 of the weapon</td></tr>
+<tr><td>DEADSHOT</td><td>A payload hit that leaves a corp wedge at 2 integrity or less takes it</td><td>+2 damage at 4 or more nodes; a hit that leaves a unit at 2 or less kills it</td></tr>
+</table></div></div>
+<div class="q"><h3>FIXER <span class="tag">reworked (your note 1)</span></h3><div class="tw"><table><tr><th>Signature</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>HAGGLER</td><td class="c">Everything this runner buys on the street costs 2 credits less: shops, removals, upgrades</td><td>Every weapon, device and mod in the raid shops costs 1 less</td></tr>
+<tr><td>OVERSEER</td><td class="c">The first POWER payload you play in each fight costs 0 <span class="tag">(round 3; POWER is a tag our payloads carry)</span></td><td>Devices right next to it work as if a TINKER stood beside them</td></tr>
+<tr><td>FOREMAN</td><td>GUARD you place on a wedge also covers its two neighbors at half (kept, as you said)</td><td>Barricades within 2 of its spot +2 integrity</td></tr>
+</table></div></div>
+
+<h2 id="maj">Majors (17, common): rule changes</h2>
+<p>Any class can draw these. Three fit on a wheel.</p>
+<div class="q"><div class="tw"><table><tr><th>Major</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>CROSS-TRAINED: (name)</td><td class="c" colspan="2">The sticker names one signature of another class, baked in; the operative holds it at half strength beside its own. Twelve flavors, one per signature (CROSS-TRAINED: DEADSHOT, CROSS-TRAINED: FOREMAN, ...). A class is never offered its own.</td></tr>
+<tr><td>QUICK DRAW</td><td class="c">A pointer that lands on one of your wedges fires it one more time</td><td class="c">Acts on tick 0, before the corp moves</td></tr>
+<tr><td>CHAIN RUNNER</td><td>After you take a wedge, your next payload this turn costs 1 less</td><td class="c">After it kills a unit, it acts once more at once</td></tr>
+<tr><td>EXECUTIONER</td><td class="c">A payload hit that leaves a corp wedge at 2 integrity or less takes it. With DEADSHOT: 3 or less</td><td class="c">A hit that leaves a unit at 2 or less kills it. With DEADSHOT: 3 or less</td></tr>
+<tr><td>OVERRIDE</td><td>When a disable wears off a corp wedge, that wedge takes 3 <span class="tag">(you flagged it as strong; left for playtest)</span></td><td class="c">When a jam wears off a unit, that unit takes 3</td></tr>
+<tr><td>OVERPENETRATION</td><td class="c">Each payload hit also deals 1 to the next wedge behind the target</td><td>Each hit also deals 1 to every unit on the node behind the target</td></tr>
+<tr><td>LONG SHOT</td><td class="c">Your payloads can target one wedge further</td><td class="c">Its weapons reach one node further</td></tr>
+<tr><td>AP ROUNDS</td><td>Your payload hits ignore PLATING and HARDEN on corp wedges</td><td>Its hits ignore armor</td></tr>
+<tr><td>RESONANCE</td><td>An area payload deals +1 for each wedge it hits beyond the first (up to +3)</td><td>Its splash deals +1 for each other unit on the node (up to +3)</td></tr>
+<tr><td>FORTIFIER</td><td>GUARD on your beachhead wedge does not wear off at END TURN</td><td class="c">A barricade next to it cannot be broken in round 1</td></tr>
+<tr><td>HEADHUNTER</td><td>The first wedge you take in each fight pays 3 credits</td><td>Its first kill each round pays 2 credits</td></tr>
+<tr><td>SECOND HOLSTER</td><td>One payload you choose always starts in your opening hand</td><td>Holds one more weapon</td></tr>
+<tr><td>PACK RAT</td><td class="c">A normal fight gives a second payload reward: a full offer again, newly rolled</td><td>Keeps one more drafted weapon after a raid</td></tr>
+<tr><td>TRAINER</td><td class="c">Each bench assist can be used twice in a fight instead of once</td><td class="c">One more option whenever you choose an upgrade <span class="tag">(round 3, your 3B)</span></td></tr>
+</table></div></div>
+
+<div class="q"><h3>Bench assists: one per class <span class="tag">round 3, your 2B; these four lines are mine</span></h3>
+<div class="w">A benched operative helps once per fight, in netruns and in raids. Every operative of a class gives the same assist.</div>
+<div class="tw"><table><tr><th>Class</th><th>Assist in a netrun</th><th>Assist in a raid</th></tr>
+<tr><td>SAPPER</td><td class="c">Put a TIME BOMB on one corp wedge, free</td><td class="c">Drop a mine on any node</td></tr>
+<tr><td>HACKER</td><td class="c">Disable one corp wedge for a turn</td><td class="c">Jam every unit on one node for 2 ticks</td></tr>
+<tr><td>GUNNER</td><td class="c">Deal 4 to one corp wedge</td><td class="c">One shot of 4 at any unit in sight</td></tr>
+<tr><td>FIXER</td><td class="c">Put 4 GUARD on one of your wedges</td><td class="c">Fully mend one barricade</td></tr>
+</table></div></div>
+
+<div class="q"><h3>Bench majors (3): what the operative does when it sits out <span class="tag">your notes 11 and 12</span></h3>
+<div class="w">Each has a standing bench rule, plus a change to that operative's bench assist (the one-time help a benched operative gives in a fight).</div>
+<div class="tw"><table><tr><th>Major</th><th>While benched</th><th>Its bench assist also</th></tr>
+<tr><td>MENDER</td><td class="c">After any netrun or raid, repair 1 /root integrity of your choice</td><td class="c">mends 2 on your weakest wedge (netrun) or weakest barricade (raid)</td></tr>
+<tr><td>BANKER</td><td class="c">After any netrun or raid, gain 4 credits</td><td class="c">makes your next payload free (netrun) or your next Resupply buy cost 2 less (raid)</td></tr>
+<tr><td>FAST LEARNER</td><td class="c">After any netrun or raid, each operative that took part gains 1 XP</td><td class="c">draws 1 payload (netrun) or gives one operative one more action this round (raid)</td></tr>
+</table></div></div>
+
+<h2 id="min">Minors (18, common): pluses</h2>
+<p>Six fit on a wheel. A minor adds to the signature, or to the operative, and never changes a rule. One line covers both modes unless the two differ.</p>
+<div class="q"><h3>Pluses to the signature</h3><div class="tw"><table><tr><th>Minor</th><th>Plus</th></tr>
+<tr><td>EXTRA MAG</td><td class="c">The signature's number is +1 (a +2 becomes +3, "twice" becomes three times). You liked it as a major; it is a plus, so it moved here</td></tr>
+<tr><td>LONG ARM</td><td class="c">The signature reaches one step further (one more cell in a raid, one more wedge in a netrun). Moved here for the same reason</td></tr>
+<tr><td>STAR POWER</td><td class="c">+tag: what the signature hits is left EXPOSED</td></tr>
+<tr><td>TRACER</td><td class="c">+tag: what the signature hits is left MARKED</td></tr>
+<tr><td>ACID</td><td class="c">+tag: what the signature hits gets 1 virus (netrun) or loses 1 armor (raid)</td></tr>
+<tr><td>SPIKE</td><td class="c">+tag: what the signature hits is WEAKENED (netrun) or slowed (raid)</td></tr>
+</table></div></div>
+<div class="q"><h3>Pluses to the operative</h3><div class="tw"><table><tr><th>Minor</th><th>Netrun</th><th>Raid</th></tr>
+<tr><td>HOLLOW POINTS</td><td class="c">+1 damage to a wedge that already lost integrity this turn</td><td>+1 damage per hit</td></tr>
+<tr><td>EDGE</td><td>Your first payload hit each turn deals +1</td><td class="c">Its first hit each round deals +1</td></tr>
+<tr><td>TRIGGER</td><td class="c">+1 energy on turn 1</td><td>One more action on tick 1</td></tr>
+<tr><td>SIGNAL BOOST</td><td>Disables you apply last one turn longer</td><td>Jams +1 and jam reach +1</td></tr>
+<tr><td>SKEET</td><td>+2 damage to TURRET and NODE wedges</td><td class="c">+2 damage to flying and fast units (the FAST tag keeps the Bike)</td></tr>
+<tr><td>TANK BUSTER</td><td>+2 damage to FIREWALL wedges and any wedge with a shield</td><td>+2 damage to armored units</td></tr>
+<tr><td>FUSE</td><td class="c">Your delayed charges deal +1</td><td>Its splash damage +1</td></tr>
+<tr><td>SANDBAG</td><td>Keep 1 GUARD on each wedge at END TURN</td><td>Barricades within 1 of it +1 integrity</td></tr>
+<tr><td>PATCH</td><td class="c">GUARD you place is +1</td><td>Barricades within 2 of it mend +1 a tick</td></tr>
+<tr><td>RELAY</td><td class="c">Draw +1 on turn 1</td><td class="c">Devices it stands next to reach +1</td></tr>
+<tr><td>RIG</td><td class="c">Start each fight with +1 PLATING</td><td>+1 armor against suppression</td></tr>
+<tr><td>TILL</td><td class="c">+1 credit for each fight won</td><td>+1 credit for each kill</td></tr>
+</table></div></div>
+
+<h2 id="doc">Doctrines: how the cell operates (your notes 4.1 and 4.2)</h2>
+<div class="q">
+<div class="w"><b>On "one doctrine for every combination of tags":</b> a tag-pair doctrine is a fight rule, so it would put a fourth place to check back into every payload play, which is what your rule 4 removes. So this round drops the tag-pair doctrines and makes doctrines campaign rules only. If you still want tag-pair rules, they fit better as majors (call 5).</div>
+<div class="tw"><table><tr><th>Doctrine</th><th>Campaign rule</th></tr>
+<tr><td>OPEN SOURCE</td><td>One extra payload choice on every reward page</td></tr>
+<tr><td>LEAK</td><td>You see where the next raid comes from one step earlier</td></tr>
+<tr><td>EARLY WARNING</td><td class="c">The raid's wave preview shows one round further ahead</td></tr>
+<tr><td>CELL DISCIPLINE</td><td>After a raid, each benched operative gains half the XP of the best active one</td></tr>
+<tr><td>SCORCHED EARTH</td><td class="c">A netrun can still start from a disabled site, as if you owned it <span class="tag">(round 3, your words)</span></td></tr>
+<tr><td>SUPPLY LINES</td><td class="c">Every runner picks a payload reward at the start of a netrun</td></tr>
+<tr><td>DEEP BENCH</td><td class="c">The bench holds one more operative</td></tr>
+<tr><td>SAFEHOUSE</td><td class="c">One more operative can be active</td></tr>
+<tr><td>BLACK BUDGET</td><td class="c">Every HQ action costs 2 credits less</td></tr>
+<tr><td>HARDLINE</td><td class="c">/root repairs cost half</td></tr>
+<tr><td>ENTRENCH</td><td class="c">Stationing or moving an operative between sites is free</td></tr>
+<tr><td>GHOST PROTOCOL</td><td class="c">The first netrun after a raid adds no Heat</td></tr>
+</table></div>
+<div class="w">Twelve doctrines for six slots, so the pick is a real choice. The /root wheel redesign (doctrine wedges split into integrity sub-wedges) is parked until the art settles, as you said.</div></div>
+
+<h2 id="imp">Implants (54): netruns only</h2>
+<div class="q"><ul>
+<li><b>All 54 keep their netrun rule.</b> No implant acts in a raid.</li>
+<li><b>An implant belongs to one operative</b> (your A3) and is active when that operative is the runner.</li>
+<li><b>Three kinds, by where they act:</b> in the fight (nearly all of them today, such as PLAGUE VECTOR and CAPACITOR), on the netrun's rules (a few today, such as FAILSAFE delaying escalation), and on the bench assist (none yet).</li>
+<li><b>To fill "bench" implants</b> I would add a few once bench assists exist, for example "this operative's assist can be used on turn 1" or "its assist does not end your turn".</li>
+<li><b>Prices</b> go above every other shop item (your A4): about 32 to 45 credits by value.</li>
+</ul></div>
+
+<h2 id="calls">Your calls</h2>
+<div class="q"><h3>1. FIXER signatures in a netrun</h3><div class="w">HAGGLER: street purchases cost 2 less. OVERSEER: first TURRET or NODE payload each fight costs 0. FOREMAN: kept.</div>
+<ol class="o"><li class="d"><b>A</b> Good (default)</li><li><b>B</b> Change: say which</li></ol></div>
+<div class="q"><h3>2. What a bench assist is</h3><div class="w">You ruled that a benched operative helps once per fight, like a potion. Several lines above lean on it.</div>
+<ol class="o"><li class="d"><b>A</b> The assist is that operative's signature, fired once as a burst (default; nothing new to learn)</li><li><b>B</b> Each class has one fixed assist, the same for all its operatives</li><li><b>C</b> Assists are their own stickers you choose, separate from the signature</li></ol></div>
+<div class="q"><h3>3. TRAINER in a raid</h3>
+<ol class="o"><li class="d"><b>A</b> Bench assists can be used twice in a raid too (default; same rule in both modes)</li><li><b>B</b> Your version: one more option when choosing upgrades</li><li><b>C</b> Netrun only; no raid side</li></ol></div>
+<div class="q"><h3>4. Ring order on the wheel</h3>
+<ol class="o"><li class="d"><b>A</b> Majors on the thick inner ring next to the signature, minors on two thin outer rings (default)</li><li><b>B</b> Minors inside, majors on a thick outer ring</li></ol></div>
+<div class="q"><h3>5. Tag-pair rules</h3><div class="w">Rules such as "GUARD that blocks a hit plants a charge on the attacker".</div>
+<ol class="o"><li class="d"><b>A</b> Drop them for now; doctrines are campaign rules only (default)</li><li><b>B</b> Keep the idea as extra majors: I pitch one per tag pair that reads well</li></ol></div>
+<div class="q"><h3>6. The three doctrine effects that acted in fights and raids</h3><div class="w">HARDLINE (barricades +1), ENTRENCH (DUG IN +10 %), GHOST PROTOCOL (one corp wedge yours in the first fight).</div>
+<ol class="o"><li class="d"><b>A</b> Gone; the doctrines keep their names with the campaign rules above (default)</li><li><b>B</b> Move those three effects onto talents</li></ol></div>
+<div class="q"><h3>7. The lists</h3><div class="w">17 majors (plus the twelve CROSS-TRAINED flavors), 18 minors, 12 doctrines.</div>
+<ol class="o"><li class="d"><b>A</b> Build to these lists (default)</li><li><b>B</b> Notes per line, as you did this round</li></ol></div>
+<div class="fmt">Answer like: 1A 2A 3B 4A 5A 6A 7B: (notes)</div>
+<p>Nothing on this page is built until you answer.</p>
+</main>
+<script>
+const NS="http://www.w3.org/2000/svg",sv=document.getElementById("tw");
+function mk(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;sv.appendChild(e);return e}
+function pt(deg,r){const t=(deg-90)*Math.PI/180;return[140+r*Math.cos(t),140+r*Math.sin(t)]}
+function seg(a0,a1,r0,r1,fill,label){const g=1.5,[x0,y0]=pt(a0+g,r1),[x1,y1]=pt(a1-g,r1),[x2,y2]=pt(a1-g,r0),[x3,y3]=pt(a0+g,r0);
+mk("path",{d:`M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`,fill,"fill-opacity":.28,stroke:fill,"stroke-width":1.5});
+const[x,y]=pt((a0+a1)/2,(r0+r1)/2);mk("text",{x,y},label)}
+for(let s=0;s<3;s++){seg(s*120,s*120+120,36,84,"var(--maj)","MAJOR");seg(s*120+60,s*120+180,87,109,"var(--min)","minor");seg(s*120,s*120+120,112,134,"var(--min)","minor")}
+mk("circle",{cx:140,cy:140,r:33,fill:"var(--sig)","fill-opacity":.3,stroke:"var(--sig)","stroke-width":1.5});mk("text",{x:140,y:140},"SIGNATURE");
+</script>

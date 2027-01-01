@@ -31,19 +31,3 @@ func test_only_the_players_session_uses_the_players_settings_file() -> void:
 	assert_ne(S.path_for(true, false, 7), S.PATH, "and a test run")
 	assert_ne(S.path_for(false, true, 7), S.path_for(true, false, 7))
 
-
-func test_send_it_replays_with_settings_as_a_new_player_has_them() -> void:
-	assert_false(Settings.reduce_effects, "the test run starts from defaults (no leaked reduce effects)")
-	assert_eq(Settings.resolve_speed, &"x1")
-	Motion.force_live = true
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = Vector2(1280, 720)
-	var scene: Control = load(SCENE).instantiate()
-	scene.auto_start = false
-	holder.add_child(scene)
-	scene.start_fight(&"collections_agent", 5)
-	for i in 3:
-		await get_tree().process_frame
-	scene.end_turn()
-	assert_not_null(scene._seq, "SEND IT plays its replay")
-	assert_almost_eq(Motion.resolve_time_scale(), 1.0, 0.0001, "at 1x")

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WILDFIRE"
+build = "SPLASH"
+class_id = "SAPPER"
+cost_kind = "corphp"
+cost_n = 1
+cost_status = ""
+cost_card = ""
+cost_text = "every corp segment has 1 more integrity in every fight"
+effect_text = "area hits leave EXPOSED 3 and CORRODE 2."
+ops = {
+"power": [{
+"if": {
+"c": "seg_owner_corp"
+},
+"on": "area_hit",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uWildExp"
+},
+"op": "status",
+"sel": "self",
+"st": "EXPOSED"
+}, {
+"n": {
+"lv": "uWildCor"
+},
+"op": "status",
+"sel": "self",
+"st": "CORRODE"
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. COST: every corp segment has 1 more integrity in every fight."
+text_up1 = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. Costs 1. COST: every corp segment has 1 more integrity in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_HIT",
+"verb": "APPLY"
+}
+id = &"b_unique_u_splash"
+proto_id = "U_SPLASH"

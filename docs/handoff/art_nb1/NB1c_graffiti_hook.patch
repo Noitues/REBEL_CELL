@@ -1,0 +1,33 @@
+diff --git a/scripts/ui/kit/notebook_pieces.gd b/scripts/ui/kit/notebook_pieces.gd
+index bb03e5820..bf03ce449 100644
+--- a/scripts/ui/kit/notebook_pieces.gd
++++ b/scripts/ui/kit/notebook_pieces.gd
+@@ -46,18 +46,16 @@ static func cover_art(path: String, style: int) -> Texture2D:
+ 	return art(path)
+ 
+ 
+-## Graffiti `text` with its baseline at `base`: a dark outline, the fill, and `drips` drips off its letters. Every notebook title
+-## and name is drawn here (one place for the art pass to restyle).
+-static func draw_graffiti(ci: CanvasItem, base: Vector2, text: String, px: int, ink: Color, drips: int = 2) -> void:
+-	var f: Font = graffiti_font()
+-	ci.draw_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(2, roundi(px * NAME_OUTLINE)), Palette.INK)
+-	ci.draw_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+-	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+-	for d in drips:
+-		var x: float = base.x + w * (0.2 + 0.55 * float(d) + 0.08 * float(absi(text.hash() >> d) % 3))
+-		var len: float = px * (0.5 + 0.25 * float((absi(text.hash()) >> (d + 3)) % 3))
+-		ci.draw_line(Vector2(x, base.y + px * 0.05), Vector2(x, base.y + px * 0.05 + len), ink, maxf(1.5, px * 0.09), true)
+-		ci.draw_circle(Vector2(x, base.y + px * 0.05 + len), maxf(1.8, px * 0.07), ink)
++## Graffiti `text` with its baseline at `base`: the art pass's wildstyle-lite title (`GraffitiPaint`: block extrusion, near-black
++## outline, white ring, pink -> cyan fill, drips, flourishes). Every notebook title and name is drawn here (one place for the art pass
++## to restyle). The cyan under-layer call (`drips == 0`, ClosedNotebook) is skipped: the fill already fades pink to cyan. `ink` is
++## unused by this form (the colours are GraffitiPaint's).
++static func draw_graffiti(ci: CanvasItem, base: Vector2, text: String, px: int, _ink: Color, drips: int = 2) -> void:
++	if drips == 0:
++		return
++	var w: float = graffiti_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
++	# the letters overlap, so the lettered word is a little narrower than the plain string: keep it centred where the plain one was
++	GraffitiPaint.paint(ci, base + Vector2(w * (1.0 - GraffitiPaint.OVERLAP_K) * 0.5, 0.0), text, px)
+ 
+ 
+ ## The open book with its top-left at `at` and `height` px tall (its two pages are `left_page` / `right_page`).

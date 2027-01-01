@@ -1,229 +1,297 @@
 {
-	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
+	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, importer = the Campaign B importer (tools/import_b, runs in the full suite and with --tier importer), deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
-		"res://tests/unit/test_agent_launch_meta.gd": {
+		"res://tests/unit/test_counted.gd": {
+			"seconds": 0.1,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_run_end_at_hq.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_page.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_life4_traffic.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_campaign_focus_corp.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_rg04_cache.gd": {
+		"res://tests/unit/test_life1_overlay.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_solace_tide_parity.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_solace_tide_tally.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_solace_tide_rules.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_tide_raid_flow.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_tide_fx_seam.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_tide_raid_screen.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_solace_tide_campaign.gd": {
+		"res://tests/unit/test_perf5_city.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_rg03_workshop.gd": {
-			"seconds": 5.0,
+		"res://tests/unit/test_perf4.gd": {
+			"seconds": 15.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_rg_node_pages_ui.gd": {
-			"seconds": 25.0,
+		"res://tests/unit/test_perf3_city.gd": {
+			"seconds": 40.0,
 			"tier": "full"
 		},
-		"res://tests/unit/test_rg02_rest.gd": {
+		"res://tests/unit/test_perf2_city.gd": {
+			"seconds": 60.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_perf1_exact.gd": {
+			"seconds": 30.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_import_b.gd": {
+			"seconds": 20.0,
+			"tier": "importer"
+		},
+		"res://tests/unit/test_proto_hybrid_input.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_hybrid_play_harness.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_rg01_run_graph_v2.gd": {
+		"res://tests/unit/test_proto_hybrid_rules.gd": {
 			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_ground.gd": {
+			"seconds": 14.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_lanewheel_rules.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_lanewheel_input.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_lanewheel_play_harness.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_rules.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_fights.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_buffs.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_pool.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_input.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_play_harness.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_slice_consistency.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_combat_rules.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_combat_input.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_play_harness.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_underground.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_s8r_rooms_real_storeys.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_underground_seat.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_infill_field.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_open_underground.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_open_lots.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_coverage.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_river_bed.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_river_ribbon.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_pg2.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_building_fields.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_look_a208.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_plate_parity.gd": {
+			"seconds": 120.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_parallel.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_parcels.gd": {
+			"seconds": 90.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_streets.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_scale_pg0.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_scale_pg5.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lamp_plan.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_shape_kit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_interchange_kit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_kit208.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_roof_prop_shapes.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_neon_kit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_road_audit.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_grade.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_route_node_icons.gd": {
 			"seconds": 1.5,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_street_cam_target.gd": {
-			"seconds": 60.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_w1_street_gen_sweep.gd": {
-			"seconds": 360.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_event_schema_ev01.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_ev02_event_hosts.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_ev02_event_hosts_flow.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_sizes.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_layout_validation.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_geometry_ops.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_tick_quality_firmware.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_variable_size_combat.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_size_save.gd": {
+		"res://tests/unit/test_co1_glass_lint.gd": {
 			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_loadout_subtick_map.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_size_sweep.gd": {
-			"seconds": 5.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_pointer_ticks.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pointer_phases.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pointer_preview_replay.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pointer_save.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_pointer_close_needles.gd": {
-			"seconds": 6.0,
-			"tier": "full"
-		},
-		"res://tests/integration/test_satellite_flow.gd": {
-			"seconds": 6.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_satellite_fixed.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_satellite_replace.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_satellite_undock_scope.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_satellite_determinism.gd": {
-			"seconds": 0.5,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_codex_terms.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_sim_metrics_phase.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sim_metrics_damage.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sim_metrics_listeners.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sim_metrics_determinism.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sim_metrics_schema.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_sim_metrics_cli.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
 		"res://tests/unit/test_us_english.gd": {
 			"seconds": 0.2,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_campaign_flow.gd": {
-			"seconds": 5.7,
+		"res://tests/integration/test_hud1_one_bar.gd": {
+			"seconds": 40.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_combat_scene.gd": {
+		"res://tests/integration/test_b_screens_flow.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_sc4a_loss_printout_site.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_sc4a_dev_strip.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_shop_big_deck.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_campaign_mouse.gd": {
+			"seconds": 300.0,
+			"tier": "full"
+		},
+		"res://tests/integration/test_sc1_hq_screens.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_marks.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_combat_ui_pickers.gd": {
-			"seconds": 1.2,
+		"res://tests/integration/test_sc4e_card_text.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_keyboard_combat.gd": {
-			"seconds": 1.0,
+		"res://tests/integration/test_ptr1_reward_stash.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_layout_rules.gd": {
-			"seconds": 9.7,
+		"res://tests/integration/test_sc5e_pick_flown.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_m3_answers.gd": {
-			"seconds": 5.3,
+		"res://tests/unit/test_rar5_no_rarity_word.gd": {
+			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_netrun.gd": {
-			"seconds": 4.0,
+		"res://tests/integration/test_ev1_event_page.gd": {
+			"seconds": 10.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_netrun_extras.gd": {
-			"seconds": 3.9,
+		"res://tests/integration/test_sc3_reward_screens.gd": {
+			"seconds": 60.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_netrun_scene.gd": {
-			"seconds": 20.7,
+		"res://tests/integration/test_b_city_campaign_mouse.gd": {
+			"seconds": 190.0,
 			"tier": "full"
-		},
-		"res://tests/integration/test_raid_playout.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
 		},
 		"res://tests/integration/test_saves_folder.gd": {
 			"seconds": 1.0,
@@ -233,128 +301,24 @@
 			"seconds": 0.1,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_title_and_menus.gd": {
-			"seconds": 12.1,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_vertical_pass2.gd": {
-			"seconds": 1.2,
-			"tier": "fast"
-		},
 		"res://tests/integration/test_visual_merge.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
-		},
-		"res://tests/unit/test_accessibility.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_anim2_combat_motion.gd": {
-			"seconds": 25.9,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim3_card_motion.gd": {
-			"seconds": 7.4,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_anim4_drag_drop.gd": {
-			"seconds": 50.4,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim4b_run_drag_drop.gd": {
-			"seconds": 70.6,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim5_map_motion.gd": {
-			"seconds": 17.6,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r5_city.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r6_city.gd": {
-			"seconds": 30.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r5_netrun.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r6_netrun.gd": {
-			"seconds": 30.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim6_screen_motion.gd": {
-			"seconds": 30.9,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r1_campaign.gd": {
-			"seconds": 30.6,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_p1_combat.gd": {
-			"seconds": 20.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_p1_flow.gd": {
-			"seconds": 25.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r1_combat.gd": {
-			"seconds": 36.1,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r2_city.gd": {
-			"seconds": 12.9,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r2_combat.gd": {
-			"seconds": 175.7,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r3_city.gd": {
-			"seconds": 24.7,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r3_combat.gd": {
-			"seconds": 70.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r4_city.gd": {
-			"seconds": 43.6,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r4_combat.gd": {
-			"seconds": 29.6,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r5_combat.gd": {
-			"seconds": 29.1,
-			"tier": "full"
 		},
 		"res://tests/unit/test_w0_teach.gd": {
 			"seconds": 8.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_anim_r6_combat.gd": {
-			"seconds": 30.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r5_rules.gd": {
-			"seconds": 1.3,
-			"tier": "full"
-		},
-		"res://tests/unit/test_anim_r6_rules.gd": {
-			"seconds": 4.7,
-			"tier": "full"
-		},
-		"res://tests/unit/test_motion_timings.gd": {
-			"seconds": 1.0,
+		"res://tests/unit/test_quiz_tools.gd": {
+			"seconds": 1.5,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_playtest_tools.gd": {
 			"seconds": 1.5,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_audio_events.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_audio_director.gd": {
@@ -365,32 +329,8 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_bake_crash.gd": {
-			"seconds": 5.8,
-			"tier": "full"
-		},
-		"res://tests/unit/test_boss.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_boss_telegraph.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_breaker.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_campaign_config.gd": {
 			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_campaign_rules.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_cards.gd": {
-			"seconds": 0.5,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_hq_aaa_state_gate.gd": {
@@ -401,6 +341,14 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city3d_corp_identity.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_s9c_hq_scale.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_solace_kits.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
@@ -409,16 +357,12 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_city_motion.gd": {
-			"seconds": 4.0,
+		"res://tests/unit/test_facade_rules.gd": {
+			"seconds": 6.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_hq_g2r2_target.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_city3d_grid.gd": {
-			"seconds": 12.0,
+		"res://tests/unit/test_city_motion.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city3d_spike.gd": {
@@ -429,100 +373,20 @@
 			"seconds": 21.1,
 			"tier": "full"
 		},
-		"res://tests/unit/test_city_map_sweeps.gd": {
-			"seconds": 95.6,
-			"tier": "full"
-		},
-		"res://tests/unit/test_classes.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_combat_content.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_content_registry.gd": {
 			"seconds": 0.8,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_corporations.gd": {
-			"seconds": 2.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_daemons.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_d24_paper_staging.gd": {
-			"seconds": 1.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_dialogue.gd": {
 			"seconds": 0.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_drones.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_enemies_m2.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_firmware_daemon_coverage.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_firmware.gd": {
-			"seconds": 0.3,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_flash_limiter.gd": {
 			"seconds": 0.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_boss_save_writer.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_heuristic_strategist.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_heat_glitch.gd": {
 			"seconds": 1.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_heat_rules.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass1.gd": {
-			"seconds": 21.3,
-			"tier": "full"
-		},
-		"res://tests/unit/test_w3_hq_crew.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass11.gd": {
-			"seconds": 0.3,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass12.gd": {
-			"seconds": 7.4,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass13.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass14.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass15.gd": {
-			"seconds": 0.4,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_horizontal_pass16.gd": {
@@ -537,144 +401,16 @@
 			"seconds": 0.8,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_horizontal_pass19.gd": {
-			"seconds": 1.4,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass2.gd": {
-			"seconds": 0.8,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass20.gd": {
-			"seconds": 17.2,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass20_city.gd": {
-			"seconds": 4.9,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass20_screens.gd": {
-			"seconds": 56.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass21.gd": {
-			"seconds": 7.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass21_city.gd": {
-			"seconds": 13.8,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass21_screens.gd": {
-			"seconds": 33.7,
-			"tier": "full"
-		},
-		"res://tests/unit/test_w0_gridcard_tag.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_site_text.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass22.gd": {
-			"seconds": 5.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass22_city.gd": {
-			"seconds": 2.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass22_screens.gd": {
-			"seconds": 31.5,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass23.gd": {
-			"seconds": 17.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass23_city.gd": {
-			"seconds": 4.5,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass23_screens.gd": {
-			"seconds": 64.4,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass24.gd": {
-			"seconds": 29.8,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass24_city.gd": {
-			"seconds": 17.8,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass24_screens.gd": {
-			"seconds": 140.3,
-			"tier": "full"
-		},
-		"res://tests/unit/test_horizontal_pass3.gd": {
-			"seconds": 0.9,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass4.gd": {
-			"seconds": 3.9,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_horizontal_pass5.gd": {
-			"seconds": 4.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_ice_campaign.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_ice_combat.gd": {
-			"seconds": 0.8,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_input_map.gd": {
 			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_map_generator.gd": {
-			"seconds": 2.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_motion.gd": {
 			"seconds": 0.1,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_motion_lab_demos.gd": {
-			"seconds": 128.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_names_pass.gd": {
+		"res://tests/unit/test_b_words_player_text.gd": {
 			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_nodes.gd": {
-			"seconds": 0.9,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pad_reachability.gd": {
-			"seconds": 5.7,
-			"tier": "deferred"
-		},
-		"res://tests/unit/test_panel_widths.gd": {
-			"seconds": 4.9,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_polish.gd": {
-			"seconds": 0.7,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pools.gd": {
-			"seconds": 24.8,
-			"tier": "full"
-		},
-		"res://tests/unit/test_preview.gd": {
-			"seconds": 1.8,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_w1b_playout.gd": {
@@ -685,100 +421,580 @@
 			"seconds": 0.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_extras.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_outcome.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_resolver.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_rebel_cell.gd": {
-			"seconds": 2.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_replay.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resistance.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resolution_order.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_locks.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art2_lock_slash.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_lock_validation.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_lock_effects.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_lock_content_validation.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_lock_replay_save.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_lock_sweep.gd": {
-			"seconds": 25.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_respin_action.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_rewind.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_ring_segments.gd": {
-			"seconds": 0.1,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_rng_service.gd": {
 			"seconds": 0.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_settings_extras.gd": {
-			"seconds": 0.6,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_simulation.gd": {
+		"res://tests/unit/test_fwb17_card_tex.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_solace_boss_pins.gd": {
-			"seconds": 0.0,
+		"res://tests/unit/test_fwb2_cards.gd": {
+			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_solace_content.gd": {
+		"res://tests/unit/test_fwb2_forecast.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_statuses.gd": {
-			"seconds": 0.1,
+		"res://tests/unit/test_fwb24_chip_column.gd": {
+			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_story_and_text.gd": {
-			"seconds": 0.4,
+		"res://tests/unit/test_fwb25_chip_rim.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_imp1_implant_art.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb34_fw_perks.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_m4fix_one_health.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb36_guide.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb37_boss.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb40_null.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb38_racks.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb28_coverage.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb29_corp_parity.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb27_corp_chips.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb45_talent_names.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb44_talent_wheel_ui.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ws1_weapon_cards.gd": {
+			"seconds": 13.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb46_boss_doc.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_nf44p_fight_pieces.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb47_fight_stickers.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb42_fight_header.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb39_talent_wheel_look.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb31_field_refit_chip.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb26_chip_types.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_kvg3_spray_split.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb6_wheel_svg.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb19_end_stamp.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb20_hand_faces.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb18a_hand_hover.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb7_fight_flow.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb7_pen.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb8_sendit_flow.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb9_seam.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb32_default.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb9_street_run.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_export_no_tools_reads.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_kvg1_hit_art.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_kvg4_hand_states.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_stfx1_sticker_fx.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_rar4_rarity_halo.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_stfx6_slam_only.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_stfx2_every_sticker.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_kvg2_sticker_art.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb8_sendit_motion.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb10_modes.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb11_perks.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb16_loot.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb14_draft.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb13_uniques.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb18_status2.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb12_adapter.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb12_street_run.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb5_medic.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb4_status.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb3_levers.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb1_golden.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_effects.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_end_turn.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_golden_fights.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_sy5b_parity.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_view_api.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_deface_look.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptk1_fight_pen.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptf1_forecast.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pcn1_jack.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pcn2_cine.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_prp1_pointer_empower.gd": {
+			"seconds": 55.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_ptfix1_one_wallet.gd": {
+			"seconds": 140.0,
+			"tier": "full"
+		},
+		"res://tests/integration/test_ptfix1_guided_moves.gd": {
+			"seconds": 30.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_crash1_bake_guard.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwerr1_fight_frames.gd": {
+			"seconds": 40.0,
+			"tier": "full"
+		},
+		"res://tests/integration/test_tools1_bot.gd": {
+			"seconds": 60.0,
+			"tier": "full"
+		},
+		"res://tests/integration/test_tools2_bot.gd": {
+			"seconds": 420.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_tools2_move_coverage.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_prs1_screens.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_prs1_start_reward_bots.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pv1_golden_parity.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_prs2_bench_sell.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pcw1_cell_doctrine.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_psa1_send_play.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptn1_map_pen.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_ptc1_hover_zoom.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pth1_sticker_handling.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptb1_fight_input.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sc7a_hand_page.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ru1_raid_unit_icons.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ru1w_raid_unit_states.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_look.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_ops.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_vocabulary.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_rgd1_city_grids.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_street_generator.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_campaign_golden.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_save2_autosave.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_options.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_title1.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_campaign_rules.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_street_plate_match.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_street_stage.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_street_integrated.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_plu1_room_life.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_diorama_bridge.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_module_kit.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_n3d_marks.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_n3d_flag.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_kit_compose.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_kit_input.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_frame_fit.gd": {
+			"seconds": 120.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_js1_jump_starts.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_campaign_save.gd": {
+			"seconds": 300.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_phb1_archive_books.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_phb3_spreads.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_phb2_keys_pages.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pnc1_notebook_pages.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pna1_notebooks.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_m11hq_dossier_talents.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pth1_hq_look.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pto1_cobalt_cost.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b7_end_screen.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_dock.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_dock_sup.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_sup_override.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_armory.gd": {
+			"seconds": 90.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_route.gd": {
+			"seconds": 120.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_compact.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_holo_look.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_rb1_raid_books.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_merge.gd": {
+			"seconds": 90.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_locker.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_slots.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_sy5c_parity.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_brief_api.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_opening.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fight_plans.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_plan.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_campaign_raid_rules.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_street_golden.gd": {
+			"seconds": 45.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_slv1_stash_leave.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptu1_upgrade_sticker.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_street_rules.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_takeover_setup.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_proto_rng.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_suite_compiles.gd": {
@@ -789,24 +1005,20 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_targeting.gd": {
-			"seconds": 0.2,
+		"res://tests/unit/test_card_minute.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_card_icons.gd": {
+			"seconds": 1.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_visual_lint_static.gd": {
 			"seconds": 0.3,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_visual_qa_harness.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_no_bare_id_sort.gd": {
 			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_wheel_math.gd": {
-			"seconds": 0.1,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_art1_material_kit.gd": {
@@ -817,10 +1029,6 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_b1c_crt_holo.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_art_w1_tokens.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
@@ -829,56 +1037,12 @@
 			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_art12_perf.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art12b_skin_chrome.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art12_skins.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art0_kit_states.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art0_kit_words.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_vfx_tiers.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_w9_accessibility_settings.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_art2_attachments.gd": {
-			"seconds": 12.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_art2_clutter_fixture.gd": {
-			"seconds": 4.3,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_art2_cards_fx.gd": {
 			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art5_grid_markers.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art6_acceptance.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art5_grid_per_corp.gd": {
-			"seconds": 10.9,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_art1_glyphs.gd": {
@@ -889,108 +1053,36 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_house.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_art9_portraits_dialogue.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_art7_netrun.gd": {
+		"res://tests/unit/test_netrun_b4_street.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_polish1_implant_text.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_e_street.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_thread_determinism.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_art2_hud.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_art2_wheel_stack.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_compound_layout.gd": {
-			"seconds": 1.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art11_campaign_end.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art9_4a_shop.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art6_raid_presentation.gd": {
-			"seconds": 30.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_parity_overlaps.gd": {
-			"seconds": 38.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_parity_raid.gd": {
-			"seconds": 20.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_art10_menus.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_abandon_quit.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art7_netrun_city.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art3_6w_raid_city.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_run_city.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art5_city_integration.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_newc.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_combat_hud.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_parity_wheel.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_title01_backdrop.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_hq_run.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan1_1b_combat.gd": {
-			"seconds": 6.0,
+		"res://tests/unit/test_netrun_street_ink.gd": {
+			"seconds": 0.5,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_parity_arena_backdrop.gd": {
 			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_s_mapview.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_cardface.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan2_a_hand.gd": {
-			"seconds": 16.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_sticker_sweep_scheduler.gd": {
@@ -1005,529 +1097,57 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_w4_prompts.gd": {
-			"seconds": 4.0,
+		"res://tests/integration/test_r5_shop_c2_art.gd": {
+			"seconds": 8.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_parity_pause.gd": {
+		"res://tests/unit/test_title_stickers.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_parity_menus.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_b_heat_gauge.gd": {
+		"res://tests/unit/test_a2_notebook_art.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_hq_b_city.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_b_defence.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_b_verbs.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_b_jack.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_b_story.gd": {
+		"res://tests/unit/test_critic_city_badges.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_parity_endings.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_heat_all.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_netrun.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_route.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_parity_jack_motion.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b1b_wax_pencil.gd": {
+		"res://tests/unit/test_critic_stop_chips.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_b5_pages.gd": {
-			"seconds": 4.0,
+		"res://tests/unit/test_critic_raid_b5.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_plan2_b_menu_c_screens.gd": {
+		"res://tests/unit/test_critic_raid_r5.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_critic_raid_r4.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_critic_raid_r3.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_critic_city_advance_chips.gd": {
 			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b5_netrun_pages.gd": {
-			"seconds": 20.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_b4_hq_round44.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_12q_fit.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w3_raid.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b3_raid_map_route.gd": {
-			"seconds": 30.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_m14_followup_letterhead.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_m14_fix2_takeover_memo.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_m14_12q_raid.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_m14_12q_access.gd": {
-			"seconds": 30.0,
-			"tier": "deferred"
-		},
-		"res://tests/unit/test_big_text_intel_order_fit.gd": {
-			"seconds": 15.0,
-			"tier": "deferred"
-		},
-		"res://tests/unit/test_w1r1_sticker_fold.gd": {
-			"seconds": 25.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_b5_sticker_safe_margin.gd": {
-			"seconds": 15.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_b2_combat_composition.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_m14_perf_far_lod.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_m14_dialogue_leak.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_m14_12q_menus.gd": {
-			"seconds": 45.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_m14_12q_words.gd": {
-			"seconds": 15.3,
-			"tier": "full"
-		},
-		"res://tests/unit/test_m14_12q_main.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w2_a4_faces.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_fix_c.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w3_polish.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w3_grid.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w2r2_polish.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w3_route.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w2_a5a6_ring.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w1_tag_preview.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w2_a3_labels.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w4_rewards.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w1r1_misc.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w3b_flow.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan2_a_input.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pt_p1_clicks.gd": {
-			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pt_p1_hq_clicks.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_pt_p1_loot_clicks.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_pt_p1_respin.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pt_p1_resume.gd": {
-			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan1_b_repro.gd": {
-			"seconds": 20.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_plan1_1b_sticker.gd": {
-			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan2_b_teach.gd": {
-			"seconds": 12.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan1_1b_menu.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan1_a2_preview.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_plan2_a_rules.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w3b_aim.gd": {
-			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_balance_reference_policy.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_balance_sim.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_amount_modes.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_amount_modes_content.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_amount_modes_resolve.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_amount_modes_hub_heal.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_enemy_effect_damage_scale.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_amount_modes_sweep.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
-		"res://tests/integration/test_amount_modes_flow.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_tier_tables.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_enemy_hp_bands.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_enemy_scale_tables.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_tier_tables_replay.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_band_lint.gd": {
-			"seconds": 2.0,
-			"tier": "full"
-		},
-		"res://tests/integration/test_tier_tables_flow.gd": {
-			"seconds": 4.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_phase_validation.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_phase_parking.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_phase_transition.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_phase_status_keep.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_phase_determinism.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_phase_combat_flow.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_phase_sweep.gd": {
-			"seconds": 0.0,
 			"tier": "full"
 		},
 		"res://tests/unit/test_art_seed.gd": {
 			"seconds": 0.5,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_netrun_art_export.gd": {
-			"seconds": 2.2,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na21_parity.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na23b_street.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_na24_dressing.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_entry_sequence.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_street_r2_streams.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_street_r2_builder.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_street_r2_parity.gd": {
-			"seconds": 14.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_na25b_r5.gd": {
 			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na24_dress_parity.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na21_camera_pixels.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_art_seed_stream_isolation.gd": {
-			"seconds": 1.5,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_netrun_art_export_sweep.gd": {
 			"seconds": 725.0,
 			"tier": "full"
-		},
-		"res://tests/unit/test_enrage_data.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resistance_class_ranges.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resistance_lifecycle.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resistance_preview.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_resistance_content_sweep.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
-		"res://tests/integration/test_resistance_refresh_flow.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_enrage_combat.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_enrage_replay_save.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_defense_trio.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sandbox_resolution.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_defense_trio_replay.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_slice_riders_data.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_slice_riders_resolve.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_slice_riders_preview.gd": {
-			"seconds": 0.2,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_slice_riders_determinism.gd": {
-			"seconds": 0.3,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_slice_riders_flow.gd": {
-			"seconds": 0.2,
-			"tier": "full"
-		},
-		"res://tests/unit/test_slice_riders_sweep.gd": {
-			"seconds": 7.0,
-			"tier": "full"
-		},
-		"res://tests/integration/test_enrage_hud_flow.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_enrage_sweep.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_normal_pools.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_normal_pools_save.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_normal_pools_content.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_normal_pools_run.gd": {
-			"seconds": 20.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_status_output_tier.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_corruption_ram_cost.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_n9_preview_replay.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_n9_save_content.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_status_stacks.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_status_stack_math.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_status_stack_determinism.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_save_migration_v3.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_status_stack_content.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_status_stack_flow.gd": {
-			"seconds": 8.0,
-			"tier": "full"
-		},
-		"res://tests/integration/test_status_stack_sweep.gd": {
-			"seconds": 40.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_aaa_street_look.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
 		},
 		"res://tests/unit/test_city_shaders.gd": {
 			"seconds": 3.0,
@@ -1537,65 +1157,9 @@
 			"seconds": 2.0,
 			"tier": "full"
 		},
-		"res://tests/unit/test_na23_route_flow.gd": {
-			"seconds": 45.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_na26_route_port.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_plate_export.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_id_capture.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
-		},
-		"res://tests/unit/test_na23_route_view.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_enemy_listeners.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_preview_unknown_flow.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_preview_unknown.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_preview.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_undo.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_determinism.gd": {
-			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_content.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_save.gd": {
-			"seconds": 0.3,
-			"tier": "fast"
-		},
-		"res://tests/integration/test_listener_flow.gd": {
-			"seconds": 0.3,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_listener_sweep.gd": {
-			"seconds": 5.0,
-			"tier": "full"
 		},
 		"res://tests/netrun_art/test_na11_layout_rules.gd": {
 			"seconds": 3.0,
@@ -1645,10 +1209,6 @@
 			"seconds": 6.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_street_override_hold.gd": {
-			"seconds": 29.0,
-			"tier": "full"
-		},
 		"res://tests/unit/test_rc_look_street.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
@@ -1663,10 +1223,6 @@
 		},
 		"res://tests/unit/test_bloom_look.gd": {
 			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_bloom_wiring.gd": {
-			"seconds": 15.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_rc_look_tokens.gd": {
@@ -1689,46 +1245,6 @@
 			"seconds": 14.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_city_seed_save.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_bloom_rules.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_solace_raid_infection.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_ladder_run.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_ladder_ui.gd": {
-			"seconds": 70.0,
-			"tier": "full"
-		},
-		"res://tests/unit/test_halcyon_hq_graph.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_halcyon_eye_rules.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_halcyon_hq_eye.gd": {
-			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_solace_hq_graph.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_corp_theme_state.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_city_a2.gd": {
 			"seconds": 30.0,
 			"tier": "fast"
@@ -1746,39 +1262,903 @@
 			"tier": "full"
 		},
 		"res://tests/unit/test_key_lots.gd": {
-			"seconds": 90.0,
-			"tier": "fast"
+			"seconds": 780.0,
+			"tier": "full"
 		},
 		"res://tests/unit/test_key_lots_sweep.gd": {
 			"seconds": 120.0,
 			"tier": "full"
 		},
-		"res://tests/unit/test_exploit_building_graph.gd": {
+		"res://tests/unit/test_raid_layout_validator.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_map.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_underground.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_street_run.gd": {
+			"seconds": 180.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_street_run_side.gd": {
+			"seconds": 120.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_step_span.gd": {
+			"seconds": 180.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_run_end_at_site.gd": {
+			"seconds": 240.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_golden.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_ops.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_setup.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_crafted.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_site_builder.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lint.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lint_sweep.gd": {
+			"seconds": 170.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_city_layout_p0.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_layout_p1.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_lawn_ground.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_traffic_corp.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_lod_lab_plan.gd": {
+			"seconds": 25.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_lod_lab_math.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_rules.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_r2.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_flicker.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_stage.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_layers.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_map_marks.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_street_motion.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_to.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz1_zoom.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2a_lot.gd": {
+			"seconds": 18.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2b_final_stretch.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2c_lot_framing.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2d_lot.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2d_rows_band.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_segment.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_zoom_run.gd": {
+			"seconds": 13.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_kraft_tag.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_lab_server_request.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_park_canopy.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_nb1_notebook_art.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_nb2_notebook_cover.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx1a_kit.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_art2_fx2_refuse.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_art2_fx2_peel_away.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_art2_fx5_2_bits.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_art2_fx2_stamp_thunk.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_art2_fx2_sticker_slap.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2b_families.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_glass_shatter.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_holo_glitch.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_impact_punch.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_wheel_ratchet.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2d_world_families.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_e_families.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fxw1_stops.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2e_stretch.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2f_walls_pen.gd": {
 			"seconds": 15.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_exploit_building_run.gd": {
-			"seconds": 30.0,
+		"res://tests/unit/test_dock2_index_tabs.gd": {
+			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_setup_paper_layout.gd": {
+		"res://tests/unit/test_pz2l_framing.gd": {
+			"seconds": 35.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptt1_wheel_geom.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2l4_netrun_look.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_fix_b.gd": {
+		"res://tests/unit/test_ptt2a_talent_wheel.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ent1_entrench_motif.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptt8_talent_wheel_art.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_vp1p_panel_pictograms.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptt3_talent_art.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_kvg5_talent_pick_stickers.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptt2b_wheel_view.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_av1_assists_screens.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ptt2_wheel2_view.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_dock3_tab_dock.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy12_gap1129.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pk1_fixed_stickers.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_site_shield.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy14_junk_glitch.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy15_corp_mix.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy16_fight_targets.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy17_sheet_full.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy18_tag_census.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy25_tag_reads2.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy26_autoclave.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy28_wheel2.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sv1_g2_screens.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy30_g3_fight.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy30_g3_raid.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy30_g3_campaign.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_bot1_campaign_bot.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy32_c8.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy31_g4.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy29_g2.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy28d_moves.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy28d_raid_lines.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy28_g1_fight.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy34_boss_camp.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy35_corpact.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy35_impl_trig2.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy35_tag_reads.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_bossui1_boss_links.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_bv1_boss_view.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy19_tag_reads.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy23_raid_c5.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_rv1_raid_view.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy33_raid_c6b.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy24_raid_c6.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_rw1_raid_weapon_looks.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_tr1_zoom_traffic.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fw1_lab.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_news.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_acts.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_round.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_meshes.gd": {
+			"seconds": 9.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_at_hand.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_panels.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_whole_loop.gd": {
+			"seconds": 11.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_fw_wedge_store.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_quarters.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fight_page_ahead.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_ring_bit_by_bit.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_uses.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_no_stutter.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_held_pose.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_file_leaves.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_run_bridge.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_start_is_small.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_title_city.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_genome_core.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_shared_transitions.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_hq_edges.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_practice_flight.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_night.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_view.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_view.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_hand.gd": {
+			"seconds": 75.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_event.gd": {
+			"seconds": 130.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_all_transitions.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_room_lock.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_event.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_in_use.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_parts.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_clock.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_hand.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_walls.gd": {
+			"seconds": 740.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_foam.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_hold.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_voice.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_above.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_blast.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_pages.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_stand_still.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_fix_d.gd": {
-			"seconds": 30.0,
+		"res://tests/unit/test_pause_page.gd": {
+			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_vis_f.gd": {
-			"seconds": 30.0,
+		"res://tests/unit/test_save_safety.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_setup_station.gd": {
+		"res://tests/unit/test_notebook.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_raid.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_houses_ahead.gd": {
 			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_put_away.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_end.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_run_on_street.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_campaign.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_gl_light.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_the_climb.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_play_by_mouse.gd": {
+			"seconds": 150.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_backfire_leaves.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_burn_row.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_stage.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_next.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left.gd": {
+			"seconds": 55.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_board_bars.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left_off.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_sides.gd": {
+			"seconds": 13.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_picture_quality.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_root_way.gd": {
+			"seconds": 21.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_level_way.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_run_end_stage.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_run_end.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_blows.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_live.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_aside.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_live_replay.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_talent_raid_words.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_saves_go_on.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_upgrades.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_old_raid_save.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_evening.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_old_raid_out.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_after.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_from_city.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_levels.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_answer.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_fought.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_campaign.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_panels_port_rules.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_panels_port.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_hq_table.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid_long.gd": {
+			"seconds": 160.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_b_warnings.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_bag.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fw_wheel_parts.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_doors.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_plain_start.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_first_start.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_save_slots.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_campaign.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_to_title.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_run.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_campaign_end.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_by_hand.gd": {
+			"seconds": 300.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_last_hand.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_city_store.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_health_counts.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_person_face.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_gain_sheet.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_shop_goods.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_shelf.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_nb_covers_ahead.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_map_ahead.gd": {
+			"seconds": 12.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_export_whole.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_layer.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_press.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_unique_card.gd": {
+			"seconds": 5.0,
 			"tier": "fast"
 		}
 	}

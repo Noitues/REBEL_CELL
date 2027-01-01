@@ -1,0 +1,26 @@
+{
+ "colours": {
+  "TECH": "#b044ff",
+  "HEAVY": "#ff8a1a",
+  "AUTO": "#2fb8a8",
+  "SILENT": "#e8579b",
+  "EXPLOSIVE": "#ffd21f",
+  "BUILD": "#3f86d6",
+  "DEVICE": "#5fa52a"
+ },
+ "order": [
+  "TECH",
+  "HEAVY",
+  "AUTO",
+  "SILENT",
+  "EXPLOSIVE",
+  "BUILD",
+  "DEVICE"
+ ],
+ "rule": "family = first listed type tag of the weapon (RAMP -> TECH); BUILD weapons BUILD; every device DEVICE. EXPLOSIVE is the combat SPIKE yellow (no red = threat).",
+ "title": "#ffe14a",
+ "ink": "#0b0a10",
+ "paper": "#f4f1e6",
+ "acid": "#d4ff00",
+ "hazard": "#ffd21f"
+}

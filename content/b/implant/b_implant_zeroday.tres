@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ZERO DAY"
+rarity = "rare"
+price_credits = 36
+text = "Zero day: the first sticker you play each turn costs 1 less."
+plus = "+1 energy on the first turn (ENERGY bonus)"
+spike = false
+build = "ENERGY"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"add": -1,
+"floor": 0,
+"op": "cost_mod",
+"which": "first_while_zd"
+}]
+}
+rarity5 = "RARE"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 30
+carrier = "ONE_OPERATIVE"
+price_base = 30
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_zeroday"
+proto_id = "ZERODAY"

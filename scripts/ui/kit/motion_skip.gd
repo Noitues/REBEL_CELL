@@ -4,11 +4,11 @@ extends RefCounted
 ## motion, and what happens to such a press.
 ##
 ## - **A press** (`is_press`): a key going down (not an auto-repeat echo), mouse button 1-3
-##   going down (left, right, middle; the wheel's buttons are scrolling, not presses) or a
-##   pad button going down. Motion, drags and joystick axes are never presses.
+##   going down (left, right, middle; the wheel's buttons are scrolling, not presses).
+##   Motion and drags are never presses.
 ## - **The consume rule**: a press that completes a motion is consumed and does nothing
 ##   else. The helper ends its motion (the end state shows at once) and marks the event
-##   handled, so no control, page or scene behind it sees the press (a B that ends a
+##   handled, so no control, page or scene behind it sees the press (an Esc that ends a
 ##   viewer's landing never also leaves the Mainframe; a click that ends SEND IT's replay never
 ##   ends a second turn). A press when no motion plays is untouched.
 ##
@@ -68,14 +68,24 @@ extends RefCounted
 ##   banner and its consequence note, `heat_banner`'s delay, like RAID INCOMING's) is not
 ##   `motion_running`: a press completes what moves (HeatPoster: the number's roll, the
 ##   crossings, the pops and stamps, the banner's fade) and the banner then stays its hold.
+## - **The panels (storyboards ruling 3)**: PAUSE, HQ and CREW open from their keys and their three stickers in every mode. Such a
+##   press is not a press on the motion (`opens_panel`): the panel holds what plays, it never skips it. This is the one place that says
+##   so. Between two modes the edge layer asks `opens_panel` itself: the edge ends at once, then the panel opens (`EdgeLayer`).
 
+## The keys of the panels (an action that does not exist yet is left out) and the group of their stickers.
+const PANEL_ACTIONS: Array[StringName] = [&"open_settings", &"open_hq", &"open_crew"]
+const PANEL_STICKERS := &"panel_stickers"
 ## The group of every helper whose motion one press completes (ANIM-R5).
 const GROUP := &"motion_skip_helpers"
 
-## Focus-move actions (a menu's D-pad / arrows / Tab).
+## Focus-move actions (a menu's arrows / Tab).
 const FOCUS_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
 ## The group every open PauseMenu is in (presses belong to it while it is open).
 const PAUSE_GROUP := &"pause_menu"
+## I1 (PB-V2-003 B1/B2/B7): the group of custom-drawn controls that take a click themselves (the SET dial, the wheel, the route
+## page's rooms). They are not Buttons, so a click on one used to be consumed by any motion running (a typing subtitle, the
+## ambient Vinyl) and did nothing: a quarter of the route page's clicks. A press on one works the screen (`works_ui`).
+const CLICK_GROUP := &"motion_skip_clickers"
 ## What a helper does with a press while its motion plays (`verdict`).
 enum Verdict { IGNORE, PASS, CONSUME }
 
@@ -159,17 +169,20 @@ static func lets_pass(h: Node, event: InputEvent) -> bool:
 	return event != null and h.has_method(&"motion_passes") and bool(h.call(&"motion_passes", event))
 
 
-## True when `event` is a press that completes a motion (see the class notes).
+## True when `event` is a press that completes a motion (see the class notes): not under a cover, and not a panel's.
 static func is_press(event: InputEvent) -> bool:
+	return pressed(event) and not jacking() and not opens_panel(event)
+
+
+## True when `event` is a key or a mouse button (not the wheel) going down, whatever plays.
+static func pressed(event: InputEvent) -> bool:
 	if event == null or not event.is_pressed() or event.is_echo():
-		return false
-	if jacking():
 		return false
 	# ART-0 C (art pass W9s, ART_BIBLE §10): holding fast-forward speeds the SEND IT resolve;
 	# it never completes a motion.
 	if InputMap.has_action(Motion.FAST_FORWARD_ACTION) and event.is_action(Motion.FAST_FORWARD_ACTION):
 		return false
-	if event is InputEventKey or event is InputEventJoypadButton:
+	if event is InputEventKey:
 		return true
 	if event is InputEventMouseButton:
 		var b := (event as InputEventMouseButton).button_index
@@ -177,9 +190,26 @@ static func is_press(event: InputEvent) -> bool:
 	return false
 
 
+## True when `event` opens a panel: one of PANEL_ACTIONS, or a left click on a sticker of PANEL_STICKERS.
+static func opens_panel(event: InputEvent) -> bool:
+	if event == null or not event.is_pressed() or event.is_echo():
+		return false
+	for a in PANEL_ACTIONS:
+		if InputMap.has_action(a) and event.is_action(a):
+			return true
+	var click := event as InputEventMouseButton
+	var tree := Engine.get_main_loop() as SceneTree
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT or tree == null:
+		return false
+	for n in tree.get_nodes_in_group(PANEL_STICKERS):
+		var c := n as Control
+		if c != null and c.is_visible_in_tree() and (c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)).has_point(click.position):
+			return true
+	return false
+
+
 ## Consumes `event` for `node`'s viewport (the consume rule). Call it after the motion
-## has been completed. ANIM-R3 A4: Settings sees the press first (a pad press that ends a
-## motion still switches the prompts to the pad; Settings' own _input never gets it).
+## has been completed. ANIM-R3 A4: Settings sees the press first (`by_mouse`): its own _input never gets it.
 static func consume(node: Node, event: InputEvent = null) -> void:
 	if node == null or not node.is_inside_tree():
 		return
@@ -194,7 +224,7 @@ static func consume(node: Node, event: InputEvent = null) -> void:
 		vp.set_input_as_handled()
 
 
-## True when `event` works the screen (ANIM-R3): a focus move, the Settings key, accept on
+## True when `event` works the screen (ANIM-R3): a focus move, a panel's key or sticker, accept on
 ## the focused usable button, or a click on a usable button (the one under the pointer).
 ## Such a press completes a motion and passes on to what it works. ANIM-R4 C2: the click's
 ## mouse button must be in the button's `button_mask`; a button in `keep` (or inside one)
@@ -202,7 +232,7 @@ static func consume(node: Node, event: InputEvent = null) -> void:
 static func works_ui(event: InputEvent, node: Node, keep: Array = []) -> bool:
 	if event == null:
 		return false
-	if is_focus_move(event) or event.is_action(&"open_settings"):
+	if is_focus_move(event) or opens_panel(event):
 		return true
 	if node == null or not node.is_inside_tree():
 		return false
@@ -213,9 +243,24 @@ static func works_ui(event: InputEvent, node: Node, keep: Array = []) -> bool:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		b = button_at(vp, mb.global_position, mb.button_index)
+		if b == null and mb.button_index == MOUSE_BUTTON_LEFT and on_clicker(vp, mb.global_position):
+			# MO1: a clicker inside a kept node (the Waves wheel under its END TURN replay) is kept like a button.
+			return not kept(vp.gui_get_hovered_control(), keep)
 	elif event.is_action(&"ui_accept"):
 		b = usable_button(vp.gui_get_focus_owner())
 	return b != null and not kept(b, keep)
+
+
+## I1: true when the control hovered at `at` (or one it sits in) is in `CLICK_GROUP` and holds the point.
+static func on_clicker(vp: Viewport, at: Vector2) -> bool:
+	var n: Node = vp.gui_get_hovered_control()
+	if n == null or not is_instance_valid(n) or not (n as Control).is_visible_in_tree() 			or not (n as Control).get_global_rect().has_point(at):
+		return false
+	while n != null and n is Control:
+		if n.is_in_group(CLICK_GROUP):
+			return true
+		n = n.get_parent()
+	return false
 
 
 ## True when `b` is one of `keep` or inside one of them.
@@ -226,7 +271,7 @@ static func kept(b: Node, keep: Array) -> bool:
 	return false
 
 
-## True when `event` is a focus move (arrows, D-pad, Tab).
+## True when `event` is a focus move (arrows, Tab).
 static func is_focus_move(event: InputEvent) -> bool:
 	for a in FOCUS_ACTIONS:
 		if event.is_action(a):

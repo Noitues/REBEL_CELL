@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="RaidBAfterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_after_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+leaves = Dictionary[String, String]({
+"BOX": "DEAD",
+"FIRE": "DEAD",
+"ORDERS": "ONEWAY",
+"JAM": "RUBBLE",
+"FOAM": "RUBBLE",
+"DARK": "GRID",
+"WALL": "STEEL",
+"GATE": "STEEL",
+"BRIDGE": "STEEL"
+})
+piece_titles = Dictionary[String, String]({
+"BOX": "a container",
+"WALL": "a roadblock",
+"GATE": "a STEEL GATE",
+"BRIDGE": "a raised bridge"
+})
+titles = Dictionary[String, String]({
+"DEAD": "DEAD END",
+"STEEL": "STEEL GATE",
+"ONEWAY": "ONE WAY",
+"RUBBLE": "RUBBLE",
+"GRID": "GRIDLOCK",
+"WRECK": "WRECK"
+})
+on_corner = PackedStringArray("RUBBLE", "GRID")
+upgrades = PackedStringArray("STICKY", "BONFIRE", "LOOSE", "DOOR", "PASS", "NIGHT", "DOUBLE", "MINUTE", "WIRES", "LIFT", "TALK", "GLUE", "GAS", "LIGHTS", "ROADS")
+upgrade_class = Dictionary[String, String]({
+"STICKY": "SAPPER",
+"BONFIRE": "SAPPER",
+"LOOSE": "GUNNER",
+"DOOR": "GUNNER",
+"PASS": "HACKER",
+"NIGHT": "HACKER",
+"DOUBLE": "FIXER",
+"MINUTE": "FIXER"
+})
+upgrade_needs = Dictionary[String, PackedStringArray]({
+"TALK": PackedStringArray("ORDERS"),
+"GLUE": PackedStringArray("FOAM", "JAM"),
+"GAS": PackedStringArray("FIRE"),
+"LIGHTS": PackedStringArray("DARK")
+})
+first_words = Dictionary[String, String]({
+"BONFIRE": "CAR FIRE shuts the corners beside it too.",
+"LOOSE": "Move 3 more roadblocks a round while they walk.",
+"DOOR": "JAM turns back whoever walks in, instead of holding them.",
+"NIGHT": "BLACKOUT reaches further and lasts longer.",
+"DOUBLE": "Each round, one trap you place counts double.",
+"WIRES": "Once a raid, one trap goes off by itself.",
+"LIFT": "One more container a raid to drop on a street.",
+"TALK": "One more FALSE ORDERS a raid.",
+"GLUE": "One more FOAM or JAM a raid.",
+"GAS": "One more CAR FIRE a raid."
+})
+upgrades_won = true
+site_picks = PackedInt32Array(0, 1, 1)
+talents_out = PackedStringArray("LEARN", "TRAINER")

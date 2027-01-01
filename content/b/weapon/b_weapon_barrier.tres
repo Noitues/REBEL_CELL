@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Barrier Kit"
+abbr = "BAR"
+type_tags = PackedStringArray("BUILD")
+rarity = "common"
+cost = 2
+shots = -1
+damage = -1
+reach = -1
+roles = PackedStringArray("BLOCK")
+starter_bias_classes = PackedStringArray("FIXER", "SAPPER")
+text = "A 6 hp barricade on its cell."
+wall = 6
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "spikes"
+star3_rider_text = "its barricade deals 4 to every unit smashing it, each tick"
+star4_rider_id = "reflect"
+star4_rider_text = "★4 REFLECT: every smash on its wall is dealt back to the smashing unit (a Heavy takes 3, a Riot 2)."
+ops = {
+"base": [],
+"star3": [{
+"field": "spikes",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "max",
+"n": {
+"lv": "s3Spikes"
+},
+"op": "r_act"
+}],
+"star4": [{
+"field": "reflect",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_barrier"
+proto_id = "BARRIER"

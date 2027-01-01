@@ -1,0 +1,777 @@
+{
+ "builds": [
+  {
+   "answers": [
+    "DISARM",
+    "SCRAMBLE",
+    "BLACKOUT"
+   ],
+   "capstone": "AEGIS",
+   "cards": [
+    "GUARD",
+    "BULWARK",
+    "COUNTERMEASURE",
+    "BARRICADE",
+    "BASTION",
+    "AEGIS",
+    "FORTIFY",
+    "PATCH",
+    "SANDBAG",
+    "MIRRORPLATE",
+    "IRONCURTAIN",
+    "LEECH",
+    "FIREBREAK",
+    "FIELDREPAIR",
+    "BULKHEAD",
+    "SANCTUARY",
+    "BREAKWATER",
+    "SPILLWAY",
+    "ABLATIVE",
+    "BARBED",
+    "DEBUG"
+   ],
+   "cls": "FIXER",
+   "counter": "breach",
+   "id": "BLOCK",
+   "imps": [
+    "HEATSINK",
+    "BLASTDOORS",
+    "OVERCHARGE",
+    "IRONHIDE",
+    "AUTODOC",
+    "PLATED"
+   ],
+   "payoff": [
+    "MIRRORPLATE",
+    "IRONCURTAIN",
+    "COUNTERMEASURE",
+    "AEGIS"
+   ],
+   "plan": "A fortress: nothing gets through, and what tries is punished.",
+   "scaling": [
+    "BASTION",
+    "BULWARK"
+   ],
+   "setup": [
+    "SANDBAG",
+    "GUARD",
+    "BARRICADE",
+    "FORTIFY"
+   ],
+   "tal": [],
+   "weak": "Wins slowly; a BREACHER ignores the blocks."
+  },
+  {
+   "answers": [
+    "SALVO",
+    "LOCKON",
+    "CROSSFIRE"
+   ],
+   "capstone": "RAMPAGE",
+   "cards": [
+    "BREACH",
+    "FOLLOWUP",
+    "DAISY",
+    "MOMENTUM",
+    "RICOCHET",
+    "SNOWBALL",
+    "RAMPAGE",
+    "OPPORTUNIST",
+    "DOMINO",
+    "WARPATH",
+    "SLEDGE",
+    "FRACTURE"
+   ],
+   "cls": "GUNNER",
+   "counter": "firebreak",
+   "id": "CHAIN",
+   "imps": [
+    "CHAINRX",
+    "HOTSTREAK",
+    "HAIRTRIGGER",
+    "MOMCELL",
+    "HOLLOWPOINT"
+   ],
+   "payoff": [
+    "DOMINO",
+    "RICOCHET",
+    "RAMPAGE"
+   ],
+   "plan": "Take a segment, then everything gets stronger: every takeover this turn feeds the next payload.",
+   "scaling": [
+    "WARPATH",
+    "SNOWBALL",
+    "MOMENTUM"
+   ],
+   "setup": [
+    "OPPORTUNIST",
+    "FOLLOWUP",
+    "DAISY"
+   ],
+   "tal": [
+    "COMBO"
+   ],
+   "weak": "Slow starts; FIREBREAK caps a long chain of payloads."
+  },
+  {
+   "answers": [
+    "VIRUS",
+    "SCRAMBLE",
+    "SHORTFUSE"
+   ],
+   "capstone": "DEADLINE",
+   "cards": [
+    "TIMEBOMB",
+    "TIMELOCK",
+    "SHORTFUSE",
+    "CLUSTER",
+    "DEADLINE",
+    "SLOWBURN",
+    "ACIDCHARGE",
+    "TRIPWIRE",
+    "RUSTBOMB"
+   ],
+   "cls": "SAPPER",
+   "counter": "defuse",
+   "id": "DELAY",
+   "imps": [
+    "DEMOLITIONS",
+    "FUSEWIRE",
+    "ETCHING"
+   ],
+   "payoff": [
+    "ACIDCHARGE",
+    "DEADLINE"
+   ],
+   "plan": "Plant charges, wait, detonate together.",
+   "scaling": [
+    "SHORTFUSE"
+   ],
+   "setup": [
+    "SLOWBURN",
+    "TIMEBOMB",
+    "TIMELOCK",
+    "CLUSTER"
+   ],
+   "tal": [],
+   "weak": "Nothing happens for two turns; a DEFUSER removes charges."
+  },
+  {
+   "answers": [
+    "SPLICE",
+    "DETONATE",
+    "EXECUTE"
+   ],
+   "capstone": "LOCKDOWN",
+   "cards": [
+    "JAM",
+    "SCRAMBLE",
+    "DISARM",
+    "STALL",
+    "BLACKOUT",
+    "SPOOF",
+    "SOFTSPOT",
+    "LOCKDOWN",
+    "SIGNALLOSS",
+    "DEADLOCK",
+    "FLATLINE",
+    "SHRED",
+    "HIJACK",
+    "CORDON",
+    "WEAKEN",
+    "SHOCK",
+    "FACTORYRESET"
+   ],
+   "cls": "HACKER",
+   "counter": "failover",
+   "id": "DISABLE",
+   "imps": [
+    "FAILSAFE",
+    "ROOTACCESS",
+    "SNARE"
+   ],
+   "payoff": [
+    "DEADLOCK",
+    "SOFTSPOT"
+   ],
+   "plan": "Switch off the corp's actions and hit the helpless wheel.",
+   "scaling": [
+    "FLATLINE",
+    "DISARM",
+    "BLACKOUT",
+    "STALL"
+   ],
+   "setup": [
+    "SIGNALLOSS",
+    "SCRAMBLE",
+    "SPOOF",
+    "JAM"
+   ],
+   "tal": [],
+   "weak": "Kills slowly; FAILOVER rewards switching off."
+  },
+  {
+   "answers": [
+    "OVERLOAD",
+    "SHRAPNEL",
+    "SPLICE"
+   ],
+   "capstone": "OVERFLOW",
+   "cards": [
+    "BOOTSTRAP",
+    "SKIM",
+    "RECURSION",
+    "OVERFLOW",
+    "PROBE",
+    "ARCHIVE",
+    "MINDMELD",
+    "HOTBOOT",
+    "DATASPIKE",
+    "BROADCAST",
+    "RECYCLE"
+   ],
+   "cls": "HACKER",
+   "counter": "throttle",
+   "id": "DRAW",
+   "imps": [
+    "NEURAL",
+    "PRIMED",
+    "BUFFERED",
+    "ANTIBODY",
+    "FILTER"
+   ],
+   "payoff": [
+    "DATASPIKE",
+    "BROADCAST",
+    "ARCHIVE",
+    "RECURSION"
+   ],
+   "plan": "Thin the deck, cycle fast, play everything every turn.",
+   "scaling": [
+    "MOMENTUM",
+    "SLIPSTREAM"
+   ],
+   "setup": [
+    "PROBE",
+    "SKIM",
+    "BOOTSTRAP"
+   ],
+   "tal": [],
+   "weak": "Cycling does no damage by itself; THROTTLE limits draws."
+  },
+  {
+   "answers": [
+    "SCRAMBLE",
+    "OVERLOAD",
+    "DISARM"
+   ],
+   "capstone": "FUSION",
+   "cards": [
+    "BATTERY",
+    "OVERDRIVE",
+    "SIPHON",
+    "SURGE",
+    "DYNAMO",
+    "GRIDTIE",
+    "FUSION",
+    "FLYWHEEL",
+    "REACTOR",
+    "DISCHARGE",
+    "SALVAGE",
+    "BUFFER"
+   ],
+   "cls": "FIXER",
+   "counter": "drain",
+   "id": "ENERGY",
+   "imps": [
+    "CAPACITOR",
+    "ZERODAY",
+    "REGULATOR",
+    "DEEPWELL",
+    "LEDGERCHIP",
+    "OVERVOLT",
+    "EMITTER"
+   ],
+   "payoff": [
+    "DISCHARGE",
+    "SURGE"
+   ],
+   "plan": "Ramp energy, then spend all of it in one SURGE or a stack of payloads.",
+   "scaling": [
+    "REACTOR",
+    "GRIDTIE",
+    "SIPHON",
+    "OVERDRIVE"
+   ],
+   "setup": [
+    "FLYWHEEL",
+    "BATTERY",
+    "DYNAMO"
+   ],
+   "tal": [],
+   "weak": "Energy does nothing without a payoff; DRAIN caps it."
+  },
+  {
+   "answers": [
+    "OVERLOAD",
+    "SHRAPNEL",
+    "PAYLOAD"
+   ],
+   "capstone": "SUPPRESSION",
+   "cards": [
+    "OVERCLOCK",
+    "SALVO",
+    "LOCKON",
+    "CROSSFIRE",
+    "HARDPOINT",
+    "SUPPRESSION",
+    "BURST",
+    "COVERFIRE",
+    "KILLZONE",
+    "CALIBRATION",
+    "FOCUSEDFIRE",
+    "GUNLINE",
+    "REDLINE"
+   ],
+   "cls": "GUNNER",
+   "counter": "firewall",
+   "id": "FIRE",
+   "imps": [
+    "AUTOLOADER",
+    "GHOSTPTR",
+    "LIVEWIRE",
+    "DEADMAN",
+    "SLEEPER",
+    "HAIRTRIGGER",
+    "CORTEX"
+   ],
+   "payoff": [
+    "FOCUSEDFIRE",
+    "GUNLINE",
+    "KILLZONE",
+    "SUPPRESSION",
+    "SALVO"
+   ],
+   "plan": "Your own segments are the guns: make them fire again and again.",
+   "scaling": [
+    "HARDPOINT",
+    "LOCKON"
+   ],
+   "setup": [
+    "BURST",
+    "OVERCLOCK",
+    "CROSSFIRE"
+   ],
+   "tal": [],
+   "weak": "Needs TURRETs and NODEs; a FIREWALL wheel shields everything."
+  },
+  {
+   "answers": [
+    "SCRAMBLE",
+    "DISARM",
+    "OVERLOAD"
+   ],
+   "capstone": "KILLLIST",
+   "cards": [
+    "TAG",
+    "PROFILE",
+    "EXECUTE",
+    "DETONATE",
+    "HUNTER",
+    "KILLLIST",
+    "EXPLOIT",
+    "SPLICE",
+    "DOSSIER",
+    "COLLECTOR",
+    "DEATHWARRANT",
+    "DEEPSCAN",
+    "FALSEFLAG",
+    "AUDIT",
+    "TETHERLINE",
+    "SPOTLIGHT"
+   ],
+   "cls": "HACKER",
+   "counter": "purge",
+   "id": "MARK",
+   "imps": [
+    "TRACKER",
+    "DOSSIERCHIP",
+    "MARKSMAN"
+   ],
+   "payoff": [
+    "COLLECTOR",
+    "DEATHWARRANT",
+    "EXECUTE",
+    "DETONATE",
+    "HUNTER",
+    "EXPLOIT"
+   ],
+   "plan": "Tag the weak segments, then cash every mark in one turn.",
+   "scaling": [
+    "HUNTER"
+   ],
+   "setup": [
+    "DOSSIER",
+    "TAG",
+    "PROFILE"
+   ],
+   "tal": [],
+   "weak": "Marks are cleared by a PURGE DAEMON; slow if the marks are not cashed."
+  },
+  {
+   "answers": [
+    "SCRAMBLE",
+    "DISARM",
+    "JAM"
+   ],
+   "capstone": "ORBITAL",
+   "cards": [
+    "NUDGE",
+    "REVERSE",
+    "SIGHTLINE",
+    "ANCHOR",
+    "PINCER",
+    "CALIBRATE",
+    "TRIANGULATE",
+    "ORBITAL",
+    "SHOVE",
+    "PINPOINT",
+    "CROSSHAIR",
+    "LASERSIGHT"
+   ],
+   "cls": "GUNNER",
+   "counter": "gyrolock",
+   "id": "POINTER",
+   "imps": [
+    "PARALLAX",
+    "LONGNUDGE",
+    "SNAPNUDGE",
+    "GYROSTAB"
+   ],
+   "payoff": [
+    "PINPOINT",
+    "CROSSHAIR",
+    "SIGHTLINE",
+    "TRIANGULATE",
+    "PINCER",
+    "ANCHOR"
+   ],
+   "plan": "Steer the pointers so they land where you want them.",
+   "scaling": [
+    "REVERSE"
+   ],
+   "setup": [
+    "SHOVE",
+    "NUDGE",
+    "CALIBRATE"
+   ],
+   "tal": [],
+   "weak": "Needs the right spin; GYRO-LOCK fixes the pointers."
+  },
+  {
+   "answers": [
+    "SCRAMBLE",
+    "OVERLOAD",
+    "BLACKOUT"
+   ],
+   "capstone": "CONVERGENCE",
+   "cards": [
+    "FOOTHOLD",
+    "TWIN",
+    "SLIPSTREAM",
+    "SYSCALL",
+    "FEEDBACK",
+    "CONVERGENCE",
+    "CATALYST",
+    "OVERWATCH",
+    "TEMPOENGINE",
+    "METRONOME"
+   ],
+   "cls": "FIXER",
+   "counter": "null",
+   "id": "POWER",
+   "imps": [
+    "POWERCELL",
+    "OVERSEER",
+    "THORNCOAT"
+   ],
+   "payoff": [
+    "CONVERGENCE"
+   ],
+   "plan": "Play powers early and let them run the fight.",
+   "scaling": [
+    "CATALYST",
+    "OVERWATCH",
+    "FEEDBACK",
+    "FOOTHOLD",
+    "TWIN",
+    "SLIPSTREAM"
+   ],
+   "setup": [
+    "SYSCALL"
+   ],
+   "tal": [],
+   "weak": "Weak opening turns; a NULL FIELD turns powers off."
+  },
+  {
+   "answers": [
+    "VIRUS",
+    "WORM",
+    "SPLICE"
+   ],
+   "capstone": "FIRESTORM",
+   "cards": [
+    "OVERLOAD",
+    "SHRAPNEL",
+    "BARRAGE",
+    "FIRESTORM",
+    "SALVO",
+    "DETONATE",
+    "TIMEBOMB",
+    "SCATTER",
+    "SHOCKWAVE",
+    "FALLOUT",
+    "FEINT",
+    "EXPOSE",
+    "OPENWIDE"
+   ],
+   "cls": "SAPPER",
+   "counter": "mirror",
+   "id": "SPLASH",
+   "imps": [
+    "SHAPED",
+    "CLUSTERPACK",
+    "HOLLOWPOINT",
+    "LENS"
+   ],
+   "payoff": [
+    "SHOCKWAVE",
+    "FALLOUT",
+    "BARRAGE",
+    "DETONATE"
+   ],
+   "plan": "Area damage: hit many segments at once.",
+   "scaling": [
+    "SALVO",
+    "TIMEBOMB"
+   ],
+   "setup": [
+    "SCATTER",
+    "SHRAPNEL",
+    "OVERLOAD"
+   ],
+   "tal": [],
+   "weak": "A MIRROR reflects area damage."
+  },
+  {
+   "answers": [
+    "OVERLOAD",
+    "SCRAMBLE",
+    "COUNTERMEASURE"
+   ],
+   "capstone": "PANDEMIC",
+   "cards": [
+    "VIRUS",
+    "WORM",
+    "INCUBATE",
+    "PAYLOAD",
+    "ROOTKIT",
+    "OUTBREAK",
+    "NECROSIS",
+    "PANDEMIC",
+    "SPORE",
+    "TOXIN",
+    "CONTAGION",
+    "DISSOLVE",
+    "ACIDRAIN",
+    "ROT",
+    "CASCADE"
+   ],
+   "cls": "SAPPER",
+   "counter": "quar",
+   "id": "VIRUS",
+   "imps": [
+    "PLAGUE",
+    "VIRALLOAD",
+    "BACKDOOR",
+    "PYRE",
+    "ETCHING",
+    "ACIDTIP"
+   ],
+   "payoff": [
+    "TOXIN",
+    "CONTAGION",
+    "PAYLOAD",
+    "NECROSIS"
+   ],
+   "plan": "Infect everything and let the ticks (and a payoff) kill it.",
+   "scaling": [
+    "OUTBREAK",
+    "ROOTKIT"
+   ],
+   "setup": [
+    "SPORE",
+    "VIRUS",
+    "WORM",
+    "INCUBATE"
+   ],
+   "tal": [],
+   "weak": "Slow; QUARANTINE clears the virus."
+  }
+ ],
+ "v18b_map": {
+  "BLOCK": [
+   "SANDBAG",
+   "MIRRORPLATE",
+   "IRONCURTAIN",
+   "LEECH",
+   "FIREBREAK",
+   "FIELDREPAIR",
+   "BULKHEAD",
+   "SANCTUARY",
+   "BREAKWATER",
+   "SPILLWAY"
+  ],
+  "CHAIN": [
+   "OPPORTUNIST",
+   "DOMINO",
+   "WARPATH",
+   "SLEDGE"
+  ],
+  "DELAY": [
+   "SLOWBURN",
+   "ACIDCHARGE",
+   "TRIPWIRE"
+  ],
+  "DISABLE": [
+   "SIGNALLOSS",
+   "DEADLOCK",
+   "FLATLINE",
+   "SHRED",
+   "HIJACK",
+   "CORDON"
+  ],
+  "DRAW": [
+   "PROBE",
+   "ARCHIVE",
+   "MINDMELD",
+   "HOTBOOT",
+   "DATASPIKE",
+   "BROADCAST"
+  ],
+  "ENERGY": [
+   "FLYWHEEL",
+   "REACTOR",
+   "DISCHARGE",
+   "SALVAGE"
+  ],
+  "FIRE": [
+   "BURST",
+   "COVERFIRE",
+   "KILLZONE",
+   "CALIBRATION",
+   "FOCUSEDFIRE",
+   "GUNLINE"
+  ],
+  "MARK": [
+   "DOSSIER",
+   "COLLECTOR",
+   "DEATHWARRANT",
+   "DEEPSCAN",
+   "FALSEFLAG",
+   "AUDIT"
+  ],
+  "POINTER": [
+   "SHOVE",
+   "PINPOINT",
+   "CROSSHAIR"
+  ],
+  "POWER": [
+   "CATALYST",
+   "OVERWATCH",
+   "TEMPOENGINE"
+  ],
+  "SPLASH": [
+   "SCATTER",
+   "SHOCKWAVE",
+   "FALLOUT",
+   "FEINT"
+  ],
+  "VIRUS": [
+   "SPORE",
+   "TOXIN",
+   "CONTAGION",
+   "DISSOLVE",
+   "ACIDRAIN"
+  ]
+ },
+ "v18b_neutral": [
+  "SANCTUARY",
+  "BREAKWATER",
+  "SLEDGE",
+  "LEECH",
+  "FIREBREAK",
+  "DISSOLVE",
+  "DEEPSCAN",
+  "HOTBOOT",
+  "ACIDRAIN",
+  "SHRED",
+  "FIELDREPAIR",
+  "FALSEFLAG",
+  "CALIBRATION",
+  "SALVAGE",
+  "FEINT",
+  "HIJACK",
+  "AUDIT"
+ ],
+ "v18b_imps": [
+  "IRONHIDE",
+  "HAIRTRIGGER",
+  "DOSSIERCHIP",
+  "DEEPWELL",
+  "BUFFERED",
+  "PYRE",
+  "OVERSEER",
+  "ETCHING",
+  "FUSEWIRE",
+  "GYROSTAB",
+  "CLUSTERPACK",
+  "SNARE",
+  "LEDGERCHIP",
+  "MOMCELL",
+  "OVERVOLT",
+  "MARKSMAN",
+  "AUTODOC",
+  "HOLLOWPOINT",
+  "ACIDTIP"
+ ],
+ "counterK": [
+  "purge",
+  "firebreak",
+  "defuse",
+  "breach",
+  "quar",
+  "null",
+  "gyrolock",
+  "drain",
+  "failover",
+  "mirror",
+  "throttle"
+ ],
+ "newK": [
+  "bunker",
+  "berserk",
+  "mimic",
+  "immune",
+  "phoenix",
+  "tracer",
+  "noise",
+  "landfill",
+  "shatter",
+  "warden",
+  "citadel",
+  "vault",
+  "piledriver",
+  "tsunami"
+ ]
+}

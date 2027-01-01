@@ -1,0 +1,7 @@
+{
+ "sigma_px": 16.0,
+ "r_min": 8,
+ "r_max": 80,
+ "width_d_px": 176,
+ "note": "texel (x = d, y = r - r_min) = alpha of the blurred disc at distance d; sample bilinear. Use per blob: alpha_blob = lut(d, r) * opacity"
+}

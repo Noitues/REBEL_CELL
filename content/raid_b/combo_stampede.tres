@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "STAMPEDE"
+title = "STAMPEDE"
+needs = "FALSE ORDERS + units whose way ahead is shut"
+text = "They run {x} as far, {m} at most, and take along whoever they meet."
+hint = "First shut the way ahead of them, then FALSE ORDERS."
+by = Array[String](["ORDERS"])
+with = Array[String](["FIRE", "JAM", "BRIDGE"])
+family = "TALK"
+state = "STOPPED"
+effect = "BACK"
+n = PackedInt32Array()
+r = PackedInt32Array()
+x = PackedInt32Array(2, 4, 5, 5)
+b = PackedInt32Array()

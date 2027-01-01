@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BLOCK SERVER"
+layout = "CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2"
+layout_counts = {
+"CORE": 1,
+"FIREWALL": 1,
+"ICE": 1,
+"NODE": 2,
+"RELAY": 1,
+"SPAWNER": 2,
+"TURRET": 3
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = "key"
+wall_param = 0
+seal_rule = "hit"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = ""
+how = ""
+how_to_beat = []
+wst = PackedStringArray()
+rule = "Phases. At 4 owned: PURGE (every corp segment +3 integrity, a 4th pointer). At 8 owned: FINAL PROTOCOL (counterattack +1, the CORE fires every END TURN). Take the CORE: it hits every corp segment for 1 when it fires, and the corp type with the most segments left is disarmed for good. Plans by phase (a strike step hits for 2 per unit, a shield step gives +1): 1: wall, trace and strike, dump glitch; 2: shield up, summon, seal, purge; 3: wall, heavy strike, seal, heavy strike, throttle."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_boss"
+proto_id = "boss"

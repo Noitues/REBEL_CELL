@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BURN"
+cost = 0
+text = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 Integrity, then it goes to the discard. RECYCLE exhausts it for energy and stickers."
+why = "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN."
+lever_burn_hp = "burnHp"
+levers = "burnHp"
+playable_junk = false
+exhaust_rank = 0
+removed_1130 = false
+removed_note = ""
+ops = {
+"base": [{
+"on": "end.health",
+"op": "trigger",
+"prio": 0,
+"then": [{
+"mode": "add",
+"n": {
+"lv": "burnHp"
+},
+"op": "health_mod"
+}]
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("JUNK", "UNPLAYABLE")
+card_target = "NONE"
+lifetime = "FIGHT"
+origin = "CORP"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
+id = &"b_junk_burn"
+proto_id = "BURN"

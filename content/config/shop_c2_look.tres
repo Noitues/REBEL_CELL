@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ShopC2Look" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/b/shop_c2_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+counter_top = Color(0.165, 0.176, 0.196, 1)
+counter_foot = Color(0.071, 0.075, 0.086, 1)
+lip_px = 10.0
+lip_ink = Color(0.29, 0.31, 0.337, 1)
+lip_light = Color(0.62, 0.66, 0.71, 0.8)
+rivet_px = 2.5
+rivet_pitch = 96.0
+rivet_ink = Color(0.12, 0.125, 0.14, 1)
+rivet_light = Color(0.75, 0.78, 0.82, 0.6)
+counter_past = Vector2(120, 60)
+pools = Array[Vector3]([Vector3(0.62, 0.1, 0.42), Vector3(0.04, 0, 0.3), Vector3(1, 0.5, 0.24)])
+pool_inks = PackedColorArray(1, 0.72, 0.38, 0.5, 0.2, 0.75, 1, 0.42, 1, 0.3, 0.75, 0.3)
+brush_lines = 18
+brush_ink = Color(1, 1, 1, 0.025)
+roll_paper = Color(0.945, 0.937, 0.91, 1)
+roll_curl_px = 8.0
+roll_curl = Color(0.35, 0.32, 0.27, 0.22)
+perf_dash = 5.0
+perf_gap = 4.0
+perf_ink = Color(0.55, 0.53, 0.48, 0.55)
+core_px = 14.0
+core_shade = Color(0.25, 0.23, 0.2, 0.28)
+pick_wash = Color(0.95, 0.86, 0.48, 0)
+peg_px = 5.0
+peg_ink = Color(0.16, 0.17, 0.19, 1)
+peg_light = Color(0.7, 0.73, 0.78, 0.7)
+string_ink = Color(0.12, 0.12, 0.14, 0.85)
+string_px = 1.5
+string_drop = 18.0
+hole_px = 5.0
+hole_ink = Color(0.1, 0.1, 0.12, 1)
+grommet_ink = Color(0.62, 0.64, 0.68, 1)
+grommet_px = 2.0
+hole_below = 10.0
+strip_paper = Color(0.95, 0.89, 0.6, 1)
+strip_edge = Color(0.62, 0.55, 0.3, 0.7)
+strip_shadow = Color(0, 0, 0.02, 0.35)
+strip_shadow_offset = Vector2(3, 4)
+strip_tape = Vector2(34, 14)
+strip_tape_ink = Color(0.95, 0.92, 0.82, 0.72)
+strip_tape_tilt = 8.0

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "AUTO"
+trait_id = "SCAVENGER"
+text = "Kills with its AUTO weapon pay 2 credits instead of 1."
+short_text = "AUTO kills pay 2c"
+ops = {
+"base": [{
+"field": "kill_pay",
+"mode": "set",
+"n": {
+"lv": "scrapPay"
+},
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_scrapper"
+proto_id = "SCRAPPER"

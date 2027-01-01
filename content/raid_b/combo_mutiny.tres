@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "MUTINY"
+title = "MUTINY"
+needs = "FALSE ORDERS + commander in the dark"
+text = "Everyone within {r} of the commander goes back too[, {b} further]."
+hint = "First BLACKOUT on the commander, then FALSE ORDERS on its corner."
+by = Array[String](["ORDERS"])
+with = Array[String](["DARK"])
+family = "TALK"
+state = "LOSTVOICE"
+effect = "WIDER"
+n = PackedInt32Array(0, 3, 5, 5)
+r = PackedInt32Array(3, 4, 5, 5)
+x = PackedInt32Array()
+b = PackedInt32Array()

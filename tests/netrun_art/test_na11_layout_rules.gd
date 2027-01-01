@@ -7,6 +7,14 @@ const TOL := 1.0e-4
 const SEEDS: Array[String] = ["101", "102", "103"]
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func _load(seed_name: String, file: String) -> Variant:
 	return NaFixture.decode(JSON.parse_string(FileAccess.get_file_as_string(NaFixture.DIR + "layout/%s%s.json" % [seed_name, file])))
 

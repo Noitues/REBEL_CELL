@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "INVESTOR"
+text = "Raid interest cap +1 for each INVESTOR in the crew. Partners: BANK, BANKER, the Vault."
+signature_for = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "investorInt"
+},
+"op": "rule_mod",
+"rule": "r_interest_cap"
+}]
+}
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_investor"
+proto_id = "INVESTOR"

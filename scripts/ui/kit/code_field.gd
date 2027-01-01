@@ -18,8 +18,12 @@ signal refused
 ## The field's least width in characters of the mono face (a seed or code fits).
 const MIN_CHARS := 12
 
+## D1 (A1 click coverage): how long the copy button says COPIED after a copy (seconds).
+const COPIED_SECONDS := 1.6
+
 var field: LineEdit
 var copy_button: Button
+var _copied_tag: int = 0
 
 ## The field's text.
 var value: String:
@@ -40,9 +44,10 @@ var disabled: bool = false:
 		copy_button.disabled = v
 
 
-func _init(p_value: String = "", p_read_only: bool = false, copy_tip: String = "Copy") -> void: # TR
+func _init(p_value: String = "", p_read_only: bool = false, copy_tip: String = "Copy") -> void:
 	add_theme_constant_override("separation", UiTheme.SP_XS)
 	field = LineEdit.new()
+	field.focus_mode = Control.FOCUS_CLICK  # A-219: no UI focus (a text field takes the keys a click gives it)
 	field.name = "Field"
 	field.text = p_value
 	field.add_theme_font_override(&"font", Palette.mono())
@@ -51,9 +56,10 @@ func _init(p_value: String = "", p_read_only: bool = false, copy_tip: String = "
 	field.gui_input.connect(_field_input)
 	add_child(field)
 	copy_button = Button.new()
+	copy_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	copy_button.name = "Copy"
 	copy_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
-	copy_button.tooltip_text = copy_tip
+	UiTip.note(copy_button, copy_tip)
 	copy_button.pressed.connect(copy)
 	add_child(copy_button)
 	IconMark.attach(copy_button, StatIcon.COPY)
@@ -83,7 +89,25 @@ func copy() -> void:
 		clipboard_writer.call(field.text)
 	else:
 		DisplayServer.clipboard_set(field.text)
+	_show_copied()
 	copied.emit(field.text)
+
+
+## True while the copy button says COPIED.
+func says_copied() -> bool:
+	return copy_button.text != ""
+
+
+## D1: the copy button reads COPIED for COPIED_SECONDS, so the player can tell the copy happened.
+func _show_copied() -> void:
+	copy_button.text = "COPIED"
+	_copied_tag += 1
+	if not is_inside_tree():
+		return
+	var tag := _copied_tag
+	get_tree().create_timer(COPIED_SECONDS).timeout.connect(func() -> void:
+		if tag == _copied_tag and is_instance_valid(copy_button):
+			copy_button.text = "")
 
 
 ## Shows the refused state (§6) on the field and emits `refused`.

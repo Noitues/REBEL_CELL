@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "FIXER"
+counter_enemy = "sepsis"
+display_name = "REFLECT"
+grow = PackedStringArray("BULWARK", "FORTIFY", "COUNTER", "THORNS")
+id = &"fw_family_block"
+idea = "defense that hits back"
+proto_id = "block"
+signature = "REFLECT"

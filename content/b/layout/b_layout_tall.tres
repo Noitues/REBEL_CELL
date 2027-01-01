@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Tall and narrow"
+width = 5
+height = 9
+hq_cell = PackedInt32Array(2, 8)
+paths = [{
+"cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8]]
+}, {
+"cells": [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [3, 6], [2, 6], [2, 7], [2, 8]]
+}]
+sites = [[0, 2], [3, 6], [2, 5]]
+no_build = []
+spur = []
+note = "a 5 x 9 map: two streets merging near the HQ at the bottom"
+validator_errors = PackedStringArray()
+id = &"b_layout_tall"
+proto_id = "tall"

@@ -1,0 +1,1514 @@
+{
+ "time_marks": {
+  "in_the_browser_build": false,
+  "note": "The browser build has no time marks on cards: no blue or lime chevrons anywhere in its scripts or page. Their meaning cannot be read from it."
+ },
+ "help_strokes": {
+  "in_the_browser_build": false,
+  "note": "No strokes I and II in the browser build. It shows the helper's strength as a number; strength grows with level (bench_help)."
+ },
+ "wedge_kinds": [
+  "ATTACK",
+  "DEFEND",
+  "HEAL",
+  "STATUS"
+ ],
+ "buff_cards": [
+  {
+   "id": "AMP",
+   "name": "AMP",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": null,
+   "words_by_wedge_kind": {
+    "ATTACK": "+1",
+    "DEFEND": "+1",
+    "HEAL": "+1",
+    "STATUS": "+1"
+   }
+  },
+  {
+   "id": "RANGE",
+   "name": "RANGE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": null,
+   "words_by_wedge_kind": {
+    "ATTACK": "2/side",
+    "DEFEND": "2/side",
+    "HEAL": "2/side",
+    "STATUS": "2/side"
+   }
+  },
+  {
+   "id": "OVERCLOCK",
+   "name": "OVERCLOCK",
+   "cost": 2,
+   "rarity": "common",
+   "only_on": null,
+   "words": "The wedge acts once more.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "ALL",
+   "name": "TARGET ALL",
+   "cost": 2,
+   "rarity": "uncommon",
+   "only_on": null,
+   "words": "Reaches its whole side.",
+   "words_by_wedge_kind": {
+    "ATTACK": "all foes",
+    "DEFEND": "all yours",
+    "HEAL": "all yours",
+    "STATUS": "all foes"
+   }
+  },
+  {
+   "id": "VIRUS",
+   "name": "VIRUS",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "1 damage at the end of each turn, block does not stop it; then it is 1 less.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "JAM",
+   "name": "JAM",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "For your wedges: its action puts JAM on whoever it reaches. A wedge with JAM skips its next action.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "MARK",
+   "name": "MARK",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "The next hit on a wedge with MARK does 2 more.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "WEAKENED",
+   "name": "WEAKENED",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "The next action of a wedge is 1 smaller.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "TOXIN",
+   "name": "TOXIN",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "The next heal on a wedge is damage instead.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "EXPOSED",
+   "name": "EXPOSED",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "A wedge takes +1 from everything. Fades by 1 each turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "EXPLOIT",
+   "name": "EXPLOIT",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "+1 for each different status on the wedge it lands on.",
+   "words_by_wedge_kind": {
+    "ATTACK": "+1/status",
+    "DEFEND": "+1/status",
+    "HEAL": "+1/status",
+    "STATUS": "+1/status"
+   }
+  },
+  {
+   "id": "CORRODE",
+   "name": "CORRODE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "A wedge gains no block. Fades by 1 each turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "add",
+    "DEFEND": "immune",
+    "HEAL": "cleanse",
+    "STATUS": "double"
+   }
+  },
+  {
+   "id": "THORNS",
+   "name": "THORNS",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": "DEFEND",
+   "words": "DEFEND only. Allies it guards get THORNS 1: a wedge that hits them takes 1. Fades by 1 each turn.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "DELAY",
+   "name": "DELAY",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Acts again after the corp.",
+   "words_by_wedge_kind": {
+    "ATTACK": "+late",
+    "DEFEND": "+late",
+    "HEAL": "+late",
+    "STATUS": "+late"
+   }
+  },
+  {
+   "id": "REFLECT",
+   "name": "REFLECT",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Defense that hits back.",
+   "words_by_wedge_kind": {
+    "ATTACK": "+its block",
+    "DEFEND": "returns",
+    "HEAL": "→block",
+    "STATUS": "bounce"
+   }
+  },
+  {
+   "id": "CASCADE",
+   "name": "CASCADE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "+1, and what a target does not need moves to the next one.",
+   "words_by_wedge_kind": {
+    "ATTACK": "overkill",
+    "DEFEND": "pass on",
+    "HEAL": "pass on",
+    "STATUS": "pass on"
+   }
+  },
+  {
+   "id": "BOMB",
+   "name": "TIME BOMB",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Sits out now and is CHARGED: next turn it counts double.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "FOLLOWUP",
+   "name": "FOLLOW-UP",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "If the target already has it, the action repeats once. A second one on the same wedge adds nothing.",
+   "words_by_wedge_kind": {
+    "ATTACK": "wounded",
+    "DEFEND": "has block",
+    "HEAL": "still hurt",
+    "STATUS": "same status"
+   }
+  },
+  {
+   "id": "COUNTER",
+   "name": "COUNTERMEASURE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": "DEFEND",
+   "words": "DEFEND only. A corp wedge that hits a guarded ally gets 1 jam.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "HOT",
+   "name": "HOT",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "If the wedge acts more than once this turn (needle, OVERCLOCK, DELAY): 2nd action +2, 3rd +3, 4th +4.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "SALVO",
+   "name": "SALVO",
+   "cost": 2,
+   "rarity": "uncommon",
+   "only_on": null,
+   "words": "One more action per other buff on the wedge.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "BLAST",
+   "name": "BLAST",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "+1 for each wedge it reaches beyond the first (max +3). Loves RANGE.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "AIM",
+   "name": "AIM",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Reaches the wedges under the needles instead of its neighbors. None there: it does nothing.",
+   "words_by_wedge_kind": {
+    "ATTACK": "threats",
+    "DEFEND": "pointed",
+    "HEAL": "pointed",
+    "STATUS": "threats"
+   }
+  },
+  {
+   "id": "LOCKON",
+   "name": "LOCK-ON",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Counts as under a needle.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "PROBE",
+   "name": "PROBE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Draws cards next turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "draw/hit",
+    "DEFEND": "draw 1",
+    "HEAL": "draw 1",
+    "STATUS": "see spin"
+   }
+  },
+  {
+   "id": "SURGE",
+   "name": "SURGE X",
+   "cost": "X (all your energy)",
+   "rarity": "uncommon",
+   "only_on": null,
+   "words": "Spends all your energy: +1 per energy.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "DRAIN",
+   "name": "DRAIN",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "The action goes to the other side. From a HEAL it is damage, and block does not stop it.",
+   "words_by_wedge_kind": {
+    "ATTACK": "heals itself",
+    "DEFEND": "block heals",
+    "HEAL": "damages foes",
+    "STATUS": "moves statuses"
+   }
+  },
+  {
+   "id": "TURRET",
+   "name": "TURRET MODE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Any wedge, yours or the corp's, acts as an ATTACK this turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "·",
+    "DEFEND": "→ ATTACK",
+    "HEAL": "→ ATTACK",
+    "STATUS": "→ ATTACK"
+   }
+  },
+  {
+   "id": "MEDIC",
+   "name": "FIELD MEDIC",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Your wedge heals now and acts as a HEAL this turn. A corp wedge: it acts as a HEAL this turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "→ HEAL",
+    "DEFEND": "→ HEAL",
+    "HEAL": "·",
+    "STATUS": "→ HEAL"
+   }
+  },
+  {
+   "id": "WALLMODE",
+   "name": "WALL MODE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Any wedge, yours or the corp's, acts as a DEFEND this turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "→ DEFEND",
+    "DEFEND": "·",
+    "HEAL": "→ DEFEND",
+    "STATUS": "→ DEFEND"
+   }
+  },
+  {
+   "id": "SIGMODE",
+   "name": "SIGNAL MODE",
+   "cost": 1,
+   "rarity": "common",
+   "only_on": null,
+   "words": "Any wedge, yours or the corp's, acts as a STATUS this turn.",
+   "words_by_wedge_kind": {
+    "ATTACK": "→ STATUS",
+    "DEFEND": "→ STATUS",
+    "HEAL": "→ STATUS",
+    "STATUS": "·"
+   }
+  },
+  {
+   "id": "OVERDRAW",
+   "name": "OVERDRAW",
+   "cost": 0,
+   "rarity": "common",
+   "only_on": null,
+   "words": "The wedge pays 2 of its own health now. Its action is +2.",
+   "words_by_wedge_kind": null
+  },
+  {
+   "id": "RAMPAGE",
+   "name": "RAMPAGE",
+   "cost": 1,
+   "rarity": "uncommon",
+   "only_on": null,
+   "words": "On an ATTACK: acts again for each wedge it breaks.",
+   "words_by_wedge_kind": null
+  }
+ ],
+ "bench_help": {
+  "GUNNER": {
+   "what": "N damage to a corp wedge (block first)",
+   "goes_on": "a corp wedge",
+   "strength_by_level_1_to_5": [
+    6,
+    15,
+    24,
+    33,
+    42
+   ],
+   "uses_per_fight_by_level": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "fights_of_rest_by_level": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "also_the_wedge_on_each_side_by_level": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "grows_with_level": true
+  },
+  "SAPPER": {
+   "what": "a charge on a corp wedge: N damage when this SEND IT ends (block does not stop it)",
+   "goes_on": "a corp wedge",
+   "strength_by_level_1_to_5": [
+    9,
+    20,
+    32,
+    42,
+    52
+   ],
+   "uses_per_fight_by_level": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "fights_of_rest_by_level": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "also_the_wedge_on_each_side_by_level": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "grows_with_level": true
+  },
+  "HACKER": {
+   "what": "JAM N on a corp wedge",
+   "goes_on": "a corp wedge",
+   "strength_by_level_1_to_5": [
+    3,
+    5,
+    6,
+    8,
+    9
+   ],
+   "uses_per_fight_by_level": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "fights_of_rest_by_level": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "also_the_wedge_on_each_side_by_level": [
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "grows_with_level": true
+  },
+  "FIXER": {
+   "what": "N block on a wedge of yours, kept through the corp's turn",
+   "goes_on": "a wedge of yours",
+   "strength_by_level_1_to_5": [
+    6,
+    16,
+    28,
+    40,
+    52
+   ],
+   "uses_per_fight_by_level": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "fights_of_rest_by_level": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "also_the_wedge_on_each_side_by_level": [
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "grows_with_level": true
+  }
+ },
+ "talents": {
+  "changes_the_signature_card_level_2": [
+   {
+    "id": "W_DEADSHOT",
+    "name": "DEADSHOT",
+    "class": "GUNNER",
+    "card": "FOLLOWUP",
+    "street_words": "If the target already has it, the action repeats: all of it on the weakest wedge it reaches.",
+    "words_by_wedge_kind": null,
+    "raid_words": "JAM holds only the first of them, 3 times as long. The others walk on."
+   },
+   {
+    "id": "RANGEFINDER",
+    "name": "RANGE FINDER",
+    "class": "GUNNER",
+    "card": "FOLLOWUP",
+    "street_words": "If the target already has it, the action repeats, 1 stronger, on the wedges under the needles, however far.",
+    "words_by_wedge_kind": null,
+    "raid_words": "JAM covers 2 corners in a row, half as long each."
+   },
+   {
+    "id": "VETHANDS",
+    "name": "VETERAN HANDS",
+    "class": "GUNNER",
+    "card": "FOLLOWUP",
+    "street_words": "If the target already has it, the action repeats, and goes on as long as that is so: each time 1 weaker.",
+    "words_by_wedge_kind": null,
+    "raid_words": "JAM sprung on the last of a group holds all of the group that came through."
+   },
+   {
+    "id": "CQB",
+    "name": "CLOSE QUARTERS",
+    "class": "SAPPER",
+    "card": "BLAST",
+    "street_words": "Reaches both sides, 1 stronger: its number is also block for your wedges in reach. +1 for each wedge it reaches beyond the first, up to +3.",
+    "words_by_wedge_kind": {
+     "ATTACK": "+ your block",
+     "DEFEND": "+ damage",
+     "HEAL": "+ block",
+     "STATUS": "+ your block"
+    },
+    "raid_words": "FOAM runs 3 corners down the street, not all round."
+   },
+   {
+    "id": "SHRAPNEL",
+    "name": "SHRAPNEL",
+    "class": "SAPPER",
+    "card": "BLAST",
+    "street_words": "Goes off after the corp has acted, at every wedge that acted, however far, and 8 stronger.",
+    "words_by_wedge_kind": {
+     "ATTACK": "who acted",
+     "DEFEND": "who they hit",
+     "HEAL": "who they hit",
+     "STATUS": "who acted"
+    },
+    "raid_words": "CAR FIRE starts 3 steps after you spring it and burns twice as long."
+   },
+   {
+    "id": "W_WRECK",
+    "name": "WRECKER",
+    "class": "SAPPER",
+    "card": "BLAST",
+    "street_words": "Breaks the block of the corp wedges in reach and adds it to what it does; an ATTACK uses up your own block in reach too. +1 for each wedge beyond the first, up to +3.",
+    "words_by_wedge_kind": {
+     "ATTACK": "block → damage",
+     "DEFEND": "block → block",
+     "HEAL": "block → heal",
+     "STATUS": "block → damage"
+    },
+    "raid_words": "CAR FIRE shuts the next 3 blocks of the street, not its corner."
+   },
+   {
+    "id": "STATIC",
+    "name": "STATIC BURST",
+    "class": "HACKER",
+    "card": "JAM",
+    "street_words": "Its action puts JAM on whoever it reaches. A JAM that made a wedge skip goes on once to the next corp wedge.",
+    "words_by_wedge_kind": {
+     "ATTACK": "add",
+     "DEFEND": "JAM moves on",
+     "HEAL": "JAM moves on",
+     "STATUS": "double"
+    },
+    "raid_words": "BLACKOUT moves along with the first unit it catches."
+   },
+   {
+    "id": "SWARMTAC",
+    "name": "SWARM TACTICS",
+    "class": "HACKER",
+    "card": "JAM",
+    "street_words": "Its JAM makes no wedge skip. As long as it holds, every hit on that wedge does 7 more.",
+    "words_by_wedge_kind": null,
+    "raid_words": "FALSE ORDERS reach 2 blocks round and send back every second unit."
+   },
+   {
+    "id": "W_GHOST",
+    "name": "GHOST",
+    "class": "HACKER",
+    "card": "JAM",
+    "street_words": "Its JAM makes no wedge skip: what that wedge does next lands on its own side, harm too.",
+    "words_by_wedge_kind": null,
+    "raid_words": "FALSE ORDERS send them down a side street you choose, not back."
+   },
+   {
+    "id": "W_FOREMAN",
+    "name": "FOREMAN",
+    "class": "FIXER",
+    "card": "REFLECT",
+    "street_words": "What block stops is stored: the next action of that wedge is stronger by 3 times as much.",
+    "words_by_wedge_kind": {
+     "ATTACK": "own block",
+     "DEFEND": "who it guards",
+     "HEAL": "spare heal",
+     "STATUS": "statuses too"
+    },
+    "raid_words": "The trap the FIXER makes ready comes back to your hand, to lay anywhere."
+   },
+   {
+    "id": "OVERSEER",
+    "name": "OVERSEER",
+    "class": "FIXER",
+    "card": "REFLECT",
+    "street_words": "Defense that hits back 2 harder: statuses are returned as well as damage.",
+    "words_by_wedge_kind": {
+     "ATTACK": "+ its statuses",
+     "DEFEND": "both return",
+     "HEAL": "+ statuses",
+     "STATUS": "both return"
+    },
+    "raid_words": "A FIXER's copied trap turns into whatever trap sprang last."
+   },
+   {
+    "id": "HAGGLE",
+    "name": "HAGGLER",
+    "class": "FIXER",
+    "card": "REFLECT",
+    "street_words": "Nothing goes back: a wedge heals for 5 times what its block stops.",
+    "words_by_wedge_kind": {
+     "ATTACK": "own block",
+     "DEFEND": "who it guards",
+     "HEAL": "healed, too",
+     "STATUS": "statuses too"
+    },
+    "raid_words": "The FIXER does not make a trap ready: once a raid they turn a ready one into another kind."
+   }
+  ],
+  "majors": [
+   {
+    "id": "AP",
+    "name": "AP ROUNDS",
+    "class": "GUNNER",
+    "street_words": "Your ATTACK hits ignore block.",
+    "raid_words": "JAM leaves its corner open, and no commander frees whoever it holds."
+   },
+   {
+    "id": "EXEC",
+    "name": "EXECUTIONER",
+    "class": "GUNNER",
+    "street_words": "A hit of yours that leaves a corp wedge at 2 health or less takes it.",
+    "raid_words": "JAM may be laid right at them."
+   },
+   {
+    "id": "PIERCE",
+    "name": "OVERPENETRATION",
+    "class": "GUNNER",
+    "street_words": "Each ATTACK hit of yours also deals 1 to the next corp wedge past the target.",
+    "raid_words": "While JAM holds, whoever comes to its corner is held too."
+   },
+   {
+    "id": "QUICK",
+    "name": "QUICK DRAW",
+    "class": "GUNNER",
+    "street_words": "At the start of each turn, your first wedge under a needle (clockwise from the top) does one plain action right away, before you play cards.",
+    "raid_words": "All the JAMs you held back may go up at once while they walk."
+   },
+   {
+    "id": "CHAINB",
+    "name": "CHAIN BLAST",
+    "class": "SAPPER",
+    "street_words": "When an action of yours that reaches 3 or more wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+    "raid_words": "FOAM that reaches a CAR FIRE, burning or not, spreads on round it."
+   },
+   {
+    "id": "AFTER",
+    "name": "AFTERSHOCK",
+    "class": "SAPPER",
+    "street_words": "What your DELAY wedges do again after the corp ignores block.",
+    "raid_words": "FOAM holds them when they would walk on: on top of what holds them already."
+   },
+   {
+    "id": "NECRO",
+    "name": "NECROSIS",
+    "class": "SAPPER",
+    "street_words": "A corp wedge that holds VIRUS cannot be healed.",
+    "raid_words": "FOAM slows them to half for 3 times as long, instead of holding them. Trucks are held."
+   },
+   {
+    "id": "RESON",
+    "name": "RESONANCE",
+    "class": "SAPPER",
+    "street_words": "When a second wedge of yours hits the same corp wedge in one turn, that hit and every later hit on it deal +2.",
+    "raid_words": "FOAM and CAR FIRE side by side spring together, and each covers what both cover."
+   },
+   {
+    "id": "OVERRIDE",
+    "name": "OVERRIDE",
+    "class": "HACKER",
+    "street_words": "When a corp wedge spends its last JAM on a skipped action, it takes 3 (block does not stop it).",
+    "raid_words": "BLACKOUT may be laid right where a unit stands. It counts for nothing in the DMZ."
+   },
+   {
+    "id": "HANDOFF",
+    "name": "HANDOFF",
+    "class": "HACKER",
+    "street_words": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+    "raid_words": "Whoever FALSE ORDERS send back passes them on to the next unit they meet."
+   },
+   {
+    "id": "BADW",
+    "name": "BAD WIRING",
+    "class": "HACKER",
+    "street_words": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.",
+    "raid_words": "BLACKOUT is a line down the street, not a circle."
+   },
+   {
+    "id": "W_LINES",
+    "name": "EXPOSED LINES",
+    "class": "HACKER",
+    "street_words": "A debuff you put on a corp wedge that already has another one counts double.",
+    "raid_words": "FALSE ORDERS reach everybody who is held, wherever they stand here."
+   },
+   {
+    "id": "FORT",
+    "name": "FORTIFIER",
+    "class": "FIXER",
+    "street_words": "When the wheel turns, your wedges under a needle keep their block.",
+    "raid_words": "No scout can cut a trap here. They stop for it all the same."
+   },
+   {
+    "id": "TRANSF",
+    "name": "TRANSFUSION",
+    "class": "FIXER",
+    "street_words": "Healing that a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+    "raid_words": "A trap that caught nobody may be taken back into your hand before the next round."
+   },
+   {
+    "id": "REFIT",
+    "name": "FIELD REFIT",
+    "class": "FIXER",
+    "street_words": "A corp wedge whose type you change stays changed for its next turn too.",
+    "raid_words": "Once a round, while they walk, a ready trap may be moved to the next corner."
+   },
+   {
+    "id": "W_COUNTER",
+    "name": "COUNTERWEIGHT",
+    "class": "FIXER",
+    "street_words": "A wedge of yours that was healed to full health this turn acts once at the start of your next turn, before you play.",
+    "raid_words": "Roadblocks may go up right behind them, at any time, on a street they have walked."
+   }
+  ],
+  "minors": [
+   {
+    "id": "SHOT",
+    "name": "EXTRA MAG",
+    "class": "any",
+    "street_words": "The number on your signature card is +1.",
+    "raid_words": "JAM holds 5 steps longer here."
+   },
+   {
+    "id": "REACH",
+    "name": "LONG ARM",
+    "class": "any whose signature card has a reach",
+    "street_words": "Your signature card reaches 1 wedge further.",
+    "raid_words": "3 more pieces may go in the DMZ here."
+   },
+   {
+    "id": "W_ACID",
+    "name": "ACID",
+    "class": "any",
+    "street_words": "A corp wedge the signature's wedge lands on gets 1 VIRUS.",
+    "raid_words": "CAR FIRE burns 6 steps longer here."
+   },
+   {
+    "id": "W_TRACER",
+    "name": "TRACER",
+    "class": "any",
+    "street_words": "A corp wedge the signature's wedge lands on gets 1 MARK.",
+    "raid_words": "JAM holds 5 steps longer here."
+   },
+   {
+    "id": "W_SPIKE",
+    "name": "BARBS",
+    "class": "any",
+    "street_words": "A corp wedge the signature's wedge lands on gets 1 WEAKENED.",
+    "raid_words": "FOAM holds 5 steps longer here."
+   },
+   {
+    "id": "STAR",
+    "name": "STAR POWER",
+    "class": "any",
+    "street_words": "A corp wedge the signature's wedge lands on gets 1 EXPOSED.",
+    "raid_words": "BLACKOUT lasts 5 steps longer here."
+   },
+   {
+    "id": "DMG",
+    "name": "HOLLOW POINTS",
+    "class": "any",
+    "street_words": "Your hits deal +1 to a corp wedge you already hit this turn.",
+    "raid_words": "BLACKOUT lasts 5 steps longer here."
+   },
+   {
+    "id": "W_EDGE",
+    "name": "EDGE",
+    "class": "any",
+    "street_words": "Your first hit each turn deals +1.",
+    "raid_words": "FOAM holds 5 steps longer here."
+   },
+   {
+    "id": "W_FUSE",
+    "name": "SLOW MATCH",
+    "class": "any",
+    "street_words": "What your DELAY wedges do again after the corp is +1.",
+    "raid_words": "CAR FIRE burns 6 steps longer here."
+   },
+   {
+    "id": "W_PATCH",
+    "name": "PATCH",
+    "class": "any",
+    "street_words": "Your DEFEND wedges give +1 block.",
+    "raid_words": "A truck needs 3 steps longer for a roadblock here."
+   },
+   {
+    "id": "SIGNAL",
+    "name": "SIGNAL BOOST",
+    "class": "any",
+    "street_words": "JAM you apply is +1.",
+    "raid_words": "JAM holds 5 steps longer here."
+   },
+   {
+    "id": "W_SANDBAG",
+    "name": "SANDBAG",
+    "class": "any",
+    "street_words": "When the wheel turns, each of your wedges keeps 1 block.",
+    "raid_words": "A truck needs 3 steps longer for a roadblock here."
+   },
+   {
+    "id": "W_RIG",
+    "name": "RIG",
+    "class": "any",
+    "street_words": "Every wedge of yours starts the fight with 1 block that stays through the first corp turn.",
+    "raid_words": "A truck needs 3 steps longer for a roadblock here."
+   },
+   {
+    "id": "TANK",
+    "name": "TANK BUSTER",
+    "class": "any",
+    "street_words": "Your hits deal +2 to a corp wedge that holds block.",
+    "raid_words": "A truck needs 3 steps longer for a roadblock here."
+   },
+   {
+    "id": "SKEET",
+    "name": "SKEET",
+    "class": "any",
+    "street_words": "Your hits deal +1 to corp ATTACK wedges.",
+    "raid_words": "BLACKOUT lasts 5 steps longer here."
+   },
+   {
+    "id": "W_RELAY",
+    "name": "HEAD START",
+    "class": "any",
+    "street_words": "Draw +1 on turn 1.",
+    "raid_words": "3 more pieces may go in the DMZ here."
+   },
+   {
+    "id": "W_TRIGGER",
+    "name": "TRIGGER",
+    "class": "any",
+    "street_words": "+1 energy on turn 1.",
+    "raid_words": "3 more pieces may go in the DMZ here."
+   },
+   {
+    "id": "W_TILL",
+    "name": "TILL",
+    "class": "any",
+    "street_words": "+1 credit for each fight won.",
+    "raid_words": "3 more pieces may go in the DMZ here."
+   },
+   {
+    "id": "FRESH",
+    "name": "FRESH RECRUIT",
+    "class": "any",
+    "street_words": "A wedge you take comes in with 1 more health.",
+    "raid_words": "BLACKOUT lasts 5 steps longer here."
+   },
+   {
+    "id": "FAR",
+    "name": "FAR EDGE",
+    "class": "any",
+    "street_words": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+    "raid_words": "JAM holds 5 steps longer here."
+   },
+   {
+    "id": "REDLINE",
+    "name": "RED LINE",
+    "class": "any",
+    "street_words": "A wedge's third action in a turn, and each one after, is +1.",
+    "raid_words": "CAR FIRE burns 6 steps longer here."
+   },
+   {
+    "id": "STEADY",
+    "name": "STEADY",
+    "class": "any",
+    "street_words": "The first action of a wedge of yours under a needle is +1.",
+    "raid_words": "FOAM holds 5 steps longer here."
+   },
+   {
+    "id": "DEEP",
+    "name": "DEEP CUT",
+    "class": "any",
+    "street_words": "A heal is +1 on a wedge of yours at half health or less.",
+    "raid_words": "FOAM holds 5 steps longer here."
+   },
+   {
+    "id": "RETOOL",
+    "name": "RETOOL",
+    "class": "any",
+    "street_words": "A wedge of yours whose type you changed this turn acts for +1.",
+    "raid_words": "CAR FIRE burns 6 steps longer here."
+   },
+   {
+    "id": "SHORTF",
+    "name": "SHORT FUSE",
+    "class": "any",
+    "street_words": "Corp damage to a corp wedge ignores 1 block.",
+    "raid_words": "CAR FIRE burns 6 steps longer here."
+   }
+  ],
+  "never_offered": {
+   "HEAD": "retired: HEADHUNTER",
+   "BANK": "retired: BANKER",
+   "MENDER": "retired: MENDER",
+   "HOLSTER": "retired: SECOND HOLSTER",
+   "PACK": "retired: PACK RAT",
+   "TRAINER": "retired: TRAINER",
+   "SCOPE": "retired: LONG SHOT",
+   "COMBO": "retired: CHAIN RUNNER",
+   "CROSS": "retired: CROSS-TRAINED",
+   "LEARN": "levels are given, not earned by running"
+  }
+ },
+ "implants": [
+  {
+   "id": "I_ACIDTIP",
+   "name": "ACID TIP",
+   "class": "any",
+   "words": "The first VIRUS you apply each turn also gives the wedge 1 MARK.",
+   "price": 16
+  },
+  {
+   "id": "I_ANTIBODY",
+   "name": "ANTIBODY",
+   "class": "any",
+   "words": "The first JAM the corp puts on your wedges each turn does not land.",
+   "price": 14
+  },
+  {
+   "id": "I_AUTODOC",
+   "name": "AUTO-DOC",
+   "class": "any",
+   "words": "At the start of SEND IT, one status is cleared from your weakest wedge that holds one.",
+   "price": 16
+  },
+  {
+   "id": "I_AUTOLOADER",
+   "name": "AUTOLOADER",
+   "class": "any",
+   "words": "A wedge of yours that holds a buff and is not under a needle acts for +1.",
+   "price": 18
+  },
+  {
+   "id": "I_BACKDOOR",
+   "name": "BACKDOOR",
+   "class": "any",
+   "words": "Your ATTACK wedges also reach every corp wedge that has VIRUS.",
+   "price": 10
+  },
+  {
+   "id": "I_BALLAST",
+   "name": "BALLAST",
+   "class": "any",
+   "words": "One more shield (▮) in every fight.",
+   "price": 16
+  },
+  {
+   "id": "I_BLASTDOORS",
+   "name": "BLAST DOORS",
+   "class": "any",
+   "words": "Your DEFEND wedges give 1 more block.",
+   "price": 18
+  },
+  {
+   "id": "I_BLOODBANK",
+   "name": "RED RESERVE",
+   "class": "any",
+   "words": "Health your wedges pay for a card (OVERDRAW) is 1 less.",
+   "price": 16
+  },
+  {
+   "id": "I_BUFFERED",
+   "name": "BUFFERED CACHE",
+   "class": "any",
+   "words": "The 4th card you play each turn draws 1.",
+   "price": 15
+  },
+  {
+   "id": "I_CAPACITOR",
+   "name": "STORAGE COIL",
+   "class": "any",
+   "words": "The first turn each fight you spend 4 or more energy, draw 2.",
+   "price": 28
+  },
+  {
+   "id": "I_CHAINRX",
+   "name": "CHAIN REACTOR",
+   "class": "any",
+   "words": "A wedge you take keeps the buffs the corp had on it; they are yours.",
+   "price": 16
+  },
+  {
+   "id": "I_CLUSTERPACK",
+   "name": "CLUSTER PACK",
+   "class": "any",
+   "words": "Your first action each turn that reaches 3 or more wedges also gives the corp wedges among them 1 MARK.",
+   "price": 16
+  },
+  {
+   "id": "I_CORTEX",
+   "name": "OVERCLOCKED CORTEX",
+   "class": "any",
+   "words": "The first time each fight a wedge of yours acts twice in one activation: +1 energy next turn.",
+   "price": 17
+  },
+  {
+   "id": "I_DEADMAN",
+   "name": "DEAD MAN'S SWITCH",
+   "class": "any",
+   "words": "The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.",
+   "price": 9
+  },
+  {
+   "id": "I_DEEPWELL",
+   "name": "DEEP WELL",
+   "class": "any",
+   "words": "Skip a card reward: your next fight starts with +2 energy.",
+   "price": 10
+  },
+  {
+   "id": "I_DEMOLITIONS",
+   "name": "DEMOLITIONS",
+   "class": "any",
+   "words": "JAM does not stop what your DELAY wedges do again after the corp (the JAM stays on the wedge).",
+   "price": 16
+  },
+  {
+   "id": "I_DOSSIERCHIP",
+   "name": "DOSSIER CHIP",
+   "class": "any",
+   "words": "The first corp wedge under a needle each fight gets 1 MARK.",
+   "price": 15
+  },
+  {
+   "id": "I_EMITTER",
+   "name": "SHROUD EMITTER",
+   "class": "any",
+   "words": "When the corp takes one of your wedges, your wedges right beside it get 2 block.",
+   "price": 15
+  },
+  {
+   "id": "I_ETCHING",
+   "name": "ETCHING ACID",
+   "class": "any",
+   "words": "VIRUS you apply to a corp wedge that holds block also gives it 1 CORRODE.",
+   "price": 10
+  },
+  {
+   "id": "I_FAILSAFE",
+   "name": "FAILSAFE",
+   "class": "any",
+   "words": "Enrage starts 1 turn later.",
+   "price": 18
+  },
+  {
+   "id": "I_FILTER",
+   "name": "TRASH FILTER",
+   "class": "any",
+   "words": "The first GLITCH you draw each fight is exhausted and you draw another card.",
+   "price": 12
+  },
+  {
+   "id": "I_FUSEWIRE",
+   "name": "FUSE WIRE",
+   "class": "any",
+   "words": "Your DELAY wedges act again before the corp's ATTACK wedges, not after them.",
+   "price": 15
+  },
+  {
+   "id": "I_GHOSTPTR",
+   "name": "GHOST POINTER",
+   "class": "any",
+   "words": "A fourth needle at position 2 that counts only for your wedges.",
+   "price": 16
+  },
+  {
+   "id": "I_GYROSTAB",
+   "name": "GYRO STABILIZER",
+   "class": "any",
+   "words": "NUDGE draws 1.",
+   "price": 10
+  },
+  {
+   "id": "I_HAIRTRIGGER",
+   "name": "HAIR TRIGGER",
+   "class": "any",
+   "words": "+1 energy on turn 1 of every fight; the first wedge you lose costs 4 health.",
+   "price": 16
+  },
+  {
+   "id": "I_HEATSINK",
+   "name": "HEATSINK",
+   "class": "any",
+   "words": "A corp ATTACK under a needle hits for 1 less.",
+   "price": 24
+  },
+  {
+   "id": "I_HOLLOWPOINT",
+   "name": "FINISHER",
+   "class": "any",
+   "words": "Your hits deal +1 to a corp wedge with 3 or less health.",
+   "price": 10
+  },
+  {
+   "id": "I_HOTSTREAK",
+   "name": "HOT STREAK",
+   "class": "any",
+   "words": "The 3rd wedge you take in one turn: +2 energy and +2 cards next turn.",
+   "price": 17
+  },
+  {
+   "id": "I_IRONHIDE",
+   "name": "IRON HIDE",
+   "class": "any",
+   "words": "Every wedge of yours starts the fight with 3 block that stays through the first corp turn; your hand is 1 smaller.",
+   "price": 22
+  },
+  {
+   "id": "I_LASTLINE",
+   "name": "LAST LINE",
+   "class": "any",
+   "words": "One more shield (▮) in every fight. When your last shield is lost, every wedge of yours gains 2 block, kept through the corp's next turn.",
+   "price": 16
+  },
+  {
+   "id": "I_LEDGERCHIP",
+   "name": "LEDGER CHIP",
+   "class": "any",
+   "words": "End a turn with 0 energy: +1 energy next turn.",
+   "price": 14
+  },
+  {
+   "id": "I_LEECH",
+   "name": "LEECH LINE",
+   "class": "any",
+   "words": "When TOXIN turns a heal on a corp wedge into damage, your weakest wedge heals 1.",
+   "price": 16
+  },
+  {
+   "id": "I_LENS",
+   "name": "EXPOSURE LENS",
+   "class": "any",
+   "words": "The first status you apply each turn also lands (1) on every other corp wedge under a needle.",
+   "price": 15
+  },
+  {
+   "id": "I_LIVEWIRE",
+   "name": "LIVE WIRE",
+   "class": "any",
+   "words": "The first wedge you take each turn acts at once.",
+   "price": 9
+  },
+  {
+   "id": "I_LONGNUDGE",
+   "name": "LONG NUDGE",
+   "class": "any",
+   "words": "NUDGE can turn the wheel up to 2 steps.",
+   "price": 9
+  },
+  {
+   "id": "I_MARKSMAN",
+   "name": "MARKSMAN CHIP",
+   "class": "any",
+   "words": "Your hits deal +1 to MARKED wedges.",
+   "price": 10
+  },
+  {
+   "id": "I_MOMCELL",
+   "name": "MOMENTUM CELL",
+   "class": "any",
+   "words": "Every 3rd wedge you take in a fight: +1 energy next turn.",
+   "price": 17
+  },
+  {
+   "id": "I_NEURAL",
+   "name": "NEURAL CACHE",
+   "class": "any",
+   "words": "Hand +1.",
+   "price": 20
+  },
+  {
+   "id": "I_OVERCHARGE",
+   "name": "OVERCHARGE",
+   "class": "any",
+   "words": "At the end of SEND IT, unspent energy (up to 2) heals your weakest wedge.",
+   "price": 9
+  },
+  {
+   "id": "I_OVERSEER",
+   "name": "CARETAKER",
+   "class": "any",
+   "words": "At the end of SEND IT, your weakest wedge heals 1 per power in play.",
+   "price": 10
+  },
+  {
+   "id": "I_OVERVOLT",
+   "name": "OVERVOLT",
+   "class": "any",
+   "words": "+1 energy every turn; a corp ATTACK under a needle hits for 1 more.",
+   "price": 24
+  },
+  {
+   "id": "I_PARALLAX",
+   "name": "PARALLAX",
+   "class": "any",
+   "words": "Your wedge under a needle heals 1 before it acts.",
+   "price": 16
+  },
+  {
+   "id": "I_PILOTLIGHT",
+   "name": "PILOT LIGHT",
+   "class": "any",
+   "words": "Your STATUS wedges count as under a needle.",
+   "price": 16
+  },
+  {
+   "id": "I_PLAGUE",
+   "name": "PLAGUE VECTOR",
+   "class": "any",
+   "words": "Virus ticks on corp wedges are +1.",
+   "price": 17
+  },
+  {
+   "id": "I_PLATED",
+   "name": "PLATED CHASSIS",
+   "class": "any",
+   "words": "The first card you play on a wedge of yours each turn also gives it 1 block.",
+   "price": 15
+  },
+  {
+   "id": "I_POWERCELL",
+   "name": "POWER CELL",
+   "class": "any",
+   "words": "Power cards cost 1 less.",
+   "price": 26
+  },
+  {
+   "id": "I_PRIMED",
+   "name": "PRIMED",
+   "class": "any",
+   "words": "The first NOW card that takes a wedge each fight draws 2.",
+   "price": 9
+  },
+  {
+   "id": "I_PYRE",
+   "name": "PYRE",
+   "class": "any",
+   "words": "A virus tick is +1 on a corp wedge with 3 or more VIRUS.",
+   "price": 16
+  },
+  {
+   "id": "I_QUICKCHANGE",
+   "name": "QUICK-CHANGE RIG",
+   "class": "any",
+   "words": "The first TURRET MODE, WALL MODE, SIGNAL MODE or FIELD MEDIC you play each turn draws 1.",
+   "price": 16
+  },
+  {
+   "id": "I_RECLAIM",
+   "name": "RECLAIM",
+   "class": "any",
+   "words": "Retaking a wedge the corp took from you gives one shield (▮), once a fight.",
+   "price": 16
+  },
+  {
+   "id": "I_REMOTE",
+   "name": "REMOTE",
+   "class": "any",
+   "words": "HAYWIRE and PUPPET draw 1.",
+   "price": 16
+  },
+  {
+   "id": "I_ROOTACCESS",
+   "name": "ROOT ACCESS",
+   "class": "any",
+   "words": "JAM, BROWNOUT and SCRAMBLE draw 1.",
+   "price": 16
+  },
+  {
+   "id": "I_SHAPED",
+   "name": "SHAPED CHARGES",
+   "class": "any",
+   "words": "A damaging action of yours that reaches 3 or more wedges deals +1.",
+   "price": 17
+  },
+  {
+   "id": "I_SLEEPER",
+   "name": "SLEEPER CELL",
+   "class": "any",
+   "words": "Start every fight owning one more wedge: the first corp wedge clockwise from the top.",
+   "price": 26
+  },
+  {
+   "id": "I_SNAPNUDGE",
+   "name": "SNAP NUDGE",
+   "class": "any",
+   "words": "The first NUDGE each turn costs 0.",
+   "price": 9
+  },
+  {
+   "id": "I_SNARE",
+   "name": "SNARE",
+   "class": "any",
+   "words": "A corp wedge you JAM also gets 1 MARK.",
+   "price": 10
+  },
+  {
+   "id": "I_SPAREPARTS",
+   "name": "SPARE PARTS",
+   "class": "any",
+   "words": "A wedge of yours whose type you changed this turn heals 1 before it acts.",
+   "price": 16
+  },
+  {
+   "id": "I_STRAY",
+   "name": "STRAY VOLTAGE",
+   "class": "any",
+   "words": "The first time each turn a corp wedge damages a corp wedge, the wedge that was hit gets 1 EXPOSED.",
+   "price": 16
+  },
+  {
+   "id": "I_THORNCOAT",
+   "name": "THORN COAT",
+   "class": "any",
+   "words": "A corp hit your block fully stops returns 1 to the attacker (3 times a fight).",
+   "price": 14
+  },
+  {
+   "id": "I_TRACKER",
+   "name": "TRACKER",
+   "class": "any",
+   "words": "At the start of SEND IT, every MARKED corp wedge takes 1 (block does not stop it; the mark stays).",
+   "price": 15
+  },
+  {
+   "id": "I_VIRALLOAD",
+   "name": "VIRAL LOAD",
+   "class": "any",
+   "words": "A wedge you take that had VIRUS arrives with that much block.",
+   "price": 10
+  },
+  {
+   "id": "I_ZERODAY",
+   "name": "ZERO DAY",
+   "class": "any",
+   "words": "The first card you play each turn costs 1 less.",
+   "price": 30
+  }
+ ],
+ "levels": {
+  "max": 5,
+  "level_2": "one of the three signature talents of the class",
+  "level_3_and_up": "one major and two minors, 3 offers to choose from"
+ },
+ "health_by_class": {
+  "GUNNER": 30,
+  "SAPPER": 30,
+  "HACKER": 27,
+  "FIXER": 33
+ },
+ "health_by_level": "The same at every level: health depends on the class only.",
+ "health_in_a_fight": "The fight counts it on a scale of 0 to 15: ceil(health * 15 / full health).",
+ "starting_deck": {
+  "GUNNER": [
+   "AMP",
+   "AMP",
+   "AMP",
+   "RANGE",
+   "RANGE",
+   "RANGE",
+   "OVERCLOCK",
+   "SPIKE",
+   "SPIKE",
+   "FOLLOWUP"
+  ],
+  "SAPPER": [
+   "AMP",
+   "AMP",
+   "AMP",
+   "RANGE",
+   "RANGE",
+   "RANGE",
+   "OVERCLOCK",
+   "SPIKE",
+   "SPIKE",
+   "BLAST"
+  ],
+  "HACKER": [
+   "AMP",
+   "AMP",
+   "AMP",
+   "RANGE",
+   "RANGE",
+   "RANGE",
+   "OVERCLOCK",
+   "SPIKE",
+   "SPIKE",
+   "JAM"
+  ],
+  "FIXER": [
+   "AMP",
+   "AMP",
+   "AMP",
+   "RANGE",
+   "RANGE",
+   "RANGE",
+   "OVERCLOCK",
+   "SPIKE",
+   "SPIKE",
+   "REFLECT"
+  ]
+ },
+ "signature_card": {
+  "GUNNER": "FOLLOWUP",
+  "SAPPER": "BLAST",
+  "HACKER": "JAM",
+  "FIXER": "REFLECT"
+ }
+}

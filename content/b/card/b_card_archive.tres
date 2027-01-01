@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ARCHIVE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "DRAW"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DRAW")
+builds_v18 = PackedStringArray("DRAW")
+price_credits = 8
+text_base = "[DRAW|Draw] 1 payload for every 3 payloads in your discard pile (at most 3). Partners: SKIM, RECURSION, BOOTSTRAP."
+text_up1 = "[DRAW|Draw] 1 payload for every 3 payloads in your discard pile (at most 4). Partners: SKIM, RECURSION, BOOTSTRAP."
+text_up2 = "[DRAW|Draw] 1 payload for every 3 payloads in your discard pile (at most 4). Partners: SKIM, RECURSION, BOOTSTRAP. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Archive"
+},
+"count": "discard_size",
+"div": 3
+},
+"op": "draw"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Archive"
+},
+"count": "discard_size",
+"div": 3
+},
+"op": "draw"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Archive"
+},
+"count": "discard_size",
+"div": 3
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "DRAW"
+}
+id = &"b_card_archive"
+proto_id = "ARCHIVE"

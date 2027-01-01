@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="CityStreetsConfigData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_streets_config_data.gd" id="1_pg3st"]
+[ext_resource type="Resource" path="res://content/config/city/city_scale.tres" id="2_pg0sc"]
+
+[resource]
+script = ExtResource("1_pg3st")
+scale = ExtResource("2_pg0sc")
+row_m = {
+&"motorway": Vector2(22, 24),
+&"arterial": Vector2(25, 35),
+&"collector": Vector2(18, 22),
+&"local": Vector2(10, 14),
+&"lane": Vector2(4, 6),
+&"service": Vector2(3, 3),
+&"stair": Vector2(4, 6)
+}
+sidewalk_m = {
+&"motorway": 0.0,
+&"arterial": 4.0,
+&"collector": 3.0,
+&"local": 2.5,
+&"lane": 0.0,
+&"service": 0.0,
+&"stair": 0.0
+}
+median_classes = PackedStringArray("motorway", "arterial")
+elevated_a2 = PackedStringArray("ring", "motorway", "truck")
+collector_cells = Vector2i(8, 10)
+arterial_every = 3
+block_cells = {
+&"cbd": Vector4i(2, 2, 2, 2),
+&"civic": Vector4i(2, 4, 2, 2),
+&"commercial": Vector4i(2, 2, 2, 2),
+&"industrial": Vector4i(6, 10, 4, 6),
+&"informal": Vector4i(2, 2, 2, 2),
+&"mixed": Vector4i(2, 2, 2, 2),
+&"port": Vector4i(6, 10, 4, 6),
+&"residential_low": Vector4i(4, 6, 2, 2),
+&"residential_mid": Vector4i(2, 4, 2, 2),
+&"transport": Vector4i(4, 6, 4, 4)
+}
+area_band_m2 = {
+&"cbd": Vector2(2000, 20000),
+&"civic": Vector2(2000, 30000),
+&"commercial": Vector2(2000, 20000),
+&"industrial": Vector2(2000, 160000),
+&"informal": Vector2(700, 8000),
+&"mixed": Vector2(2000, 20000),
+&"port": Vector2(2000, 160000),
+&"residential_low": Vector2(2000, 60000),
+&"residential_mid": Vector2(2000, 30000),
+&"transport": Vector2(2000, 90000)
+}
+lane_split_uses = {
+&"informal": 2
+}
+old_core_splits = 1
+old_core_deg = Vector2(10, 20)
+alley_uses = PackedStringArray("residential_mid", "commercial")
+alley_share = 0.4
+alley_min_depth_m = 70.0
+service_loop_uses = PackedStringArray("industrial", "port")
+service_inset_m = 12.0
+rotation_deg = {
+&"informal": Vector2(5, 15),
+&"residential_low": Vector2(0, 8),
+&"residential_mid": Vector2(0, 6)
+}
+warp_ramp_cells = 8.0
+warp_max_gradient = 0.5
+local_slope_max = 1.0
+open_slope = 1.0
+dead_end_sweeps = 4
+join_max_cells = 14
+site_reach = 2
+deck_frontage_clear = true
+collector_band_share = 0.5
+parallel_local_clear = true

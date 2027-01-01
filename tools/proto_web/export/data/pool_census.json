@@ -1,0 +1,1426 @@
+{
+ "note": "C8 Part 3 (designer K2): pool size vs reward offers per run, counts only. run = one netrun (street of tier 1-3, or the Corp HQ rooms); offer = one card reward page of 3 cards. Measured on bot campaigns (seeds 1,2,3,4,5,6,7): pages per netrun and cards shown per rarity per netrun by tier, all classes pooled (the table is class-blind). ratio = pool / offers of that rarity per run (cards shown / 3); flag = in the table and under 5 (the designer's 30 options for 6 offers). No new cards in this drop: the flagged cells are the content order.",
+ "build": "v72-1 (2026-12-01)",
+ "reading": "offers = card reward pages (flag = under 5 pool cards per page of that rarity); the card-based ratio (pool per card shown) is ratio_cards / flagged_cards: read both",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "per_seed": [
+  {
+   "seed": 1,
+   "result": "won",
+   "err": null,
+   "fights": 105
+  },
+  {
+   "seed": 2,
+   "result": "lost",
+   "err": null,
+   "fights": 54
+  },
+  {
+   "seed": 3,
+   "result": "lost",
+   "err": null,
+   "fights": 27
+  },
+  {
+   "seed": 4,
+   "result": "won",
+   "err": null,
+   "fights": 91
+  },
+  {
+   "seed": 5,
+   "result": "lost",
+   "err": null,
+   "fights": 36
+  },
+  {
+   "seed": 6,
+   "result": "lost",
+   "err": null,
+   "fights": 35
+  },
+  {
+   "seed": 7,
+   "result": "won",
+   "err": null,
+   "fights": 100
+  }
+ ],
+ "netruns": {
+  "1": 30,
+  "2": 27,
+  "3": 27,
+  "HQ": 0
+ },
+ "pages": {
+  "1": 171,
+  "2": 151,
+  "3": 101,
+  "HQ": 0
+ },
+ "cards_shown": {
+  "1": {
+   "common": 354,
+   "uncommon": 185,
+   "rare": 28,
+   "epic": 0,
+   "unique": 0
+  },
+  "2": {
+   "common": 347,
+   "uncommon": 179,
+   "rare": 28,
+   "epic": 0,
+   "unique": 0
+  },
+  "3": {
+   "common": 221,
+   "uncommon": 128,
+   "rare": 44,
+   "epic": 0,
+   "unique": 0
+  },
+  "HQ": {
+   "common": 0,
+   "uncommon": 0,
+   "rare": 0,
+   "epic": 0,
+   "unique": 0
+  }
+ },
+ "table": [
+  {
+   "type": "normal",
+   "tier": 1,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "normal",
+   "tier": 2,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "normal",
+   "tier": 3,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "normal",
+   "tier": "HQ",
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "patrol",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "patrol",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "patrol",
+   "tier": 3,
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "elite",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "elite",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "elite",
+   "tier": 3,
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "elite",
+   "tier": "HQ",
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "rack_mid",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "rack_mid",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "rack_mid",
+   "tier": 3,
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "rack_final",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "rack_final",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "rack_final",
+   "tier": 3,
+   "common": 32,
+   "uncommon": 40,
+   "rare": 13,
+   "epic": 0,
+   "unique": 15
+  },
+  {
+   "type": "supply",
+   "tier": 1,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "supply",
+   "tier": 2,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  },
+  {
+   "type": "supply",
+   "tier": 3,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0
+  }
+ ],
+ "cells": [
+  {
+   "class": "GUNNER",
+   "tier": 1,
+   "netruns_measured": 30,
+   "pages_per_run": 5.7,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 11.8,
+    "offers_per_run": 3.93,
+    "ratio": 8.9,
+    "ratio_cards": 3,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 20,
+    "cards_shown_per_run": 6.17,
+    "offers_per_run": 2.06,
+    "ratio": 9.7,
+    "ratio_cards": 3.2,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 0.93,
+    "offers_per_run": 0.31,
+    "ratio": 35.4,
+    "ratio_cards": 11.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 66,
+    "pages_per_run": 5.7,
+    "ratio": 11.6,
+    "ratio_cards": 3.5,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "GUNNER",
+   "tier": 2,
+   "netruns_measured": 27,
+   "pages_per_run": 5.59,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 12.85,
+    "offers_per_run": 4.28,
+    "ratio": 8.2,
+    "ratio_cards": 2.7,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 20,
+    "cards_shown_per_run": 6.63,
+    "offers_per_run": 2.21,
+    "ratio": 9.1,
+    "ratio_cards": 3,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 1.04,
+    "offers_per_run": 0.35,
+    "ratio": 31.8,
+    "ratio_cards": 10.6,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 66,
+    "pages_per_run": 5.59,
+    "ratio": 11.8,
+    "ratio_cards": 3.2,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "GUNNER",
+   "tier": 3,
+   "netruns_measured": 27,
+   "pages_per_run": 3.74,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 8.19,
+    "offers_per_run": 2.73,
+    "ratio": 12.8,
+    "ratio_cards": 4.3,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 20,
+    "cards_shown_per_run": 4.74,
+    "offers_per_run": 1.58,
+    "ratio": 12.7,
+    "ratio_cards": 4.2,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 1.63,
+    "offers_per_run": 0.54,
+    "ratio": 20.3,
+    "ratio_cards": 6.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 3,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 69,
+    "pages_per_run": 3.74,
+    "ratio": 18.4,
+    "ratio_cards": 4.7,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "GUNNER",
+   "tier": "HQ",
+   "netruns_measured": 0,
+   "pages_per_run": 0,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 20,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 66,
+    "pages_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "flag": false,
+    "flag_cards": false
+   }
+  },
+  {
+   "class": "SAPPER",
+   "tier": 1,
+   "netruns_measured": 30,
+   "pages_per_run": 5.7,
+   "common": {
+    "rarity": "common",
+    "pool": 33,
+    "cards_shown_per_run": 11.8,
+    "offers_per_run": 3.93,
+    "ratio": 8.4,
+    "ratio_cards": 2.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 6.17,
+    "offers_per_run": 2.06,
+    "ratio": 11.2,
+    "ratio_cards": 3.7,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 0.93,
+    "offers_per_run": 0.31,
+    "ratio": 35.4,
+    "ratio_cards": 11.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 67,
+    "pages_per_run": 5.7,
+    "ratio": 11.8,
+    "ratio_cards": 3.5,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "SAPPER",
+   "tier": 2,
+   "netruns_measured": 27,
+   "pages_per_run": 5.59,
+   "common": {
+    "rarity": "common",
+    "pool": 33,
+    "cards_shown_per_run": 12.85,
+    "offers_per_run": 4.28,
+    "ratio": 7.7,
+    "ratio_cards": 2.6,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 6.63,
+    "offers_per_run": 2.21,
+    "ratio": 10.4,
+    "ratio_cards": 3.5,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 1.04,
+    "offers_per_run": 0.35,
+    "ratio": 31.8,
+    "ratio_cards": 10.6,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 67,
+    "pages_per_run": 5.59,
+    "ratio": 12,
+    "ratio_cards": 3.3,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "SAPPER",
+   "tier": 3,
+   "netruns_measured": 27,
+   "pages_per_run": 3.74,
+   "common": {
+    "rarity": "common",
+    "pool": 33,
+    "cards_shown_per_run": 8.19,
+    "offers_per_run": 2.73,
+    "ratio": 12.1,
+    "ratio_cards": 4,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 4.74,
+    "offers_per_run": 1.58,
+    "ratio": 14.6,
+    "ratio_cards": 4.9,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 1.63,
+    "offers_per_run": 0.54,
+    "ratio": 20.3,
+    "ratio_cards": 6.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 4,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 71,
+    "pages_per_run": 3.74,
+    "ratio": 19,
+    "ratio_cards": 4.9,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "SAPPER",
+   "tier": "HQ",
+   "netruns_measured": 0,
+   "pages_per_run": 0,
+   "common": {
+    "rarity": "common",
+    "pool": 33,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 67,
+    "pages_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "flag": false,
+    "flag_cards": false
+   }
+  },
+  {
+   "class": "HACKER",
+   "tier": 1,
+   "netruns_measured": 30,
+   "pages_per_run": 5.7,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 11.8,
+    "offers_per_run": 3.93,
+    "ratio": 8.9,
+    "ratio_cards": 3,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 6.17,
+    "offers_per_run": 2.06,
+    "ratio": 11.2,
+    "ratio_cards": 3.7,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 10,
+    "cards_shown_per_run": 0.93,
+    "offers_per_run": 0.31,
+    "ratio": 32.1,
+    "ratio_cards": 10.7,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 68,
+    "pages_per_run": 5.7,
+    "ratio": 11.9,
+    "ratio_cards": 3.6,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "HACKER",
+   "tier": 2,
+   "netruns_measured": 27,
+   "pages_per_run": 5.59,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 12.85,
+    "offers_per_run": 4.28,
+    "ratio": 8.2,
+    "ratio_cards": 2.7,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 6.63,
+    "offers_per_run": 2.21,
+    "ratio": 10.4,
+    "ratio_cards": 3.5,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 10,
+    "cards_shown_per_run": 1.04,
+    "offers_per_run": 0.35,
+    "ratio": 28.9,
+    "ratio_cards": 9.6,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 68,
+    "pages_per_run": 5.59,
+    "ratio": 12.2,
+    "ratio_cards": 3.3,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "HACKER",
+   "tier": 3,
+   "netruns_measured": 27,
+   "pages_per_run": 3.74,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 8.19,
+    "offers_per_run": 2.73,
+    "ratio": 12.8,
+    "ratio_cards": 4.3,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 4.74,
+    "offers_per_run": 1.58,
+    "ratio": 14.6,
+    "ratio_cards": 4.9,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 10,
+    "cards_shown_per_run": 1.63,
+    "offers_per_run": 0.54,
+    "ratio": 18.4,
+    "ratio_cards": 6.1,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 4,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 72,
+    "pages_per_run": 3.74,
+    "ratio": 19.2,
+    "ratio_cards": 4.9,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "HACKER",
+   "tier": "HQ",
+   "netruns_measured": 0,
+   "pages_per_run": 0,
+   "common": {
+    "rarity": "common",
+    "pool": 35,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 23,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 10,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 68,
+    "pages_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "flag": false,
+    "flag_cards": false
+   }
+  },
+  {
+   "class": "FIXER",
+   "tier": 1,
+   "netruns_measured": 30,
+   "pages_per_run": 5.7,
+   "common": {
+    "rarity": "common",
+    "pool": 32,
+    "cards_shown_per_run": 11.8,
+    "offers_per_run": 3.93,
+    "ratio": 8.1,
+    "ratio_cards": 2.7,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 24,
+    "cards_shown_per_run": 6.17,
+    "offers_per_run": 2.06,
+    "ratio": 11.7,
+    "ratio_cards": 3.9,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 0.93,
+    "offers_per_run": 0.31,
+    "ratio": 35.4,
+    "ratio_cards": 11.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 67,
+    "pages_per_run": 5.7,
+    "ratio": 11.8,
+    "ratio_cards": 3.5,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "FIXER",
+   "tier": 2,
+   "netruns_measured": 27,
+   "pages_per_run": 5.59,
+   "common": {
+    "rarity": "common",
+    "pool": 32,
+    "cards_shown_per_run": 12.85,
+    "offers_per_run": 4.28,
+    "ratio": 7.5,
+    "ratio_cards": 2.5,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 24,
+    "cards_shown_per_run": 6.63,
+    "offers_per_run": 2.21,
+    "ratio": 10.9,
+    "ratio_cards": 3.6,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 1.04,
+    "offers_per_run": 0.35,
+    "ratio": 31.8,
+    "ratio_cards": 10.6,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 67,
+    "pages_per_run": 5.59,
+    "ratio": 12,
+    "ratio_cards": 3.3,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "FIXER",
+   "tier": 3,
+   "netruns_measured": 27,
+   "pages_per_run": 3.74,
+   "common": {
+    "rarity": "common",
+    "pool": 32,
+    "cards_shown_per_run": 8.19,
+    "offers_per_run": 2.73,
+    "ratio": 11.7,
+    "ratio_cards": 3.9,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": true
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 24,
+    "cards_shown_per_run": 4.74,
+    "offers_per_run": 1.58,
+    "ratio": 15.2,
+    "ratio_cards": 5.1,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 1.63,
+    "offers_per_run": 0.54,
+    "ratio": 20.3,
+    "ratio_cards": 6.8,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 3,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 70,
+    "pages_per_run": 3.74,
+    "ratio": 18.7,
+    "ratio_cards": 4.8,
+    "flag": false,
+    "flag_cards": true
+   }
+  },
+  {
+   "class": "FIXER",
+   "tier": "HQ",
+   "netruns_measured": 0,
+   "pages_per_run": 0,
+   "common": {
+    "rarity": "common",
+    "pool": 32,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "uncommon": {
+    "rarity": "uncommon",
+    "pool": 24,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "rare": {
+    "rarity": "rare",
+    "pool": 11,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": true,
+    "flag": false,
+    "flag_cards": false
+   },
+   "epic": {
+    "rarity": "epic",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "unique": {
+    "rarity": "unique",
+    "pool": 0,
+    "cards_shown_per_run": 0,
+    "offers_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "in_table": false,
+    "flag": false,
+    "flag_cards": false
+   },
+   "all": {
+    "pool": 67,
+    "pages_per_run": 0,
+    "ratio": null,
+    "ratio_cards": null,
+    "flag": false,
+    "flag_cards": false
+   }
+  }
+ ],
+ "flagged": [],
+ "flagged_cards": [
+  "GUNNER 1 common pool 35 / 11.8 cards = 3",
+  "GUNNER 1 uncommon pool 20 / 6.17 cards = 3.2",
+  "GUNNER 1 all pool 66 / 18.9 cards = 3.5",
+  "GUNNER 2 common pool 35 / 12.85 cards = 2.7",
+  "GUNNER 2 uncommon pool 20 / 6.63 cards = 3",
+  "GUNNER 2 all pool 66 / 20.5 cards = 3.2",
+  "GUNNER 3 common pool 35 / 8.19 cards = 4.3",
+  "GUNNER 3 uncommon pool 20 / 4.74 cards = 4.2",
+  "GUNNER 3 all pool 69 / 14.6 cards = 4.7",
+  "SAPPER 1 common pool 33 / 11.8 cards = 2.8",
+  "SAPPER 1 uncommon pool 23 / 6.17 cards = 3.7",
+  "SAPPER 1 all pool 67 / 18.9 cards = 3.5",
+  "SAPPER 2 common pool 33 / 12.85 cards = 2.6",
+  "SAPPER 2 uncommon pool 23 / 6.63 cards = 3.5",
+  "SAPPER 2 all pool 67 / 20.5 cards = 3.3",
+  "SAPPER 3 common pool 33 / 8.19 cards = 4",
+  "SAPPER 3 uncommon pool 23 / 4.74 cards = 4.9",
+  "SAPPER 3 all pool 71 / 14.6 cards = 4.9",
+  "HACKER 1 common pool 35 / 11.8 cards = 3",
+  "HACKER 1 uncommon pool 23 / 6.17 cards = 3.7",
+  "HACKER 1 all pool 68 / 18.9 cards = 3.6",
+  "HACKER 2 common pool 35 / 12.85 cards = 2.7",
+  "HACKER 2 uncommon pool 23 / 6.63 cards = 3.5",
+  "HACKER 2 all pool 68 / 20.5 cards = 3.3",
+  "HACKER 3 common pool 35 / 8.19 cards = 4.3",
+  "HACKER 3 uncommon pool 23 / 4.74 cards = 4.9",
+  "HACKER 3 all pool 72 / 14.6 cards = 4.9",
+  "FIXER 1 common pool 32 / 11.8 cards = 2.7",
+  "FIXER 1 uncommon pool 24 / 6.17 cards = 3.9",
+  "FIXER 1 all pool 67 / 18.9 cards = 3.5",
+  "FIXER 2 common pool 32 / 12.85 cards = 2.5",
+  "FIXER 2 uncommon pool 24 / 6.63 cards = 3.6",
+  "FIXER 2 all pool 67 / 20.5 cards = 3.3",
+  "FIXER 3 common pool 32 / 8.19 cards = 3.9",
+  "FIXER 3 all pool 70 / 14.6 cards = 4.8"
+ ]
+}

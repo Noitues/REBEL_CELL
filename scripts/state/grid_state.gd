@@ -25,16 +25,11 @@ var sites: Dictionary = {}
 var opened_links: Array[String] = []
 
 
-## Builds the opening state from a City Grid: home claimed with the home node, every
-## other Site corporate.
-static func from_grid(grid: CityGridData, home_node: NetworkNodeData) -> GridState:
+## Builds the opening state from a City Grid: home claimed, every other Site corporate.
+static func from_grid(grid: CityGridData) -> GridState:
 	var g := GridState.new()
 	g.home_site_id = grid.home_site_id
-	g.home_max_integrity = home_node.integrity if home_node != null else 50
 	g.home_integrity = g.home_max_integrity
-	g.home_asset_slots = home_node.asset_slots if home_node != null else 2
-	if home_node != null and home_node.built_in_asset != null:
-		g.home_built_in.append(String(home_node.built_in_asset.id))
 	for site in grid.sites:
 		if site == null:
 			continue

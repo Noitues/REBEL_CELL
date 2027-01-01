@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FwGuideData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_guide_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+after = [{
+"at": "taken",
+"line": "At 0 it is yours.",
+"t": 3
+}, {
+"at": "corp",
+"line": "This is what the corp will do.",
+"t": 3
+}, {
+"at": "defend",
+"line": "Your DEFEND wedges block.",
+"t": 3
+}, {
+"at": "wheel",
+"line": "Take every wedge."
+}]
+deck = PackedStringArray("AMP", "RANGE", "SPIKE", "RANGE", "OVERCLOCK", "AMP", "SPIKE", "RANGE", "AMP")
+enemy = "training"
+id = &"fw_guide_main"
+proto_id = "main"
+steps = [{
+"at": "card",
+"do": "play",
+"i": 3,
+"k": "AMP",
+"line": "Play AMP on your ATTACK wedge.",
+"pre": [],
+"t": 1
+}, {
+"at": "send",
+"do": "send",
+"line": "SEND IT.",
+"pre": [{
+"at": "forecast",
+"line": "This is what will happen."
+}],
+"t": 1
+}, {
+"at": "card",
+"do": "play",
+"i": 3,
+"k": "AMP",
+"line": "Play AMP on it.",
+"pre": [{
+"at": "needle",
+"line": "The wheel turned. Under a needle, a wedge acts twice."
+}],
+"t": 2
+}, {
+"at": "send",
+"do": "send",
+"line": "SEND IT.",
+"pre": [],
+"t": 2
+}]

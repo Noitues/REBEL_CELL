@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BRelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_relic_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Long Rifle schematics"
+text = "The Long Rifle joins the shop."
+object_type = "RAID_RELIC"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {}
+id = &"b_relic_longrifle"
+proto_id = "longrifle"

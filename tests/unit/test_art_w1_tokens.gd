@@ -93,21 +93,6 @@ func test_slice_colours_keep_their_values_through_named_constants() -> void:
 	assert_eq(Palette.slice_color(RC.SliceType.NULL), Color("#6A6A6A"))
 
 
-func test_every_class_in_content_has_its_accent() -> void:
-	var dir := DirAccess.open("res://content/classes")
-	var n := 0
-	for f in dir.get_files():
-		if not f.ends_with(".tres"):
-			continue
-		var cls := load("res://content/classes/" + f) as ClassData
-		assert_true(Palette.CLASS_ACCENTS.has(cls.id), "%s has an accent" % cls.id)
-		assert_eq(Palette.class_accent(cls.id), Palette.CLASS_ACCENTS[cls.id], "%s accent by lookup" % cls.id)
-		n += 1
-	assert_eq(n, Palette.CLASS_ACCENTS.size(), "one accent per class, no strays")
-	assert_eq(Palette.class_accent(&"breaker"), Palette.CELL_PINK, "the Breaker wears the Cell's pink")
-	assert_eq(Palette.class_accent(&"no_such_class"), Palette.CLASS_ACCENT_FALLBACK, "safe fallback")
-
-
 # --- HP and Heat scales, contrast -------------------------------------------------------------
 
 func test_hp_color_bands() -> void:
@@ -298,6 +283,20 @@ func test_every_face_follows_the_one_msdf_switch() -> void:
 		var imp := FileAccess.get_file_as_string(path + ".import")
 		assert_string_contains(imp, "multichannel_signed_distance_field=%s" % str(Palette.FONTS_MSDF).to_lower(), "%s.import carries the switch" % path)
 		assert_string_contains(imp, "msdf_pixel_range=%d" % Palette.FONTS_MSDF_RANGE)
+
+
+func test_graffiti_title_face_is_msdf_with_its_licence() -> void:
+	# NB1.1: the title face (Sedgwick Ave Display, OFL) imports MSDF like the others.
+	var path: String = GraffitiTitle.FONT_PATH
+	var f := load(path) as FontFile
+	assert_not_null(f, path)
+	assert_eq(f.multichannel_signed_distance_field, Palette.FONTS_MSDF, "title face follows the MSDF switch")
+	assert_eq(f.msdf_pixel_range, Palette.FONTS_MSDF_RANGE)
+	var imp := FileAccess.get_file_as_string(path + ".import")
+	assert_string_contains(imp, "multichannel_signed_distance_field=%s" % str(Palette.FONTS_MSDF).to_lower())
+	assert_string_contains(imp, "msdf_pixel_range=%d" % Palette.FONTS_MSDF_RANGE)
+	assert_true(FileAccess.file_exists("res://assets/fonts/OFL_SedgwickAveDisplay.txt"), "its OFL text ships")
+	assert_string_contains(FileAccess.get_file_as_string("res://assets/fonts/README.md"), "Sedgwick Ave Display")
 
 
 func test_body_face_is_plex_with_its_licence() -> void:

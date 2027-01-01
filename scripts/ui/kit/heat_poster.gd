@@ -50,7 +50,7 @@ func letter_layout(count: int) -> Dictionary:
 
 
 ## The Heat band words, by band.
-const BAND_WORDS: Array[String] = ["cool", "noticed", "flagged", "hunted", "purge"] # TR
+const BAND_WORDS: Array[String] = ["cool", "noticed", "flagged", "hunted", "purge"]
 
 ## ANIM-5 (4.12): the Heat each campaign's posters last showed (view memory, not game
 ## state), so a threshold crossed anywhere (a run, a lost raid) plays once where the Heat
@@ -133,13 +133,11 @@ func _init(p_poster: bool = false) -> void:
 func band_label_rect() -> Rect2:
 	var top := POSTER_BLOCK_TOP if poster else 0.0
 	var f := Palette.marker()
-	var word := tr(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)])
+	var word := String(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)])
 	var base := top + BAND_BASELINE
 	return Rect2(8, base - f.get_ascent(BAND_FONT), f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, BAND_FONT).x, f.get_height(BAND_FONT))
 
 
-func _make_custom_tooltip(for_text: String) -> Object:
-	return UiTip.make(tooltip_words(for_text), "Heat") if for_text != "" else null
 
 
 func set_heat(value: int, maximum: int, thresholds: Array[int] = [] as Array[int]) -> void:
@@ -188,8 +186,12 @@ static func band_of(value: int, at: Array[int]) -> int:
 
 ## The Heat memory's key: the current campaign ("-" when none).
 static func memory_key() -> String:
-	var c := RunManager.campaign
-	return "%s|%d" % [c.corporation_id, c.campaign_seed] if c != null else "-"
+	return "-"  # G5B: no old campaign to key on
+
+
+## Heat `value` counts as seen in this campaign, though no poster showed it: the next one counts up (or down) from there.
+static func remember(value: int) -> void:
+	_seen_heat[memory_key()] = value
 
 
 ## Plays what waits once the poster shows (not under a jack cover): one Heat pulse per
@@ -264,7 +266,7 @@ func _cross_chain(ups: Array[int]) -> void:
 	_cross(ups[0], ups.size() == 1)
 	_chain_rest.assign(ups.slice(1))
 	if not _chain_rest.is_empty() and is_inside_tree():
-		get_tree().create_timer(Motion.seconds(&"heat_pulse")).timeout.connect(_chain_on)
+		get_tree().create_timer(Motion.seconds(&"heat_pulse"), false).timeout.connect(_chain_on)
 
 
 ## Crossings the chain has still to play, and the timer's step to the next one.
@@ -578,9 +580,9 @@ func note_avoid() -> Array[Rect2]:
 			if not (c as BaseButton).disabled:
 				out.append(c.get_global_rect())
 		elif (c is Label and (c as Label).text != "") or (c is RichTextLabel and (c as RichTextLabel).get_parsed_text() != "") \
-				or c is HudStats or c is PadPrompts or c is SubtitleStrip or c is TerminalWindow \
+				or c is HudStats or c is SubtitleStrip or c is TerminalWindow \
 				or c is OnAirTicker or c is CorpPaperPanel or c is RaidPaper:
-			# Drawn words too: the top bar's tags, the pad prompts, the subtitles (at 1.6 the note
+			# Drawn words too: the top bar's tags, the subtitles (at 1.6 the note
 			# went up over the CREW tag). M14 12Q-RAID: and terminal windows whole (the raid
 			# interlude draws its HOME row and forecast disc itself: the note clear of the panel).
 			out.append(c.get_global_rect())
@@ -590,7 +592,7 @@ func note_avoid() -> Array[Rect2]:
 ## M14 FIX-2: the campaign is over (lost, won or abandoned): no crossing's banner and no "a raid
 ## is queued" note any more (after BREACHED the HQ's last Heat showed one over the takeover).
 static func campaign_over() -> bool:
-	return RunManager.campaign != null and RunManager.campaign.is_over()
+	return false  # G5B: the old campaign retired
 
 
 func _update_note() -> void:
@@ -690,10 +692,10 @@ func note_showing() -> bool:
 ## plays. "HEAT 5 · COOL" below the first threshold.
 func banner_text() -> String:
 	var at := _banner_at if _banner_at > 0 else _band_floor(heat)
-	var word := tr(BAND_WORDS[mini(band_of(at, marks), BAND_WORDS.size() - 1)]).to_upper()
+	var word := String(BAND_WORDS[mini(band_of(at, marks), BAND_WORDS.size() - 1)]).to_upper()
 	if at <= 0:
-		return tr("HEAT %d · %s") % [heat, word]
-	return tr("HEAT %d · %s (%d+)") % [heat, word, at]
+		return "HEAT %d · %s" % [heat, word]
+	return "HEAT %d · %s (%d+)" % [heat, word, at]
 
 
 ## The threshold the band of Heat `value` starts at (0 below the first).
@@ -731,18 +733,17 @@ func banner_color() -> Color:
 	return BAND_COLORS[clampi(band_of(at, marks), 0, BAND_COLORS.size() - 1)]
 
 
-## ANIM-R3 B7 / ANIM-R4 H5: what threshold `at` brings (its content text, translated through
-## its TextDb key: "A raid is queued. While Heat stays at 25 or more, elites
+## ANIM-R3 B7 / ANIM-R4 H5: what threshold `at` brings (its content text: "A raid is queued. While Heat stays at 25 or more, elites
 ## are more frequent."); "" when no campaign or no such threshold.
 static func consequence(at: int) -> String:
-	var cfg: CampaignConfigData = RunManager.config() if RunManager.campaign != null else null
+	var cfg: CampaignConfigData = null  # G5B: no old campaign: no consequence text
 	if cfg == null:
 		return ""
 	var best: HeatThresholdData = null
 	for t in cfg.heat_thresholds:
 		if t != null and t.kind == RC.ThresholdKind.MAJOR and t.heat <= at and (best == null or t.heat > best.heat):
 			best = t
-	return TextDb.t(best, "event_text") if best != null else ""
+	return ContentText.t(best, "event_text") if best != null else ""
 
 
 ## ANIM-R4 H6: the banner laid out in the room it has (banner_room), worked out once per
@@ -759,7 +760,7 @@ static func consequence(at: int) -> String:
 func banner_layout() -> Dictionary:
 	var room := banner_room()
 	var text := banner_text()
-	var key := "%s|%s|%.2f|%s" % [text, room, Settings.text_scale, TranslationServer.get_locale()]
+	var key := "%s|%s|%.2f" % [text, room, Settings.text_scale]
 	if key == _layout_key:
 		return _layout
 	_layout_key = key
@@ -814,7 +815,7 @@ const TITLE_BOTTOM := 36.0
 ## ANIM-R5 P9: the WANTED title's box (local px; the wanted poster only).
 func title_rect() -> Rect2:
 	var f := Palette.display()
-	return Rect2(10, TITLE_BASELINE - f.get_ascent(TITLE_FONT), f.get_string_size(tr("WANTED"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, TITLE_FONT).x, f.get_height(TITLE_FONT))
+	return Rect2(10, TITLE_BASELINE - f.get_ascent(TITLE_FONT), f.get_string_size("WANTED", HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, TITLE_FONT).x, f.get_height(TITLE_FONT))
 
 
 func _fit_banner(text: String, sub: String, room: Rect2) -> Dictionary:
@@ -1001,7 +1002,7 @@ func tooltip_words(for_text: String) -> String:
 	var band_line := consequence(heat)
 	if band_line == "" or for_text.contains(band_line):
 		return for_text
-	return for_text + "\n" + tr(BAND_WORDS[mini(band, BAND_WORDS.size() - 1)]).to_upper() + ": " + band_line
+	return for_text + "\n" + String(BAND_WORDS[mini(band, BAND_WORDS.size() - 1)]).to_upper() + ": " + band_line
 
 
 func _process(_delta: float) -> void:
@@ -1013,17 +1014,17 @@ func _draw() -> void:
 	if poster:
 		draw_rect(Rect2(Vector2.ZERO, size), Palette.PAPER_ALT)
 		draw_rect(Rect2(Vector2.ZERO, size), Palette.INK, false, 3.0)
-		HighContrast.draw_text(self, Palette.display(), Vector2(10, 30), tr("WANTED"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 26, Palette.INK)
+		HighContrast.draw_text(self, Palette.display(), Vector2(10, 30), "WANTED", HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 26, Palette.INK)
 		PortraitArt.draw(self, Rect2(size.x * 0.5 - MUG_SIZE * 0.5, 38, MUG_SIZE, MUG_SIZE), wanted)
 		y = POSTER_BLOCK_TOP
-	# The ransom-note word, cut into letters (translated; H24).
-	var word := tr("HEAT")
+	# The ransom-note word, cut into letters.
+	var word := "HEAT"
 	var letters: Array[String] = []
 	for ch in word.left(RANSOM_LETTERS_MAX):
 		letters.append(ch)
 	var fonts := [Palette.display(), Palette.marker(), Palette.mono(), Palette.display()]
-	# ANIM-R1 M16: the letters and the number fit the poster's width (a longer translated or
-	# pseudolocalised word ran the number and "/100" off its right edge): the strips close up
+	# ANIM-R1 M16: the letters and the number fit the poster's width (a longer word ran
+	# the number and "/100" off its right edge): the strips close up
 	# to fit beside the widest the number and its maximum can be.
 	var lay := letter_layout(letters.size())
 	var step: float = lay["step"]
@@ -1067,10 +1068,10 @@ func _draw() -> void:
 		draw_set_transform(c, 0.0, Vector2.ONE * stamp_scale)
 		var box := Rect2(r.position - c, r.size).grow(STAMP_BOX_PAD)
 		draw_rect(box, Color(hot_color, clampf((stamp_scale - 1.0) * 4.0, 0.0, 1.0)), false, 2.0)
-		HighContrast.draw_text(self, Palette.marker(), Vector2(8, y + BAND_BASELINE) - c, tr(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)]), HORIZONTAL_ALIGNMENT_LEFT, -1, BAND_FONT, word_col)
+		HighContrast.draw_text(self, Palette.marker(), Vector2(8, y + BAND_BASELINE) - c, String(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)]), HORIZONTAL_ALIGNMENT_LEFT, -1, BAND_FONT, word_col)
 		draw_set_transform(Vector2.ZERO)
 	else:
-		HighContrast.draw_text(self, Palette.marker(), Vector2(8, y + BAND_BASELINE), tr(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)]), HORIZONTAL_ALIGNMENT_LEFT, -1, BAND_FONT, word_col)
+		HighContrast.draw_text(self, Palette.marker(), Vector2(8, y + BAND_BASELINE), String(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)]), HORIZONTAL_ALIGNMENT_LEFT, -1, BAND_FONT, word_col)
 	if banner_alpha > 0.0:
 		_draw_banner(y)
 

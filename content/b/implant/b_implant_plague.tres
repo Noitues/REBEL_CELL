@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PLAGUE VECTOR"
+rarity = "uncommon"
+price_credits = 33
+text = "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS."
+plus = "every corp segment starts with 1 virus (VIRUS bonus)"
+spike = false
+build = "VIRUS"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"field": "virus_dmg",
+"n": {
+"lv": "plagueDmg"
+},
+"op": "start_mod"
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 17
+carrier = "ONE_OPERATIVE"
+price_base = 17
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_plague"
+proto_id = "PLAGUE"

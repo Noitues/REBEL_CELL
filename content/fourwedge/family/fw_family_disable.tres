@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "HACKER"
+counter_enemy = ""
+display_name = "JAM"
+grow = PackedStringArray("BLACKOUT", "SCRAMBLE", "SHORTCIRCUIT", "WEAKENED")
+id = &"fw_family_disable"
+idea = "switch their wedges off"
+proto_id = "disable"
+signature = "JAM"

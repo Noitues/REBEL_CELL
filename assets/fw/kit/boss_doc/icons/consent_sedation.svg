@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<polygon points="8.85,17.59 17.81,10.07 22.16,15.25 13.19,22.77" fill="#22d3ee" stroke="#161a26" stroke-width="1.80" stroke-linejoin="round"/>
+<polyline points="19.98,12.66 25.76,7.81" fill="none" stroke="#161a26" stroke-width="1.98" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="11.02,20.18 7.63,23.02" fill="none" stroke="#161a26" stroke-width="2.34" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="4.79,19.63 10.48,26.41" fill="none" stroke="#161a26" stroke-width="2.88" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="11.84,15.08 13.17,16.68" fill="none" stroke="#161a26" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="14.33,12.99 15.66,14.59" fill="none" stroke="#161a26" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="16.81,10.90 18.15,12.50" fill="none" stroke="#161a26" stroke-width="1.44" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="25.36" y="25.36" font-family="Share Tech Mono" font-size="13" fill="#161a26" text-anchor="middle" dominant-baseline="central">z</text>
+</svg>

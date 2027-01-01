@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BOfferRowData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_offer_row_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+type = "elite"
+tier = "3"
+common = 38
+uncommon = 46
+rare = 16
+epic = 0
+unique = 0
+rich = true
+id = &"b_offer_row_elite_3"
+proto_id = "elite_3"

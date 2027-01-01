@@ -106,23 +106,23 @@ const KIND_HOME := "home"
 const KIND_TIER := "tier"
 ## Plain names of the kinds (tooltips built here when a node has no tip; translated where
 ## the tip is built, ANIM-R4 H7).
-const KIND_NAMES := {KIND_FIGHT: "Router: a fight", KIND_ELITE: "Elite Router: a harder fight", # TR
-	KIND_SHOP: "Mainframe: the cyber shop", KIND_EVENT: "Terminal: an event with choices", # TR
-	KIND_RACK: "Server Rack: the Site's guardian", KIND_CENTRAL_SERVER: "Central Server: the corporation's core", # TR
-	KIND_EXPLOIT: "Exploit Site", KIND_HEAT: "Heat reduction Site", KIND_HOME: "Your home server Site", # TR
-	KIND_TIER: "Site"} # TR
+const KIND_NAMES := {KIND_FIGHT: "Router: a fight", KIND_ELITE: "Elite Router: a harder fight",
+	KIND_SHOP: "Mainframe: the cyber shop", KIND_EVENT: "Terminal: an event with choices",
+	KIND_RACK: "Server Rack: the Site's guardian", KIND_CENTRAL_SERVER: "Central Server: the corporation's core",
+	KIND_EXPLOIT: "Exploit Site", KIND_HEAT: "Heat reduction Site", KIND_HOME: "Your home server Site",
+	KIND_TIER: "Site"}
 ## ANIM-R4 H7: the hover text's own sentences, translated once where the tip is built (they
 ## showed in English in every language). Each takes the words noted.
-const TIP_NAMED := "%s: %s." # TR
-const TIP_ONE := "%s." # TR
-const TIP_CLAIMED := "Claimed: part of your network." # TR
-const TIP_TAKEN := "TAKEN by the corporation." # TR
-const TIP_ELITE := "Elite: a harder fight." # TR
-const TIP_HERE := "You are here." # TR
-const TIP_NEXT := "You can move here now." # TR
-const TIP_OUT := "Out of reach from here." # TR
-const TIP_RAID := "Raid: %s." # TR
-const TIP_THREATS := "Threats here: %s." # TR
+const TIP_NAMED := "%s: %s."
+const TIP_ONE := "%s."
+const TIP_CLAIMED := "Claimed: part of your network."
+const TIP_TAKEN := "TAKEN by the corporation."
+const TIP_ELITE := "Elite: a harder fight."
+const TIP_HERE := "You are here."
+const TIP_NEXT := "You can move here now."
+const TIP_OUT := "Out of reach from here."
+const TIP_RAID := "Raid: %s."
+const TIP_THREATS := "Threats here: %s."
 ## H24 K5: each kind's icon is a silhouette and a symbol, and no two kinds share either
 ## silhouette or both (the Mainframe shop was the Exploit's diamond, the Heat reduction Site
 ## ICE's snowflake). A symbol named like a StatIcon is drawn by StatIcon, so a map icon
@@ -134,9 +134,9 @@ const KIND_SYMBOLS := {KIND_FIGHT: "crossed_blades", KIND_ELITE: "crossed_blades
 	KIND_EVENT: "question", KIND_RACK: "server_blades", KIND_CENTRAL_SERVER: "star", KIND_EXPLOIT: "exploits",
 	KIND_HEAT: "cooling", KIND_HOME: "door", KIND_TIER: "tier_number"}
 ## H23 #6: the one word naming each kind (it leads every node tooltip).
-const KIND_WORDS := {KIND_FIGHT: "Router", KIND_ELITE: "Elite Router", KIND_SHOP: "Mainframe", KIND_EVENT: "Terminal", # TR
-	KIND_RACK: "Server Rack", KIND_CENTRAL_SERVER: "Central Server", KIND_EXPLOIT: "Exploit", KIND_HEAT: "Heat reduction", # TR
-	KIND_HOME: "HOME SERVER", KIND_TIER: "Site"} # TR
+const KIND_WORDS := {KIND_FIGHT: "Router", KIND_ELITE: "Elite Router", KIND_SHOP: "Mainframe", KIND_EVENT: "Terminal",
+	KIND_RACK: "Server Rack", KIND_CENTRAL_SERVER: "Central Server", KIND_EXPLOIT: "Exploit", KIND_HEAT: "Heat reduction",
+	KIND_HOME: "HOME SERVER", KIND_TIER: "Site"}
 ## Icon radius on screen (px, undoing the city's zoom), for normal and big nodes, and
 ## how far above the roof the icon floats (px, local).
 const ICON_RADIUS := 13.0
@@ -171,7 +171,7 @@ const PRIO_FOCUS := 0
 const PRIO_KEY := 1
 const PRIO_REST := 2
 ## The label of the "you are here" node when it has none of its own.
-const HERE_LABEL := "YOU ARE HERE" # TR
+const HERE_LABEL := "YOU ARE HERE"
 ## Parity ROUTE (S-ROUTE c): the street marker's "YOU ARE HERE" (before the route's first node)
 ## is a focus label of the layout under this key, so other labels and stickers keep off it.
 const HERE_KEY := "#here"
@@ -192,7 +192,7 @@ const RING_TAG_CLEAR := 4.0
 ## W3-GRID: the gap between a prerequisite's two rings (px at the reference scale).
 const PREREQ_GAP := 4.0
 ## W3-POLISH F2: the words under a prerequisite's double ring.
-const PREREQ_WORDS := "CLEAR FIRST" # TR
+const PREREQ_WORDS := "CLEAR FIRST"
 ## Smallest city zoom the screen-size maths accepts.
 const MIN_ZOOM := 0.1
 ## H22: labels keep this far inside the visible map area (screen px).
@@ -495,7 +495,6 @@ var lit_sites: Array[StringName] = []
 
 func _init(p_city: NeonCity = null) -> void:
 	# ANIM-R4 H7: the hover text is translated where it is built (tip_of); shown as given.
-	tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	city = p_city
 	_c = self
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -578,19 +577,13 @@ static func route_kind(node_type: int, elite: bool) -> String:
 ## (H24 K7).
 static func kind_word(kind: String) -> String:
 	var w := String(KIND_WORDS.get(kind, ""))
-	return tr_word(w) if w != "" else ""
-
-
-## H24 K7: `text` through the TranslationServer once (static code has no Node.tr). Words
-## drawn with draw_string are never translated by a Label, so they come through here.
-static func tr_word(text: String) -> String:
-	return String(TranslationServer.translate(text))
+	return String(w) if w != "" else ""
 
 
 ## H24 K7: a Site's tier as the maps say it ("T2"): the letter translates, the number and
 ## the pips carry it for any reader.
 static func tier_text(tier: int) -> String:
-	return tr_word("T%d") % tier
+	return "T%d" % tier
 
 
 ## H24 K5: node kind `kind`'s icon identity, "<silhouette>/<symbol>" ("" when unknown).
@@ -613,7 +606,7 @@ func _layer(layer_name: String, painter: Callable) -> Control:
 func _process(delta: float) -> void:
 	if _drop.get("waiting", false):
 		var ready: Callable = _drop.get("ready", Callable())
-		if not ready.is_valid() or bool(ready.call()) or Time.get_ticks_msec() - int(_drop["since"]) > Motion.seconds(DROP_WAIT_MOTION) * 1000.0:
+		if not ready.is_valid() or bool(ready.call()) or GameClock.msec() - int(_drop["since"]) > Motion.seconds(DROP_WAIT_MOTION) * 1000.0:
 			_start_drop()
 	if not Fx.effects_enabled() or not is_visible_in_tree():
 		return
@@ -1108,9 +1101,6 @@ func node_at(p: Vector2) -> StringName:
 
 ## Hover text for the node under the pointer (H21 #14): its tip, where it stands on the
 ## route, the raid result and the threats on it; folded for the tooltip popup.
-func _get_tooltip(at_position: Vector2) -> String:
-	var id := node_at(at_position)
-	return UiTip.fold(tip_of(id)) if id != &"" else ""
 
 
 ## The hover text of node `id`: its own "tip" or one built from what the node carries
@@ -1124,32 +1114,32 @@ func tip_of(id: StringName) -> String:
 	if tip == "":
 		var name_text := String(n.get("label", ""))
 		var kind_key := String(KIND_NAMES.get(String(n.get("kind", "")), ""))
-		var kind_text := tr_word(kind_key) if kind_key != "" else ""
+		var kind_text := String(kind_key) if kind_key != "" else ""
 		if name_text != "" and kind_text != "":
-			tip = tr_word(TIP_NAMED) % [name_text, kind_text]
+			tip = String(TIP_NAMED) % [name_text, kind_text]
 		elif name_text != "" or kind_text != "":
-			tip = tr_word(TIP_ONE) % (name_text if name_text != "" else kind_text)
+			tip = String(TIP_ONE) % (name_text if name_text != "" else kind_text)
 		else:
 			tip = String(n.get("glyph", String(id)))
 		match String(n.get("mark", "")):
 			MARK_SPRAY:
-				tip += " " + tr_word(TIP_CLAIMED)
+				tip += " " + String(TIP_CLAIMED)
 			MARK_CROSS:
-				tip += " " + tr_word(TIP_TAKEN)
+				tip += " " + String(TIP_TAKEN)
 	parts.append(tip)
-	var elite := tr_word(TIP_ELITE)
+	var elite := String(TIP_ELITE)
 	if String(n.get("kind", "")) == KIND_ELITE and not tip.contains(elite.get_slice(":", 0)):
 		parts.append(elite)
 	if n.get("here", false):
-		parts.append(tr_word(TIP_HERE))
+		parts.append(String(TIP_HERE))
 	elif n.get("next", false):
-		parts.append(tr_word(TIP_NEXT))
+		parts.append(String(TIP_NEXT))
 	elif is_dimmed(id):
-		parts.append(tr_word(TIP_OUT))
+		parts.append(String(TIP_OUT))
 	if n.has("result"):
-		parts.append(tr_word(TIP_RAID) % String(n["result"]))
+		parts.append(String(TIP_RAID) % String(n["result"]))
 	if markers.has(id):
-		parts.append(tr_word(TIP_THREATS) % ", ".join(markers[id]))
+		parts.append(String(TIP_THREATS) % ", ".join(markers[id]))
 	return "\n".join(parts)
 
 
@@ -1660,7 +1650,7 @@ func _draw_hi() -> void:
 func prereq_words_rect(at: Vector2, outer: float) -> Rect2:
 	var fs := label_font_size()
 	var f := Palette.mono()
-	var w := f.get_string_size(tr_word(PREREQ_WORDS), HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	var w := f.get_string_size(String(PREREQ_WORDS), HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var pad := TAG_PAD * _k()
 	var box := Vector2(w.x + pad * 2.0, f.get_height(fs) + pad * 2.0)
 	# Over the ring when the map has the room (a name tag usually stands beside or under a node),
@@ -1678,7 +1668,7 @@ func _draw_prereq_words(at: Vector2, outer: float) -> void:
 	_hi.draw_rect(r, HighContrast.plate(Color(Palette.NIGHT_SKY, PREREQ_PLATE_ALPHA)))
 	_hi.draw_rect(r, Palette.RING_AVAILABLE, false, 1.0 * _k())
 	var pad := TAG_PAD * _k()
-	HighContrast.draw_text(_hi, f, r.position + Vector2(pad, pad + f.get_ascent(fs)), tr_word(PREREQ_WORDS), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HighContrast.ink(Palette.PAPER))
+	HighContrast.draw_text(_hi, f, r.position + Vector2(pad, pad + f.get_ascent(fs)), String(PREREQ_WORDS), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HighContrast.ink(Palette.PAPER))
 
 
 ## ANIM-R3 B5: the forecast numbers a drop changed rise off their nodes ("25 > 30": green
@@ -1695,7 +1685,7 @@ func _draw_changes() -> void:
 	# 50 ▲" over CORE read as its HP).
 	var cf := Palette.mono()
 	var cfs := maxi(1, roundi(CHANGE_CAPTION_FONT * Settings.text_scale * k))
-	var caption := tr_word(CHANGE_CAPTION)
+	var caption := String(CHANGE_CAPTION)
 	for ch: Dictionary in _drop.get("changes", []):
 		var p := icon_at(StringName(ch["site"]))
 		if p.x == INF:
@@ -1718,13 +1708,13 @@ func _draw_changes() -> void:
 
 
 ## ANIM-R5 P8: the forecast change's caption and its lettering (px at text scale 1.0).
-const CHANGE_CAPTION := "RAID FORECAST" # TR
+const CHANGE_CAPTION := "RAID FORECAST"
 const CHANGE_CAPTION_FONT := 11
 
 
 ## ANIM-R5 P8: the forecast change's caption as drawn (translated; tests).
 func change_caption() -> String:
-	return tr_word(CHANGE_CAPTION)
+	return String(CHANGE_CAPTION)
 
 
 ## The selection ring's breathing (screen px): `select_ring_pulse`'s amplitude, 0 when that
@@ -2177,7 +2167,7 @@ static func is_boss(n: Dictionary) -> bool:
 
 
 func _boss_chip_word() -> String:
-	return tr_word(SiteMarker.BOSS_CHIP) % [boss_exploits.x, boss_exploits.y]
+	return String(SiteMarker.BOSS_CHIP) % [boss_exploits.x, boss_exploits.y]
 
 
 ## The TARGET circle's rect round the boss's icon point `at` as drawn (local px): the hand
@@ -2250,7 +2240,7 @@ func _target_word_rect(word_at: Vector2) -> Rect2:
 	var k := _k()
 	var font := Palette.pencil()
 	var px := UiTheme.font_px(UiTheme.HEADING)
-	var text := tr_word("TARGET")
+	var text := "TARGET"
 	var sz := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 	if text == text.to_upper():
 		sz.y = font.get_ascent(px)
@@ -2455,7 +2445,7 @@ func _sync_target(boss: Dictionary) -> void:
 		_pencil_root.add_child(_target_mark)
 		_target_word = GreasePencilWord.new()
 		_target_word.name = "TargetWord"
-		_target_word.text = tr_word("TARGET")
+		_target_word.text = "TARGET"
 		_target_word.ink = GreasePencilMark.Ink.THREAT
 		_target_word.hero = true  # LOOK-TOOLBOX 12 review: the TARGET word is fat hero wax
 		_pencil_root.add_child(_target_word)
@@ -2571,7 +2561,6 @@ func _make_exploit_file(id: StringName, tag: Dictionary) -> DecryptedHoloPanel:
 	box.add_child(col)
 	var head := Label.new()
 	head.name = "Tag"
-	head.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	head.text = "%s // %s" % [tag["category"], tag["name"]]
 	head.add_theme_font_override("font", Palette.display())
 	head.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
@@ -2580,7 +2569,6 @@ func _make_exploit_file(id: StringName, tag: Dictionary) -> DecryptedHoloPanel:
 	col.add_child(head)
 	var eff := Label.new()
 	eff.name = "Effect"
-	eff.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	eff.text = String(tag["effect"])
 	eff.theme_type_variation = UiTheme.BODY_TEXT
 	eff.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
@@ -2590,7 +2578,6 @@ func _make_exploit_file(id: StringName, tag: Dictionary) -> DecryptedHoloPanel:
 	col.add_child(eff)
 	var site := Label.new()
 	site.name = "Site"
-	site.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	site.text = String(tag.get("site", ""))
 	site.add_theme_font_override("font", Palette.mono())
 	site.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
@@ -2794,7 +2781,7 @@ func drop_asset(site_id: StringName, ready: Callable = Callable(), label: String
 	if ready.is_valid() and not bool(ready.call()):
 		_drop["waiting"] = true
 		_drop["ready"] = ready
-		_drop["since"] = Time.get_ticks_msec()
+		_drop["since"] = GameClock.msec()
 		_queue_top()
 		return
 	_start_drop()
@@ -3224,7 +3211,7 @@ func label_lines(id: StringName) -> PackedStringArray:
 	var text := String(n.get("label", ""))
 	if text == "" and n.get("here", false):
 		# ANIM-R5 P12: translated once here (the lines are drawn as given).
-		text = tr_word(HERE_LABEL)
+		text = String(HERE_LABEL)
 	# H24 K4: a node lit from its list row shows its name even where the map shows none.
 	if text == "" and (id == hover_id or (tag_rule == TagRule.FOCUS and (tags_all or id == _pointer_id))):
 		text = String(n.get("name", ""))
@@ -3311,7 +3298,7 @@ func _place_labels() -> Array[Dictionary]:
 		var hp := here_point()
 		var hr := (ICON_RADIUS + HERE_RING + HERE_PIN * 2.0) * k
 		icons.append({"id": &"", "at": hp, "r": hr})
-		todo.append({"key": HERE_KEY, "id": &"", "lines": PackedStringArray([tr_word(HERE_LABEL)]), "col": Palette.CELL_PINK,
+		todo.append({"key": HERE_KEY, "id": &"", "lines": PackedStringArray([String(HERE_LABEL)]), "col": Palette.CELL_PINK,
 			"prio": PRIO_FOCUS, "at": hp, "r": hr})
 	for n in nodes:
 		if _roof(n["id"]).is_empty():

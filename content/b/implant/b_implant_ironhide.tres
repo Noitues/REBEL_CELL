@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "IRON HIDE"
+rarity = "rare"
+price_credits = 35
+text = "Iron hide: start every fight with PLATING 3, but your hand is 1 sticker smaller (BLOCK)."
+plus = "start with PLATING 1 (BLOCK bonus)"
+spike = false
+build = "BLOCK"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"n": {
+"lv": "ironPlate"
+},
+"op": "start_status",
+"sel": "runner",
+"st": "PLATING"
+}, {
+"field": "hand",
+"n": {
+"lv": "ironHand",
+"mul": -1
+},
+"op": "start_mod"
+}]
+}
+rarity5 = "RARE"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 22
+carrier = "ONE_OPERATIVE"
+price_base = 22
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "APPLY"
+}
+id = &"b_implant_ironhide"
+proto_id = "IRONHIDE"

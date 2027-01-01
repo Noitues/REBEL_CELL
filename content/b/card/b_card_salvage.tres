@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SALVAGE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("ENERGY")
+builds_v18 = PackedStringArray("ENERGY")
+price_credits = 8
+text_base = "For each segment you took this turn (at most 2): +1 energy and [DRAW|draw] 1. Partners: SPLICE, DAISY CHAIN, SNOWBALL."
+text_up1 = "For each segment you took this turn (at most 3): +1 energy and [DRAW|draw] 1. Partners: SPLICE, DAISY CHAIN, SNOWBALL."
+text_up2 = "For each segment you took this turn (at most 3): +1 energy and [DRAW|draw] 1. Partners: SPLICE, DAISY CHAIN, SNOWBALL. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "draw"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "draw"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": {
+"cap": {
+"add": 1,
+"lv": "b18Salv"
+},
+"count": "taken_this_turn"
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "always"
+}], [{
+"c": "always"
+}], [{
+"c": "always"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "GAIN"
+}
+id = &"b_card_salvage"
+proto_id = "SALVAGE"

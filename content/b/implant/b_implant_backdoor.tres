@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BACKDOOR"
+rarity = "common"
+price_credits = 25
+text = "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not."
+plus = "every corp segment starts with 1 virus (VIRUS bonus)"
+spike = false
+build = "VIRUS"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"op": "rule_mod",
+"rule": "tag_target_virus",
+"tag": "backdoor_ok"
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_backdoor"
+proto_id = "BACKDOOR"

@@ -1,0 +1,968 @@
+{
+ "kinds": {
+  "TOWER": {
+   "body_bbox": [
+    7.0,
+    10.0,
+    171.5,
+    140.5
+   ],
+   "members": [
+    "coil",
+    "mast",
+    "tesla"
+   ],
+   "zone_ok": true
+  },
+  "SHOTGUN": {
+   "body_bbox": [
+    9.5,
+    30.5,
+    160.5,
+    114.5
+   ],
+   "members": [
+    "shotgun"
+   ],
+   "zone_ok": true
+  },
+  "RIFLE": {
+   "body_bbox": [
+    7.5,
+    42.0,
+    173.5,
+    114.0
+   ],
+   "members": [
+    "bountyg",
+    "rail"
+   ],
+   "zone_ok": true
+  },
+  "SNIPER": {
+   "body_bbox": [
+    5.0,
+    41.5,
+    171.0,
+    110.0
+   ],
+   "members": [
+    "long",
+    "marks"
+   ],
+   "zone_ok": true
+  },
+  "PISTOL": {
+   "body_bbox": [
+    26.0,
+    9.0,
+    125.5,
+    136.0
+   ],
+   "members": [
+    "pistol"
+   ],
+   "zone_ok": true
+  },
+  "DRUMGUN": {
+   "body_bbox": [
+    8.0,
+    19.5,
+    161.5,
+    127.5
+   ],
+   "members": [
+    "laneg",
+    "nail",
+    "smg"
+   ],
+   "zone_ok": true
+  },
+  "CANNON": {
+   "body_bbox": [
+    14.0,
+    21.0,
+    166.5,
+    138.5
+   ],
+   "members": [
+    "cross",
+    "flak",
+    "gauss"
+   ],
+   "zone_ok": true
+  },
+  "EMITTER": {
+   "body_bbox": [
+    6.0,
+    30.0,
+    180.5,
+    120.5
+   ],
+   "members": [
+    "cryo",
+    "drones",
+    "emp",
+    "jammer",
+    "prism",
+    "pulse",
+    "sonic",
+    "wormp"
+   ],
+   "zone_ok": true
+  },
+  "TUBE": {
+   "body_bbox": [
+    16.0,
+    -1.5,
+    177.0,
+    138.5
+   ],
+   "members": [
+    "flamer",
+    "gl",
+    "mortar"
+   ],
+   "zone_ok": true
+  },
+  "BLADE": {
+   "body_bbox": [
+    13.0,
+    9.0,
+    186.5,
+    124.5
+   ],
+   "members": [
+    "blade",
+    "lance"
+   ],
+   "zone_ok": true
+  },
+  "GRENADE": {
+   "body_bbox": [
+    19.0,
+    9.0,
+    146.5,
+    140.0
+   ],
+   "members": [
+    "slick"
+   ],
+   "zone_ok": true
+  },
+  "BOMB": {
+   "body_bbox": [
+    22.0,
+    -1.0,
+    164.5,
+    138.5
+   ],
+   "members": [
+    "charge"
+   ],
+   "zone_ok": true
+  },
+  "THERMITE": {
+   "body_bbox": [
+    25.0,
+    9.5,
+    158.5,
+    140.5
+   ],
+   "members": [
+    "therm"
+   ],
+   "zone_ok": true
+  },
+  "MINE": {
+   "body_bbox": [
+    26.0,
+    6.0,
+    152.0,
+    138.5
+   ],
+   "members": [
+    "mine"
+   ],
+   "zone_ok": true
+  },
+  "WALL": {
+   "body_bbox": [
+    10.0,
+    26.0,
+    168.5,
+    140.5
+   ],
+   "members": [
+    "barricade",
+    "barrier",
+    "bulwark",
+    "shock",
+    "wire"
+   ],
+   "zone_ok": true
+  },
+  "DUMMY": {
+   "body_bbox": [
+    38.0,
+    11.0,
+    140.5,
+    140.5
+   ],
+   "members": [
+    "decoy"
+   ],
+   "zone_ok": true
+  },
+  "BEACON": {
+   "body_bbox": [
+    43.0,
+    10.5,
+    135.5,
+    140.5
+   ],
+   "members": [
+    "beacon"
+   ],
+   "zone_ok": true
+  },
+  "QUAD": {
+   "body_bbox": [
+    2.0,
+    35.0,
+    176.5,
+    126.5
+   ],
+   "members": [
+    "drone"
+   ],
+   "zone_ok": true
+  },
+  "GATE": {
+   "body_bbox": [
+    8.0,
+    14.0,
+    170.5,
+    142.5
+   ],
+   "members": [
+    "gate"
+   ],
+   "zone_ok": true
+  },
+  "LURE": {
+   "body_bbox": [
+    18.0,
+    -1.0,
+    137.5,
+    140.5
+   ],
+   "members": [
+    "lure"
+   ],
+   "zone_ok": true
+  },
+  "TURRET": {
+   "body_bbox": [
+    16.0,
+    20.0,
+    168.5,
+    140.5
+   ],
+   "members": [
+    "sentry"
+   ],
+   "zone_ok": true
+  },
+  "BUCKET": {
+   "body_bbox": [
+    28.0,
+    5.0,
+    164.5,
+    141.5
+   ],
+   "members": [
+    "tar"
+   ],
+   "zone_ok": true
+  },
+  "STRIKE": {
+   "body_bbox": [
+    26.0,
+    8.0,
+    152.5,
+    140.5
+   ],
+   "members": [
+    "orbit"
+   ],
+   "zone_ok": true
+  },
+  "POD": {
+   "body_bbox": [
+    17.5,
+    18.5,
+    141.0,
+    127.5
+   ],
+   "members": [
+    "pod"
+   ],
+   "zone_ok": true
+  }
+ },
+ "cards": {
+  "barricade": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "barrier": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "beacon": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "blade": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.996,
+   "text_covers_shape": 0.0
+  },
+  "bountyg": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.969,
+   "text_covers_shape": 0.0
+  },
+  "bulwark": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "charge": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "coil": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.964,
+   "text_covers_shape": 0.0
+  },
+  "cross": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.924,
+   "text_covers_shape": 0.0
+  },
+  "cryo": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "decoy": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "drone": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "drones": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "emp": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "flak": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.924,
+   "text_covers_shape": 0.0
+  },
+  "flamer": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.978,
+   "text_covers_shape": 0.0
+  },
+  "gate": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.02,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "gauss": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.924,
+   "text_covers_shape": 0.0
+  },
+  "gl": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.978,
+   "text_covers_shape": 0.0
+  },
+  "jammer": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "lance": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.996,
+   "text_covers_shape": 0.0
+  },
+  "laneg": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "long": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.688,
+   "text_covers_shape": 0.0
+  },
+  "lure": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "marks": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.688,
+   "text_covers_shape": 0.0
+  },
+  "mast": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.964,
+   "text_covers_shape": 0.0
+  },
+  "mine": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "mortar": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.978,
+   "text_covers_shape": 0.0
+  },
+  "nail": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "orbit": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.019,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "pistol": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "pod": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.992,
+   "text_covers_shape": 0.0
+  },
+  "prism": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "pulse": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "rail": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.969,
+   "text_covers_shape": 0.0
+  },
+  "sentry": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "shock": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "shotgun": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.629,
+   "text_covers_shape": 0.0
+  },
+  "slick": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "smg": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "sonic": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "tar": {
+   "banner_over_body": 0.01,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.01
+  },
+  "tesla": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.964,
+   "text_covers_shape": 0.0
+  },
+  "therm": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "wire": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "wormp": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  }
+ },
+ "min_word_cap_px": 12.39,
+ "badge_labels": "pictos (no words)",
+ "n_cards": 46,
+ "n_kinds": 24,
+ "connected": {
+  "TOWER": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "SHOTGUN": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "RIFLE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "SNIPER": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "PISTOL": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "DRUMGUN": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "CANNON": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "EMITTER": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "TUBE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BLADE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "GRENADE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BOMB": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "THERMITE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "MINE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "WALL": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "DUMMY": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BEACON": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "QUAD": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "GATE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "LURE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "TURRET": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BUCKET": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "STRIKE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "POD": {
+   "sticker": 1,
+   "body_1px": 1
+  }
+ }
+}

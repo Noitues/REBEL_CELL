@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "RICOCHET"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "adj"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "common"
+kind = "CHAIN"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("CHAIN")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "2 damage to a corp segment [NEXT]; +1 more for each segment you already took this turn."
+text_up1 = "3 damage to a corp segment [NEXT]; +1 more for each segment you already took this turn."
+text_up2 = "3 damage to a corp segment [NEXT]; +1 more for each segment you already took this turn. ++: EXPOSED 1 on the target."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"add": {
+"add": 0,
+"lv": "chainRicoBase"
+},
+"count": "taken_this_turn",
+"mul": {
+"lv": "chainRicoPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": {
+"add": {
+"add": 1,
+"lv": "chainRicoBase"
+},
+"count": "taken_this_turn",
+"mul": {
+"lv": "chainRicoPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": {
+"add": {
+"add": 1,
+"lv": "chainRicoBase"
+},
+"count": "taken_this_turn",
+"mul": {
+"lv": "chainRicoPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("backdoor_ok")
+tags = PackedStringArray("backdoor_ok")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("FOLLOW-UP")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_ricochet"
+proto_id = "RICOCHET"

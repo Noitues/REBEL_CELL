@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HAGGLER"
+text = "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys)."
+class_id = "FIXER"
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_shop_discount"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "FIXER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_haggle"
+proto_id = "HAGGLE"

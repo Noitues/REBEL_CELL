@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LEAK"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "start"
+archetype_name = "Starter"
+rarity = "junk"
+kind = "ATTACK"
+exhaust = false
+junk = true
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
+text_up1 = "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
+text_up2 = "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
+has_ok_rule = true
+has_why = true
+nm = "LEAK"
+ops = {
+"base": [],
+"up1": [],
+"up2": []
+}
+ops_ok = [[{
+"c": "never"
+}], [{
+"c": "never"
+}], [{
+"c": "never"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor)."
+up2_rider = ""
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("JUNK", "UNPLAYABLE")
+card_target = "NONE"
+lifetime = "FIGHT"
+origin = "CORP"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_card_leak"
+proto_id = "LEAK"

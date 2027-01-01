@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BRaidCounterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_raid_counter_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+unit = "M"
+counter_role = "SNIPE"
+alt_role = ""
+why = "kill early; punishes clumping"
+answered_by_family = PackedStringArray("MARK")
+answered_by_damage_type = PackedStringArray("SONIC", "VIRUS")
+answered_by_damage_tag = PackedStringArray("DISRUPT")
+id = &"b_raid_counter_m"
+proto_id = "M"

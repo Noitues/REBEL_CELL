@@ -1,0 +1,1507 @@
+{
+ "note": "NF13 PLACEHOLDER perk stickers (designer 2026-12-09, 2B); names may change, so every sticker is generated from refs/perks/perks_v24.json (fw1 tools/art_pipeline/fourwedge/nf13_perks.py). viewBox -64 -64 128 128; png1x 64 px, png2x 128 px, transparent. Talent = round die-cut, violet body #7b3cff; implant = square chip die with pins, green body #1fd6a0; ink #14161c; picto white + ink outline (CARD_LOCK style). No player name on the sticker.",
+ "stickers": [
+  {
+   "name": "perk_AFTER",
+   "id": "AFTER",
+   "player_name": "AFTERSHOCK",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "Your late actions ignore block.",
+   "picto": "a shield cracked by a lightning bolt (block pierced late)",
+   "svg": "refs/perks/svg/perk_AFTER.svg",
+   "png1x": "refs/perks/png1x/perk_AFTER.png",
+   "png2x": "refs/perks/png2x/perk_AFTER.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_BADW",
+   "id": "BADW",
+   "player_name": "BAD WIRING",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise.",
+   "picto": "two nodes joined by a jagged wire with a spark",
+   "svg": "refs/perks/svg/perk_BADW.svg",
+   "png1x": "refs/perks/png1x/perk_BADW.png",
+   "png2x": "refs/perks/png2x/perk_BADW.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_CHAINB",
+   "id": "CHAINB",
+   "player_name": "CHAIN BLAST",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "When an action of yours that reaches 3+ wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+   "picto": "a burst in the middle chained to three smaller targets",
+   "svg": "refs/perks/svg/perk_CHAINB.svg",
+   "png1x": "refs/perks/png1x/perk_CHAINB.png",
+   "png2x": "refs/perks/png2x/perk_CHAINB.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_WARM",
+   "id": "WARM",
+   "player_name": "WARM BARREL",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "HOT's bonus starts at the first action (+1, then +2, +3).",
+   "picto": "a gun barrel with heat waves rising",
+   "svg": "refs/perks/svg/perk_WARM.svg",
+   "png1x": "refs/perks/png1x/perk_WARM.png",
+   "png2x": "refs/perks/png2x/perk_WARM.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_TRANSF",
+   "id": "TRANSF",
+   "player_name": "TRANSFUSION",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "Healing a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+   "picto": "a blood drop carrying a bolt (spare healing becomes damage)",
+   "svg": "refs/perks/svg/perk_TRANSF.svg",
+   "png1x": "refs/perks/png1x/perk_TRANSF.png",
+   "png2x": "refs/perks/png2x/perk_TRANSF.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_REFIT",
+   "id": "REFIT",
+   "player_name": "FIELD REFIT",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "A corp wedge whose type you change stays changed for its next turn too.",
+   "picto": "an hourglass (the change holds a turn longer); the NF12 FIELD_REFIT picto, redrawn at 0.75 inside the die",
+   "svg": "refs/perks/svg/perk_REFIT.svg",
+   "png1x": "refs/perks/png1x/perk_REFIT.png",
+   "png2x": "refs/perks/png2x/perk_REFIT.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_FRESH",
+   "id": "FRESH",
+   "player_name": "FRESH RECRUIT",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A wedge you take comes in with 1 more health.",
+   "picto": "a new recruit (head and shoulders) with a plus",
+   "svg": "refs/perks/svg/perk_FRESH.svg",
+   "png1x": "refs/perks/png1x/perk_FRESH.png",
+   "png2x": "refs/perks/png2x/perk_FRESH.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_FAR",
+   "id": "FAR",
+   "player_name": "FAR EDGE",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+   "picto": "an arrow flying to a target at the far end",
+   "svg": "refs/perks/svg/perk_FAR.svg",
+   "png1x": "refs/perks/png1x/perk_FAR.png",
+   "png2x": "refs/perks/png2x/perk_FAR.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_REDLINE",
+   "id": "REDLINE",
+   "player_name": "RED LINE",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A wedge's third action in a turn, and each one after, is +1.",
+   "picto": "a gauge with the needle in the red",
+   "svg": "refs/perks/svg/perk_REDLINE.svg",
+   "png1x": "refs/perks/png1x/perk_REDLINE.png",
+   "png2x": "refs/perks/png2x/perk_REDLINE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_STEADY",
+   "id": "STEADY",
+   "player_name": "STEADY",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "The first action of a wedge of yours under a needle is +1.",
+   "picto": "a needle (pointer) resting on a level base line",
+   "svg": "refs/perks/svg/perk_STEADY.svg",
+   "png1x": "refs/perks/png1x/perk_STEADY.png",
+   "png2x": "refs/perks/png2x/perk_STEADY.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_DEEP",
+   "id": "DEEP",
+   "player_name": "DEEP CUT",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A heal is +1 on a wedge of yours at half health or less.",
+   "picto": "a medical cross over a low health bar",
+   "svg": "refs/perks/svg/perk_DEEP.svg",
+   "png1x": "refs/perks/png1x/perk_DEEP.png",
+   "png2x": "refs/perks/png2x/perk_DEEP.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_RETOOL",
+   "id": "RETOOL",
+   "player_name": "RETOOL",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A wedge of yours whose type you changed this turn acts for +1.",
+   "picto": "two arrows chasing round a circle (type swapped)",
+   "svg": "refs/perks/svg/perk_RETOOL.svg",
+   "png1x": "refs/perks/png1x/perk_RETOOL.png",
+   "png2x": "refs/perks/png2x/perk_RETOOL.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_SHORTF",
+   "id": "SHORTF",
+   "player_name": "SHORT FUSE",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "Corp damage to a corp wedge ignores 1 block.",
+   "picto": "a round bomb with a short, lit fuse",
+   "svg": "refs/perks/svg/perk_SHORTF.svg",
+   "png1x": "refs/perks/png1x/perk_SHORTF.png",
+   "png2x": "refs/perks/png2x/perk_SHORTF.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_NECRO",
+   "id": "NECRO",
+   "player_name": "NECROSIS",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "A corp wedge that holds VIRUS cannot be healed.",
+   "picto": "a medical cross struck through (healing refused)",
+   "svg": "refs/perks/svg/perk_NECRO.svg",
+   "png1x": "refs/perks/png1x/perk_NECRO.png",
+   "png2x": "refs/perks/png2x/perk_NECRO.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_HANDOFF",
+   "id": "HANDOFF",
+   "player_name": "HANDOFF",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+   "picto": "a mark passed from one wedge to the next along an arrow",
+   "svg": "refs/perks/svg/perk_HANDOFF.svg",
+   "png1x": "refs/perks/png1x/perk_HANDOFF.png",
+   "png2x": "refs/perks/png2x/perk_HANDOFF.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BALLAST",
+   "id": "I_BALLAST",
+   "player_name": "BALLAST",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "One more free shield pip every fight.",
+   "picto": "a heavy weight with a ring handle",
+   "svg": "refs/perks/svg/perk_I_BALLAST.svg",
+   "png1x": "refs/perks/png1x/perk_I_BALLAST.png",
+   "png2x": "refs/perks/png2x/perk_I_BALLAST.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BLOODBANK",
+   "id": "I_BLOODBANK",
+   "player_name": "BLOOD BANK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Health your wedges pay for a card (OVERDRAW) is 1 less.",
+   "picto": "a blood bag with a drop and a tube",
+   "svg": "refs/perks/svg/perk_I_BLOODBANK.svg",
+   "png1x": "refs/perks/png1x/perk_I_BLOODBANK.png",
+   "png2x": "refs/perks/png2x/perk_I_BLOODBANK.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LASTLINE",
+   "id": "I_LASTLINE",
+   "player_name": "LAST LINE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "When your last shield pip is lost, every wedge of yours gains 2 block, kept through the corp's next turn.",
+   "picto": "a shield with one bar left standing at the foot",
+   "svg": "refs/perks/svg/perk_I_LASTLINE.svg",
+   "png1x": "refs/perks/png1x/perk_I_LASTLINE.png",
+   "png2x": "refs/perks/png2x/perk_I_LASTLINE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LEECH",
+   "id": "I_LEECH",
+   "player_name": "LEECH LINE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "When TOXIN turns a heal on a corp wedge into damage, your weakest wedge heals 1.",
+   "picto": "a leech curled round a drop",
+   "svg": "refs/perks/svg/perk_I_LEECH.svg",
+   "png1x": "refs/perks/png1x/perk_I_LEECH.png",
+   "png2x": "refs/perks/png2x/perk_I_LEECH.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_QUICKCHANGE",
+   "id": "I_QUICKCHANGE",
+   "player_name": "QUICK-CHANGE RIG",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first mode card you play each turn draws 1.",
+   "picto": "a card with a quick-swap bolt",
+   "svg": "refs/perks/svg/perk_I_QUICKCHANGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_QUICKCHANGE.png",
+   "png2x": "refs/perks/png2x/perk_I_QUICKCHANGE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_RECLAIM",
+   "id": "I_RECLAIM",
+   "player_name": "RECLAIM",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Retaking a wedge the corp took from you restores one shield pip (once a fight).",
+   "picto": "a flag planted on retaken ground",
+   "svg": "refs/perks/svg/perk_I_RECLAIM.svg",
+   "png1x": "refs/perks/png1x/perk_I_RECLAIM.png",
+   "png2x": "refs/perks/png2x/perk_I_RECLAIM.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_REMOTE",
+   "id": "I_REMOTE",
+   "player_name": "REMOTE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "HAYWIRE and PUPPET draw 1.",
+   "picto": "a handheld remote with an antenna",
+   "svg": "refs/perks/svg/perk_I_REMOTE.svg",
+   "png1x": "refs/perks/png1x/perk_I_REMOTE.png",
+   "png2x": "refs/perks/png2x/perk_I_REMOTE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SPAREPARTS",
+   "id": "I_SPAREPARTS",
+   "player_name": "SPARE PARTS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "A wedge of yours whose type you changed this turn heals 1 before it acts.",
+   "picto": "a gear with a plus in its hub",
+   "svg": "refs/perks/svg/perk_I_SPAREPARTS.svg",
+   "png1x": "refs/perks/png1x/perk_I_SPAREPARTS.png",
+   "png2x": "refs/perks/png2x/perk_I_SPAREPARTS.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_STRAY",
+   "id": "I_STRAY",
+   "player_name": "STRAY VOLTAGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first time each turn a corp wedge damages a corp wedge, the wedge that was hit gets 1 EXPOSED.",
+   "picto": "a stray bolt striking a bare target ring",
+   "svg": "refs/perks/svg/perk_I_STRAY.svg",
+   "png1x": "refs/perks/png1x/perk_I_STRAY.png",
+   "png2x": "refs/perks/png2x/perk_I_STRAY.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_DEADMAN",
+   "id": "I_DEADMAN",
+   "player_name": "DEAD MAN'S SWITCH",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.",
+   "picto": "a toggle switch thrown over, a mark on its knob",
+   "svg": "refs/perks/svg/perk_I_DEADMAN.svg",
+   "png1x": "refs/perks/png1x/perk_I_DEADMAN.png",
+   "png2x": "refs/perks/png2x/perk_I_DEADMAN.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_FILTER",
+   "id": "I_FILTER",
+   "player_name": "TRASH FILTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first GLITCH you draw each fight is exhausted and you draw another card.",
+   "picto": "a trash bin with a card dropping in",
+   "svg": "refs/perks/svg/perk_I_FILTER.svg",
+   "png1x": "refs/perks/png1x/perk_I_FILTER.png",
+   "png2x": "refs/perks/png2x/perk_I_FILTER.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PLATED",
+   "id": "I_PLATED",
+   "player_name": "PLATED CHASSIS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first card you play on a wedge of yours each turn also gives it 1 block.",
+   "picto": "a riveted armour plate",
+   "svg": "refs/perks/svg/perk_I_PLATED.svg",
+   "png1x": "refs/perks/png1x/perk_I_PLATED.png",
+   "png2x": "refs/perks/png2x/perk_I_PLATED.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ETCHING",
+   "id": "I_ETCHING",
+   "player_name": "ETCHING ACID",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "VIRUS you apply to a corp wedge that holds block also gives it 1 CORRODE.",
+   "picto": "an acid drop eating pits into a plate",
+   "svg": "refs/perks/svg/perk_I_ETCHING.svg",
+   "png1x": "refs/perks/png1x/perk_I_ETCHING.png",
+   "png2x": "refs/perks/png2x/perk_I_ETCHING.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SNAPNUDGE",
+   "id": "I_SNAPNUDGE",
+   "player_name": "SNAP NUDGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first NUDGE each turn costs 0.",
+   "picto": "a nudge arrow snapping to a notch, a zero ring on it",
+   "svg": "refs/perks/svg/perk_I_SNAPNUDGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_SNAPNUDGE.png",
+   "png2x": "refs/perks/png2x/perk_I_SNAPNUDGE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ACIDTIP",
+   "id": "I_ACIDTIP",
+   "game_id": "b_implant_acidtip",
+   "player_name": "ACID TIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
+   "picto": "a needle tip dripping one drop",
+   "svg": "refs/perks/svg/perk_I_ACIDTIP.svg",
+   "png1x": "refs/perks/png1x/perk_I_ACIDTIP.png",
+   "png2x": "refs/perks/png2x/perk_I_ACIDTIP.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ANTIBODY",
+   "id": "I_ANTIBODY",
+   "game_id": "b_implant_antibody",
+   "player_name": "ANTIBODY",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Antibody: THROTTLED and JAMMED HAND never land on you.",
+   "picto": "a Y-shaped antibody, a ball on each arm",
+   "svg": "refs/perks/svg/perk_I_ANTIBODY.svg",
+   "png1x": "refs/perks/png1x/perk_I_ANTIBODY.png",
+   "png2x": "refs/perks/png2x/perk_I_ANTIBODY.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_AUTODOC",
+   "id": "I_AUTODOC",
+   "game_id": "b_implant_autodoc",
+   "player_name": "AUTO-DOC",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).",
+   "picto": "a first-aid case with a cross",
+   "svg": "refs/perks/svg/perk_I_AUTODOC.svg",
+   "png1x": "refs/perks/png1x/perk_I_AUTODOC.png",
+   "png2x": "refs/perks/png2x/perk_I_AUTODOC.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_AUTOLOADER",
+   "id": "I_AUTOLOADER",
+   "game_id": "b_implant_autoloader",
+   "player_name": "AUTOLOADER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.",
+   "picto": "a magazine with three rounds feeding up",
+   "svg": "refs/perks/svg/perk_I_AUTOLOADER.svg",
+   "png1x": "refs/perks/png1x/perk_I_AUTOLOADER.png",
+   "png2x": "refs/perks/png2x/perk_I_AUTOLOADER.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BACKDOOR",
+   "id": "I_BACKDOOR",
+   "game_id": "b_implant_backdoor",
+   "player_name": "BACKDOOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
+   "picto": "a door standing ajar on a dark gap",
+   "svg": "refs/perks/svg/perk_I_BACKDOOR.svg",
+   "png1x": "refs/perks/png1x/perk_I_BACKDOOR.png",
+   "png2x": "refs/perks/png2x/perk_I_BACKDOOR.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BLASTDOORS",
+   "id": "I_BLASTDOORS",
+   "game_id": "b_implant_blastdoors",
+   "player_name": "BLAST DOORS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.",
+   "picto": "two heavy hazard-striped doors with a slit",
+   "svg": "refs/perks/svg/perk_I_BLASTDOORS.svg",
+   "png1x": "refs/perks/png1x/perk_I_BLASTDOORS.png",
+   "png2x": "refs/perks/png2x/perk_I_BLASTDOORS.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BUFFERED",
+   "id": "I_BUFFERED",
+   "game_id": "b_implant_buffered",
+   "player_name": "BUFFERED CACHE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Buffered cache: the 4th payload you play each turn draws 1 (DRAW).",
+   "picto": "a stack of four cache layers, the fourth one dark",
+   "svg": "refs/perks/svg/perk_I_BUFFERED.svg",
+   "png1x": "refs/perks/png1x/perk_I_BUFFERED.png",
+   "png2x": "refs/perks/png2x/perk_I_BUFFERED.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_CAPACITOR",
+   "id": "I_CAPACITOR",
+   "game_id": "b_implant_capacitor",
+   "player_name": "CAPACITOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Up to 2 unspent energy carries over to your next turn.",
+   "picto": "a capacitor: two plates with leads",
+   "svg": "refs/perks/svg/perk_I_CAPACITOR.svg",
+   "png1x": "refs/perks/png1x/perk_I_CAPACITOR.png",
+   "png2x": "refs/perks/png2x/perk_I_CAPACITOR.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_CHAINRX",
+   "id": "I_CHAINRX",
+   "game_id": "b_implant_chainrx",
+   "player_name": "CHAIN REACTOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.",
+   "picto": "two linked rings round a spark",
+   "svg": "refs/perks/svg/perk_I_CHAINRX.svg",
+   "png1x": "refs/perks/png1x/perk_I_CHAINRX.png",
+   "png2x": "refs/perks/png2x/perk_I_CHAINRX.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_CLUSTERPACK",
+   "id": "I_CLUSTERPACK",
+   "game_id": "b_implant_clusterpack",
+   "player_name": "CLUSTER PACK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
+   "picto": "a crate with three dark bomblets popping out",
+   "svg": "refs/perks/svg/perk_I_CLUSTERPACK.svg",
+   "png1x": "refs/perks/png1x/perk_I_CLUSTERPACK.png",
+   "png2x": "refs/perks/png2x/perk_I_CLUSTERPACK.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_CORTEX",
+   "id": "I_CORTEX",
+   "game_id": "b_implant_cortex",
+   "player_name": "OVERCLOCKED CORTEX",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overclocked cortex: the first time in a fight one of your segments fires twice in one turn, FOCUS 1.",
+   "picto": "a brain, two lobes with a speed bolt",
+   "svg": "refs/perks/svg/perk_I_CORTEX.svg",
+   "png1x": "refs/perks/png1x/perk_I_CORTEX.png",
+   "png2x": "refs/perks/png2x/perk_I_CORTEX.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_DEEPWELL",
+   "id": "I_DEEPWELL",
+   "game_id": "b_implant_deepwell",
+   "player_name": "DEEP WELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Deep well: when you skip a payload reward, your next fight starts with +2 energy (ENERGY).",
+   "picto": "a deep well shaft with a bolt glowing in it",
+   "svg": "refs/perks/svg/perk_I_DEEPWELL.svg",
+   "png1x": "refs/perks/png1x/perk_I_DEEPWELL.png",
+   "png2x": "refs/perks/png2x/perk_I_DEEPWELL.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_DEMOLITIONS",
+   "id": "I_DEMOLITIONS",
+   "game_id": "b_implant_demolitions",
+   "player_name": "DEMOLITIONS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.",
+   "picto": "a bundle of three dynamite sticks with a fuse",
+   "svg": "refs/perks/svg/perk_I_DEMOLITIONS.svg",
+   "png1x": "refs/perks/png1x/perk_I_DEMOLITIONS.png",
+   "png2x": "refs/perks/png2x/perk_I_DEMOLITIONS.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_DOSSIERCHIP",
+   "id": "I_DOSSIERCHIP",
+   "game_id": "b_implant_dossierchip",
+   "player_name": "DOSSIER CHIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Dossier chip: the first corp segment a pointer lands on in each fight is MARKED (MARK).",
+   "picto": "a folder tab with a mark ring",
+   "svg": "refs/perks/svg/perk_I_DOSSIERCHIP.svg",
+   "png1x": "refs/perks/png1x/perk_I_DOSSIERCHIP.png",
+   "png2x": "refs/perks/png2x/perk_I_DOSSIERCHIP.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_EMITTER",
+   "id": "I_EMITTER",
+   "game_id": "b_implant_emitter",
+   "player_name": "SHROUD EMITTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Shroud emitter: each time the corp takes one of your segments, SHROUD 1.",
+   "picto": "an emitter dome with two signal arcs",
+   "svg": "refs/perks/svg/perk_I_EMITTER.svg",
+   "png1x": "refs/perks/png1x/perk_I_EMITTER.png",
+   "png2x": "refs/perks/png2x/perk_I_EMITTER.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_FAILSAFE",
+   "id": "I_FAILSAFE",
+   "game_id": "b_implant_failsafe",
+   "player_name": "FAILSAFE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Corp escalation starts 1 turn later in every fight.",
+   "picto": "a breaker lever, flipped up in its slot",
+   "svg": "refs/perks/svg/perk_I_FAILSAFE.svg",
+   "png1x": "refs/perks/png1x/perk_I_FAILSAFE.png",
+   "png2x": "refs/perks/png2x/perk_I_FAILSAFE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_FUSEWIRE",
+   "id": "I_FUSEWIRE",
+   "game_id": "b_implant_fusewire",
+   "player_name": "FUSE WIRE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY).",
+   "picto": "a burning fuse with a spark",
+   "svg": "refs/perks/svg/perk_I_FUSEWIRE.svg",
+   "png1x": "refs/perks/png1x/perk_I_FUSEWIRE.png",
+   "png2x": "refs/perks/png2x/perk_I_FUSEWIRE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_GHOSTPTR",
+   "id": "I_GHOSTPTR",
+   "game_id": "b_implant_ghostptr",
+   "player_name": "GHOST POINTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
+   "picto": "a pointer arrow with a faint ghost copy behind it",
+   "svg": "refs/perks/svg/perk_I_GHOSTPTR.svg",
+   "png1x": "refs/perks/png1x/perk_I_GHOSTPTR.png",
+   "png2x": "refs/perks/png2x/perk_I_GHOSTPTR.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_GYROSTAB",
+   "id": "I_GYROSTAB",
+   "game_id": "b_implant_gyrostab",
+   "player_name": "GYRO STABILIZER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Gyro stabilizer: NUDGE draws 1 more payload (POINTER).",
+   "picto": "a gyroscope: rings round a hub",
+   "svg": "refs/perks/svg/perk_I_GYROSTAB.svg",
+   "png1x": "refs/perks/png1x/perk_I_GYROSTAB.png",
+   "png2x": "refs/perks/png2x/perk_I_GYROSTAB.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_HAIRTRIGGER",
+   "id": "I_HAIRTRIGGER",
+   "game_id": "b_implant_hairtrigger",
+   "player_name": "HAIR TRIGGER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE).",
+   "picto": "a pistol frame with a trigger guard and a hair-fine trigger",
+   "svg": "refs/perks/svg/perk_I_HAIRTRIGGER.svg",
+   "png1x": "refs/perks/png1x/perk_I_HAIRTRIGGER.png",
+   "png2x": "refs/perks/png2x/perk_I_HAIRTRIGGER.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_HEATSINK",
+   "id": "I_HEATSINK",
+   "game_id": "b_implant_heatsink",
+   "player_name": "HEATSINK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Every corp protocol hit and counterattack deals 1 less to your segments.",
+   "picto": "a finned heatsink on a base",
+   "svg": "refs/perks/svg/perk_I_HEATSINK.svg",
+   "png1x": "refs/perks/png1x/perk_I_HEATSINK.png",
+   "png2x": "refs/perks/png2x/perk_I_HEATSINK.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_HOLLOWPOINT",
+   "id": "I_HOLLOWPOINT",
+   "game_id": "b_implant_hollowpoint",
+   "player_name": "HOLLOW POINT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
+   "picto": "a bullet with a hollow nose",
+   "svg": "refs/perks/svg/perk_I_HOLLOWPOINT.svg",
+   "png1x": "refs/perks/png1x/perk_I_HOLLOWPOINT.png",
+   "png2x": "refs/perks/png2x/perk_I_HOLLOWPOINT.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_HOTSTREAK",
+   "id": "I_HOTSTREAK",
+   "game_id": "b_implant_hotstreak",
+   "player_name": "HOT STREAK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.",
+   "picto": "a big flame with a small flame inside",
+   "svg": "refs/perks/svg/perk_I_HOTSTREAK.svg",
+   "png1x": "refs/perks/png1x/perk_I_HOTSTREAK.png",
+   "png2x": "refs/perks/png2x/perk_I_HOTSTREAK.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_IRONHIDE",
+   "id": "I_IRONHIDE",
+   "game_id": "b_implant_ironhide",
+   "player_name": "IRON HIDE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK).",
+   "picto": "an iron anvil",
+   "svg": "refs/perks/svg/perk_I_IRONHIDE.svg",
+   "png1x": "refs/perks/png1x/perk_I_IRONHIDE.png",
+   "png2x": "refs/perks/png2x/perk_I_IRONHIDE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LEDGERCHIP",
+   "id": "I_LEDGERCHIP",
+   "game_id": "b_implant_ledgerchip",
+   "player_name": "LEDGER CHIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).",
+   "picto": "a ledger book with a coin",
+   "svg": "refs/perks/svg/perk_I_LEDGERCHIP.svg",
+   "png1x": "refs/perks/png1x/perk_I_LEDGERCHIP.png",
+   "png2x": "refs/perks/png2x/perk_I_LEDGERCHIP.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LENS",
+   "id": "I_LENS",
+   "game_id": "b_implant_lens",
+   "player_name": "EXPOSURE LENS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.",
+   "picto": "a magnifying lens with a crosshair",
+   "svg": "refs/perks/svg/perk_I_LENS.svg",
+   "png1x": "refs/perks/png1x/perk_I_LENS.png",
+   "png2x": "refs/perks/png2x/perk_I_LENS.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LIVEWIRE",
+   "id": "I_LIVEWIRE",
+   "game_id": "b_implant_livewire",
+   "player_name": "LIVE WIRE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Live wire: the first segment you take each turn fires once for you at once (only the first; its hits do not chain into another fire).",
+   "picto": "a live cable plugged in with a spark",
+   "svg": "refs/perks/svg/perk_I_LIVEWIRE.svg",
+   "png1x": "refs/perks/png1x/perk_I_LIVEWIRE.png",
+   "png2x": "refs/perks/png2x/perk_I_LIVEWIRE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LONGNUDGE",
+   "id": "I_LONGNUDGE",
+   "game_id": "b_implant_longnudge",
+   "player_name": "LONG NUDGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Long nudge: NUDGE shifts the corp spin by 2 instead of 1.",
+   "picto": "a long arrow with two notches",
+   "svg": "refs/perks/svg/perk_I_LONGNUDGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_LONGNUDGE.png",
+   "png2x": "refs/perks/png2x/perk_I_LONGNUDGE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_MARKSMAN",
+   "id": "I_MARKSMAN",
+   "game_id": "b_implant_marksman",
+   "player_name": "MARKSMAN CHIP",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Marksman chip: payload hits deal +1 on MARKED segments (MARK).",
+   "picto": "crosshair rings on a dot",
+   "svg": "refs/perks/svg/perk_I_MARKSMAN.svg",
+   "png1x": "refs/perks/png1x/perk_I_MARKSMAN.png",
+   "png2x": "refs/perks/png2x/perk_I_MARKSMAN.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_MOMCELL",
+   "id": "I_MOMCELL",
+   "game_id": "b_implant_momcell",
+   "player_name": "MOMENTUM CELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).",
+   "picto": "a circular arrow round a cell, still turning",
+   "svg": "refs/perks/svg/perk_I_MOMCELL.svg",
+   "png1x": "refs/perks/png1x/perk_I_MOMCELL.png",
+   "png2x": "refs/perks/png2x/perk_I_MOMCELL.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_NEURAL",
+   "id": "I_NEURAL",
+   "game_id": "b_implant_neural",
+   "player_name": "NEURAL CACHE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Neural cache: hand size +1. Build: DRAW.",
+   "picto": "five linked nodes",
+   "svg": "refs/perks/svg/perk_I_NEURAL.svg",
+   "png1x": "refs/perks/png1x/perk_I_NEURAL.png",
+   "png2x": "refs/perks/png2x/perk_I_NEURAL.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_OVERCHARGE",
+   "id": "I_OVERCHARGE",
+   "game_id": "b_implant_overcharge",
+   "player_name": "OVERCHARGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment.",
+   "picto": "a battery with a bolt, overflowing",
+   "svg": "refs/perks/svg/perk_I_OVERCHARGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_OVERCHARGE.png",
+   "png2x": "refs/perks/png2x/perk_I_OVERCHARGE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_OVERSEER",
+   "id": "I_OVERSEER",
+   "game_id": "b_implant_overseer",
+   "player_name": "OVERSEER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER).",
+   "picto": "a watching eye",
+   "svg": "refs/perks/svg/perk_I_OVERSEER.svg",
+   "png1x": "refs/perks/png1x/perk_I_OVERSEER.png",
+   "png2x": "refs/perks/png2x/perk_I_OVERSEER.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_OVERVOLT",
+   "id": "I_OVERVOLT",
+   "game_id": "b_implant_overvolt",
+   "player_name": "OVERVOLT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Overvolt: +1 energy every turn, but the counterattack is +1 in every fight (ENERGY).",
+   "picto": "a gauge with the needle in the red",
+   "svg": "refs/perks/svg/perk_I_OVERVOLT.svg",
+   "png1x": "refs/perks/png1x/perk_I_OVERVOLT.png",
+   "png2x": "refs/perks/png2x/perk_I_OVERVOLT.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PARALLAX",
+   "id": "I_PARALLAX",
+   "game_id": "b_implant_parallax",
+   "player_name": "PARALLAX",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER.",
+   "picto": "two offset rings that overlap on a dot",
+   "svg": "refs/perks/svg/perk_I_PARALLAX.svg",
+   "png1x": "refs/perks/png1x/perk_I_PARALLAX.png",
+   "png2x": "refs/perks/png2x/perk_I_PARALLAX.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PILOTLIGHT",
+   "id": "I_PILOTLIGHT",
+   "game_id": "b_implant_pilotlight",
+   "player_name": "PILOT LIGHT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once).",
+   "picto": "a small pilot flame on a nozzle",
+   "svg": "refs/perks/svg/perk_I_PILOTLIGHT.svg",
+   "png1x": "refs/perks/png1x/perk_I_PILOTLIGHT.png",
+   "png2x": "refs/perks/png2x/perk_I_PILOTLIGHT.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PLAGUE",
+   "id": "I_PLAGUE",
+   "game_id": "b_implant_plague",
+   "player_name": "PLAGUE VECTOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.",
+   "picto": "a spiked virus",
+   "svg": "refs/perks/svg/perk_I_PLAGUE.svg",
+   "png1x": "refs/perks/png1x/perk_I_PLAGUE.png",
+   "png2x": "refs/perks/png2x/perk_I_PLAGUE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_POWERCELL",
+   "id": "I_POWERCELL",
+   "game_id": "b_implant_powercell",
+   "player_name": "POWER CELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.",
+   "picto": "a power symbol",
+   "svg": "refs/perks/svg/perk_I_POWERCELL.svg",
+   "png1x": "refs/perks/png1x/perk_I_POWERCELL.png",
+   "png2x": "refs/perks/png2x/perk_I_POWERCELL.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PRIMED",
+   "id": "I_PRIMED",
+   "game_id": "b_implant_primed",
+   "player_name": "PRIMED",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Primed: the first payload you play each fight that takes a segment draws 2 payloads.",
+   "picto": "a grenade with its pin ring pulled",
+   "svg": "refs/perks/svg/perk_I_PRIMED.svg",
+   "png1x": "refs/perks/png1x/perk_I_PRIMED.png",
+   "png2x": "refs/perks/png2x/perk_I_PRIMED.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PYRE",
+   "id": "I_PYRE",
+   "game_id": "b_implant_pyre",
+   "player_name": "PYRE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).",
+   "picto": "a flame over crossed logs",
+   "svg": "refs/perks/svg/perk_I_PYRE.svg",
+   "png1x": "refs/perks/png1x/perk_I_PYRE.png",
+   "png2x": "refs/perks/png2x/perk_I_PYRE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_REGULATOR",
+   "id": "I_REGULATOR",
+   "game_id": "b_implant_regulator",
+   "player_name": "REGULATOR",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.",
+   "picto": "a valve wheel",
+   "svg": "refs/perks/svg/perk_I_REGULATOR.svg",
+   "png1x": "refs/perks/png1x/perk_I_REGULATOR.png",
+   "png2x": "refs/perks/png2x/perk_I_REGULATOR.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ROOTACCESS",
+   "id": "I_ROOTACCESS",
+   "game_id": "b_implant_rootaccess",
+   "player_name": "ROOT ACCESS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE.",
+   "picto": "a terminal window with a root prompt",
+   "svg": "refs/perks/svg/perk_I_ROOTACCESS.svg",
+   "png1x": "refs/perks/png1x/perk_I_ROOTACCESS.png",
+   "png2x": "refs/perks/png2x/perk_I_ROOTACCESS.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SHAPED",
+   "id": "I_SHAPED",
+   "game_id": "b_implant_shaped",
+   "player_name": "SHAPED CHARGES",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH.",
+   "picto": "a shaped charge cone firing a jet",
+   "svg": "refs/perks/svg/perk_I_SHAPED.svg",
+   "png1x": "refs/perks/png1x/perk_I_SHAPED.png",
+   "png2x": "refs/perks/png2x/perk_I_SHAPED.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SLEEPER",
+   "id": "I_SLEEPER",
+   "game_id": "b_implant_sleeper",
+   "player_name": "SLEEPER CELL",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Sleeper cell: start every fight also owning the segment opposite your beachhead.",
+   "picto": "a crescent moon with a Z",
+   "svg": "refs/perks/svg/perk_I_SLEEPER.svg",
+   "png1x": "refs/perks/png1x/perk_I_SLEEPER.png",
+   "png2x": "refs/perks/png2x/perk_I_SLEEPER.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SNARE",
+   "id": "I_SNARE",
+   "game_id": "b_implant_snare",
+   "player_name": "SNARE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE).",
+   "picto": "a rope snare loop with crossed tails",
+   "svg": "refs/perks/svg/perk_I_SNARE.svg",
+   "png1x": "refs/perks/png1x/perk_I_SNARE.png",
+   "png2x": "refs/perks/png2x/perk_I_SNARE.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_THORNCOAT",
+   "id": "I_THORNCOAT",
+   "game_id": "b_implant_thorncoat",
+   "player_name": "THORN COAT",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Thorn coat: each time a GUARD blocks a hit, THORNS 1 (at most 3 a fight).",
+   "picto": "a spiked thorn ball",
+   "svg": "refs/perks/svg/perk_I_THORNCOAT.svg",
+   "png1x": "refs/perks/png1x/perk_I_THORNCOAT.png",
+   "png2x": "refs/perks/png2x/perk_I_THORNCOAT.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_TRACKER",
+   "id": "I_TRACKER",
+   "game_id": "b_implant_tracker",
+   "player_name": "TRACKER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.",
+   "picto": "a map pin on a dark dot",
+   "svg": "refs/perks/svg/perk_I_TRACKER.svg",
+   "png1x": "refs/perks/png1x/perk_I_TRACKER.png",
+   "png2x": "refs/perks/png2x/perk_I_TRACKER.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_VIRALLOAD",
+   "id": "I_VIRALLOAD",
+   "game_id": "b_implant_viralload",
+   "player_name": "VIRAL LOAD",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
+   "picto": "a sample flask of dark liquid with bubbles",
+   "svg": "refs/perks/svg/perk_I_VIRALLOAD.svg",
+   "png1x": "refs/perks/png1x/perk_I_VIRALLOAD.png",
+   "png2x": "refs/perks/png2x/perk_I_VIRALLOAD.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ZERODAY",
+   "id": "I_ZERODAY",
+   "game_id": "b_implant_zeroday",
+   "player_name": "ZERO DAY",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Zero day: the first payload you play each turn costs 1 less.",
+   "picto": "a zero ring cut by a bolt",
+   "svg": "refs/perks/svg/perk_I_ZERODAY.svg",
+   "png1x": "refs/perks/png1x/perk_I_ZERODAY.png",
+   "png2x": "refs/perks/png2x/perk_I_ZERODAY.png",
+   "placeholder": true,
+   "nf42": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  }
+ ]
+}

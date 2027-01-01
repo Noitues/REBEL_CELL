@@ -1,0 +1,1797 @@
+[gd_resource type="Resource" script_class="BTagVocabData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_tag_vocab_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+tags_note = "TS-A (tag template drop A): the closed vocabulary of the tag schema. Source: docs/design/power_template/TAG_TEMPLATE.md and data/tag_template.json of branch claude/tag-template-9cb5a5 (template_sha), docs/design/v2/TAG_SCHEMA_PLAN.md. Enum values are UPPER_CASE strings; a value not listed here fails tag_check.js. `carries` = which fields each object type has on its rows (must = every row has it, optional = may be absent, deferred = in the template but not delivered in drop A). New fields are derived by tables in tags_derive.js (legacy_map lists them); old fields (kd, role, r, weapon type names, build, classes) are untouched."
+hooks_note = "TS-A: the hook vocabulary (template section 5). A row's effect is [trigger] [filter*] verb [scaler]; `modes` = the modes the word is defined in. A new word needs a ruling. TS-A2 (template v1.1): + verbs CLEAR PREVENT MOVE_CARD CAPTURE ADVANCE, triggers ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END (ON_HIT and ON_DETONATE in both modes); `counts` = the count ids PER_COUNT names beyond the page counts. Rows carry `hook` {trigger, filters[], verb, scaler} in these words (names without arguments)."
+template_sha = "d1e51e68c"
+template_v13 = "6670c4457 (v1.3 one vocabulary, branch claude/tag-template-9cb5a5, designer 2026-12-06): family words and ids follow data/tag_template.json of that commit; each renamed family carries `was`"
+families = {
+"AIM": {
+"netrun_face": "POINTER",
+"raid_face": ["REDIRECT"],
+"scaler": "moves / redirected units",
+"was": "STEER"
+},
+"BLAST": {
+"netrun_face": "SPLASH",
+"raid_face": ["BOMBARD"],
+"scaler": "units / segments hit"
+},
+"DELAY": {
+"netrun_face": "DELAY",
+"new_raid_values": ["TRAP"],
+"raid_face": ["TRAP"],
+"scaler": "charges / armed traps",
+"was": "FUSE"
+},
+"DRAIN": {
+"empty": true,
+"netrun_face": "DRAIN",
+"new_in": "v1.3 (four-wedge family, FIXER)",
+"raid_face": [],
+"scaler": "health drained / paid"
+},
+"DRAW": {
+"netrun_face": "DRAW",
+"pool": true,
+"raid_face": ["SUPPORT"],
+"scaler": "cards drawn / reach granted",
+"was": "INTEL"
+},
+"ENERGY": {
+"netrun_face": "ENERGY",
+"pool": true,
+"raid_face": ["ECON"],
+"scaler": "energy / credits",
+"was": "FLOW"
+},
+"FOLLOW-UP": {
+"netrun_face": "CHAIN",
+"raid_face": ["ON_KILL_CHAIN"],
+"scaler": "takes / kills this turn or round",
+"was": "MOMENTUM"
+},
+"HAYWIRE": {
+"empty": true,
+"netrun_face": "HAYWIRE",
+"new_in": "v1.3 (four-wedge family, HACKER)",
+"raid_face": [],
+"scaler": "haywire actions / corp-on-corp damage"
+},
+"HOT": {
+"netrun_face": "FIRE",
+"new_raid_values": ["RATE"],
+"raid_face": ["RATE"],
+"scaler": "fires / shots",
+"was": "SURGE"
+},
+"JAM": {
+"netrun_face": "DISABLE",
+"raid_face": ["SLOW"],
+"scaler": "jam stacks / held units"
+},
+"MARK": {
+"netrun_face": "MARK",
+"raid_face": ["SNIPE"],
+"scaler": "marks / priority targets",
+"was": "HUNT"
+},
+"REFLECT": {
+"netrun_face": "BLOCK",
+"raid_face": ["BLOCK", "MEND"],
+"scaler": "guard / barricade hp",
+"was": "GUARD"
+},
+"REWIRE": {
+"netrun_face": "POWER",
+"raid_face": ["KIT"],
+"scaler": "powers in play / stars / slots",
+"was": "RIG"
+},
+"VIRUS": {
+"netrun_face": "VIRUS",
+"new_raid_values": ["BURN"],
+"raid_face": ["SHRED"],
+"scaler": "virus / burn stacks, EXPOSED",
+"was": "CORRODE"
+},
+"_colorless": {
+"note": "plain damage, no family (like StS colorless cards): objects with family []",
+"raid_face": ["DAMAGE"]
+}
+}
+axes = {
+"applies": ["JAMMED", "SLOWED", "FROZEN", "HELD", "BURNING", "CORRUPTED", "EXPOSED", "MARKED", "PULLED", "KNOCKED", "DISRUPTED", "STUNNED", "REVEALED", "HURT", "LOW_HP", "INFECTED", "CORRODE", "WEAKENED", "STUN", "SEALED", "CHARGED", "GUARDED", "EMPOWERED", "HASTED", "DRAINED", "RESISTANT"],
+"applies_to": ["NETRUN", "RAID", "ASSIST"],
+"campaign_tag": ["CREW", "INFO", "WAR"],
+"card_kind": ["ATTACK", "POWER", "POS"],
+"card_target": ["NONE", "CORP", "CORPV", "OURS", "ADJ", "DIR"],
+"class": ["FIXER", "GUNNER", "HACKER", "SAPPER", "NEUTRAL"],
+"damage_tags": ["PIERCE", "AP", "EXPLOSIVE", "LINE", "CHAIN", "SPLIT", "INDIRECT", "DELAYED", "TRAP", "DISRUPT", "KNOCKBACK", "DOT", "SILENT"],
+"damage_type": ["KINETIC", "ENERGY", "BURN", "CRYO", "SONIC", "VIRUS"],
+"delivery": ["DIRECT", "PLACED", "AURA"],
+"enemy_behavior": {
+"approach": ["DIRECT", "STEALTH"],
+"entry": ["FRONT", "FLANK"],
+"focus": ["OBJECTIVE", "OPERATIVES", "DEVICES"],
+"group": ["SOLO", "SWARM"],
+"layer": ["GROUND", "FLYING"],
+"reach": ["MELEE", "RANGED"],
+"speed": ["NORMAL", "FAST", "SLOW"]
+},
+"enemy_body": ["INFANTRY", "VEHICLE", "ROBOT", "BOSS"],
+"enters": ["DRAW", "DISCARD", "HAND", "EXHAUST"],
+"family": ["REFLECT", "JAM", "VIRUS", "BLAST", "MARK", "DELAY", "AIM", "ENERGY", "DRAW", "HOT", "FOLLOW-UP", "REWIRE", "HAYWIRE", "DRAIN"],
+"fire_pattern": ["AUTO", "HEAVY", "RAMP", "ALPHA", "BUILD", "TECH"],
+"holder": ["YOU", "YOURS", "CORP", "UNIT", "THEIRS"],
+"keywords": ["EXHAUST", "INNATE", "RETAIN", "ONE_PER_CELL", "JUNK", "UNPLAYABLE", "AREA"],
+"lifetime": ["DECK", "FIGHT", "TURN"],
+"mode": ["NETRUN", "RAID", "CAMPAIGN"],
+"object_type": ["CARD", "UNIQUE", "IMPLANT", "TALENT", "WEAPON", "WEAPON_RIDER", "MOD", "DEVICE", "TRAIT", "TRAIT_SYNERGY", "CHAIN_SEAM", "RAID_RELIC", "SITE_ASSET", "CELL_DOCTRINE", "CLASS", "ASSIST"],
+"origin": ["REWARD", "STARTER", "CREATED", "CORP"],
+"position": ["CROSSING", "ALONE", "LINKED", "DUG_IN", "NO_GO", "FRONT"],
+"range_band": ["NEAR", "MID", "FAR"],
+"rarity5": ["STARTER", "COMMON", "UNCOMMON", "RARE", "EPIC", "UNIQUE"],
+"run_event": ["REWARD", "SHOP", "REST", "NETRUN_START", "NETRUN_END", "RAID_START", "RAID_END", "SITE_CLAIMED", "SITE_LOST", "LEVEL_UP", "MERGE"],
+"scope": ["NETRUN", "RAID", "CAMPAIGN", "BOTH"],
+"segment_type": ["CACHE", "CORE", "FIREWALL", "ICE", "NODE", "RELAY", "SPAWNER", "TURRET"],
+"state_id": ["JAMMED", "SLOWED", "FROZEN", "HELD", "BURNING", "CORRUPTED", "EXPOSED", "MARKED", "PULLED", "KNOCKED", "DISRUPTED", "STUNNED", "REVEALED", "HURT", "LOW_HP", "INFECTED", "CORRODE", "WEAKENED", "STUN", "SEALED", "CHARGED", "GUARDED", "EMPOWERED", "HASTED", "DRAINED", "RESISTANT"],
+"strong_vs": ["INFANTRY", "VEHICLE", "ROBOT", "BOSS", "NORMAL", "FAST", "SLOW", "GROUND", "FLYING", "MELEE", "RANGED", "DIRECT", "STEALTH", "FRONT", "FLANK", "OBJECTIVE", "OPERATIVES", "DEVICES", "SOLO", "SWARM", "ARMOR", "SHIELD"],
+"tier": ["SIGNATURE", "MAJOR", "MINOR", "SEAM"],
+"zone": ["HAND", "DRAW", "DISCARD", "EXHAUST"]
+}
+damage_types = {
+"BURN": {
+"feeds_family": ["VIRUS"],
+"is": "thermite, flame",
+"netrun_face": "fire tick",
+"state": "BURNING",
+"strong_vs": ["INFANTRY"],
+"weak_vs": ["ROBOT"]
+},
+"CRYO": {
+"feeds_family": ["JAM"],
+"is": "freeze rounds, coolant",
+"netrun_face": "stun / delay a protocol",
+"state": "SLOWED",
+"strong_vs": ["FAST"],
+"weak_vs": ["VEHICLE"]
+},
+"ENERGY": {
+"feeds_family": ["MARK", "HOT"],
+"is": "lasers, plasma, arcs",
+"netrun_face": "turret / node fire",
+"state": "EXPOSED",
+"strong_vs": ["ARMOR"],
+"weak_vs": ["SHIELD"]
+},
+"KINETIC": {
+"feeds_family": null,
+"is": "bullets, blades, slugs",
+"netrun_face": "a payload hit",
+"state": null,
+"strong_vs": ["INFANTRY"],
+"weak_vs": ["ARMOR"]
+},
+"SONIC": {
+"feeds_family": ["JAM", "BLAST"],
+"is": "resonators, shock",
+"netrun_face": "disable",
+"state": "STUNNED",
+"strong_vs": ["SHIELD", "RANGED", "SWARM"],
+"weak_vs": ["ARMOR"]
+},
+"VIRUS": {
+"feeds_family": ["VIRUS"],
+"is": "code, nanites, EMP-borne malware",
+"netrun_face": "virus",
+"state": "CORRUPTED",
+"strong_vs": ["ROBOT", "VEHICLE"],
+"weak_vs": ["INFANTRY"]
+}
+}
+damage_tag_text = {
+"AP": "ignores ARMOR",
+"CHAIN": "jumps to the next nearest unit",
+"DELAYED": "lands N ticks later",
+"DISRUPT": "stops a ROBOT / VEHICLE / device for a tick; breaks shield",
+"DOT": "the damage repeats each tick",
+"EXPLOSIVE": "area on impact",
+"INDIRECT": "arcs over walls and blockers",
+"KNOCKBACK": "pushes the unit back N cells",
+"LINE": "continues down the lane through every unit",
+"PIERCE": "passes through SHIELD",
+"SILENT": "no noise, no reveal",
+"SPLIT": "divides its shots across fast or flying targets",
+"TRAP": "fires on contact"
+}
+carries = {
+"ASSIST": {
+"deferred": [],
+"must": ["id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock"],
+"note": "no rows until gap drop C7",
+"optional": [],
+"scope": ["BOTH"]
+},
+"CARD": {
+"deferred": ["applies (segment_state)", "damage_tags (target)", "cost"],
+"must": ["object_type", "scope", "rarity5", "class", "family", "card_kind", "keywords", "card_target", "lifetime", "origin", "enters"],
+"note": "junk rows are cards with keyword JUNK, origin CORP, lifetime FIGHT; rarity5 COMMON (never offered)",
+"optional": ["created_by"],
+"scope": ["NETRUN"]
+},
+"CELL_DOCTRINE": {
+"deferred": [],
+"must": ["object_type", "scope", "family", "campaign_tag"],
+"note": "scope is the doctrine's effect and family []",
+"optional": [],
+"scope": ["NETRUN", "RAID", "CAMPAIGN", "BOTH"]
+},
+"CHAIN_SEAM": {
+"deferred": ["reads: two role groups (`need`)"],
+"must": ["object_type", "scope"],
+"optional": [],
+"scope": ["RAID"]
+},
+"CLASS": {
+"deferred": [],
+"must": ["object_type", "scope", "class", "family", "fire_pattern"],
+"note": "family = the families of the class's two raid roles (FIXER: BLOCK and MEND are both REFLECT: one family)",
+"optional": [],
+"scope": ["BOTH"]
+},
+"DEVICE": {
+"deferred": [],
+"must": ["object_type", "scope", "rarity5", "class", "family", "delivery", "damage_type", "strong_vs", "applies"],
+"note": "damage_type null = deals no damage; family 1-2 (LURE has two roles)",
+"optional": [],
+"scope": ["RAID"]
+},
+"IMPLANT": {
+"deferred": ["class (reads)"],
+"must": ["object_type", "scope", "rarity5", "family", "applies_to"],
+"note": "applies_to today always [NETRUN]",
+"optional": [],
+"scope": ["NETRUN", "BOTH"]
+},
+"MOD": {
+"deferred": ["damage_type (convert)", "range_band"],
+"must": ["object_type", "scope", "rarity5", "family", "damage_tags", "strong_vs", "applies"],
+"optional": [],
+"scope": ["RAID"]
+},
+"RAID_RELIC": {
+"deferred": ["rarity5 (no relic rarity exists today)"],
+"must": ["object_type", "scope", "family"],
+"optional": [],
+"scope": ["RAID"]
+},
+"SITE_ASSET": {
+"deferred": [],
+"must": ["object_type", "scope", "family", "delivery"],
+"optional": [],
+"scope": ["RAID"]
+},
+"TALENT": {
+"deferred": [],
+"must": ["object_type", "scope", "grower_tier", "class", "family"],
+"note": "ruling B wants BOTH; today only talents whose text names a Netrun face are BOTH, the rest RAID (the gap C2 closes); class NEUTRAL unless a SIGNATURE",
+"optional": [],
+"scope": ["BOTH", "RAID"]
+},
+"TRAIT": {
+"deferred": [],
+"must": ["object_type", "scope", "class", "family"],
+"optional": [],
+"scope": ["RAID"]
+},
+"TRAIT_SYNERGY": {
+"deferred": ["reads: weapon type (`g`) and trait (`t`)"],
+"must": ["object_type", "scope"],
+"optional": [],
+"scope": ["RAID"]
+},
+"UNIQUE": {
+"deferred": [],
+"must": ["object_type", "scope", "rarity5", "class", "family", "card_kind", "keywords", "card_target", "lifetime", "origin", "enters"],
+"note": "rarity5 UNIQUE; carries the card axes (a unique is a card): a deviation from the template matrix",
+"optional": [],
+"scope": ["NETRUN"]
+},
+"WEAPON": {
+"deferred": [],
+"must": ["object_type", "scope", "rarity5", "class", "family", "fire_pattern", "damage_type", "damage_tags", "delivery", "range_band", "strong_vs", "applies"],
+"optional": [],
+"scope": ["RAID"]
+},
+"WEAPON_RIDER": {
+"deferred": ["star", "family"],
+"must": [],
+"note": "star 3 / 4 riders are fields of the weapon rows (star3_rider / star4_rider), not rows",
+"optional": [],
+"scope": ["RAID"]
+}
+}
+bounds = {
+"ASSIST": {
+"bound": "one use per fight; one card-sized burst (50-100 % of the starter attack, or one rule for one turn / round)",
+"identity": "a benched operative's one-time help in a fight (netrun or raid), like an StS potion; restocked by paying at a shop"
+},
+"CARD": {
+"bound": "50-100 % of the starter attack; a rare may pay for a setup, <= 150 %",
+"identity": "one family action for energy; the deck is the build"
+},
+"CELL_DOCTRINE": {
+"bound": "10-25 % on one number, or one rule",
+"identity": "a cell-wide rule on a family or campaign tag, both modes, placed once"
+},
+"CHAIN_SEAM": {
+"bound": "+1 per seam, <= 3 (today)",
+"identity": "two families on one operative's wheel"
+},
+"CLASS": {
+"bound": "-",
+"identity": "starting pool, 2 families, weapon affinity"
+},
+"DEVICE": {
+"bound": "one job, one target kind or state",
+"identity": "placed effect on the path (trap, wall, aura, redirect)"
+},
+"IMPLANT": {
+"bound": "6-10 per operative lifetime, 1-3 per netrun, the most expensive shop item (designer T4)",
+"identity": "one trigger or one rule on a family; NETRUN, or BOTH with a raid half on the same family"
+},
+"MOD": {
+"bound": "<= 50 % of the weapon",
+"identity": "converts or extends a weapon (kind, shape, reach, vs a target kind)"
+},
+"RAID_RELIC": {
+"bound": "one rule",
+"identity": "site- or raid-level rule"
+},
+"SITE_ASSET": {
+"bound": "one rule",
+"identity": "site- or raid-level rule"
+},
+"TALENT": {
+"bound": "active 50-100 %, bench 5-10 % (designer K5); signature = class core (T3: 2-3 per class)",
+"identity": "an operative's growth on its family; works in both modes"
+},
+"TRAIT": {
+"bound": "25-50 % in its condition",
+"identity": "an operative's fixed personality: position / family / weapon type"
+},
+"TRAIT_SYNERGY": {
+"bound": "x2 class, condition-gated",
+"identity": "trait x weapon type payoff"
+},
+"UNIQUE": {
+"bound": "one rule change; at most 1 per campaign today",
+"identity": "the capstone rule of one family, with a cost (junk)"
+},
+"WEAPON": {
+"bound": "50-150 % of the median shooter by cost; star step 50-100 %",
+"identity": "the raid damage source: type x kind x shape x delivery, strong vs 1-2 target kinds"
+},
+"WEAPON_RIDER": {
+"bound": "one rule per star",
+"identity": "one rule unlocked by merging (star 3 / 4)"
+}
+}
+hook_ref = "hooks.json holds the hook vocabulary (triggers, filters, scalers, verbs); every row with ops carries `hook` {trigger, filters, verb, scaler} in those words"
+legacy_map = {
+"answer_by": {
+"ARMOR": {
+"damage_tag": ["AP"],
+"damage_type": ["ENERGY"]
+},
+"FAST": {
+"damage_tag": [],
+"damage_type": ["CRYO"]
+},
+"FLYING": {
+"damage_tag": ["EXPLOSIVE", "SPLIT"],
+"damage_type": []
+},
+"INFANTRY": {
+"damage_tag": [],
+"damage_type": ["KINETIC", "BURN"]
+},
+"RANGED": {
+"damage_tag": [],
+"damage_type": ["SONIC"]
+},
+"ROBOT": {
+"damage_tag": ["DISRUPT"],
+"damage_type": ["VIRUS"]
+},
+"SHIELD": {
+"damage_tag": ["PIERCE", "DISRUPT"],
+"damage_type": ["SONIC"]
+},
+"SWARM": {
+"damage_tag": ["EXPLOSIVE", "CHAIN"],
+"damage_type": ["SONIC"]
+},
+"VEHICLE": {
+"damage_tag": ["DISRUPT"],
+"damage_type": ["VIRUS"]
+}
+},
+"card_family": "family = families of the card's builds (the 12 fight tags) plus the family of a family-named kind (EXPLOIT kind CHAIN, SYSCALL kind DRAW add a second family); uniques: the family of the unique's build; class builds (CLASS) have no family",
+"card_kind": "kind ATTACK / POWER / POS stay; the ten family-named kinds (DELAY DRAW SPLASH BLOCK FIRE MARK VIRUS DISABLE ENERGY CHAIN) fold into `family` and the card_kind is ATTACK (the page default: `kd` absent)",
+"cell_doctrine_scope_by_effect": {
+"active_cap": "CAMPAIGN",
+"bench_cap": "CAMPAIGN",
+"bench_xp_pct": "CAMPAIGN",
+"first_fight_wedge": "NETRUN",
+"first_netrun_no_heat": "CAMPAIGN",
+"hq_action_discount": "CAMPAIGN",
+"launch_from_taken": "CAMPAIGN",
+"raid_lever": "RAID",
+"reward_cards": "CAMPAIGN",
+"root_repair_half": "CAMPAIGN",
+"route_preview": "CAMPAIGN",
+"scorch": "CAMPAIGN",
+"start_reward": "CAMPAIGN",
+"station_free": "CAMPAIGN",
+"wave_preview": "CAMPAIGN"
+},
+"class_rule": "exactly one class gate -> that class; no gate or several -> NEUTRAL (the old arrays `classes` / `starter_bias_classes` / `signature_for_classes` keep the list)",
+"cond_filter": {
+"always": null,
+"card_archetype": "IF_FAMILY",
+"card_cost_ge": "IF_COUNT",
+"card_has_tag": "IF_FAMILY",
+"card_is": "IF_FAMILY",
+"card_is_answer": null,
+"card_is_not": "IF_FAMILY",
+"card_kind_is": "IF_FAMILY",
+"card_targets_corp": null,
+"card_took": "IF_COUNT",
+"chain_active": "IF_COUNT",
+"charge_left_gt1": "IF_CHARGED",
+"energy_zero": "IF_COUNT",
+"exists": null,
+"first_in_fight": "IF_COUNT",
+"first_in_turn": "IF_COUNT",
+"flag_unset": null,
+"hand_has_card": "IF_COUNT",
+"has_charges": "IF_CHARGED",
+"has_junk": "IF_COUNT",
+"never": null,
+"never_nested": null,
+"nth_in_fight": "IF_COUNT",
+"nth_in_turn": "IF_COUNT",
+"nth_take_fight": "IF_COUNT",
+"nth_take_turn": "IF_COUNT",
+"phase_is": "IF_SCOPE",
+"played_kind": "IF_FAMILY",
+"played_turn_ge": "IF_COUNT",
+"power_absent": "IF_COUNT",
+"prev_gt0": "IF_COUNT",
+"ptr_lands_ours": null,
+"r_alone": "IF_POSITION",
+"r_has": "IF_FIRE_PATTERN",
+"r_home": "IF_POSITION",
+"r_near_x": "IF_RANGE",
+"r_solo_weapon": "IF_COUNT",
+"r_tag": "IF_FAMILY",
+"r_unit_state": "IF_TARGET_STATE",
+"runner_debuffed_or_our_virus": "IF_TARGET_STATE",
+"runner_has_status": "IF_TARGET_STATE",
+"seg_adj_ours": "IF_POSITION",
+"seg_armed_type_free": null,
+"seg_both_nb_ours": "IF_POSITION",
+"seg_fired_twice": "IF_COUNT",
+"seg_fresh_free": null,
+"seg_guarded": "IF_TARGET_STATE",
+"seg_has_status": "IF_TARGET_STATE",
+"seg_hp_le": "IF_LOW",
+"seg_infected": "IF_TARGET_STATE",
+"seg_infected_or_marked": "IF_TARGET_STATE",
+"seg_landing": null,
+"seg_marked": "IF_TARGET_STATE",
+"seg_next_to_gun": "IF_POSITION",
+"seg_no_charge": "IF_CHARGED",
+"seg_no_cm": null,
+"seg_not_lockon": null,
+"seg_not_psealed": null,
+"seg_not_scrambled": null,
+"seg_opposite_corp": "IF_POSITION",
+"seg_overkill": "IF_LOW",
+"seg_owner_corp": null,
+"seg_owner_us": null,
+"seg_ptr_fresh_free": null,
+"seg_rebootable": null,
+"seg_spill_ok": null,
+"seg_stack_sum_gt0": "IF_TARGET_STATE",
+"seg_status_le": "IF_LOW",
+"seg_stun_free": "IF_TARGET_STATE",
+"seg_taken_now": "IF_TARGET_STATE",
+"seg_type_in": "IF_SEGMENT_TYPE",
+"seg_unguarded": "IF_TARGET_STATE",
+"seg_unmarked": "IF_TARGET_STATE",
+"seg_virus_ge": "IF_TARGET_STATE",
+"seg_wall_bound_free": null,
+"src_is": "IF_DAMAGE_TYPE",
+"step_has_wall": null,
+"taken_gt0": "IF_COUNT",
+"turn_mod": "IF_COUNT",
+"wheel_enrage_or_adapt": "IF_TARGET_STATE",
+"wheel_has_status": "IF_TARGET_STATE"
+},
+"count_scaler": {
+"cards_played_turn": "PER_COUNT",
+"disabled_n": "PER_COUNT",
+"discard_size": "PER_COUNT",
+"drawn_this_turn": "PER_COUNT",
+"energy_left": "PER_COUNT",
+"energy_unspent": "PER_COUNT",
+"guns_owned": "PER_COUNT",
+"hand_room": "PER_COUNT",
+"hand_size": "PER_COUNT",
+"hit_dmg": "EQUAL_TO",
+"marks_held": "PER_COUNT",
+"marks_held_corp": "PER_COUNT",
+"other_powers": "PER_COUNT",
+"overkill": "EQUAL_TO",
+"owned": "PER_COUNT",
+"owned_minus_1": "PER_COUNT",
+"owned_spawner_cache": "PER_COUNT",
+"powers_in_play": "PER_COUNT",
+"prev": "EQUAL_TO",
+"ptrs_near_target": "PER_COUNT",
+"r_auto_ops_near": "PER_COUNT",
+"r_star_above_1": "PER_STAR",
+"seg_corrode": "PER_STACK",
+"seg_exposed": "PER_STACK",
+"seg_stack_sum": "PER_STACK",
+"seg_virus": "PER_STACK",
+"status_stacks": "PER_STACK",
+"taken_this_turn": "PER_COUNT",
+"takes_in_fight": "PER_COUNT",
+"takes_in_turn": "PER_COUNT",
+"target_hp": "EQUAL_TO",
+"virus_on_seg": "PER_STACK",
+"x": "X_COST"
+},
+"device_applies": {
+"BARRICADE": ["HELD"],
+"GATE": ["PULLED"],
+"LURE": ["PULLED"],
+"SHOCK": ["STUNNED"],
+"TAR": ["SLOWED"]
+},
+"device_damage_type": {
+"MINE": "KINETIC",
+"SENTRY": "KINETIC",
+"SHOCK": "ENERGY"
+},
+"device_delivery": {
+"BEACON": "AURA",
+"MAST": "AURA"
+},
+"device_delivery_default": "PLACED",
+"family_v12_to_v13": {
+"CORRODE": "VIRUS",
+"FLOW": "ENERGY",
+"FUSE": "DELAY",
+"GUARD": "REFLECT",
+"HUNT": "MARK",
+"INTEL": "DRAW",
+"MOMENTUM": "FOLLOW-UP",
+"RIG": "REWIRE",
+"STEER": "AIM",
+"SURGE": "HOT"
+},
+"family_v13_notes": "TAGV13 (designer 2026-12-06, one vocabulary, template v1.3 @ 6670c4457): the family word of old goldens, saves and notes maps through family_v12_to_v13; ENERGY and DRAW are pools (families[X].pool), HAYWIRE and DRAIN are empty (families[X].empty). Card, status and wedge NAMES (GUARD, SURGE, MOMENTUM, CORRODE, SHORT FUSE ...) are not family words and did not change.",
+"field_to_applies": {
+"jam": "JAMMED",
+"jam_dmg": "JAMMED",
+"knock": "KNOCKED",
+"shred": "EXPOSED",
+"slick": "SLOWED"
+},
+"field_to_strong_vs": {
+"skeet_dmg": ["FAST", "FLYING"],
+"tank_dmg": ["ARMOR"],
+"vs_held_dmg": [],
+"vs_hurt_dmg": [],
+"vs_jam_dmg": []
+},
+"fight_tag_to_family": {
+"BLOCK": "REFLECT",
+"CHAIN": "FOLLOW-UP",
+"DELAY": "DELAY",
+"DISABLE": "JAM",
+"DRAW": "DRAW",
+"ENERGY": "ENERGY",
+"FIRE": "HOT",
+"MARK": "MARK",
+"POINTER": "AIM",
+"POWER": "REWIRE",
+"SPLASH": "BLAST",
+"VIRUS": "VIRUS"
+},
+"hook_trigger": {
+"area_hit": "ON_HIT",
+"assist.used": "ON_ASSIST_USED",
+"card_played": "ON_PLAY",
+"charge.detonate": "ON_DETONATE",
+"charge.set": "ON_CHARGE_SET",
+"draw_card": "ON_DRAW",
+"draw_junk": "ON_DRAW",
+"end.after_ticks": "ON_TURN_END",
+"end.clean": "ON_TURN_END",
+"end.draw": "ON_TURN_END",
+"end.energy_left": "ON_TURN_END",
+"end.hand": "ON_TURN_END",
+"end.health": "ON_TURN_END",
+"end.marks": "ON_TURN_END",
+"end.pre": "ON_TURN_END",
+"end.pre_charges": "ON_TURN_END",
+"end.status": "ON_STATE_EXPIRES",
+"end.ticks": "ON_TURN_END",
+"fight.start": "ON_FIGHT_START",
+"fire.ours": "ON_FIRE",
+"give_status": "ON_APPLY",
+"guard_block": "ON_BLOCKED",
+"hit.after": "ON_HIT",
+"hit.overkill": "ON_TAKE",
+"hit.protocol_on_ours": "ON_DAMAGE_TAKEN",
+"hit.taken": "ON_DAMAGE_TAKEN",
+"lose_seg": "ON_LOSE",
+"play.after": "ON_PLAY",
+"play.before": "ON_PLAY",
+"pointer.lands_corp": "ON_POINTER_LANDS",
+"pointer.lands_ours": "ON_POINTER_LANDS",
+"power_played": "ON_PLAY",
+"proto.run": "ON_ENEMY_ACTS",
+"r.aftermath": "ON_RAID_END",
+"r.hit": "ON_HIT",
+"r.kill": "ON_KILL",
+"r.move": "ON_UNIT_ENTERS",
+"r.round_end": "ON_ROUND_END",
+"r.round_start": "ON_ROUND_START",
+"r.shot": "ON_SHOT",
+"r.tick_end": "ON_TICK",
+"r.tick_start": "ON_TICK",
+"r.wall_break": "ON_SMASH",
+"r.wall_press": "ON_BLOCKED",
+"reward.skip": "ON_REWARD",
+"take": "ON_TAKE",
+"take_first_turn": "ON_FIRST",
+"take_virus": "ON_TAKE",
+"turn.energy": "ON_TURN_END",
+"turn.start": "ON_TURN_START"
+},
+"op_args": {
+"cancel": "PREVENT(damage | state)",
+"charges_advance": "ADVANCE(CHARGED, -n)",
+"clear_debuffs": "CLEAR(debuffs)",
+"clear_virus": "CLEAR(VIRUS)",
+"defuse": "CLEAR(CHARGED)",
+"fight_flag": "MODIFY_RULE lifetime FIGHT",
+"health_mod": "MODIFY_RULE",
+"immune": "PREVENT(state)",
+"junk_exhaust": "MOVE_CARD(junk, HAND, EXHAUST)",
+"play_lock": "PREVENT(play)",
+"power": "MODIFY_RULE lifetime FIGHT",
+"purge_marks": "CLEAR(MARKED)",
+"r_wave": "CONVERT(unit A -> unit B)",
+"r_wave_append": "CREATE(unit)",
+"retake": "CAPTURE(segment, CORP)",
+"scrub": "CLEAR(state)",
+"shuffle_discard": "MOVE_CARD(all, DISCARD, DRAW)",
+"spend_hp": "GAIN(HP, -n) tag COST",
+"stack_mul": "APPLY(state, PER_STACK x MULTIPLY)",
+"take": "CAPTURE(segment, YOU)",
+"turn_flag": "MODIFY_RULE lifetime TURN",
+"unmark": "CLEAR(MARKED)",
+"wheel_status_reset": "CLEAR(state, CORP)"
+},
+"op_lifetime": {
+"fight_flag": "FIGHT",
+"power": "FIGHT",
+"turn_flag": "TURN"
+},
+"op_no_word": {},
+"op_tag": {
+"spend_hp": "COST"
+},
+"op_verb": {
+"aim": "MOVE",
+"aim_land": "MOVE",
+"barrier": "BLOCK",
+"branch": "MODIFY_RULE",
+"cancel": "PREVENT",
+"charge": "APPLY",
+"charges_advance": "ADVANCE",
+"charges_detonate": "DAMAGE",
+"clear_debuffs": "CLEAR",
+"clear_virus": "CLEAR",
+"cost_mod": "MODIFY_RULE",
+"damage_mod": "MODIFY_RULE",
+"defuse": "CLEAR",
+"disarm_type": "APPLY",
+"draw": "DRAW",
+"draw_to": "DRAW",
+"draw_until_kind": "DRAW",
+"energy": "GAIN",
+"fight_flag": "MODIFY_RULE",
+"fire": "REPEAT",
+"guard": "BLOCK",
+"heal": "BLOCK",
+"health_mod": "MODIFY_RULE",
+"hit": "DAMAGE",
+"immune": "PREVENT",
+"junk_exhaust": "MOVE_CARD",
+"junk_in": "CREATE",
+"lockon": "APPLY",
+"mark": "APPLY",
+"mark_spread": "SPREAD",
+"named": "MODIFY_RULE",
+"nudge": "MOVE",
+"play_lock": "PREVENT",
+"power": "CREATE",
+"purge_marks": "CLEAR",
+"r_act": "MODIFY_RULE",
+"r_aura": "MODIFY_RULE",
+"r_wave": "CONVERT",
+"r_wave_append": "CREATE",
+"replay_card": "REPEAT",
+"retake": "CAPTURE",
+"rule_mod": "MODIFY_RULE",
+"runner_heal": "GAIN",
+"scramble": "APPLY",
+"scrub": "CLEAR",
+"seal_corp": "PLACE",
+"seal_own": "PLACE",
+"shuffle_discard": "MOVE_CARD",
+"spend_hp": "GAIN",
+"stack_mul": "APPLY",
+"start_mod": "MODIFY_RULE",
+"start_status": "APPLY",
+"status": "APPLY",
+"status_extend": "MODIFY_RULE",
+"status_set": "APPLY",
+"take": "CAPTURE",
+"trigger": "MODIFY_RULE",
+"turn_flag": "MODIFY_RULE",
+"unmark": "CLEAR",
+"virus": "APPLY",
+"virus_purge_hit": "DAMAGE",
+"virus_spread": "SPREAD",
+"wall_corp": "PLACE",
+"wall_own": "PLACE",
+"wheel_status_reset": "CLEAR"
+},
+"raid_role_to_family": {
+"BLOCK": "REFLECT",
+"BOMBARD": "BLAST",
+"DAMAGE": "COLORLESS",
+"ECON": "ENERGY",
+"KIT": "REWIRE",
+"MEND": "REFLECT",
+"RATE": "HOT",
+"REDIRECT": "AIM",
+"SHRED": "VIRUS",
+"SLOW": "JAM",
+"SNIPE": "MARK",
+"SUPPORT": "DRAW",
+"TRAP": "DELAY"
+},
+"range_band_rule": {
+"FAR": [5, 99],
+"MID": [3, 4],
+"NEAR": [0, 2]
+},
+"rar_index_to_rarity5": {
+"1": "COMMON",
+"2": "UNCOMMON",
+"3": "RARE"
+},
+"rarity_to_rarity5": {
+"common": "COMMON",
+"junk": "COMMON",
+"rare": "RARE",
+"start": "STARTER",
+"uncommon": "UNCOMMON",
+"unique": "UNIQUE"
+},
+"relic_family": {
+"armorer": "REWIRE",
+"claymore": "DELAY",
+"fence": "ENERGY",
+"longrifle": "MARK",
+"quarter": "REWIRE"
+},
+"site_asset_delivery": {
+"CACHE": "PLACED",
+"FIREWALL": "PLACED",
+"NODE": "AURA",
+"RELAY": "AURA",
+"SPAWNER": "PLACED",
+"TURRET": "PLACED"
+},
+"site_asset_family": {
+"CACHE": "ENERGY",
+"FIREWALL": "REFLECT",
+"NODE": "DRAW",
+"RELAY": "DRAW",
+"SPAWNER": "MARK",
+"TURRET": "HOT"
+},
+"state_to_family": {
+"BRITTLE": "JAM",
+"BURNING": "VIRUS",
+"CHARGED": "DELAY",
+"CORRODE": "VIRUS",
+"CORRUPTED": "VIRUS",
+"DRAINED": "ENERGY",
+"EMPOWERED": "HOT",
+"EXPOSED": "VIRUS",
+"FOCUS": "HOT",
+"FROZEN": "JAM",
+"GUARDED": "REFLECT",
+"HASTED": "FOLLOW-UP",
+"HELD": "JAM",
+"INFECTED": "VIRUS",
+"JAMMED": "JAM",
+"KNOCKED": "AIM",
+"MARKED": "MARK",
+"PLATING": "REFLECT",
+"PULLED": "AIM",
+"SHROUD": "REFLECT",
+"SLOWED": "JAM",
+"STUN": "JAM",
+"STUNNED": "JAM",
+"TEMPO": "FOLLOW-UP",
+"TETHER": "MARK",
+"THORNS": "REFLECT",
+"TRACED": "MARK",
+"WALL": "REFLECT",
+"WEAKENED": "JAM"
+},
+"status_holder": {
+"ADAPT": "CORP",
+"ANTIVIRUS": "CORP",
+"BRITTLE": "THEIRS",
+"CORRODE": "THEIRS",
+"ENRAGE": "CORP",
+"EXPOSED": "THEIRS",
+"FOCUS": "YOU",
+"FRAGILE": "YOU",
+"HARDEN": "CORP",
+"JAMMED": "YOU",
+"PLATING": "YOU",
+"PWALL": "YOURS",
+"REBOOT": "YOURS",
+"REBOOTW": "CORP",
+"SEALED": "YOURS",
+"SHROUD": "YOU",
+"STATIC": "YOU",
+"STUN": "THEIRS",
+"TEMPO": "YOU",
+"TETHER": "THEIRS",
+"THORNS": "YOU",
+"THROTTLED": "YOU",
+"TRACED": "YOU",
+"WALL": "CORP",
+"WEAKENED": "THEIRS"
+},
+"status_holder_rule": "old holder runner -> YOU, wheel -> CORP, seg -> THEIRS; exceptions REBOOT, PWALL, SEALED -> YOURS (addendum section 3)",
+"status_to_state_id": {
+"ADAPT": "RESISTANT",
+"ANTIVIRUS": "RESISTANT",
+"BRITTLE": "WEAKENED",
+"CORRODE": "CORRODE",
+"ENRAGE": "EMPOWERED",
+"EXPOSED": "EXPOSED",
+"FOCUS": "EMPOWERED",
+"FRAGILE": "EXPOSED",
+"HARDEN": "GUARDED",
+"JAMMED": "JAMMED",
+"PLATING": "GUARDED",
+"PWALL": "GUARDED",
+"REBOOT": "CHARGED",
+"REBOOTW": "CHARGED",
+"SEALED": "SEALED",
+"SHROUD": "GUARDED",
+"STATIC": "WEAKENED",
+"STUN": "STUN",
+"TEMPO": "HASTED",
+"TETHER": "MARKED",
+"THORNS": "GUARDED",
+"THROTTLED": "DRAINED",
+"TRACED": "MARKED",
+"WALL": "GUARDED",
+"WEAKENED": "WEAKENED"
+},
+"talent_scope": "BOTH when the talent text names a Netrun face (the 'Netrun:' marker), else RAID",
+"trigger_approx": {},
+"trigger_args": {
+"area_hit": "ON_HIT(AREA)",
+"end.energy_left": "ON_TURN_END + PER_COUNT(LEFT energy)",
+"end.hand": "ON_TURN_END + PER_COUNT(LEFT hand)",
+"end.marks": "ON_TURN_END + PER_COUNT(LEFT marks)",
+"hit.after": "ON_HIT (a hit dealt by us)",
+"hit.overkill": "ON_TAKE + EQUAL_TO(overkill)",
+"proto.run": "ON_ENEMY_ACTS(protocol)",
+"r.aftermath": "ON_RAID_END",
+"r.tick_end": "ON_TICK(end)",
+"r.tick_start": "ON_TICK(start)",
+"turn.energy": "ON_TURN_END + PER_COUNT(LEFT energy)"
+},
+"unit_body": {
+"A": "ROBOT",
+"B": "VEHICLE",
+"D": "ROBOT",
+"E": "ROBOT",
+"F": "INFANTRY",
+"H": "INFANTRY",
+"K": "VEHICLE",
+"M": "VEHICLE",
+"N": "ROBOT",
+"R": "INFANTRY",
+"S": "INFANTRY",
+"T": "INFANTRY",
+"W": "VEHICLE",
+"Z": "VEHICLE"
+},
+"v1_1": "TS-A2: template v1.1 (addendum d1e51e68c): verbs CLEAR PREVENT CAPTURE MOVE_CARD ADVANCE; triggers ON_HIT (both modes) ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END; states EMPOWERED HASTED DRAINED RESISTANT; axis holder; count ids in hooks.json counts",
+"weapon_damage_type": {
+"CRYO": "CRYO",
+"EMP": "ENERGY",
+"GAUSS": "ENERGY",
+"LANCE": "ENERGY",
+"PRISM": "ENERGY",
+"PULSE": "ENERGY",
+"SONIC": "SONIC",
+"TESLA": "ENERGY",
+"THERM": "BURN",
+"WORMP": "VIRUS"
+},
+"weapon_damage_type_default": "KINETIC",
+"weapon_extra_damage_tags": {
+"EMP": ["DISRUPT"],
+"GAUSS": ["PIERCE", "LINE"],
+"MORTAR": ["INDIRECT"],
+"ORBIT": ["DELAYED"],
+"POD": ["SPLIT"],
+"TESLA": ["CHAIN"],
+"THERM": ["TRAP", "DOT"],
+"WORMP": ["DOT"]
+},
+"weapon_field_to_damage_tag": {
+"ap": "AP",
+"knock": "KNOCKBACK",
+"pierce_line": "LINE"
+},
+"weapon_type_to_axis": {
+"AUTO": "fire_pattern",
+"BUILD": "fire_pattern",
+"EXPLOSIVE": "damage_tags",
+"HEAVY": "fire_pattern",
+"RAMP": "fire_pattern",
+"SILENT": "damage_tags",
+"TECH": "fire_pattern"
+}
+}
+triggers = [{
+"id": "ON_FIGHT_START",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_RAID_START",
+"modes": ["RAID"]
+}, {
+"id": "ON_TURN_START",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_ROUND_START",
+"modes": ["RAID"]
+}, {
+"id": "ON_TURN_END",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_ROUND_END",
+"modes": ["RAID"]
+}, {
+"id": "ON_FIRST",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_EVERY_NTH",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_APPLY",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_STATE_EXPIRES",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_DAMAGE_TAKEN",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_BLOCKED",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_LOSE",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_PLAY",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_TAKE",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_DRAW",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_EXHAUST",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_DISCARD",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_SHUFFLE",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_POINTER_LANDS",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_FIRE",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_CARD_ENTERS",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_CHARGE_SET",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_DETONATE",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_ENEMY_ACTS",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_TICK",
+"modes": ["RAID"]
+}, {
+"id": "ON_RAID_END",
+"modes": ["RAID"]
+}, {
+"id": "ON_FIGHT_END",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_PLACE",
+"modes": ["RAID"]
+}, {
+"id": "ON_SHOT",
+"modes": ["RAID"]
+}, {
+"id": "ON_FIRST_SHOT",
+"modes": ["RAID"]
+}, {
+"id": "ON_HIT",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "ON_KILL",
+"modes": ["RAID"]
+}, {
+"id": "ON_SMASH",
+"modes": ["RAID"]
+}, {
+"id": "ON_UNIT_ENTERS",
+"modes": ["RAID"]
+}, {
+"id": "ON_REDIRECT",
+"modes": ["RAID"]
+}, {
+"id": "ON_ASSIST_USED",
+"modes": ["NETRUN"]
+}, {
+"id": "ON_REWARD",
+"modes": ["NETRUN", "CAMPAIGN"]
+}, {
+"id": "ON_SHOP",
+"modes": ["CAMPAIGN"]
+}, {
+"id": "ON_LEVEL_UP",
+"modes": ["CAMPAIGN"]
+}, {
+"id": "ON_MERGE",
+"modes": ["CAMPAIGN"]
+}, {
+"id": "ON_SITE_CLAIMED",
+"modes": ["CAMPAIGN"]
+}, {
+"id": "ON_SITE_LOST",
+"modes": ["CAMPAIGN"]
+}, {
+"id": "ON_HEAT",
+"modes": ["CAMPAIGN"]
+}]
+filters = [{
+"id": "IF_FAMILY",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "IF_TARGET",
+"modes": ["RAID"]
+}, {
+"id": "IF_TARGET_STATE",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "IF_DEFENSE",
+"modes": ["RAID"]
+}, {
+"id": "IF_SEGMENT_TYPE",
+"modes": ["NETRUN"]
+}, {
+"id": "IF_CLASS",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "IF_FIRE_PATTERN",
+"modes": ["RAID"]
+}, {
+"id": "IF_DAMAGE_TYPE",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "IF_DAMAGE_TAG",
+"modes": ["RAID"]
+}, {
+"id": "IF_POSITION",
+"modes": ["RAID"]
+}, {
+"id": "IF_RANGE",
+"modes": ["RAID"]
+}, {
+"id": "IF_COUNT",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "IF_LOW",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "IF_SCOPE",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "IF_CHARGED",
+"modes": ["NETRUN"]
+}]
+scalers = [{
+"id": "PER_COUNT",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "PER_STACK",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "PER_STAR",
+"modes": ["RAID"]
+}, {
+"id": "PER_LEVEL",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "EQUAL_TO",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "X_COST",
+"modes": ["NETRUN"]
+}, {
+"id": "RAMP",
+"modes": ["RAID"]
+}, {
+"id": "MULTIPLY",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "PERMANENT",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}]
+verbs = [{
+"id": "DAMAGE",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "APPLY",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "CLEAR",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "PREVENT",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "GAIN",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "DRAW",
+"modes": ["NETRUN"]
+}, {
+"id": "CREATE",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "MOVE",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "MOVE_CARD",
+"modes": ["NETRUN"]
+}, {
+"id": "BLOCK",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "PLACE",
+"modes": ["NETRUN", "RAID"]
+}, {
+"id": "REPEAT",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "CONVERT",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "CAPTURE",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "ADVANCE",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "MODIFY_RULE",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}, {
+"id": "SPREAD",
+"modes": ["NETRUN", "RAID", "CAMPAIGN"]
+}]
+counts = [{
+"args": "round | tick",
+"id": "kills",
+"modes": ["RAID"]
+}, {
+"args": "tick | round",
+"id": "shots",
+"modes": ["RAID"]
+}, {
+"args": "reach",
+"id": "armed_traps",
+"modes": ["RAID"]
+}, {
+"args": "wheel | ours | theirs",
+"id": "charges",
+"modes": ["NETRUN", "RAID"]
+}, {
+"args": "energy | marks | hand (at END TURN)",
+"id": "LEFT",
+"modes": ["NETRUN"]
+}]
+assist_schema = PackedStringArray("id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock", "hook", "netrun_line", "raid_line", "netrun_effect", "raid_effect", "numbers", "riders", "lever", "new_1201", "raid_old")
+assist_rows = [{
+"class": "SAPPER",
+"family": null,
+"hook": null,
+"id": "b_assist_sapper",
+"lever": "assist2",
+"netrun_effect": "charge.set kind bomb on a corp wedge (the TIME BOMB card's chargeSet)",
+"netrun_line": "Put a TIME BOMB on one corp wedge, free",
+"numbers": {
+"netrun": {}
+},
+"object_type": "ASSIST",
+"raid_old": {
+"effect": "MINE device placed through addDev + placeDev (the bought mine's checks and burst)",
+"line": "Drop a mine on any node",
+"numbers": {}
+},
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid_old": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid_old": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid_old": "one operative gets 1 more tick-1 action"
+}],
+"scope": "NETRUN",
+"uses": 1
+}, {
+"class": "HACKER",
+"family": null,
+"hook": null,
+"id": "b_assist_hacker",
+"lever": "assist2",
+"netrun_effect": "the scrambled list (the SCRAMBLE card): the wedge's protocol does not run this END TURN",
+"netrun_line": "Disable one corp wedge for a turn",
+"numbers": {
+"netrun": {}
+},
+"object_type": "ASSIST",
+"raid_old": {
+"effect": "u.jam on every unit on the node in ticks 1 to asJam of the next round (the JAMMER state: it skips its next step)",
+"line": "Jam every unit on one node for 2 ticks",
+"numbers": {
+"jam_ticks": 2
+}
+},
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid_old": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid_old": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid_old": "one operative gets 1 more tick-1 action"
+}],
+"scope": "NETRUN",
+"uses": 1
+}, {
+"class": "GUNNER",
+"family": null,
+"hook": null,
+"id": "b_assist_gunner",
+"lever": "assist2",
+"netrun_effect": "hit() single target, card damage class (shield and ADAPT apply; no runner talent or implant adds)",
+"netrun_line": "Deal 4 to one corp wedge",
+"numbers": {
+"netrun": {
+"damage": 4
+}
+},
+"object_type": "ASSIST",
+"raid_old": {
+"effect": "one KINETIC hit at tick 0 of the next round on a unit in an operative's reach (armor and shield apply)",
+"line": "One shot of 4 at any unit in sight",
+"numbers": {
+"damage": 4
+}
+},
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid_old": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid_old": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid_old": "one operative gets 1 more tick-1 action"
+}],
+"scope": "NETRUN",
+"uses": 1
+}, {
+"class": "FIXER",
+"family": null,
+"hook": null,
+"id": "b_assist_fixer",
+"lever": "assist2",
+"netrun_effect": "s.guard of the wedge + 4 (hits blocked)",
+"netrun_line": "Put 4 GUARD on one of your wedges",
+"numbers": {
+"netrun": {
+"guard": 4
+}
+},
+"object_type": "ASSIST",
+"raid_old": {
+"effect": "a barricade device to its full hp (devHp0)",
+"line": "Fully mend one barricade",
+"numbers": {}
+},
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid_old": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid_old": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid_old": "one operative gets 1 more tick-1 action"
+}],
+"scope": "NETRUN",
+"uses": 1
+}]
+assist_trainer = {
+"major": "TRAINER",
+"netrun": "each bench assist can be used 2 times in a fight (the runner holds it)",
+"raid": "none (the raid line is the extra upgrade option)"
+}
+boss_ability_schema = PackedStringArray("id", "boss", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp", "damage_type", "target_state", "segment_state", "punishes_family", "switched_off_by", "site_name", "text", "levers", "hook")
+boss_ability_rows = [{
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CLEAR"
+},
+"id": "AC_BARRIER2",
+"levers": ["boss1B2"],
+"name": "SECOND BARRIER",
+"punishes_family": ["VIRUS", "MARK", "REFLECT"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": ["INFECTED", "EXPOSED", "MARKED", "WEAKENED", "CORRODE", "STUN", "GUARDED"],
+"text": "a second barrier at 9 o'clock from the first turn"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+},
+"id": "AC_LONGSEAL",
+"levers": ["boss1LongSeal"],
+"name": "LONG SEALS",
+"punishes_family": [],
+"segment_state": ["SEALED"],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": [],
+"text": "quarantine seals last one turn longer"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": "MULTIPLY",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+},
+"id": "AC_REGROW",
+"levers": ["boss1Regain"],
+"name": "REGROWTH",
+"punishes_family": ["VIRUS", "DELAY"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "a corp segment that crosses a barrier regains half its integrity"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "MULTIPLY",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+},
+"id": "AC_FASTMEND",
+"levers": ["boss1RepX"],
+"name": "FAST MENDING",
+"punishes_family": [],
+"segment_state": [],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": ["SEALED"],
+"text": "sealed corp segments mend twice as fast"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_DETONATE",
+"verb": "PREVENT"
+},
+"id": "AC_DEFUSE",
+"levers": [],
+"name": "DEFUSING BARRIER",
+"punishes_family": ["DELAY"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": ["CHARGED"],
+"text": "a barrier defuses the delayed charges on a segment that crosses it"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CREATE"
+},
+"id": "BL_EXTRABUD",
+"levers": ["boss2ExtraBud"],
+"name": "ONE MORE BUD",
+"punishes_family": ["BLAST", "DELAY"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": [],
+"text": "divide makes one more bud"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": "EQUAL_TO",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+},
+"id": "BL_FULLHEAL",
+"levers": [],
+"name": "FULL HEAL",
+"punishes_family": ["VIRUS"],
+"segment_state": [],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": [],
+"text": "an absorbed segment heals the mass to full"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+},
+"id": "BL_SHORTREST",
+"levers": ["boss2RestEvery"],
+"name": "SHORT REST",
+"punishes_family": ["VIRUS", "DELAY"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "the mass rests only every second cycle"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_APPLY",
+"verb": "BLOCK"
+},
+"id": "BL_BUDSHIELD",
+"levers": ["boss2Shield"],
+"name": "SHIELDED BUDS",
+"punishes_family": ["BLAST", "DELAY"],
+"segment_state": ["SEALED"],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": [],
+"text": "buds are shielded on the turn they appear"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CAPTURE"
+},
+"id": "BL_DEEPREACH",
+"levers": ["boss2Deep"],
+"name": "DEEP REACH",
+"punishes_family": ["REFLECT"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": [],
+"text": "consume reaches two segments deep"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CREATE"
+},
+"id": "WD_MOREPATIENT",
+"levers": ["boss3Extra"],
+"name": "ONE MORE PATIENT",
+"punishes_family": ["BLAST", "REFLECT"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": [],
+"text": "one more patient per wave"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "SPREAD"
+},
+"id": "WD_WIDESPREAD",
+"levers": ["boss3SpreadWide"],
+"name": "WIDE SPREAD",
+"punishes_family": ["VIRUS", "FOLLOW-UP"],
+"segment_state": [],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": ["INFECTED"],
+"text": "virus spreads two segments"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+},
+"id": "WD_FEWERTRIAGE",
+"levers": ["boss3CardsFewer"],
+"name": "FEWER TRIAGE",
+"punishes_family": ["ENERGY"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "one triage sticker fewer in the deck"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_APPLY",
+"verb": "BLOCK"
+},
+"id": "WD_SHIELDEDPATIENT",
+"levers": ["boss3Shield"],
+"name": "SHIELDED PATIENTS",
+"punishes_family": ["BLAST", "DELAY"],
+"segment_state": ["SEALED"],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": [],
+"text": "patients arrive with a shield"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "CREATE"
+},
+"id": "WD_READMIT",
+"levers": ["boss3Readmit"],
+"name": "READMISSION",
+"punishes_family": ["BLAST", "HOT"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": [],
+"text": "a discharged patient is readmitted once"
+}, {
+"boss": "INFORMED CONSENT",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_START",
+"verb": "MODIFY_RULE"
+},
+"id": "CS_SHORTHAND",
+"levers": ["boss4Short"],
+"name": "SHORT HAND",
+"punishes_family": ["DRAW", "FOLLOW-UP"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": [],
+"text": "one sticker fewer in your hand"
+}, {
+"boss": "INFORMED CONSENT",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+},
+"id": "CS_COPAY",
+"levers": ["boss4Copay"],
+"name": "COPAY",
+"punishes_family": ["ENERGY", "HOT"],
+"segment_state": [],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": [],
+"text": "the first sticker you play each turn costs 1 more"
+}, {
+"boss": "INFORMED CONSENT",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_START",
+"verb": "BLOCK"
+},
+"id": "CS_SEDATION",
+"levers": ["boss4Step", "boss4KeepLast"],
+"name": "SEDATION",
+"punishes_family": ["BLAST", "REFLECT"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "one segment of yours sleeps each turn, in a fixed order"
+}, {
+"boss": "INFORMED CONSENT",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CLEAR"
+},
+"id": "CS_RINSE",
+"levers": [],
+"name": "RINSE",
+"punishes_family": ["REWIRE", "REFLECT"],
+"segment_state": [],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": [],
+"text": "your statuses are wiped every rotation"
+}, {
+"boss": "INFORMED CONSENT",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+},
+"id": "CS_RESTRAINT",
+"levers": ["boss4Rest"],
+"name": "RESTRAINT",
+"punishes_family": ["AIM"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": [],
+"text": "spin and pointer stickers move one step less"
+}, {
+"boss": "INFORMED CONSENT",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_START",
+"verb": "CREATE"
+},
+"id": "CS_PAPERWORK",
+"levers": ["boss4Form"],
+"name": "PAPERWORK",
+"punishes_family": ["DRAW"],
+"segment_state": [],
+"site_name": null,
+"switched_off_by": null,
+"target_state": [],
+"text": "a FORM sticker that does nothing joins your hand each turn"
+}]
+id = &"b_tag_vocab"
+proto_id = "tag_vocab"

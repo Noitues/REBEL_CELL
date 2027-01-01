@@ -9,18 +9,19 @@ extends GutTest
 
 const MANIFEST := "res://tests/test_manifest.json"
 const TEST_DIRS: Array[String] = ["res://tests/unit", "res://tests/integration", "res://tests/netrun_art"]
-## deferred: text scale > 1.0, high contrast, gamepad, colour-blind (skipped by every default run).
-const TIERS: Array[String] = ["fast", "full", "deferred"]
+## deferred: text scale > 1.0, high contrast, colour-blind (skipped by every default run).
+const TIERS: Array[String] = ["fast", "full", "deferred", "importer"]
 ## The guards the fast tier must always run (CLAUDE.md rule 6 and TECH_SPEC 9): preview ==
 ## result, rewind never crosses a checkpoint, seeded replay, determinism, save round trip.
 const FAST_GUARDS: Array[String] = [
-	"res://tests/unit/test_preview.gd",
-	"res://tests/unit/test_rewind.gd",
-	"res://tests/unit/test_replay.gd",
+	# G5B: the wheel and Waves guards retired with them; the Campaign B goldens (campaign, raid, street, takeover fights) and the
+	# campaign rules guard preview == result, seeded replay and determinism now.
+	"res://tests/unit/test_campaign_golden.gd",
+	"res://tests/unit/test_raid_golden.gd",
+	"res://tests/unit/test_street_golden.gd",
+	"res://tests/unit/test_takeover_golden_fights.gd",
+	"res://tests/unit/test_b_campaign_rules.gd",
 	"res://tests/unit/test_rng_service.gd",
-	"res://tests/unit/test_wheel_math.gd",
-	"res://tests/unit/test_raid_resolver.gd",
-	"res://tests/unit/test_map_generator.gd",
 	"res://tests/integration/test_save_service.gd",
 	"res://tests/unit/test_suite_integrity.gd",
 ]
@@ -72,7 +73,7 @@ func test_every_test_script_is_in_the_manifest_once_with_a_tier() -> void:
 		var e: Variant = entries[p]
 		assert_true(e is Dictionary, "%s: an entry" % p)
 		if e is Dictionary:
-			assert_true(TIERS.has(String((e as Dictionary).get("tier", ""))), "%s: tier fast, full or deferred" % p)
+			assert_true(TIERS.has(String((e as Dictionary).get("tier", ""))), "%s: tier fast, full, importer or deferred" % p)
 			assert_true(float((e as Dictionary).get("seconds", -1.0)) >= 0.0, "%s: a measured time" % p)
 	# Keys of a JSON object are unique, so each script sits in exactly one tier.
 	var text := FileAccess.get_file_as_string(MANIFEST)
@@ -104,7 +105,7 @@ func test_the_fast_tier_keeps_the_rule_guards() -> void:
 ## Allowed: `print("<tag>` with a tag of CAPTURE_PRINT_TAGS; everything else (other
 ## prints, prints/printt/print_raw/print_rich/print_debug) is not. tools/ and tests/ may
 ## print.
-const CAPTURE_PRINT_TAGS: Array[String] = ["anim4: ", "anim4b: ", "anim5: ", "MotionDemo: "]
+const CAPTURE_PRINT_TAGS: Array[String] = ["anim4: ", "anim4b: ", "anim5: ", "MotionDemo: ", "GATE1 "]
 const PRINT_CALLS: Array[String] = ["print(", "prints(", "printt(", "print_raw(", "print_rich(", "print_debug("]
 
 

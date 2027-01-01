@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "STERILE FIELD"
+enrage_from = 6
+guide = false
+id = &"fw_enemy_sterile"
+layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
+layout_type = PackedStringArray("ATTACK", "DEFEND", "DEFEND", "ATTACK", "HEAL", "ATTACK", "ATTACK", "DEFEND", "STATUS", "HEAL", "DEFEND", "ATTACK")
+loop = [[[1, "THORNS"], [7, "THORNS"], [-1, "AMP"], [3, "AMP"], [0, "NULL"]], [[1, "THORNS"], [7, "THORNS"], [-1, "AMP"], [5, "CORRODE"], [5, "AMP"], [6, "NULL"]], [[1, "THORNS"], [7, "THORNS"], [-1, "AMP"], [-1, "AMP"], [3, "RANGE"], [11, "AMP"], [0, "NULL"]]]
+opening = [[], [[1, "THORNS"], [7, "THORNS"], [-1, "AMP"]]]
+power = "STERILE"
+power_text = "its HEALs also strip 1 of every status"
+proto_id = "sterile"
+signature_status = "CORRODE"
+spins = PackedInt32Array(2, 1, -1, -2, 3)
+tier = "RACK"
+walls = PackedInt32Array()
+wedge_hp = 13

@@ -11,8 +11,7 @@ extends VBoxContainer
 ## segments), the corporation's crest (`CorpSeal`, the art pass's exported emblems) for a
 ## corporation or an enemy, else the section's StatIcon (the art pass's icon set) in ink.
 ## The STORY section (HQ-B Q8) heads the tabs while a campaign is loaded.
-## Pad / keyboard: the tabs are a row (LB / RB switch them from anywhere in the book); the page
-## takes focus as one stop: up / down scroll it by a quarter view and move on at either end.
+## The tabs are a row; up / down scroll the page by a quarter view.
 ## Reads Codex entries only. View only.
 ## B5 (integration review D11 / Q13, round 44 B_menus `codex.png`): the Codex is the Cell's own knowledge, so it is
 ## TERMINAL GLASS, never paper: one CrtWindow `> CODEX // WHAT THE CELL KNOWS` (its tag the number of entries) holds
@@ -42,12 +41,12 @@ const SCROLL_STEP := 0.25
 ## room (at 2.0 the view was at its least height).
 const ONE_ROW_FROM := 1.6
 ## The page's caption (a key): the terminal window's header.
-const CAPTION := "CODEX // WHAT THE CELL KNOWS" # TR
+const CAPTION := "CODEX // WHAT THE CELL KNOWS"
 ## Plan 2 Codex search: the field's placeholder (a key) and the results' heading (a key, with the count).
-const SEARCH_HINT := "> SEARCH THE CODEX" # TR
-const RESULTS_HEAD := "SEARCH: %d FOUND" # TR
+const SEARCH_HINT := "> SEARCH THE CODEX"
+const RESULTS_HEAD := "SEARCH: %d FOUND"
 ## B5: the window's tag (a key) and the section whose entries open the holo card.
-const ENTRIES_TAG := "%d ENTRIES" # TR
+const ENTRIES_TAG: Array[String] = ["ENTRY", "ENTRIES"]
 const CORP_SECTION := "Corporations"
 ## B5: the glyph tile's fill and its edge's alpha (round 44 b44.glyph_tile: navy (8, 18, 34), the accent at 200/255),
 ## and the selected row's cyan wash (alpha).
@@ -121,18 +120,18 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 	max_width = p_max_width
 	add_theme_constant_override("separation", UiTheme.SP_S)
 	# B5 (D11): one terminal window holds the tabs and the page.
-	frame = CrtWindow.new(tr(CAPTION))
+	frame = CrtWindow.new(String(CAPTION))
 	frame.name = "Frame"
 	var count := 0
 	for k in entries:
 		count += (entries[k] as Array).size()
-	frame.tag_label.text = tr(ENTRIES_TAG) % count
-	frame.tag_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	frame.tag_label.text = Counted.of(count, ENTRIES_TAG[0], ENTRIES_TAG[1])
 	frame.body.add_theme_constant_override("separation", UiTheme.SP_XS if one_row() else UiTheme.SP_S)  # big text: the entries keep the room
 	add_child(frame)
 	search = LineEdit.new()
+	search.focus_mode = Control.FOCUS_CLICK  # A-219: no UI focus (a text field takes the keys a click gives it)
 	search.name = "Search"
-	search.placeholder_text = tr(SEARCH_HINT)
+	search.placeholder_text = String(SEARCH_HINT)
 	search.clear_button_enabled = true
 	search.add_theme_font_override(&"font", Palette.mono())
 	search.text_changed.connect(_on_search_changed)
@@ -154,7 +153,7 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 		tab_scroll = ScrollContainer.new()
 		tab_scroll.name = "TabScroll"
 		tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		# No bar (its room is the page's): the cues, the wheel, the focus and LB / RB move the row.
+		# No bar (its room is the page's): the cues, the wheel and the focus move the row.
 		tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 		tab_scroll.follow_focus = true
 		tab_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -174,28 +173,25 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 		frame.body.add_child(tabs)
 	tabs.name = "Tabs"
 	for key in entries:
-		var b := MenuChip.new(tr(String(key)))
+		var b := MenuChip.new(String(key))
 		b.plate = &"tab"  # round 31 ui31.tabs plates
 		b.pre_translated = true
 		b.name = tab_name(String(key))
-		b.set_meta(UiFocus.META_NO_SCALE, true)
 		var n: String = key
 		b.pressed.connect(show_section.bind(n))
 		tabs.add_child(b)
 		_tab_buttons[key] = b
 	page = Button.new()
+	page.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	page.name = "Page"
-	page.focus_mode = Control.FOCUS_ALL
+	page.focus_mode = Control.FOCUS_NONE
 	page.mouse_filter = Control.MOUSE_FILTER_PASS
 	# As wide as its columns (no empty paper beside them); at big text as wide as the tabs' row
 	# over it (one column there).
 	page.size_flags_horizontal = Control.SIZE_FILL if one_row() else Control.SIZE_SHRINK_BEGIN
-	page.set_meta(UiFocus.META_NO_SCALE, true)
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		page.add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	page.gui_input.connect(_on_page_input)
-	page.focus_entered.connect(_redraw_marks)
-	page.focus_exited.connect(_redraw_marks)
 	frame.body.add_child(page)
 	var margin := MarginContainer.new()
 	margin.name = "Margin"
@@ -321,7 +317,7 @@ func show_section(name_key: String) -> void:
 	section = name_key
 	for k in _tab_buttons:
 		(_tab_buttons[k] as MenuChip).selected = k == name_key
-	heading.text = tr(name_key).to_upper()
+	heading.text = String(name_key).to_upper()
 	for c in columns.get_children():
 		columns.remove_child(c)
 		c.queue_free()
@@ -359,20 +355,18 @@ func current_tab() -> MenuChip:
 	return _tab_buttons.get(section) as MenuChip
 
 
-## Moves `step` tabs on (wrapping) and focuses that tab (LB / RB).
+## Moves `step` tabs on (wrapping) and focuses that tab.
 func step_section(step: int) -> void:
 	var keys := entries.keys()
 	if keys.is_empty():
 		return
 	var i := wrapi(keys.find(section) + step, 0, keys.size())
 	show_section(String(keys[i]))
-	if current_tab() != null and current_tab().is_inside_tree():
-		current_tab().grab_focus()
 
 
 ## M14 12Q-MENUS: the cues' words, a key each ("< +%d" left, "+%d >" right).
-const CUE_PREV := "< +%d" # TR
-const CUE_NEXT := "+%d >" # TR
+const CUE_PREV := "< +%d"
+const CUE_NEXT := "+%d >"
 
 
 ## M14 12Q-MENUS: whether the cue on `side` (-1 left, 1 right) has tabs to scroll to (it takes clicks then).
@@ -382,16 +376,14 @@ func cue_live(side: int) -> bool:
 
 
 ## M14 12Q-MENUS: a cue chip beside the tabs' row (`side` -1 left, 1 right): a tab plate counting the tabs hidden
-## on its side; a click scrolls the row to them. Never a focus stop (the pad's focus walks the tabs and the row
-## follows it; LB / RB switch them).
+## on its side; a click scrolls the row to them. Never a focus stop.
 func _cue_chip(p_name: String, side: int) -> MenuChip:
-	var c := MenuChip.new(tr(CUE_PREV if side < 0 else CUE_NEXT) % 0)
+	var c := MenuChip.new(String(CUE_PREV if side < 0 else CUE_NEXT) % 0)
 	c.name = p_name
 	c.plate = &"tab"
 	c.pre_translated = true
 	c.focus_mode = Control.FOCUS_NONE
-	c.set_meta(UiFocus.META_NO_SCALE, true)
-	c.tooltip_text = UiTip.fold(tr("More sections this way: the tabs scroll to them."))
+	UiTip.note(c, UiTip.fold("More sections this way: the tabs scroll to them."))
 	c.pressed.connect(scroll_tabs.bind(side))
 	return c
 
@@ -450,20 +442,10 @@ func _refresh_cues() -> void:
 		var live := int(pair[1]) > 0
 		c.modulate.a = 1.0 if live else 0.0  # G2R-4: an arrow shows only with something to page to (its room stays, so the row never reflows)
 		c.mouse_filter = Control.MOUSE_FILTER_STOP if live else Control.MOUSE_FILTER_IGNORE
-		var words := tr(String(pair[2])) % int(pair[1])
+		var words := String(pair[2]) % int(pair[1])
 		if c.text != words:
 			c.text = words
 			c.refit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
-		return
-	if event is InputEventJoypadButton and event.pressed:
-		var b := (event as InputEventJoypadButton).button_index
-		if b == JOY_BUTTON_LEFT_SHOULDER or b == JOY_BUTTON_RIGHT_SHOULDER:
-			step_section(1 if b == JOY_BUTTON_RIGHT_SHOULDER else -1)
-			get_viewport().set_input_as_handled()
 
 
 func _entry(name_key: String, item: Dictionary, text_w: float = -1.0) -> Control:
@@ -573,27 +555,10 @@ func _show_holo(card_w: float = -1.0) -> void:
 		r.queue_redraw()
 
 
-## The bosses of `corp` the Codex knows (its Enemies entries for that corporation), as card rows ranked HQ BOSS,
-## MINI BOSS, ELITE (then the rest), each {title, text, rank}.
-func bosses_of(corp: StringName) -> Array:
-	var out: Array = []
-	for e in entries.get("Enemies", []):
-		var item := e as Dictionary
-		if StringName(String(item.get("corporation", ""))) != corp:
-			continue
-		var res := RunManager.lookup().get_content(StringName(String(item.get("id", "")))) as EnemyData
-		var rank := ""
-		if res != null:
-			rank = "boss" if res.is_boss else ("mini" if res.is_mini_boss else ("elite" if res.is_elite else ""))
-		if rank == "":
-			continue
-		out.append({"title": String(item.get("title", "")), "text": body_text(String(item.get("title", "")), String(item.get("text", ""))), "rank": rank})
-	var order := {"boss": 0, "mini": 1, "elite": 2}
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ra: int = order.get(a["rank"], 3)
-		var rb: int = order.get(b["rank"], 3)
-		return ra < rb if ra != rb else String(a["title"]) < String(b["title"]))
-	return out
+## The bosses of `corp` the Codex knows, as card rows {title, text, rank}. G5B2b: the old enemy
+## entries are gone and Campaign B has no boss entries yet, so none.
+func bosses_of(_corp: StringName) -> Array:
+	return []
 
 
 ## Picks corporation `i` (its row lit, its holo card shown).
@@ -608,18 +573,15 @@ func pick_corporation(i: int) -> void:
 func _on_corp_row_input(event: InputEvent, i: int) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		pick_corporation(i)
-		page.grab_focus()
 
 
-## The picked row: the cyan wash, the caret, and the lime focus brackets while the page holds the focus.
+## The picked row: the cyan wash and the caret (A-219: no focus brackets).
 func _draw_corp_row(row: Control, i: int) -> void:
 	if i != selected_corp:
 		return
 	var r := Rect2(Vector2.ZERO, row.size).grow(UiTheme.SP_XS)
 	row.draw_rect(r, Color(PaletteSkins.chrome(Palette.NET_CYAN), ROW_WASH))
 	row.draw_rect(r, Color(PaletteSkins.chrome(Palette.NET_CYAN), TILE_EDGE_ALPHA), false, 1.0)
-	if page.has_focus():
-		StyleBoxBrackets.draw_on(row, r)
 
 
 ## An entry's text under its title, without saying the title again (the audit's "SHIM SHIM:"):
@@ -788,19 +750,11 @@ func _on_page_input(event: InputEvent) -> void:
 		if to >= 0 and to < _corp_items.size():
 			pick_corporation(to)
 			fit.scroll.ensure_control_visible(_corp_rows[to])
-		else:
-			var away := page.find_valid_focus_neighbor(SIDE_BOTTOM if down else SIDE_TOP)
-			if away != null:
-				away.grab_focus()
 		page.accept_event()
 		return
 	var bar := fit.scroll.get_v_scroll_bar()
 	var at_edge := bar == null or bar.max_value - bar.page <= 0.5 or (down and bar.value >= bar.max_value - bar.page - 0.5) or (up and bar.value <= bar.min_value + 0.5)
-	if at_edge:
-		var next := page.find_valid_focus_neighbor(SIDE_BOTTOM if down else SIDE_TOP)
-		if next != null:
-			next.grab_focus()
-	else:
+	if not at_edge:  # A-219.2: past the edge the key is left alone (no focus to move on)
 		fit.scroll.scroll_vertical = roundi(clampf(bar.value + (1.0 if down else -1.0) * maxf(1.0, bar.page * SCROLL_STEP), bar.min_value, bar.max_value - bar.page))
 	page.accept_event()
 
@@ -812,8 +766,7 @@ func _redraw_marks() -> void:
 
 
 func _draw_marks() -> void:
-	if page.has_focus() and _corp_items.is_empty():  # B5: on the corporations the picked row carries them
-		StyleBoxBrackets.draw_on(_marks, Rect2(Vector2.ZERO, _marks.size))
+	pass  # A-219: no focus brackets on the page
 
 
 
@@ -874,7 +827,7 @@ func show_results(query: String) -> void:
 	_corp_items.clear()
 	holo_card = null
 	var rows := Codex.search(entries, query)
-	heading.text = tr(RESULTS_HEAD) % rows.size()
+	heading.text = String(RESULTS_HEAD) % rows.size()
 	var col := VBoxContainer.new()
 	col.name = "Results"
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE

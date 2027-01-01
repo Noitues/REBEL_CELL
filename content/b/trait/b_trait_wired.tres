@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WIRED"
+text = "Jams +1; every unit its other weapons hit is jammed too."
+signature_for = PackedStringArray("HACKER")
+ops = {
+"base": [{
+"field": "jam",
+"if": {
+"c": "r_has",
+"field": "jam"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "wired_hits",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+tag_class = "HACKER"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_wired"
+proto_id = "WIRED"

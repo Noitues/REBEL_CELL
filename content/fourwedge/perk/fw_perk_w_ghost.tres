@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "HAYWIRE"
+cls = "HACKER"
+cost_line = ""
+cost_when = ""
+display_name = "HAYWIRE"
+family = "haywire"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_w_ghost"
+kind = "SIGNATURE"
+line = ""
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "W_GHOST"
+sig_number = "the HAYWIRE count"
+sig_reach = "none"
+state = "CORE"

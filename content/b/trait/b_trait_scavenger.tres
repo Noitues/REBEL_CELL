@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SCAVENGER"
+text = "+1 credit for each kill it lands."
+signature_for = PackedStringArray("FIXER")
+ops = {
+"base": [{
+"field": "kill_pay",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+tag_class = "FIXER"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_scavenger"
+proto_id = "SCAVENGER"

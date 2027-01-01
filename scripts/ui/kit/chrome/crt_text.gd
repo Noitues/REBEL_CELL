@@ -31,7 +31,7 @@ func _init(p_title: String = "", min_size: Vector2 = Vector2(240, 120), p_accent
 
 ## Reference text: starts at the top, takes focus so a pad or the keyboard can scroll it.
 func make_reference() -> CrtText:
-	label.focus_mode = Control.FOCUS_ALL
+	label.focus_mode = Control.FOCUS_NONE
 	label.scroll_to_line.call_deferred(0)
 	if not label.gui_input.is_connected(_on_reference_input):
 		label.gui_input.connect(_on_reference_input)
@@ -45,11 +45,7 @@ func _on_reference_input(event: InputEvent) -> void:
 		return
 	var bar := label.get_v_scroll_bar()
 	var at_edge := bar == null or not bar.visible or (down and bar.value >= bar.max_value - bar.page - 0.5) or (up and bar.value <= bar.min_value + 0.5)
-	if at_edge:
-		var next := label.find_valid_focus_neighbor(SIDE_BOTTOM if down else SIDE_TOP)
-		if next != null:
-			next.grab_focus()
-	else:
+	if not at_edge:  # A-219.2: past the edge the key is left alone (no focus to move on)
 		bar.value = clampf(bar.value + (1.0 if down else -1.0) * maxf(1.0, bar.page * 0.25), bar.min_value, bar.max_value - bar.page)
 	label.accept_event()
 
@@ -68,7 +64,7 @@ func heading(text: String) -> void:
 func fill_codex() -> void:
 	var entries := Codex.entries(RunManager.lookup(), RunManager.profile)
 	for section in entries:
-		heading(tr(section))
+		heading(String(section))
 		for item in entries[section]:
 			append("[b]%s[/b]  %s" % [item["title"], String(item["text"]).get_slice("\n", 0)])
 

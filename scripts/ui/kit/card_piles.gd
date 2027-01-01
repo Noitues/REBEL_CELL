@@ -17,7 +17,7 @@ const WORD_GAP := 2.0
 const COUNT_PX := 20
 const WORD_PX := 10
 const EDGE_W := 1.5
-const WORDS := ["DECK", "DISCARD"] # TR
+const WORDS := ["DECK", "DISCARD"]
 
 var deck_count: int = 0
 var discard_count: int = 0
@@ -36,7 +36,7 @@ func set_scale_to(ts: float) -> void:
 	text_scale = ts
 	var word_w := 0.0
 	for w in WORDS:
-		word_w = maxf(word_w, Palette.mono().get_string_size(tr(w), HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(WORD_PX * ts)).x)
+		word_w = maxf(word_w, Palette.mono().get_string_size(String(w), HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(WORD_PX * ts)).x)
 	var w := maxf(CARD.x * ts + LAYER_STEP * (LAYERS - 1), word_w)
 	custom_minimum_size = Vector2(w, (_pile_h(ts)) * 2.0 + GAP * ts)
 	queue_redraw()
@@ -50,7 +50,7 @@ func _pile_h(ts: float) -> float:
 func set_counts(deck: int, discard: int) -> void:
 	deck_count = deck
 	discard_count = discard
-	tooltip_text = tr("Deck: %d cards to draw. Discard: %d cards (shuffled back in when the deck runs out).") % [deck, discard]
+	UiTip.note(self, "Deck: %s to draw. Discard: %s (shuffled back in when the deck runs out)." % [Counted.of(deck, "card"), Counted.of(discard, "card")])
 	queue_redraw()
 
 
@@ -80,6 +80,6 @@ func _draw() -> void:
 		var cw := display.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs).x
 		HighContrast.draw_text(self, display, Vector2(face.position.x + (face.size.x - cw) * 0.5, face.position.y + face.size.y * 0.5 + (display.get_ascent(cfs) - display.get_descent(cfs)) * 0.5),
 			count, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, Palette.TEXT_HI)
-		var word := tr(WORDS[i])
+		var word := String(WORDS[i])
 		var ww := mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, wfs).x
 		HighContrast.draw_text(self, mono, Vector2((size.x - ww) * 0.5, face.end.y + WORD_GAP * s + mono.get_ascent(wfs)), word, HORIZONTAL_ALIGNMENT_LEFT, -1, wfs, Palette.TEXT_LO)

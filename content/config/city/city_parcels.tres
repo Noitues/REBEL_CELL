@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CityParcelsConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_parcels_config_data.gd" id="1_pg4p"]
+
+[resource]
+script = ExtResource("1_pg4p")
+frontage_m = {
+&"cbd": Vector4(40, 30, 60, 0.3),
+&"commercial": Vector4(30, 20, 45, 0.3),
+&"mixed": Vector4(26, 16, 40, 0.3),
+&"residential_mid": Vector4(30, 20, 45, 0.25),
+&"residential_low": Vector4(15, 12, 20, 0.2),
+&"informal": Vector4(18, 12, 24, 0.25),
+&"industrial": Vector4(90, 60, 150, 0.3),
+&"port": Vector4(90, 60, 150, 0.3),
+&"civic": Vector4(40, 25, 60, 0.3),
+&"transport": Vector4(40, 25, 60, 0.3)
+}
+min_block_area_m2 = 200.0
+campus_parcels = Vector2i(3, 6)
+campus_inset_m = 0.0
+depth_max_share = 0.5
+assembly_k = {
+&"cbd": 0.8,
+&"commercial": 0.5,
+&"mixed": 0.4,
+&"residential_mid": 0.25,
+&"residential_low": 0.05,
+&"informal": 0.0,
+&"industrial": 0.0,
+&"port": 0.0,
+&"civic": 0.05,
+&"transport": 0.0
+}
+tower_frontage_min_m = 20.0
+ring_gap_m = 0.0
+yard_m = 0.0
+fill_court = PackedStringArray("cbd", "commercial", "mixed", "residential_mid", "residential_low", "informal", "industrial", "port", "civic", "transport")

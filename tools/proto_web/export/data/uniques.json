@@ -1,0 +1,804 @@
+{
+ "note": "cost_def.k is the cost kind applied by applyUq (see code_only.json TK.UQCOST / UQTX for the hand-written parts).",
+ "uniques": [
+  {
+   "id": "U_BLOCK",
+   "name": "KINETIC WALL",
+   "build": "BLOCK",
+   "class": "FIXER",
+   "cost_def": {
+    "card": "GLITCH",
+    "k": "junk",
+    "n": 1,
+    "tx": "adds 1 GLITCH junk payload to your deck when you take it"
+   },
+   "effect_text": "GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it.",
+   "effect_fn": "$fn:TK.UQTX.U_BLOCK",
+   "text_base": "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk payload to your deck when you take it.",
+   "text_up1": "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it.",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "guard_keep",
+      "n": {
+       "lv": "uBlockKeep"
+      }
+     },
+     {
+      "op": "trigger",
+      "on": "guard_block",
+      "if": {
+       "c": "src_is",
+       "side": "corp"
+      },
+      "then": [
+       {
+        "op": "hit",
+        "sel": "attacker",
+        "n": {
+         "lv": "uBlockDmg"
+        },
+        "src": "cm"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "REFLECT"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_DAMAGE_TYPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_CHAIN",
+   "name": "UNBROKEN LINE",
+   "build": "CHAIN",
+   "class": "GUNNER",
+   "cost_def": {
+    "k": "harden",
+    "n": 1,
+    "tx": "the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)"
+   },
+   "effect_text": "CHAIN keeps up to 8 between turns.",
+   "effect_fn": "$fn:TK.UQTX.U_CHAIN",
+   "text_base": "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN).",
+   "text_up1": "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. Costs 0. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN).",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "chain_keep",
+      "n": {
+       "lv": "uChainCap"
+      }
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "FOLLOW-UP"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_DEAD",
+   "name": "DEAD HAND",
+   "build": "CLASS",
+   "class": "SAPPER",
+   "cost_def": {
+    "k": "playhp",
+    "n": 1,
+    "tx": "playing it costs you 1 health"
+   },
+   "effect_text": "when the corp takes one of your segments it first deals 6 (area) to both corp neighbors.",
+   "effect_fn": "$fn:TK.UQTX.U_DEAD",
+   "text_base": "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. COST: playing it costs you 1 health.",
+   "text_up1": "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. Costs 0. COST: playing it costs you 1 health.",
+   "ops": {
+    "power": [
+     {
+      "op": "trigger",
+      "on": "lose_seg",
+      "prio": 1,
+      "if": {
+       "c": "never_nested"
+      },
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self_corp_nb",
+        "wall": true,
+        "n": {
+         "lv": "uDeadHand"
+        },
+        "src": "area"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_DISABLE",
+   "name": "DEAD AIR",
+   "build": "DISABLE",
+   "class": "HACKER",
+   "cost_def": {
+    "k": "implant",
+    "n": 1,
+    "tx": "your first implant is switched off in every fight"
+   },
+   "effect_text": "2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count).",
+   "effect_fn": "$fn:TK.UQTX.U_DISABLE",
+   "text_base": "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). COST: your first implant is switched off in every fight.",
+   "text_up1": "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). Costs 1. COST: your first implant is switched off in every fight.",
+   "ops": {
+    "power": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 6,
+      "then": [
+       {
+        "op": "hit",
+        "sel": "corp_switched_off",
+        "no_jam": true,
+        "n": {
+         "lv": "uDisDmg"
+        },
+        "src": "plain"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_DOUBLE",
+   "name": "DOUBLE TAP",
+   "build": "DELAY",
+   "class": "SAPPER",
+   "cost_def": {
+    "k": "esc",
+    "n": 1,
+    "tx": "the corp escalation starts 1 turn earlier in every fight"
+   },
+   "effect_text": null,
+   "effect_fn": "$fn:TK.UQTX.U_DOUBLE",
+   "text_base": "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. COST: the corp escalation starts 1 turn earlier in every fight.",
+   "text_up1": "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. Costs 1. COST: the corp escalation starts 1 turn earlier in every fight.",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "charge_repeat",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "DELAY"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_ECHO",
+   "name": "ECHO CHAMBER",
+   "build": "POWER",
+   "class": "FIXER",
+   "cost_def": {
+    "k": "maxhp",
+    "n": 4,
+    "tx": "your max health is 4 lower on every street while it is in your deck"
+   },
+   "effect_text": null,
+   "effect_fn": "$fn:TK.UQTX.U_ECHO",
+   "text_base": "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. COST: your max health is 4 lower on every street while it is in your deck.",
+   "text_up1": "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. Costs 1. COST: your max health is 4 lower on every street while it is in your deck.",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "power_mul",
+      "n": {
+       "lv": "uEchoMul"
+      }
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "REWIRE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_ENERGY",
+   "name": "FIRST STRIKE",
+   "build": "ENERGY",
+   "class": "FIXER",
+   "cost_def": {
+    "k": "maxhp",
+    "n": 3,
+    "tx": "your max health is 3 lower on every street while it is in your deck"
+   },
+   "effect_text": null,
+   "effect_fn": "$fn:TK.UQTX.U_ENERGY",
+   "text_base": "UNIQUE POWER (lasts the fight), INNATE: +12 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck.",
+   "text_up1": "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck.",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "energy_turn_add",
+      "n": {
+       "lv": "uEnergyCut",
+       "mul": -1
+      }
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "ENERGY"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST",
+    "INNATE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_FIRE",
+   "name": "CROSSFIRE NEXUS",
+   "build": "FIRE",
+   "class": "GUNNER",
+   "cost_def": {
+    "k": "counter",
+    "n": 1,
+    "tx": "the corp retakes 1 more segment a turn in every fight"
+   },
+   "effect_text": null,
+   "effect_fn": "$fn:TK.UQTX.U_FIRE",
+   "text_base": "UNIQUE POWER (lasts the fight): every NODE and TURRET you own hits out to 2 segments away (not just the neighbors), and every one of your segments a pointer lands on fires twice. Partners: CROSSFIRE, HARDPOINT, KILLZONE. COST: the corp retakes 1 more segment a turn in every fight.",
+   "text_up1": "UNIQUE POWER (lasts the fight): every NODE and TURRET you own hits out to 2 segments away (not just the neighbors), and every one of your segments a pointer lands on fires twice. Partners: CROSSFIRE, HARDPOINT, KILLZONE. Costs 1. COST: the corp retakes 1 more segment a turn in every fight.",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "reach_add",
+      "n": {
+       "lv": "uFireRange"
+      },
+      "types": [
+       "NODE",
+       "TURRET"
+      ]
+     },
+     {
+      "op": "rule_mod",
+      "rule": "pointer_fire_times",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "HOT"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_KEY",
+   "name": "MASTER KEY",
+   "build": "CLASS",
+   "class": "HACKER",
+   "cost_def": {
+    "k": "start",
+    "n": 2,
+    "st": "FRAGILE",
+    "tx": "you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)"
+   },
+   "effect_text": "SPLICE takes a corp segment of any integrity, costs 0 and draws 1.",
+   "effect_fn": "$fn:TK.UQTX.U_KEY",
+   "text_base": "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns).",
+   "text_up1": "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. Costs 0. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns).",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "splice_any_hp",
+      "tag": "splice"
+     },
+     {
+      "op": "cost_mod",
+      "which": "tag",
+      "tag": "splice",
+      "set": 0
+     },
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "splice"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "uKeyDraw"
+        }
+       },
+       {
+        "op": "energy",
+        "n": {
+         "lv": "uKeyEn"
+        },
+        "when": "now"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_MARK",
+   "name": "SPREADING BRAND",
+   "build": "MARK",
+   "class": "HACKER",
+   "cost_def": {
+    "k": "start",
+    "n": 1,
+    "st": "STATIC",
+    "tx": "you start every fight STATIC 1 (your payload damage is lower on the first turn)"
+   },
+   "effect_text": null,
+   "effect_fn": "$fn:TK.UQTX.U_MARK",
+   "text_base": "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn).",
+   "text_up1": "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn).",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "marks_kept"
+     },
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 5,
+      "then": [
+       {
+        "op": "mark_spread"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "MARK"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_PLAGUE",
+   "name": "PLAGUE HEART",
+   "build": "VIRUS",
+   "class": "SAPPER",
+   "cost_def": {
+    "card": "GLITCH",
+    "k": "junk",
+    "n": 1,
+    "tx": "adds 1 GLITCH junk payload to your deck when you take it"
+   },
+   "effect_text": "your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%.",
+   "effect_fn": "$fn:TK.UQTX.U_PLAGUE",
+   "text_base": "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk payload to your deck when you take it.",
+   "text_up1": "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it.",
+   "ops": {
+    "power": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_pre",
+      "src": "virus",
+      "add": {
+       "count": "status_stacks",
+       "st": "FOCUS",
+       "sel": "runner",
+       "mul": {
+        "lv": "uPlagueFocus"
+       }
+      }
+     },
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_pre",
+      "src": "virus",
+      "pct": {
+       "lv": "stExposedPct"
+      },
+      "round": "up",
+      "if": {
+       "c": "seg_has_status",
+       "st": "EXPOSED"
+      }
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "VIRUS"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "U_PTR",
+   "name": "TARGETING SUITE",
+   "build": "POINTER",
+   "class": "GUNNER",
+   "cost_def": {
+    "k": "playhp",
+    "n": 1,
+    "tx": "playing it costs you 1 health"
+   },
+   "effect_text": "each pointer that lands on a corp segment also hits it for 5.",
+   "effect_fn": "$fn:TK.UQTX.U_PTR",
+   "text_base": "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. COST: playing it costs you 1 health.",
+   "text_up1": "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. Costs 1. COST: playing it costs you 1 health.",
+   "ops": {
+    "power": [
+     {
+      "op": "trigger",
+      "on": "pointer.lands_corp",
+      "if": {
+       "c": "seg_fresh_free"
+      },
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self",
+        "n": {
+         "lv": "uPtrDmg"
+        },
+        "src": "plain"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "AIM"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_SPLASH",
+   "name": "WILDFIRE",
+   "build": "SPLASH",
+   "class": "SAPPER",
+   "cost_def": {
+    "k": "corphp",
+    "n": 1,
+    "tx": "every corp segment has 1 more integrity in every fight"
+   },
+   "effect_text": "area hits leave EXPOSED 3 and CORRODE 2.",
+   "effect_fn": "$fn:TK.UQTX.U_SPLASH",
+   "text_base": "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. COST: every corp segment has 1 more integrity in every fight.",
+   "text_up1": "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. Costs 1. COST: every corp segment has 1 more integrity in every fight.",
+   "ops": {
+    "power": [
+     {
+      "op": "trigger",
+      "on": "area_hit",
+      "if": {
+       "c": "seg_owner_corp"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "self",
+        "st": "EXPOSED",
+        "n": {
+         "lv": "uWildExp"
+        }
+       },
+       {
+        "op": "status",
+        "sel": "self",
+        "st": "CORRODE",
+        "n": {
+         "lv": "uWildCor"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "U_TWICE",
+   "name": "TWIN SOUL",
+   "build": "DRAW",
+   "class": "HACKER",
+   "cost_def": {
+    "k": "start",
+    "n": 1,
+    "st": "TRACED",
+    "tx": "you start every fight TRACED (the first segment the corp takes costs double health)"
+   },
+   "effect_text": "hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free).",
+   "effect_fn": "$fn:TK.UQTX.U_TWICE",
+   "text_base": "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health).",
+   "text_up1": "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health).",
+   "ops": {
+    "power": [
+     {
+      "op": "rule_mod",
+      "rule": "hand_size_set",
+      "n": {
+       "lv": "uHand"
+      }
+     },
+     {
+      "op": "replay_card",
+      "max_turn": {
+       "lv": "uTwiceMax"
+      },
+      "cost_min": 1,
+      "skip_kinds": [
+       "POWER"
+      ],
+      "free": true
+     }
+    ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "DRAW"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ],
+ "roll": {
+  "pct1": "CL.uniquePct1",
+  "pct2": "CL.uniquePct2",
+  "pct3": "CL.uniquePct3",
+  "perCampaign": "CL.uniquePerCampaign",
+  "offer": "CL.uniqueOffer",
+  "stream": "uqStream"
+ }
+}

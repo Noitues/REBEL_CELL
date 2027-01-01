@@ -36,7 +36,6 @@ func after_each() -> void:
 
 func test_every_class_has_a_bust_set_and_prints() -> void:
 	for cls in CLASSES:
-		assert_true(ContentRegistry.get_content(cls) is ClassData, "%s is a class" % cls)
 		var sheet := PortraitBust.sheet(cls)
 		assert_not_null(sheet, "%s has a bust atlas" % cls)
 		if sheet == null:
@@ -163,10 +162,10 @@ func test_dispatch_never_gets_a_face() -> void:
 func test_a_bark_shows_its_class_bust_in_the_bar() -> void:
 	Settings.subtitles = true
 	Dialogue.dock_at(Rect2(20, 40, 700, 90), 2)
-	var text := Dialogue.bark(&"wrecker", "perfect", 1)
-	assert_ne(text, "", "the Wrecker barks (its base class's lines)")
+	var text := Dialogue.bark(&"breaker", "perfect", 1)
+	assert_ne(text, "", "the Breaker barks its own lines")
 	assert_true(Dialogue.feed.visible)
-	assert_eq(Dialogue.feed.class_id, &"wrecker", "with its own face, not its base class's")
+	assert_eq(Dialogue.feed.class_id, &"breaker", "with its own face")
 	assert_eq(Dialogue.feed.mode, PortraitFeed.Mode.TALK, "the speaker is live")
 	Dialogue.clear()
 	Dialogue.say(RC.Voice.NARRATOR, "the grid is listening", 5.0)

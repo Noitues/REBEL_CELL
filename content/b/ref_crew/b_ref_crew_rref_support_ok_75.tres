@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BRefCrewData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_crew_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Reference crew: SUPPORT nest, OK, Heat 75"
+crew_kind = "raid"
+group = "rref"
+text = "Spotters, beacons and masts push long guns over two paths. Chain: SUPPORT + REACH. OK: Gunner RAIL*3, Sapper MTR*2, Gunner MRK*2; devices BEACON, MAST, SENTRY; 3 raid credits left. Budget assumed 40 credits put into the crew by this raid."
+spec = {
+"bag": [],
+"crew": [{
+"cls": "GUNNER",
+"lv": 3,
+"talents": ["REACH", "SCOPE"],
+"traits": ["STEADY"],
+"weapons": [{
+"k": "RAIL",
+"st": 3
+}],
+"wheel": {
+"core": "VETHANDS",
+"seg": ["REACH", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
+}, {
+"cls": "SAPPER",
+"lv": 3,
+"talents": ["DMG", "SHRAPNEL"],
+"weapons": [{
+"k": "MORTAR",
+"st": 2
+}],
+"wheel": {
+"core": "SHRAPNEL",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
+}, {
+"cls": "GUNNER",
+"lv": 3,
+"talents": ["REACH", "DMG"],
+"weapons": [{
+"k": "MARKS",
+"st": 2
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["REACH", "W_RELAY", "W_TRACER", "", "", "", "", "", ""]
+}
+}],
+"devices": ["BEACON", "MAST", "SENTRY"],
+"doctrine": "STANDARD",
+"heat": 75,
+"kind": "raid",
+"layout": "cross4",
+"raidCredits": 3,
+"seed": 886
+}
+id = &"b_ref_crew_rref_support_ok_75"
+proto_id = "rref-support-ok-75"

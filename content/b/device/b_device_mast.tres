@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Relay Mast"
+abbr = "MAST"
+color = "#7fd1ff"
+cost_lever = "dcMast"
+hp_lever = "devHp"
+job = "+reach for neighbors"
+rar = 2
+text = "Stands BESIDE the road. Operators within 2 cells of it (the square around it, across any path) get +1 reach, no damage bonus. Partners: NEST, LOCKDOWN and any long-reach build; stacks with a Beacon and a SPOTTER. Wreckers smash it."
+roles = PackedStringArray("SUPPORT")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"field": "reach_bonus",
+"mode": "add",
+"n": {
+"lv": "mastRng"
+},
+"op": "r_aura",
+"radius": {
+"lv": "mastReach"
+},
+"to": "ops"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+delivery = "AURA"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_mast"
+proto_id = "MAST"

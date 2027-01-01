@@ -1,0 +1,153 @@
+{
+ "note": "The street-end racks (designer 2026-12-10 \"1: All, 2A\"; ENGINE_ORDER.md section M). racks: the set, in engine order (the enemies are in enemies.json, tier RACK). The set is shuffled once by the campaign seed (rule: section M point 2); street n (0-based) ends in order[n % racks.length]. orders: that order for seeds 1 to 20, as a check. Every number is a placeholder.",
+ "racks": [
+  "isolation",
+  "surgical",
+  "dialysis",
+  "defib",
+  "sterile"
+ ],
+ "multiplier": 69069,
+ "orders": {
+  "1": [
+   "dialysis",
+   "isolation",
+   "defib",
+   "surgical",
+   "sterile"
+  ],
+  "2": [
+   "defib",
+   "surgical",
+   "sterile",
+   "dialysis",
+   "isolation"
+  ],
+  "3": [
+   "isolation",
+   "defib",
+   "dialysis",
+   "sterile",
+   "surgical"
+  ],
+  "4": [
+   "sterile",
+   "surgical",
+   "isolation",
+   "dialysis",
+   "defib"
+  ],
+  "5": [
+   "isolation",
+   "dialysis",
+   "sterile",
+   "surgical",
+   "defib"
+  ],
+  "6": [
+   "sterile",
+   "dialysis",
+   "surgical",
+   "isolation",
+   "defib"
+  ],
+  "7": [
+   "isolation",
+   "defib",
+   "dialysis",
+   "surgical",
+   "sterile"
+  ],
+  "8": [
+   "surgical",
+   "defib",
+   "isolation",
+   "sterile",
+   "dialysis"
+  ],
+  "9": [
+   "surgical",
+   "dialysis",
+   "defib",
+   "sterile",
+   "isolation"
+  ],
+  "10": [
+   "dialysis",
+   "sterile",
+   "isolation",
+   "surgical",
+   "defib"
+  ],
+  "11": [
+   "dialysis",
+   "defib",
+   "sterile",
+   "isolation",
+   "surgical"
+  ],
+  "12": [
+   "isolation",
+   "surgical",
+   "dialysis",
+   "defib",
+   "sterile"
+  ],
+  "13": [
+   "isolation",
+   "defib",
+   "dialysis",
+   "sterile",
+   "surgical"
+  ],
+  "14": [
+   "dialysis",
+   "surgical",
+   "defib",
+   "isolation",
+   "sterile"
+  ],
+  "15": [
+   "isolation",
+   "surgical",
+   "defib",
+   "sterile",
+   "dialysis"
+  ],
+  "16": [
+   "surgical",
+   "defib",
+   "dialysis",
+   "sterile",
+   "isolation"
+  ],
+  "17": [
+   "isolation",
+   "surgical",
+   "defib",
+   "dialysis",
+   "sterile"
+  ],
+  "18": [
+   "isolation",
+   "surgical",
+   "dialysis",
+   "sterile",
+   "defib"
+  ],
+  "19": [
+   "sterile",
+   "isolation",
+   "surgical",
+   "dialysis",
+   "defib"
+  ],
+  "20": [
+   "surgical",
+   "defib",
+   "dialysis",
+   "sterile",
+   "isolation"
+  ]
+ }
+}

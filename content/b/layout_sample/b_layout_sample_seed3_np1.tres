@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BLayoutSampleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_sample_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+seed_value = 3
+np = 1
+sites = [{
+"f": 0.3
+}, {
+"f": 0.6
+}, {
+"f": 0.85
+}]
+layout = {
+"H": 5,
+"W": 9,
+"hq": [8, 2],
+"id": "generated",
+"name": "Generated",
+"note": "the v17 generator: 1-3 paths from the west edge to the east edge, seeded",
+"paths": [{
+"cells": [[0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [8, 2]]
+}],
+"sites": [[3, 3], [5, 1], [7, 1]],
+"used": 0
+}
+id = &"b_layout_sample_seed3_np1"
+proto_id = "seed3_np1"

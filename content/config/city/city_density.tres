@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="CityDensityConfigData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_density_config_data.gd" id="1_d3n5k"]
+
+[ext_resource type="Resource" path="res://content/config/city/city_scale.tres" id="9_pg0sc"]
+
+[resource]
+script = ExtResource("1_d3n5k")
+scale = ExtResource("9_pg0sc")
+far_band = {
+&"cbd": Vector2(8, 15),
+&"civic": Vector2(0.5, 1),
+&"commercial": Vector2(4, 7),
+&"industrial": Vector2(0.5, 1.2),
+&"informal": Vector2(1.5, 2.5),
+&"mixed": Vector2(3, 5),
+&"port": Vector2(0.3, 0.3),
+&"residential_low": Vector2(0.3, 0.8),
+&"residential_mid": Vector2(1.5, 3),
+&"transport": Vector2(0.3, 0.3)
+}
+centre_k = 0.12
+corp_table = {
+&"halcyon": {
+"far_mul": 1.1,
+"k": 0.18,
+"night": 0.9,
+"peak_k": 3.0
+},
+&"meridian": {
+"far_mul": 0.8,
+"k": 0.08,
+"night": 0.8,
+"peak_k": 1.8
+},
+&"orbital": {
+"far_mul": 1.3,
+"k": 0.25,
+"night": 1.0,
+"peak_k": 3.5
+},
+&"solace": {
+"far_mul": 0.9,
+"k": 0.14,
+"night": 0.8,
+"peak_k": 2.2
+}
+}
+transit_near_m = 400.0
+transit_far_m = 800.0
+transit_k = 1.4
+shore_far_k = 0.5
+shore_coverage = 0.3
+shore_step_blocks = 2
+step_far_k = 0.7
+river_far_k = 0.8
+river_reach_blocks = 1
+slope_from = 0.1
+slope_to = 0.25
+max_build_h_m = 160
+blur_passes = 1
+noise_amp = 0.15
+noise_cell = 3
+coarse_step = 4
+coverage = {
+&"cbd": 0.45,
+&"civic": 0.4,
+&"commercial": 0.6,
+&"industrial": 0.5,
+&"informal": 0.85,
+&"mixed": 0.65,
+&"port": 0.4,
+&"residential_low": 0.35,
+&"residential_mid": 0.6,
+&"transport": 0.4
+}
+storey_m = {
+&"cbd": 3.6,
+&"civic": 4.5,
+&"commercial": 3.6,
+&"industrial": 6.0,
+&"informal": 2.8,
+&"mixed": 3.2,
+&"port": 6.0,
+&"residential_low": 3.0,
+&"residential_mid": 3.0,
+&"transport": 5.0
+}
+peak_k = {
+&"cbd": 3.0,
+&"civic": 1.6,
+&"commercial": 2.2,
+&"industrial": 1.3,
+&"informal": 1.4,
+&"mixed": 2.0,
+&"port": 1.3,
+&"residential_low": 1.6,
+&"residential_mid": 1.6,
+&"transport": 1.3
+}
+tower_share = {
+&"cbd": 0.25,
+&"civic": 0.05,
+&"commercial": 0.1,
+&"industrial": 0.0,
+&"informal": 0.0,
+&"mixed": 0.05,
+&"port": 0.0,
+&"residential_low": 0.0,
+&"residential_mid": 0.02,
+&"transport": 0.0
+}
+campus_coverage = 0.3
+retail_front = {
+&"cbd": 0.9,
+&"civic": 0.3,
+&"commercial": 0.9,
+&"industrial": 0.0,
+&"informal": 0.5,
+&"mixed": 0.6,
+&"port": 0.0,
+&"residential_low": 0.0,
+&"residential_mid": 0.25,
+&"transport": 0.2
+}
+night_k = {
+&"cbd": 0.6,
+&"civic": 0.4,
+&"commercial": 1.0,
+&"industrial": 0.3,
+&"informal": 0.5,
+&"mixed": 0.8,
+&"port": 0.3,
+&"residential_low": 0.4,
+&"residential_mid": 0.5,
+&"transport": 0.5
+}
+h_low_k = 0.6
+h_pow = 3.0
+min_h_bu = 1.2

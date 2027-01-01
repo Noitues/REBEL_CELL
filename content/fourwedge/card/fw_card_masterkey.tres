@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "MASTER KEY"
+exhaust = true
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "TAKE",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": "NOW"
+}
+family = "BASIC"
+id = &"fw_card_masterkey"
+is_status = false
+kind = "KIND_NOW"
+only_on = ""
+plays_as = "now"
+proto_id = "MASTERKEY"
+rarity = "Q"
+readings = PackedStringArray()
+rule_text = "A NOW card: take the corp wedge under a needle, whatever its health. Exhausted. COST: Wedges you take in the first 2 turns come in at 2 health instead of 4."
+tags = PackedStringArray("EXHAUST")
+target = "TG_THREAT_WEDGE"

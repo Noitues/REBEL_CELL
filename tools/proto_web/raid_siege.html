@@ -1,0 +1,393 @@
+<title>Rebel Cell Safehouse Siege</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the safehouse cut in half (3 floors x 3 rooms, roof, street, sewer) on the left, controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n,.steps .n{color:var(--bad)}.fc .g,.steps .g{color:var(--good)}.fc .s,.steps .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.steps{margin:4px 0 0;padding-left:14px;list-style:"– ";font-size:11px;line-height:1.5;max-height:190px;overflow:auto}.steps li::marker{color:var(--dim)}.steps .h{color:var(--dim);font-weight:600;list-style:none;margin-left:-14px}
+.plan{font-size:12px;line-height:1.6}.plan .now{color:var(--bad);font-weight:600}.plan .later{color:var(--warn)}.plan .next{color:var(--dim)}.plan .done{color:var(--dim);text-decoration:line-through;opacity:.6}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:124px;min-height:80px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:13px;padding-right:24px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel,.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:124px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:5px 6px}
+.op .nm{font-family:var(--display);font-size:13px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim)}.op.pin .nm{color:var(--bad)}.op.down{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.kitrow{display:flex;gap:6px;align-items:flex-start;font-size:11px;color:var(--dim);margin-top:4px;line-height:1.4}.kitrow b{color:var(--fg);font-family:var(--display)}.changes li{margin-bottom:3px}
+</style>
+
+<div class="top"><h1>Safehouse Siege</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The corp is raiding the Cell's safehouse. You see the building cut in half: three floors of three rooms, the SERVER in the middle. Before each wave the corp's <b>breach plan</b> is on the table: who comes in, through the roof, the street door, the sewer or a blown wall, and when. Spread your operatives over the rooms, fit rooms with cards and let the room fights play out. Corp units walk room to room toward the SERVER (the purple chevrons at the doors show the way). An operative in a room stops them there and fights. A <b>LOCK</b> or <b>BARRICADE</b> holds them <b>in the doorway</b>, where everything in the room behind the door shoots them and they cannot shoot back: that is your kill zone. A corp unit that reaches the SERVER room damages it every tick until killed. Survive every wave with the SERVER still running.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="Safehouse cross-section"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Server <b id="srv"></b></span><span>Wave <b id="wave"></b></span><span>Tick <b id="tick"></b></span><span>Energy <b id="en"></b></span></div>
+    <div><div class="note" style="margin-bottom:2px">Breach plan (number = END TURNs until it comes in; 1 = this END TURN):</div><div class="plan" id="plan"></div></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="ops" id="ops"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open id="lastBox"><summary>Last END TURN, step by step</summary><ul class="steps" id="last"></ul></details>
+    <details open><summary>Who is who</summary><div class="legend" id="legend"></div></details>
+    <details open><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>How it works / keys</summary><p class="note">
+    <b>Your turn.</b> Click an operative (on the map or its button), then a highlighted room to move it. On the first turn of each wave (REARRANGE) every free operative may go to any room; on other turns one step through a door or stair. An operative sharing a room with a corp unit is <b>pinned</b> and cannot leave. Pick a card (1-6) and click a highlighted room to fit it; you can only fit rooms with no corp unit inside (a unit waiting in the doorway does not count; FLASHBANG needs a corp unit inside). Each wave starts with <span id="enTx"></span> energy and you draw up to <span id="handTx"></span> cards; every later tick of the wave adds <span id="tenTx"></span> energy. Energy left at the end of a wave is lost.<br>
+    <b>END TURN = one tick</b>, in this order: 1 breaches from the plan come in; 2 corp units move one room along the chevrons (Drones two). A unit in a room with an operative stays and fights. A <b>LOCK</b> holds every unit trying to enter its room for <span id="lockTx"></span> tick(s), then breaks. A <b>BARRICADE</b> holds them while they hit it. A held unit stands in the doorway (drawn on the door with an orange ring). A TRAP hits the first unit in. 3 Every room fights at once: turrets and operatives hit the corp unit closest to dying, in the room <b>or in its doorway</b>; corp units hit the Enforcer first, else the weakest operative. Units in a doorway hit nothing. Corp units in the SERVER room always hit the SERVER, never your operatives. 4 A room with corp units and no operative is <b>lost</b>: its TURRETs and MED STATION are wrecked. 5 Medics and med stations heal.<br>
+    A wave lasts <span id="wlTx"></span> ticks, or ends early once its breaches are in and the house is clear; corp units still inside carry over. A downed operative is back at the next wave with <span id="dhTx"></span> hp, in the SERVER room. Win: every wave beaten, house clear, SERVER above 0.<br>
+    The forecast is END TURN resolved on a copy, step by step in words: the badge on a token is its hp after the tick (✕ = dies), red arrows at doors are moves, an orange ✕ at a door is a unit held there. Hover a room with a card or operative selected to see the forecast with that play. Space ends the turn, Z undoes, R restarts, Esc cancels.</p></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="note changes">
+      <li>Doorways are kill zones. A unit held by a LOCK or a BARRICADE now waits in the doorway, where the operatives and TURRETs of the room behind the door hit it, and it cannot hit back. LOCK and BARRICADE were stalls that only delayed the fight (BARRICADE even lost games); now each is a real choice: LOCK is cheap and short, BARRICADE costs more and holds longer, and both need firepower behind them.</li>
+      <li>Held units are drawn on the door with an orange ring, and purple chevrons at every door show the way the corp walks, so you can plan a kill zone at a glance.</li>
+      <li>Every END TURN is written out step by step in words: the forecast lists what will happen (breach, moves, holds, traps, each hit, deaths, heals), and "Last END TURN" keeps what did happen.</li>
+      <li>Energy now trickles: each wave starts with 3 and every later tick adds 1, so holding a card for the right moment (re-locking a door a unit is waiting at, a FLASHBANG on the tick it arrives) is a choice, not just spending everything on the first turn.</li>
+      <li>MED STATION heals 2 a tick (was 1): it was the one card that changed nothing; now it keeps a doorway holder standing.</li>
+      <li>A Medium fight between Easy and Hard, and a fourth wave on Medium and Hard (about 11 ticks on Easy, 14 on Medium and Hard).</li>
+      <li>Fixed the breach countdown numbers overlapping the STREET and WALL labels.</li>
+      <li>Campaign kit: the Runner (a fifth operative), the DECOY card, Reinforced doors, and a second floor plan (the Tenement).</li>
+      <li>A built-in bot for balance checks (console: SIE.BOT.table(), SIE.BOT.bans("hard")).</li>
+    </ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const NR=9,SRV=4;
+const ROOMS=[["Loft",0,0],["Antenna",0,1],["Bunks",0,2],["Armory",1,0],["SERVER",1,1],["Lab",1,2],["Garage",2,0],["Bar",2,1],["Boiler",2,2]];
+/* floor plans: doors and stairs (adjacency) and where roof drops land */
+const PLANS={
+  safehouse:{n:"Safehouse",adj:[[1,3],[0,2],[1,5],[0,4],[3,5,7],[2,4],[7],[4,6,8],[7]],roof:[0,1,2]},
+  // stairs on both sides, the SERVER reached from the Antenna above, the Bar below or the Armory; no door to the Lab, so the right side is a long way round; roof drops land in the corners
+  tenement:{n:"Tenement",adj:[[1,3],[0,2,4],[1,5],[0,4,6],[1,3,7],[2,8],[3,7],[4,6,8],[5,7]],roof:[0,2]}};
+let ADJ=PLANS.safehouse.adj,ENTRY=null,DT=null,NEXT=null;
+function buildGraph(plan){const P=PLANS[plan]||PLANS.safehouse;ADJ=P.adj;
+  ENTRY={ROOF:{rooms:P.roof,n:"roof drop"},STREET:{rooms:[6],n:"street door"},SEWER:{rooms:[8],n:"sewer hatch"},WALL:{rooms:[3,5],n:"wall charge"}};
+  DT=Array.from({length:NR},(_,t)=>{const d=Array(NR).fill(99);d[t]=0;const q=[t];while(q.length){const r=q.shift();for(const n of ADJ[r])if(d[n]>d[r]+1){d[n]=d[r]+1;q.push(n)}}return d});
+  NEXT=ADJ.map((a,r)=>nextToward(SRV,r))}
+// next step from room r toward room t (shortest; ties go to the lower room, which reads left / up)
+function nextToward(t,r){if(r===t)return r;return ADJ[r].filter(n=>DT[t][n]===DT[t][r]-1).sort((x,y)=>x-y)[0]}
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"E",tx:"Corp units in its room hit it first."},
+  GUNNER:{n:"Gunner",l:"G",tx:"If no corp unit is in its room, shoots one in a connected room (or its doorway)."},
+  HACKER:{n:"Hacker",l:"H",tx:"Rewires one Drone in its room or a connected room into your TURRET there (instead of shooting)."},
+  MEDIC:{n:"Medic",l:"M",tx:"After each tick heals every other operative in its room 1."},
+  RUNNER:{n:"Runner",l:"R",need:"runner",tx:"Campaign kit. Moves to any room on every turn, not only on REARRANGE (unless pinned)."}
+};
+const CORP={
+  TROOPER:{n:"Trooper",l:"T",cost:1,w:4,ent:["ROOF","STREET","SEWER"],tx:"Plain infantry."},
+  HEAVY:{n:"Heavy",l:"HV",cost:3,w:2,ent:["STREET","SEWER","WALL"],tx:"Slow to kill, hits hard (and hits BARRICADEs hard)."},
+  DRONE:{n:"Drone",l:"D",cost:1,w:2,late:true,ent:["ROOF"],tx:"Flies 2 rooms a tick. Never pinned; LOCK, BARRICADE and TRAP do nothing to it."},
+  BREACHER:{n:"Breacher",l:"B",cost:2,w:2,late:true,ent:["STREET","SEWER","WALL"],tx:"Kicks LOCKs open and walks through, triple damage to BARRICADEs, disarms TRAPs."}
+};
+const CARDS={
+  LOCK:{cost:1,tx:"Units trying to enter wait in the doorway <lock> tick(s), shot by this room; then it breaks."},
+  BARRICADE:{cost:2,tx:"Units trying to enter hit it (<bar> hp) from the doorway, shot by this room."},
+  TURRET:{cost:2,tx:"1 damage each tick to a corp unit in this room or its doorway. Max 2 per room."},
+  TRAP:{cost:1,tx:"The first unit to walk in takes <trap> damage. Max 2 per room."},
+  MED:{cost:1,tx:"MED STATION: operatives here heal <med> each tick."},
+  FLASHBANG:{cost:1,tx:"Corp units in this room do nothing this tick."},
+  DECOY:{cost:2,need:"decoy",tx:"Campaign kit. A fake server (<decoy> hp): the corp walks to it instead of the SERVER and hits it there; its room is not lost while it stands. One at a time."}
+};
+const CARDNM=k=>k==="MED"?"MED STATION":k;
+/* Campaign kit: unlockable upgrades a run could earn (each backed by cfg.kit and levers). */
+const KIT=[["runner","Runner","a fifth operative who can reach any room on any turn: the fix for a breach you did not cover."],
+  ["decoy","DECOY card","a fake server you fit in a room: the corp walks to it instead, so you choose where they go and build the kill zone there."],
+  ["reinforced","Reinforced doors","room upgrade: LOCKs hold 2 ticks, BARRICADEs get +2 hp. Kill zones last longer."],
+  ["tenement","Tenement floor plan","a second safehouse: stairs on both sides, the SERVER opens to the Antenna, the Armory and the Bar, and the right side is a long way round. Roof drops land only in the corners. New routes, new kill zones."]];
+const BASE={server:8,waveLen:3,breachTicks:2,energy:3,tickEnergy:1,hand:5,downHp:2,trapDmg:2,barHp:4,lockTicks:1,decoyHp:6,medHeal:2,cap:40,squad:"ENFORCER,GUNNER,HACKER,MEDIC",
+  budgets:"5,8,11",opStats:"ENFORCER:6/1,GUNNER:3/2,HACKER:3/1,MEDIC:4/1,RUNNER:3/1",corpStats:"TROOPER:2/1,HEAVY:5/2,DRONE:1/1,BREACHER:3/1",
+  deck:{LOCK:3,BARRICADE:2,TURRET:3,TRAP:3,MED:2,FLASHBANG:2,DECOY:0},kit:{runner:false,decoy:false,reinforced:false,tenement:false}};
+const FIGHTS={easy:{},medium:{budgets:"5,7,10,12",server:8},hard:{budgets:"6,9,11,14",server:7}};
+const LEVERS=[["server","SERVER hp","n"],["waveLen","Ticks per wave","n"],["breachTicks","Breaches spread over first N ticks","n"],["energy","Energy at wave start","n"],["tickEnergy","Energy per later tick","n"],["hand","Draw up to (per wave)","n"],["downHp","Downed op returns with hp","n"],["trapDmg","TRAP damage","n"],["barHp","BARRICADE hp","n"],["lockTicks","LOCK holds ticks","n"],["decoyHp","DECOY hp","n"],["medHeal","MED STATION heal","n"],["budgets","Wave budgets (T=1 D=1 B=2 HV=3)","t"],["squad","Squad","t"],["opStats","Operatives hp/damage","t"],["corpStats","Corp hp/damage","t"]];
+let cfg=null,ST=null;
+const kitOn=k=>!!(cfg&&cfg.kit&&cfg.kit[k]);
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);
+  if(c.kit.runner)c.squad+=",RUNNER";if(c.kit.decoy)c.deck.DECOY=2;if(c.kit.reinforced){c.lockTicks=2;c.barHp+=2}c.plan=c.kit.tenement?"tenement":"safehouse";return c}
+function parseStats(str){const o={};for(const p of String(str).split(",")){const m=p.trim().match(/^(\w+):(\d+)\/(\d+)$/);if(m)o[m[1]]={hp:+m[2],dmg:+m[3]}}return o}
+function setCfg(c){cfg=c;ST={op:parseStats(cfg.opStats),corp:parseStats(cfg.corpStats)};for(const k in OPS)ST.op[k]??={hp:3,dmg:1};for(const k in CORP)ST.corp[k]??={hp:2,dmg:1};buildGraph(cfg.plan)}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const ri=(s,n)=>Math.floor(rnd(s)*n);
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=ri(s,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const RN=r=>ROOMS[r][0];
+/* ---------- engine ---------- */
+function genPlan(s){const plan=[];const bud=String(cfg.budgets).split(",").map(Number).filter(x=>x>0);
+  bud.forEach((b0,w)=>{let b=b0;const gs=[];let guard=0;
+    while(b>0&&guard++<50){const pool=[];for(const [k,d] of Object.entries(CORP))if(d.cost<=b&&(w>0||!d.late))for(let i=0;i<d.w;i++)pool.push(k);if(!pool.length)break;
+      const k=pool[ri(s,pool.length)];const ents=CORP[k].ent.filter(e=>e!=="WALL"||w>0);const last=gs[gs.length-1];
+      if(last&&last.units.length<3&&ents.includes(last.entry)&&rnd(s)<0.5)last.units.push(k);
+      else{const e=ents[ri(s,ents.length)];const rs=ENTRY[e].rooms;gs.push({entry:e,room:rs[ri(s,rs.length)],t:1+ri(s,Math.max(1,Math.min(cfg.breachTicks,cfg.waveLen))),units:[k]})}
+      b-=CORP[k].cost}
+    const merged=[];for(const g of gs){const m=merged.find(x=>x.t===g.t&&x.room===g.room&&x.entry===g.entry);if(m)m.units.push(...g.units);else merged.push(g)}
+    merged.sort((a,b)=>a.t-b.t||a.room-b.room);for(const g of merged)g.units.sort((a,b)=>CORP[b].cost-CORP[a].cost||a.localeCompare(b));plan.push(merged)});
+  return plan}
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,tick:1,wave:0,wt:1,server:cfg.server,ops:[],units:[],fit:Array.from({length:NR},()=>({lock:0,bar:0,tur:0,trap:0,med:0})),
+    plan:[],hand:[],draw:[],discard:[],en:cfg.energy,uid:1,outcome:"",rearr:true,kills:0,decoy:null};
+  for(const k of String(cfg.squad).split(",").map(x=>x.trim()).filter(x=>OPS[x]))s.ops.push({k,room:SRV,hp:ST.op[k].hp,max:ST.op[k].hp,down:false,moved:false});
+  s.plan=genPlan(s);
+  for(const [k,v] of Object.entries(cfg.deck))if(CARDS[k])for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const liveOps=s=>s.ops.filter(o=>!o.down);
+const corpIn=(s,r)=>s.units.filter(u=>u.hp>0&&u.room===r);
+const opsIn=(s,r)=>s.ops.filter(o=>!o.down&&o.room===r);
+const pinned=(s,o)=>corpIn(s,o.room).length>0;
+const waves=s=>s.plan.length;
+const maxT=(s,w)=>Math.max(0,...(s.plan[w]||[]).map(g=>g.t));
+const goal=s=>s.decoy?s.decoy.room:SRV;
+function canMove(s,oi,r){const o=s.ops[oi];if(!o||o.down||o.moved||s.outcome||r===o.room||r<0||r>=NR)return false;if(pinned(s,o))return false;return s.rearr||o.k==="RUNNER"||ADJ[o.room].includes(r)}
+function moveOp(s,oi,r){if(!canMove(s,oi,r))return false;const o=s.ops[oi];o.room=r;o.moved=true;return true}
+function canCard(s,k,r){if(r==null||r<0||r>=NR)return false;const f=s.fit[r];const c=corpIn(s,r).length;
+  if(k==="FLASHBANG")return c>0;if(c>0)return false;
+  if(k==="LOCK")return f.lock<cfg.lockTicks;if(k==="BARRICADE")return f.bar<cfg.barHp;if(k==="TURRET")return f.tur<2;if(k==="TRAP")return f.trap<2;if(k==="MED")return f.med===0;
+  if(k==="DECOY")return !s.decoy&&r!==SRV;return false}
+function play(s,hi,r){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>s.en||!canCard(s,c.k,r))return false;const f=s.fit[r];
+  if(c.k==="LOCK")f.lock=cfg.lockTicks;else if(c.k==="BARRICADE")f.bar=cfg.barHp;else if(c.k==="TURRET")f.tur++;else if(c.k==="TRAP")f.trap++;else if(c.k==="MED")f.med=1;
+  else if(c.k==="FLASHBANG")for(const u of corpIn(s,r))u.stun=1;else if(c.k==="DECOY")s.decoy={room:r,hp:cfg.decoyHp};
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);return true}
+/* where a corp unit can be hit from room r: inside it, or waiting in its doorway */
+const targetsOf=(s,r)=>s.units.filter(u=>u.hp>0&&(u.room===r||u.door===r));
+function resolve(s){const ev={moves:[],held:[],traps:[],deaths:[],downs:[],srv:0,wreck:[],hijack:[],breach:[],waveStart:false,lockBreak:[],barHit:[],lines:[]};if(s.outcome)return ev;
+  const L=(t,c)=>ev.lines.push(c?{t,c}:t),H=t=>ev.lines.push({t,c:"h"});const un=u=>CORP[u.k].n;
+  // 1 breach
+  const br=(s.plan[s.wave]||[]).filter(g=>g.t===s.wt);if(br.length)H("1 Breach");
+  for(const g of br){ev.breach.push(g);for(const k of g.units)s.units.push({id:s.uid++,k,room:-1,entry:g.room,hp:ST.corp[k].hp,stun:0,door:null});
+    L(`${g.units.map(k=>CORP[k].n).join(", ")} ${g.units.length>1?"come":"comes"} in by the ${ENTRY[g.entry].n} at ${RN(g.room)}.`,"n")}
+  // 2 move (operatives hold rooms; ops do not move during the tick)
+  H("2 Move");const nl=ev.lines.length;
+  const lockUsed=new Set();const opRoom=new Set(liveOps(s).map(o=>o.room));
+  for(const u of s.units)u.door=null;
+  for(const u of [...s.units].sort((a,b)=>a.id-b.id)){if(u.hp<=0)continue;if(u.stun>0){if(u.room>=0)L(`${un(u)} in ${RN(u.room)} is stunned by the FLASHBANG.`,"g");continue}
+    const drone=u.k==="DRONE";if(!drone&&u.room>=0&&opRoom.has(u.room))continue;
+    let steps=drone?2:1;
+    while(steps-->0){const tg=goal(s);if(u.room===SRV||u.room===tg)break;const to=u.room<0?u.entry:nextToward(tg,u.room);const f=s.fit[to];const from=u.room<0?ENTRY_NAME(u):RN(u.room);
+      if(!drone){
+        if(f.bar>0){const b0=f.bar,d=ST.corp[u.k].dmg*(u.k==="BREACHER"?3:1);f.bar=Math.max(0,f.bar-d);u.door=to;ev.held.push({id:u.id,from:u.room,to,why:"BARRICADE"});ev.barHit.push(to);
+          L(`${un(u)} hits the ${RN(to)} BARRICADE from the doorway (${b0}→${f.bar}${f.bar===0?", it falls":""}).`,f.bar===0?"n":"g");break}
+        if(f.lock>0||lockUsed.has(to)){
+          if(u.k==="BREACHER"){if(f.lock>0){f.lock=0;ev.lockBreak.push(to);L(`Breacher kicks the ${RN(to)} LOCK open.`,"n")}}
+          else{if(f.lock>0&&!lockUsed.has(to))lockUsed.add(to);u.door=to;ev.held.push({id:u.id,from:u.room,to,why:"LOCK"});L(`${un(u)} is held in the ${RN(to)} doorway by the LOCK.`,"g");break}}}
+      ev.moves.push({id:u.id,from:u.room,to,entry:u.room<0});L(`${un(u)}: ${from} → ${RN(to)}${to===SRV?" (SERVER room)":s.decoy&&to===s.decoy.room?" (DECOY)":""}.`);u.room=to;
+      if(!drone&&f.trap>0){if(u.k==="BREACHER"){f.trap=0;ev.traps.push({id:u.id,room:to,disarm:true});L(`Breacher disarms the TRAPs in ${RN(to)}.`,"n")}
+        else{const h0=u.hp;f.trap--;u.hp-=cfg.trapDmg;ev.traps.push({id:u.id,room:to});L(`TRAP in ${RN(to)}: ${un(u)} ${h0}→${Math.max(0,u.hp)}${u.hp<=0?" ✕":""}.`,"g")}if(u.hp<=0)break}
+      if(!drone&&opRoom.has(to))break}}
+  for(const r of lockUsed){s.fit[r].lock=Math.max(0,s.fit[r].lock-1);if(!s.fit[r].lock){ev.lockBreak.push(r);L(`The ${RN(r)} LOCK breaks.`)}}
+  if(ev.lines.length===nl)ev.lines.pop();
+  // 3 fight: hijack first, then all damage at once
+  H("3 Fight");const fl=ev.lines.length;
+  const lops=liveOps(s);const hacked=new Set();
+  for(const o of lops)if(o.k==="HACKER"){let best=null;for(const r of [o.room,...ADJ[o.room]])for(const u of corpIn(s,r))if(u.k==="DRONE"&&!best)best=u;
+    if(best){best.hp=0;best.hijacked=true;s.fit[best.room].tur=Math.min(2,s.fit[best.room].tur+1);hacked.add(o);ev.hijack.push({room:best.room});L(`Hacker rewires the Drone in ${RN(best.room)} into your TURRET.`,"g")}}
+  const pend=new Map(),opPend=new Map();const hits=[];
+  const pick=r=>{let b=null,bv=1e9;for(const u of targetsOf(s,r)){const v=u.hp-(pend.get(u.id)||0);if(v>0&&(v<bv||(v===bv&&u.id<b.id))){b=u;bv=v}}return b?{u:b,v:bv}:null};
+  const where=(u,r)=>u.room===r?"":u.door===r?" in the doorway":u.room<0?" at the "+RN(u.door)+" door":" in "+RN(u.room);
+  const add=(u,d,src,r)=>{pend.set(u.id,(pend.get(u.id)||0)+d);hits.push(`${src} hits ${un(u)}${where(u,r)} ${d}`)};
+  for(let r=0;r<NR;r++)for(let i=0;i<s.fit[r].tur;i++){const t=pick(r);if(t)add(t.u,1,`${RN(r)} TURRET`,r)}
+  for(const o of lops){if(hacked.has(o))continue;let t=pick(o.room),tr=o.room;
+    if(!t&&o.k==="GUNNER")for(const r of [...ADJ[o.room]].sort((a,b)=>a-b)){const c=pick(r);if(c&&(!t||c.v<t.v||(c.v===t.v&&c.u.id<t.u.id))){t=c;tr=r}}
+    if(t)add(t.u,ST.op[o.k].dmg,`${OPS[o.k].n} (${RN(o.room)}${tr!==o.room?", shooting into "+RN(tr):""})`,tr)}
+  let decoyDmg=0;
+  for(const u of s.units){if(u.hp<=0||u.stun>0||u.room<0||u.door!=null)continue;const os=opsIn(s,u.room);const d=ST.corp[u.k].dmg;
+    if(u.room===SRV){ev.srv+=d;hits.push(`${un(u)} hits the SERVER ${d}`)}// in the SERVER room they always hit the SERVER, never your operatives
+    else if(s.decoy&&u.room===s.decoy.room){decoyDmg+=d;hits.push(`${un(u)} hits the DECOY ${d}`)}
+    else if(os.length){let tg=os.find(o=>o.k==="ENFORCER");if(!tg){let bv=1e9;for(const o of os){const v=o.hp-(opPend.get(o)||0);if(v>0&&v<bv){tg=o;bv=v}}tg=tg||os[0]}opPend.set(tg,(opPend.get(tg)||0)+d);hits.push(`${un(u)} hits ${OPS[tg.k].n} ${d}`)}
+    }
+  for(const h of hits)L(h);
+  for(const u of s.units)if(pend.has(u.id))u.hp-=pend.get(u.id);
+  for(const [o,d] of opPend)o.hp-=d;
+  if(ev.srv){L(`SERVER ${s.server}→${Math.max(0,s.server-ev.srv)}.`,"n")}
+  s.server=Math.max(0,s.server-ev.srv);
+  if(s.decoy&&decoyDmg){const h0=s.decoy.hp;s.decoy.hp-=decoyDmg;if(s.decoy.hp<=0){L(`The DECOY in ${RN(s.decoy.room)} is destroyed: the corp turns back to the SERVER.`,"n");s.decoy=null}else L(`DECOY ${h0}→${s.decoy.hp}.`)}
+  const dead=s.units.filter(u=>u.hp<=0&&!u.hijacked&&pend.has(u.id));if(dead.length)L(`Down: ${dead.map(u=>un(u)+" ("+(u.door!=null?"at the "+RN(u.door)+" door":RN(u.room))+")").join(", ")}.`,"g");
+  for(const u of s.units)if(u.hp<=0){ev.deaths.push(u.id);if(!u.hijacked)s.kills++}
+  s.units=s.units.filter(u=>u.hp>0);
+  for(const o of s.ops)if(!o.down&&o.hp<=0){o.down=true;o.hp=0;ev.downs.push(o.k);L(`${OPS[o.k].n} is DOWN (back next wave).`,"n")}
+  if(ev.lines.length===fl)ev.lines.pop();
+  // 4 lost rooms wreck their fittings
+  for(let r=0;r<NR;r++){const f=s.fit[r];if(corpIn(s,r).length&&!opsIn(s,r).length&&!(s.decoy&&s.decoy.room===r)&&(f.tur||f.med)){ev.wreck.push(r);L(`${RN(r)} is lost: ${[f.tur?"TURRET"+(f.tur>1?"s":""):"",f.med?"MED STATION":""].filter(Boolean).join(" and ")} wrecked.`,"n");f.tur=0;f.med=0}}
+  // 5 heal
+  const heals=[];
+  for(const o of liveOps(s)){const h=s.fit[o.room].med*cfg.medHeal+opsIn(s,o.room).filter(m=>m!==o&&m.k==="MEDIC").length;const h0=o.hp;o.hp=Math.min(o.max,o.hp+h);if(o.hp>h0)heals.push(`${OPS[o.k].n} +${o.hp-h0}`)}
+  if(heals.length)L(`Heal: ${heals.join(", ")}.`,"g");
+  for(const u of s.units)u.stun=0;for(const o of s.ops)o.moved=false;
+  // advance
+  s.tick++;s.wt++;s.rearr=false;
+  const inDone=s.wt>maxT(s,s.wave),clear=s.units.length===0,last=s.wave>=waves(s)-1;
+  if(s.server<=0)s.outcome="lost";
+  else if(last&&inDone&&clear)s.outcome="won";
+  else if(!last&&((inDone&&clear)||s.wt>cfg.waveLen)){startWave(s);ev.waveStart=true;L(`Wave ${s.wave+1} begins: REARRANGE, energy ${s.en}, hand refilled${s.units.length?", "+s.units.length+" corp still inside":""}.`,"s")}
+  else{s.en+=cfg.tickEnergy;if(cfg.tickEnergy)L(`+${cfg.tickEnergy} energy (${s.en}).`,"s")}
+  if(!s.outcome&&s.tick>cfg.cap)s.outcome="lost";
+  return ev}
+function ENTRY_NAME(u){for(const e of Object.values(ENTRY))if(e.rooms.includes(u.entry))return "outside";return "outside"}
+function startWave(s){s.wave++;s.wt=1;s.rearr=true;s.en=cfg.energy;for(const o of s.ops)if(o.down){o.down=false;o.hp=Math.min(o.max,cfg.downHp);o.room=SRV}draw(s)}
+function endTurn(s){return resolve(s)}
+/* projection: END TURN with no more plays until this wave is over (for the forecast panel and the bot) */
+function project(s0,maxTicks=8){const s=clone(s0);const w=s.wave;let n=0;const downs=new Set();while(!s.outcome&&s.wave===w&&n<maxTicks){const ev=resolve(s);ev.downs.forEach(k=>downs.add(k));n++}
+  return{s,server:s.server,downs:downs.size,left:s.units.length,leftHp:s.units.reduce((a,u)=>a+u.hp,0),ticks:n,outcome:s.outcome,carried:s.wave!==w?s.units.length:0}}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=null,hover=null,log=[],lastLines=[];
+const X0=70,CW=140,Y0=92,FH=112;
+const rx=r=>X0+ROOMS[r][2]*CW+2,ry=r=>Y0+ROOMS[r][1]*FH+2;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){S=newFight(+$("seed").value||1);undo=[];sel=null;hover=null;lastLines=[];log=["Raid start. REARRANGE: put your operatives anywhere, then END TURN."];render()}
+function applySel(t,sl,r){if(!sl)return false;return sl.op!=null?moveOp(t,sl.op,r):play(t,sl.card,r)}
+function legal(st,sl,r){if(!sl)return false;return sl.op!=null?canMove(st,sl.op,r):(st.hand[sl.card]&&canCard(st,st.hand[sl.card].k,r)&&CARDS[st.hand[sl.card].k].cost<=st.en)}
+function view(){let st=S;if(sel&&hover!=null){const t=clone(S);if(applySel(t,sel,hover))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+function doorPos(a,b){// a,b rooms (a may be -1 = outside with entry b)
+  if(a<0)return ENTRYOF(b);
+  const [,ra,ca]=ROOMS[a],[,rb,cb]=ROOMS[b];
+  if(ra===rb){const c=Math.max(ca,cb);return{x:X0+c*CW,y:Y0+ra*FH+50,dir:cb>ca?"→":"←",h:1}}
+  const r=Math.max(ra,rb);return{x:X0+ca*CW+112,y:Y0+r*FH,dir:rb>ra?"↓":"↑",h:0}}
+function ENTRYOF(room){const [,r,c]=ROOMS[room];if(r===0)return{x:X0+c*CW+70,y:Y0,dir:"↓",h:0};if(room===6)return{x:X0,y:Y0+2*FH+50,dir:"→",h:1};if(room===8)return{x:X0+2*CW+70,y:Y0+3*FH,dir:"↑",h:0};
+  if(room===3)return{x:X0,y:Y0+FH+50,dir:"→",h:1};return{x:X0+3*CW,y:Y0+FH+50,dir:"←",h:1}}
+function stagePos(room,i){const [,r,c]=ROOMS[room];if(r===0)return{x:X0+c*CW+16+i*24,y:62};if(room===6)return{x:20+(i%2)*26,y:Y0+2*FH+34+Math.floor(i/2)*30};
+  if(room===8)return{x:X0+2*CW+16+i*24,y:Y0+3*FH+34};if(room===3)return{x:20+(i%2)*26,y:Y0+FH+34+Math.floor(i/2)*30};return{x:X0+3*CW+20+(i%2)*26,y:Y0+FH+34+Math.floor(i/2)*30}}
+/* a unit held in a doorway sits on the door, on its own side */
+function doorTokPos(u,i){const p=doorPos(u.room,u.door);const [,ra,ca]=ROOMS[u.room],[,rb,cb]=ROOMS[u.door];
+  if(ra===rb){const sd=cb>ca?-1:1;return{x:p.x+sd*(24+i*26),y:p.y+2}}const sy=rb>ra?-17:17;return{x:p.x-10-i*26,y:p.y+sy}}
+function tok(x,y,isOp,label,hp,after,extra){let o="";const tc=isOp?"#36d6c3":"#ff8f9a";
+  if(isOp)o+=`<circle cx="${x}" cy="${y}" r="11" fill="#123c39" stroke="${tc}" stroke-width="${extra&&extra.sel?3:1.5}" ${extra&&extra.data||""}/>`;
+  else{const w=label.length>1?24:20;if(extra&&extra.door)o+=`<rect x="${x-w/2-3}" y="${y-13}" width="${w+6}" height="26" rx="6" fill="none" stroke="#ffb547" stroke-width="2" pointer-events="none"/>`;
+    o+=`<rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="3" fill="${extra&&extra.stun?"#3a3320":"#3a1720"}" stroke="${tc}" stroke-width="1.5" ${extra&&extra.data||""}/>`}
+  o+=`<text x="${x}" y="${y-1}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${label.length>1?9:11}" fill="${tc}" pointer-events="none">${label}</text>`;
+  o+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-size="8" fill="#d9e2ec" pointer-events="none">${hp}</text>`;
+  if(after!=null&&after!==hp){const dead=after==="✕";o+=`<circle cx="${x+10}" cy="${y-10}" r="7" fill="${dead?"#ff5d6c":after>hp?"#1d4a2a":"#5a1d26"}" stroke="#0a0e13"/><text x="${x+10}" y="${y-7}" text-anchor="middle" font-size="9" font-weight="600" fill="${dead?"#0a0e13":after>hp?"#7ee787":"#ffd0d5"}" pointer-events="none">${after}</text>`}
+  return o}
+function lineHtml(x){if(typeof x==="string")return `<li>${x}</li>`;if(x.c==="h")return `<li class="h">${x.t}</li>`;return `<li class="${x.c}">${x.t}</li>`}
+function render(){const {st,ev,f}=view();const svg=$("map");let o="";
+  // sky, roof, street, sewer
+  o+=`<rect x="0" y="0" width="560" height="${Y0}" fill="#0c1220"/><text x="8" y="16" font-size="10" fill="#7d8b9c">ROOF</text>`;
+  o+=`<rect x="${X0}" y="${Y0-6}" width="${3*CW}" height="6" fill="#283241"/>`;
+  o+=`<text x="8" y="${Y0+3*FH-6}" font-size="10" fill="#7d8b9c">STREET</text><text x="8" y="${Y0+2*FH-6}" font-size="10" fill="#7d8b9c">WALL</text><text x="${X0+3*CW+8}" y="${Y0+2*FH-6}" font-size="10" fill="#7d8b9c">WALL</text>`;
+  o+=`<rect x="0" y="${Y0+3*FH}" width="560" height="${560-Y0-3*FH}" fill="#0b1310"/><text x="8" y="${Y0+3*FH+16}" font-size="10" fill="#7d8b9c">SEWER</text>`;
+  o+=`<text x="552" y="16" text-anchor="end" font-size="10" fill="#7d8b9c">${PLANS[cfg.plan].n} floor plan</text>`;
+  const legalR=new Set();if(sel)for(let r=0;r<NR;r++)if(legal(S,sel,r))legalR.add(r);
+  for(let r=0;r<NR;r++){const x=rx(r),y=ry(r),fr=st.fit[r];const cs=corpIn(st,r),os=opsIn(st,r);const lost=cs.length&&!os.length;const fight=cs.length&&os.length;
+    const isDec=st.decoy&&st.decoy.room===r;
+    o+=`<rect data-room="${r}" x="${x}" y="${y}" width="136" height="108" fill="${lost?"#2a1218":fight?"#1f1b26":"#121821"}" stroke="${legalR.has(r)?"#ffe066":r===SRV?"#c9a64a":isDec?"#c792ea":"#3a4658"}" stroke-width="${legalR.has(r)?3:r===SRV||isDec?2:1}" style="cursor:${legalR.has(r)?"pointer":"default"}"/>`;
+    if(r===SRV){const a=f.server;o+=`<text x="${x+8}" y="${y+15}" font-family="Oxanium" font-weight="700" font-size="12" fill="#ffe066" pointer-events="none">SERVER ${st.server}${!S.outcome&&a!==st.server?` → ${a}`:""}</text>`}
+    else o+=`<text x="${x+8}" y="${y+14}" font-size="10" fill="#7d8b9c" pointer-events="none">${RN(r)}${lost?" · lost":""}</text>`;
+    os.forEach((op,i)=>{const oi=st.ops.indexOf(op);const fo=f.ops[oi];const after=S.outcome?null:(fo.down?"✕":fo.hp);o+=tok(x+22+i*25,y+34,true,OPS[op.k].l,op.hp,after,{data:`data-op="${oi}" style="cursor:pointer"`,sel:sel&&sel.op===oi})});
+    const inside=cs.filter(u=>u.door==null);
+    inside.forEach((u,i)=>{const fu=f.units.find(v=>v.id===u.id);const after=S.outcome?null:(fu?fu.hp:"✕");o+=tok(x+24+i*Math.min(24,80/Math.max(1,inside.length-1)),y+66,false,CORP[u.k].l,u.hp,after,{stun:u.stun})});
+    const chips=[];if(fr.lock)chips.push(["LOCK"+(fr.lock>1?" "+fr.lock:""),"#ffb547"]);if(fr.bar)chips.push(["BAR "+fr.bar,"#ffb547"]);if(fr.tur)chips.push(["TUR"+(fr.tur>1?"×2":""),"#36d6c3"]);if(fr.trap)chips.push(["TRAP"+(fr.trap>1?"×2":""),"#7ee787"]);if(fr.med)chips.push(["MED","#7ee787"]);if(isDec)chips.push(["DECOY "+st.decoy.hp,"#c792ea"]);
+    let cx=x+5;for(const [t,c] of chips){const w=t.length*5.6+8;o+=`<rect x="${cx}" y="${y+92}" width="${w}" height="13" rx="2" fill="#0a0e13" stroke="${c}" pointer-events="none"/><text x="${cx+w/2}" y="${y+102}" text-anchor="middle" font-size="9" fill="${c}" pointer-events="none">${t}</text>`;cx+=w+3}}
+  // static doors and stairs
+  for(let a=0;a<NR;a++)for(const b of ADJ[a])if(b>a){const p=doorPos(a,b);if(p.h)o+=`<rect x="${p.x-3}" y="${p.y-12}" width="6" height="24" fill="#0a0e13" stroke="#3a4658"/>`;else o+=`<rect x="${p.x-12}" y="${p.y-3}" width="24" height="6" fill="#0a0e13" stroke="#3a4658"/><path d="M${p.x-9} ${p.y+2} h4 v-3 h5 v-3 h5" fill="none" stroke="#7d8b9c" stroke-width="1"/>`}
+  // the corp's way: a chevron at each door it walks through toward the SERVER (or the DECOY)
+  {const tg=goal(st);for(let r=0;r<NR;r++){if(r===tg||r===SRV)continue;const n=nextToward(tg,r);const p=doorPos(r,n);const ox=p.h?0:-22,oy=p.h?-20:0;
+    o+=`<text x="${p.x+ox}" y="${p.y+oy+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="12" fill="#c792ea" opacity=".75" pointer-events="none">${p.dir}</text>`}}
+  // units held in a doorway
+  {const byDoor={};for(const u of st.units)if(u.door!=null&&u.room>=0){const key=u.room+">"+u.door;(byDoor[key]??=[]).push(u)}
+    for(const us of Object.values(byDoor))us.forEach((u,i)=>{const p=doorTokPos(u,i);const fu=f.units.find(v=>v.id===u.id);o+=tok(p.x,p.y,false,CORP[u.k].l,u.hp,S.outcome?null:(fu?fu.hp:"✕"),{door:1,stun:u.stun})})}
+  // staging: plan groups not yet in, plus units held outside
+  if(!S.outcome){const stage={};const push=(room,item)=>(stage[room]??=[]).push(item);
+    for(const g of (st.plan[st.wave]||[]))if(g.t>=st.wt)for(const k of g.units)push(g.room,{k,t:g.t-st.wt+1});
+    for(const u of st.units)if(u.room<0)push(u.entry,{k:u.k,t:0,hp:u.hp,id:u.id,door:u.door!=null});
+    for(const [room,items] of Object.entries(stage))items.forEach((it,i)=>{const p=stagePos(+room,i);const fu=it.id?f.units.find(v=>v.id===it.id):null;
+      o+=tok(p.x,p.y,false,CORP[it.k].l,it.hp??ST.corp[it.k].hp,it.id?(fu?fu.hp:"✕"):null,{door:it.door});
+      o+=`<text x="${p.x}" y="${p.y-15}" text-anchor="middle" font-size="9" font-weight="600" fill="${it.t===1?"#ff5d6c":it.t===0?"#ffb547":"#7d8b9c"}" pointer-events="none">${it.t===0?"held":it.t}</text>`})}
+  // forecast arrows at doors
+  if(!S.outcome){const agg={};for(const m of ev.moves){const key=m.from+">"+m.to;agg[key]=(agg[key]||0)+1}
+    for(const [key,n] of Object.entries(agg)){const [a,b]=key.split(">").map(Number);const p=doorPos(a,b);o+=`<rect x="${p.x-11}" y="${p.y-9}" width="22" height="17" rx="8" fill="#ff5d6c" pointer-events="none"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-weight="700" font-size="11" fill="#0a0e13" pointer-events="none">${p.dir}${n>1?n:""}</text>`}
+    const hagg={};for(const h of ev.held){const key=h.from+">"+h.to;hagg[key]=(hagg[key]||0)+1}
+    for(const [key,n] of Object.entries(hagg)){const [a,b]=key.split(">").map(Number);const p=doorPos(a,b);o+=`<rect x="${p.x-11}" y="${p.y-9}" width="22" height="17" rx="8" fill="#ffb547" pointer-events="none"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="11" fill="#0a0e13" pointer-events="none">✕${n>1?n:""}</text>`}}
+  svg.innerHTML=o;
+  // side
+  $("srv").textContent=S.server+"/"+cfg.server;$("wave").textContent=(S.wave+1)+"/"+waves(S)+(S.rearr?" REARRANGE":"");$("tick").textContent=S.wt+"/"+cfg.waveLen;$("en").textContent=String(st.en);
+  const pl=$("plan");pl.innerHTML="";const grp=(g,cls,lead)=>{const d=el("div",cls);d.textContent=`${lead} ${ENTRY[g.entry].n} into ${RN(g.room)}: ${g.units.map(k=>CORP[k].n).join(", ")}`;pl.append(d)};
+  for(const g of (S.plan[S.wave]||[])){const n=g.t-S.wt+1;grp(g,n<=0?"done":n===1?"now":"later",n<=0?"in":String(n)+" ·")}
+  if(S.plan[S.wave+1]){const d=el("div","next","Next wave:");pl.append(d);for(const g of S.plan[S.wave+1])grp(g,"next","  "+g.t+" ·")}
+  if(S.outcome)$("fc").innerHTML="";else{
+    const deaths=ev.deaths.length,downs=ev.downs.map(k=>OPS[k].n);
+    const parts=[];if(ev.breach.length)parts.push(`<span class="n">${ev.breach.map(g=>g.units.length+" in at "+RN(g.room)).join(", ")}</span>`);
+    if(ev.held.length)parts.push(`<span class="g">${ev.held.length} held in a doorway</span>`);
+    parts.push(`<span class="g">${deaths} corp down</span>`);if(downs.length)parts.push(`<span class="n">${downs.join(", ")} DOWN</span>`);
+    parts.push(`SERVER <span class="${ev.srv?"n":"s"}">${st.server}→${f.server}</span>`);
+    if(f.outcome)parts.push(`<b class="${f.outcome==="won"?"g":"n"}">${f.outcome==="won"?"RAID BEATEN":"SERVER DOWN"}</b>`);
+    const pr=project(st);
+    $("fc").innerHTML=`<b>This END TURN</b>${st!==S?" (with this play)":""}: ${parts.join(" · ")}<ul class="steps">${ev.lines.map(lineHtml).join("")}</ul><span class="d">If you only press END TURN until this wave is over: SERVER ${pr.server}, ${pr.downs} op${pr.downs===1?"":"s"} down, ${pr.outcome==="lost"?"<span class=\"n\">raid lost</span>":pr.outcome==="won"?"raid won":pr.carried?pr.carried+" corp carried into the next wave":"house clear"} (${pr.ticks} tick${pr.ticks===1?"":"s"}).</span>`}
+  $("last").innerHTML=lastLines.length?lastLines.map(lineHtml).join(""):`<li class="h">Nothing yet: press END TURN.</li>`;
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?`Raid beaten on tick ${S.tick-1}. SERVER ${S.server}/${cfg.server}.`:"The SERVER is down. The Cell scatters."} R restarts.</div>`:"";
+  const ob=$("ops");ob.innerHTML="";S.ops.forEach((op,i)=>{const b=el("button","op"+(sel&&sel.op===i?" sel":"")+(op.down?" down":"")+(!op.down&&pinned(S,op)?" pin":""));
+    const state=op.down?"down, back next wave":pinned(S,op)?"pinned":op.moved?"moved":S.rearr||op.k==="RUNNER"?"free: any room":"free: 1 step";
+    b.innerHTML=`<span class="nm">${OPS[op.k].l} ${OPS[op.k].n} ${op.hp}/${op.max}</span><span class="tx">${op.down?"":RN(op.room)+" · "}${state}</span>`;b.onclick=()=>opClick(i);ob.append(b)});
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(sel&&sel.card===i?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${CARDNM(cd.k)}</span><span class="cs">${d.cost}⚡</span><span class="tx">${cardTx(cd.k)}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  $("hint").textContent=S.outcome?"":sel&&sel.op!=null?`Move the ${OPS[S.ops[sel.op].k].n}: click a highlighted room.`:sel?`Click a highlighted room for ${CARDNM(S.hand[sel.card].k)}.`:S.rearr?"REARRANGE: operatives go anywhere this turn. Then fit rooms and END TURN.":"Move an operative one step, play a card, or END TURN.";
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("handTx").textContent=cfg.hand;$("wlTx").textContent=cfg.waveLen;$("dhTx").textContent=cfg.downHp;$("enTx").textContent=cfg.energy;$("tenTx").textContent=cfg.tickEnergy;$("lockTx").textContent=cfg.lockTicks}
+const cardTx=k=>CARDS[k].tx.replace("<bar>",cfg.barHp).replace("<trap>",cfg.trapDmg).replace("<lock>",cfg.lockTicks).replace("<decoy>",cfg.decoyHp).replace("<med>",cfg.medHeal);
+function opClick(i){const op=S.ops[i];if(S.outcome||!op||op.down)return;if(sel&&sel.op===i){sel=null}else{sel={op:i}}hover=null;render()}
+function cardClick(i){if(S.outcome||!S.hand[i])return;sel=sel&&sel.card===i?null:{card:i};hover=null;render()}
+function roomAct(r){const sl=sel;if(!legal(S,sl,r))return;const what=sl.op!=null?`${OPS[S.ops[sl.op].k].n} to ${RN(r)}`:`${CARDNM(S.hand[sl.card].k)} in ${RN(r)}`;sel=null;hover=null;act(()=>{const ok=applySel(S,sl,r);if(ok)log.unshift(`T${S.tick}: ${what}`);return ok})}
+$("map").addEventListener("click",e=>{const t=e.target.closest("[data-op],[data-room]");if(!t)return;
+  if(t.dataset.op!=null){const i=+t.dataset.op;if(sel&&sel.card!=null){roomAct(S.ops[i].room);return}if(sel&&sel.op!=null&&sel.op!==i&&legal(S,sel,S.ops[i].room)){roomAct(S.ops[i].room);return}opClick(i);return}
+  if(sel)roomAct(+t.dataset.room)});
+$("map").addEventListener("mousemove",e=>{if(!sel)return;const t=e.target.closest("[data-op],[data-room]");let r=null;if(t)r=t.dataset.op!=null?S.ops[+t.dataset.op].room:+t.dataset.room;const h=r!=null&&legal(S,sel,r)?r:null;if(h!==hover){hover=h;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=null;hover=null;const s0=S.server,w0=S.wave;const ev=endTurn(S);undo=[];lastLines=ev.lines;
+  log.unshift(`T${S.tick-1}: ${ev.breach.reduce((a,g)=>a+g.units.length,0)} breached, ${ev.held.length} held, ${ev.deaths.length} corp down${ev.downs.length?", "+ev.downs.map(k=>OPS[k].n).join(", ")+" down":""}, SERVER ${s0}→${S.server}${S.wave!==w0?". Wave "+(S.wave+1)+": REARRANGE.":""}`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=null;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{setCfg(mk($("fight").value,KITSEL));buildLevers();legend();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width=k.endsWith("Stats")||k==="squad"?"190px":"80px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{const c=clone(cfg);for(const [k,,t] of LEVERS)c[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);for(const k of Object.keys(CARDS))c.deck[k]=Math.max(0,+$("dk_"+k).value||0);setCfg(c);legend();start()};
+function legend(){const b=$("legend");b.innerHTML="";const sq=String(cfg.squad).split(",").map(x=>x.trim());for(const [k,d] of Object.entries(OPS)){if(!sq.includes(k))continue;b.append(el("b","",d.l+" "+d.n));b.append(el("span","",`${ST.op[k].hp} hp, ${ST.op[k].dmg} damage. ${d.tx}`))}
+  for(const [k,d] of Object.entries(CORP)){const x=el("b","",d.l+" "+d.n);x.style.color="#ff8f9a";b.append(x);b.append(el("span","",`${ST.corp[k].hp} hp, ${ST.corp[k].dmg} damage. Comes by ${d.ent.map(e=>ENTRY[e].n).join(", ")}. ${d.tx}`))}}
+const KITSEL={};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","kitrow");const c=el("input");c.type="checkbox";c.checked=!!KITSEL[k];c.onchange=()=>{KITSEL[k]=c.checked;setCfg(mk($("fight").value,KITSEL));legend();buildLevers();start()};lb.append(c);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${t}`;lb.append(sp);b.append(lb)}}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="escape"){sel=null;hover=null;render()}else if(/^[1-7]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+/* ---------- balance bot (console: SIE.BOT.table(), SIE.BOT.bans("hard"), SIE.BOT.run("hard",[1..20],{ban:"LOCK"})) ----------
+   Greedy planner on the exact forecast: each turn it tries every operative move and every card in every room, keeps
+   the single play that most improves "END TURN until the wave is over", and repeats until nothing helps.
+   Score = -(SERVER lost) x5 - (ops downed) x2 - (corp hp still inside) x0.6, -100 for a lost raid. */
+const SIE_BOT=(function(){
+  const score=(s0,p)=>-(s0.server-p.server)*5-p.downs*2-p.leftHp*0.6-(p.outcome==="lost"?100:0);
+  function acts(s,o){const a=[];s.ops.forEach((op,i)=>{for(let r=0;r<NR;r++)if(canMove(s,i,r))a.push({op:i,r})});
+    s.hand.forEach((c,i)=>{if(o.ban===c.k||CARDS[c.k].cost>s.en)return;for(let r=0;r<NR;r++)if(canCard(s,c.k,r))a.push({card:i,r,k:c.k})});return a}
+  const apply=(s,a)=>a.op!=null?moveOp(s,a.op,a.r):play(s,a.card,a.r);
+  function turn(s,o,use){for(let g=0;g<14;g++){const base=score(s,project(s));let best=null;
+    for(const a of acts(s,o)){const t=clone(s);if(!apply(t,a))continue;const v=score(s,project(t))-(a.op!=null?0:0.01);if(v>base+0.05&&(!best||v>best.v))best={v,a}}
+    if(!best)break;if(best.a.k)use[best.a.k]=(use[best.a.k]||0)+1;apply(s,best.a)}}
+  function play1(f,seed,o){const keep=cfg;const c=mk(f,o.kit);if(o.banOp)c.squad=c.squad.split(",").filter(k=>k!==o.banOp).join(",");if(o.over)Object.assign(c,o.over);setCfg(c);
+    try{const s=newFight(seed);const use={};let n=0,held=0;while(!s.outcome&&n<80){turn(s,o,use);const ev=resolve(s);held+=ev.held.length;n++}return{win:s.outcome==="won",srv:s.server,ticks:s.tick-1,use,held}}finally{setCfg(keep)}}
+  function run(f,seeds=Array.from({length:20},(_,i)=>i+1),o={}){const out=seeds.map(sd=>play1(f,sd,o));const n=out.length;const use={};for(const x of out)for(const k in x.use)use[k]=(use[k]||0)+x.use[k];
+    return{fight:f,ban:o.ban||o.banOp||"",wins:out.filter(x=>x.win).length+"/"+n,srv:(out.reduce((a,x)=>a+x.srv,0)/n).toFixed(1),ticks:(out.reduce((a,x)=>a+x.ticks,0)/n).toFixed(1),held:(out.reduce((a,x)=>a+x.held,0)/n).toFixed(1),use}}
+  function table(seeds,fights=["easy","medium","hard"],o={}){return fights.map(f=>run(f,seeds,o))}
+  function bans(f,seeds,o={}){const rows=[run(f,seeds,o)];for(const k of Object.keys(CARDS))if(!CARDS[k].need||(o.kit&&o.kit[CARDS[k].need]))rows.push(run(f,seeds,{...o,ban:k}));
+    for(const k of ["ENFORCER","GUNNER","HACKER","MEDIC"].concat(o.kit&&o.kit.runner?["RUNNER"]:[]))rows.push(run(f,seeds,{...o,banOp:k}));return rows.map(r=>`${r.ban||"none"}: ${r.wins}`).join(" | ")}
+  return{run,table,bans,score}})();
+setCfg(mk("easy"));buildKit();legend();buildLevers();start();
+window.SIE={get S(){return S},set S(v){S=v;render()},newFight,endTurn,resolve,project,play,moveOp,canMove,canCard,clone,cfg:()=>cfg,setCfg,mk,CARDS,ROOMS,get ADJ(){return ADJ},get NEXT(){return NEXT},render,liveOps,corpIn,BOT:SIE_BOT,KIT,PLANS};
+</script>

@@ -7,7 +7,7 @@ Do not read source files whole before you need to edit them:
 
 ## Start
 1. `git log -1` — your worktree must be at or above the base sha in the footer; else `git merge main`.
-2. `godot --headless --path . --import > "$TEMP/<tag>/import.log" 2>&1` (always after a merge that adds class_names).
+2. `python tools/dev/check.py import` (always after a merge that adds class_names).
 3. Work only on the items in the footer, in the files you own. A fix that needs another area's file:
    smallest change, say so in the report.
 
@@ -19,21 +19,32 @@ motion timings in `content/config/ui_motion.tres` with a REQUIRED_IDS entry and 
 content id then node id; static typing, snake_case, `##` on public functions, one class per file.
 Every **rule** gets a test (preview == result, rewind never crosses a checkpoint, seeded replay
 matches). View glue needs no unit test; a flow test per screen and the playtest gate cover it.
-Text reaches the player only through TextDb keys (`strings.csv`; re-export with
-`godot --headless --path . -s tools/export_text.gd`, then import). Layout holds at text scale 1.0 only; 1.6 / 2.0, high contrast, gamepad and accessibility are DEFERRED until gameplay is final (designer 2026-10-13): do not test, capture or fix them, and never let them block a slice;
+The game speaks English only: words stand plainly in the code, the content's words in the content
+(`ContentText`). No `tr()`, no word list. Mouse and keyboard only, no gamepad. Layout holds at text scale 1.0 only; 1.6 / 2.0, high contrast and accessibility are DEFERRED until gameplay is final (designer 2026-10-13): do not test, capture or fix them, and never let them block a slice;
 reduce effects = end state; headless never waits.
 
 ## Tests
+- A change that breaks a jump start (`test_js1_jump_starts`) fixes the driver (`scripts/dev/b_jump_driver.gd`) in the same commit.
 - New test script → `tests/test_manifest.json` with a tier (`fast` for rules, `full` for sweeps).
 - Bounded waits only (`tests/helpers/bounded_wait.gd`); no frame-signal lambdas; restore every
   Settings value you change; MotionSkip registration for anything that animates.
-- Iterate and commit with `QUICK=1` (`QUICK=1 git commit ...`, `QUICK=1 bash tools/precommit.sh --base main`): parse + your own changed test scripts only, minutes. Hand back when
+- Iterate and commit with the QUICK tier (`python tools/dev/check.py commit --pre -m ... <files>`, `python tools/dev/check.py pre`): parse + your own changed test scripts only, minutes. Hand back when
   that QUICK check is green; the orchestrator runs ONE full diff-selected check per wave batch (designer 2026-10-13). **Do not run the full suite or the full precommit**; the orchestrator
   runs it once at the gate.
 
 - **A visual slice is not DONE without its capture sheet** (D20). If the machine is loaded and you cannot capture,
   say so in the report (`status: DONE-NO-CAPTURE`, one line why); the orchestrator queues a capture agent for it.
   Never silently skip the capture or report DONE without it.
+
+## Shell shape (2026-11-18 review: ~3,000 refused calls, ~350 h of polling)
+Worktree isolation refuses commands it cannot verify: `$TEMP`/variable paths, heredoc Python, `cmd > log; tail log`,
+`git add ...; git commit ...; bash ...` chains. One plain command per call, literal paths:
+- import / check / commit: `python tools/dev/check.py import` · `check.py pre` · `check.py commit --pre -m "<msg>" <files>`
+- read a log: `python tools/dev/logsum.py <log>` (never `cat` it; `--grep <regex>` for your own markers)
+- wait: `python tools/dev/wait_for.py --grep "<regex>" --in <log>` (or `--file`, `--pid`, `--count`, `--quiet-for`);
+  never `sleep N; tail`. Monitor needs `ToolSearch select:Monitor` first.
+- processes: `python tools/dev/godot_procs.py --mine` / `--kill-mine`
+- edits: the Edit tool (Read the lines first). A patch script goes in a file with a literal path, then `python <path>`.
 
 ## Machine rules (non-negotiable)
 - Never `python -` (hangs on stdin). Write a `.py` file and run it.

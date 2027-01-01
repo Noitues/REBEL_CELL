@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BOpsLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/b/b_ops_look.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/b_ops/op_pick_bg.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+backdrop_dim = Color(0.024, 0.031, 0.086, 0.3)
+backdrop_texture = ExtResource("2")
+body_tint = 0.3
+card_size = Vector2(288, 544)
+bust_height = 250.0
+sticker_px = 68.0
+button_size = Vector2(170, 36)
+edge = Color(0.93, 0.93, 0.9, 1)
+body = Color(0.09, 0.1, 0.13, 1)
+footer = Color(0.04, 0.05, 0.07, 0.9)
+picked_edge = Color(1.0, 0.55, 0.1, 1)
+chip_ink = Color(0.04, 0.05, 0.07, 1)
+weapon_fill = Color(0.93, 0.93, 0.9, 1)
+weapon_ink = Color(0.06, 0.07, 0.09, 1)
+pick_idle_fill = Color(0.72, 0.62, 0.07, 1)
+pick_idle_edge = Color(1.0, 0.93, 0.55, 1)
+pick_idle_ink = Color(0.06, 0.07, 0.09, 1)
+pick_hot_fill = Color(0.83, 1.0, 0.0, 1)
+pick_hot_ink = Color(0.06, 0.07, 0.09, 1)
+drop_fill = Color(0.17, 0.18, 0.21, 1)
+drop_edge = Color(0.55, 0.57, 0.62, 1)
+start_locked_fill = Color(0.1, 0.13, 0.18, 0.92)
+start_locked_ink = Color(0.5, 0.55, 0.62, 1)
+tray_fill = Color(0.03, 0.05, 0.1, 0.92)
+tray_edge = Color(0.2, 0.55, 0.7, 1)

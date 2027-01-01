@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = "STATUS"
+cost = 1
+cost_x = false
+display_name = "SIGNAL MODE"
+exhaust = false
+face = {
+"attack": "→ STATUS",
+"defend": "→ STATUS",
+"duration": "",
+"heal": "→ STATUS",
+"line": "ANY WEDGE, YOURS OR CORP",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "REWIRE"
+id = &"fw_card_sigmode"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "SIGMODE"
+rarity = "C"
+readings = PackedStringArray("→ STATUS", "→ STATUS", "→ STATUS", "·")
+rule_text = "Any wedge, yours or the corp's, acts as a STATUS this turn."
+tags = PackedStringArray()
+target = "TG_ANY_WEDGE"

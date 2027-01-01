@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CorpIdentityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/corp_identity_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"corp_identity_solace"
+corporation_id = &"solace"
+massing_bias = &"plinth_midrise"
+palette_id = &"solace_pale_green_grey"
+facade_palette = Array[Color]([Color(0.52, 0.60, 0.55, 1), Color(0.46, 0.55, 0.52, 1), Color(0.58, 0.64, 0.58, 1)])
+sign_family = &"solace_leaf"
+detail_vocab = PackedStringArray("porthole_rows", "capsule_bays", "leaf_glass")
+porthole_pitch = Vector2(1.3, 1.0)
+porthole_size = Vector2(0.34, 0.24)
+porthole_glass_k = 1.0
+grade_keep = 1.0
+grade_tag = 0.8

@@ -1,0 +1,11 @@
+p331_rank2             plan     loss   6.4 win  93.6 stall   0.0 att 17.6 med 16 noRc 12.6 fast 11 runs  18.3 raids  6.3 hh/raid 0.65 D 1.95 R 5.25
+p331_rank3             plan     loss   6.6 win  93.4 stall   0.0 att 17.8 med 16 noRc 12.8 fast 11 runs  18.8 raids  6.4 hh/raid 0.65 D 2.03 R 5.42
+p331_rank4             plan     loss   7.8 win  92.2 stall   0.0 att 18.9 med 17 noRc 13.5 fast 11 runs  20.5 raids  6.9 hh/raid 0.67 D 2.25 R 5.95
+p331_rank5             plan     loss  10.4 win  89.4 stall   0.2 att 22.7 med 20 noRc 16.1 fast 13 runs  24.9 raids  8.2 hh/raid 0.71 D 2.79 R 7.42
+p432_rank2             plan     loss  11.4 win  88.5 stall   0.1 att 25.7 med 24 noRc 18.3 fast 13 runs  26.8 raids  8.7 hh/raid 0.72 D 3.05 R 7.86
+p331_rank6             plan     loss  13.1 win  85.9 stall   1.0 att 29.3 med 26 noRc 20.6 fast 13 runs  32.0 raids 10.2 hh/raid 0.75 D 3.67 R 9.61
+p432_rank3             plan     loss  12.3 win  87.7 stall   0.0 att 25.7 med 24 noRc 18.3 fast 13 runs  27.0 raids  8.8 hh/raid 0.72 D 3.08 R 7.91
+p432_rank4             plan     loss  12.9 win  86.7 stall   0.4 att 26.4 med 24 noRc 18.7 fast 13 runs  28.1 raids  9.1 hh/raid 0.73 D 3.20 R 8.27
+p432_rank5             plan     loss  14.8 win  83.7 stall   1.5 att 27.6 med 25 noRc 19.6 fast 13 runs  30.3 raids  9.7 hh/raid 0.74 D 3.51 R 8.93
+p432_rank6             plan     loss  16.5 win  81.3 stall   2.2 att 31.3 med 28 noRc 22.2 fast 16 runs  34.5 raids 10.9 hh/raid 0.76 D 4.04 R 10.16
+done 41s

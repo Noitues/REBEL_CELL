@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Standard"
+text = "The plain column."
+counter_text = "nothing special: any mix works"
+punish = ""
+ops = {
+"base": []
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_doctrine_standard"
+proto_id = "STANDARD"

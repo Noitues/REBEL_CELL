@@ -1,0 +1,482 @@
+{
+ "id": "SALVO",
+ "family": "UNIQUE",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 18,
+   "file": "refs/vector/cards/SALVO/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 18,
+   "file": "refs/vector/cards/SALVO/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 18,
+   "file": "refs/vector/cards/SALVO/sticker_body.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 3,
+   "file": "refs/vector/cards/SALVO/art_items.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 15,
+   "file": "refs/vector/cards/SALVO/halftone.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 8,
+   "file": "refs/vector/cards/SALVO/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/SALVO/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/SALVO/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/SALVO/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 18
+  },
+  {
+   "role": "die_cut",
+   "leaves": 18
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 18
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 4
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 4
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 7
+  },
+  {
+   "role": "icons",
+   "leaves": 8
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@LOOP",
+     "/",
+     "@UP"
+    ],
+    "x": 2,
+    "y": 40,
+    "s": 43.2
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "LOOP",
+    "x": -31.048000000000002,
+    "y": 40,
+    "s": 43.2
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "UP",
+    "x": 35.04800000000001,
+    "y": 40,
+    "s": 43.2
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "SALVO",
+    "fs": 52,
+    "col": "#ff9a1f",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    231.6928
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "2",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-30.0,-5.0 L-60.0,0.0 L-30.0,5.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5191,
+    0.6645,
+    -0.6645,
+    0.5191,
+    98.4672,
+    115.3312
+   ]
+  },
+  {
+   "d": "M-28.0,-7.0 L-40.0,-20.0 L-18.0,-7.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5191,
+    0.6645,
+    -0.6645,
+    0.5191,
+    98.4672,
+    115.3312
+   ]
+  },
+  {
+   "d": "M-28.0,7.0 L-40.0,20.0 L-18.0,7.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5191,
+    0.6645,
+    -0.6645,
+    0.5191,
+    98.4672,
+    115.3312
+   ]
+  },
+  {
+   "d": "M-23,-8 H13 A7,7 0 0 1 20,-1 V1 A7,7 0 0 1 13,8 H-23 A7,7 0 0 1 -30,1 V-1 A7,7 0 0 1 -23,-8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5191,
+    0.6645,
+    -0.6645,
+    0.5191,
+    98.4672,
+    115.3312
+   ]
+  },
+  {
+   "d": "M18,-8 C30,-8 38,-3 42,0 C38,3 30,8 18,8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5191,
+    0.6645,
+    -0.6645,
+    0.5191,
+    98.4672,
+    115.3312
+   ]
+  },
+  {
+   "d": "M-30.0,-5.0 L-60.0,0.0 L-30.0,5.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.2653,
+    0.729,
+    -0.729,
+    0.2653,
+    149.0592,
+    95.0944
+   ]
+  },
+  {
+   "d": "M-28.0,-7.0 L-40.0,-20.0 L-18.0,-7.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.2653,
+    0.729,
+    -0.729,
+    0.2653,
+    149.0592,
+    95.0944
+   ]
+  },
+  {
+   "d": "M-28.0,7.0 L-40.0,20.0 L-18.0,7.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.2653,
+    0.729,
+    -0.729,
+    0.2653,
+    149.0592,
+    95.0944
+   ]
+  },
+  {
+   "d": "M-23,-8 H13 A7,7 0 0 1 20,-1 V1 A7,7 0 0 1 13,8 H-23 A7,7 0 0 1 -30,1 V-1 A7,7 0 0 1 -23,-8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.2653,
+    0.729,
+    -0.729,
+    0.2653,
+    149.0592,
+    95.0944
+   ]
+  },
+  {
+   "d": "M18,-8 C30,-8 38,-3 42,0 C38,3 30,8 18,8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.2653,
+    0.729,
+    -0.729,
+    0.2653,
+    149.0592,
+    95.0944
+   ]
+  },
+  {
+   "d": "M-30.0,-5.0 L-60.0,0.0 L-30.0,5.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5867,
+    0.4262,
+    -0.4262,
+    0.5867,
+    66.4256,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-28.0,-7.0 L-40.0,-20.0 L-18.0,-7.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5867,
+    0.4262,
+    -0.4262,
+    0.5867,
+    66.4256,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-28.0,7.0 L-40.0,20.0 L-18.0,7.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5867,
+    0.4262,
+    -0.4262,
+    0.5867,
+    66.4256,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-23,-8 H13 A7,7 0 0 1 20,-1 V1 A7,7 0 0 1 13,8 H-23 A7,7 0 0 1 -30,1 V-1 A7,7 0 0 1 -23,-8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5867,
+    0.4262,
+    -0.4262,
+    0.5867,
+    66.4256,
+    149.0592
+   ]
+  },
+  {
+   "d": "M18,-8 C30,-8 38,-3 42,0 C38,3 30,8 18,8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.5867,
+    0.4262,
+    -0.4262,
+    0.5867,
+    66.4256,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-112,86 C-112,70 -100,66 -90,66 H96 C106,66 114,70 114,86 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-82,70 C-96,40 -76,8 -52,14 C-50,-14 -18,-26 2,-8 C18,-34 58,-28 62,0 C88,-6 104,30 86,70Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-50,70 C-56,46 -36,30 -20,40 C-10,20 20,18 26,36 C44,30 60,50 52,70Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/SALVO.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

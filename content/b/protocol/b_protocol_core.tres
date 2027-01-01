@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 8
+glyph = "◆"
+fire_text = "The block server. Fires for you: 1 damage to every corp segment."
+protocol_name = "OVERRIDE"
+protocol_text = "+1 integrity to every corp segment and 2 damage to each of your neighbors."
+ops = {
+"fire": [{
+"n": 1,
+"no_fire_out": true,
+"op": "hit",
+"sel": "corp_all",
+"snap": true,
+"src": "plain"
+}],
+"passive": [],
+"proto": [{
+"n": 1,
+"op": "heal",
+"sel": "corp_all"
+}, {
+"n": 2,
+"op": "hit",
+"sel": "self_ours_nb",
+"src": "protocol"
+}]
+}
+raid_role = "server keys (the corp HQ route is shown)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "BLOCK"
+}
+id = &"b_protocol_core"
+proto_id = "CORE"

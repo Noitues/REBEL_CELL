@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="BRefCrewData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_crew_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Reference crew: BOMBARD hold, STRONG, Heat 75"
+crew_kind = "raid"
+group = "rref"
+text = "Hold the column with a mended wall and tar, then grenades and mines on the pile. Chain: HELD + BOMBARD (+ BLOCK + MEND). STRONG: Fixer BAR*3, Sapper GL*4+HOT, Hacker SLK*3+SLOW; devices TAR, MINE, SHOCK; bag BELT; 1 raid credits left. Budget assumed 40 credits put into the crew by this raid."
+spec = {
+"bag": ["BELT"],
+"crew": [{
+"cls": "FIXER",
+"lv": 3,
+"talents": ["MENDER", "DMG"],
+"weapons": [{
+"k": "BARRIER",
+"st": 3
+}],
+"wheel": {
+"core": "W_FOREMAN",
+"seg": ["MENDER", "W_SANDBAG", "W_ACID", "", "", "", "", "", ""]
+}
+}, {
+"cls": "SAPPER",
+"lv": 3,
+"talents": ["SHRAPNEL", "DMG"],
+"weapons": [{
+"k": "GL",
+"mod": "HOT",
+"st": 4
+}],
+"wheel": {
+"core": "SHRAPNEL",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
+}, {
+"cls": "HACKER",
+"lv": 3,
+"talents": ["DMG", "SHOT"],
+"weapons": [{
+"k": "SLICK",
+"mod": "SLOW",
+"st": 3
+}],
+"wheel": {
+"core": "W_GHOST",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
+}],
+"devices": ["TAR", "MINE", "SHOCK"],
+"doctrine": "STANDARD",
+"heat": 75,
+"kind": "raid",
+"layout": "cross4",
+"raidCredits": 1,
+"seed": 810
+}
+id = &"b_ref_crew_rref_bombard_strong_75"
+proto_id = "rref-bombard-strong-75"

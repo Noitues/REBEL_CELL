@@ -78,20 +78,12 @@ var rest_tilt: float = 0.0
 ## Hand index this card drags as (H20 drag-to-target), -1 = not draggable.
 var drag_index: int = -1
 ## What the card does as pictograms (H21: readable without words): [{kind, amount,
-## type}] from pictos_of(); the face's art glyph and its pictogram row (CardFace).
+## type}] (set by the host); the face's art glyph and its pictogram row (CardFace).
 var pictos: Array[Dictionary] = []
 ## A pad is in use: the focused card shows the button that plays it.
 var pad_hint: String = ""
-## Short tags for the scripted card effects (by handler script name; H22: they had no
-## pictogram). "%d" takes the effect's amount.
-const CUSTOM_PICTOS := {"calibrate_handler": "FREE NUDGE x%d", "momentum_handler": "SPIN %d+", "ring_lock_handler": "RING LOCK", # TR
-	"steady_hand_handler": "PERFECT: RAM+", "undock_handler": "UNDOCK"} # TR
 ## The gap kept between a tile's parts (px; H24 S10).
 const TILE_GAP := 2.0
-## Slice icon for each effect that does what a slice does.
-const EFFECT_SLICE := {RC.EffectType.DEAL_DAMAGE: RC.SliceType.SHIM, RC.EffectType.GAIN_BLOCK: RC.SliceType.DEFRAG,
-	RC.EffectType.GAIN_SHIELD: RC.SliceType.SANDBOX, RC.EffectType.EVADE: RC.SliceType.DETOUR, RC.EffectType.HEAL: RC.SliceType.HOTFIX,
-	RC.EffectType.DEPLOY_DRONE: RC.SliceType.TROJAN, RC.EffectType.APPLY_STATUS: RC.SliceType.INFECT}
 ## Lettering scale (the combat hand follows Settings.text_scale; see scaled()).
 var text_scale: float = 1.0
 ## Sticker size at scale 1.0 (the face's 3:4).
@@ -103,7 +95,7 @@ const STICKER_SIZE := Vector2(112, 148)
 var fit_whole: bool = false
 ## ANIM-R1 M11: a Mainframe item bought on this visit: its place stays, dimmed and stamped SOLD.
 var sold_stub: bool = false
-const SOLD_WORD := "SOLD" # TR
+const SOLD_WORD := "SOLD"
 const SOLD_FONT := 22
 const SOLD_TILT := -0.25
 const FIT_MIN_TEXT := 8
@@ -136,16 +128,14 @@ func _init(p_title: String = "", p_cost: int = 0, p_description: String = "", in
 	hotkey = str(index + 1) if index < 9 else ""
 	custom_minimum_size = STICKER_SIZE
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	# Draws its own hover/focus glow; no theme box around the sticker.
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	tooltip_text = Codex.with_status_defs(p_description)  # W2-A3 R2: a named status comes with its definition
+	UiTip.note(self, Codex.with_status_defs(p_description))  # W2-A3 R2: a named status comes with its definition
 	mouse_entered.connect(_set_lift.bind(true))
 	mouse_entered.connect(grow_hover.bind(true))  # ART-2 2D: the pointer grows a card; focus only lifts it
 	mouse_exited.connect(_set_lift.bind(false))
 	mouse_exited.connect(grow_hover.bind(false))
-	focus_entered.connect(_set_lift.bind(true))
-	focus_exited.connect(_set_lift.bind(false))
 
 
 func _ready() -> void:
@@ -160,71 +150,6 @@ func as_tile(p_look: int, p_accent: Color) -> ZineCard:
 	look = p_look
 	accent = p_accent
 	custom_minimum_size = TILE_SIZE
-	return self
-
-
-## The card's effects as pictograms: spin / nudge / flip / respin arrows, slice icons for
-## damage, block, shield, evade, heal, deploy, statuses, and short tags for the rest.
-static func pictos_of(card: CardData) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if card == null:
-		return out
-	for e in card.effects:
-		if e == null:
-			continue
-		var before := out.size()
-		match e.type:
-			RC.EffectType.SPIN:
-				out.append({"kind": "spin", "amount": e.amount})
-			RC.EffectType.NUDGE:
-				out.append({"kind": "nudge", "amount": maxi(1, e.amount), "inner": e.ring_scope == RC.RingScope.INNER})
-			RC.EffectType.FLIP:
-				out.append({"kind": "flip", "amount": 0})
-			RC.EffectType.RESPIN:
-				out.append({"kind": "respin", "amount": 0})
-			RC.EffectType.GAIN_RAM:
-				# H24 S2/S3: the tags' words translated, the sign from TextDb.signed.
-				# ANIM-R6 B10: with the RAM icon before it (a memory chip: "RAM+3" was words only).
-				if e.amount != 0:
-					out.append({"kind": "tag", "text": TranslationServer.translate("RAM%s") % TextDb.signed(e.amount), "icon": StatIcon.RAM})
-			RC.EffectType.DRAW_CARDS:
-				out.append({"kind": "tag", "text": TranslationServer.translate("DRAW %d") % e.amount})
-			RC.EffectType.FREEZE:
-				out.append({"kind": "tag", "text": TranslationServer.translate("FREEZE")})
-			RC.EffectType.MODIFY_RESISTANCE:
-				out.append({"kind": "tag", "text": TranslationServer.translate("RES%s") % TextDb.signed(e.amount)})
-			RC.EffectType.HUB_BREACH:
-				out.append({"kind": "tag", "text": TranslationServer.translate("BREACH")})
-			RC.EffectType.CLEANSE:
-				out.append({"kind": "tag", "text": TranslationServer.translate("CLEANSE")})
-			RC.EffectType.DRAIN_RAM:
-				out.append({"kind": "tag", "text": TranslationServer.translate("RAM%s") % TextDb.signed(-absi(e.amount)), "icon": StatIcon.RAM})
-			RC.EffectType.SNAP_TO_CENTER:
-				out.append({"kind": "tag", "text": TranslationServer.translate("SNAP")})
-			RC.EffectType.DOUBLE_NUDGE_CARDS:
-				out.append({"kind": "tag", "text": TranslationServer.translate("2x NUDGE")})
-			RC.EffectType.RETRIGGER:
-				out.append({"kind": "tag", "text": TranslationServer.translate("AGAIN")})
-			RC.EffectType.CUSTOM:
-				if e.custom_handler != null:
-					var key := e.custom_handler.resource_path.get_file().get_basename()
-					if CUSTOM_PICTOS.has(key):
-						var text := TranslationServer.translate(String(CUSTOM_PICTOS[key]))
-						out.append({"kind": "tag", "text": text % e.amount if String(CUSTOM_PICTOS[key]).contains("%d") else text})
-			_:
-				if EFFECT_SLICE.has(e.type):
-					out.append({"kind": "slice", "type": EFFECT_SLICE[e.type], "amount": e.amount,
-						"status": e.status if e.type == RC.EffectType.APPLY_STATUS else RC.Status.NONE})
-		if out.size() > before:
-			out[-1]["effect"] = e.type
-	return out
-
-
-## Sets the pictograms from the card's data (combat hand, loot, shop, deck views).
-func with_card(card: CardData) -> ZineCard:
-	pictos = pictos_of(card)
-	rare = card != null and card.rarity >= RC.Rarity.RARE
-	card_rarity = card.rarity if card != null else RC.Rarity.COMMON
 	return self
 
 
@@ -252,7 +177,7 @@ var short_ram: bool = false:
 	set(v):
 		short_ram = v
 		queue_redraw()
-const NEED_WORD := "NEED %d" # TR
+const NEED_WORD := "NEED %d"
 const NEED_FONT := 12
 const NEED_PAD := 3.0
 
@@ -605,7 +530,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.6))
 		var fs := roundi(SOLD_FONT * text_scale)
 		draw_set_transform(size * 0.5, SOLD_TILT, Vector2.ONE)
-		var word := tr(SOLD_WORD)
+		var word := String(SOLD_WORD)
 		var w := Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var box := Rect2(Vector2(-w * 0.5 - 6.0, -fs * 0.7), Vector2(w + 12.0, fs * 1.3))
 		draw_rect(box, Palette.CELL_PINK, false, 3.0)
@@ -1042,8 +967,7 @@ const CHIP_ICON_SHRINK := 0.6
 
 
 ## Gives the shop item a buy button reading `verb` and its price (H23 S8: the price tags
-## and the decoration did not read as buttons). The card stays the focus stop (the pad
-## presses it with A); the button presses it too and shows the pad button when focused.
+## and the decoration did not read as buttons). The card can be pressed as well as the button.
 func with_buy(verb: String = "BUY") -> ZineCard:
 	if buy_button == null:
 		buy_button = BuyButton.new(self, verb)

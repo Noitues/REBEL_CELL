@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "COMBO"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "CHAIN RUNNER"
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = "PER_COUNT"
+hook_trigger = "ON_TAKE"
+hook_verb = "MODIFY_RULE"
+id = &"fw_perk_combo"
+kind = "MAJOR"
+line = "Each wedge you take makes one card next turn cost 1 less."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "COMBO"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

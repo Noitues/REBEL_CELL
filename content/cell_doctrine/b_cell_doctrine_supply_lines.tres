@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "SUPPLY LINES"
+text = "Every runner picks a sticker reward at the start of a netrun."
+tags = PackedStringArray("WAR")
+effect = "start_reward"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "WAR"
+text_old = ""
+effects = [{
+"amount": 1,
+"effect": "start_reward",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "netrun start: startStreet opens a reward page (card:K / card:skip / reroll, 3 + reward_cards cards of the runner's class) before the first node"
+effect_v53 = ""
+amount_v53 = 0
+lever_v53 = ""
+id = &"b_cell_doctrine_supply_lines"
+proto_id = "SUPPLY_LINES"

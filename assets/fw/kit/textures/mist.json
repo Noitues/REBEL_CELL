@@ -1,0 +1,50 @@
+{
+ "note": "wvMist: blurred ink category icon under the wedge icon: alpha = texture, colour ink, x .42, clipped to the paint sector (sigma 9)",
+ "sprites": {
+  "ATTACK": {
+   "size_1x": 201,
+   "icon_px": 139.2,
+   "centre": "texture centre = icon slot centre",
+   "colour": "#0b0a10",
+   "alpha_scale": 0.42,
+   "file_1x": "refs/textures/mist_ATTACK.png",
+   "file_2x": "refs/textures/mist_ATTACK@2x.png"
+  },
+  "DEFEND": {
+   "size_1x": 184,
+   "icon_px": 122.7,
+   "centre": "texture centre = icon slot centre",
+   "colour": "#0b0a10",
+   "alpha_scale": 0.42,
+   "file_1x": "refs/textures/mist_DEFEND.png",
+   "file_2x": "refs/textures/mist_DEFEND@2x.png"
+  },
+  "HEAL": {
+   "size_1x": 184,
+   "icon_px": 122.7,
+   "centre": "texture centre = icon slot centre",
+   "colour": "#0b0a10",
+   "alpha_scale": 0.42,
+   "file_1x": "refs/textures/mist_HEAL.png",
+   "file_2x": "refs/textures/mist_HEAL@2x.png"
+  },
+  "STATUS": {
+   "size_1x": 184,
+   "icon_px": 122.7,
+   "centre": "texture centre = icon slot centre",
+   "colour": "#0b0a10",
+   "alpha_scale": 0.42,
+   "file_1x": "refs/textures/mist_STATUS.png",
+   "file_2x": "refs/textures/mist_STATUS@2x.png"
+  },
+  "NULL": {
+   "size_1x": 184,
+   "icon_px": 122.7,
+   "centre": "texture centre = icon slot centre",
+   "colour": "#0b0a10",
+   "alpha_scale": 0.42,
+   "file_1x": "refs/textures/mist_NULL.png",
+   "file_2x": "refs/textures/mist_NULL@2x.png"
+  }
+ }
+}

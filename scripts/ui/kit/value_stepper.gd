@@ -6,7 +6,8 @@ extends HBoxContainer
 ## v2 §1.2: live big numbers are bare Anton with a dark rim). It fronts a SpinBox (`spin`,
 ## kept hidden in the row) the way CrtTiles fronts an OptionButton: the chips step the spin
 ## box and the number follows it, so the screen and its tests drive `spin` as before. A step
-## past either end is refused (the chip flashes HARM); both chips always take pad focus. View
+## past either end is refused (the chip flashes HARM); the chip at an end is disabled (D1:
+## the hatch, no pad focus, listed disabled by the playtest bridge). View
 ## only.
 
 ## The value's type step, its rim (px) and the rim's colour (§6.4 live numbers).
@@ -67,7 +68,6 @@ func _chip(word: String, chip_name: String, dir: int) -> MenuChip:
 	c.plate = &"tile"
 	c.pre_translated = true
 	c.label_step = CHIP_STEP
-	c.set_meta(UiFocus.META_NO_SCALE, true)
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.pressed.connect(func() -> void: step_by(dir))
 	return c
@@ -91,6 +91,10 @@ func at_end(dir: int) -> bool:
 ## The number and the sizes follow the spin box.
 func sync() -> void:
 	value_label.text = str(int(spin.value))
+	# D1 (A1 click coverage): a chip at its end reads as disabled (the hatch) and the bridge lists it so,
+	# instead of a live-looking chip whose click changes nothing.
+	down.disabled = at_end(-1)
+	up.disabled = at_end(1)
 	refit()
 
 

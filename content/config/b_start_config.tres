@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BStartConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_start_config_data.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+start_offer_n = 3
+start_pick_n = 1
+reward_offer_n = 3
+reward_pools = PackedStringArray("op", "imp", "impup", "wpn", "upg")
+reward_upgrades = PackedStringArray("slot", "inv", "depot", "vault", "repair")
+roster_cap = 6
+active_max = 4
+sell_pct = 50
+sell_per_level = 3
+bot_count = 2
+bot_level = 1
+bot_class = "GUNNER"
+bot_weapons = PackedStringArray("PISTOL")
+bot_weapon_star = 1
+bot_prefix = "BOT"

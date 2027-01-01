@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "GUNNER"
+counter_enemy = ""
+display_name = "AIM"
+grow = PackedStringArray("NUDGE", "LOCKON", "FOCUS", "ANCHOR")
+id = &"fw_family_pointer"
+idea = "the needles are the targets"
+proto_id = "pointer"
+signature = "AIM"

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BChainData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_chain_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+need = [["SLOW", "BLOCK", "REDIRECT"], ["BOMBARD"]]
+text = "A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3)."
+extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chHeldMul"
+},
+"op": "rule_mod",
+"rule": "r_ch_held_bombard"
+}]
+}
+object_type = "CHAIN_SEAM"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_chain_held_bombard"
+proto_id = "HELD + BOMBARD"

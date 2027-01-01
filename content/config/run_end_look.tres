@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RunEndLookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_end_look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+times = {
+"taken": {"sheet": [0.0, 0.3], "push": [0.0, 0.5], "theirs_off": [0.3, 0.5], "ours_on": [0.7, 1.3], "creep": [0.7, 2.2], "photo": [1.35, 1.49], "word": [1.6, 1.72], "heat": [1.8, 1.9], "verb": [2.0, 2.2]},
+"down": {"photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "theirs_off": [1.1, 1.4], "dim": [1.1, 1.4], "cross": [1.5, 2.1], "dark": [1.5, 2.6], "sign": [2.6, 3.1], "heat": [3.2, 3.3], "verb": [3.4, 3.6]},
+"down_street": {"push": [0.0, 0.6], "photo": [0.0, 0.14], "word": [0.24, 0.36], "theirs_off": [0.0, 0.3], "dim": [0.0, 0.3], "cross": [0.4, 1.0], "dark": [0.4, 1.5], "sign": [1.5, 2.0], "heat": [2.1, 2.2], "verb": [2.3, 2.5]},
+"down_room": {"photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "room": [1.2, 1.6], "cross": [1.5, 2.1], "out": [2.2, 3.2], "theirs_off": [2.4, 2.8], "sign": [3.2, 3.7], "heat": [3.8, 3.9], "verb": [4.0, 4.2]},
+"down_street_room": {"photo": [0.0, 0.14], "word": [0.24, 0.36], "room": [0.0, 0.4], "cross": [0.4, 1.0], "out": [1.1, 2.1], "theirs_off": [1.3, 1.7], "sign": [2.1, 2.6], "heat": [2.7, 2.8], "verb": [2.9, 3.1]},
+"taken_room": {"sheet": [0.0, 0.3], "room": [0.2, 0.6], "out": [0.6, 1.6], "theirs_off": [0.9, 1.2], "ours_on": [1.5, 2.1], "creep": [1.6, 3.0], "photo": [2.15, 2.29], "word": [2.4, 2.52], "heat": [2.6, 2.7], "verb": [2.8, 3.0]},
+"taken_again": {"sheet": [0.0, 0.3], "push": [0.0, 0.4], "theirs_off": [0.2, 0.4], "ours_on": [0.4, 0.8], "creep": [0.4, 1.5], "photo": [0.8, 0.94], "word": [1.0, 1.12], "heat": [1.1, 1.2], "verb": [1.3, 1.5]},
+"taken_room_again": {"sheet": [0.0, 0.3], "room": [0.0, 0.3], "out": [0.15, 1.05], "theirs_off": [0.5, 0.75], "ours_on": [0.85, 1.25], "creep": [0.9, 1.7], "photo": [1.05, 1.19], "word": [1.25, 1.37], "heat": [1.35, 1.45], "verb": [1.5, 1.7]},
+"net": {"photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "slip": [1.2, 1.7], "pull": [1.8, 2.2], "caught": [2.5, 2.62], "heat": [2.8, 2.9], "verb": [3.0, 3.2]},
+"net_room": {"photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "slip": [1.2, 1.7], "pull": [1.8, 2.2], "out": [2.3, 3.3], "caught": [3.4, 3.52], "heat": [3.7, 3.8], "verb": [3.9, 4.1]},
+"down_core": {"door": [1.6, 2.2], "photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "room": [1.2, 1.6], "cross": [1.5, 2.1], "out": [1.9, 2.7], "plunge": [2.5, 4.9], "heat": [4.9, 5.0], "verb": [5.1, 5.3]},
+"down_street_core": {"photo": [0.0, 0.14], "word": [0.24, 0.36], "room": [0.0, 0.4], "cross": [0.4, 1.0], "out": [0.8, 1.6], "plunge": [1.4, 3.8], "heat": [3.8, 3.9], "verb": [4.0, 4.2]},
+"net_core": {"door": [1.9, 2.6], "photo": [0.5, 0.8], "word": [0.85, 0.97], "wait": [1.1, 1.1], "fall": [1.1, 1.6], "slip": [1.2, 1.7], "pull": [1.8, 2.2], "out": [2.3, 3.3], "caught": [3.4, 3.52], "heat": [3.7, 3.8], "verb": [3.9, 4.1]},
+"last": {"row": [0.6, 1.6], "rise": [1.8, 4.8], "ground": [4.7, 5.9], "window": [6.95, 7.05], "drop": [7.15, 7.65]},
+"stop": {"come": [0.1, 0.9], "ground": [1.1, 3.0], "turn": [3.2, 4.2], "window": [4.4, 4.55], "go": [4.6, 5.1]}
+}
+warm_windows = Array[Color]([Color(1, 0.72, 0.36, 1), Color(1, 0.6, 0.26, 1), Color(1, 0.86, 0.62, 1), Color(1, 0.45, 0.4, 1)])
+window_gain = 5.0
+trim_gain = 5.0
+door_color = Color(1, 0.7, 0.38, 1)
+neon_colors = Array[Color]([Color(1, 0.24, 0.66, 1), Color(0.36, 0.88, 1, 1), Color(0.83, 1, 0, 1)])

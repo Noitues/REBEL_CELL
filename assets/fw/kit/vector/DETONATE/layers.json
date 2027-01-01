@@ -1,0 +1,359 @@
+{
+ "id": "DETONATE",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 9,
+   "file": "refs/vector/cards/DETONATE/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 9,
+   "file": "refs/vector/cards/DETONATE/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 9,
+   "file": "refs/vector/cards/DETONATE/sticker_body.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 8,
+   "file": "refs/vector/cards/DETONATE/art_items.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 5,
+   "file": "refs/vector/cards/DETONATE/halftone.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 5,
+   "file": "refs/vector/cards/DETONATE/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/DETONATE/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/DETONATE/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/DETONATE/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 9
+  },
+  {
+   "role": "die_cut",
+   "leaves": 9
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 9
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 3
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 5
+  },
+  {
+   "role": "icons",
+   "leaves": 5
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@CLOCK",
+     "@NOWS"
+    ],
+    "x": 0,
+    "y": 4,
+    "s": 68
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "CLOCK",
+    "x": -34.68,
+    "y": 4,
+    "s": 68
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "NOWS",
+    "x": 34.68,
+    "y": 4,
+    "s": 68
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "DETONATE",
+    "fs": 41.00946372239748,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    243.4976
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M52,-46 L66,-112",
+   "stroke_width": 24.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M54,-116 A13,9 0 1 0 80,-116 A13,9 0 1 0 54,-116Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-64,-52 H64 A16,16 0 0 1 80,-36 V80 A16,16 0 0 1 64,96 H-64 A16,16 0 0 1 -80,80 V-36 A16,16 0 0 1 -64,-52Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-70,-52 H70 A10,10 0 0 1 80,-42 V-40 A10,10 0 0 1 70,-30 H-70 A10,10 0 0 1 -80,-40 V-42 A10,10 0 0 1 -70,-52Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-46,6 A46,46 0 1 0 46,6 A46,46 0 1 0 -46,6Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-38,6 A38,38 0 1 0 38,6 A38,38 0 1 0 -38,6Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-49,66 H-33 A3,3 0 0 1 -30,69 V77 A3,3 0 0 1 -33,80 H-49 A3,3 0 0 1 -52,77 V69 A3,3 0 0 1 -49,66Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-8,66 H8 A3,3 0 0 1 11,69 V77 A3,3 0 0 1 8,80 H-8 A3,3 0 0 1 -11,77 V69 A3,3 0 0 1 -8,66Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M33,66 H49 A3,3 0 0 1 52,69 V77 A3,3 0 0 1 49,80 H33 A3,3 0 0 1 30,77 V69 A3,3 0 0 1 33,66Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/DETONATE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

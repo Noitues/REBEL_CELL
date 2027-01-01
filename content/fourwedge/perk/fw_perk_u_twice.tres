@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "TWINSOUL"
+cls = "HACKER"
+cost_line = "The first wedge you lose in a fight costs 2 integrity."
+cost_when = "deck"
+display_name = "TWIN SOUL"
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_twice"
+kind = "UNIQUE"
+line = "Your hand is 4. The first buff card you play each turn counts as two copies on its wedge."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_TWICE"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

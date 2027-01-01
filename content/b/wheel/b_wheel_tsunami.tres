@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TSUNAMI [counters: BLOCK]"
+layout = "NODE:4,TURRET:2,ICE:2,RELAY:1,SPAWNER:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"ICE": 2,
+"NODE": 4,
+"RELAY": 1,
+"SPAWNER": 1,
+"TURRET": 2
+}
+plan_id = "tsunami"
+plan_steps = PackedStringArray("wa", "wv", "sh")
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = ""
+hp = -1
+counters = "BLOCK"
+how = "A WAVE runs up the board from the start of your longest arc, hitting harder on each segment. Put a WALL early in its path (BULKHEAD, CORDON), SEAL a segment as a breakwater, or do not hold one long arc."
+how_to_beat = []
+wst = PackedStringArray()
+rule = "WAVE: every other END TURN it LOCKS a wave on the first segment of your longest held arc, and the END TURN after that the wave runs up the board through your consecutive segments, 3+3 per segment on the weakest rows (more on higher rows), up to 4 segments. A WALL of yours, a SEALED segment or a segment you do not hold stops it. Plan: lock wave, wave, shield up."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = true
+spins_back = false
+brood = false
+id = &"b_wheel_tsunami"
+proto_id = "tsunami"

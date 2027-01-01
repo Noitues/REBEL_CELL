@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "FIXER"
+plan = "A fortress: nothing gets through, and what tries is punished."
+weak = "Wins slowly; a BREACHER ignores the blocks."
+counter = "breach"
+capstone = "AEGIS"
+answers = PackedStringArray("DISARM", "SCRAMBLE", "BLACKOUT")
+cards = PackedStringArray("GUARD", "BULWARK", "COUNTERMEASURE", "BARRICADE", "BASTION", "AEGIS", "FORTIFY", "PATCH", "SANDBAG", "MIRRORPLATE", "IRONCURTAIN", "LEECH", "FIREBREAK", "FIELDREPAIR", "BULKHEAD", "SANCTUARY", "BREAKWATER", "SPILLWAY", "ABLATIVE", "BARBED", "DEBUG")
+imps = PackedStringArray("HEATSINK", "BLASTDOORS", "OVERCHARGE", "IRONHIDE", "AUTODOC", "PLATED")
+payoff = PackedStringArray("MIRRORPLATE", "IRONCURTAIN", "COUNTERMEASURE", "AEGIS")
+scaling = PackedStringArray("BASTION", "BULWARK")
+setup = PackedStringArray("SANDBAG", "GUARD", "BARRICADE", "FORTIFY")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("SANDBAG", "MIRRORPLATE", "IRONCURTAIN", "LEECH", "FIREBREAK", "FIELDREPAIR", "BULKHEAD", "SANCTUARY", "BREAKWATER", "SPILLWAY")
+implant_up_text = "start with PLATING 1"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "PLATING"
+}]
+}
+id = &"b_build_block"
+proto_id = "BLOCK"

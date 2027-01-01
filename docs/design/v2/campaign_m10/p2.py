@@ -1,0 +1,8 @@
+m=open('m2_core.py').read()
+m=m.replace("glob.glob('D:/rc_tmp/combat_concepts/D4_M7/t/pools/*.jsonl'):","glob.glob('D:/rc_tmp/combat_concepts/D4_M7/t/pools/*.jsonl') + glob.glob('D:/rc_tmp/combat_concepts/D4_M8/t/pools/*.jsonl'):",1)
+open('m2_core.py','w').write(m)
+c=open('campaign.py').read()
+c=c.replace("DGUARD = ('D', 'GUARD')","""if os.environ.get('M8_T3') == 'h12':      # M8 (d): Adjuster HP 12 at T3 (pools h12t3*; N- has no Adjuster and keeps the old pool)
+    M7SPEC.update({(3, 0): ('h12t3', 'sv3B'), (3, 1): ('h12t3_b1', 'asv3B_b1'), (3, 2): ('h12t3_b2', 'asv3B_b2')})
+DGUARD = ('D', 'GUARD')""",1)
+open('campaign.py','w').write(c)

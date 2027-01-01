@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flak Rounds"
+cost = 2
+rar = 1
+text = "+2 damage on flying and fast units. Partners: WIDE, BANK (cheap shots), a swarm answer."
+ops = {
+"base": [{
+"field": "skeet_dmg",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray("FAST", "FLYING")
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_antiair"
+proto_id = "ANTIAIR"

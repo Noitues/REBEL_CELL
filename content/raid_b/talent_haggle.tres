@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RaidBTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_talent_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "HAGGLE"
+title = "HAGGLER"
+cls = "FIXER"
+signature = true
+kind = "ANY"
+text = "Every trap that springs pays 4 credits. The FIXER makes none ready."

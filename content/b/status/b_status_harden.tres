@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HARDEN"
+holder = "wheel"
+side = "buff"
+icon = "HRD"
+text = "Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN."
+ops = {
+"base": [{
+"on": "end.status",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"count": "status_stacks",
+"sel": "wheel",
+"st": "HARDEN"
+},
+"op": "heal",
+"sel": "corp_unhit_turn"
+}]
+}]
+}
+levers = PackedStringArray("stHarden")
+duration_rule = ""
+init_lever = "stHarden"
+init_text = false
+runner_debuff = false
+state_id = "GUARDED"
+state_holder = "CORP"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_STATE_EXPIRES",
+"verb": "BLOCK"
+}
+id = &"b_status_harden"
+proto_id = "HARDEN"

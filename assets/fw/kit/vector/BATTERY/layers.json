@@ -1,0 +1,240 @@
+{
+ "id": "BATTERY",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 3,
+   "file": "refs/vector/cards/BATTERY/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 3,
+   "file": "refs/vector/cards/BATTERY/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 3,
+   "file": "refs/vector/cards/BATTERY/sticker_body.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 2,
+   "file": "refs/vector/cards/BATTERY/art_items.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/BATTERY/halftone.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 2,
+   "file": "refs/vector/cards/BATTERY/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/BATTERY/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/BATTERY/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/BATTERY/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 3
+  },
+  {
+   "role": "die_cut",
+   "leaves": 3
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 3
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 2
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@BOLT"
+    ],
+    "x": 0,
+    "y": -22,
+    "s": 86
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "BOLT",
+    "x": 0,
+    "y": -22,
+    "s": 86
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "BATTERY",
+    "fs": 41.6,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    224.9472
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "0",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-14,-106 H14 A6,6 0 0 1 20,-100 V-90 A6,6 0 0 1 14,-84 H-14 A6,6 0 0 1 -20,-90 V-100 A6,6 0 0 1 -14,-106Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-38,-88 H38 A18,18 0 0 1 56,-70 V74 A18,18 0 0 1 38,92 H-38 A18,18 0 0 1 -56,74 V-70 A18,18 0 0 1 -38,-88Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-56,40 H56 V74 A18,18 0 0 1 38,92 H-38 A18,18 0 0 1 -56,74 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/BATTERY.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

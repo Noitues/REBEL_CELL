@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHROUD"
+holder = "runner"
+side = "buff"
+icon = "SHR"
+text = "The next Integrity you would lose is prevented, 1 per stack."
+ops = {
+"base": [{
+"on": "end.health",
+"op": "trigger",
+"prio": 3,
+"then": [{
+"consume": true,
+"mode": "absorb",
+"n": {
+"count": "status_stacks",
+"sel": "runner",
+"st": "SHROUD"
+},
+"op": "health_mod"
+}]
+}]
+}
+levers = PackedStringArray()
+duration_rule = "used"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "GUARDED"
+state_holder = "YOU"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_shroud"
+proto_id = "SHROUD"

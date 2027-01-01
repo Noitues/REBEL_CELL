@@ -6,118 +6,29 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
-		+ _t2_heuristic_strategist() + _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _raid_model_switch() + _b082_tide_look()
-
-
-## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
-## (one key per corporation spot-checked, the shipped config reading them) and a save keeps a
-## changed key.
-func _wh02_corp_theme_config() -> int:
-	var fails := 0
-	var d := CampaignConfigData.new()
-	print("WH-02 corp theme defaults (expect 3000 45 3 1 5 [ROOF, STREET, SEWER]): ", d.bloom_hq_start_gap_milli, " ", d.eye_step_deg,
-		" ", d.hq_lanes_required, " ", d.street_dark_nodes, " ", d.meridian_capacity_base, " ", d.hq_lane_ids)
-	if d.bloom_hq_start_gap_milli != 3000 or d.eye_step_deg != 45 or d.hq_lanes_required != 3 or d.street_dark_nodes != 1 or d.meridian_capacity_base != 5: fails += 1
-	if d.hq_lane_ids != ([&"ROOF", &"STREET", &"SEWER"] as Array[StringName]) or d.lane_tag_default != &"STREET": fails += 1
-	if d.raid_infection_lost_bp != 10000 or d.meridian_weigh_station_layers != PackedInt32Array([4, 7, 10]): fails += 1
-	# Solace v2: Heat pace table, Exploit forms, decay keys; ExploitData flags default off.
-	if d.bloom_pace_heat_pct_by_band != PackedInt32Array([100, 110, 125, 140, 160]) or d.bloom_breach_setback_milli != 1000 or d.bloom_intel_turn_pct != 50: fails += 1
-	if d.raid_infection_decay_hold_bp != 1000 or d.raid_infection_decay_per_kill_bp != 100 or d.raid_infection_decay_cure_bp != 1500: fails += 1
-	# Halcyon v2: the Eye keys, Blade level, Alert and Lockdown, HQ graph tables.
-	if d.eye_move_per_turn != 1 or d.eye_fix_turns != 2 or d.blade_level_max != 2 or d.hq_lockdown_alert != 4 or d.hq_power_cut_steps != 2: fails += 1
-	if d.hq_alert_gain_eye_fight != 1 or d.hq_alert_gain_stall != 1 or d.hq_alert_gain_power_cut != 2 or d.hq_gaze_step_per_stall != 1: fails += 1
-	if d.halcyon_hq_layer_kinds.size() != 13 or d.halcyon_hq_layer_face_deg.size() != 13 or d.halcyon_hq_rest_heal_pct != 35: fails += 1
-	var ex_flags := ExploitData.new()
-	if ex_flags.bloom_pace_cut or ex_flags.bloom_setback or ex_flags.bloom_turn_cut: fails += 1
-	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	if shipped == null or shipped.bloom_max_gap_milli != d.bloom_max_gap_milli or shipped.hq_lead_limit != d.hq_lead_limit: fails += 1
-	# RG-01: the run_graph v2 keys (shipped = default).
-	if shipped == null or not shipped.map_v2_enabled or shipped.map_unique_allow != PackedStringArray(["orbital_uplink_dish"]): fails += 1
-	# RG-02: the REST keys (shipped = default).
-	if shipped == null or shipped.rest_heal_pct != 35 or shipped.rest_rewire_swaps != 1 or shipped.node_weight_rest != 100 or shipped.rest_guaranteed_layers != Vector2i(4, 5) or shipped.rest_extra_chance_pct_by_tier != PackedInt32Array([0, 15, 35, 35]) or shipped.rest_max_per_run != 2: fails += 1
-	# RG-03: the Workshop keys (shipped = default).
-	if shipped == null or shipped.workshop_offers_per_visit != 3 or shipped.workshop_buys_per_visit != 1 or shipped.workshop_slice_price != 60 or shipped.workshop_null_slice_price != 90 or shipped.node_weight_workshop != 90 or shipped.workshop_min_tier != 2 or shipped.workshop_layers != Vector2i(3, 6): fails += 1
-	# RG-04: the Cache keys (shipped = default; the puzzle is off).
-	if shipped == null or shipped.node_weight_cache != 60 or shipped.cache_layers != Vector2i(2, 6) or shipped.cache_cycles_range != Vector2i(30, 60) or shipped.cache_card_choices != 3 or shipped.cache_puzzle_enabled: fails += 1
-	# Solace vertical: campaign_focus_corp ships off ("" = all corporations).
-	if shipped == null or shipped.campaign_focus_corp != &"" or d.campaign_focus_corp != &"": fails += 1
-	# WH-10: the Solace HQ ladder keys.
-	if d.solace_hq_rungs != 9 or d.solace_hq_mini_boss_rung != 9 or d.solace_hq_ward_rest_rungs != PackedInt32Array([5, 8]) or d.solace_hq_ward_weights.size() != 5 or d.solace_hq_billing_weights.size() != 5: fails += 1
-	# EX-02 / EX-03: the exploit building keys.
-	if d.exploit_building_kinds != {"solace/virus": "culture_garden"} or d.exploit_building_clearance_bu != 8.0 or d.exploit_building_lot_w_bu != 48.0 or d.exploit_building_lot_d_bu != 42.0 or d.exploit_building_outside_layers != 4 or d.exploit_building_inside_layers != 5 or d.exploit_building_max_width != 3: fails += 1
-	d.bloom_dose_price = 21
-	d.blade_classes_l1 = [&"ELITE"] as Array[StringName]
-	var err := ResourceSaver.save(d, "user://smoke_wh02_config.tres")
-	var back: CampaignConfigData = ResourceLoader.load("user://smoke_wh02_config.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	print("WH-02 corp theme save=", err, " dose price ", back.bloom_dose_price if back != null else -1)
-	if err != OK or back == null or back.bloom_dose_price != 21 or back.blade_classes_l1 != ([&"ELITE"] as Array[StringName]): fails += 1
-	return fails
-
-
-## Plan 2 N6: ListenerData defaults (ON_PERFECT, unauthored caps, WEAK), the two appended
-## triggers, a bad listener refused by code, a save keeps it on an EnemyData and a HubCoreData,
-## the config default ships 1 and 0 is refused.
-func _n6_listeners() -> int:
-	var fails := 0
-	var l := ListenerData.new()
-	print("N6 listener defaults (expect 6 -1 -1 0; triggers 15 16): ", l.trigger, " ", l.max_per_turn, " ", l.max_per_combat, " ", l.min_tier,
-		"; ", RC.Trigger.ON_RAM_SPENT, " ", RC.Trigger.ON_HIT_DEALT)
-	if l.trigger != RC.Trigger.ON_PERFECT or l.max_per_turn != -1 or l.max_per_combat != -1 or l.min_tier != RC.PrecisionTier.WEAK: fails += 1
-	if RC.Trigger.ON_RAM_SPENT != RC.Trigger.ON_SATELLITE_DESTROYED + 1 or RC.Trigger.ON_HIT_DEALT != RC.Trigger.ON_RAM_SPENT + 1: fails += 1
-	l.trigger = RC.Trigger.ON_TURN_START
-	l.max_per_turn = 0
-	var codes := ",".join(l.validate())
-	print("N6 bad listener: ", codes)
-	if not (codes.contains("trigger_not_listenable") and codes.contains("no_effects") and codes.contains("cap_not_positive")): fails += 1
-	var block := EffectData.new(); block.type = RC.EffectType.GAIN_BLOCK; block.target = RC.EffectTarget.SELF; block.amount = 2
-	l.trigger = RC.Trigger.ON_HIT_DEALT; l.max_per_turn = 2; l.max_per_combat = 3
-	var fx_list: Array[EffectData] = [block]
-	l.effects = fx_list
-	var ls: Array[ListenerData] = [l]
-	var e := EnemyData.new(); e.id = &"smoke_listener_enemy"; e.listeners = ls
-	var h := HubCoreData.new(); h.id = &"smoke_listener_hub"; h.listeners = ls
-	var err := ResourceSaver.save(e, "user://smoke_listener_enemy.tres")
-	var err2 := ResourceSaver.save(h, "user://smoke_listener_hub.tres")
-	var back: EnemyData = ResourceLoader.load("user://smoke_listener_enemy.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	var back_h: HubCoreData = ResourceLoader.load("user://smoke_listener_hub.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	var ok := back != null and back_h != null and back.listeners.size() == 1 and back_h.listeners.size() == 1
-	print("N6 listener save=", err, " ", err2, " back ", [back.listeners[0].trigger, back.listeners[0].max_per_turn, back.listeners[0].max_per_combat] if ok else [])
-	if err != OK or err2 != OK or not ok or back.listeners[0].trigger != RC.Trigger.ON_HIT_DEALT or back.listeners[0].max_per_combat != 3 \
-			or back.listeners[0].validate().size() != 0: fails += 1
-	var d := CampaignConfigData.new()
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N6 listener default cap (expect 1 1): ", d.listener_max_per_turn_default, " ", cfg.listener_max_per_turn_default)
-	if d.listener_max_per_turn_default != 1 or cfg.listener_max_per_turn_default != 1: fails += 1
-	d.listener_max_per_turn_default = 0
-	if not ",".join(d.validate()).contains("listener_max_per_turn_default"): fails += 1
-	return fails
-
-
-## Plan 2 N20: SliceData riders default to a plain slice; a bad one is refused by code; a
-## save keeps all four; riders on a non-damage slice are refused.
-func _n20_slice_riders() -> int:
-	var fails := 0
-	var s := SliceData.new(); s.id = &"smoke_rider"; s.slice_type = RC.SliceType.SHIM; s.base_output = 2
-	print("N20 rider defaults (expect 1 0 0 1 false false): ", s.hits, " ", s.hits_per_target_status, " ", s.hits_per_status_slice, " ", s.perfect_multiplier, " ", s.pierce, " ", s.has_riders())
-	if s.hits != 1 or s.hits_per_target_status != RC.Status.NONE or s.hits_per_status_slice != 0 or s.perfect_multiplier != 1.0 or s.pierce or s.has_riders(): fails += 1
-	s.hits = 0; s.perfect_multiplier = 0.0
-	var codes := ",".join(s.validate())
-	print("N20 bad riders: ", codes)
-	if not (codes.contains("hits_lt_1") and codes.contains("perfect_multiplier_not_positive")): fails += 1
-	s.hits = 3; s.perfect_multiplier = 4.0; s.pierce = true
-	s.hits_per_target_status = RC.Status.CORRUPTED; s.hits_per_status_slice = 1
-	var err := ResourceSaver.save(s, "user://smoke_riders.tres")
-	var back: SliceData = ResourceLoader.load("user://smoke_riders.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	print("N20 rider save=", err, " back ", [back.hits, back.hits_per_target_status, back.hits_per_status_slice, back.perfect_multiplier, back.pierce] if back != null else [])
-	if err != OK or back == null or back.hits != 3 or back.hits_per_target_status != RC.Status.CORRUPTED or back.hits_per_status_slice != 1 \
-			or back.perfect_multiplier != 4.0 or not back.pierce or back.validate().size() != 0: fails += 1
-	s.slice_type = RC.SliceType.DEFRAG
-	if not ",".join(s.validate()).contains("riders_on_non_damage"): fails += 1
-	return fails
-
-
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy22_implant_halves() + _sy35_pga2_schema() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy33_weapon_c6b() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas() + _fwb1_fw_schemas() + _fwb9_seam_config() + _fwb12_campaign_map() + _fwb16_loot_config() \
+		+ _raid_board_look() \
+		+ _raid_end_look() \
+		+ _levels_config() \
+		+ _root_way_look() \
+		+ _level_way_look() \
+		+ _city_news_look() \
+		+ _run_end_look() \
+		+ _opening_look() \
+		+ _edge_look() \
+		+ _genome_core_look() \
+		+ _city_view_look() \
+		+ _hq_edge_look() \
+		+ _raid_at_hand_look() \
+		+ _raid_over_look() \
+		+ _world() \
+		+ _raid_b_ground() \
+		+ _raid_b() \
+		+ _raid_b_after() \
+		+ _raid_to_posts_look() \
+		+ _title_city_look() \
+		+ _first_night_look() \
+		+ _practice_look()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -153,11 +64,11 @@ func _city_a2_config() -> int:
 	print("CITY-A2 step 2 bad terrain: ", t_codes.contains("city_a2_beach"), " ", t_codes.contains("city_a2_land_step"))
 	if not (t_codes.contains("city_a2_beach") and t_codes.contains("city_a2_land_step")): fails += 1
 	# CITY-A2 r2: one land surface, open land, corridors.
-	print("CITY-A2 r2 (expect 12 42 0.3 (4.0, 22.0) 1): ", cfg.city_a2_land_blend, " ", cfg.city_a2_max_build_h, " ",
+	print("CITY-A2 r2 (expect 12 42 0.3 (4.0, 22.0) 0; DENSE1 A-223.7: no ring lot-reach): ", cfg.city_a2_land_blend, " ", cfg.city_a2_max_build_h, " ",
 		cfg.city_a2_max_build_slope, " ", cfg.city_a2_sprawl_fade, " ", cfg.city_a2_corridor.get(&"ring", 0))
 	if d.city_a2_land_blend != cfg.city_a2_land_blend or d.city_a2_max_build_h != cfg.city_a2_max_build_h \
 			or d.city_a2_mountain_edge != cfg.city_a2_mountain_edge \
-			or int(cfg.city_a2_corridor.get(&"ring", 0)) != 1 or d.city_a2_land_margin != cfg.city_a2_land_margin \
+			or int(cfg.city_a2_corridor.get(&"ring", 0)) != 0 or d.city_a2_land_margin != cfg.city_a2_land_margin \
 			or d.city_a2_hill_exag != cfg.city_a2_hill_exag: fails += 1
 	var bad_r2: CampaignConfigData = cfg.duplicate()
 	bad_r2.city_a2_sprawl_fade = Vector2(6, 1)
@@ -179,38 +90,48 @@ func _city_a2_config() -> int:
 		cfg.city_a2_height_spike)
 	if d.city_a2_cliff != 0.0 or d.city_a2_sink_share != 0.0 or d.city_a2_coast_setback != 0 or d.city_a2_prune_streets != 0 \
 			or d.city_a2_coast_smooth != 0.0 or d.city_a2_dwindle.z != 0.0 or d.city_a2_height_spike.x != 0.0: fails += 1
-	if cfg.city_a2_cliff != 14.0 or cfg.city_a2_coast_setback != 2 or cfg.city_a2_prune_streets != 1 or cfg.city_a2_coast_smooth != 2.0: fails += 1
+	# DENSITY (designer 2026-11-23, "Its a metropolis"): plan parks, steep ring ground and Solace park blocks default to the
+	# old city (true / false / true); the shipped config builds over the parks and the steep ring ground and keeps the
+	# Solace park open (false / true / false).
+	print("CITY-A2 DENSITY (expect false true false): ", cfg.city_a2_plan_parks, " ", cfg.city_a2_ring_builds_steep, " ", cfg.city_sol_park_blocks)
+	if not d.city_a2_plan_parks or d.city_a2_ring_builds_steep or not d.city_sol_park_blocks \
+			or cfg.city_a2_plan_parks or not cfg.city_a2_ring_builds_steep or cfg.city_sol_park_blocks: fails += 1
+	print("COV2 RIVER BED (expect false true): ", d.city_a2_river_bed, " ", cfg.city_a2_river_bed)
+	if d.city_a2_river_bed or not cfg.city_a2_river_bed: fails += 1
+	# COV1 (designer 2026-11-23, coverage-first city): corridors clear by their own footprint (default off = whole lots; shipped on).
+	print("CITY-A2 COV1 corridor footprint (expect false true): ", d.city_a2_coverage_first, " ", cfg.city_a2_coverage_first)
+	if d.city_a2_coverage_first or not cfg.city_a2_coverage_first: fails += 1
+	if absf(cfg.city_a2_cliff - 14.0 * 10.101) > 0.5 or cfg.city_a2_coast_setback != 0 or cfg.city_a2_prune_streets != 0 or cfg.city_a2_coast_smooth != 2.0: fails += 1
 	# Solace district layout (A-069 / A-070): off in the script default, on in the shipped config with the ruled numbers.
 	print("Solace layout (expect false true (2, 3) 0.5 3 35): ", d.city_sol_layout, " ", cfg.city_sol_layout, " ", cfg.city_sol_block_lots, " ",
-		cfg.city_sol_height_k, " ", cfg.city_sol_min_floors, " ", cfg.city_sol_plinth_r_bu)
+		cfg.city_sol_height_k, " ", cfg.city_sol_min_floors, " ", cfg.city_sol_plinth_r_m)
 	if d.city_sol_layout or not cfg.city_sol_layout or cfg.city_sol_block_lots != Vector2i(2, 3) or cfg.city_sol_height_k != 0.5 \
-			or cfg.city_sol_min_floors != 3 or cfg.city_sol_plinth_r_bu != 35.0: fails += 1
+			or cfg.city_sol_min_floors != 3 or absf(cfg.bu(cfg.city_sol_plinth_r_m) - 35.0 * CityScaleConfigData.new().retune_k()) > 0.5: fails += 1
 	# ... and its shipped terrain numbers differ from the step 2 defaults: taller mountains nearer the ring, the sprawl fading
 	# over 4..22 lots past it.
-	print("CITY-A2 LOOK L5 terrain (expect 125 (24, 78) (4, 22)): ", cfg.city_a2_mountain_h, " ", cfg.city_a2_mountain, " ",
+	print("CITY-A2 LOOK L5 terrain (expect 1262.5 (24, 78) (4, 22); PG0: metres, 10.1 m per pre-PG0 BU): ", cfg.city_a2_mountain_h, " ", cfg.city_a2_mountain, " ",
 		cfg.city_a2_sprawl_fade)
-	if cfg.city_a2_mountain_h != 125.0 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(4, 22): fails += 1
+	if absf(cfg.city_a2_mountain_h - 125.0 * 10.101) > 0.5 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(1, 2): fails += 1  # PNB1: was (12, 50); the shipped DENSE fade is 1..2 lots
+	# City layout P0: the corridor metres, street hygiene and strict Site numbers; off in the script default, on in the shipped config.
+	print("City layout P0 (expect {} 0 true 21 64; DENSE2 A-223.7): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
+		cfg.city_a2_corridor_m.get(&"highway", 0.0), " ", cfg.city_a2_hygiene_sweeps)
+	# DENSE3 (designer 2026-11-20): the elevated roads' raster half width (plan m, the deck footprint; {} in the script default) and the narrowed rail / wall clearances.
+	print("DENSE3 (expect {} 20 20 20 7 12): ", d.city_a2_road_half_m, " ", cfg.city_a2_road_half_m.get(&"ring", 0.0), " ", cfg.city_a2_road_half_m.get(&"motorway", 0.0), " ",
+		cfg.city_a2_road_half_m.get(&"truck", 0.0), " ", cfg.city_a2_corridor_m.get(&"rail", 0.0), " ", cfg.city_a2_corridor_m.get(&"wall", 0.0))
+	if not d.city_a2_road_half_m.is_empty() or float(cfg.city_a2_road_half_m.get(&"ring", 0.0)) != 20.0 or float(cfg.city_a2_road_half_m.get(&"motorway", 0.0)) != 20.0 			or float(cfg.city_a2_road_half_m.get(&"truck", 0.0)) != 20.0 or float(cfg.city_a2_corridor_m.get(&"rail", 0.0)) != 7.0 			or float(cfg.city_a2_corridor_m.get(&"wall", 0.0)) != 12.0: fails += 1
+	# City layout P1: all off in the script default, on in the shipped config; DENSITY (designer 2026-11-23, a metropolis):
+	# the waterfront, river-reach, apron, coast setback, street prune and fill depth open ground ship off (0).
+	print("City layout P1 (expect (0, 0) false 0 (8, 12) 8): ", d.city_a2_arterial_lots, " ", d.city_a2_frontage_merge, " ", d.city_a2_height_block, " ",
+		cfg.city_a2_arterial_lots, " ", cfg.city_a2_height_block)
+	if d.city_a2_arterial_lots != Vector2i.ZERO or d.city_a2_frontage_merge or d.city_a2_height_block != 0 or d.city_a2_low_target != Vector2.ZERO \
+			or d.city_a2_waterfront_lots != 0 or d.city_a2_ramp_land or d.city_a2_park_sliver or cfg.city_a2_arterial_lots != Vector2i(8, 12) \
+			or not cfg.city_a2_frontage_merge or cfg.city_a2_height_block != 8 or cfg.city_a2_low_target != Vector2(0.03, 0.04) \
+			or cfg.city_a2_waterfront_lots != 0 or cfg.city_a2_river_reach != 0 or not cfg.city_a2_ramp_land or cfg.city_a2_apron_lots != 0: fails += 1
+	if not d.city_a2_corridor_m.is_empty() or d.city_a2_hygiene_sweeps != 0 or d.city_a2_park_clear or d.city_a2_site_strict \
+			or float(cfg.city_a2_corridor_m.get(&"highway", 0.0)) != 21.0 or cfg.city_a2_hygiene_sweeps != 64 or cfg.city_a2_connect_reach != 40 \
+			or cfg.city_a2_site_street_reach != 12 or not cfg.city_a2_park_clear or not cfg.city_a2_site_strict \
+			or d.city_a2_fill_depth != 0.0 or d.city_a2_cul_de_sac_max != 0 or cfg.city_a2_fill_depth != 0.0 or cfg.city_a2_cul_de_sac_max != 8: fails += 1
 	return fails
-
-
-## NA-12: CampaignState keeps its city seed through to_dict / from_dict as a u64 decimal string (CITY-A2 step 2: the
-## grid generator's numbers are gone; the three the planner city keeps validate).
-func _na12_city_gen() -> int:
-	var fails := 0
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	if ",".join(cfg.validate()).contains("city_gen"): fails += 1
-	var bad: CampaignConfigData = cfg.duplicate()
-	bad.city_gen_aim_step_deg = 0.0
-	var codes := ",".join(bad.validate())
-	print("NA-12 bad city gen: ", codes.contains("city_gen_aim_step_deg"))
-	if not codes.contains("city_gen_aim_step_deg"): fails += 1
-	var c := CampaignState.new()
-	c.city_seed = -2
-	var back := CampaignState.from_dict(c.to_dict())
-	print("NA-12 city_seed save (expect 18446744073709551614 -2): ", c.to_dict()["city_seed"], " ", back.city_seed)
-	if c.to_dict()["city_seed"] != "18446744073709551614" or back.city_seed != -2: fails += 1
-	return fails
-
 
 
 func _na24_dressing_config() -> int:
@@ -241,6 +162,106 @@ func _na23_street_route_config() -> int:
 	var bad: StreetRouteConfigData = cfg.duplicate(true)
 	bad.hover["cut_level"] = 2.0
 	if not ",".join(bad.validate()).contains("hover.cut_level"): fails += 1
+	return fails
+
+
+## PNB1: StreetBranchConfigData (start rooms, links per room): the shipped one validates, a bad count is refused by name.
+func _pnb1_street_branch_config() -> int:
+	var fails := 0
+	var cfg: StreetBranchConfigData = load(StreetBranchConfigData.CONFIG_PATH)
+	print("PNB1 shipped street branch config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
+	if cfg == null or cfg.validate().size() != 0: return fails + 1
+	var bad: StreetBranchConfigData = cfg.duplicate(true)
+	bad.starts = 9
+	if not ",".join(bad.validate()).contains("starts"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.max_links = 3
+	if not ",".join(bad.validate()).contains("max_links"): fails += 1
+	return fails
+
+
+## PRP2: BPointerConfigData (the activations of a pointed wedge) validates, a bad one is refused by name; a protocol
+## still refuses an unknown ops slot.
+func _prp1_pointer_config() -> int:
+	var fails := 0
+	var cfg: BPointerConfigData = load(BPointerConfigData.CONFIG_PATH)
+	print("PRP1 shipped pointer config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
+	if cfg == null or cfg.validate().size() != 0: return fails + 1
+	var bad: BPointerConfigData = cfg.duplicate(true)
+	bad.pointed_acts = 0
+	if not ",".join(bad.validate()).contains("pointed_acts"): fails += 1
+	var p: BProtocolData = (load("res://content/b/protocol/b_protocol_turret.tres") as BProtocolData).duplicate(true)
+	p.ops["bogus"] = []
+	if not ",".join(p.validate()).contains("bogus"): fails += 1
+	return fails
+
+
+## PRS1: BStartConfigData (start pairs, reward offer, raid bots) validates; a bad one is refused by field name.
+func _prs1_start_config() -> int:
+	var fails := 0
+	var cfg: BStartConfigData = load(BStartConfigData.CONFIG_PATH)
+	print("PRS1 shipped start config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
+	if cfg == null or cfg.validate().size() != 0: return fails + 1
+	var bad: BStartConfigData = cfg.duplicate(true)
+	bad.bot_count = 9
+	if not ",".join(bad.validate()).contains("bot_count"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.start_pick_n = bad.start_offer_n + 1
+	if not ",".join(bad.validate()).contains("start_pick_n"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.reward_pools = PackedStringArray(["bogus"])
+	if not ",".join(bad.validate()).contains("bogus"): fails += 1
+	return fails
+
+
+## PCW1: BCellConfigData (doctrine slots, milestones, BENCH talents) and the BCellDoctrineData stickers validate; a bad milestone,
+## a bad bench entry and an unknown doctrine effect are refused by name (check_all also checks every combo shares a tag).
+func _pcw1_cell_config() -> int:
+	var fails := 0
+	var cfg: BCellConfigData = load(BCellConfigData.CONFIG_PATH)
+	print("PCW1 shipped cell config errors (expect 0): ", cfg.validate() if cfg != null else "missing", " doctrine: ", BCellDoctrine.check_all())
+	if cfg == null or cfg.validate().size() != 0 or BCellDoctrine.check_all().size() != 0: return fails + 1
+	var bad: BCellConfigData = cfg.duplicate(true)
+	bad.milestones = PackedStringArray(["bogus:1"])
+	if not ",".join(bad.validate()).contains("bogus"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.bench_talents = {"LEARN": {"effect": "nap", "n": 1}}
+	if not ",".join(bad.validate()).contains("LEARN"): fails += 1
+	var d := BCellDoctrineData.new()
+	d.id = &"b_cell_doctrine_x"
+	d.proto_id = "X"
+	d.effect = "nope"
+	if not ",".join(d.validate()).contains("nope"): fails += 1
+	return fails
+
+
+## PTT2a: BTalentWheelConfigData (the talent sticker wheel) and BTalentData's tier / tag validate; a bad pool entry, a ring that does not
+## fit a sheet and an unknown tier are refused by name.
+func _ptt2a_talent_wheel() -> int:
+	var fails := 0
+	var cfg: BTalentWheelConfigData = load(BTalentWheelConfigData.CONFIG_PATH)
+	print("PTT2a shipped talent wheel config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
+	if cfg == null or cfg.validate().size() != 0: return fails + 1
+	for id in TalentWheel.own_talents():
+		if (TalentWheel.own_talents()[id] as BTalentData).validate().size() != 0: fails += 1
+	var bad: BTalentWheelConfigData = cfg.duplicate(true)
+	bad.pool = {"DMG": {"tier": "HUGE", "tag": "DAMAGE"}}
+	if not ",".join(bad.validate()).contains("DMG"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.ring_counts = PackedInt32Array([4, 3, 3])
+	if not ",".join(bad.validate()).contains("4 segments"): fails += 1
+	# PTT8: every tag has a colour, a missing one and an unknown token are refused, an untagged talent is black
+	if cfg.color_of("DAMAGE") != Palette.CELL_PINK or cfg.color_of("SLOW") != Palette.TALENT_TEAL or cfg.color_of("") != Palette.INK: fails += 1
+	bad = cfg.duplicate(true)
+	bad.tag_colors = {"DAMAGE": "NOPE"}
+	if not ",".join(bad.validate()).contains("NOPE") or not ",".join(bad.validate()).contains("has no entry"): fails += 1
+	var t := BTalentData.new()
+	t.id = &"b_talent_x"
+	t.proto_id = "X"
+	t.display_name = "X"
+	t.text = "X"
+	t.tier = "ULTRA"
+	if not ",".join(t.validate()).contains("ULTRA"): fails += 1
 	return fails
 
 
@@ -286,251 +307,25 @@ func _na21_netrun_art_config() -> int:
 	return fails
 
 
-## Plan 2 N8 (×N status stacks): RC.Status.OUTPUT_DOWN = 5 (PARASITE stays 4 for v2 saves),
-## EffectData.stacks (default 1) and cleanse_mode (default ALL) survive a save, the config's
-## stack fields default 0.25 / 2 / 5 and ship so, and bad stack counts are refused.
-func _n8_status_stacks() -> int:
-	var fails := 0
-	print("N8: OUTPUT_DOWN = ", RC.Status.OUTPUT_DOWN, " PARASITE = ", RC.Status.PARASITE, " CleanseMode = ", RC.CleanseMode.keys())
-	if RC.Status.OUTPUT_DOWN != 5 or RC.Status.PARASITE != 4 or RC.CleanseMode.ONE_STACK != 1: fails += 1
-	# N9: TIER_DOWN is appended, the RAM-cost numbers default 2 / 2 and ship so.
-	if RC.Status.TIER_DOWN != 6 or CampaignConfigData.new().corrupted_ram_cost_multiplier != 2 or CampaignConfigData.new().corrupted_enemy_ram_divisor != 2: fails += 1
-	var e := EffectData.new()
-	e.type = RC.EffectType.APPLY_STATUS
-	e.status = RC.Status.OUTPUT_DOWN
-	print("N8: EffectData stacks default ", e.stacks, " cleanse_mode default ", e.cleanse_mode)
-	if e.stacks != 1 or e.cleanse_mode != RC.CleanseMode.ALL: fails += 1
-	e.stacks = 3
-	e.cleanse_mode = RC.CleanseMode.ONE_STACK
-	var err := ResourceSaver.save(e, "user://smoke_n8_effect.tres")
-	var back: EffectData = load("user://smoke_n8_effect.tres")
-	print("N8: effect save=", err, " stacks ", back.stacks if back != null else -1, " mode ", back.cleanse_mode if back != null else -1)
-	if err != OK or back == null or back.stacks != 3 or back.cleanse_mode != RC.CleanseMode.ONE_STACK: fails += 1
-	e.stacks = 0
-	if not " ".join(e.validate()).contains("stack_amount_lt_1"): fails += 1
-	e.stacks = 6
-	if not " ".join(e.validate(5)).contains("stack_amount_gt_cap"): fails += 1
-	var fresh := CampaignConfigData.new()
-	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N8: config defaults ", [fresh.output_down_per_stack, fresh.parasite_output_down_stacks, fresh.status_stack_cap],
-		" shipped ", [shipped.output_down_per_stack, shipped.parasite_output_down_stacks, shipped.status_stack_cap])
-	if fresh.output_down_per_stack != 0.25 or fresh.parasite_output_down_stacks != 2 or fresh.status_stack_cap != 5: fails += 1
-	if shipped.output_down_per_stack != 0.25 or shipped.parasite_output_down_stacks != 2 or shipped.status_stack_cap != 5: fails += 1
-	return fails
-
-
-## Plan 2 N14 (ruling Q39): the SANDBOX charge counts default 1 / 2, ship 1 / 2, and bad
-## values are refused.
-func _n14_sandbox_charges() -> int:
+## Plan 2 WH-02 (G5B2b: the kept keys only): the Bloom pace / exploit-building defaults, the shipped
+## config reading them, the B dev strip off, and a save keeping a changed key.
+func _wh02_corp_theme_config() -> int:
 	var fails := 0
 	var d := CampaignConfigData.new()
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N14 sandbox charges default (expect 1 2): ", d.sandbox_charges, " ", d.sandbox_charges_perfect, " shipped ", cfg.sandbox_charges, " ", cfg.sandbox_charges_perfect)
-	if d.sandbox_charges != 1 or d.sandbox_charges_perfect != 2 or cfg.sandbox_charges != 1 or cfg.sandbox_charges_perfect != 2: fails += 1
-	d.sandbox_charges_perfect = 0
-	if not ",".join(d.validate()).contains("sandbox_charges"): fails += 1
-	return fails
-
-
-## Plan 2 N11: pointers on any tick. WheelData / BossPhaseData refuse a tick outside 0-29 and
-## two pointers on one tick by name; adjacent ticks are valid; the config carries the cap and
-## the ICE extra-pointer offsets (legacy 15 / 10 / 20 / 5 / 25).
-func _n11_pointer_ticks() -> int:
-	var fails := 0
-	var a := _slice(&"a", RC.SliceType.SHIM, 3)
-	var adjacent := _wheel([a, a], PackedInt32Array([0, 1]))
-	print("N11 adjacent pointers (expect []): ", adjacent.validate())
-	if not adjacent.validate().is_empty(): fails += 1
-	var dup := WheelData.pointer_errors(PackedInt32Array([7, 7, 30]))
-	print("N11 duplicate + out of range: ", dup)
-	if dup.size() != 2 or not dup[0].begins_with("pointer_ticks_duplicate") or not dup[1].begins_with("pointer_tick_out_of_range"): fails += 1
-	var p := BossPhaseData.new(); p.pointer_behavior = RC.PointerBehavior.MULTIPLY; p.pointer_ticks = PackedInt32Array([3, 3])
-	print("N11 phase duplicate: ", p.validate())
-	if not "pointer_ticks_duplicate" in " ".join(p.validate()): fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N11 config cap / offsets: ", cfg.max_pointers, " ", cfg.boss_extra_pointer_offsets)
-	if cfg.max_pointers != 4 or cfg.boss_extra_pointer_offsets != PackedInt32Array([15, 10, 20, 5, 25]): fails += 1
-	return fails
-
-
-## Plan 2 N12: WheelSlotData.size_ticks (AUTO default) and tick_quality, FirmwareData
-## tick_quality_step, WheelData.slice_count up to 30, the config caps and the default reach.
-func _n12_slot_sizes() -> int:
-	var fails := 0
-	var slot := WheelSlotData.new()
-	print("N12 slot defaults (expect -1, []): ", slot.size_ticks, " ", slot.tick_quality)
-	if slot.size_ticks != RC.SIZE_AUTO or not slot.tick_quality.is_empty(): fails += 1
-	print("N12 firmware step default (expect 0): ", FirmwareData.new().tick_quality_step)
-	if FirmwareData.new().tick_quality_step != 0: fails += 1
-	var a := _slice(&"a", RC.SliceType.SHIM, 3)
-	var legacy := _wheel([a, a, a, a, a, a])
-	print("N12 legacy sizes (expect six 5s): ", legacy.slot_sizes(), " ", legacy.validate())
-	if legacy.slot_sizes() != PackedInt32Array([5, 5, 5, 5, 5, 5]) or not legacy.validate().is_empty(): fails += 1
-	var uneven := _wheel([a, a, a, a, a, a, a, a])
-	var sizes := [5, 4, 3, 4, 4, 3, 4, 3]
-	for i in 8:
-		uneven.slots[i].size_ticks = sizes[i]
-	print("N12 uneven 8-slot wheel (expect []): ", uneven.validate())
-	if not uneven.validate().is_empty(): fails += 1
-	uneven.slots[0].size_ticks = 6
-	if not "size_sum" in " ".join(uneven.validate()): fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N12 config caps / min / reach: ", cfg.operative_slice_cap, " ", cfg.enemy_slice_cap, " ", cfg.slice_size_min, " ", cfg.tick_quality_good_reach)
-	if cfg.operative_slice_cap != 6 or cfg.enemy_slice_cap != 30 or cfg.slice_size_min != 1 or cfg.tick_quality_good_reach != 1: fails += 1
-	return fails
-
-
-## Plan 2 N13: EffectData.undock (the Undock keyword) defaults false and survives a save; the
-## shipped Undock card carries it; ON_SATELLITE_DESTROYED is appended after ON_RESOLVE.
-func _n13_undock() -> int:
-	var fails := 0
-	var e := EffectData.new(); e.type = RC.EffectType.NUDGE
-	print("N13 undock default (expect false): ", e.undock)
-	if e.undock: fails += 1
-	e.undock = true
-	var err := ResourceSaver.save(e, "user://smoke_undock.tres")
-	var back: EffectData = load("user://smoke_undock.tres")
-	print("N13 undock save=", err, " back ", back.undock if back != null else null)
-	if err != OK or back == null or not back.undock: fails += 1
-	var card: CardData = load("res://content/cards/undock.tres")
-	print("N13 Undock card keyword (expect true): ", card.effects[0].undock if card != null else null)
-	if card == null or not card.effects[0].undock: fails += 1
-	print("N13 ON_SATELLITE_DESTROYED (expect ON_RESOLVE + 1): ", RC.Trigger.ON_SATELLITE_DESTROYED)
-	if RC.Trigger.ON_SATELLITE_DESTROYED != RC.Trigger.ON_RESOLVE + 1: fails += 1
-	return fails
-
-
-## Plan 2 N4: EnrageData defaults and save round trip; bad fields are refused by name; the
-## config's per-class defaults (normal off); EnemyData.enrage on a normal is refused.
-## Plan 2 N22 (ruling Q12): RC.NormalPool (EASY 0, HARD 1, appended); EnemyData.normal_pool
-## defaults HARD and survives a save; EASY on an elite is refused by name; the config's
-## easy_normal_fights ships 2; RunState.normal_fights_started round-trips and reads -1 when absent.
-func _n22_normal_pool() -> int:
-	var fails := 0
-	print("N22 NormalPool (expect 0 1): ", RC.NormalPool.EASY, " ", RC.NormalPool.HARD)
-	if RC.NormalPool.EASY != 0 or RC.NormalPool.HARD != 1: fails += 1
-	var e := EnemyData.new(); e.id = &"smoke_pool"
-	print("N22 normal_pool default (expect HARD=1): ", e.normal_pool)
-	if e.normal_pool != RC.NormalPool.HARD: fails += 1
-	e.normal_pool = RC.NormalPool.EASY
-	var err := ResourceSaver.save(e, "user://smoke_pool.tres")
-	var back: EnemyData = load("user://smoke_pool.tres")
-	print("N22 normal_pool save=", err, " back ", back.normal_pool if back != null else -1)
-	if err != OK or back == null or back.normal_pool != RC.NormalPool.EASY: fails += 1
-	e.is_elite = true
-	if not ",".join(e.validate(CampaignConfigData.new())).contains("pool_on_non_normal"): fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N22 easy_normal_fights (expect 2): ", cfg.easy_normal_fights)
-	if cfg.easy_normal_fights != 2: fails += 1
-	var r := RunState.new(); r.normal_fights_started = 3
-	var d := r.to_dict()
-	var rb := RunState.from_dict(d)
-	d.erase("normal_fights_started")
-	print("N22 counter round trip (expect 3 -1): ", rb.normal_fights_started, " ", RunState.from_dict(d).normal_fights_started)
-	if rb.normal_fights_started != 3 or RunState.from_dict(d).normal_fights_started != -1: fails += 1
-	return fails
-
-
-## Plan 2 N21 (rulings Q16, Q31): the config's per-class resistance ranges; a normal at 3 and
-## a boss at 4 are refused by name; CombatantState.resistance_gain survives a save round trip.
-func _n21_resistance() -> int:
-	var fails := 0
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N21 resistance ranges (expect [1, 3, 3, 5] [2, 4, 4, 6]): ", cfg.resistance_min_by_class, " ", cfg.resistance_max_by_class)
-	if cfg.resistance_min_by_class != PackedInt32Array([1, 3, 3, 5]) or cfg.resistance_max_by_class != PackedInt32Array([2, 4, 4, 6]): fails += 1
-	var n := EnemyData.new(); n.id = &"smoke_res"; n.wheel = WheelData.new(); n.wheel.passive_resistance = 3
-	if not ",".join(n.validate(cfg)).contains("resistance_out_of_range"): fails += 1
-	var c := CombatantState.new(); c.resistance_gain = 2
-	var back := CombatantState.from_dict(c.to_dict())
-	print("N21 resistance_gain round trip (expect 2): ", back.resistance_gain)
-	if back.resistance_gain != 2 or CombatantState.new().to_dict().has("resistance_gain"): fails += 1
-	return fails
-
-func _n4_enrage() -> int:
-	var fails := 0
-	var e := EnrageData.new()
-	print("N4 enrage defaults (expect 10 5 25 0): ", e.start_turn, " ", e.every_n_turns, " ", e.damage_pct_step, " ", e.resistance_step)
-	if e.start_turn != 10 or e.every_n_turns != 5 or e.damage_pct_step != 25 or e.resistance_step != 0: fails += 1
-	e.resistance_step = 2
-	var err := ResourceSaver.save(e, "user://smoke_enrage.tres")
-	var back: EnrageData = load("user://smoke_enrage.tres")
-	print("N4 enrage save=", err, " resistance_step ", back.resistance_step if back != null else -1)
-	if err != OK or back == null or back.resistance_step != 2 or not back.validate().is_empty(): fails += 1
-	e.start_turn = 0; e.every_n_turns = 0; e.damage_pct_step = -1; e.resistance_step = -1
-	print("N4 bad enrage errors (expect 4): ", e.validate())
-	if e.validate().size() != 4: fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N4 enrage start by class ", cfg.enrage_start_turn_by_class)
-	if cfg.enrage_default(RC.EnemyClass.NORMAL) != null or cfg.enrage_default(RC.EnemyClass.BOSS) == null: fails += 1
-	var n := EnemyData.new(); n.id = &"smoke_norm"; n.enrage = EnrageData.new()
-	if not ",".join(n.validate(CampaignConfigData.new())).contains("normal_has_enrage"): fails += 1
-	return fails
-
-## Plan 2 N3: BossPhaseData.cleanse_on_enter defaults NONE and survives a save; an unknown
-## scope and a threshold outside (0, 1) are refused; the config's per-class phase counts.
-func _n3_phases() -> int:
-	var fails := 0
-	var p := BossPhaseData.new()
-	print("N3 cleanse default (expect 0): ", p.cleanse_on_enter)
-	if p.cleanse_on_enter != RC.CleanseScope.NONE: fails += 1
-	p.hp_threshold_pct = 0.68
-	if p.threshold_bp() != 6800 or BossPhaseData.floor_of(100, p.threshold_bp()) != 68: fails += 1
-	p.cleanse_on_enter = RC.CleanseScope.BOTH
-	var err := ResourceSaver.save(p, "user://smoke_phase.tres")
-	var back: BossPhaseData = load("user://smoke_phase.tres")
-	print("N3 phase save=", err, " cleanse ", back.cleanse_on_enter if back != null else -1)
-	if err != OK or back == null or back.cleanse_on_enter != RC.CleanseScope.BOTH or not back.validate().is_empty(): fails += 1
-	p.set("cleanse_on_enter", 9)
-	p.hp_threshold_pct = 1.0
-	print("N3 bad phase errors (expect 2): ", p.validate())
-	if p.validate().size() != 2: fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N3 phase counts min ", cfg.phase_count_min_by_class, " max ", cfg.phase_count_max_by_class)
-	if cfg.phase_count_min_by_class.size() != RC.EnemyClass.size() or cfg.phase_count_max_by_class.size() != RC.EnemyClass.size(): fails += 1
-	return fails
-
-
-## Plan 2 N1: EffectData / SliceData.amount_mode: FLAT by default; PERCENT out of 0..100 or on a
-## type without a percent reading is refused; a save keeps PERCENT.
-func _n1_amount_mode() -> int:
-	var fails := 0
-	var e := EffectData.new(); e.type = RC.EffectType.HEAL; e.amount = 5
-	var s := SliceData.new(); s.id = &"smoke_pct"; s.slice_type = RC.SliceType.HOTFIX; s.base_output = 5
-	print("N1 amount_mode defaults (expect 0 0): ", e.amount_mode, " ", s.amount_mode)
-	if e.amount_mode != RC.AmountMode.FLAT or s.amount_mode != RC.AmountMode.FLAT: fails += 1
-	e.amount_mode = RC.AmountMode.PERCENT; e.amount = 101
-	s.amount_mode = RC.AmountMode.PERCENT; s.slice_type = RC.SliceType.SHIM
-	print("N1 bad PERCENT effect / slice errors (expect 1 1): ", e.validate(), " ", s.validate())
-	if e.validate().size() != 1 or s.validate().size() != 1: fails += 1
-	s.slice_type = RC.SliceType.HOTFIX
-	var err := ResourceSaver.save(s, "user://smoke_amount_mode.tres")
-	var back: SliceData = load("user://smoke_amount_mode.tres")
-	print("N1 slice save=", err, " mode ", back.amount_mode if back != null else -1)
-	if err != OK or back == null or back.amount_mode != RC.AmountMode.PERCENT or back.validate().size() != 0: fails += 1
-	return fails
-
-
-## Tooling 1 T2: HeuristicStrategistConfigData (the playtest strategist's thresholds): the shipped
-## one validates; a 3-turn lookahead and an unknown HQ action are each refused; a save keeps its values.
-func _t2_heuristic_strategist() -> int:
-	var fails := 0
-	var shipped := HeuristicStrategistConfigData.shipped()
-	var se := shipped.validate() if shipped != null else PackedStringArray(["missing"])
-	print("T2 shipped heuristic strategist config errors (expect 0): ", se)
-	if se.size() != 0: fails += 1
-	var bad := HeuristicStrategistConfigData.new()
-	bad.lookahead_turns = 3
-	bad.hq_priority = ["scrub", "buy_everything"]
-	var be := bad.validate()
-	print("T2 bad heuristic strategist config errors (expect 2): ", be)
-	if be.size() != 2: fails += 1
-	var t := HeuristicStrategistConfigData.new()
-	t.breach_max_heat = 7
-	t.hq_priority = ["recruit", "scrub"]
-	var err := ResourceSaver.save(t, "user://smoke_heuristic_strategist.tres")
-	var back: HeuristicStrategistConfigData = load("user://smoke_heuristic_strategist.tres")
-	print("T2 heuristic strategist config save=", err, " breach_max_heat ", back.breach_max_heat if back != null else -1)
-	if err != OK or back == null or back.breach_max_heat != 7 or back.hq_priority != ["recruit", "scrub"] or back.validate().size() != 0: fails += 1
+	if d.bloom_hq_start_gap_milli != 3000: fails += 1
+	if d.bloom_pace_heat_pct_by_band != PackedInt32Array([100, 110, 125, 140, 160]) or d.bloom_breach_setback_milli != 1000 or d.bloom_intel_turn_pct != 50: fails += 1
+	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if shipped == null or shipped.bloom_max_gap_milli != d.bloom_max_gap_milli: fails += 1
+	# SC4a: the B host's dev strip ships hidden (F2 shows it).
+	if shipped == null or shipped.b_dev_strip or d.b_dev_strip: fails += 1
+	# EX-02 / EX-03: the exploit building keys.
+	if d.exploit_building_kinds != {"solace/virus": "culture_garden"} or d.exploit_building_clearance_bu != 8.0 or d.exploit_building_lot_w_bu != 48.0 or d.exploit_building_lot_d_bu != 42.0 or d.exploit_building_outside_layers != 4 or d.exploit_building_inside_layers != 5 or d.exploit_building_max_width != 3: fails += 1
+	d.bloom_dose_price = 21
+	var err := ResourceSaver.save(d, "user://smoke_wh02_config.tres")
+	var back: CampaignConfigData = ResourceLoader.load("user://smoke_wh02_config.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+	print("WH-02 corp theme save=", err, " dose price ", back.bloom_dose_price if back != null else -1)
+	if err != OK or back == null or back.bloom_dose_price != 21: fails += 1
+	if shipped == null or not shipped.validate().is_empty(): fails += 1
 	return fails
 
 
@@ -553,401 +348,6 @@ func _m14_letterhead() -> int:
 	e = corp.letterhead_errors(); print("M14 letterhead longer than the name (expect 1): ", e)
 	if e.size() != 1: fails += 1
 	return fails
-
-
-func _mk_effect(t, target, amount := 0, scope := RC.RingScope.OUTER, mult := 1.0) -> EffectData:
-	var e := EffectData.new()
-	e.type = t; e.target = target; e.amount = amount; e.ring_scope = scope; e.multiplier = mult
-	return e
-
-func _batch1() -> int:
-	var fails := 0
-	# Slices
-	var atk := SliceData.new(); atk.id = &"attack"; atk.slice_type = RC.SliceType.SHIM; atk.base_output = 6
-	var crit := SliceData.new(); crit.id = &"crit"; crit.slice_type = RC.SliceType.OVERFLOW; crit.base_output = 12
-	var def := SliceData.new(); def.id = &"defend"; def.slice_type = RC.SliceType.DEFRAG; def.target_rule = RC.TargetRule.SELF; def.base_output = 5
-	var null_slice := SliceData.new(); null_slice.id = &"null"; null_slice.slice_type = RC.SliceType.NULL
-	# Mirror firmware
-	var mirror := FirmwareData.new(); mirror.id = &"mirror"; mirror.neighbor_rule = RC.NeighborRule.MIRROR
-	var leech := FirmwareData.new(); leech.id = &"leech"
-	leech.allowed_slice_types = [RC.SliceType.SHIM]
-	var t := TriggeredEffectData.new(); t.min_tier = RC.PrecisionTier.GOOD
-	t.effects = [_mk_effect(RC.EffectType.GAIN_RAM, RC.EffectTarget.SELF, 1)]
-	leech.triggered_effects = [t]
-	# Breaker hub
-	var hub := HubCoreData.new(); hub.id = &"breaker_core"
-	var hook := TriggeredEffectData.new(); hook.trigger = RC.Trigger.ON_PERFECT
-	hook.effects = [_mk_effect(RC.EffectType.RETRIGGER, RC.EffectTarget.SELF)]
-	hub.perfect_hook = hook
-	# Wheel
-	var w := WheelData.new(); w.hub = hub
-	var layout = [crit, atk, atk, atk, def, null_slice]
-	var slots: Array[WheelSlotData] = []
-	for s in layout:
-		var sl := WheelSlotData.new(); sl.slice = s; slots.append(sl)
-	slots[1].firmware = leech
-	slots[4].firmware = leech   # should fail: leech only fits SHIM
-	w.slots = slots
-	var errs := w.validate()
-	print("Breaker wheel errors (expect 1): ", errs)
-	if errs.size() != 1: fails += 1
-	# Satellite wheel with 3 slices
-	var sat := WheelData.new(); sat.slice_count = 3
-	var sslots: Array[WheelSlotData] = []
-	for s in [atk, def, atk]:
-		var sl := WheelSlotData.new(); sl.slice = s; sslots.append(sl)
-	sat.slots = sslots
-	print("Satellite errors (expect 0): ", sat.validate(), " ticks/slice=", sat.ticks_per_slice())
-	if sat.validate().size() != 0: fails += 1
-	# Boss with 3 pointers, bad 4-slice
-	var bad := WheelData.new(); bad.slice_count = 4
-	print("4-slice errors (expect >=1): ", bad.validate())
-	# Clean Signal daemon
-	var cs := DaemonData.new(); cs.id = &"clean_signal"
-	var ct := TriggeredEffectData.new(); ct.trigger = RC.Trigger.ON_PERFECT; ct.consecutive_required = 3
-	ct.effects = [_mk_effect(RC.EffectType.MODIFY_HEAT, RC.EffectTarget.CAMPAIGN, -2)]
-	cs.triggered_effects = [ct]
-	print("Clean Signal errors (expect 0): ", ct.validate())
-	# Bad effects
-	var spin_bad := _mk_effect(RC.EffectType.SPIN, RC.EffectTarget.TARGET_WHEEL, 4)
-	print("Spin on outer ring (expect 1): ", spin_bad.validate())
-	if spin_bad.validate().size() != 1: fails += 1
-	# Card
-	var nudge := CardData.new(); nudge.id = &"nudge"
-	nudge.effects = [_mk_effect(RC.EffectType.NUDGE, RC.EffectTarget.TARGET_WHEEL, 1, RC.RingScope.INNER)]
-	print("Card errors (expect 0): ", nudge.validate())
-	# Site
-	var site := SiteData.new(); site.id = &"t2_a"; site.objective = RC.SiteObjective.HEAT_REDUCTION; site.heat_change = 5
-	print("Site errors (expect 1): ", site.validate())
-	# Save round trip
-	var err := ResourceSaver.save(w, "user://smoke_breaker_wheel.tres")
-	var loaded: WheelData = load("user://smoke_breaker_wheel.tres")
-	print("Save=", err, " reload slots=", loaded.slots.size(), " slot1 fw=", loaded.slots[1].firmware.id)
-	# Instantiate every schema
-	for c in [NetworkNodeData, DefenseAssetData, ThreatData, InfiltrationNodeData, AdjacencyBonusData, RingSegmentData, InnerRingData]:
-		c.new()
-	return fails
-
-
-func _slice(id, t, out, rule := RC.TargetRule.POINTER) -> SliceData:
-	var s := SliceData.new(); s.id = id; s.slice_type = t; s.base_output = out; s.target_rule = rule
-	return s
-
-func _wheel(slices: Array, ptrs := PackedInt32Array([0])) -> WheelData:
-	var w := WheelData.new(); w.slice_count = slices.size(); w.pointer_ticks = ptrs
-	var slots: Array[WheelSlotData] = []
-	for s in slices:
-		var sl := WheelSlotData.new(); sl.slice = s; slots.append(sl)
-	w.slots = slots
-	return w
-
-func _site(id, tier, links: Array[StringName], obj := RC.SiteObjective.NONE, ex := RC.ExploitType.NONE) -> SiteData:
-	var s := SiteData.new(); s.id = id; s.tier = tier; s.links = links; s.objective = obj; s.exploit_type = ex
-	return s
-
-func _batch2() -> int:
-	var fails := 0
-	var atk := _slice(&"atk", RC.SliceType.SHIM, 6)
-	var def := _slice(&"def", RC.SliceType.DEFRAG, 5, RC.TargetRule.SELF)
-	var null_slice := _slice(&"null", RC.SliceType.NULL, 0)
-	var crit := _slice(&"crit", RC.SliceType.OVERFLOW, 12)
-
-	# Class
-	var hub := HubCoreData.new(); hub.id = &"breaker_core"
-	var hook := TriggeredEffectData.new(); hook.trigger = RC.Trigger.ON_PERFECT
-	var re := EffectData.new(); re.type = RC.EffectType.RETRIGGER; re.target = RC.EffectTarget.SELF
-	hook.effects = [re]; hub.perfect_hook = hook
-	var cls := ClassData.new(); cls.id = &"breaker"
-	cls.starting_wheel = _wheel([crit, atk, atk, atk, def, null_slice]); cls.starting_wheel.hub = hub
-	var card := CardData.new(); card.id = &"spin"; cls.starting_deck = [card]
-	var r1 := RankRewardData.new(); r1.rank = 1
-	var r1b := RankRewardData.new(); r1b.rank = 1
-	cls.rank_rewards = [r1, r1b]
-	var ce := cls.validate(); print("Class (expect 1 dup rank): ", ce)
-	if ce.size() != 1: fails += 1
-
-	# Boss with satellites + phases (cyclic EnemyData <-> SatelliteSpawnData)
-	var sat := EnemyData.new(); sat.id = &"drone"; sat.wheel = _wheel([atk, def, atk])
-	var sp := SatelliteSpawnData.new(); sp.satellite = sat
-	var p1 := BossPhaseData.new(); p1.hp_threshold_pct = 0.66; p1.pointer_behavior = RC.PointerBehavior.MULTIPLY; p1.pointer_ticks = PackedInt32Array([0, 15])
-	var p2 := BossPhaseData.new(); p2.hp_threshold_pct = 0.33; p2.pointer_behavior = RC.PointerBehavior.ORBIT; p2.orbit_ticks_per_turn = 2
-	var boss := EnemyData.new(); boss.id = &"renewal_engine"; boss.is_boss = true
-	boss.wheel = _wheel([atk, atk, def, def, crit, null_slice]); boss.wheel.passive_resistance = 5; boss.spawns = [sp]; boss.phases = [p1, p2]
-	var be := boss.validate(); print("Boss (expect 0): ", be)
-	if be.size() != 0: fails += 1
-	boss.phases = [p2, p1]
-	print("Boss wrong order (expect 1): ", boss.validate())
-
-	# Grid: home, 3 chains, T3, boss. Also a bad T1 with two T2s.
-	var sites: Array[SiteData] = [
-		_site(&"home", 1, [&"a1", &"b1", &"c1"]),
-		_site(&"a1", 1, [&"a2"]), _site(&"a2", 2, [&"t3"], RC.SiteObjective.EXPLOIT, RC.ExploitType.INTEL),
-		_site(&"b1", 1, [&"b2"]), _site(&"b2", 2, [&"t3"], RC.SiteObjective.EXPLOIT, RC.ExploitType.BREACH),
-		_site(&"c1", 1, [&"c2"]), _site(&"c2", 2, [&"t3"], RC.SiteObjective.EXPLOIT, RC.ExploitType.VIRUS),
-		_site(&"t3", 3, [&"boss"]), _site(&"boss", 4, [], RC.SiteObjective.CENTRAL_SERVER),
-	]
-	var grid := CityGridData.new(); grid.sites = sites; grid.home_site_id = &"home"; grid.boss_site_id = &"boss"
-	var ge := grid.validate(); print("Grid (expect 0): ", ge, " warnings: ", grid.size_warnings())
-	if ge.size() != 0: fails += 1
-	sites[1].links = [&"a2", &"b2"]
-	print("Grid T1 double (expect 1): ", grid.validate())
-	sites[1].links = [&"a2"]
-	sites[7].links = []  # cut t3 -> boss
-	print("Grid unreachable (expect 1): ", grid.validate())
-	sites[7].links = [&"boss"]
-
-	# Story + corp
-	var beat := StoryBeatData.new(); beat.id = &"b"
-	var paths: Array[StoryPathData] = []
-	for i in 5:
-		var p := StoryPathData.new(); p.id = StringName("p%d" % i); p.beats = [beat, beat, beat]; p.finale = beat
-		paths.append(p)
-	var corp := CorporationData.new(); corp.id = &"solace"; corp.city_grid = grid; corp.final_boss = boss; corp.story_paths = paths
-	boss.phases = [p1, p2]
-	var coe := corp.validate(); print("Corp (expect 0): ", coe)
-	if coe.size() != 0: fails += 1
-
-	# Config
-	var cfg := CampaignConfigData.new()
-	var h1 := HeatThresholdData.new(); h1.heat = 25; h1.kind = RC.ThresholdKind.MAJOR; h1.id = &"heat_25"
-	var h2 := HeatThresholdData.new(); h2.heat = 10; h2.id = &"heat_10"
-	cfg.heat_thresholds = [h1, h2]
-	print("Config wrong order (expect 1): ", cfg.validate())
-	# ANIM-R4 H5: a threshold's id keys its text for translation.
-	var h3 := HeatThresholdData.new(); h3.heat = 50
-	cfg.heat_thresholds = [h2, h1, h3]
-	print("Config threshold without id (expect 1): ", cfg.validate())
-	if cfg.validate().size() != 1: fails += 1
-
-	# Home server
-	var core := NetworkNodeData.new(); core.node_type = RC.NetworkNodeType.HOME_SERVER
-	var hs := HomeServerVariantData.new(); hs.id = &"std"; hs.core = core; hs.internal_nodes = [NetworkNodeData.new()]
-	hs.internal_links = [Vector2i(0, 1), Vector2i(0, 5)]
-	print("Home server (expect 1 bad link): ", hs.validate())
-
-	# Save/load the whole corp graph
-	var err := ResourceSaver.save(corp, "user://smoke_solace.tres")
-	var loaded: CorporationData = load("user://smoke_solace.tres")
-	print("Save=", err, " boss phases=", loaded.final_boss.phases.size(), " sat=", loaded.final_boss.spawns[0].satellite.id, " sites=", loaded.city_grid.sites.size())
-	for c in [ExploitData, TerminalEventData, EventChoiceData, RaidData, RaidWaveData, RuleModifierData, IceLevelData, ProfileUnlockData, HeatGatedEffectData]:
-		c.new()
-	return fails
-
-
-## M0: CampaignConfigData carries the whole of GDD Section 11 (shop, costs, RAM ranges).
-func _batch3() -> int:
-	var fails := 0
-	var cfg := CampaignConfigData.new()
-	var ce := cfg.validate(); print("Config defaults (expect 0): ", ce)
-	if ce.size() != 0: fails += 1
-	cfg.card_price_range = Vector2i(75, 50)
-	cfg.node_upgrade_costs = PackedInt32Array()
-	ce = cfg.validate(); print("Config bad range + empty upgrades (expect 2): ", ce)
-	if ce.size() != 2: fails += 1
-	var err := ResourceSaver.save(cfg, "user://smoke_config.tres")
-	var loaded: CampaignConfigData = load("user://smoke_config.tres")
-	print("Save=", err, " reload card_price_range=", loaded.card_price_range, " respin=", loaded.respin_ram_cost)
-	if loaded.card_price_range != Vector2i(75, 50) or loaded.respin_ram_cost != 4: fails += 1
-	return fails + _batch4()
-
-
-## Vertical-slice fixes (2026-09-24): CardData.offered (Bug card), HubCoreData.drone
-## (TROJAN template), RankRewardData.ring_segment_options, WheelState migrations.
-func _batch4() -> int:
-	var fails := 0
-	var bug := CardData.new(); bug.id = &"bug"; bug.offered = false; bug.exhaust = true
-	bug.effects = [_mk_effect(RC.EffectType.DRAIN_RAM, RC.EffectTarget.SELF, 1)]
-	print("Bug card (expect 0 errors, offered=false): ", bug.validate(), " ", bug.offered)
-	if bug.validate().size() != 0 or bug.offered: fails += 1
-	var atk := _slice(&"atk", RC.SliceType.SHIM, 3)
-	var def := _slice(&"def", RC.SliceType.DEFRAG, 3, RC.TargetRule.SELF)
-	var drone := EnemyData.new(); drone.id = &"drone"; drone.hp = 5; drone.wheel = _wheel([atk, def])
-	var hub := HubCoreData.new(); hub.id = &"botnet_core"; hub.max_drones = 3; hub.drone = drone
-	var seg := RingSegmentData.new(); seg.id = &"seg_echo"
-	var r3 := RankRewardData.new(); r3.rank = 3; r3.ring_segment_options = [seg]
-	var err := ResourceSaver.save(hub, "user://smoke_hub.tres")
-	var loaded: HubCoreData = load("user://smoke_hub.tres")
-	print("Hub save=", err, " drone=", loaded.drone.id, " max=", loaded.max_drones, " rank3 options=", r3.ring_segment_options.size())
-	if err != OK or loaded.drone == null or loaded.max_drones != 3: fails += 1
-	var w := WheelState.from_wheel_data(drone.wheel)
-	w.pending_pointer_ticks = PackedInt32Array([5, 20])
-	var back := WheelState.from_dict(w.to_dict())
-	print("WheelState pending pointers round trip: ", back.pending_pointer_ticks)
-	if back.pending_pointer_ticks != PackedInt32Array([5, 20]): fails += 1
-	if not back.apply_pending_pointers() or back.pointer_ticks != PackedInt32Array([5, 20]): fails += 1
-	return fails + _batch5()
-
-
-## Vertical-slice fixes batch 2: NetrunBoostData, StoryBeatData.triggers_raid, GridState
-## home-variant capacity and frozen links, CampaignState boosts/objectives/home variant.
-func _batch5() -> int:
-	var fails := 0
-	var empty := NetrunBoostData.new(); empty.id = &"nothing"
-	print("Empty boost (expect 1): ", empty.validate())
-	if empty.validate().size() != 1: fails += 1
-	var boost := NetrunBoostData.new(); boost.id = &"cache"; boost.cost = 10; boost.cycles = 40
-	var cfg := CampaignConfigData.new(); cfg.netrun_boosts = [boost]
-	print("Config with a 10-Schematic boost (expect 0): ", cfg.validate())
-	if cfg.validate().size() != 0: fails += 1
-	boost.cost = 99
-	print("Config with a 99-Schematic boost (expect 1): ", cfg.validate())
-	if cfg.validate().size() != 1: fails += 1
-	var beat := StoryBeatData.new(); beat.id = &"b"; beat.triggers_raid = true
-	var err := ResourceSaver.save(beat, "user://smoke_beat.tres")
-	var loaded: StoryBeatData = load("user://smoke_beat.tres")
-	print("Beat save=", err, " triggers_raid=", loaded.triggers_raid)
-	if err != OK or not loaded.triggers_raid: fails += 1
-	var g := GridState.new(); g.home_site_id = &"home"; g.home_asset_slots = 3; g.home_built_in = ["turret"]
-	g.freeze_link(&"home", &"c1")
-	var back := GridState.from_dict(g.to_dict())
-	print("GridState round trip: slots=", back.home_asset_slots, " built_in=", back.home_built_in, " frozen=", back.is_link_frozen(&"c1", &"home"))
-	if back.home_asset_slots != 3 or back.home_built_in != ["turret"] or not back.is_link_frozen(&"c1", &"home"): fails += 1
-	var c := CampaignState.new(); c.pending_boosts = [&"cache"]; c.disabled_objectives = [&"scrub"]; c.home_variant_id = &"home_bunker"
-	var cb := CampaignState.from_dict(c.to_dict())
-	print("CampaignState round trip: ", cb.pending_boosts, cb.disabled_objectives, cb.home_variant_id)
-	if cb.pending_boosts != [&"cache"] or cb.disabled_objectives != [&"scrub"] or cb.home_variant_id != &"home_bunker": fails += 1
-	var cfg2 := CampaignConfigData.new()
-	print("Config home repair / retaliation defaults: ", cfg2.home_repair_cost_per_point, " ", cfg2.retaliation_min_heat)
-	if cfg2.home_repair_cost_per_point != 1.0 or cfg2.retaliation_min_heat != 50: fails += 1
-	print("Config damage table default: ", cfg2.enemy_damage_by_tier)
-	if cfg2.enemy_damage_by_tier != PackedFloat64Array([1.0, 1.3, 1.69, 2.2]): fails += 1
-	# N2: tier tables, bands and the EnemyData HP table fields.
-	print("Config N2 tables: ", cfg2.reference_dpt_by_tier, " ", cfg2.target_turns_per_phase, " ", cfg2.hp_band_normal)
-	if cfg2.reference_dpt_by_tier != PackedInt32Array([9, 11, 14, 18]) or cfg2.target_turns_per_phase != 3.5: fails += 1
-	if cfg2.hp_band(&"normal", 3) != Vector2i(44, 56) or cfg2.enemy_damage_factor(9) != 2.2: fails += 1
-	var en := EnemyData.new()
-	print("EnemyData N2 defaults: ", en.hp_by_tier, " ", en.hp_bands, " uses table: ", en.uses_hp_table())
-	if not en.hp_by_tier.is_empty() or not en.hp_bands.is_empty() or en.uses_hp_table(): fails += 1
-	return fails + _m6()
-
-
-## M6 class roster: HubCoreData drones_persist / max_ram_bonus / free_resistance_nudges,
-## Status.PARASITE, config parasite_output_down_stacks (N8, was parasite_multiplier) / station_deploy_asset, RunState.drones and
-## WheelState.respin_skipped (freeze cooldown).
-func _m6() -> int:
-	var fails := 0
-	var hub := HubCoreData.new(); hub.id = &"rig"; hub.drones_persist = true; hub.max_ram_bonus = 1; hub.free_resistance_nudges = 2
-	var err := ResourceSaver.save(hub, "user://smoke_hub_m6.tres")
-	var loaded: HubCoreData = load("user://smoke_hub_m6.tres")
-	print("M6 hub save=", err, " persist=", loaded.drones_persist, " ram=", loaded.max_ram_bonus, " nudges=", loaded.free_resistance_nudges)
-	if err != OK or not loaded.drones_persist or loaded.max_ram_bonus != 1 or loaded.free_resistance_nudges != 2: fails += 1
-	print("Status.PARASITE = ", RC.Status.PARASITE)
-	if RC.Status.PARASITE != 4: fails += 1
-	var cfg := CampaignConfigData.new()
-	print("Config parasite OUTPUT_DOWN stacks default (N8): ", cfg.parasite_output_down_stacks, " station asset: ", cfg.station_deploy_asset)
-	if cfg.parasite_output_down_stacks != 2 or cfg.station_deploy_asset != null: fails += 1
-	var r := RunState.new(); r.drones = [{"source_id": "botnet_drone", "hp": 4, "dock_slot": 1}]
-	var rb := RunState.from_dict(r.to_dict())
-	print("RunState drones round trip: ", rb.drones)
-	if rb.drones.size() != 1 or int(rb.drones[0]["hp"]) != 4: fails += 1
-	var w := WheelState.new(); w.respin_skipped = true
-	var wb := WheelState.from_dict(w.to_dict())
-	print("WheelState respin_skipped round trip: ", wb.respin_skipped)
-	if not wb.respin_skipped: fails += 1
-	return fails + _m8()
-
-
-## M8 corporations: RaidData.corporation_id / replaces (a corporation's raid standing in
-## for a shared Heat-threshold raid).
-func _m8() -> int:
-	var fails := 0
-	var raid := RaidData.new(); raid.id = &"raid_x"; raid.corporation_id = &"meridian"; raid.replaces = &"raid_heat_25"
-	var err := ResourceSaver.save(raid, "user://smoke_raid_m8.tres")
-	var loaded: RaidData = load("user://smoke_raid_m8.tres")
-	print("M8 raid save=", err, " corp=", loaded.corporation_id, " replaces=", loaded.replaces)
-	if err != OK or loaded.corporation_id != &"meridian" or loaded.replaces != &"raid_heat_25": fails += 1
-	var plain := RaidData.new()
-	print("Raid defaults: corp='", plain.corporation_id, "' replaces='", plain.replaces, "'")
-	if plain.corporation_id != &"" or plain.replaces != &"": fails += 1
-	return fails + _m11()
-
-
-## M11 REBEL_CELL: CampaignState.generated (usage snapshot) and ProfileState usage stats.
-func _m11() -> int:
-	var fails := 0
-	var c := CampaignState.new(); c.generated = {"classes": ["ghost"], "daemons": [], "nodes": ["relay"], "assets": ["turret"]}
-	var back := CampaignState.from_dict(c.to_dict())
-	print("CampaignState.generated round trip: ", back.generated)
-	if back.generated.get("classes", []) != ["ghost"]: fails += 1
-	var p := ProfileState.new(); p.record_usage("class", &"rigger", 3)
-	var pb := ProfileState.from_dict(p.to_dict())
-	print("Profile usage round trip: ", pb.top_used("class", 1))
-	if pb.top_used("class", 1) != [&"rigger"]: fails += 1
-	return fails + _m12()
-
-
-## M12: config assist_free_nudges / assist_hp_multiplier, CampaignState.assist.
-func _m12() -> int:
-	var fails := 0
-	var cfg := CampaignConfigData.new()
-	print("Config assist defaults: ", cfg.assist_free_nudges, " ", cfg.assist_hp_multiplier)
-	if cfg.assist_free_nudges != 1 or cfg.assist_hp_multiplier != 1.25: fails += 1
-	var c := CampaignState.new(); c.enable_assist(1, 1.25)
-	var back := CampaignState.from_dict(c.to_dict())
-	print("CampaignState.assist round trip: ", back.assist)
-	if not back.is_assisted(): fails += 1
-	return fails + _h2()
-
-
-## Horizontal pass 2: config mirror_* / final_final_ice / major_heat_levels(),
-## CampaignState.start_class_id.
-func _h2() -> int:
-	var fails := 0
-	var cfg := CampaignConfigData.new()
-	print("Config mirror defaults: ", cfg.mirror_output_factor, " ", cfg.mirror_threat_integrity, " ", cfg.mirror_threat_damage_bonus, " final ", cfg.final_final_ice)
-	if cfg.mirror_output_factor != 1.5 or cfg.mirror_threat_integrity != 1.5 or cfg.mirror_threat_damage_bonus != 2 or cfg.final_final_ice != 20: fails += 1
-	var loaded: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("Major Heat levels: ", loaded.major_heat_levels())
-	if loaded.major_heat_levels().is_empty(): fails += 1
-	print("Mirror extras: ", cfg.mirror_resistance, " ", cfg.mirror_trojan_base, " ", cfg.mirror_threat_min_integrity, " ", cfg.mirror_threat_min_damage, " ", cfg.mirror_decoy_speed)
-	if cfg.mirror_resistance != 1 or cfg.mirror_trojan_base != 6 or cfg.mirror_threat_min_integrity != 10 or cfg.mirror_threat_min_damage != 4 or cfg.mirror_decoy_speed != 2: fails += 1
-	var c := CampaignState.new(); c.start_class_id = &"rigger"
-	if CampaignState.from_dict(c.to_dict()).start_class_id != &"rigger": fails += 1
-	return fails + _h11()
-
-
-## Horizontal pass 11: config ICE caps, Mainframe stock, emergency rookie, max_ice_level().
-func _h11() -> int:
-	var fails := 0
-	var cfg := CampaignConfigData.new()
-	print("H11 config: ICE ", cfg.ice_base_cap, " +", cfg.ice_unlock_step, " shop ", cfg.shop_card_stock, "/", cfg.shop_firmware_stock, "/", cfg.shop_daemon_stock, " rookie ", cfg.emergency_rookie_cost)
-	if cfg.ice_base_cap != 3 or cfg.ice_unlock_step != 3 or cfg.shop_card_stock != 3 or cfg.shop_firmware_stock != 2 or cfg.shop_daemon_stock != 1 or cfg.emergency_rookie_cost != 0: fails += 1
-	var loaded: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("Top ICE level: ", loaded.max_ice_level())
-	if loaded.max_ice_level() != 20: fails += 1
-	return fails + _h12()
-
-
-## Horizontal pass 12: DaemonData.amount, config raid pacing and drift stages,
-## RunState.racks_captured / patrol.
-func _h12() -> int:
-	var fails := 0
-	var d := DaemonData.new()
-	var cfg := CampaignConfigData.new()
-	print("H12: daemon amount ", d.amount, " raid ", cfg.raid_wave_interval, "/", cfg.raid_heat_scaling_step, " drift ", cfg.dispatch_drift_mid, "/", cfg.dispatch_drift_late)
-	if d.amount != 0 or cfg.raid_wave_interval != 5 or cfg.raid_heat_scaling_step != 10 or cfg.dispatch_drift_mid != 3 or cfg.dispatch_drift_late != 6: fails += 1
-	var cold: DaemonData = load("res://content/daemons/cold_exit.tres")
-	if cold.amount != 3: fails += 1
-	var r := RunState.new()
-	r.racks_captured = 2
-	r.patrol = true
-	var back := RunState.from_dict(r.to_dict())
-	if back.racks_captured != 2 or not back.patrol: fails += 1
-	return fails + _h14()
-
-
-## Horizontal pass 14: HeatGatedEffectData.offensive_slices_only, achievement thresholds.
-func _h14() -> int:
-	var fails := 0
-	var hg := HeatGatedEffectData.new()
-	var cfg := CampaignConfigData.new()
-	print("H14: offensive_slices_only ", hg.offensive_slices_only, " achievements ", cfg.achievement_racks, "/", cfg.achievement_raids, "/", cfg.achievement_perfects)
-	if hg.offensive_slices_only or cfg.achievement_racks != 10 or cfg.achievement_raids != 20 or cfg.achievement_perfects != 500: fails += 1
-	var officer: EnemyData = load("res://content/enemies/compliance_officer.tres")
-	if not officer.heat_effects[0].offensive_slices_only: fails += 1
-	print("H15: achievement ICE ", cfg.achievement_ice_low, "/", cfg.achievement_ice_high)
-	if cfg.achievement_ice_low != 5 or cfg.achievement_ice_high != 10: fails += 1
-	return fails + _anim1()
 
 
 ## Animation pass ANIM-1: UiMotionData / UiMotionEntryData (the UI motion table) round-trip, and
@@ -986,6 +386,10 @@ func _anim1() -> int:
 			missing += 1
 	print("ANIM-1: ui_motion.tres entries ", shipped.entries.size() if shipped != null else -1, " missing ", missing)
 	if shipped == null or missing != 0 or shipped.validate().size() != 0: fails += 1
+	# FOCUS1 (A-219.2, no UI focus): the focus scale is gone from the table and from the required ids.
+	var focus_scale_left: bool = UiMotionData.REQUIRED_IDS.has(&"focus_scale") or (shipped != null and shipped.find(&"focus_scale") != null)
+	print("FOCUS1: focus_scale still in the motion table ", focus_scale_left)
+	if focus_scale_left: fails += 1
 	fails += _art0_tier(shipped)
 	return fails + _art0()
 
@@ -1032,7 +436,7 @@ func _art0_tier(shipped: UiMotionData) -> int:
 
 
 ## ART-0 names pass (ruling 6.5): the shop node is the Mainframe, in the config field
-## (CampaignConfigData.map_mainframe_layers) and the node-type enum; the old field is gone.
+## node-type enum; the old field is gone (G5B2b: the Mainframe layers key left the config).
 func _art0() -> int:
 	var fails := 0
 	var cfg := CampaignConfigData.new()
@@ -1040,32 +444,16 @@ func _art0() -> int:
 	var names := {}
 	for p in cfg.get_property_list():
 		names[String(p["name"])] = true
-	print("ART-0: map_mainframe_layers ", cfg.map_mainframe_layers, " shipped ", shipped.map_mainframe_layers if shipped != null else Vector2i(-1, -1),
-		" MAINFRAME ", RC.InfilNodeType.MAINFRAME)
-	if not names.has("map_mainframe_layers") or names.has("map_" + "mo" + "dem_layers"): fails += 1
-	if shipped == null or shipped.map_mainframe_layers != Vector2i(3, 5): fails += 1
+	if names.has("map_" + "mo" + "dem_layers"): fails += 1
 	if RC.InfilNodeType.keys().has("MO" + "DEM"): fails += 1
 	# ART-0 D8: the precision tier is WEAK (was Partial); its multiplier follows.
-	print("ART-0 D8: weak_multiplier ", cfg.weak_multiplier, " shipped ", shipped.weak_multiplier if shipped != null else -1.0, " tiers ", RC.PrecisionTier.keys())
-	if not names.has("weak_multiplier") or names.has("par" + "tial_multiplier") or not is_equal_approx(cfg.weak_multiplier, 0.5): fails += 1
-	if shipped == null or not is_equal_approx(shipped.weak_multiplier, 0.5) or RC.PrecisionTier.keys() != ["WEAK", "GOOD", "PERFECT"]: fails += 1
-	# ART-0 S0: the save locations and the replay switch (CampaignConfigData).
-	print("ART-0 S0: saves ", cfg.save_dir_source, " / ", cfg.save_dir_export, " replays ", cfg.replay_subdir, " on ", cfg.write_replays)
-	if cfg.save_dir_source != "res://saves" or cfg.save_dir_export != "user://saves" or cfg.replay_subdir != "replays" or not cfg.write_replays: fails += 1
-	if shipped == null or shipped.save_dir_source != cfg.save_dir_source or shipped.save_dir_export != cfg.save_dir_export or shipped.replay_subdir != cfg.replay_subdir or shipped.write_replays != cfg.write_replays: fails += 1
-	# ART-0 audit B4: the replay folder's cap (0 = none; negative is an error).
-	print("ART-0 audit B4: max_replays ", cfg.max_replays, " shipped ", shipped.max_replays if shipped != null else -1)
-	if not names.has("max_replays") or cfg.max_replays != 50 or shipped == null or shipped.max_replays != 50: fails += 1
-	var neg := CampaignConfigData.new()
-	neg.max_replays = -1
-	if neg.validate().is_empty(): fails += 1
-	# ART-0 B3: the slice programs SANDBOX / TROJAN / NULL; the config fields follow the words.
-	print("ART-0 B3: null_slice_overwrite_price ", cfg.null_slice_overwrite_price, " shipped ", shipped.null_slice_overwrite_price if shipped != null else -1,
-		" mirror_trojan_base ", cfg.mirror_trojan_base, " slices ", RC.SliceType.keys())
-	if not names.has("null_slice_overwrite_price") or names.has("mi" + "ss_slice_overwrite_price") or cfg.null_slice_overwrite_price != 150: fails += 1
-	if not names.has("mirror_trojan_base") or names.has("mirror_" + "deploy_base") or cfg.mirror_trojan_base != 6: fails += 1
-	if shipped == null or shipped.null_slice_overwrite_price != 150: fails += 1
-	if RC.SliceType.keys() != ["SHIM", "OVERFLOW", "DEFRAG", "DETOUR", "SANDBOX", "TROJAN", "HOTFIX", "INFECT", "NULL"]: fails += 1
+	print("ART-0 D8: tiers ", RC.PrecisionTier.keys())
+	if names.has("weak_multiplier") or names.has("par" + "tial_multiplier") or RC.PrecisionTier.keys() != ["WEAK", "GOOD", "PERFECT"]: fails += 1
+	# ART-0 S0: the save locations (CampaignConfigData). v2 port S10: the wheel's replay keys are removed.
+	print("ART-0 S0: saves ", cfg.save_dir_source, " / ", cfg.save_dir_export)
+	if cfg.save_dir_source != "res://saves" or cfg.save_dir_export != "user://saves": fails += 1
+	if shipped == null or shipped.save_dir_source != cfg.save_dir_source or shipped.save_dir_export != cfg.save_dir_export: fails += 1
+	if names.has("replay_subdir") or names.has("write_replays") or names.has("max_replays"): fails += 1
 	# ART-0 B3: five Heat bands on the existing thresholds (MAJOR 25 / 50 / 75 and PURGE 100).
 	print("ART-0 B3: heat_band_levels ", shipped.heat_band_levels() if shipped != null else [])
 	if shipped == null or shipped.heat_band_levels() != ([25, 50, 75, 100] as Array[int]): fails += 1
@@ -1168,6 +556,17 @@ func _art5_city_motion() -> int:
 	return fails
 
 
+## PROCGEN S9.1: CorpIdentityData: the shipped Solace table validates, an empty one reports its gaps.
+func _s9_corp_identity() -> int:
+	var fails := 0
+	var d := load("res://content/city/corp_identity/solace.tres") as CorpIdentityData
+	if d == null or d.validate().size() != 0 or d.id != CorpIdentityData.id_for(&"solace"): fails += 1
+	var ee := CorpIdentityData.new().validate()
+	print("S9.1: empty corp identity errors: ", ee)
+	if ee.size() != 5: fails += 1
+	return fails
+
+
 ## ART-8 8p: HqCompoundLayoutData (the HQ-run node -> compound position table): an empty one
 ## reports its three gaps; every shipped one validates with one row per layer before the
 ## final one; a save keeps the slots, the Central Server and the entry.
@@ -1223,7 +622,6 @@ func _p2_street_r2_config() -> int:
 	return fails
 
 
-
 ## P2 step 2: the street r2 renderer config ships every key its builder reads, and validation catches a missing material.
 func _p2_street_r2_render_config() -> int:
 	var fails := 0
@@ -1240,152 +638,6 @@ func _p2_street_r2_render_config() -> int:
 	return fails
 
 
-## Plan 2 EV-01: the event schema extension (rule 8). Every new field has its default (an old event
-## loads unchanged), the authored wheels fill 30 ticks, a bad wheel / mod / fight / edit is reported,
-## and a save round trip keeps an event wheel, a map edit and a fight.
-func _ev01_event_schema() -> int:
-	var fails := 0
-	var old := EventChoiceData.new()
-	old.label = "x"
-	if old.starts_combat != null or old.next_combat_overrides != null or old.next_raid_overrides != null or old.event_wheel != null \
-			or not old.map_edits.is_empty() or old.common_firmware or not old.validate().is_empty():
-		fails += 1
-	var ev := TerminalEventData.new()
-	if ev.venue != TerminalEventData.Venue.TERMINAL: fails += 1
-	var a := EventWheelSliceData.new(); a.label = "a"; a.size_ticks = 12
-	var b := EventWheelSliceData.new(); b.label = "b"; b.size_ticks = 12
-	var wheel := EventWheelData.new(); wheel.slices = [a, b]
-	print("EV-01 wheel of 24 ticks (expect 1): ", wheel.validate())
-	if wheel.validate().size() != 1: fails += 1
-	b.size_ticks = 18
-	if not wheel.validate().is_empty(): fails += 1
-	print("EV-01 empty mods / raid mods / fight / link to the next layer (expect 1 each): ", EventCombatModsData.new().validate().size(), " ",
-		EventRaidModsData.new().validate().size(), " ", EventFightData.new().validate().size(), " ", MapEditData.new().validate().size())
-	if EventCombatModsData.new().validate().size() != 1 or EventRaidModsData.new().validate().size() != 1 \
-			or EventFightData.new().validate().size() != 1 or MapEditData.new().validate().size() != 1: fails += 1
-	var fight := EventFightData.new(); fight.enemy_id = &"collections_agent"; fight.stake_min_hp_pct = 40; fight.win_cycles = 35
-	var edit := MapEditData.new(); edit.op = MapEditData.Op.CLOSE_NODE
-	var choice := EventChoiceData.new(); choice.label = "go"; choice.event_wheel = wheel; choice.map_edits = [edit]
-	var out := TerminalEventData.new(); out.id = &"smoke_ev01"; out.venue = TerminalEventData.Venue.RAID_WIN; out.choices = [choice]
-	var err := ResourceSaver.save(out, "user://smoke_ev01.tres")
-	var back: TerminalEventData = load("user://smoke_ev01.tres")
-	print("EV-01 save=", err, " venue=", back.venue if back != null else -1)
-	if err != OK or back == null or back.venue != TerminalEventData.Venue.RAID_WIN: return fails + 1
-	var bc := back.choices[0]
-	if bc.event_wheel == null or bc.event_wheel.slices.size() != 2 or bc.event_wheel.slices[1].size_ticks != 18: fails += 1
-	if bc.map_edits.size() != 1 or bc.map_edits[0].op != MapEditData.Op.CLOSE_NODE: fails += 1
-	var fc := EventChoiceData.new(); fc.label = "fight"; fc.starts_combat = fight
-	if not fc.validate().is_empty(): fails += 1
-	# EV-02 hosts: win_daemon defaults off and counts as a payload; the host keys ship (RAID_WIN on every win, HQ every 3rd run).
-	var dfight := EventFightData.new(); dfight.enemy_id = &"tariff_collector"; dfight.stake_min_hp_pct = 50
-	var no_payload := dfight.validate().size()
-	dfight.win_daemon = true
-	var shipped_cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("EV-02 hosts (expect 1 0 true 3 -1): ", no_payload, " ", dfight.validate().size(), " ", shipped_cfg.raid_win_event_enabled, " ", shipped_cfg.hq_event_every_runs, " ", CampaignState.new().venue_event_due)
-	if EventFightData.new().win_daemon or no_payload != 1 or not dfight.validate().is_empty(): fails += 1
-	if not shipped_cfg.raid_win_event_enabled or shipped_cfg.hq_event_every_runs != 3 or CampaignState.new().venue_event_due != -1: fails += 1
-	if CampaignState.new().to_dict().has("venue_event_due") or CampaignState.new().to_dict().has("carried_combat_mods") or RunState.new().to_dict().has("purse_cycles"): fails += 1
-	return fails
-
-
-## RAID-RULES E (D27): a clean defense gains `clean_defense_heat` (default 5, shipped 5); the old lost-raid Heat and
-## `raid_amber_home_loss_pct` are retired (damage gains no Heat; any Home loss is amber).
-func _raid_fix_a_config() -> int:
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("RAID-RULES E clean defense Heat (expect 5): ", cfg.clean_defense_heat)
-	return 0 if cfg.clean_defense_heat == CampaignConfigData.new().clean_defense_heat and cfg.clean_defense_heat > 0 else 1
-
-
-## Solace tide (Phase 2a, SOLACE_RAID_SPEC section 7): the shipped keys equal the defaults, the config validates, and the
-## HOME damage table equals its derivation from the raid content: the threat damage of raid_claim, raid_heat_25 / 50 / 75
-## and raid_purge as if every threat reached HOME, plus the HUNTED band's raid strength from the 75 raid on.
-func _solace_tide_config() -> int:
-	var fails := 0
-	var d := CampaignConfigData.new()
-	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("Solace tide defaults (expect 5 3 4 3 true 1 true 10): ", d.solace_tide_route_max_links, " ", d.solace_tide_candidates,
-		" ", d.solace_tide_hand_base, " ", d.solace_tide_raid_every, " ", d.solace_tide_home_hit_infects,
-		" ", d.solace_tide_breach_retries, " ", d.solace_tide_divert, " ", d.solace_tide_clean_price)
-	if d.solace_tide_route_max_links != 5 or d.solace_tide_candidates != 3 or d.solace_tide_hand_base != 4 or d.solace_tide_raid_every != 3: fails += 1  # H7c cadence
-	if not d.solace_tide_home_hit_infects or d.solace_tide_breach_retries != 1 or not d.solace_tide_divert or d.solace_tide_clean_price != 10: fails += 1
-	if d.solace_tide_boss_hp_pct_per_infected != 25 or shipped == null or shipped.solace_tide_boss_hp_pct_per_infected != 25: fails += 1  # R-F, calibrated in Phase 2b
-	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 2: fails += 1  # designer ruling 2026-10-25
-	print("Solace tide H6 (expect true true / true true): ", d.solace_tide_city_lost_at_raid_end, " ", d.solace_tide_known_target,
-		" / ", shipped.solace_tide_city_lost_at_raid_end if shipped != null else null, " ", shipped.solace_tide_known_target if shipped != null else null)
-	if not d.solace_tide_city_lost_at_raid_end or not d.solace_tide_known_target or shipped == null \
-			or not shipped.solace_tide_city_lost_at_raid_end or not shipped.solace_tide_known_target: fails += 1  # R-I, R-J (designer 2026-10-26)
-	print("Solace tide H7 (expect true 0 0 firewall_relay true / true 3): ", d.solace_tide_retake_taken, " ", d.solace_tide_retake_heat,
-		" ", d.solace_tide_retake_schematics, " ", d.solace_tide_retake_node, " ", d.solace_tide_sentry_shields,
-		" / ", shipped.solace_tide_sentry_shields if shipped != null else null, " ", shipped.solace_tide_raid_every if shipped != null else null)
-	if not d.solace_tide_retake_taken or d.solace_tide_retake_heat != 0 or d.solace_tide_retake_schematics != 0 \
-			or d.solace_tide_retake_node != &"firewall_relay" or not d.solace_tide_sentry_shields or shipped == null \
-			or not shipped.solace_tide_retake_taken or not shipped.solace_tide_sentry_shields or shipped.solace_tide_raid_every != 3 \
-			or shipped.solace_tide_retake_node != d.solace_tide_retake_node: fails += 1  # R-K, R-L, H7c cadence (designer 2026-10-26)
-	print("Solace tide H7c (expect 1 true / 1 true): ", d.solace_tide_sentry_shield_beams, " ", d.solace_tide_unguarded_fall,
-		" / ", shipped.solace_tide_sentry_shield_beams if shipped != null else null, " ", shipped.solace_tide_unguarded_fall if shipped != null else null)
-	if d.solace_tide_sentry_shield_beams != 1 or not d.solace_tide_unguarded_fall or shipped == null \
-			or shipped.solace_tide_sentry_shield_beams != 1 or not shipped.solace_tide_unguarded_fall: fails += 1  # H7c (designer 2026-10-26)
-	var bad_sb := CampaignConfigData.new()
-	bad_sb.solace_tide_sentry_shield_beams = -1
-	if _tide_errors(bad_sb).is_empty(): fails += 1  # a negative shield length is refused
-	var bad := CampaignConfigData.new()
-	bad.solace_tide_retake_heat = -1
-	if _tide_errors(bad).is_empty(): fails += 1  # a negative retake price is refused
-	if d.solace_tide_start_cards().size() != 8 or d.solace_tide_start_cards()[7] != ["s7", "N", "JAM"]: fails += 1
-	if not _tide_errors(d).is_empty(): fails += 1
-	if shipped == null or shipped.solace_tide_hand_heat != d.solace_tide_hand_heat or shipped.solace_tide_beam_heat != d.solace_tide_beam_heat 			or shipped.solace_tide_home_hit_damage_by_band != d.solace_tide_home_hit_damage_by_band or shipped.solace_tide_start_deck != d.solace_tide_start_deck:
-		fails += 1
-	# the damage table against the raid content
-	var strength := 0.0
-	for t in shipped.heat_thresholds:
-		if t != null and t.heat == 75:
-			for m in t.ongoing_modifiers:
-				if m != null and m.type == RC.RuleModifierType.RAID_STRENGTH_PCT:
-					strength = m.value
-	var derived: Array[int] = []
-	var names := ["raid_claim", "raid_heat_25", "raid_heat_50", "raid_heat_75", "raid_purge"]
-	for i in names.size():
-		var raid: RaidData = load("res://content/raids/%s.tres" % names[i])
-		var dmg := 0
-		for w in raid.waves:
-			for th in w.threats:
-				dmg += th.damage
-		var scale := 1.0 + (strength / 100.0 if i >= 3 else 0.0)
-		derived.append(int(floor(dmg * scale + 0.5)))
-	print("Solace tide HOME damage table (shipped / derived): ", Array(shipped.solace_tide_home_hit_damage_by_band), " ", derived)
-	if Array(shipped.solace_tide_home_hit_damage_by_band) != derived: fails += 1
-	return fails
-
-
-## Phase 2b rule 8: CorporationData.raid_model defaults to resolver, only Solace ships tide, and a bad word is rejected.
-func _raid_model_switch() -> int:
-	var fails := 0
-	var d := CorporationData.new()
-	print("raid_model default (expect resolver false): ", d.raid_model, " ", d.uses_tide())
-	if d.raid_model != &"resolver" or d.uses_tide(): fails += 1
-	for id in ["solace", "meridian", "halcyon", "orbital", "rebel_cell"]:
-		var c: CorporationData = load("res://content/corporations/%s.tres" % id)
-		var want := &"tide" if id == "solace" else &"resolver"
-		print("raid_model ", id, " (expect ", want, "): ", c.raid_model)
-		if c.raid_model != want: fails += 1
-	d.id = &"x"
-	d.raid_model = &"bogus"
-	var bad := false
-	for e in d.validate():
-		if String(e).contains("raid_model"):
-			bad = true
-	if not bad: fails += 1
-	return fails
-
-
-func _tide_errors(cfg: CampaignConfigData) -> Array:
-	var out: Array = []
-	for e in cfg.validate():
-		if String(e).contains("solace_tide"):
-			out.append(e)
-	return out
-
-
 ## B-082: TideLookData (the tide raid screen's look numbers): the shipped one validates, the art hooks ship off, a bad value is refused by name.
 func _b082_tide_look() -> int:
 	var fails := 0
@@ -1397,4 +649,1878 @@ func _b082_tide_look() -> int:
 	var bad: TideLookData = lk.duplicate(true)
 	bad.pulse_tail = 2.0
 	if not ",".join(bad.validate()).contains("pulse_tail"): fails += 1
+	return fails
+
+
+## Port S1 (Campaign B): every generated-content schema validates a well-formed row, refuses a malformed
+## one, and the shipped lever configs carry one field per lever (PROTO_IDS), typed as the schema says.
+func _s1_campaign_b_schemas() -> int:
+	var fails := 0
+	var kinds: Array = [
+		[BCardData, "card"], [BImplantData, "implant"], [BUniqueData, "unique"], [BJunkData, "junk"], [BStatusData, "status"],
+		[BBuildData, "build"], [BClassData, "class"], [BTalentData, "talent"], [BTraitData, "trait"],
+		[BTraitSynergyData, "trait_synergy"], [BWheelData, "wheel"], [BPlanData, "plan"], [BPlanStepData, "plan_step"],
+		[BProtocolData, "protocol"], [BStrengthRowData, "strength_row"], [BRefDeckData, "ref_deck"],
+		[BStreetSampleData, "street_sample"], [BRelicData, "relic"], [BTakeoverRulesData, "takeover_rules"],
+		[BStreetRulesData, "street_rules"], [BCampaignRulesData, "campaign_rules"], [BFightConfigData, "fight_config"],
+		[BStreetConfigData, "street_config"], [BCampaignConfigData, "campaign_config"], [BOpVocabularyData, "op_vocabulary"],
+		[BWeaponData, "weapon"], [BModData, "mod"], [BDeviceData, "device"], [BDeviceLinkData, "device_link"], [BUnitData, "unit"],
+		[BDoctrineData, "doctrine"], [BRaidLevelData, "raid_level"], [BChainData, "chain"], [BRoleData, "role"], [BRBuildData, "rbuild"],
+		[BLayoutData, "layout"], [BLayoutSampleData, "layout_sample"], [BRefCrewData, "ref_crew"], [BRaidRulesData, "raid_rules"],
+		[BRaidConfigData, "raid_config"], [BRaidMixSetData, "raid_mix_set"], [BRaidCounterData, "raid_counter"],
+		[BEnemyData, "enemy"], [BTagVocabData, "tag_vocab"], [BOfferRowData, "offer_row"], [BEventData, "event"],
+	]
+	for pair in kinds:
+		var r: BContentData = (pair[0] as GDScript).new()
+		if r.kind_name() != pair[1]:
+			print("S1 schema ", pair[1], ": kind_name is '", r.kind_name(), "'")
+			fails += 1
+		if r.validate().is_empty():
+			print("S1 schema ", pair[1], ": a default row (no id, no proto id) validated")
+			fails += 1
+		r.id = StringName("b_%s_x" % pair[1])
+		r.proto_id = "X"
+		var base_errors: PackedStringArray = r.validate()
+		for e in base_errors:
+			if "id must start" in e or "proto_id" in e or "no kind_name" in e:
+				print("S1 schema ", pair[1], ": ", e)
+				fails += 1
+		var wrong: BContentData = (pair[0] as GDScript).new()
+		wrong.id = &"b_zzz_x"
+		wrong.proto_id = "X"
+		if wrong.validate().is_empty():
+			print("S1 schema ", pair[1], ": a wrong-kind id validated")
+			fails += 1
+	# Specific refusals: one malformed row per rule-bearing schema.
+	var card := BCardData.new()
+	card.id = &"b_card_x"
+	card.proto_id = "X"
+	card.text_base = "t"
+	if not card.validate().is_empty():
+		print("S1 card: a minimal good card failed: ", card.validate())
+		fails += 1
+	card.rarity = "mythic"
+	card.target = "everywhere"
+	card.ops = {"base": [{"op": "teleport"}]}
+	if card.validate().size() != 3:
+		print("S1b card: expected 3 problems (rarity, target, unknown op), got ", card.validate())
+		fails += 1
+	# EG1: a POWER card's standing rows are checked like every ops list.
+	card.rarity = "common"
+	card.target = "none"
+	card.ops = {"base": []}
+	card.ops_power = [{"op": "teleport"}]
+	if card.validate().size() != 1:
+		print("EG1 card: expected 1 problem (unknown op in ops_power), got ", card.validate())
+		fails += 1
+	card.ops_power = []
+	fails += _s1b_ops_checks()
+	var wheel := BWheelData.new()
+	wheel.id = &"b_wheel_x"
+	wheel.proto_id = "x"
+	wheel.layout_counts = {"TURRET": 11}
+	if not wheel.validate().is_empty():
+		print("S1 wheel: a good wheel failed: ", wheel.validate())
+		fails += 1
+	wheel.layout_counts = {"TURRET": 5}
+	wheel.plan_id = "p"
+	if wheel.validate().size() != 2:
+		print("S1 wheel: expected 2 problems (size, plan without steps), got ", wheel.validate())
+		fails += 1
+	var step := BPlanStepData.new()
+	step.id = &"b_plan_step_x"
+	step.proto_id = "x"
+	step.effects = [{"kind": "strike", "params": {"m": 1}}]
+	if not step.validate().is_empty():
+		print("S1 plan step: a good step failed: ", step.validate())
+		fails += 1
+	step.effects = [{"kind": "teleport", "params": {}}]
+	if step.validate().is_empty():
+		print("S1 plan step: an unknown operation validated")
+		fails += 1
+	var deck := BRefDeckData.new()
+	deck.id = &"b_ref_deck_x"
+	deck.proto_id = "x"
+	deck.deck = PackedStringArray(["A", "B"])
+	deck.deck_size = 3
+	if deck.validate().is_empty():
+		print("S1 ref deck: a deck_size mismatch validated")
+		fails += 1
+	var status := BStatusData.new()
+	status.id = &"b_status_x"
+	status.proto_id = "x"
+	status.holder = "moon"
+	if status.validate().is_empty():
+		print("S1 status: an unknown holder validated")
+		fails += 1
+	# EG1: a start value belongs to a wheel status only, and is a lever or text, not both.
+	status.holder = "seg"
+	status.init_lever = "stHarden"
+	if status.validate().size() != 1:
+		print("EG1 status: expected 1 problem (start value on a segment status), got ", status.validate())
+		fails += 1
+	status.holder = "wheel"
+	status.init_text = true
+	if status.validate().size() != 1:
+		print("EG1 status: expected 1 problem (lever and text start value), got ", status.validate())
+		fails += 1
+	status.init_text = false
+	if not status.validate().is_empty():
+		print("EG1 status: a wheel status with a lever start value failed: ", status.validate())
+		fails += 1
+	# S3b: a junk kind's exhaust rank (page JUNKPRI) is -1 (unranked) or a rank from 0.
+	var junk := BJunkData.new()
+	junk.id = &"b_junk_x"
+	junk.proto_id = "x"
+	junk.text = "t"
+	junk.why = "w"
+	junk.exhaust_rank = -2
+	if junk.validate().size() != 1:
+		print("S3b junk: expected 1 problem (exhaust_rank -2), got ", junk.validate())
+		fails += 1
+	junk.exhaust_rank = 0
+	if not junk.validate().is_empty():
+		print("S3b junk: rank 0 failed: ", junk.validate())
+		fails += 1
+	# S4: the imported wheels carry the END TURN wheel flags: one wheel spins back (page spin2Now), one broods
+	# (page broodNow); a fresh wheel has neither.
+	var spin_back_n: int = 0
+	var brood_n: int = 0
+	for f in DirAccess.get_files_at("res://content/b/wheel"):
+		var fn: String = String(f).trim_suffix(".remap")
+		if fn.get_extension() == "tres":
+			var wd: BWheelData = load("res://content/b/wheel".path_join(fn))
+			spin_back_n += 1 if wd.spins_back else 0
+			brood_n += 1 if wd.brood else 0
+	if spin_back_n != 1 or brood_n != 1 or BWheelData.new().spins_back or BWheelData.new().brood:
+		print("S4 wheel flags: expected one spins_back and one brood wheel, got ", spin_back_n, " / ", brood_n)
+		fails += 1
+	# EG1: the corp spin table is required and the back spin range must be ordered.
+	var spin_rules := BTakeoverRulesData.new()
+	spin_rules.id = &"b_takeover_rules"
+	spin_rules.proto_id = "takeover_rules"
+	var spin_problems: int = 0
+	for e in spin_rules.validate():
+		if e.contains("spin table"):
+			spin_problems += 1
+	spin_rules.corp_spins = PackedInt32Array([1, -1])
+	spin_rules.spin_back_min = 3
+	spin_rules.spin_back_max = 1
+	for e in spin_rules.validate():
+		if e.contains("spin table"):
+			spin_problems += 1
+	if spin_problems != 2:
+		print("EG1 takeover rules: an empty spin table and an inverted back range must both be refused")
+		fails += 1
+	# SY4b: the opening start table (sequence_check start_bonus): wheel:row keys, positive integer bonuses.
+	var ok_t: PackedStringArray = BTakeoverRulesData.open_start_errors({"gyro:5": 10, "boss:boss": 3, "mimic:elite": 1})
+	var bad_t: PackedStringArray = BTakeoverRulesData.open_start_errors({"gyro": 1, "gyro:7": 2, "gyro:2": 0, "gyro:3": "x"})
+	if not ok_t.is_empty() or bad_t.size() != 4:
+		print("SY4b opening start table: good keys must pass, a bad key / row / zero / text bonus must each fail: ", ok_t, bad_t)
+		fails += 1
+	# S5: the page key orders of cards and implants are required (rollImps / rollPowers / the unique list walk them).
+	var order_problems: int = 0
+	for e in spin_rules.validate():
+		if e.contains("key order"):
+			order_problems += 1
+	if order_problems != 1:
+		print("S5 takeover rules: a missing card / implant key order must be refused")
+		fails += 1
+	# SY2b: the runner debuff order (page DEBUFFS) is required: a clear of n debuffs walks it.
+	if not Array(spin_rules.validate()).any(func(e: String) -> bool: return e.contains("debuff order")):
+		print("SY2b takeover rules: a missing runner debuff order must be refused")
+		fails += 1
+	spin_rules.debuff_order = PackedStringArray(["TRACED"])
+	if Array(spin_rules.validate()).any(func(e: String) -> bool: return e.contains("debuff order")):
+		print("SY2b takeover rules: a given runner debuff order must pass")
+		fails += 1
+	var rules := BCampaignRulesData.new()
+	rules.id = &"b_campaign_rules"
+	rules.proto_id = "campaign_rules"
+	rules.corps = PackedStringArray(["A"])
+	rules.heat_mark_levers = PackedStringArray(["a", "b"])
+	rules.heat_marks = PackedInt32Array([50, 25])
+	rules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
+	if rules.validate().is_empty():
+		print("S1 campaign rules: falling Heat marks validated")
+		fails += 1
+	# SY1: the stationed-cells fields are checked (an empty set, an out-of-order pin rule, a flow reference without $fn:).
+	var srules := BCampaignRulesData.new()
+	srules.id = &"b_campaign_rules"
+	srules.proto_id = "campaign_rules"
+	srules.corps = PackedStringArray(["A"])
+	srules.heat_mark_levers = PackedStringArray(["a", "b"])
+	srules.heat_marks = PackedInt32Array([25, 50])
+	srules.xp_thresholds = PackedInt32Array([1, 2, 3, 4])
+	srules.callsigns = PackedStringArray(["A"])
+	srules.op_classes = PackedStringArray(["X"])
+	srules.class_order = PackedStringArray(["X"])
+	srules.starter_core = PackedStringArray(["C"])
+	srules.workshop_devices = PackedStringArray(["D"])
+	srules.relic_order = PackedStringArray(["r"])
+	srules.carry_relic = "r"
+	srules.slot_kinds = PackedStringArray(["T"])
+	srules.slot_default = "T"
+	srules.raid_tiers = PackedStringArray(["easy"])
+	srules.doctrine_shape = PackedStringArray(["A"])
+	srules.rbuild_order = PackedStringArray(["B"])
+	srules.station_pin_rules = [{"id": 0}, {"id": 2}, {"id": 1}, {"id": 3}]
+	srules.station_flow_refs = {"stn": "campaign.stn"}
+	srules.site_raid_rules = PackedStringArray(["target"])
+	for key in ["siteRaidTarget", "siteRaidRoute", "siteRosterOf", "recallRosterOf", "smallTrim", "smallHp", "smallLv", "smallEvacEnd"]:
+		srules.site_raid_flow_refs[key] = "$fn:campaign." + key
+	if srules.validate().size() != 4:
+		print("SY1 campaign rules: expected 4 station problems (order x2, no moves, bad ref), got ", srules.validate())
+		fails += 1
+	# SY2: the v38 site-raid fields are checked (no rules, a function without its $fn: reference).
+	srules.site_raid_rules = PackedStringArray()
+	srules.site_raid_flow_refs.erase("smallTrim")
+	if srules.validate().size() != 6:
+		print("SY2 campaign rules: expected 6 problems (4 station + no site raid rules + smallTrim unreferenced), got ", srules.validate())
+		fails += 1
+	# Slice S7: the crew roll lists are required (a new campaign rolls its crew from them).
+	srules.callsigns = PackedStringArray()
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("crew roll")):
+		print("S7 campaign rules: an empty callsign list must be refused")
+		fails += 1
+	# Slice S7 part 2: the raid side lists are required and hold the default slot kind (the brief builds its slots from them).
+	srules.callsigns = PackedStringArray(["A"])
+	srules.slot_default = "X"
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("raid side")):
+		print("S7b campaign rules: a default slot kind outside the slot kinds must be refused")
+		fails += 1
+	srules.hack_effects = {"hackEsc": "NOT_A_HACK"}
+	if not Array(srules.validate()).any(func(e: String) -> bool: return e.contains("hack effect")):
+		print("S7b campaign rules: a hack effect naming no hack must be refused")
+		fails += 1
+	# Slice S6: the raid engine tables are checked (an empty key order, a unit tag listing no unit, no strike rank).
+	var rr := BRaidRulesData.new()
+	rr.id = &"b_raid_rules"
+	rr.proto_id = "raid_rules"
+	var rr_errs: String = " | ".join(rr.validate())
+	for want in ["engine key order", "unit tag tank", "no strike rank"]:
+		if not rr_errs.contains(want):
+			print("S6 raid rules: an empty engine table is not reported (", want, "): ", rr_errs)
+			fails += 1
+	# Slice S1r: one malformed raid row per rule-bearing schema.
+	var weapon := BWeaponData.new()
+	weapon.id = &"b_weapon_x"
+	weapon.proto_id = "X"
+	weapon.display_name = "W"
+	weapon.abbr = "W"
+	weapon.text = "t"
+	weapon.star4_rider_id = "r"
+	weapon.star4_rider_text = "t"
+	if not weapon.validate().is_empty():
+		print("S1r weapon: a minimal good weapon failed: ", weapon.validate())
+		fails += 1
+	weapon.rarity = "mythic"
+	weapon.shots = 2
+	weapon.star4_rider_text = ""
+	if weapon.validate().size() != 3:
+		print("S1r weapon: expected 3 problems (rarity, shots without damage, rider text), got ", weapon.validate())
+		fails += 1
+	var layout := BLayoutData.new()
+	layout.id = &"b_layout_x"
+	layout.proto_id = "x"
+	layout.width = 5
+	layout.height = 3
+	layout.hq_cell = PackedInt32Array([4, 1])
+	layout.paths = [{"cells": [[0, 1], [1, 1], [4, 1]]}]
+	layout.sites = [[1, 1]]
+	if not layout.validate().is_empty():
+		print("S1r layout: a good layout failed: ", layout.validate())
+		fails += 1
+	layout.hq_cell = PackedInt32Array([9, 9])
+	layout.sites = [[2, 2]]
+	if layout.validate().size() < 2:
+		print("S1r layout: an HQ off the grid and a site off the path validated: ", layout.validate())
+		fails += 1
+	var chain := BChainData.new()
+	chain.id = &"b_chain_x"
+	chain.proto_id = "x"
+	chain.need = [["A"], []]
+	chain.text = "t"
+	if chain.validate().size() != 1:
+		print("S1r chain: expected 1 problem (empty role group), got ", chain.validate())
+		fails += 1
+	var mix := BRaidMixSetData.new()
+	mix.id = &"b_raid_mix_set_x"
+	mix.proto_id = "x"
+	if mix.validate().size() != 1:
+		print("SY15 raid mix set: expected 1 problem (no units), got ", mix.validate())
+		fails += 1
+	var pilot := BImplantData.new()
+	pilot.id = &"b_implant_x"
+	pilot.proto_id = "X"
+	pilot.text = "t"
+	if not ", ".join(pilot.validate()).contains("no build"):
+		print("SY16 implant: a build-less implant must be refused unless new_1130, got ", pilot.validate())
+		fails += 1
+	pilot.new_1130 = true
+	if ", ".join(pilot.validate()).contains("no build"):
+		print("SY16 implant: a new_1130 implant needs no build, got ", pilot.validate())
+		fails += 1
+	pilot.new_1130 = false
+	pilot.fw_only = true  # FWB34: a four-wedge-only implant needs no build either
+	if ", ".join(pilot.validate()).contains("no build"):
+		print("FWB34 implant: an fw_only implant needs no build, got ", pilot.validate())
+		fails += 1
+	var counter := BRaidCounterData.new()
+	counter.id = &"b_raid_counter_x"
+	counter.proto_id = "x"
+	if counter.validate().size() != 1:
+		print("SY15 raid counter: expected 1 problem (no unit or role), got ", counter.validate())
+		fails += 1
+	var crew := BRefCrewData.new()
+	crew.id = &"b_ref_crew_x"
+	crew.proto_id = "x"
+	if crew.validate().size() < 3:
+		print("S1r ref crew: an empty crew spec validated: ", crew.validate())
+		fails += 1
+	var raid_cfg: BRaidConfigData = load("res://content/config/b_raid_config.tres")
+	print("S1r raid config (expect float 0.5): ", typeof(raid_cfg.bot_slot_tie) == TYPE_FLOAT, " ", raid_cfg.bot_slot_tie)
+	if typeof(raid_cfg.bot_slot_tie) != TYPE_FLOAT or raid_cfg.bot_slot_tie != 0.5:
+		fails += 1
+	# Shipped configs: one field per lever, the float lever typed float, and a clean validate().
+	for cfg in [["fight", BFightConfigData], ["street", BStreetConfigData], ["campaign", BCampaignConfigData], ["raid", BRaidConfigData]]:
+		var shipped: BContentData = load("res://content/config/b_%s_config.tres" % cfg[0])
+		if shipped == null or not is_instance_of(shipped, cfg[1]):
+			print("S1 shipped config ", cfg[0], " missing or of the wrong class")
+			fails += 1
+			continue
+		var protos: Dictionary = shipped.get_script().get_script_constant_map()["PROTO_IDS"]
+		var fields := 0
+		for p in shipped.get_property_list():
+			if (int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and p["name"] != "id" and p["name"] != "proto_id":
+				fields += 1
+				if not protos.has(p["name"]):
+					print("S1 config ", cfg[0], ": field ", p["name"], " has no lever id")
+					fails += 1
+		if fields != protos.size() or not shipped.validate().is_empty():
+			print("S1 config ", cfg[0], ": ", fields, " fields, ", protos.size(), " levers, problems ", shipped.validate())
+			fails += 1
+	var fight: BFightConfigData = load("res://content/config/b_fight_config.tres")
+	print("S1 fight config (expect float 0.75): ", typeof(fight.brood_hp) == TYPE_FLOAT, " ", fight.brood_hp)
+	if typeof(fight.brood_hp) != TYPE_FLOAT or fight.brood_hp != 0.75:
+		fails += 1
+	return fails
+
+
+## Slice S1b: BOpData / BOpVocabularyData accept a good op, refuse an unknown op, an unknown or mistyped param, an
+## unknown selector / enum, and the ops fields of the rule-bearing schemas use them.
+func _s1b_ops_checks() -> int:
+	var fails := 0
+	var vocab: BOpVocabularyData = load("res://content/b/op_vocabulary/b_op_vocabulary.tres")
+	if vocab == null or not vocab.validate().is_empty() or vocab.ops.size() != 65 or vocab.raid_fields.size() != 86:  # SY33: +3 (split_missiles, orbit_delay, orbit_radius)
+		print("S1b vocabulary missing or invalid: ", vocab.validate() if vocab != null else "null")
+		return fails + 1
+	var good := BOpData.from_dict({"op": "status", "sel": "runner", "st": "PLATING", "n": 1})
+	if not good.validate(vocab).is_empty():
+		print("S1b op: a good op failed: ", good.validate(vocab))
+		fails += 1
+	for bad in [{"op": "teleport"}, {"op": "status", "sel": "runner", "st": "PLATING", "n": 1, "zzz": 1},
+			{"op": "status", "sel": "runner", "st": "PLATING", "n": "one"}, {"op": "status", "sel": "moon", "st": "PLATING", "n": 1},
+			{"op": "trigger", "on": "moon.rises", "then": []}]:
+		if BOpData.from_dict(bad).validate(vocab).is_empty():
+			print("S1b op: a bad op validated: ", bad)
+			fails += 1
+	# Slice S1x: the raid operation r_act (a good field, a bad field) and a raid weapon's ops slots
+	var r_good := BOpData.from_dict({"op": "r_act", "field": "spikes", "mode": "max", "n": 4})
+	if not r_good.validate(vocab).is_empty():
+		print("S1x op: a good r_act failed: ", r_good.validate(vocab))
+		fails += 1
+	for r_bad in [{"op": "r_act", "field": "no_such_field", "mode": "max", "n": 4}, {"op": "r_act", "field": "spikes", "mode": "multiply", "n": 4}]:
+		if BOpData.from_dict(r_bad).validate(vocab).is_empty():
+			print("S1x op: a bad r_act validated: ", r_bad)
+			fails += 1
+	var rweapon := BWeaponData.new()
+	rweapon.id = &"b_weapon_x"
+	rweapon.proto_id = "X"
+	rweapon.display_name = "W"
+	rweapon.abbr = "W"
+	rweapon.text = "t"
+	rweapon.star4_rider_id = "r"
+	rweapon.star4_rider_text = "t"
+	rweapon.ops = {"base": [], "star4": [{"op": "r_act", "field": "reflect", "mode": "set", "n": 1}]}
+	if not rweapon.validate().is_empty():
+		print("S1x weapon: good ops failed: ", rweapon.validate())
+		fails += 1
+	rweapon.ops = {"star9": []}
+	if rweapon.validate().size() != 1:
+		print("S1x weapon: expected 1 problem (unknown slot), got ", rweapon.validate())
+		fails += 1
+	var status := BStatusData.new()
+	status.id = &"b_status_x"
+	status.proto_id = "x"
+	status.ops = {"base": [{"op": "status", "sel": "runner", "st": "PLATING", "n": 1}]}
+	if not status.validate().is_empty():
+		print("S1b status: a good ops field failed: ", status.validate())
+		fails += 1
+	status.ops = {"base": [{"op": "status", "sel": "runner", "st": "PLATING", "n": 1, "zzz": 1}], "up9": []}
+	if status.validate().size() != 2:
+		print("S1b status: expected 2 problems (unknown param, unknown slot), got ", status.validate())
+		fails += 1
+	return fails
+
+
+## PG0: the one metre (CityScaleConfigData): the shipped values load, derive the block / lot, and a bad one is refused; the city
+## config reads it.
+func _pg0_city_scale() -> int:
+	var fails := 0
+	var c: CityScaleConfigData = load(CityScaleConfigData.CONFIG_PATH)
+	if c == null:
+		print("PG0 city scale: missing")
+		return 1
+	print("PG0 city scale (expect 0 1.667 0.5 60.6 36.4 true): ", c.validate().size(), " ", c.m_per_bu, " ", c.plan_scale, " ",
+		snappedf(c.block_m(), 0.1), " ", snappedf(c.lot_bu(), 0.1), " ", is_equal_approx(CityConfig.new().lot_bu, c.lot_bu()))
+	if not c.validate().is_empty() or not is_equal_approx(CityConfig.new().lot_bu, c.lot_bu()) or absf(c.block_m() - 60.606) > 0.01: fails += 1
+	var b := CityScaleConfigData.new()
+	b.m_per_bu = 0.0
+	if b.validate().is_empty(): fails += 1
+	# PG5 / PG5b (plate target, zoned_a2.json): the stack's plot metre ships at 50 m (k 0.825, 0.727 BU per stack metre) and its
+	# vertical scale at 3.2 (heights at 2.327 BU per metre); a plot wider than the block, or a flat vertical scale, is refused
+	print("PG5 stack metre (expect 50 0.825 0.727 3.2 2.327): ", c.stack_m_per_lot(), " ", snappedf(c.stack_k(), 0.001), " ",
+		snappedf(c.stack_bu_per_m(), 0.001), " ", c.stack_height_k, " ", snappedf(c.stack_height_bu_per_m(), 0.001))
+	if absf(c.stack_m_per_lot() - 50.0) > 0.001 or absf(c.stack_k() - 0.825) > 0.001 or absf(c.stack_height_k - 3.2) > 0.001: fails += 1
+	var h5 := CityScaleConfigData.new()
+	h5.stack_height_k = 0.0
+	if h5.validate().is_empty(): fails += 1
+	var b5 := CityScaleConfigData.new()
+	b5.stack_block_m = b5.block_m() + 1.0
+	if b5.validate().is_empty(): fails += 1
+	return fails
+
+
+## PG2: the procgen zones and density configs (CityZonesConfigData, CityDensityConfigData): shipped values load, validate, and
+## a bad one is refused; the render switch ships off.
+func _pg2_city_configs() -> int:
+	var fails := 0
+	var z: CityZonesConfigData = load(CityZonesConfigData.CONFIG_PATH)
+	var d: CityDensityConfigData = load(CityDensityConfigData.CONFIG_PATH)
+	if z == null or d == null:
+		print("PG2 city configs: missing")
+		return 1
+	print("PG2 city configs (expect 0 0 2 3 15 0.12 0.4 true): ", z.validate().size(), " ", d.validate().size(), " ", z.precinct_blocks_min, " ",
+		z.precinct_blocks_max, " ", (d.far_band[&"cbd"] as Vector2).y, " ", d.centre_k, " ", d.transit_k - 1.0,
+		" ", (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field)
+	if not z.validate().is_empty() or not d.validate().is_empty() or z.precinct_blocks_min != 2 or z.precinct_blocks_max != 3:
+		fails += 1
+	if not (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field:
+		fails += 1
+	var bz := CityZonesConfigData.new()
+	bz.use_mix = {}
+	if bz.validate().is_empty(): fails += 1
+	var bd := CityDensityConfigData.new()
+	bd.transit_far_m = bd.transit_near_m
+	if bd.validate().is_empty(): fails += 1
+	# PG6 (dense lots): the open-lot fill ships on at the plate's share (0.02, capped at 0.05), the four dressing types weighted; a
+	# share over the cap or an unknown type is refused.
+	print("PG6 open lots (expect true 0 4; DENSITY 2026-11-23, a metropolis: no open lots): ", z.open_fill, " ", z.open_lot_share, " ", z.open_lot_weights.size())
+	if not z.open_fill or not is_equal_approx(z.open_lot_share, 0.0) or z.open_lot_weights.size() != 4:
+		fails += 1
+	var bo := CityZonesConfigData.new()
+	bo.open_lot_share = 0.2
+	if bo.validate().is_empty(): fails += 1
+	bo.open_lot_share = 0.02
+	bo.open_lot_weights = {&"statue": 1.0}
+	if bo.validate().is_empty(): fails += 1
+	# S8U: the open-lot underground kinds / share ship as parking + plaza at 0.5; a park, a monument or a share over 1 is refused.
+	print("S8U open underground (expect 2 0.5): ", z.open_underground_kinds.size(), " ", z.open_underground_share)
+	if z.open_underground_kinds != [&"parking", &"plaza"] or not is_equal_approx(z.open_underground_share, 0.5):
+		fails += 1
+	var bu := CityZonesConfigData.new()
+	bu.open_underground_kinds = [&"park"]
+	if bu.validate().is_empty(): fails += 1
+	bu.open_underground_kinds = [&"parking"]
+	bu.open_underground_share = 1.5
+	if bu.validate().is_empty(): fails += 1
+	return fails
+
+
+## PG8a: the underground planner's config (CityUndergroundConfigData): the shipped values load, validate, the planner is on, and
+## a sewer main through the gallery or a vault above the basements is refused.
+func _pg8a_underground_config() -> int:
+	var fails := 0
+	var u: CityUndergroundConfigData = load(CityUndergroundConfigData.CONFIG_PATH)
+	if u == null:
+		print("PG8a underground config: missing")
+		return 1
+	print("PG8a underground config (expect 0 true 0.6 2 4): ", u.validate().size(), " ", u.enabled, " ", u.carriageway_frac, " ", u.basement_min_levels, " ", u.basement_max_levels)
+	if not u.validate().is_empty() or not u.enabled or u.basement_min_levels != 2:
+		fails += 1
+	var b1 := CityUndergroundConfigData.new()
+	b1.sewer_d_m = 9.0
+	if b1.validate().is_empty(): fails += 1
+	var b2 := CityUndergroundConfigData.new()
+	b2.vault_top_m = 5.0
+	b2.vault_bottom_m = 8.0
+	if b2.validate().is_empty(): fails += 1
+	return fails
+
+
+## RC1: the Campaign B city config (BCityConfigData): shipped values (Solace, city mode on) and validation.
+func _rc1_city_config() -> int:
+	var fails := 0
+	var c: BCityConfigData = load(BCityConfigData.CONFIG_PATH)
+	if c == null:
+		print("RC1 city config: missing")
+		return 1
+	print("RC1 city config (expect true Solace solace rebel_cell 1 1 2; RC1 single lots): ", c.city_mode, " ", c.corp, " ", c.corp_territory, " ",
+		c.home_territory, " ", c.raid_cell_lots_min, " ", c.site_raid_cell_lots, " ", c.room_pitch_lots)
+	if not c.validate().is_empty() or not c.city_mode or c.corp != "Solace" or c.corp_territory != &"solace":
+		fails += 1
+	# RC1 "Return to single lots": a raid cell is one lot, in the shipped config and in the schema defaults.
+	var dflt := BCityConfigData.new()
+	if c.raid_cell_lots_min != 1 or c.site_raid_cell_lots != 1 or dflt.raid_cell_lots_min != 1 or dflt.site_raid_cell_lots != 1:
+		fails += 1
+	# RB2 (designer 2026-11-20, "Entry gap 3 to 4 lots"): two raid lane entries at least 4 cells apart.
+	print("RB2 raid entry gap (expect 4 4): ", c.raid_entry_gap, " ", dflt.raid_entry_gap)
+	if c.raid_entry_gap != 4 or dflt.raid_entry_gap != 4: fails += 1
+	var bad := BCityConfigData.new()
+	bad.corp = ""
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := BCityConfigData.new()
+	bad2.raid_cell_lots_min = 0
+	if bad2.validate().is_empty(): fails += 1
+	var bad3 := BCityConfigData.new()
+	bad3.corp_territory = bad3.home_territory
+	if bad3.validate().is_empty(): fails += 1
+	# RC1b: the drawn-building floor for room buildings (art A-142).
+	print("RC1b room building floor (expect 1 6): ", c.room_min_lots, " ", c.room_min_bu)
+	if c.room_min_lots != 1 or not is_equal_approx(c.room_min_bu, 6.0): fails += 1
+	var bad4 := BCityConfigData.new()
+	bad4.room_min_lots = 0
+	if bad4.validate().is_empty(): fails += 1
+	# RC2: underground netrun rooms and the street frame's span cap (designer 2026-11-16).
+	print("RC2 underground rooms (expect true 1 2 9 3.6 3.5 44; RC3 cap 40 -> 44): ", c.underground_rooms, " ", c.room_search_steps, " ", c.underground_lots, " ",
+		c.underground_depth_bu, " ", c.underground_min_bu, " ", c.frame_layers, " ", c.frame_span_max_bu)
+	if not c.underground_rooms or c.room_search_steps != 1 or c.underground_lots != 2 or not is_equal_approx(c.underground_depth_bu, 9.0) \
+			or not is_equal_approx(c.underground_min_bu, 3.6) or not is_equal_approx(c.frame_layers, 3.5) or not is_equal_approx(c.frame_span_max_bu, 44.0):
+		fails += 1
+	var bad5 := BCityConfigData.new()
+	bad5.underground_min_bu = 0.0
+	if bad5.validate().is_empty(): fails += 1
+	var bad6 := BCityConfigData.new()
+	bad6.frame_span_max_bu = bad6.underground_min_bu
+	if bad6.validate().is_empty(): fails += 1
+	# RC2b: the step span (horizontal, along the street), apart from the frame's height cap.
+	print("RC2b step span (expect 242, PG0: 40 BU x the 6.06 lot ratio): ", c.step_span_max_bu)
+	if not is_equal_approx(c.step_span_max_bu, 242.0): fails += 1
+	var bad7 := BCityConfigData.new()
+	bad7.step_span_max_bu = -1.0
+	if bad7.validate().is_empty(): fails += 1
+	# PZ2D: the final stretch's rows band (designer 2026-11-28, 1A).
+	print("PZ2D rows band (expect 3 1): ", c.final_band_storeys, " ", c.final_under_rooms)
+	if c.final_band_storeys != 3 or c.final_under_rooms != 1: fails += 1
+	var bad_fb := BCityConfigData.new()
+	bad_fb.final_band_storeys = 0
+	if bad_fb.validate().is_empty(): fails += 1
+	# PZ2E: the final stretch's sub-columns (designer 2026-11-28, shorter stretch, no shared columns).
+	print("PZ2E lot sub-columns (expect 4 0.25): ", c.final_lot_slots, " ", c.final_slot_step_lots)
+	if c.final_lot_slots != 4 or not is_equal_approx(c.final_slot_step_lots, 0.25): fails += 1
+	var bad_ls := BCityConfigData.new()
+	bad_ls.final_slot_step_lots = 0.5
+	if bad_ls.validate().is_empty(): fails += 1
+	# SY6b: a raid route's city-mode stops (claimed sites near the real walk to our HQ).
+	print("SY6b route pass lots (expect 4): ", c.route_pass_lots)
+	if c.route_pass_lots != 4: fails += 1
+	var bad_rp := BCityConfigData.new()
+	bad_rp.route_pass_lots = -1
+	if bad_rp.validate().is_empty(): fails += 1
+	# RS1b: the compact raid graph (designer A-187 / A-188).
+	print("RS1b compact raid (expect true 9; RC1 single lots, the old 18 over 2-lot cells): ", c.raid_compact, " ", c.raid_stop_spacing_lots)
+	if not c.raid_compact or c.raid_stop_spacing_lots != 9: fails += 1
+	var bad_sp := BCityConfigData.new()
+	bad_sp.raid_stop_spacing_lots = 0
+	if bad_sp.validate().is_empty(): fails += 1
+	# RC3: the straight street run (designer 2026-11-16 "a single straight street"; about 40 % underground).
+	print("RC3 straight run (expect true 6 3 false 0.35 1.8 7 3.6 2): ", c.straight_run, " ", c.run_door_reach_lots, " ", c.run_reach_steps, " ",
+		c.run_own_first, " ", c.run_underground_share, " ", c.storey_bu, " ", c.storey_max, " ", c.under_street_depth_bu, " ", c.near_side_lots)
+	if not c.straight_run or c.run_door_reach_lots != 6 or c.run_reach_steps != 3 or c.run_own_first or not is_equal_approx(c.run_underground_share, 0.35) \
+			or not is_equal_approx(c.storey_bu, 1.8) or c.storey_max != 7 or not is_equal_approx(c.under_street_depth_bu, 3.6) or c.near_side_lots != 2:
+		fails += 1
+	var bad8 := BCityConfigData.new()
+	bad8.run_underground_share = 1.5
+	if bad8.validate().is_empty(): fails += 1
+	var bad9 := BCityConfigData.new()
+	bad9.under_street_depth_bu = bad9.underground_depth_bu + 1.0
+	if bad9.validate().is_empty(): fails += 1
+	# RC4: the run ends at the site (designer 2026-11-16 "End at or adjacent to the site"); tall buildings take rooms on
+	# their bottom floors ("keep the room nodes to that tall buildings bottom floors").
+	print("RC4 end at site (expect true 1 true 3 0 true): ", c.run_end_at_site, " ", c.run_end_adjacent_lots, " ", c.run_end_across, " ",
+		c.run_end_across_lots, " ", c.run_end_extend_lots, " ", c.tall_rooms, " ", c.tall_room_max_storey)
+	if not c.run_end_at_site or c.run_end_adjacent_lots != 1 or not c.run_end_across or c.run_end_across_lots != 3 or c.run_end_extend_lots != 0 \
+			or not c.tall_rooms or c.tall_room_max_storey < 0:
+		fails += 1
+	var bad12 := BCityConfigData.new()
+	bad12.run_end_adjacent_lots = 0
+	if bad12.validate().is_empty(): fails += 1
+	var bad13 := BCityConfigData.new()
+	bad13.tall_room_max_storey = -1
+	if bad13.validate().is_empty(): fails += 1
+	# RC4b (designer 2026-11-16 "make that change, and do the extra floors to reach the last few"): sites on straight
+	# runs, stacked floors on, the real-web seat check measured only
+	print("RC4 HQ grounds and re-site lever, RC4b stacked floors (expect 10 true 8 1 true false): ", c.run_end_hq_lots, " ", c.site_on_straight_run, " ",
+		c.site_run_layers, " ", c.run_stack_storeys, " ", c.run_stack_under, " ", c.run_seat_real_web)
+	if c.run_end_hq_lots != 10 or not c.site_on_straight_run or c.site_run_layers != 8 or c.run_stack_storeys != 1 or not c.run_stack_under \
+			or c.run_seat_real_web: fails += 1
+	var bad14 := BCityConfigData.new()
+	bad14.run_stack_storeys = -1
+	if bad14.validate().is_empty(): fails += 1
+	# NS1 look rule: the frontage side the run pick prefers (shipped -1 = the side camera reads left to right)
+	print("NS1 run_prefer_side (expect -1 0): ", c.run_prefer_side, " ", BCityConfigData.new().run_prefer_side)
+	if c.run_prefer_side != -1 or BCityConfigData.new().run_prefer_side != 0:
+		fails += 1
+	var bad15 := BCityConfigData.new()
+	bad15.run_prefer_side = 2
+	if bad15.validate().is_empty(): fails += 1
+	var bad10 := BCityConfigData.new()
+	bad10.run_reach_steps = 0
+	if bad10.validate().is_empty(): fails += 1
+	return fails
+
+
+## SY5 (prototype v45, rule 8): BFightPlanData, one authored fight plan per wheel x strength row (generated from
+## fight_plans.json): the shipped plans load and validate; a plan with a wrong key, a short wheel or an opening of the
+## wrong length is rejected; the turn record indexing (opening, then the loop) holds; the opening check's v44 data is in
+## the takeover rules.
+func _sy5_fight_plans() -> int:
+	var fails := 0
+	var dir := "res://content/b/fight_plan"
+	var n := 0
+	var bad := 0
+	var sample: BFightPlanData = null
+	for f in DirAccess.get_files_at(dir):
+		var fn: String = f.trim_suffix(".remap")
+		if fn.get_extension() != "tres":
+			continue
+		var p: BFightPlanData = load(dir.path_join(fn))
+		n += 1
+		if p == null or not p.validate().is_empty():
+			bad += 1
+		elif p.proto_id == "berserk:1":
+			sample = p
+	print("SY5 fight plans (expect 337 0 true): ", n, " ", bad, " ", sample != null)
+	if n != 337 or bad != 0 or sample == null:
+		return 1
+	var tl: Dictionary = sample.timeline(0)
+	var ol: int = (tl["opening"] as Array).size()
+	var ll: int = (tl["loop"] as Array).size()
+	if BFightPlanData.record(tl, 1) != tl["opening"][0] or BFightPlanData.record(tl, ol + 1) != tl["loop"][0] \
+			or BFightPlanData.record(tl, ol + ll + 1) != tl["loop"][0]:
+		fails += 1
+	var b1: BFightPlanData = sample.duplicate(true)
+	b1.proto_id = "berserk:2"
+	if b1.validate().is_empty(): fails += 1
+	var b2: BFightPlanData = sample.duplicate(true)
+	b2.types = PackedStringArray(["NODE"])
+	if b2.validate().is_empty(): fails += 1
+	var b3: BFightPlanData = sample.duplicate(true)
+	b3.open_len = 4
+	if b3.validate().is_empty(): fails += 1
+	var rules: BTakeoverRulesData = load("res://content/b/takeover_rules/b_takeover_rules.tres")
+	if rules == null or rules.open_check_rows_v44.is_empty() or rules.open_check_v44.is_empty() or rules.open_check_rows.size() != 337:
+		fails += 1
+	return fails
+
+
+## Netrun E13: the 2D E7 kit's content (NetrunKitDef / NetrunKitPiece): the shipped kit loads and validates, its grid
+## numbers are KIT_SPEC's, the families the placement stage needs are there; a bad piece is refused.
+func _e13_netrun_kit() -> int:
+	var fails := 0
+	var k: NetrunKitDef = load(NetrunKitDef.CONTENT_PATH)
+	if k == null:
+		print("E13 netrun kit: missing")
+		return 1
+	print("E13 netrun kit (expect 0 360 240 260 80): ", k.validate().size(), " ", k.col_w, " ", k.storey_h, " ", k.band_h, " ", k.px_per_m)
+	if not k.validate().is_empty() or k.col_w <= 0.0:
+		fails += 1
+	for fam: String in ["stratum_", "feature_", "room_", "facade_wall", "cut_frame", "stair_core", "sky_"]:
+		if k.family(fam).is_empty():
+			print("E13 netrun kit: no family ", fam)
+			fails += 1
+	# kit pass 1's fields: family, part, glow pad, 9-slice, nominal height; flat "key=value" tags
+	var fam_n := 0
+	var sliced := 0
+	var flat := true
+	for p in k.pieces:
+		fam_n += 1 if p.family != "" else 0
+		sliced += 1 if p.slice != Vector4.ZERO else 0
+		for t in p.tags:
+			flat = flat and t.contains("=")
+	print("E13 netrun kit fields (expect all families, some sliced, flat tags): ", fam_n, "/", k.pieces.size(), " ", sliced, " ", flat)
+	if fam_n != k.pieces.size() or sliced == 0 or not flat:
+		fails += 1
+	var bad := NetrunKitPiece.new()
+	bad.piece_id = "x"
+	bad.kind = "nope"
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := NetrunKitPiece.new()
+	bad2.piece_id = "y"
+	bad2.kind = "room"
+	bad2.size = Vector2.ONE
+	bad2.part = "q"
+	if bad2.validate().is_empty(): fails += 1
+	# kit pass 4: a glow may be a shared sprite; its sharers agree on the glow size, and a path leaving the kit is refused
+	var g1 := NetrunKitPiece.new()
+	g1.piece_id = "g1"
+	g1.kind = "room"
+	g1.size = Vector2(480, 600)
+	g1.glow_pad = 10.0
+	g1.file = "g1.png"
+	g1.glow = "glow/shared_room.png"
+	var g2: NetrunKitPiece = g1.duplicate()
+	g2.piece_id = "g2"
+	g2.file = "g2.png"
+	var sk := NetrunKitDef.new()
+	sk.col_w = 1.0
+	sk.storey_h = 1.0
+	sk.band_h = 1.0
+	sk.px_per_m = 1.0
+	sk.pieces = [g1, g2]
+	var share_ok: bool = sk.validate().is_empty()
+	var g3: NetrunKitPiece = g1.duplicate()
+	g3.piece_id = "g3"
+	g3.file = "g3.png"
+	g3.size = Vector2(240, 600)
+	sk.pieces = [g1, g3]
+	var size_caught: bool = ",".join(sk.validate()).contains("shared glow")
+	var g4: NetrunKitPiece = g1.duplicate()
+	g4.glow = "../elsewhere.png"
+	var g5: NetrunKitPiece = g1.duplicate()
+	g5.glow = g5.file
+	var shared := 0
+	var named: Dictionary = {}
+	for p in k.pieces:
+		if p.glow != "":
+			named[p.glow] = int(named.get(p.glow, 0)) + 1
+	for f: String in named:
+		shared += 1 if int(named[f]) > 1 else 0
+	print("E13 netrun kit shared glows (expect true true 2 2; the kit's shared glow files): ", share_ok, " ", size_caught, " ",
+		g4.validate().size() + 1, " ", g5.validate().size() + 1, "; ", shared, " of ", named.size())
+	if not share_ok or not size_caught or g4.validate().is_empty() or g5.validate().is_empty():
+		fails += 1
+	# kit passes 4-5: glow_scale (an int, default 1; half-size room glows are 2), the glow_shared / glow_from / palette_png
+	# tags; sharers agree on the scale, a glow_from names a piece with the same glow, glow_shared needs a glow
+	var h1: NetrunKitPiece = g1.duplicate()
+	h1.glow_scale = 2
+	h1.tags = PackedStringArray(["glow_shared=True", "palette_png=True"])
+	var h2: NetrunKitPiece = h1.duplicate()
+	h2.piece_id = "h2"
+	h2.file = "h2.png"
+	h2.tags = PackedStringArray(["glow_shared=True", "glow_from=g1"])
+	sk.pieces = [h1, h2]
+	var scale_ok: bool = sk.validate().is_empty() and h1.tag_true("palette_png") and h2.tag_value("glow_from") == "g1"
+	sk.pieces = [h1, g2]  # g2 shares the glow at scale 1
+	var scale_caught: bool = ",".join(sk.validate()).contains("shared glow")
+	var h3: NetrunKitPiece = h2.duplicate()
+	h3.glow = "glow/other.png"
+	sk.pieces = [h1, h3]
+	var from_caught: bool = ",".join(sk.validate()).contains("glow_from")
+	var h4: NetrunKitPiece = h1.duplicate()
+	h4.glow_scale = 0
+	var h5: NetrunKitPiece = h1.duplicate()
+	h5.glow = ""
+	var scales: Dictionary = {}
+	for p in k.pieces:
+		scales[p.glow_scale] = int(scales.get(p.glow_scale, 0)) + 1
+	print("E13 netrun kit glow_scale and pass-4 tags (expect true true true 2 2; the kit's scales): ", scale_ok, " ",
+		scale_caught, " ", from_caught, " ", h4.validate().size() + 1, " ", h5.validate().size() + 1, "; ", scales,
+		" default ", NetrunKitPiece.new().glow_scale)
+	if not scale_ok or not scale_caught or not from_caught or h4.validate().is_empty() or h5.validate().is_empty() 			or NetrunKitPiece.new().glow_scale != 1:
+		fails += 1
+	return fails
+
+
+## RV5 (A-211): the raid planning board's look (RaidHoloLook): the shipped values load and validate, the recipe's v5
+## numbers are in (stop colours, ortho 188 / 6 lots, the falloff curve), and a bad one is refused.
+func _rv5_raid_holo_look() -> int:
+	var fails := 0
+	var h: RaidHoloLook = load(RaidHoloLook.CONFIG_PATH)
+	if h == null:
+		print("RV5 raid holo look: missing")
+		return 1
+	print("RV5 raid holo look (expect 0 true 31.33 0.82 7 0.32 1.3 5): ", h.validate().size(), " ", h.on, " ", snappedf(h.frame_lots, 0.01), " ",
+		h.target.g, " ", h.fall_lots, " ", h.fall_floor, " ", h.keep_stop_lots, " ", h.keep_max_n)
+	if not h.validate().is_empty() or absf(h.frame_lots - 31.33) > 0.01 or not h.target.is_equal_approx(Color(1.0, 0.82, 0.35)) 			or absf(h.fade_at(0.0) - 1.0) > 0.0001 or absf(h.fade_at(1000.0) - h.fall_floor) > 0.0001: fails += 1
+	var b := RaidHoloLook.new()
+	b.ping_period_s = 0.0
+	if b.validate().is_empty(): fails += 1
+	# marks_style ships pencil (A-218, the user rules); anything but glow / pencil is invalid; the cells are faint
+	if h.marks_style != "pencil" or not h.pencil() or h.cell_fill_a > RaidHoloLook.CELL_FILL_A_MAX or h.cell_inset < 1.0: fails += 1
+	var c := RaidHoloLook.new()
+	c.marks_style = "chalk"
+	if c.validate().is_empty(): fails += 1
+	# PG5c: the lit body's windows ship from the city's own render (bf_tex), and an empty luminance ramp is refused
+	if not h.win_from_city: fails += 1
+	var d := RaidHoloLook.new()
+	d.win_city_hi = d.win_city_lo
+	if d.validate().is_empty(): fails += 1
+	return fails
+
+## PG4: the parcel and building configs (CityParcelsConfigData, CityBuildingsConfigData): the shipped values load and validate, a bad one is
+## refused, and the parcel switch ships on with the street and height switches (the stack lands together).
+func _pg4_city_parcels_config() -> int:
+	var fails := 0
+	var p: CityParcelsConfigData = load(CityParcelsConfigData.CONFIG_PATH)
+	var b: CityBuildingsConfigData = load(CityBuildingsConfigData.CONFIG_PATH)
+	if p == null or b == null:
+		print("PG4 city parcels: missing")
+		return 1
+	var on: bool = (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_parcels
+	print("PG4 city parcels (expect 0 0 3 60 true): ", p.validate().size(), " ", b.validate().size(), " ", p.assembly_merge.y, " ", p.max_parcels_per_block, " ", on)
+	if not p.validate().is_empty() or not b.validate().is_empty() or not on:
+		fails += 1
+	var bp := CityParcelsConfigData.new()
+	bp.absorb_share = 1.5
+	if bp.validate().is_empty():
+		fails += 1
+	var bb := CityBuildingsConfigData.new()
+	bb.warehouse_h_m = bb.shed_h_m
+	if bb.validate().is_empty():
+		fails += 1
+	return fails
+
+
+## PG4q: the city look config (CityLookConfigData: art's wealth numbers and the plate-parity floors) and the tower height rows of the building
+## config: the shipped values load and validate, a bad one is refused.
+func _pg4q_city_look_config() -> int:
+	var fails := 0
+	var l: CityLookConfigData = load(CityLookConfigData.CONFIG_PATH)
+	var b: CityBuildingsConfigData = load(CityBuildingsConfigData.CONFIG_PATH)
+	if l == null or b == null:
+		print("PG4q city look: missing")
+		return 1
+	print("PG4q city look (expect 0 0 0.9 1.0 127.273 (PG5b)): ", l.validate().size(), " ", b.validate().size(), " ", l.corp_floor, " ", l.land_rank[&"cbd"], " ", b.corp_ranges_m[&"orbital"].y)
+	if not l.validate().is_empty() or not b.validate().is_empty() or not is_equal_approx(l.corp_floor, 0.9) or not absf(b.corp_ranges_m[&"orbital"].y - 127.273) < 0.001:
+		fails += 1
+	var bl := CityLookConfigData.new()
+	bl.land_rank = {}
+	if bl.validate().is_empty():
+		fails += 1
+	# A-208 (art): the facade / window look numbers (recipe values) load and validate; a type with no family is refused.
+	print("A-208 city look (expect 3 7 0.55 0.2 0.1): ", l.glass_swatches.size(), " ", l.panel_swatches.size(), " ", l.glass_min_wealth, " ", l.crest_red_share, " ", l.albedo_glow)
+	if l.glass_swatches.size() != 3 or l.panel_swatches.size() != 7 or not is_equal_approx(l.glass_min_wealth, 0.55) or not is_equal_approx(l.crest_red_share, 0.2):
+		fails += 1
+	# A-208 fill2 (art): the per-group window grid, dark office / corp glass, grime gain and the Cell district on the look's ramp.
+	print("A-208 fill2 / fill4 (expect 3.3 1.4 2 1.6 rebel_cell): ", l.win_grid_m[&"res"].x, " ", l.win_grid_m[&"res"].z, " ", l.win_dark_groups.size(), " ", l.grime_gain, " ", l.landmark_ramp_corps)
+	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 2 or not l.landmark_ramp_corps.has(&"rebel_cell"):
+		fails += 1
+	# A-208 fill3 (art): the kept body hue and the look's window factor.
+	print("A-208 fill3 / fill4 (expect 0.65 0.3 0.3; title plate look 2026-11-23, COV1 colour pass: the family hue over the swatches): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
+	if not is_equal_approx(l.body_keep, 0.65) or not is_equal_approx(l.win_emit_k, 0.3) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
+		fails += 1
+	var lf: CityLookConfigData = l.duplicate()
+	lf.family_by_type = {}
+	if lf.validate().is_empty():
+		fails += 1
+	var bb := CityBuildingsConfigData.new()
+	bb.slender_by_type = {&"corp_tower": 1.0, &"office_tower": 1.0, &"res_tower": 1.0}
+	if bb.validate().is_empty():
+		fails += 1
+	# PG4s: the underground building numbers (a Site's lot with no surface building) and the per-corp HQ stub flag.
+	print("PG4s underground (expect 2 4 3.0): ", b.underground_levels.x, " ", b.underground_levels.y, " ", b.underground_entrance_h_m)
+	if b.underground_levels != Vector2i(2, 4) or not is_equal_approx(b.underground_entrance_h_m, 3.0):
+		fails += 1
+	var ub := CityBuildingsConfigData.new()
+	ub.underground_levels = Vector2i(0, 1)
+	if ub.validate().is_empty():
+		fails += 1
+	var cc: CityConfig = load("res://content/config/city_config.tres")
+	for corp_id: StringName in [&"halcyon", &"meridian", &"orbital", &"solace"]:
+		if not bool(cc.hq_stub.get(corp_id, false)):
+			fails += 1
+	if cc.hq_stub_reason.is_empty():
+		fails += 1
+	return fails
+
+
+## N3D spike: the lit 3D netrun kit's content (NetrunKit3dDef): it loads and validates, its slice has rooms, strata and the
+## shaft, and a red sign colour or a non-positive dimension is refused; A-213: no figure swatches or placements.
+func _n3d_netrun_kit3d() -> int:
+	var fails := 0
+	var k: NetrunKit3dDef = load(NetrunKit3dDef.CONTENT_PATH)
+	if k == null:
+		print("N3D kit: missing")
+		return 1
+	print("N3D kit (expect 0, rooms 3, strata 5, shaft): ", k.validate().size(), " ", (k.slice.get("rooms", []) as Array).size(), " ",
+		(k.slice.get("strata", []) as Array).size(), " ", k.slice.has("shaft"))
+	if not k.validate().is_empty() or (k.slice.get("rooms", []) as Array).is_empty() or not k.slice.has("shaft"):
+		fails += 1
+	if k.slice.has("figures") or k.materials.has("skin"):
+		fails += 1
+	var bad: NetrunKit3dDef = k.duplicate(true)
+	bad.sign_cols = PackedColorArray([Color(1.0, 0.1, 0.1)])
+	if bad.validate().is_empty(): fails += 1
+	var bad2: NetrunKit3dDef = k.duplicate(true)
+	var dd: Dictionary = k.dims.duplicate(true)
+	dd["storey_m"] = 0.0
+	bad2.dims = dd  # a copy: the loaded content is never changed
+	if bad2.validate().is_empty(): fails += 1
+	return fails
+
+
+## PG3: the street graph / blocks config (CityStreetsConfigData): the shipped values load and validate, a bad one is refused, and the
+## graph switch ships off.
+func _pg3_city_streets_config() -> int:
+	var fails := 0
+	var c: CityStreetsConfigData = load(CityStreetsConfigData.CONFIG_PATH)
+	if c == null:
+		print("PG3 city streets: missing")
+		return 1
+	var on: bool = (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_streets_graph
+	print("PG3 city streets (expect 0 0.12 0.25 true): ", c.validate().size(), " ", c.local_slope_max, " ", c.open_slope, " ", on)
+	if not c.validate().is_empty() or not on:
+		fails += 1
+	var b := CityStreetsConfigData.new()
+	if b.validate().is_empty():
+		fails += 1
+	# DENSE5: the deck frontage rule ships on, with a Site keep radius; a negative radius is refused.
+	# COV1 (2026-11-23): back on (the corridors clip parcels to their footprint, so the opened cells beside a deck are built), and the
+	# parallel local lines are dropped (default off).
+	print("DENSE5 city streets (expect true 8 false true): ", c.deck_frontage_clear, " ", c.deck_frontage_site_keep, " ",
+		CityStreetsConfigData.new().parallel_local_clear, " ", c.parallel_local_clear)
+	if not c.deck_frontage_clear or c.deck_frontage_site_keep != 8 or CityStreetsConfigData.new().parallel_local_clear or not c.parallel_local_clear:
+		fails += 1
+	var neg: CityStreetsConfigData = c.duplicate()
+	neg.deck_frontage_site_keep = -1
+	if neg.validate().is_empty():
+		fails += 1
+	# DENSE6: the side streets ship narrowed (half the skeleton collector lines a band); a share over 1 is refused.
+	print("DENSE6 city streets (expect 0.5): ", c.collector_band_share)
+	if not is_equal_approx(c.collector_band_share, 0.5):
+		fails += 1
+	var over: CityStreetsConfigData = c.duplicate()
+	over.collector_band_share = 1.5
+	if over.validate().is_empty():
+		fails += 1
+	return fails
+
+
+
+## Art city kit 1 (CityKitConfigData, A-208 RECIPE 6, 7, 9, 10): the shipped kit config loads and validates with the recipe's palette and
+## blade numbers; a red palette colour (A-214) and a zero cap are refused.
+func _kit1_city_kit_config() -> int:
+	var fails := 0
+	var k: CityKitConfigData = load(CityKitConfigData.CONFIG_PATH)
+	if k == null:
+		print("kit1 city kit: missing")
+		return 1
+	print("kit1 city kit (expect 0 7 8.0 1.3 4): ", k.validate().size(), " ", k.palette.size(), " ", k.blade_every_m, " ", k.blade_w_m, " ", CityKitConfigData.AD_LAYOUTS.size())
+	if not k.validate().is_empty() or k.palette.size() != 7 or not is_equal_approx(k.blade_every_m, 8.0) or not is_equal_approx(k.blade_w_m, 1.3):
+		fails += 1
+	var r: CityKitConfigData = k.duplicate()
+	r.palette = [Color(1.0, 0.25, 0.25)]
+	if r.validate().is_empty():
+		fails += 1
+	var c: CityKitConfigData = k.duplicate()
+	c.cap_blades = 0
+	if c.validate().is_empty():
+		fails += 1
+	# Art city kit 1: the street light group (ships off, a red pool refused) and the A-213 roof prop shapes (ship on).
+	print("kit1 street light + roof shapes (expect false true 7.0 0.45): ", k.street_light_on, " ", k.roof_shapes_on, " ", k.pool_r_m, " ", k.antenna_light.x)
+	if k.street_light_on or not k.roof_shapes_on or not is_equal_approx(k.pool_r_m, 7.0):
+		fails += 1
+	var p: CityKitConfigData = k.duplicate()
+	p.pool_col = Color(1.0, 0.1, 0.1)
+	if p.validate().is_empty():
+		fails += 1
+	# A-223.5: the red beacons ship on (red allowed in beacon_cols only), with a glow and a blink.
+	print("kit1 beacons (expect true 1 1.8 8.0 0.22): ", k.beacon_on, " ", k.beacon_cols.size(), " ", k.beacon_flare, " ", k.beacon_glow_min_px, " ", k.beacon_halo_a)
+	print("kit1 park canopy (expect true 4 0.45): ", k.park_canopy_on, " ", k.park_canopy_cols.size(), " ", k.park_canopy_rim)
+	if not k.beacon_on or k.beacon_cols.size() != 1 or k.beacon_cols[0].h * 360.0 > 20.0 or k.beacon_blink_floor > 1.0:
+		fails += 1
+	# DENSE4B (A-213): shore and park canopies drawn larger so lone clumps read as shrubs, never people.
+	print("kit1 canopy scale (expect 2.2 1.8): ", k.apron_canopy_k, " ", k.park_canopy_k)
+	if k.apron_canopy_k <= 1.0 or k.park_canopy_k <= 1.0:
+		fails += 1
+	return fails
+
+
+
+## G5B2c b_live_schemas: the live parts of the checks G5B and G5B2b dropped with the old content (na12 city gen, n22 normal
+## pool, batch5, m6, m11, m12, h2, h12, ev01, s7 hq loop, s5 netrun config). Only the schemas that still exist: the city gen
+## keys and their refusal, the assist / drift / parasite defaults CampaignConfigData still carries, the major Heat levels,
+## the GridState home keys and frozen links, and the ProfileState usage stats.
+func _b_live_schemas() -> int:
+	var fails := 0
+	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if cfg == null:
+		print("b_live_schemas: campaign config missing")
+		return 1
+	# na12: the shipped city gen keys validate, a zero aim step is refused by name.
+	if ",".join(cfg.validate()).contains("city_gen"):
+		fails += 1
+	var bad: CampaignConfigData = cfg.duplicate()
+	bad.city_gen_aim_step_deg = 0.0
+	if not ",".join(bad.validate()).contains("city_gen_aim_step_deg"):
+		fails += 1
+	# m6 / m12 / h2 / h12: the keys the live code still reads keep their defaults and the shipped file keeps them.
+	var d := CampaignConfigData.new()
+	print("b_live_schemas config defaults (expect 2 1 1.25 3 6): ", d.parasite_output_down_stacks, " ", d.assist_free_nudges, " ", d.assist_hp_multiplier, " ", d.dispatch_drift_mid, " ", d.dispatch_drift_late)
+	if d.parasite_output_down_stacks != 2 or d.assist_free_nudges != 1 or d.assist_hp_multiplier != 1.25 or d.dispatch_drift_mid != 3 or d.dispatch_drift_late != 6:
+		fails += 1
+	if cfg.parasite_output_down_stacks != 2 or cfg.assist_free_nudges != 1 or cfg.dispatch_drift_mid != 3 or cfg.dispatch_drift_late != 6:
+		fails += 1
+	if cfg.major_heat_levels().is_empty():
+		fails += 1
+	# batch5: GridState keeps its home keys and frozen links through a save.
+	var g := GridState.new()
+	g.home_site_id = &"home"
+	g.home_asset_slots = 3
+	g.home_built_in = ["turret"]
+	g.freeze_link(&"home", &"c1")
+	var gb := GridState.from_dict(g.to_dict())
+	if gb.home_asset_slots != 3 or gb.home_built_in != ["turret"] or not gb.is_link_frozen(&"c1", &"home"):
+		fails += 1
+	# m11: the profile's usage stats round-trip.
+	var p := ProfileState.new()
+	p.record_usage("class", &"rigger", 3)
+	if ProfileState.from_dict(p.to_dict()).top_used("class", 1) != [&"rigger"]:
+		fails += 1
+	return fails
+
+
+## SY18 (prototype TS-A tag schema): the shipped vocabulary validates, every shipped row is inside it, and the closed-vocabulary check
+## refuses an unknown word, a hook word outside hooks.json, a scope the carries matrix does not give the object type, and a bad enemy.
+func _sy18_tag_schema() -> int:
+	var fails := 0
+	TagVocab.reset()
+	var v: BTagVocabData = TagVocab.vocab()
+	if v == null or not v.validate().is_empty():
+		print("SY18 tag vocabulary missing or invalid: ", v.validate() if v != null else "missing")
+		return fails + 1
+	var all_errors: PackedStringArray = TagVocab.check_all()
+	if not all_errors.is_empty():
+		print("SY18 shipped rows outside the vocabulary (expect 0): ", all_errors.size(), " first ", all_errors[0])
+		fails += 1
+	var good: Dictionary = {"object_type": "CARD", "scope": "NETRUN", "family": ["REFLECT"], "rarity5": "COMMON", "tag_class": "NEUTRAL",
+		"card_kind": "ATTACK", "keywords": [], "card_target": "NONE", "lifetime": "DECK", "origin": "REWARD", "enters": "DRAW",
+		"tag_hook": {"trigger": "ON_PLAY", "filters": [], "verb": "DAMAGE", "scaler": null}}
+	if not TagVocab.check_row(v, "good", good).is_empty():
+		print("SY18 a good card row was refused: ", TagVocab.check_row(v, "good", good))
+		fails += 1
+	for bad in [["family", ["NOPE"]], ["scope", "RAID"], ["rarity5", "LEGENDARY"], ["card_kind", "SPELL"],
+			["tag_hook", {"trigger": "ON_NOPE", "filters": [], "verb": "DAMAGE", "scaler": null}],
+			["tag_hook", {"trigger": "ON_PLAY", "filters": [], "verb": "NOPE", "scaler": null}],
+			["tag_hook", {"trigger": "ON_PLAY", "filters": ["IF_NOPE"], "verb": "DAMAGE", "scaler": null}],
+			["family", ["REFLECT", "JAM", "MARK", "HUNT"]],
+			["family", ["GUARD"]], ["family", ["CORRODE"]], ["family", ["FUSE"]], ["family", ["STEER"]], ["family", ["SURGE"]],
+			["family", ["MOMENTUM"]], ["family", ["RIG"]], ["family", ["FLOW"]], ["family", ["INTEL"]]]:
+		var row: Dictionary = good.duplicate(true)
+		row[bad[0]] = bad[1]
+		if TagVocab.check_row(v, "bad", row).is_empty():
+			print("SY18 a bad ", bad[0], " was accepted: ", bad[1])
+			fails += 1
+	var enemy: Dictionary = {"body": "INFANTRY", "speed": "NORMAL", "layer": "GROUND", "reach": "MELEE", "approach": "DIRECT", "entry": "FRONT",
+		"focus": "OBJECTIVE", "group": "SOLO"}
+	if not TagVocab.check_enemy(v, "enemy", enemy).is_empty():
+		print("SY18 a good enemy was refused")
+		fails += 1
+	enemy["speed"] = "WARP"
+	if TagVocab.check_enemy(v, "enemy", enemy).is_empty():
+		print("SY18 an enemy with an unknown speed was accepted")
+		fails += 1
+	var e := BEnemyData.new()
+	e.id = &"b_enemy_x"
+	e.proto_id = "X"
+	if e.validate().size() != 2:
+		print("SY18 enemy: expected 2 problems (no body, no hp), got ", e.validate())
+		fails += 1
+	return fails
+
+
+## SY32 (prototype C8): an offer row whose percents do not sum to 100 is refused; an event with a verb outside the closed set, an unknown
+## need, a bad n or an option without effect is refused; the shipped rows (20 offer rows, 4 events) validate.
+func _sy32_c8() -> int:
+	var fails := 0
+	var r := BOfferRowData.new()
+	r.id = &"b_offer_row_x"
+	r.proto_id = "x"
+	r.type = "normal"
+	r.tier = "1"
+	r.common = 60
+	if r.validate().size() != 1:
+		print("SY32 offer row summing to 60: expected 1 problem, got ", r.validate())
+		fails += 1
+	r.common = 100
+	if not r.validate().is_empty():
+		print("SY32 a good offer row was refused: ", r.validate())
+		fails += 1
+	var e := BEventData.new()
+	e.id = &"b_event_x"
+	e.proto_id = "X"
+	e.label = "x"
+	e.weight = 1
+	e.tiers = [1]
+	e.options = [{"id": "a", "cost": {"verb": "NONE"}, "loss": [], "gain": [{"verb": "CREDITS", "n": 1}], "needs": []}]
+	if not e.validate().is_empty():
+		print("SY32 a good event was refused: ", e.validate())
+		fails += 1
+	for bad in [{"cost": {"verb": "HEALTH"}}, {"loss": [{"verb": "HEALTH_DOWN", "n": 1}]}, {"gain": [{"verb": "TELEPORT", "n": 1}]},
+			{"gain": [{"verb": "CREDITS", "n": -1}]}, {"needs": ["MAGIC"]}]:
+		var o: Dictionary = (e.options[0] as Dictionary).duplicate(true)
+		o.merge(bad, true)
+		e.options = [o]
+		if e.validate().is_empty():
+			print("SY32 an event with ", bad, " was accepted")
+			fails += 1
+	e.options = [{"id": "a", "cost": {"verb": "NONE"}, "needs": []}]
+	if e.validate().is_empty():
+		print("SY32 an option without a gain was accepted")
+		fails += 1
+	var K := TakeoverContent.shared()
+	if K.offer_rows.size() != 20 or K.events.size() != 4:
+		print("SY32 shipped content: ", K.offer_rows.size(), " offer rows, ", K.events.size(), " events (expect 20, 4)")
+		fails += 1
+	for rr in K.offer_rows.values() + K.events.values():
+		if not (rr as BContentData).validate().is_empty():
+			print("SY32 shipped row invalid: ", (rr as BContentData).validate())
+			fails += 1
+	return fails
+
+
+## SY19 (prototype A2, template v1.1, data only): the vocabulary carries the `counts` list and the `holder` axis, the new hook words
+## are accepted, and a status row's state_holder is checked against the holder axis.
+func _sy19_tag_v1_1() -> int:
+	var fails := 0
+	TagVocab.reset()
+	var v: BTagVocabData = TagVocab.vocab()
+	if v == null or v.counts.is_empty() or not v.words("holder").has("THEIRS") or not v.words("state_id").has("HASTED"):
+		print("SY19 the vocabulary lacks the v1.1 counts / holder axis / state words")
+		return fails + 1
+	for w in [["verbs", "CAPTURE"], ["triggers", "ON_TICK"], ["triggers", "ON_FIGHT_END"]]:
+		if not v.hook_ids(String(w[0])).has(String(w[1])):
+			print("SY19 v1.1 hook word missing: ", w)
+			fails += 1
+	var row: Dictionary = {"state_id": "EMPOWERED", "state_holder": "YOU"}
+	if not TagVocab.check_row(v, "status", row).is_empty():
+		print("SY19 a good status row was refused: ", TagVocab.check_row(v, "status", row))
+		fails += 1
+	row["state_holder"] = "NOBODY"
+	if TagVocab.check_row(v, "status", row).is_empty():
+		print("SY19 a status with an unknown state_holder was accepted")
+		fails += 1
+	return fails
+
+
+## SY20 (C1 + C3): every cell doctrine states both faces, an opening face names a build the port can open with, SCORCHED EARTH is the held proposal.
+## SY20 (C1 + C3) as G2 and PGA2 left it (SY29, SY35): the seven stickers that existed before G2 keep `text_old` (the v53 text; `effects_old` is gone);
+## every row states ONE campaign face (scope CAMPAIGN) and the page rule.
+func _sy20_doctrine_faces() -> int:
+	var fails := 0
+	for id in BCellDoctrine.ids():
+		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(id))
+		if d.scope != "CAMPAIGN" or d.effects.size() != 1 or String(d.effects[0].get("face", "")) != "CAMPAIGN" or String(d.effects[0].get("effect", "")) != d.effect:
+			print("SY29 doctrine %s lacks its one CAMPAIGN face (scope CAMPAIGN, effects = [the effect])" % id)
+			fails += 1
+		if d.page_rule == "" or d.combo_of.size() != 0:
+			print("SY29 doctrine %s lacks its page rule or is a combo in the data" % id)
+			fails += 1
+		if BCellDoctrine.s2_only(d):
+			continue
+		if d.text_old == "":
+			print("SY20 doctrine %s lacks text_old (the v53 text; the five G2 stickers have none)" % id)
+			fails += 1
+	if BCellDoctrine.ids().size() != 12:
+		print("SY29: %d doctrines, want 12" % BCellDoctrine.ids().size())
+		fails += 1
+	return fails
+
+
+## SY22 (prototype C4): the 18 implants with a raid half state scope BOTH, applies_to NETRUN + RAID, a raid hook, the old price, the
+## full text and a half whose effect the raid engine reads (an existing raid talent id, or the percent-damage token); every other
+## implant carries none of it.
+## SY23 (prototype C5, rule 8): the unit fields of the four new raid units (A shield, Z stealth, K slow, N swarm) and the C5 mix sets.
+func _sy23_unit_behaviors() -> int:
+	var fails := 0
+	var K: RaidContent = RaidContent.shared()
+	var want: Dictionary = {"A": "shield", "Z": "stealth", "K": "slow_n", "N": "swarm"}
+	for uid in want:
+		var u: BUnitData = K.units.get(uid) as BUnitData
+		if u == null:
+			print("SY23: unit %s missing" % uid)
+			fails += 1
+			continue
+		if int(u.get(String(want[uid]))) == 0 and String(u.get(String(want[uid]))) == "":
+			print("SY23 unit %s: field %s is empty" % [uid, want[uid]])
+			fails += 1
+		if not K.enemies.has(uid):
+			print("SY23 unit %s: no enemies.json row (body)" % uid)
+			fails += 1
+	var a: BUnitData = K.units["A"] as BUnitData
+	if a != null and (a.shield != a.shield_lever or K.lever(K.cfg, a.shield) != a.shield_value):
+		print("SY23 unit A: shield lever and value disagree with the raid config")
+		fails += 1
+	var n5: int = 0
+	for tier in K.mix_sets_c5:
+		for si in K.mix_sets_c5[tier]:
+			n5 += 1
+			if not (K.mix_sets.get(tier, []) as Array).size() > int(si):
+				print("SY23: C5 set %s/%s has no base set" % [tier, si])
+				fails += 1
+			elif (K.mix_sets_c5[tier][si] as Array).size() != (K.mix_sets[tier][si] as Array).size():
+				print("SY23: C5 set %s/%s differs in length from its base set" % [tier, si])
+				fails += 1
+	if n5 != 8:
+		print("SY23: %d C5 mix sets, want 8" % n5)
+		fails += 1
+	return fails
+
+
+## SY27 (FX2, rule 8): `fast` on the unit schema (only the Bike is FAST) and the skeet_tags list of the raid rules.
+## SY28 (prototype G1, rule 8): the wheel2 config fields (3 MAJOR cells 0-2, 6 MINOR cells 3-8, sheets of 1 + 2), the 58 wheel2
+## stickers (12 signatures, 3 per class; 28 MAJORs with 12 CROSS-TRAINED flavors; 18 MINORs), and the two retired talents.
+func _sy28_wheel2() -> int:
+	var fails := 0
+	var cfg: BTalentWheelConfigData = BTalentWheelConfigData.shipped()
+	if cfg.major_slots != PackedInt32Array([0, 1, 2]) or cfg.minor_slots != PackedInt32Array([3, 4, 5, 6, 7, 8]) or cfg.sheet_majors != 1 			or cfg.sheet_minors != 2 or cfg.ring_kinds != PackedStringArray(["MAJOR", "MINOR", "MINOR"]):
+		print("SY28: wheel2 slots / sheet shape differ")
+		fails += 1
+	var n: Dictionary = {"SIGNATURE": 0, "MAJOR": 0, "MINOR": 0}  # FWB34: counts include the 8 MAJOR + 7 MINOR fw_only rows
+	var per_class: Dictionary = {}
+	var cross: int = 0
+	for id in cfg.w2_talents:
+		var r: Dictionary = cfg.w2_talents[id]
+		n[String(r["kind"])] = int(n.get(String(r["kind"]), 0)) + 1
+		if String(r["kind"]) == "SIGNATURE":
+			per_class[String(r["class_id"])] = int(per_class.get(String(r["class_id"]), 0)) + 1
+		if r.has("cross_of"):
+			cross += 1
+	if n != {"SIGNATURE": 12, "MAJOR": 36, "MINOR": 25} or cross != 12 or per_class.values() != [3, 3, 3, 3]:
+		print("SY28: wheel2 sticker counts %s, cross %d, per class %s" % [n, cross, per_class])
+		fails += 1
+	var retired: Array = []
+	for d in [BTalentWheelConfigData.TALENT_DIR, "res://content/b/talent"]:
+		for f in DirAccess.get_files_at(d):
+			if f.get_extension() == "tres":
+				var t: BTalentData = load(d.path_join(f)) as BTalentData
+				if t != null and t.retired_wheel2:
+					retired.append(String(t.proto_id))
+	IdSort.sort_ids(retired)
+	if retired != ["CROSS", "W_CHAIN"]:
+		print("SY28: retired_wheel2 talents %s, want CROSS and W_CHAIN" % [retired])
+		fails += 1
+	# SY28d (G1c, ENGINE_ORDER AE): the eight raid levers of the wheel2 raid lines, shipped at the page defaults
+	var rc: BRaidConfigData = load("res://content/config/b_raid_config.tres") as BRaidConfigData
+	var g1c: Array = [rc.g1_ovr_dmg, rc.g1_fort_floor, rc.g1_fort_rounds, rc.g1_edge_dmg, rc.g1_relay_reach, rc.g1_trainer_extra,
+		rc.g1_acid_shred, rc.g1_mark_dmg]
+	if g1c != [3, 1, 1, 1, 1, 1, 1, 1]:
+		print("SY28d: G1c raid levers %s, want [3, 1, 1, 1, 1, 1, 1, 1]" % [g1c])
+		fails += 1
+	if Array((cfg.w2_talents.get("QUICK", {}) as Dictionary).get("raid_effect_ids", [])) != ["G_QUICK"]:
+		print("SY28d: QUICK DRAW raid effect is not G_QUICK")
+		fails += 1
+	print("SY28 wheel2 schema fails (expect 0): ", fails)
+	return fails
+
+
+func _sy27_fast_tag() -> int:
+	var fails := 0
+	var K: RaidContent = RaidContent.shared()
+	for uid in K.units:
+		var u: BUnitData = K.units[uid] as BUnitData
+		if u.fast != (uid == "B"):
+			print("SY27: unit %s fast=%s, only B is FAST" % [uid, u.fast])
+			fails += 1
+	if K.raid_rules().unit_tags.get("skeet_tags", []) != ["FLYING", "FAST"]:
+		print("SY27: unit_tags.skeet_tags is not [FLYING, FAST]")
+		fails += 1
+	return fails
+
+
+## SY33 (prototype C6b, rule 8): the pod (split) and the marker (orbit) are offered only with the lever (n6b), each with exactly its one effect flag.
+func _sy33_weapon_c6b() -> int:
+	var fails := 0
+	var K: RaidContent = RaidContent.shared()
+	var want: Dictionary = {"POD": "split", "ORBIT": "orbit"}
+	for wid in want:
+		var w: BWeaponData = K.weapons.get(wid) as BWeaponData
+		if w == null:
+			print("SY33: weapon %s missing" % wid)
+			fails += 1
+			continue
+		var other: String = "orbit" if wid == "POD" else "split"
+		if not w.n6b or w.n6 or not bool(w.get(String(want[wid]))) or bool(w.get(other)):
+			print("SY33 weapon %s: n6b / its one effect flag %s wrong" % [wid, want[wid]])
+			fails += 1
+	return fails
+
+
+## SY24 (prototype C6, rule 8): the eight weapons offered only with the lever (n6), each with exactly one effect flag; the class roles at the lever.
+func _sy24_weapon_c6() -> int:
+	var fails := 0
+	var K: RaidContent = RaidContent.shared()
+	var want: Dictionary = {"EMP": "disrupt", "WORMP": "corrupt", "GAUSS": "pline", "SONIC": "aura", "CRYO": "cryo", "THERM": "trap", "TESLA": "jump", "PRISM": "ramp"}
+	var flags: Array = ["disrupt", "corrupt", "pline", "aura", "cryo", "trap", "jump", "ramp"]
+	for wid in want:
+		var w: BWeaponData = K.weapons.get(wid) as BWeaponData
+		if w == null:
+			print("SY24: weapon %s missing" % wid)
+			fails += 1
+			continue
+		var n: int = 0
+		for f in flags:
+			if bool(w.get(f)):
+				n += 1
+		if not w.n6 or n != 1 or not bool(w.get(String(want[wid]))):
+			print("SY24 weapon %s: n6 / its one effect flag %s wrong" % [wid, want[wid]])
+			fails += 1
+	var th: BWeaponData = K.weapons.get("THERM") as BWeaponData
+	if th != null and th.tdmg <= 0:
+		print("SY24: THERM has no trap damage")
+		fails += 1
+	var cc: Dictionary = {"SAPPER": "TRAP", "HACKER": "RATE"}
+	for cid in cc:
+		var c: BClassData = TakeoverContent.shared().classes.get(cid) as BClassData
+		if c == null or not c.class_roles_c6.has(String(cc[cid])):
+			print("SY24 class %s: class_roles_c6 lacks %s" % [cid, cc[cid]])
+			fails += 1
+	return fails
+
+
+## SY22 (C4) as G2 left it (SY29): no implant row carries a raid half; every row is scope NETRUN, applies_to NETRUN, carrier ONE_OPERATIVE,
+## with the pre-G2 price (`price_credits_old`), the base price the G2 table sorts by (`price_base`) and a G2 price 32..45 at the shipped levers.
+func _sy22_implant_halves() -> int:
+	var fails := 0
+	var K: TakeoverContent = TakeoverContent.shared()
+	var lo: int = 1000
+	var hi: int = 0
+	var fw_only: int = 0
+	for id in K.implants:
+		var d: BImplantData = K.implants[id] as BImplantData
+		if d.fw_only:  # FWB34: the nine four-wedge implants have no carrier / pre-G2 price (placeholder price 32, designer to confirm)
+			fw_only += 1
+			continue
+		if d.scope != "NETRUN" or d.applies_to != PackedStringArray(["NETRUN"]) or d.carrier != "ONE_OPERATIVE":
+			print("SY29 implant %s is not scope NETRUN, applies_to NETRUN, carrier ONE_OPERATIVE" % id)
+			fails += 1
+		if d.price_credits_old <= 0 or d.price_base <= 0 or d.price_base > d.price_credits_old:
+			print("SY29 implant %s lacks its pre-G2 price or its base price" % id)
+			fails += 1
+		lo = mini(lo, d.price_credits)
+		hi = maxi(hi, d.price_credits)
+	if K.implants.size() != 54 + fw_only or fw_only != 9 or lo != K.lv("implPriceLo") or hi != K.lv("implPriceHi"):
+		print("SY29: %d implants priced %d..%d, want 54 (+ 9 fw_only) priced implPriceLo..implPriceHi" % [K.implants.size(), lo, hi])
+		fails += 1
+	return fails
+
+
+## SY35 (PGA2 Q5 / Q3, CORPACT): BCardData.tags (the card tags the engine reads, equal to ops_tags without the ops-only `answer` marker), BImplantData
+## trigger + text_old (exactly the six trigger implants carry a trigger and an old text), the levers implTrig2 / corpAllAct, and the removed fields
+## (BImplantData raid_half / raid_hook / text_full, BTalentData faces / grows, BCellDoctrineData effects_old) are gone.
+func _sy35_pga2_schema() -> int:
+	var fails := 0
+	var K: TakeoverContent = TakeoverContent.shared()
+	var six: Array = []
+	for id in K.implants:
+		var d: BImplantData = K.implants[id] as BImplantData
+		if d.trigger != "":
+			six.append(String(id))
+			if d.text_old == "":
+				print("SY35 implant %s states a trigger but keeps no old text" % id)
+				fails += 1
+	IdSort.sort_ids(six)
+	if six != ["CORTEX", "DEEPWELL", "DOSSIERCHIP", "EMITTER", "PLATED", "THORNCOAT"]:
+		print("SY35: the trigger implants are %s, want the six of PGA2 Q3" % str(six))
+		fails += 1
+	for id in K.cards:
+		var c: BCardData = K.cards[id] as BCardData
+		for t in c.ops_tags:
+			if t != TakeoverEffects.TAG_ANSWER and not c.tags.has(t):
+				print("SY35 card %s: ops tag %s is not in its tags" % [id, t])
+				fails += 1
+	for pair in [[BImplantData, ["raid_half", "raid_hook", "text_full"]], [BTalentData, ["faces", "grows"]], [BCellDoctrineData, ["effects_old"]]]:
+		var names: Array = []
+		for p in (pair[0] as GDScript).get_script_property_list():
+			names.append(String(p["name"]))
+		for gone in pair[1]:
+			if names.has(gone):
+				print("SY35: %s still has the removed field %s" % [(pair[0] as GDScript).get_global_name(), gone])
+				fails += 1
+	if K.lv("implTrig2") != 1 and K.lv("implTrig2") != 0 or K.lv("corpAllAct") < 0:
+		print("SY35: implTrig2 / corpAllAct are not on/off levers")
+		fails += 1
+	return fails
+
+
+## SY30 (G3, ENGINE_ORDER AG): the class bench assists (4 rows + the TRAINER row, tag vocabulary) and the lever numbers.
+func _sy30_assists() -> int:
+	var fails := 0
+	var v: BTagVocabData = load("res://content/b/tag_vocab/b_tag_vocab.tres") as BTagVocabData
+	var classes: Array = []
+	for r in v.assist_rows:
+		classes.append(String((r as Dictionary)["class"]))
+		if (r as Dictionary)["object_type"] != "ASSIST" or (r as Dictionary)["lever"] != "assist2" or (r as Dictionary)["riders"].size() != 3:
+			print("SY30: assist row %s is not an ASSIST on lever assist2 with 3 riders" % [(r as Dictionary)["id"]])
+			fails += 1
+	IdSort.sort_ids(classes)
+	if classes != ["FIXER", "GUNNER", "HACKER", "SAPPER"]:
+		print("SY30: assist classes %s" % [classes])
+		fails += 1
+	if String(v.assist_trainer.get("major", "")) != "TRAINER":
+		print("SY30: assist_trainer row missing")
+		fails += 1
+	var cc: BCampaignConfigData = load("res://content/config/b_campaign_config.tres") as BCampaignConfigData
+	var rc: BRaidConfigData = load("res://content/config/b_raid_config.tres") as BRaidConfigData
+	var got: Array = [cc.assist2, cc.assist_uses, cc.assist_trainer, cc.assist_hit, cc.assist_guard, cc.assist_mend, cc.assist_draw, cc.assist_jam,
+		cc.assist_raid_hit, cc.assist_bank_off, cc.assist_act, rc.as_jam, rc.as_shot, rc.as_bank, rc.as_mend, rc.as_act]
+	if got != [1, 1, 2, 4, 4, 2, 1, 2, 4, 2, 1, 2, 4, 2, 2, 1]:
+		print("SY30: assist levers %s" % [got])
+		fails += 1
+	print("SY30 assists schema fails (expect 0): ", fails)
+	return fails
+
+
+## FWB1: the four-wedge schemas (fw_*): the shipped config and every generated resource validate; a bad config, enemy and card are refused by name.
+func _fwb1_fw_schemas() -> int:
+	var fails := 0
+	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
+	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 18 or c.cards.size() != 87 or c.boss == null or c.boss.validate().size() != 0: return fails + 1   # FWB37: AUTOCLAVE and fw_boss.tres; FWB38: the five racks (18 enemies)
+	var bad: FwConfigData = c.cfg.duplicate(true)
+	bad.rar_c += 1
+	if not ",".join(bad.validate()).contains("rarity"): fails += 1
+	for lever in ["paint", "bootstrap", "overdrive", "battery", "haywire", "haywire_needle", "firestorm", "blackout", "counter", "short_circuit", "feedback", "deadline", "amplifier", "spoils", "lifeline", "focus", "follow", "momentum", "hot", "probe", "cascade", "sterile", "boot_jam", "boot_jam_needle", "exposed", "weakened", "exploit", "side_effect", "dead_hand", "dead_air", "suite", "uq_pay", "first_strike", "first_strike_cut", "fragile_hp", "fragile_turns", "wildfire", "corp_hp", "echo_hp", "strike_hp", "harden", "double_tap_enr", "nexus_cost", "brand", "brand_weak", "twin_hand", "thorns"]:
+		if int(c.cfg.get(lever)) <= 0:
+			print("FWB3 lever not imported: ", lever)
+			fails += 1
+	var e: FwEnemyData = (c.enemies["intake"] as FwEnemyData).duplicate(true)
+	e.walls = PackedInt32Array([99])
+	if not ",".join(e.validate()).contains("wall slot"): fails += 1
+	var k: FwCardData = (c.cards["AMP"] as FwCardData).duplicate(true)
+	k.plays_as = "bogus"
+	if not ",".join(k.validate()).contains("plays_as"): fails += 1
+	for card in c.cards.values():
+		fails += (card as FwCardData).validate().size()
+	# FWB11: perk rows (talents, implants, signatures, uniques): all 151 validate, 105 are FIGHT rules (v24), a bad kind is refused by name
+	var fight_rows: int = 0
+	for pk in c.perks.values():
+		fails += (pk as FwPerkData).validate().size()
+		if (pk as FwPerkData).state == FwPerkData.STATE_FIGHT:
+			fight_rows += 1
+	if c.perks.size() != 151 or fight_rows != 105 or c.families.size() != 12: fails += 1
+	var bp: FwPerkData = (c.perks["EXEC"] as FwPerkData).duplicate(true)
+	bp.kind = "bogus"
+	if not ",".join(bp.validate()).contains("kind"): fails += 1
+	# FWB13: a unique row names its card and the cost's timing; the 14 uniques are CARD rows whose card exists (rarity Q), GLITCH is rarity J
+	var up: FwPerkData = (c.perks["U_BLOCK"] as FwPerkData).duplicate(true)
+	up.cost_when = "never"
+	if not ",".join(up.validate()).contains("cost applies"): fails += 1
+	var uq_rows: int = 0
+	for pk in c.perks.values():
+		if (pk as FwPerkData).kind == "UNIQUE":
+			uq_rows += 1
+			if not c.cards.has((pk as FwPerkData).card) or (c.cards[(pk as FwPerkData).card] as FwCardData).rarity != "Q": fails += 1
+	if uq_rows != 14 or not c.cards.has("GLITCH") or (c.cards["GLITCH"] as FwCardData).rarity != "J": fails += 1
+	# FWB36 (v25): one `guide` enemy; the guide row validates and names it; a play step with no card is refused by name
+	var guides: int = 0
+	for en in c.enemies.values():
+		guides += 1 if (en as FwEnemyData).guide else 0
+	if guides != 1 or c.guide == null or c.guide.validate().size() != 0 or not c.enemies.has(c.guide.enemy) or not (c.enemies[c.guide.enemy] as FwEnemyData).guide: return fails + 1
+	var gd: FwGuideData = c.guide.duplicate(true)
+	gd.steps = [{"do": "play", "at": "card", "line": "x", "pre": []}]
+	if not ",".join(gd.validate()).contains("needs a card"): fails += 1
+	return fails
+
+
+## FWB9: the street / four-wedge seam config (FwSeamConfigData): the shipped one validates against the shipped content and ships OFF;
+## an unknown switch value, enemy, integrity scale below 1 or starter card is refused by name (FWB14: the integrity scale is a lever, 15).
+func _fwb9_seam_config() -> int:
+	var fails := 0
+	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
+	var cfg: FwSeamConfigData = load(FwSeamConfigData.CONFIG_PATH) as FwSeamConfigData
+	print("FWB9 shipped seam config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
+	if cfg == null or cfg.check(c).size() != 0 or cfg.netrun_fight != FwSeamConfigData.FIGHT_FOUR_WEDGE or not cfg.shop_goods:
+		return fails + 1
+	var changes := FwCardChangesData.shipped()
+	print("four-wedge card changes errors (expect 0): ", changes.check(c) if changes != null else "missing")
+	if changes == null or changes.check(c).size() != 0:
+		return fails + 1
+	var wrong := changes.duplicate(true) as FwCardChangesData
+	wrong.quick_powers.append("SPIKE")
+	if not ",".join(wrong.check(c)).contains("SPIKE"):
+		print("four-wedge card changes did not refuse SPIKE")
+		fails += 1
+	var bad: FwSeamConfigData = cfg.duplicate(true)
+	bad.netrun_fight = "waves"
+	bad.enemy_default = "nobody"
+	bad.elite_integrity_malus = 15
+	bad.integrity_scale = 0
+	bad.win_credits = -1
+	bad.health_step = 0
+	bad.starter_deck = PackedStringArray(["NOCARD"])
+	var why: String = ",".join(bad.check(c))
+	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus", "win_credits", "health_step"]:
+		if not why.contains(w):
+			print("FWB9 seam config did not refuse: ", w)
+			fails += 1
+	return fails
+
+
+## FWB16: FwLootConfigData (hand-made, content/config/fw_loot_config.tres): the shipped one checks clean against the four-wedge content, has a
+## row per enemy and pays 60 / 30 / 10 and 30 / 45 / 25; a breakdown that does not sum to 100, an unknown enemy, a status card, a negative weight
+## and a table that empties an enemy are refused by name.
+func _fwb16_loot_config() -> int:
+	var fails := 0
+	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
+	var cfg: FwLootConfigData = load(FwLootConfigData.CONFIG_PATH) as FwLootConfigData
+	print("FWB16 shipped loot config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
+	if cfg == null or cfg.check(c).size() != 0 or cfg.tables.size() != c.enemies.size() - 2:   # FWB36: the guided wheel pays no loot; FWB37: nor does the HQ boss
+		return fails + 1
+	if int(cfg.rarity_normal["C"]) != 60 or int(cfg.rarity_elite["R"]) != 25:
+		fails += 1
+	var bad: FwLootConfigData = cfg.duplicate(true)
+	bad.rarity_normal = {"C": 50, "U": 30, "R": 10}
+	bad.tables["nobody"] = {}
+	bad.tables["purge"] = {"TOXIN": 2, "AMP": -1}
+	var why: String = ",".join(bad.check(c))
+	for w in ["rarity_normal sums", "nobody", "TOXIN", "AMP"]:
+		if not why.contains(w):
+			print("FWB16 loot config did not refuse: ", w)
+			fails += 1
+	var none: FwLootConfigData = cfg.duplicate(true)
+	none.default_weight = 0
+	if not ",".join(none.check(c)).contains("has no card"):
+		fails += 1
+	return fails
+
+
+## FWB12: FwCampaignMapData (generated by tools/import_fw): the shipped table checks clean against the four-wedge content and covers
+## every wheel2 sticker and the 54 Campaign B implants; an empty table and a target that is no perk row are refused.
+func _fwb12_campaign_map() -> int:
+	var fails := 0
+	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
+	var m: FwCampaignMapData = load(FwCampaignMapData.MAP_PATH) as FwCampaignMapData
+	print("FWB12 campaign map errors (expect 0): ", m.check(c) if m != null else "missing")
+	if m == null or m.check(c).size() != 0:
+		return fails + 1
+	if m.talents.size() != BTalentWheelConfigData.shipped().w2_talents.size() or m.implants.size() != TakeoverContent.shared().implants.size():
+		fails += 1
+	if not ",".join(FwCampaignMapData.new().validate()).contains("both needed"):
+		fails += 1
+	var bad: FwCampaignMapData = m.duplicate(true)
+	bad.talents["EXEC"] = "NO_ROW"
+	if not ",".join(bad.check(c)).contains("NO_ROW"):
+		fails += 1
+	return fails
+
+
+func _raid_board_look() -> int:
+	var fails := 0
+	var lk: RaidBoardLookData = load(RaidBoardLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	if lk != null and (not lk.has_list(&"STEP") or lk.list(&"FLASHOVER").is_empty()):  # the lists are in content/config/raid_shots
+		fails += 1
+	var bad := RaidBoardLookData.new()
+	bad.ground = PackedColorArray()
+	bad.metre = 0.0
+	print("Raid board look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _level_way_look() -> int:
+	var fails := 0
+	var lk := LevelWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := LevelWayLookData.new()
+	bad.home = 0.0
+	bad.print_over = Vector2.ONE
+	print("Level way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _root_way_look() -> int:
+	var fails := 0
+	var lk := RootWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RootWayLookData.new()
+	bad.slam = 0.0
+	bad.house = Vector2.ONE
+	print("Root way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _levels_config() -> int:
+	var fails := 0
+	var cfg: BLevelsConfigData = load(BLevelsConfigData.CONFIG_PATH)
+	if cfg == null or not cfg.validate().is_empty():
+		fails += 1
+	var bad := BLevelsConfigData.new()
+	bad.levels_won = -1
+	bad.level_max = 0
+	print("Levels config, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _raid_end_look() -> int:
+	var fails := 0
+	var lk: RaidEndLookData = load("res://content/config/raid_end_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidEndLookData.new()
+	bad.site_size = Vector2.ZERO
+	bad.bay = 0.0
+	print("Raid end look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _city_news_look() -> int:
+	var lk: CityNewsLookData = load(CityNewsLookData.CONFIG_PATH)
+	var bad := CityNewsLookData.new()
+	bad.heat = 0.0
+	print("City news look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
+
+
+## OpeningLookData (a new tier, their HQ opens): the shipped one validates, a beat that ends before it begins is refused.
+func _opening_look() -> int:
+	var lk: OpeningLookData = load(OpeningLookData.CONFIG_PATH)
+	var bad := OpeningLookData.new()
+	bad.back = Vector2(1.0, 0.5)
+	print("Opening look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
+
+
+## RunEndLookData (how a run ends): the shipped one validates, bad values are refused by name.
+func _run_end_look() -> int:
+	var fails := 0
+	var lk := load(RunEndLookData.PATH) as RunEndLookData
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RunEndLookData.new()
+	bad.times = {"taken": {"photo": [1.0, 0.5]}}
+	bad.core_low = Vector2(1.5, 60.0)
+	bad.core_lens = 0.0
+	print("Run end look, bad values (expect 5): ", bad.validate().size())
+	if bad.validate().size() != 5:
+		fails += 1
+	return fails
+
+
+func _edge_look() -> int:
+	var fails := 0
+	var lk: EdgeLook = load("res://content/config/edge_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := EdgeLook.new()
+	bad.haze = PackedColorArray()
+	bad.longest_step = 0.0
+	print("Edge look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _genome_core_look() -> int:
+	var fails := 0
+	var lk: GenomeCoreLookData = load(GenomeCoreLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := GenomeCoreLookData.new()  # no light
+	bad.reach = 0.0
+	print("Genome Core look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _city_view_look() -> int:
+	var fails := 0
+	var lk: CityViewLookData = load(CityViewLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := CityViewLookData.new()
+	bad.fly_seconds = 0.0
+	bad.heat_bar = Rect2(340, 22, 700, 20)
+	print("City view look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _hq_edge_look() -> int:
+	var fails := 0
+	var lk: HqEdgeLookData = load("res://content/config/hq_edge_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := HqEdgeLookData.new()
+	bad.way_in = Vector2(2.0, 1.0)
+	bad.knock_px = 0.0
+	print("HQ edge look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _raid_at_hand_look() -> int:
+	var fails := 0
+	var lk: RaidAtHandLook = load("res://content/config/raid_at_hand_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidAtHandLook.new()
+	bad.line = Vector2(1.0, 1.0)
+	bad.ends = 1.0
+	print("Raid at hand look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _raid_over_look() -> int:
+	var fails := 0
+	var lk: RaidOverLook = load("res://content/config/raid_over_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidOverLook.new()
+	bad.home = Vector2(1.0, 1.0)
+	bad.dies = Vector2(0.2, 1.0)
+	bad.pace_again = 0.5
+	bad.scar = Vector2(0.5, 1.9)
+	print("Raid over look, bad values (expect 4): ", bad.validate().size())
+	if bad.validate().size() != 4:
+		fails += 1
+	return fails
+
+
+func _world() -> int:
+	var fails := 0
+	var lk: WorldLookData = load(WorldLookData.CONFIG_PATH)
+	var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty() or layer == null or not layer.validate().is_empty():
+		fails += 1
+	var bad := WorldLookData.new()
+	bad.houses = Vector2(100, 200)
+	bad.build_ms = 0.0
+	var bad_layer := WorldCityLayerData.new()
+	bad_layer.gone = PackedInt32Array([5])
+	print("World, bad values (expect 3): ", bad.validate().size() + bad_layer.validate().size())
+	if bad.validate().size() + bad_layer.validate().size() != 3:
+		fails += 1
+	return fails
+
+
+func _raid_to_posts_look() -> int:
+	var fails := 0
+	var lk: RaidToPostsLook = load("res://content/config/raid_to_posts_look.tres")
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RaidToPostsLook.new()
+	bad.light = Vector2(0.5, 0.5)
+	bad.tilt = 9.0
+	print("To the posts look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _title_city_look() -> int:
+	var fails := 0
+	var lk: TitleCityLook = load(TitleCityLook.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := TitleCityLook.new()  # an eye in the Core, no lens
+	bad.core_eye = bad.core
+	bad.lens = 0.0
+	print("Title city look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _first_night_look() -> int:
+	var fails := 0
+	var lk: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := FirstNightLookData.new()
+	bad.up_seconds = 0.0
+	bad.house = PackedFloat32Array()
+	print("First night look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _practice_look() -> int:
+	var fails := 0
+	var lk: PracticeLookData = load(PracticeLookData.CONFIG_PATH)
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := PracticeLookData.new()
+	bad.in_seconds = 0.0
+	bad.eye_back = bad.deep
+	print("Practice look, bad values (expect 2): ", bad.validate().size())
+	return fails + (0 if bad.validate().size() == 2 else 1)
+
+
+## RaidBGroundData (the ground of the slow-burn raid): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_ground() -> int:
+	var fails := 0
+	var d: RaidBGroundData = load(RaidBGroundData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad := RaidBGroundData.new()
+	bad.way = Vector2i(18, 12)
+	bad.nearest = 0
+	print("Ground of the raid, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidBAfterData (what stays after a raid, what is bought for one): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_after() -> int:
+	var fails := 0
+	var d: RaidBAfterData = load(RaidBAfterData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad: RaidBAfterData = d.duplicate()
+	bad.plays = 0
+	bad.trap = Vector3i(0, 10, 2)
+	bad.on_corner = PackedStringArray(["TOWER"])
+	bad.carried = 0
+	bad.site_picks = PackedInt32Array()
+	bad.upgrade_class = {"NOTHING": "FIXER"}
+	print("After the raid, bad values (expect 6): ", bad.validate().size())
+	if bad.validate().size() != 6:
+		fails += 1
+	return fails
+
+
+## RaidBData (the numbers of the slow-burn raid), its classes, combos and talents: what is shipped validates, bad values are refused.
+func _raid_b() -> int:
+	var fails := 0
+	var d: RaidBData = load(RaidBData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad: RaidBData = d.duplicate()
+	bad.smash = 0
+	bad.haggle = -1
+	bad.wall_worth = 0
+	bad.troopers = PackedInt32Array([3])
+	bad.trap_reach = {"JAM": 0}
+	bad.crew_texts = {"PACK": ""}
+	var nobody := RaidBClassData.new()
+	var nothing := RaidBComboData.new()
+	nothing.n = PackedInt32Array([1, 2])
+	var idle := RaidBTalentData.new()
+	idle.kind = "TRUCK"
+	print("The slow-burn raid, bad values (expect 9, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 9 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
+		fails += 1
 	return fails

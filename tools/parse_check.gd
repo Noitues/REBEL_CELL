@@ -8,6 +8,9 @@ extends SceneTree
 
 func _initialize() -> void:
 	var rc := 0
+	if OS.get_cmdline_user_args().is_empty():
+		printerr("PARSE CHECK FAIL: no script named after \"--\", nothing was checked")
+		rc = 2
 	for a in OS.get_cmdline_user_args():
 		var path := a if a.begins_with("res://") else "res://" + a
 		var script := load(path) as Script  # a fresh process per check: the cache holds the file as it is now

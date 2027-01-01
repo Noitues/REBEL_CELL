@@ -1,0 +1,512 @@
+{
+ "note": "v61 BOSS1 (page v61-1): the AUTOCLAVE HQ boss, a dev prototype (docs/design/campaign_b/HQ_BOSSES.md section 1; ENGINE_ORDER.md section W). Not in the campaign: the campaign's HQ fight stays the stub until the port decides. Everything here is read from the page; the numbers are the levers boss1* in levers.json (domain netrun) and bossProto (campaign).",
+ "id": "AUTOCLAVE",
+ "corp": "SOLACE",
+ "master_lever": "bossProto",
+ "ruling_lever": "boss1Ruled",
+ "wheel_base": "boss (the BLOCK SERVER's wheel, setup and enrage; PLANS['boss:boss'].setup)",
+ "geometry": {
+  "slots": 12,
+  "note": "a barrier is a boundary of the wheel on the screen: boundary b lies between screen slot b and slot b+1 (slot 0 at 12 o'clock, clockwise; wedge i stands on slot (i + rot) mod 12). A wedge crosses it when the END TURN spin carries it over, either direction.",
+  "barriers": {
+   "first": {
+    "boundary": 2,
+    "label": "3 o'clock",
+    "from": "phase 1"
+   },
+   "second": {
+    "boundary": 8,
+    "label": "9 o'clock",
+    "from": "phase 3, or phase 1 with ability AC_BARRIER2"
+   },
+   "third": {
+    "boundary": 11,
+    "label": "12 o'clock",
+    "from": "boss1P3Turns turns into phase 3"
+   }
+  }
+ },
+ "cleanse": {
+  "strips": [
+   "virus",
+   "every seg status except SEALED",
+   "mark",
+   "guard",
+   "countermeasure"
+  ],
+  "states": [
+   "INFECTED",
+   "EXPOSED",
+   "MARKED",
+   "WEAKENED",
+   "CORRODE",
+   "STUN",
+   "GUARDED"
+  ],
+  "both_sides": true,
+  "skips": "a SEALED wedge and a wedge under your own seal",
+  "when": "END TURN, at the spin, before the pointers fire",
+  "with_abilities": {
+   "AC_REGROW": "a corp wedge regains boss1Regain % of its starting integrity (capped at it)",
+   "AC_DEFUSE": "the delayed charges on the wedge are removed"
+  }
+ },
+ "quarantine": {
+  "rule": "FX1 (lever boss1Ruled 1, designer 2026-12-01): the outline s.b1.out = the next n segments of ANY owner, yours too, in the fixed order from the cursor (dead or already sealed segments are skipped); it is announced at the END TURN before (turn 1: at the start) and sealed at the END TURN (the engine's SEALED: the segment does nothing, nobody can target or hurt it, its statuses hold); a seal falls at the start of an END TURN when its life reaches 0. There is no 'leave two corp segments open' rule, no 'never the last corp segment' rule and no CORE rule: the win is owning every segment and only a segment that is not sealed can be damaged or taken; when every corp segment is sealed the player ends the turn and waits. No rng.",
+  "order_step": 5,
+  "order": [
+   0,
+   5,
+   10,
+   3,
+   8,
+   1,
+   6,
+   11,
+   4,
+   9,
+   2,
+   7
+  ],
+  "picks": "ANY wedge (lever boss1Ruled 1)",
+  "player_wedge_sealed": {
+   "fires": false,
+   "targetable_by_either_side": false,
+   "takes_damage": false,
+   "statuses": "hold (no tick, no decay, none lands)"
+  },
+  "win": "own every wedge",
+  "phase_look": {
+   "1": 1,
+   "2": 3,
+   "3": 3
+  },
+  "lever_0_boss1Ruled": {
+   "note": "boss1Ruled 0 = v66-1: corp wedges only",
+   "picks": "corp wedges only",
+   "min_open": 2,
+   "never_the_last_corp_wedge": true,
+   "core_first": "in phase 3 every boss1CoreEvery-th outline (turns since phase 3 began) starts with the CORE when it is corp and open"
+  }
+ },
+ "phases": [
+  {
+   "phase": 1,
+   "starts_at_owned": 1,
+   "barriers": [
+    "first"
+   ],
+   "quarantine_count": 2,
+   "seal_life": 1,
+   "mends": 0
+  },
+  {
+   "phase": 2,
+   "starts_at_owned": 4,
+   "barriers": [
+    "first"
+   ],
+   "quarantine_count": 2,
+   "seal_life": 2,
+   "mends": 1,
+   "note": "a sealed corp wedge mends boss1Rep integrity at every END TURN it stood sealed"
+  },
+  {
+   "phase": 3,
+   "starts_at_owned": 8,
+   "barriers": [
+    "first",
+    "second"
+   ],
+   "barriers_after_turns": {
+    "3": [
+     "first",
+     "second",
+     "third"
+    ]
+   },
+   "quarantine_count": 4,
+   "quarantine_count_after_turns": {
+    "3": 6
+   },
+   "seal_life": 1,
+   "mends": 1
+  }
+ ],
+ "phase_rule": "the phase is checked at the end of each END TURN (bossCheck): bp 2 when you own boss1P2 wedges, bp 3 at boss1P3; the BLOCK SERVER's own phase effects (PURGE integrity, 4th pointer, FINAL PROTOCOL) are off unless boss1Stub is 1",
+ "abilities": [
+  {
+   "id": "AC_BARRIER2",
+   "site": "A3",
+   "name": "SECOND BARRIER",
+   "text": "a second barrier at 9 o'clock from the first turn"
+  },
+  {
+   "id": "AC_LONGSEAL",
+   "site": "B3",
+   "name": "LONG SEALS",
+   "text": "quarantine seals last one turn longer"
+  },
+  {
+   "id": "AC_REGROW",
+   "site": "C3",
+   "name": "REGROWTH",
+   "text": "a corp segment that crosses a barrier regains half its integrity"
+  },
+  {
+   "id": "AC_FASTMEND",
+   "site": "D3",
+   "name": "FAST MENDING",
+   "text": "sealed corp segments mend twice as fast"
+  },
+  {
+   "id": "AC_DEFUSE",
+   "site": "E3",
+   "name": "DEFUSING BARRIER",
+   "text": "a barrier defuses the delayed charges on a segment that crosses it"
+  }
+ ],
+ "sites": {
+  "names": {
+   "A3": "Static Alley at Ward Gate",
+   "B3": "Ember Drive at Ward Gate",
+   "C3": "Copper Row at Ward Gate",
+   "D3": "Gantry Way at Ward Gate",
+   "E3": "Vector Road at Ward Gate"
+  },
+  "default_held": [
+   "A3",
+   "B3",
+   "C3"
+  ]
+ },
+ "ability_rule": "ability k is ON when its tier 3 site is NOT held; a held site switches it off (PORT_SPEC section 18 rule 1)",
+ "plan": {
+  "note": "the BLOCK SERVER's wheel, enrage and spins (spins come from phase 1) with the steps changed: no WALL (wl) or SEAL (sl) step in any phase (the barrier and the quarantine are the wheel's own). A record is [spin, spin2, step key, signature 0|1].",
+  "setup": {
+   "types": [
+    "NODE",
+    "CORE",
+    "NODE",
+    "TURRET",
+    "SPAWNER",
+    "FIREWALL",
+    "SPAWNER",
+    "ICE",
+    "TURRET",
+    "TURRET",
+    "RELAY"
+   ],
+   "hp": [
+    18,
+    22,
+    18,
+    19,
+    19,
+    18,
+    19,
+    20,
+    19,
+    19,
+    18
+   ],
+   "hpBonus0": 14,
+   "start": 7,
+   "escOrder": [
+    "ICE",
+    "SPAWNER",
+    "FIREWALL",
+    "NODE",
+    "RELAY",
+    "TURRET"
+   ]
+  },
+  "enrage_turn": 16,
+  "phases": [
+   {
+    "openLen": 3,
+    "opening": [
+     [
+      3,
+      0,
+      "st1",
+      0
+     ],
+     [
+      -2,
+      0,
+      "tcs",
+      0
+     ],
+     [
+      1,
+      0,
+      "gl",
+      1
+     ]
+    ],
+    "loop": [
+     [
+      -2,
+      0,
+      "st1",
+      0
+     ],
+     [
+      3,
+      0,
+      "tcs",
+      0
+     ],
+     [
+      2,
+      0,
+      "gl",
+      1
+     ]
+    ]
+   },
+   {
+    "openLen": 3,
+    "opening": [
+     [
+      3,
+      0,
+      "sh",
+      0
+     ],
+     [
+      -2,
+      0,
+      "rt",
+      0
+     ],
+     [
+      1,
+      0,
+      "st1",
+      1
+     ]
+    ],
+    "loop": [
+     [
+      -2,
+      0,
+      "pg",
+      0
+     ],
+     [
+      3,
+      0,
+      "sh",
+      0
+     ],
+     [
+      2,
+      0,
+      "rt",
+      1
+     ],
+     [
+      3,
+      0,
+      "st1",
+      0
+     ],
+     [
+      2,
+      0,
+      "pg",
+      0
+     ],
+     [
+      2,
+      0,
+      "sh",
+      1
+     ],
+     [
+      2,
+      0,
+      "rt",
+      0
+     ],
+     [
+      -1,
+      0,
+      "st1",
+      0
+     ],
+     [
+      3,
+      0,
+      "pg",
+      1
+     ],
+     [
+      -2,
+      0,
+      "sh",
+      0
+     ],
+     [
+      1,
+      0,
+      "rt",
+      0
+     ],
+     [
+      -1,
+      0,
+      "st1",
+      1
+     ]
+    ]
+   },
+   {
+    "openLen": 3,
+    "opening": [
+     [
+      3,
+      0,
+      "frg",
+      0
+     ],
+     [
+      -2,
+      0,
+      "st3",
+      0
+     ],
+     [
+      1,
+      0,
+      "trc",
+      1
+     ]
+    ],
+    "loop": [
+     [
+      -2,
+      0,
+      "st3",
+      0
+     ],
+     [
+      3,
+      0,
+      "thr",
+      0
+     ],
+     [
+      2,
+      0,
+      "frg",
+      1
+     ],
+     [
+      3,
+      0,
+      "st3",
+      0
+     ],
+     [
+      2,
+      0,
+      "trc",
+      0
+     ],
+     [
+      2,
+      0,
+      "st3",
+      1
+     ],
+     [
+      2,
+      0,
+      "thr",
+      0
+     ],
+     [
+      -1,
+      0,
+      "frg",
+      0
+     ],
+     [
+      3,
+      0,
+      "st3",
+      1
+     ],
+     [
+      -2,
+      0,
+      "trc",
+      0
+     ],
+     [
+      1,
+      0,
+      "st3",
+      0
+     ],
+     [
+      -1,
+      0,
+      "thr",
+      1
+     ],
+     [
+      -1,
+      0,
+      "frg",
+      0
+     ],
+     [
+      3,
+      0,
+      "st3",
+      0
+     ],
+     [
+      -1,
+      0,
+      "trc",
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "levers": {
+  "boss1B1": 2,
+  "boss1B2": 8,
+  "boss1B3": 11,
+  "boss1P2": 4,
+  "boss1P3": 8,
+  "boss1P3Turns": 3,
+  "boss1Q1": 2,
+  "boss1Q2": 2,
+  "boss1Q3a": 4,
+  "boss1Q3b": 6,
+  "boss1S1": 1,
+  "boss1S2": 2,
+  "boss1S3": 1,
+  "boss1LongSeal": 1,
+  "boss1Look": 3,
+  "boss1Step": 5,
+  "boss1CoreEvery": 2,
+  "boss1MinOpen": 2,
+  "boss1Rep": 1,
+  "boss1RepX": 2,
+  "boss1Regain": 50,
+  "boss1Hp": 0,
+  "boss1Stub": 0
+ },
+ "levers_campaign": {
+  "bossProto": 1,
+  "boss1Ruled": 1
+ }
+}

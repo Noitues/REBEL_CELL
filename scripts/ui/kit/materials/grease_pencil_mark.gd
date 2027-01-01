@@ -34,7 +34,10 @@ signal wiped
 
 ## PLAN_NETRUN: the netrun plan (the HQ page's plan pencil), orange through
 ## Palette.PENCIL_PLAN_NETRUN (art-pass ruling d, 2026-10-21); PLAN is yellow everywhere else.
-enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE }
+## PEN (CO2 batch 2): the dossier pen, dark (Palette.END_TYPE_INK), for marks in dense paper tables (a tick, an underline).
+## GAIN / ARCANE (PTF1): green and purple pencil of the fight's hover forecast.
+## BLOCK (PTK1 CB30): the blue pencil of a block forecast line and its "BLOCK x3".
+enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN, GAIN, ARCANE, BLOCK, COST, GRAY, CREDIT }
 
 const SHADER := preload("res://shaders/kit/marker_stroke.gdshader")
 ## Every mark on screen (PencilLint).
@@ -90,9 +93,22 @@ const WIPE_DRAG := Vector2(-0.6, 0.8)
 			return
 		ink = v
 		_sync()
+## RV5 pencil (A-211 v6gP): a colour in place of `ink`'s (alpha 0 = the ink's own). Same wax, same width rules: the
+## raid board's route legs keep their stop colours (TARGET gold, THEN pink, END violet) in pencil.
+var ink_override: Color = Palette.CLEAR:
+	set(v):
+		if v == ink_override:
+			return
+		ink_override = v
+		_sync()
 ## RAID-FIX C2: the share of the kit's one width this stroke keeps (1 = the kit's; the white-hot core of a
 ## threat route is a third, laid over the cobalt stroke, with no under-shadow of its own).
-@export var width_share: float = 1.0
+@export var width_share: float = 1.0:
+	set(v):
+		if v == width_share:
+			return
+		width_share = v
+		_apply()
 @export var dashed: bool = false:
 	set(v):
 		if v == dashed:
@@ -136,6 +152,12 @@ var local_width: float = 0.0:
 			return
 		local_width = v
 		_apply()
+
+## The global scale this mark is always laid for, whatever it has (> 0): it is part of a picture and grows and shrinks with it. 0: its own.
+var laid_at: float = 0.0:
+	set(v):
+		laid_at = v
+		_rescale()
 
 ## The dropouts' gap range (1080p px): DROPOUT_GAP, or WORD_DROPOUT_GAP for a word's letters.
 var dropout_gap: Vector2 = DROPOUT_GAP:
@@ -208,6 +230,13 @@ var smear: float = 0.0:
 var _paths: Array[PackedVector2Array] = []
 var _lens: Array[float] = []
 var _lines: Array[Line2D] = []
+## How much wider the dark rim under the wax is than ever: for a word over a busy picture.
+var rim := 1.0:
+	set(v):
+		if v == rim:
+			return
+		rim = v
+		_apply()
 var _shadows: Array[Line2D] = []
 var _mat: ShaderMaterial = null
 var _shadow_mat: ShaderMaterial = null
@@ -330,6 +359,26 @@ static func ink_color(i: Ink) -> Color:
 			return Palette.WHITE_HOT
 		Ink.THREAT_ROUTE:
 			return Palette.THREAT_ROUTE
+		Ink.NOTE:
+			return Palette.STICKER_DIE_CUT  # critic r2 raid (B5): the THEN stop's white ring
+		Ink.HOME:
+			return Palette.CELL_PINK  # critic r2 raid (B5): our HQ's pink ring
+		Ink.ROUTE_WALKED:
+			return Palette.CELL_ACID  # art lane A (netrun E, A-186): the walked route's lime pen line
+		Ink.PEN:
+			return DefaceLook.shared().cost_pen_color  # CO2 batch 2: the dossier pen (a table tick or underline, a stash note); PTK2 PN3: cobalt, never black
+		Ink.GAIN:
+			return Palette.GAIN  # PTF1 CB14: green pencil (a heal, a wedge gained)
+		Ink.ARCANE:
+			return Palette.NEON_VIOLET  # PTF1 CB14: purple pencil (statuses, marks and the rest)
+		Ink.BLOCK:
+			return Palette.RAID_SLOW_BLUE  # PTK1 CB30: blue pencil (a block's line and its BLOCK words)
+		Ink.GRAY:
+			return Palette.RING_CUT  # PTN1 NR19: the netrun map's past / unreachable rooms and paths
+		Ink.COST:
+			return DefaceLook.shared().cost_pen_color  # PTO1 PN1: cobalt grease pen, the cost number on every sticker
+		Ink.CREDIT:
+			return DefaceLook.shared().credit_pen_color  # PTK2 CR1: red grease pen, every credit price ("$3")
 	return Palette.PENCIL_PLAN
 
 
@@ -347,6 +396,19 @@ func pressure() -> RcPencilPressure:
 
 ## Adds a stroke (local points) after the others in writing order.
 func add_stroke(points: PackedVector2Array) -> void:
+	_add_one(points)
+	_apply()
+
+
+## PERF1: adds every stroke of `list` (in order) and lays them once (as many add_stroke calls give, without laying all the
+## strokes again per stroke).
+func add_strokes(list: Array[PackedVector2Array]) -> void:
+	for points in list:
+		_add_one(points)
+	_apply()
+
+
+func _add_one(points: PackedVector2Array) -> void:
 	var p := PencilShapes.resample(points, STEP_PX)
 	_paths.append(p)
 	_lens.append(PencilShapes.length_of(p))
@@ -356,7 +418,6 @@ func add_stroke(points: PackedVector2Array) -> void:
 	_lines.append(ln)
 	# shadows under every wax line: keep them first in the tree
 	move_child(sh, _shadows.size() - 1)
-	_apply()
 
 
 ## Removes every stroke.
@@ -388,7 +449,7 @@ func global_rect() -> Rect2:
 	var r := Rect2()
 	var first := true
 	for p in _paths:
-		var b := PencilShapes.bounds(p, (width() + SHADOW_GROW * ui_scale() / _screen_k) * 0.5)
+		var b := PencilShapes.bounds(p, (width() + SHADOW_GROW * rim * ui_scale() / _screen_k) * 0.5)
 		b.end += SHADOW_OFFSET / _screen_k
 		r = b if first else r.merge(b)
 		first = false
@@ -478,12 +539,15 @@ func _notification(what: int) -> void:
 
 func _on_settings() -> void:
 	_sync()
-	_rescale()
+	_rescale(true)  # the stroke width follows the settings (ui scale): lay them again even at the same scale
 
 
-func _rescale() -> void:
-	var k := absf(get_global_transform().get_scale().x) if is_inside_tree() else 1.0
-	_screen_k = k if k > 0.0001 else 1.0
+func _rescale(force: bool = false) -> void:
+	var k := laid_at if laid_at > 0.0 else absf(get_global_transform().get_scale().x) if is_inside_tree() else 1.0
+	k = k if k > 0.0001 else 1.0
+	if k == _screen_k and not force:
+		return  # PERF1: a parent moved but the on-screen scale is the same: the strokes are laid as they are
+	_screen_k = k
 	_apply()
 
 
@@ -504,7 +568,7 @@ func _set_param(shadow: bool, param: StringName, value: Variant) -> void:
 func _sync() -> void:
 	if _mat == null:
 		return
-	_set_param(false, &"ink", ink_color(ink))
+	_set_param(false, &"ink", ink_override if ink_override.a > 0.0 else ink_color(ink))
 	_set_param(false, &"seed", shader_seed(seed))
 	_set_param(false, &"dashed", dashed)
 	_set_param(false, &"smear", smear)
@@ -566,7 +630,7 @@ func _apply() -> void:
 		_lines[i].width_curve = curve
 		_shadows[i].width_curve = curve
 		_shadows[i].points = pts
-		_shadows[i].width = w + SHADOW_GROW * ui_scale() / (1.0 if local_width > 0.0 else _screen_k)
+		_shadows[i].width = w + SHADOW_GROW * rim * ui_scale() / (1.0 if local_width > 0.0 else _screen_k)
 		_shadows[i].visible = width_share >= 1.0
 		_shadows[i].position = SHADOW_OFFSET / (1.0 if local_width > 0.0 else _screen_k)
 		acc += l

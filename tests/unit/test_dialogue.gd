@@ -22,8 +22,7 @@ func test_every_site_raid_and_threshold_has_a_line() -> void:
 		if s.id == _corp.city_grid.home_site_id:
 			continue
 		assert_not_null(Dialogue.line("site:%s" % s.id, RC.Voice.DISPATCH, &"solace"), "briefing for %s" % s.id)
-	for r in _corp.raids:
-		assert_not_null(Dialogue.line("raid:%s" % r.id, RC.Voice.CORPO, &"solace"), "Solace warning for %s" % r.id)
+	# G5R: CorporationData.raids (the old raid list) went with the old content groups (G5B2a); no raid:<id> lines to check.
 	for heat in [25, 50, 75, 100]:
 		assert_not_null(Dialogue.line("threshold:%d" % heat, RC.Voice.DISPATCH, &"solace"))
 	for key in ["boss", "win", "loss", "run_start", "run_complete", "run_died", "rack"]:
@@ -31,6 +30,12 @@ func test_every_site_raid_and_threshold_has_a_line() -> void:
 	for trigger in ["perfect", "null", "hurt", "victory", "defeat", "deploy", "jack_in", "boss"]:
 		assert_not_null(Dialogue.line("bark:%s" % trigger, RC.Voice.STREET_MERC, &"", &"breaker"), trigger)
 	assert_not_null(Dialogue.line("dj"))
+
+
+func test_an_abandoned_campaign_has_lines_against_every_corporation() -> void:
+	for corp: StringName in [&"solace", &"meridian", &"halcyon", &"orbital"]:
+		for key in ["stopped", "stopped_whole"]:
+			assert_not_null(Dialogue.line(key, RC.Voice.DISPATCH, corp), "%s for %s" % [key, corp])
 
 
 func test_line_choice_is_deterministic_and_salted() -> void:

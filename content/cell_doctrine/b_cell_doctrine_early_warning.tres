@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "EARLY WARNING"
+text = "A raid shows all its groups from the start."
+tags = PackedStringArray("INFO")
+effect = "wave_preview"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "INFO"
+text_old = ""
+effects = [{
+"amount": 1,
+"effect": "wave_preview",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "raid preview: incomingHtml / incomingText list rounds up to round + 1 + NODE assets + wavePre (wsLv sets wavePre while the sticker is on); the raid engine never reads it"
+effect_v53 = ""
+amount_v53 = 0
+lever_v53 = ""
+id = &"b_cell_doctrine_early_warning"
+proto_id = "EARLY_WARNING"

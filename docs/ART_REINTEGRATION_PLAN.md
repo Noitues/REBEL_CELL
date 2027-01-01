@@ -1,5 +1,8 @@
 # REBEL_CELL — Art reintegration plan (art-pass → main)
 
+> **SUPERSEDED (G5c, 2026-11-21)** by the designer's picks in `docs/design/campaign_b/ART_CANDIDATES.md` (S9) and the Campaign B
+> port (`docs/design/campaign_b/PORT_SPEC.md`). Kept as the record of the M14 plan.
+
 > **Rulings applied: DECISIONS 2026-10-05 pause point 0.** The designer answered §1 as a numbered list on 2026-10-05
 > (`docs/DECISIONS.md` "2026-10-05 — Designer rulings: art reintegration, pause point 0"). This
 > plan is kept as written; the §1 items those rulings changed (1, 5, 6.2, 6.5, 6.6, 7, 9) are

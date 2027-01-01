@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FIRST STRIKE"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+one_per_cell = false
+inn = true
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight), INNATE: +12 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+text_up1 = "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+text_up2 = "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck. ++: +1 energy."
+has_ok_rule = true
+has_why = false
+nm = "FIRST STRIKE"
+ops = {
+"base": [{
+"id": "U_ENERGY",
+"op": "power"
+}, {
+"n": {
+"add": 0,
+"lv": "uEnergyNow"
+},
+"op": "energy",
+"when": "now"
+}],
+"up1": [{
+"id": "U_ENERGY",
+"op": "power"
+}, {
+"n": {
+"add": 3,
+"lv": "uEnergyNow"
+},
+"op": "energy",
+"when": "now"
+}],
+"up2": [{
+"id": "U_ENERGY",
+"op": "power"
+}, {
+"n": {
+"add": 3,
+"lv": "uEnergyNow"
+},
+"op": "energy",
+"when": "now"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {
+"build": "ENERGY",
+"class": "FIXER",
+"cost": {
+"k": "maxhp",
+"n": 3,
+"tx": "your max health is 3 lower on every street while it is in your deck"
+}
+}
+rarity5 = "UNIQUE"
+tag_class = "FIXER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST", "INNATE")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
+id = &"b_card_u_energy"
+proto_id = "U_ENERGY"

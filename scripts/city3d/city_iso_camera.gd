@@ -7,17 +7,61 @@ extends RefCounted
 ## Y up (the concept's Blender frame (x, y, z) is Godot (x, z, -y)). `ortho` is the
 ## view's WIDTH in world units (Blender ortho_scale, 16:9).
 
-var yaw_deg: float = 135.0
-var pitch_deg: float = 40.0
-var target: Vector3 = Vector3.ZERO
-var ortho: float = 440.0
-var viewport: Vector2 = Vector2(1920, 1080)
-var distance: float = 2600.0
+var yaw_deg: float = 135.0:
+	set(v):
+		yaw_deg = v
+		_turned = true
+		version += 1
+var pitch_deg: float = 40.0:
+	set(v):
+		pitch_deg = v
+		_turned = true
+		version += 1
+var target: Vector3 = Vector3.ZERO:
+	set(v):
+		target = v
+		version += 1
+var ortho: float = 440.0:
+	set(v):
+		ortho = v
+		_turned = true
+		version += 1
+var viewport: Vector2 = Vector2(1920, 1080):
+	set(v):
+		viewport = v
+		version += 1
+var distance: float = 2600.0:
+	set(v):
+		distance = v
+		_turned = true
+		version += 1
 ## Parity S-HQRUN: the horizontal field of view (degrees) of a perspective view; 0 = the
 ## orthographic iso camera (every view but the DISPATCH canyon's HQ-run page). In perspective
 ## `ortho` stays the view's width (BU) at the target's depth: the eye stands `eye_distance()`
 ## back from the target, so the target plane frames as the orthographic view would.
-var fov_deg: float = 0.0
+var fov_deg: float = 0.0:
+	set(v):
+		fov_deg = v
+		_turned = true
+		version += 1
+## ART zoom rules: the vertical lens shift of a perspective view (share of the frame height the frustum is raised, so the horizon sits at 0.5 + shift) and its near plane (BU; 0 = the view default). 0 = the camera as before.
+var shift_y: float = 0.0
+var near_bu: float = 0.0
+## A-203 drone feed: the camera's roll about its view direction (degrees; 0 = level, every view but the raid
+## feed). Projection, picking and the Camera3D transform all roll with it.
+var roll_deg: float = 0.0:
+	set(v):
+		roll_deg = v
+		_turned = true
+		version += 1
+
+## Another number each time the camera is not as it was: what was projected with the last one lies elsewhere now.
+var version := 0
+var _turned := true  # the three below are not those of the numbers above any more
+var _forward := Vector3.ZERO
+var _right := Vector3.ZERO
+var _up := Vector3.ZERO
+var _back := 0.0  # `eye_distance()`
 
 
 ## A camera from the config for view `view_name` ("grid", "raid", "netrun", "close").
@@ -43,22 +87,39 @@ static func world_to_lot(cfg: CityConfig, w: Vector3) -> Vector2:
 	return Vector2(w.x / cfg.lot_bu + cfg.district_centre.x, w.z / cfg.lot_bu + cfg.district_centre.y)
 
 
-## The view direction (from the camera into the scene).
-func forward() -> Vector3:
+## The axes and the eye's distance, worked out once for all that is asked until the camera is turned or zoomed.
+func _settle() -> void:
+	_turned = false
 	var yw := deg_to_rad(yaw_deg)
 	var pt := deg_to_rad(pitch_deg)
-	return Vector3(cos(yw) * cos(pt), -sin(pt), -sin(yw) * cos(pt))
+	_forward = Vector3(cos(yw) * cos(pt), -sin(pt), -sin(yw) * cos(pt))
+	_right = Vector3(sin(yw), 0.0, cos(yw))
+	if roll_deg != 0.0:
+		var a := deg_to_rad(roll_deg)
+		_right = _right * cos(a) + _right.cross(_forward) * sin(a)
+	_up = _right.cross(_forward)
+	_back = distance if fov_deg <= 0.0 else ortho * 0.5 / tan(deg_to_rad(fov_deg) * 0.5)
+
+
+## The view direction (from the camera into the scene).
+func forward() -> Vector3:
+	if _turned:
+		_settle()
+	return _forward
 
 
 ## Screen right in world space.
 func right() -> Vector3:
-	var yw := deg_to_rad(yaw_deg)
-	return Vector3(sin(yw), 0.0, cos(yw))
+	if _turned:
+		_settle()
+	return _right
 
 
 ## Screen up in world space.
 func up() -> Vector3:
-	return right().cross(forward())
+	if _turned:
+		_settle()
+	return _up
 
 
 ## True for a perspective view (`fov_deg` > 0).
@@ -69,9 +130,9 @@ func perspective() -> bool:
 ## How far back from the target the eye stands: `distance` (orthographic), or the distance
 ## at which the horizontal field of view spans `ortho` at the target (perspective).
 func eye_distance() -> float:
-	if not perspective():
-		return distance
-	return ortho * 0.5 / tan(deg_to_rad(fov_deg) * 0.5)
+	if _turned:
+		_settle()
+	return _back
 
 
 ## The eye's world position.
@@ -87,18 +148,21 @@ func transform() -> Transform3D:
 
 ## Screen pixel of world point `w` (Vector2.INF behind a perspective eye).
 func project(w: Vector3) -> Vector2:
+	if _turned:
+		_settle()
 	var d := w - target
-	var xc := d.dot(right())
-	var yc := d.dot(up())
-	if perspective():
-		var e := eye_distance()
-		var z := (w - eye()).dot(forward())
+	var xc := d.dot(_right)
+	var yc := d.dot(_up)
+	var deep := fov_deg > 0.0
+	if deep:
+		var e := _back
+		var z := (w - (target - _forward * e)).dot(_forward)
 		if z <= 0.0:
 			return Vector2.INF
 		xc *= e / z
 		yc *= e / z
 	var oh := ortho * viewport.y / viewport.x
-	return Vector2((xc / ortho + 0.5) * viewport.x, (0.5 - yc / oh) * viewport.y)
+	return Vector2((xc / ortho + 0.5) * viewport.x, (0.5 - yc / oh + (shift_y if deep else 0.0)) * viewport.y)
 
 
 ## The world point at height `height` under screen pixel `p` (ground picking).
@@ -115,7 +179,7 @@ func unproject(p: Vector2, height: float = 0.0) -> Vector3:
 func ray_origin(p: Vector2) -> Vector3:
 	var oh := ortho * viewport.y / viewport.x
 	var xc := (p.x / viewport.x - 0.5) * ortho
-	var yc := (0.5 - p.y / viewport.y) * oh
+	var yc := (0.5 + (shift_y if perspective() else 0.0) - p.y / viewport.y) * oh
 	return target + right() * xc + up() * yc
 
 
@@ -167,6 +231,10 @@ func copy() -> CityIsoCamera:
 	c.target = target
 	c.ortho = ortho
 	c.fov_deg = fov_deg
+	c.shift_y = shift_y
+	c.near_bu = near_bu
+	c.roll_deg = roll_deg
+	c.roll_deg = roll_deg
 	return c
 
 

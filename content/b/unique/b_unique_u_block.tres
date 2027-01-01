@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "KINETIC WALL"
+build = "BLOCK"
+class_id = "FIXER"
+cost_kind = "junk"
+cost_n = 1
+cost_status = ""
+cost_card = "GLITCH"
+cost_text = "adds 1 GLITCH junk payload to your deck when you take it"
+effect_text = "GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it."
+ops = {
+"power": [{
+"n": {
+"lv": "uBlockKeep"
+},
+"op": "rule_mod",
+"rule": "guard_keep"
+}, {
+"if": {
+"c": "src_is",
+"side": "corp"
+},
+"on": "guard_block",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uBlockDmg"
+},
+"op": "hit",
+"sel": "attacker",
+"src": "cm"
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": ["IF_DAMAGE_TYPE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_block"
+proto_id = "U_BLOCK"

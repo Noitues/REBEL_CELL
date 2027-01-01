@@ -4,6 +4,7 @@ extends RefCounted
 ## touching the ContentRegistry autoload (keeps the core pure and testable).
 
 var _by_id: Dictionary = {}
+var _sorted: Array[StringName] = []  # its ids in order, once asked for; as many as there are, or stale
 
 
 ## Registers `res` and every resource nested in it that carries a non-empty `id`.
@@ -25,11 +26,10 @@ func has(id: StringName) -> bool:
 
 ## Every known id, sorted (deterministic pools).
 func ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for id in _by_id.keys():
-		out.append(id)
-	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	return out
+	if _sorted.size() != _by_id.size():  # ids are only ever added
+		_sorted.assign(_by_id.keys())
+		_sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return _sorted.duplicate()
 
 
 ## Sorted ids of every resource whose script class is `class_name_`.

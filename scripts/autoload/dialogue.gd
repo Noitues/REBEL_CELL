@@ -9,8 +9,8 @@ extends CanvasLayer
 
 signal line_spoken(speaker: int, text: String)
 
-const SPEAKER_NAMES := {RC.Voice.NARRATOR: "", RC.Voice.STREET_MERC: "OPERATIVE", RC.Voice.CORPO: "CORPORATE", # TR
-	RC.Voice.AI_OBSERVER: "OBSERVER", RC.Voice.DISPATCH: "DISPATCH"} # TR
+const SPEAKER_NAMES := {RC.Voice.NARRATOR: "", RC.Voice.STREET_MERC: "OPERATIVE", RC.Voice.CORPO: "CORPORATE",
+	RC.Voice.AI_OBSERVER: "OBSERVER", RC.Voice.DISPATCH: "DISPATCH"}
 const SECONDS_PER_CHAR := 0.045
 const MIN_SECONDS := 1.6
 const MAX_QUEUE := 6
@@ -37,11 +37,15 @@ const VOICE_ASPECT := 1.6
 var history: Array[Dictionary] = []
 var _queue: Array[Dictionary] = []
 var _timer: SceneTreeTimer = null
-var _sets: Array[LineSetData] = []
+## Collected when the first line is wanted: the title needs neither them nor the content they are in.
+var _sets: Array[LineSetData] = []:
+	get:
+		if not _collected:
+			_collected = true
+			_collect_sets()
+		return _sets
+var _collected := false
 
-
-## Class alternative id -> base class id (barks are shared with the base class).
-var _class_base: Dictionary = {}
 
 ## Subtitle font sizes at text scale 1.0.
 const SPEAKER_FONT_SIZE := 12
@@ -78,7 +82,6 @@ func _ready() -> void:
 	speaker_label.add_theme_font_override("font", Palette.mono())
 	speaker_label.add_theme_font_size_override("font_size", SPEAKER_FONT_SIZE)
 	# H24 S4: the name comes translated (speaker_name); shown as given.
-	speaker_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	box.add_child(speaker_label)
 	text_label = RichTextLabel.new()
 	text_label.bbcode_enabled = true
@@ -87,9 +90,6 @@ func _ready() -> void:
 	text_label.add_theme_font_override("normal_font", Palette.mono())
 	text_label.add_theme_font_size_override("normal_font_size", TEXT_FONT_SIZE)
 	text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# H22 #7: lines are translated once (shown_text) and paged as shown; the label must not
-	# translate a page again (a pseudolocalised page would grow twice).
-	text_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text_label.scroll_active = false
 	text_label.clip_contents = true
 	# ANIM-R5 B2: a page types in over its whole laid-out lines (no reflow while it types).
@@ -105,7 +105,6 @@ func _ready() -> void:
 	feed.visible = false
 	_feed_anchor.add_child(feed)
 	_style(RC.Voice.DISPATCH)
-	_collect_sets()
 	if has_node("/root/Settings"):
 		get_node("/root/Settings").changed.connect(_on_settings_changed)
 	_apply_text_scale()
@@ -114,7 +113,6 @@ func _ready() -> void:
 
 func _collect_sets() -> void:
 	_sets.clear()
-	_class_base.clear()
 	var registry: Node = get_tree().root.get_node_or_null(^"ContentRegistry")
 	if registry == null:
 		return
@@ -122,8 +120,6 @@ func _collect_sets() -> void:
 		var res: Resource = registry.get_content(id)
 		if res is LineSetData:
 			_sets.append(res)
-		elif res is ClassData and (res as ClassData).alternative_of != &"":
-			_class_base[id] = (res as ClassData).alternative_of
 
 
 ## Registers extra line sets (tests).
@@ -294,8 +290,8 @@ func pages_of(text: String, lead: String = "") -> PackedStringArray:
 
 
 ## Wraps `text` into lines at most `limit` px wide (H22 #7): at spaces, and by characters
-## inside a word wider than a line (Japanese / Chinese have no spaces; a pseudolocalised or
-## German word can outgrow a narrow dock). Returns [lines, glue]: glue[k] joins line k to
+## inside a word wider than a line (a long word can outgrow a
+## narrow dock). Returns [lines, glue]: glue[k] joins line k to
 ## line k + 1 (" " at a space, "" inside a word). H24 S8: `lead` is the inline speaker's
 ## name ("SOLACE:"): a word that does not fit after it fills the rest of that first line by
 ## characters, so the first page always carries words (it showed "[SOLACE]:  …" alone).
@@ -338,11 +334,9 @@ func _text_width(s: String, font: Font, fs: int) -> float:
 	return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 
 
-## `text` as the player reads it (H22 #7): translated once here (TextDb content is already
-## translated; tr of a translated line returns it), pseudolocalised when that is on. The
-## label shows it untouched, so paging measures the text on screen.
+## `text` as the player reads it (H22 #7). The label shows it untouched, so paging measures the text on screen.
 func shown_text(text: String) -> String:
-	return tr(text)
+	return String(text)
 
 
 ## The wrapped line count of `page` in the bar and the height those lines take (px): at
@@ -369,7 +363,7 @@ func _dock_text_room() -> float:
 	return maxf(UiTheme.line_px(Palette.mono(), text_label.get_theme_font_size("normal_font_size")), room)
 
 
-## Escapes BBCode in shown words (pseudolocalisation wraps a line in brackets).
+## Escapes BBCode in shown words.
 static func _escape(s: String) -> String:
 	return s.replace("[", "[lb]")
 
@@ -384,9 +378,8 @@ const PAGE_FILL := 0.95
 
 
 ## Shows a subtitle (queued behind any line still on screen). Emits line_spoken at once
-## so voice-over and logs can follow even with subtitles switched off. `translated`: the
-## text is already in the player's language (TextDb content, a voice line through
-## `voice_text`), so it is not translated again (H23 S17: pseudolocalised twice).
+## so voice-over and logs can follow even with subtitles switched off. `translated`: from
+## the time of translations, without effect.
 ## H24 S15: `scope` ties the line to a screen ("route", "event", "raid"...): it ends when
 ## the player leaves that screen (`enter_screen` with another), queued or showing. Lines
 ## with no scope (campaign news: Heat thresholds, raid warnings from a run) play out.
@@ -403,6 +396,28 @@ func say(speaker: int, text: String, seconds: float = 0.0, corporation_id: Strin
 		"seconds": seconds if seconds > 0.0 else maxf(MIN_SECONDS, text.length() * SECONDS_PER_CHAR)})
 	if _timer == null:
 		_next()
+
+
+## True while a run's end goes on into the city: what was earned with it is said once the city has told its news (`say_awards`), never over the Heat line.
+var awards_wait := false
+var _awards: Array[String] = []
+
+
+## Says what was earned: at once, or later when it came `at_the_end` of a run and `awards_wait`.
+func say_award(text: String, at_the_end: bool) -> void:
+	if awards_wait and at_the_end:
+		_awards.append(text)
+	else:
+		say(RC.Voice.NARRATOR, text)
+
+
+## Nothing waits any more: what was kept back is said.
+func say_awards() -> void:
+	awards_wait = false
+	var kept := _awards
+	_awards = []
+	for text in kept:
+		say(RC.Voice.NARRATOR, text)
 
 
 ## ANIM-R6 B12: a line already on the page itself (an event's story on its paper): kept in
@@ -630,7 +645,7 @@ func _next() -> void:
 		Motion.slide_in(bar, Vector2(0.0, -Motion.amplitude(&"subtitle_bar_in")), &"subtitle_bar_in")
 	# Paging waits for the typing: the page's time starts once its words are all shown.
 	var typed := _type_page(shown_name.length() + 1 if inline and pages[0].begins_with(shown_name + ":") else 0)
-	_timer = get_tree().create_timer(float(line["seconds"]) + typed)
+	_timer = get_tree().create_timer(float(line["seconds"]) + typed, false)
 	var t := _timer
 	_timer.timeout.connect(func() -> void:
 		if _timer == t:
@@ -648,8 +663,8 @@ func _fit_page(page: String) -> void:
 	var room := _dock_text_room()
 	var h := _page_height(page)
 	if h > room + 0.5:
-		# Before clipping: this page a size smaller (accents stacked by pseudolocalisation, a
-		# taller fallback font); the next page starts at the text size again. ANIM-R5 B2: never
+		# Before clipping: this page a size smaller (a taller fallback
+		# font); the next page starts at the text size again. ANIM-R5 B2: never
 		# under the readable floor (MIN_FONT_SIZE at the text size); past it the page clips.
 		var fs := text_label.get_theme_font_size("normal_font_size")
 		text_label.add_theme_font_size_override("normal_font_size", maxi(min_font_size(), floori(fs * room / h)))
@@ -707,10 +722,10 @@ func speaker_name(speaker: int, corporation_id: StringName = &"") -> String:
 		var registry: Node = get_tree().root.get_node_or_null(^"ContentRegistry") if is_inside_tree() else null
 		var corp := registry.get_content(corporation_id) as CorporationData if registry != null else null
 		if corp != null:
-			# H23 S15: the translated name (TextDb), its first word.
-			return TextDb.t(corp, "display_name").split(" ")[0].to_upper()
+			# The name's first word.
+			return ContentText.t(corp, "display_name").split(" ")[0].to_upper()
 	var own := String(SPEAKER_NAMES.get(speaker, ""))
-	return tr(own) if own != "" else ""
+	return String(own) if own != "" else ""
 
 
 ## The speaker of the line on screen (the feed's look follows it when the dock moves).
@@ -885,21 +900,19 @@ func speak(key: String, speaker: int = -1, corporation_id: StringName = &"", cla
 		for set in _sets:
 			if set.lines.has(l):
 				voice = set.speaker
-	# H23 S15: the line in the player's language (TextDb key of its set), said as translated.
 	var text := voice_text(l)
 	say(voice, text, 0.0, corporation_id, true, scope, class_id)
 	return text
 
 
-## Voice line `l` in the player's language (H23 S15): its set's TextDb key translated, else
-## its own text.
+## The words of voice line `l`.
 func voice_text(l: VoiceLineData) -> String:
 	if l == null:
 		return ""
 	for set in _sets:
 		var i := set.lines.find(l)
 		if i >= 0:
-			return TextDb.voice(set, i)
+			return ContentText.voice(set, i)
 	return l.text
 
 
@@ -921,7 +934,7 @@ func threshold_line(corporation_id: StringName, heat: int, salt: int = 0) -> Str
 
 func bark(class_id: StringName, trigger: String, salt: int = 0, scope: String = "") -> String:
 	# Class alternatives speak with their base class's barks; ART-9 4B: with their own face.
-	var l := line("bark:%s" % trigger, RC.Voice.STREET_MERC, &"", _class_base.get(class_id, class_id), salt)
+	var l := line("bark:%s" % trigger, RC.Voice.STREET_MERC, &"", class_id, salt)
 	if l == null:
 		return ""
 	var text := voice_text(l)

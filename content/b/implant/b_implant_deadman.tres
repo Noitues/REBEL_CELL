@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD MAN'S SWITCH"
+rarity = "common"
+price_credits = 24
+text = "Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN)."
+plus = "start with THORNS 1 (FIRE bonus)"
+spike = true
+build = "FIRE"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "phase_is",
+"id": "end"
+},
+"on": "lose_seg",
+"once": "end_turn",
+"op": "trigger",
+"then": [{
+"op": "fire",
+"sel": "self",
+"spike": true,
+"times": 1
+}]
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 9
+carrier = "ONE_OPERATIVE"
+price_base = 9
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": ["IF_COUNT", "IF_SCOPE"],
+"scaler": null,
+"trigger": "ON_LOSE",
+"verb": "REPEAT"
+}
+id = &"b_implant_deadman"
+proto_id = "DEADMAN"

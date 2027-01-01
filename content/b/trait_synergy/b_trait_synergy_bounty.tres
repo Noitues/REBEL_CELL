@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "SILENT"
+trait_id = "SCAVENGER"
+text = "Kills with its SILENT weapon pay 3 credits instead of 1."
+short_text = "SILENT kills pay 3c"
+ops = {
+"base": [{
+"field": "kill_pay",
+"mode": "set",
+"n": 3,
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_bounty"
+proto_id = "BOUNTY"

@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TIME LOCK"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("FIXER", "SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "DELAYED: put a charge on one of your segments. In 2 END TURNs (this turn's counts as the first) it gets +5 integrity and loses its [VIRUS|virus]. Lost if the corp takes the segment first."
+text_up1 = "DELAYED: put a charge on one of your segments. In 2 END TURNs (this turn's counts as the first) it gets +7 integrity and loses its [VIRUS|virus]. Lost if the corp takes the segment first."
+text_up2 = "DELAYED: put a charge on one of your segments. In 2 END TURNs (this turn's counts as the first) it gets +7 integrity and loses its [VIRUS|virus]. Lost if the corp takes the segment first. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = "TIME LOCK"
+ops = {
+"base": [{
+"delay": {
+"lv": "lockDelay"
+},
+"hp": {
+"add": 0,
+"lv": "lockHp"
+},
+"kind": "lock",
+"op": "charge",
+"sel": "target"
+}],
+"up1": [{
+"delay": {
+"lv": "lockDelay"
+},
+"hp": {
+"add": 2,
+"lv": "lockHp"
+},
+"kind": "lock",
+"op": "charge",
+"sel": "target"
+}],
+"up2": [{
+"delay": {
+"lv": "lockDelay"
+},
+"hp": {
+"add": 2,
+"lv": "lockHp"
+},
+"kind": "lock",
+"op": "charge",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "plate"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_timelock"
+proto_id = "TIMELOCK"

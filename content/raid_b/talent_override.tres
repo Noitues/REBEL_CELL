@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaidBTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_talent_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "OVERRIDE"
+title = "OVERRIDE"
+cls = "HACKER"
+signature = false
+at_post = false
+kind = "DARK"
+text = "BLACKOUT may be laid right where a unit stands. It counts for nothing in the DMZ."

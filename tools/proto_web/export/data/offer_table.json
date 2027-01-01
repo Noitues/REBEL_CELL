@@ -1,0 +1,422 @@
+{
+ "note": "K6: one table, fight type x netrun tier (1, 2, 3, HQ) -> percent for common, uncommon, rare, epic, unique. Starting numbers = what the old per-card rarity weights handed out (measured), rounded; EPIC 0 until ruled, UNIQUE only at the tier 3 final rack (the old unique roll, as a per-card chance).",
+ "lever": "rarity5Rule",
+ "lever_default": 1,
+ "rarities": [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "unique"
+ ],
+ "columns": [
+  "type",
+  "tier",
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "unique"
+ ],
+ "fight_types": {
+  "normal": "a normal street fight or a Corp HQ room fight (not rich: no REWIRE / POWER cards)",
+  "patrol": "a normal fight in a patrolled district (rich)",
+  "elite": "an elite node (street or Corp HQ room; rich)",
+  "rack_mid": "a server rack that is not the street's last layer (rich)",
+  "rack_final": "the street's final server rack, the boss (rich; tier 3 carries the UNIQUE column)",
+  "supply": "a site supply reward (not rich)"
+ },
+ "tiers": {
+  "1": "netrun tier 1",
+  "2": "netrun tier 2",
+  "3": "netrun tier 3",
+  "HQ": "the Corp HQ rooms (a type without an HQ row uses its normal row of that tier)"
+ },
+ "rows": [
+  {
+   "type": "normal",
+   "tier": 1,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  },
+  {
+   "type": "normal",
+   "tier": 2,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  },
+  {
+   "type": "normal",
+   "tier": 3,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  },
+  {
+   "type": "normal",
+   "tier": "HQ",
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  },
+  {
+   "type": "patrol",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "patrol",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "patrol",
+   "tier": 3,
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 37.6,
+    "uncommon": 46.5,
+    "rare": 15.9,
+    "unique": 0
+   }
+  },
+  {
+   "type": "elite",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "elite",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "elite",
+   "tier": 3,
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 37.6,
+    "uncommon": 46.5,
+    "rare": 15.9,
+    "unique": 0
+   }
+  },
+  {
+   "type": "elite",
+   "tier": "HQ",
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 37.6,
+    "uncommon": 46.5,
+    "rare": 15.9,
+    "unique": 0
+   }
+  },
+  {
+   "type": "rack_mid",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "rack_mid",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "rack_mid",
+   "tier": 3,
+   "common": 38,
+   "uncommon": 46,
+   "rare": 16,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 37.6,
+    "uncommon": 46.5,
+    "rare": 15.9,
+    "unique": 0
+   }
+  },
+  {
+   "type": "rack_final",
+   "tier": 1,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "rack_final",
+   "tier": 2,
+   "common": 48,
+   "uncommon": 43,
+   "rare": 9,
+   "epic": 0,
+   "unique": 0,
+   "rich": true,
+   "measured_old": {
+    "common": 48.4,
+    "uncommon": 43,
+    "rare": 8.6,
+    "unique": 0
+   }
+  },
+  {
+   "type": "rack_final",
+   "tier": 3,
+   "common": 32,
+   "uncommon": 40,
+   "rare": 13,
+   "epic": 0,
+   "unique": 15,
+   "rich": true,
+   "measured_old": {
+    "common": 37.6,
+    "uncommon": 46.5,
+    "rare": 15.9,
+    "unique": "old: a separate roll, 33 / 66 / 100 percent by the tier 3 site, one 3-card pick"
+   }
+  },
+  {
+   "type": "supply",
+   "tier": 1,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  },
+  {
+   "type": "supply",
+   "tier": 2,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  },
+  {
+   "type": "supply",
+   "tier": 3,
+   "common": 70,
+   "uncommon": 27,
+   "rare": 3,
+   "epic": 0,
+   "unique": 0,
+   "rich": false,
+   "measured_old": {
+    "common": 69.9,
+    "uncommon": 27.3,
+    "rare": 2.8,
+    "unique": 0
+   }
+  }
+ ],
+ "roll": {
+  "stream": "the campaign stream (rnd(C))",
+  "per_card": "draw 1: x = rnd; rarity = the first of common, uncommon, rare, epic, unique whose running percent passes x * 100; draw 2: a uniform pick among the cards of that rarity in the slot's pool, sorted by id (floor(rnd * n))",
+  "slots": "the first 2 (rewardClass) from the class pool, then neutral, then class, then neutral again (never an empty offer); then one shuffle of the offer (2 draws for 3 cards)",
+  "fallback": "an empty rarity pool for that slot falls to the next LOWER rarity (same x), then upward; UNIQUE only from the runner's class uniques, only in a rich offer, only while the campaign has found fewer than uniquePerCampaign",
+  "unique": "UNIQUE keeps its rules: one copy a campaign (uniquePerCampaign), costs apply when it is taken (junk, max health, ...); the old separate tier 3 unique roll is off while rarity5Rule is 1",
+  "not_on_the_table": [
+   "weapons",
+   "implants",
+   "doctrines",
+   "shop and safehouse buy offers (they keep the old draw and the flat price per rarity)"
+  ]
+ },
+ "epic_proposal": {
+  "lever": "epicRetag",
+  "lever_default": 0,
+  "note": "existing RARE cards that would carry EPIC; with epicRetag 1 they leave the RARE pool for the EPIC pool of the table (whose EPIC column is 0 until ruled, so no offer changes yet)",
+  "cards": [
+   {
+    "id": "CONVERGENCE",
+    "name": "CONVERGENCE",
+    "reason": "POWER that scales with every other POWER: the engine's payoff"
+   },
+   {
+    "id": "DEATHWARRANT",
+    "name": "DEATH WARRANT",
+    "reason": "takes a marked exposed segment at any integrity: the MARK execute"
+   },
+   {
+    "id": "DISCHARGE",
+    "name": "DISCHARGE",
+    "reason": "all energy into 7 damage per point: the ENERGY finisher"
+   },
+   {
+    "id": "FIRESTORM",
+    "name": "FIRESTORM",
+    "reason": "damages the whole corp wheel and doubles on virus / marks: the SPLASH finisher"
+   },
+   {
+    "id": "FUSION",
+    "name": "FUSION CORE",
+    "reason": "POWER, +1 energy every turn, one copy: reshapes a whole fight"
+   },
+   {
+    "id": "IRONCURTAIN",
+    "name": "IRON CURTAIN",
+    "reason": "guard on every wedge you own: the BLOCK finisher"
+   },
+   {
+    "id": "KILLLIST",
+    "name": "KILL LIST",
+    "reason": "takes every marked segment: the MARK build's finisher"
+   },
+   {
+    "id": "PANDEMIC",
+    "name": "PANDEMIC",
+    "reason": "doubles and spreads all virus: the VIRUS finisher"
+   },
+   {
+    "id": "SUPPRESSION",
+    "name": "SUPPRESSION",
+    "reason": "every turret and node fires 10 times: the FIRE build's win condition"
+   }
+  ]
+ }
+}

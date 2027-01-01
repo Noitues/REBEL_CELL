@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "NULL FIELD [counters: POWER]"
+layout = "ICE:3,NODE:3,TURRET:2,RELAY:1,SPAWNER:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"ICE": 3,
+"NODE": 3,
+"RELAY": 1,
+"SPAWNER": 1,
+"TURRET": 2
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("POWER")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "POWER"
+how = ""
+how_to_beat = [{
+"answers": ["SCRAMBLE", "OVERLOAD", "BLACKOUT"],
+"build": "POWER",
+"weak": "Weak opening turns; a NULL FIELD turns powers off."
+}]
+wst = PackedStringArray()
+rule = "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their payloads stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them)."
+cnt = {
+"k": "null",
+"type": "ICE"
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_null"
+proto_id = "null"

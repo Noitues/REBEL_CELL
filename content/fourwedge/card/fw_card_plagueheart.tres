@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "PLAGUE HEART"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "TICKS ARE HITS",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "VIRUS"
+id = &"fw_card_plagueheart"
+is_status = false
+kind = "KIND_POWER"
+only_on = ""
+plays_as = "power"
+proto_id = "PLAGUEHEART"
+rarity = "Q"
+readings = PackedStringArray()
+rule_text = "A virus tick on a corp wedge counts as a hit of yours: MARK adds its bonus (and is used up), SIDE EFFECT adds its damage; EXPOSED already counts. COST: A dead card GLITCH (costs 1, does nothing) joins your deck."
+tags = PackedStringArray()
+target = "TG_NO_TARGET"

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "SAPPER"
+plan = "Infect everything and let the ticks (and a payoff) kill it."
+weak = "Slow; QUARANTINE clears the virus."
+counter = "quar"
+capstone = "PANDEMIC"
+answers = PackedStringArray("OVERLOAD", "SCRAMBLE", "COUNTERMEASURE")
+cards = PackedStringArray("VIRUS", "WORM", "INCUBATE", "PAYLOAD", "ROOTKIT", "OUTBREAK", "NECROSIS", "PANDEMIC", "SPORE", "TOXIN", "CONTAGION", "DISSOLVE", "ACIDRAIN", "ROT", "CASCADE")
+imps = PackedStringArray("PLAGUE", "VIRALLOAD", "BACKDOOR", "PYRE", "ETCHING", "ACIDTIP")
+payoff = PackedStringArray("TOXIN", "CONTAGION", "PAYLOAD", "NECROSIS")
+scaling = PackedStringArray("OUTBREAK", "ROOTKIT")
+setup = PackedStringArray("SPORE", "VIRUS", "WORM", "INCUBATE")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("SPORE", "TOXIN", "CONTAGION", "DISSOLVE", "ACIDRAIN")
+implant_up_text = "every corp segment starts with 1 virus"
+implant_up_ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}]
+}]
+}
+id = &"b_build_virus"
+proto_id = "VIRUS"

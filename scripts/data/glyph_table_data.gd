@@ -86,14 +86,6 @@ func glyph_for(key: StringName) -> StringName:
 	return StringName(ids.get(key, &""))
 
 
-## The atlas name for slice `slice`: its own (`slice_<id>`) when it has one, else its type's.
-func glyph_for_slice(slice: SliceData) -> StringName:
-	if slice == null:
-		return &""
-	var own := glyph_for(StringName("slice_" + String(slice.id)))
-	return own if own != &"" else glyph_for(key_for_slice_type(slice.slice_type))
-
-
 ## True when `key` is mapped to the stand-in (no art yet).
 func is_pending(key: StringName) -> bool:
 	return glyph_for(key) == PENDING

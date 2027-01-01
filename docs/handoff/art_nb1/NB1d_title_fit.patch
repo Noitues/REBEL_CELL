@@ -1,0 +1,22 @@
+diff --git a/scripts/ui/kit/closed_notebook.gd b/scripts/ui/kit/closed_notebook.gd
+index 029b8e112..82ea5d9e6 100644
+--- a/scripts/ui/kit/closed_notebook.gd
++++ b/scripts/ui/kit/closed_notebook.gd
+@@ -143,13 +143,13 @@ func _draw() -> void:
+ 	draw_style_box(gl, label)
+ 	var px: int = roundi(UiTheme.font_px(look.closed_word_step) * word_scale * (1.8 if big else 1.0))
+ 	var w: float = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+-	if big:  # a big book letters its word across the label (capped by the label's height)
+-		px = mini(floori(px * lw * 0.86 / maxf(1.0, w)), floori(label.size.y * 0.3))
+-		w = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
++	# NB1d: every book letters its word across the label (the lettered word about 75-85 % of its width, capped by the label's height)
++	px = mini(floori(px * lw * 0.95 / maxf(1.0, w)), floori(label.size.y * (0.3 if big else 0.42)))
++	w = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+ 	if w > lw * 0.9:
+ 		px = maxi(1, floori(px * lw * 0.9 / w))
+ 		w = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+-	var title_y: float = label.position.y + label.size.y * (0.4 if big else 0.5) + px * 0.36
++	var title_y: float = label.position.y + label.size.y * (0.4 if big else 0.42) + px * 0.36
+ 	var base := Vector2(label.position.x + (label.size.x - w) * 0.5, title_y)
+ 	NotebookPieces.draw_graffiti(self, base + Vector2(2.0, 3.0), title, px, look.cover_glow, 0)  # the cyan under-layer: the word fades pink to cyan
+ 	NotebookPieces.draw_graffiti(self, base, title, px, Palette.CELL_PINK)

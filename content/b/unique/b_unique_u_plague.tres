@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PLAGUE HEART"
+build = "VIRUS"
+class_id = "SAPPER"
+cost_kind = "junk"
+cost_n = 1
+cost_status = ""
+cost_card = "GLITCH"
+cost_text = "adds 1 GLITCH junk payload to your deck when you take it"
+effect_text = "your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%."
+ops = {
+"power": [{
+"add": {
+"count": "status_stacks",
+"mul": {
+"lv": "uPlagueFocus"
+},
+"sel": "runner",
+"st": "FOCUS"
+},
+"op": "damage_mod",
+"src": "virus",
+"stage": "hitmods_pre"
+}, {
+"if": {
+"c": "seg_has_status",
+"st": "EXPOSED"
+},
+"op": "damage_mod",
+"pct": {
+"lv": "stExposedPct"
+},
+"round": "up",
+"src": "virus",
+"stage": "hitmods_pre"
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "PER_STACK",
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_plague"
+proto_id = "U_PLAGUE"

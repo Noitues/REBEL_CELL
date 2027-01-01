@@ -1,0 +1,12 @@
+/* v48 response curves for the route table cell (target alone, route [B2, HQ], one OK operative at HQ): node tools/proto_web/balance/reach.js  (env LEV='{"routeLeakCarry":20}' AMLEV=... SEEDS=6 HEATS=25,50,75,100 TWO=0 CFG=alone HQOP=1; SEEDS=6 = 30 raids per Heat) */
+const X=require("./load.js");X.FCS.bot=1;const AM=X.AM;
+if(process.env.LEV)Object.assign(X.CL,JSON.parse(process.env.LEV));if(process.env.AMLEV)Object.assign(AM.LVDEF,JSON.parse(process.env.AMLEV));
+const LINES=["BOMBARD","SNIPE","SHRED","REDIRECT","SUPPORT"];const S=+process.env.SEEDS||3;const HEATS=(process.env.HEATS||"25,50,75,100").split(",").map(Number);const TWO=+(process.env.TWO||0),CFG=process.env.CFG||"alone",HQOP=+(process.env.HQOP==null?1:process.env.HQOP);
+const sup={alone:0,"+1":1,"+2":2}[CFG];
+function spec(line,heat,k){const sp=AM.rrefSpec(line,"ok",heat);const s={kind:"raid",seed:800+37*k,heat,doctrine:"STANDARD",site:{target:"B2",claimNeighbors:["A2","B3"],defender:1,supporters:sup},territory:TWO?["B2","A2","B3","C1"]:["B2","A2","B3"],...JSON.parse(JSON.stringify(sp))};const want=1+sup+(HQOP?1:0);while(s.crew.length<want)s.crew.push(JSON.parse(JSON.stringify(s.crew[1])));s.crew=s.crew.slice(0,want);return s}
+const out=[];
+for(const heat of HEATS){let n=0,s1=0,later=0,reach=0,hq=0,fell=0,err=0,mism=0,nHqStop=0,stops=0;
+  for(const line of LINES)for(let k=0;k<S;k++){try{const C=X.DEV.scenarioBuild(spec(line,heat,k));if(!X.doMove0(C,"deploy:0")){err++;continue}let g=0;X.CMA_BOT.raid(C);if(C.screen==="raid"&&C.rs&&C.rs.result)X.doMove0(C,"continue");while(C.screen==="brief"&&g++<8){X.doMove0(C,"deploy:0");X.CMA_BOT.raid(C);if(C.screen==="raid"&&C.rs&&C.rs.result)X.doMove0(C,"continue")}
+    const rec=C.raids[C.raids.length-1];n++;mism+=C.mism||0;const lost0=rec.stops?!!rec.stops[0].lost:!!(rec.site&&rec.site.lost);if(!lost0)s1++;const hs=rec.stops&&rec.stops.find(s=>s.kind==="hq");if(hs){nHqStop++;if(hs.leaked>0){reach++;hq+=rec.hqDmg||0}}else if(lost0)later++;fell+=(rec.fell||[]).length;stops+=rec.stops?rec.stops.length:1}catch(e){err++;console.error(String(e.stack).split("\n").slice(0,3).join(" / "))}}
+  out.push(`Heat ${heat}: n ${n} held@1 ${Math.round(100*s1/n)}% laterstop ${Math.round(100*later/n)}% hqStop ${Math.round(100*nHqStop/n)}% reachedHQ ${Math.round(100*reach/n)}% hq/raid ${(hq/n).toFixed(2)} hqWhenReached ${reach?(hq/reach).toFixed(1):"-"} fell/raid ${(fell/n).toFixed(2)} stops/raid ${(stops/n).toFixed(2)} err ${err} mism ${mism}`)}
+console.log((process.env.LEV||"{}")+" cfg "+CFG+" two "+TWO+" hqop "+HQOP+"\n"+out.join("\n"));

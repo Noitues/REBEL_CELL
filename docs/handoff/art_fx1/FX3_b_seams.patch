@@ -1,0 +1,25 @@
+FX3-B seams (ART-FX3, batch B). Applied in a throwaway state for captures. The diff below wires card_play and send_it on
+BFightView. Every other event is one call, `<Family>.play(event, ctx, host)` (null = motion off: show the end state):
+  pen_draw_on  FxFamPenDrawOn: route / threat_route (ctx.path, ink = owner), ring / outline / frame_select (ctx.poly),
+               x_mark (at, r), strike (from, at), chain_link (from, at), reach_hatch (at, r), legal_cells (polys),
+               ink_over_pencil (path). The view draws the held mark itself from `frame(plan, plan.end, ctx)`.
+  code_bits    FxFamCodeBits: card_play (FxFightCtx.of_card with at = to, poly = wedge_poly; ink = the sticker's own
+               colour), gain_ram (at, to = hub), take_us, reward_bits, room_bits, credits_flight (at, to, size).
+  number_pop   FxFamNumberPop: damage / hp_dip / raid_hit / counter / credits_count / charge_tick / hud_tag / heat_rail
+               (at, from_text, to_text, delta, ink; the view hides its own label under it while it plays).
+  press_in     FxFamPressIn: send_it, deploy, verb, chip, continue, menu_chip (press = the Control, at, size, shake).
+Missing resolver hooks: none new. FxFightCtx.of_card should set at = to (SLAP_SHARE goes) and add poly; BFightPlay
+needs the hp before / after of a hit beat for number_pop (b["amt"] and `now`).
+
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index d1f4c0c38..f2d6a2bc3 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -715,6 +715,7 @@ func _commit_pressed() -> void:
+ 		_end_replay()
+ 		return
+ 	_committing = true
++	FxFamPressIn.play(&"send_it", {"seed": 1, "press": _commit, "at": _commit.position + _commit.size * 0.5, "size": _commit.size, "shake": self}, self)
+ 	intent.emit(TakeoverSession.MOVE_END)
+ 
+ 

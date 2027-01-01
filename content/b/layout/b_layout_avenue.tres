@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Straight avenue"
+width = 9
+height = 5
+hq_cell = PackedInt32Array(8, 2)
+paths = [{
+"cells": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2]]
+}]
+sites = [[3, 2], [6, 2]]
+no_build = []
+spur = []
+note = "one path, one straight street: the plain case"
+validator_errors = PackedStringArray()
+id = &"b_layout_avenue"
+proto_id = "avenue"

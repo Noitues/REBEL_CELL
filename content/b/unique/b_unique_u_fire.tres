@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CROSSFIRE NEXUS"
+build = "FIRE"
+class_id = "GUNNER"
+cost_kind = "counter"
+cost_n = 1
+cost_status = ""
+cost_card = ""
+cost_text = "the corp retakes 1 more segment a turn in every fight"
+effect_text = ""
+ops = {
+"power": [{
+"n": {
+"lv": "uFireRange"
+},
+"op": "rule_mod",
+"rule": "reach_add",
+"types": ["NODE", "TURRET"]
+}, {
+"n": 2,
+"op": "rule_mod",
+"rule": "pointer_fire_times"
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): every NODE and TURRET you own hits out to 2 segments away (not just the neighbors), and every one of your segments a pointer lands on fires twice. Partners: CROSSFIRE, HARDPOINT, KILLZONE. COST: the corp retakes 1 more segment a turn in every fight."
+text_up1 = "UNIQUE POWER (lasts the fight): every NODE and TURRET you own hits out to 2 segments away (not just the neighbors), and every one of your segments a pointer lands on fires twice. Partners: CROSSFIRE, HARDPOINT, KILLZONE. Costs 1. COST: the corp retakes 1 more segment a turn in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_fire"
+proto_id = "U_FIRE"

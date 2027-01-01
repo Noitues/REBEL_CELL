@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "BOOMERANG"
+title = "BOOMERANG"
+needs = "FALSE ORDERS + ready JAM, FOAM or BLACKOUT behind them"
+text = "The trap catches them on the run[, {x} as long,] and stays ready, once a raid."
+hint = "Lay the other trap first, where they have already walked: FALSE ORDERS run them back into it. Not CAR FIRE."
+by = Array[String](["ORDERS"])
+with = Array[String](["JAM", "FOAM", "DARK", "ORDERS"])
+family = "TALK"
+state = "RUN"
+effect = "AGAIN"
+n = PackedInt32Array()
+r = PackedInt32Array()
+x = PackedInt32Array(1, 2, 4, 4)
+b = PackedInt32Array()

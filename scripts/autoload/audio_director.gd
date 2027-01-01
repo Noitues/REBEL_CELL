@@ -32,6 +32,7 @@ var played: Array[String] = []
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # the music goes on under a panel; the game's own sounds wait with their timers
 	_build_sfx()
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = "Master"
@@ -72,7 +73,7 @@ func play_spin(ticks: int) -> void:
 		return
 	var delay := 0.0
 	for i in n:
-		get_tree().create_timer(delay).timeout.connect(play_sfx.bind("tick"))
+		get_tree().create_timer(delay, false).timeout.connect(play_sfx.bind("tick"))
 		delay += 0.04 + 0.03 * i
 
 
@@ -328,6 +329,9 @@ func _apply_volumes() -> void:
 	var s := get_node_or_null("/root/Settings")
 	var sfx: float = s.sfx_volume if s != null else 0.8
 	_music_player.volume_db = _music_db()
+	# M1AUDIO: the AUDIO tab's master slider scales everything heard (the Master bus)
+	var master: float = s.master_volume if s != null else 1.0
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Master"), linear_to_db(maxf(0.0001, master)))
 	for p in _players:
 		p.volume_db = linear_to_db(maxf(0.0001, sfx))
 	_update_layer()

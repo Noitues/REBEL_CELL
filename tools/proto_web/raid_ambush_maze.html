@@ -1,0 +1,546 @@
+<title>Rebel Cell Roadblock Maze</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district street map on the left (streets, roadblocks, every corp unit's live route), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.dname{font-family:var(--display);color:var(--gold);font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,760px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:760px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool{width:150px;min-height:58px;text-align:left;justify-content:flex-start;display:flex;flex-direction:column;gap:1px;padding:5px 7px}.tool .nm{font-family:var(--display);font-size:13px}.tool .tx{font-size:10px;color:var(--dim)}
+.tool.sel,.crew.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.tool.kit{border-style:dashed}
+.crew{width:150px;text-align:left;display:flex;flex-direction:column;gap:1px;padding:5px 7px}.crew .nm{font-family:var(--display);font-size:13px;color:var(--us)}.crew .tx{font-size:10px;color:var(--dim)}
+.crew.off .nm{color:var(--dim)}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:13px;line-height:1.4;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:80ch}
+.howto{margin:0 0 8px;padding-left:20px;font-size:12px;line-height:1.5;max-width:130ch}.howto b{color:var(--gold);font-family:var(--display)}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}.banner.damaged{background:#3a3017;color:var(--warn)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:60px}.grid2 input[type=text]{width:100%}
+.grid2 label.wide{grid-column:1/-1}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display);color:var(--fg)}
+.waves{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+.wv{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.wv .lab{font-family:var(--display);min-width:150px}.wv.past{opacity:.45}.wv.cur .lab{color:var(--gold)}
+.chip{border:1px solid #5a2a34;border-radius:3px;padding:1px 5px;font-size:11px}.chip.dead{opacity:.35;text-decoration:line-through}.chip.thru{background:#3a1720;border-color:var(--bad)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}.kit input[type=number]{width:44px;padding:2px 4px}
+.dn{margin:6px 0 0;padding-left:18px}.dn li{margin:3px 0}
+</style>
+
+<div class="top"><h1>Roadblock Maze</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Heat <select id="heat"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>District <select id="dist"></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button>
+  <span class="dname" id="dname"></span></div>
+<ol class="howto">
+  <li>A corp raid drives into your district in <b>waves</b> (<b>Heat</b> adds units). Every unit takes its <b>own cheapest way</b> to the Safehouse; its colored line on the map is that way, live.</li>
+  <li><b>Your one move: click a street to drop a ROADBLOCK.</b> Every line re-routes at once. A block that would seal the Safehouse off is refused.</li>
+  <li>Your crew sit in <b>gun nests</b> (teal glow = kill zone, number = damage per tick). Bend the routes through the glow and make them long. Click a crew token, then a nest: free at setup; later you have <span id="relTx"></span> relocation.</li>
+  <li><span style="color:#ff5d6c">Troopers</span> take the shortest road, <span style="color:#ffb547">Bikes</span> love avenues, <span style="color:#8fd3ff">Drones</span> fly over blocks, <span style="color:#c792ea">Heavies</span> ram a block when that is quicker (RAM) and never fit in an alley, <span style="color:#ff7ad9">Enforcers</span> <b>suppress</b> a nest whose block they touch: that crew skips its shot (red line, ahead of time).</li>
+  <li>Press <b>Space</b>: the raid moves <span id="tkTx"></span> ticks, the nests fire after each one, and the box on the right says exactly what will happen. Each unit that gets through costs integrity; end <b>clean</b> (lose <span id="clTx"></span> or less), <b>damaged</b>, or <b>overrun</b> (0).</li>
+</ol>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 720 444" role="img" aria-label="District street map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Wave <b id="wav"></b></span><span>Turn <b id="turn"></b></span><span>Safehouse <b id="tgt"></b></span><span>Heat <b id="heatS"></b></span><span>Relocations <b id="rel"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="row" id="tools"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="crew"></div>
+    <div class="row"><button class="end" id="endBtn">START WAVE (Space)</button><button id="undo">Undo (Z)</button></div>
+    <div class="waves" id="waves"></div>
+    <details open class="kit"><summary>Crew: who is fielded (the campaign's operatives; toggling restarts)</summary><div class="row" id="pick" style="margin-top:6px"></div><p class="note" id="pickNote"></p></details>
+    <details open class="kit"><summary>From your netrun (segments you held in Takeover; counts; changing restarts)</summary><div id="assets"></div></details>
+    <details class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>Rules in full / keys</summary><p class="note" id="rules">
+    <b>Turn:</b> place blocks, toggle a RELAY, relocate a crew member, then END TURN. The raid plays <span id="tkTx2"></span> ticks. Each tick: (1) the next queued unit of the wave rolls in at its entry; (2) every unit moves its speed along its own route (routes are recomputed every tick); a Heavy facing a block on its route rams it instead (block hp − RAMDMG); (3) every Enforcer touching a manned nest's block suppresses it (the strongest one if several); (4) every crew member not suppressed acts: a gun shoots a unit on a node its nest covers (a kill if it can, biggest breach first, else the unit closest to the Safehouse); the unit the Hacker hits is jammed; the Fixer repairs the most damaged roadblock in reach instead of shooting, if there is one.<br>
+    <b>Routes:</b> each unit takes the cheapest way. Every street costs 1. Bikes count a side street or alley as BIKEST (avenues 1). Heavies cannot enter an alley (the thin lanes). Smoke adds SMOKED. A block cannot be crossed, except by Drones (they fly) and Heavies (cost 1 + the ticks it takes to smash it). Ties go to the lower node number, so every route is fixed and shown.<br>
+    <b>Never sealed:</b> a block that would cut any entry or any Trooper, Bike or Enforcer from the Safehouse is refused.<br>
+    <b>Nests:</b> a rooftop (square) covers the 12 road nodes around it; an alley nest (diamond) covers its 4 corners and adds +ALLEYB damage. Heavies have armor 1 (every hit −1, but not from the Sapper). An Enforcer suppresses a nest when it stands on one of the 4 corners of that nest's block.<br>
+    <b>Waves:</b> you see the wave that is coming before you start it (each NODE you hold shows one more). Between waves you get +WAVEB blocks (the Fixer adds +FIXB) and can pick a block back up (click it; a damaged one is lost). A unit reaching the Safehouse hits it for its breach and is gone.<br>
+    <b>Result:</b> clean if the Safehouse lost CLEANL or less, damaged if it still stands, overrun at 0. The campaign carries the grade and the damage forward.<br>
+    <b>Forecast:</b> dashed outlines = where each unit ends this turn (number = hp after), ✕ = killed this turn; red dashed lines = a suppression this turn (t1-t4 = which tick); the small number under a unit is the tick it arrives (→) or dies (✕) if you do nothing more this wave. Hover a street or a nest to preview the move.<br>
+    Keys: 1 block · 2 spikes · 3 smoke · 4 move a RELAY (setup) · T open/close RELAY 1 (click a RELAY on the map for the others) · Tab cycle crew · Esc clear · Space END TURN · Z undo · R restart.</p></details>
+    <details open><summary>Units, crew, map</summary><div class="legend" id="legend"></div></details>
+    <details><summary>What changed (v2, 11-07)</summary><ul class="note dn">
+      <li><b>Districts.</b> A seeded generator builds a 9 × 7 street grid per district: 1-2 named avenues, about a third of the streets built over, 2-3 dead ends, a few alleys (thin lanes, no Heavies), 2-3 entries, named blocks, 9 nest sites and 3 turret sites. 12 named districts in the picker; any number works through the API.</li>
+      <li><b>Safehouse.</b> Integrity 10 (was 3); breach Trooper 2, Bike 2, Drone 1, Heavy 3, Enforcer 2. A leak hurts but is not the fight. The result is graded clean / damaged / overrun for the campaign.</li>
+      <li><b>Corp pressure on the crew.</b> New unit, the <b>Enforcer</b>: on a corner of a manned nest's block it suppresses that nest for the tick (no shot). It is drawn as a red line in the forecast before it happens. The Hacker's jam also stops its suppression.</li>
+      <li><b>Crew = the campaign's operatives.</b> GUNNER (two shots), SAPPER (ignores armor, +2 vs Heavy), HACKER (a 1-damage shot that jams the unit hit), FIXER (+1 roadblock per wave, repairs a damaged block in reach instead of shooting). Empty slots hire a Marksman (one 1-damage shot): every operative beats him in the bot check. The picker chooses who is fielded (3 slots).</li>
+      <li><b>Netrun assets keyed to Takeover segments, with counts.</b> TURRET n nests, RELAY n barriers, NODE n waves of intel, SPAWNER n units fewer, CACHE +2 blocks each, FIREWALL +2 hp on every roadblock each, CORE ignored (HQ only).</li>
+      <li><b>Unit hp</b> retuned for the bigger map: Trooper 8, Bike 5, Drone 3, Heavy 15, Enforcer 7. The fights: Easy 2 waves of 6 and 8, Medium 5 / 6 / 7, Hard 6 / 7 / 9.</li>
+      <li><b>Heat 0-5</b> adds units to every wave (more on later waves) and unlocks Enforcers (heat 2+) and Heavies (heat 3+) in the extra units.</li>
+      <li><b>Readability.</b> Route lines are thicker with a dark casing, in each unit type's color. Units on one node stack in a 2 × 2 grid with their hp inside the token (+n when more than 4).</li>
+      <li><b>API.</b> <code>AMZ.newFight(seed,{fight,district,crew,assets,heat,kit,onEnd})</code> starts a fight on the page; <code>AMZ.result()</code> gives {outcome, grade, integrity, max, damage, smashed, turns, district}.</li>
+    </ul></details>
+    <details><summary>Design notes</summary><ul class="note dn">
+      <li><b>What it mashes up.</b> Ambush Route (a corp column you bleed and steer to its target, kill zones vs open roads, visible routes) with maze tower defense (you shape the path, you never block it fully).</li>
+      <li><b>Why it is clean.</b> One verb (drop a block on a street). Forecast is the routes themselves, drawn on the map, plus one box. The only other choices are where three crew sit and when to spend a relocation.</li>
+      <li><b>The twist.</b> No unit reads the maze the same way. Troopers walk the shortest road, Bikes read side streets as twice as long, Drones ignore blocks, the Heavy weighs "detour" against "ticks to smash" and cannot use alleys, and the Enforcer goes for the shortest road but silences the nest it passes. So a block is never just "longer path".</li>
+      <li><b>The Enforcer.</b> It is a ground unit, so you can route it: send it down a street that touches no manned nest, or let it pass a nest you do not need, or relocate the crew off its line. It only ever silences, never kills, and the forecast draws every suppression with its tick. Kept because the bot and the forecast show it never hides what happens.</li>
+      <li><b>Borrowed, honestly.</b> Mazing with a never-seal rule: Desktop Tower Defense, Fieldrunners. Flyers that skip the maze: same games. Fixed build sites: Kingdom Rush. The exact turn forecast: Into the Breach. Ours: per-unit-type routing shown live, the Heavy's ram-vs-detour cost, and turn-based ticks so the maze is a puzzle, not a reflex.</li>
+      <li id="botNote"><b>Bot check (AMZ_BOT, 20 seeds, district = seed, so 20 different districts).</b> Heat 0: Easy 18/20, Medium 17/20, Hard 12/20. Heat 2: 18 / 16 / 7. Heat 4: 10 / 7 / 2. No roadblocks at all: Medium 2/20, Hard 1/20, so the one verb carries the mode. Crew ban (that slot hires a Marksman), Hard: no Gunner 4, no Hacker 8, no Sapper 11, three Marksmen 0; Fixer in place of the Hacker 8, of the Sapper 10, of the Gunner 5. No relocations: Hard 11 (the bot barely uses them). Hard with no Enforcers: 16/20, so suppression is worth about 4 wins. Assets on Hard, one each: TURRET 13, SPAWNER 13, RELAY 12, NODE 12, CACHE 11, FIREWALL 11; two TURRETs 16. The bot plans one wave ahead greedily (pairs of blocks at most), so it cannot value NODE intel, extra blocks or relocation much; those are for a human planner.</li>
+    </ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- grid ---------- */
+const COLS=9,ROWS=7,GX=70,GY=58,OX=62,OY=46,N=COLS*ROWS,CW=COLS-1,CH=ROWS-1;
+const NID=(i,j)=>j*COLS+i,NI=n=>n%COLS,NJ=n=>Math.floor(n/COLS),NXY=n=>[OX+GX*NI(n),OY+GY*NJ(n)];
+const nname=n=>"ABCDEFGHI"[NI(n)]+(NJ(n)+1);
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+const BLOCK_NAMES=["Rail Yard","Neon Mkt","Arcade","Noodle Row","Clinic","Plaza","Pawn Row","Scrapyard","Laundry","Garage","Docks","Tower 9","Chop Shop","Data Barn","Ramen Bar","Bathhouse","Pachinko","Substation","Chapel","Karaoke","Motel","Gym","Print Shop","Fish Mkt","Bodega","Dojo","Server Farm","Car Wash","Hostel","Tea House","Pharmacy","Junkyard","Night Mkt","Bus Depot","Water Tower","Shrine","Club Echo","Repair Bay","Tattoo","Cold Store","Mall Husk","Lot 13","Bazaar","Signal Mast","Kiosk Row","Lofts","Foundry","Canal Lock","Flophouse","Grow House"];
+const DIST_NAMES=["Kowloon Stack","Neon Flats","Rustbelt","Canal Ward","Old Spine","Glasshouse","Low Docks","Ashgrove","Static Row","Iron Market","Blackwater","Sunken Mile"];
+const ENTRY_NAMES=["Overpass","Tunnel","North Gate","Rail Bridge","Freight Ramp","Sewer Mouth","Ring Road","Toll Plaza","Ferry Slip"];
+const AVE_NAMES=["MAIN AVE","SPINE AVE","NEON BLVD","RING RD","CANAL ST","GRID AVE","MILE RD"];
+let D=null,EDGES=[],ADJ=[],SAFE=0,ENTRIES=[],NESTS=[],COVER=[],SUPR=[];
+const DCACHE=new Map(),FCACHE=new Map(),DGEN={rem:0.31,spread:0.05,far:8};
+const md=(a,b)=>Math.abs(NI(a)-NI(b))+Math.abs(NJ(a)-NJ(b));
+/* District generator: seeded. Full lattice, 1-2 avenues (never removed), carve ~1/3 of the side streets while every live
+   node stays connected, force 2-3 dead ends, turn ~12% of side streets into alleys (Heavies cannot enter; the Heavy's
+   graph stays connected), then nest sites (spaced), turret sites, RELAY spots on the avenue and block names. */
+function genDistrict(seed){seed=Math.max(1,Math.floor(+seed)||1);if(DCACHE.has(seed))return DCACHE.get(seed);
+  const R={rng:(Math.imul(seed,0x9E3779B1)^0x51ED27)|0};const r=()=>rnd(R),ri=n=>Math.floor(r()*n);
+  const aveRow=1+ri(ROWS-2),aveCol=r()<0.55?2+ri(COLS-4):-1;
+  const safe=NID(COLS-1,1+ri(ROWS-2));
+  const nE=r()<0.55?3:2,sides=shuffle(R,["L","T","B"]),ents=[];
+  for(let k=0;k<nE;k++){const sd=sides[k%3];for(let g=0;g<80;g++){const n=sd==="L"?NID(0,ri(ROWS)):sd==="T"?NID(ri(COLS-4),0):NID(ri(COLS-4),ROWS-1);
+    if(ents.some(e=>e.n===n||md(e.n,n)<3)||md(n,safe)<DGEN.far)continue;ents.push({n,side:sd});break}}
+  if(ents.length<2)for(const [n,sd] of [[NID(0,0),"L"],[NID(0,ROWS-1),"L"]])if(ents.length<2&&!ents.some(e=>e.n===n))ents.push({n,side:sd});
+  const en=shuffle(R,[...ENTRY_NAMES]);ents.forEach((e,k)=>e.name=en[k]);
+  const L=[],key={};
+  for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){if(i<COLS-1){key["h"+i+","+j]=L.length;L.push({a:NID(i,j),b:NID(i+1,j),t:j===aveRow?"ave":"st",h:1,i,j})}
+    if(j<ROWS-1){key["v"+i+","+j]=L.length;L.push({a:NID(i,j),b:NID(i,j+1),t:i===aveCol?"ave":"st",h:0,i,j})}}
+  const on=L.map(()=>true),prot=new Set([safe,...ents.map(e=>e.n)]);
+  const deg=n=>{let c=0;for(let k=0;k<L.length;k++)if(on[k]&&(L[k].a===n||L[k].b===n))c++;return c};
+  const conn=noAly=>{const A=[...Array(N)].map(()=>[]);for(let k=0;k<L.length;k++)if(on[k]&&!(noAly&&L[k].t==="aly")){A[L[k].a].push(L[k].b);A[L[k].b].push(L[k].a)}
+    const seen=new Array(N).fill(false);seen[safe]=true;const q=[safe];while(q.length){const u=q.pop();for(const v of A[u])if(!seen[v]){seen[v]=true;q.push(v)}}
+    for(let n=0;n<N;n++)if(!seen[n]&&deg(n)>0)return false;return true};
+  // bridges (Tarjan): carving never adds one, so the carved grid stays 2-edge-connected and every block has a detour
+  const bridges=()=>{const A=[...Array(N)].map(()=>[]);for(let k=0;k<L.length;k++)if(on[k]){A[L[k].a].push([L[k].b,k]);A[L[k].b].push([L[k].a,k])}
+    const tin=new Array(N).fill(-1),low=new Array(N).fill(0);let tm=0,nb=0;const dfs=(u,pe)=>{tin[u]=low[u]=tm++;for(const [v,k] of A[u]){if(k===pe)continue;if(tin[v]>=0)low[u]=Math.min(low[u],tin[v]);else{dfs(v,k);low[u]=Math.min(low[u],low[v]);if(low[v]>tin[u])nb++}}};
+    for(let n=0;n<N;n++)if(tin[n]<0&&A[n].length)dfs(n,-1);return nb};
+  const target=Math.round(L.length*(DGEN.rem+DGEN.spread*r()));let rem=0;
+  for(const k of shuffle(R,L.map((e,k)=>k).filter(k=>L[k].t!=="ave"))){if(rem>=target)break;on[k]=false;let ok=true;
+    for(const n of [L[k].a,L[k].b]){const d=deg(n);if((d===0&&(prot.has(n)||r()>0.3))||(d===1&&!prot.has(n)))ok=false}
+    if(ok&&(!conn(false)||bridges()>0))ok=false;if(ok)rem++;else on[k]=true}
+  const onAve=n=>L.some((e,k)=>on[k]&&e.t==="ave"&&(e.a===n||e.b===n));
+  const dead=()=>{let c=0;for(let n=0;n<N;n++)if(!prot.has(n)&&deg(n)===1)c++;return c};const wantDead=2+ri(2);
+  for(const n of shuffle(R,[...Array(N).keys()])){if(dead()>=wantDead)break;if(prot.has(n)||onAve(n)||deg(n)<2)continue;
+    const ks=shuffle(R,L.map((e,k)=>k).filter(k=>on[k]&&(L[k].a===n||L[k].b===n)));const cut=ks.slice(1);for(const k of cut)on[k]=false;
+    const ok=cut.every(k=>deg(L[k].a===n?L[k].b:L[k].a)>0)&&conn(false);if(!ok)for(const k of cut)on[k]=true}
+  const stE=L.map((e,k)=>k).filter(k=>on[k]&&L[k].t==="st");const tA=Math.round(stE.length*0.12);let na=0;
+  for(const k of shuffle(R,stE)){if(na>=tA)break;if(prot.has(L[k].a)||prot.has(L[k].b))continue;L[k].t="aly";if(conn(true))na++;else L[k].t="st"}
+  const edges=[],adj=[...Array(N)].map(()=>[]),gaps=[];
+  L.forEach((e,k)=>{if(on[k]){const id=edges.length;edges.push({id,a:e.a,b:e.b,t:e.t});adj[e.a].push([e.b,id]);adj[e.b].push([e.a,id])}else gaps.push({h:e.h,i:e.i,j:e.j})});
+  for(const a of adj)a.sort((x,y)=>x[0]-y[0]);
+  const drop=[...Array(N).keys()].filter(n=>!adj[n].length);
+  // nest sites
+  const cx=c=>c%CW,cy=c=>Math.floor(c/CW),cheb=(a,b)=>Math.max(Math.abs(cx(a)-cx(b)),Math.abs(cy(a)-cy(b)));
+  const corners=c=>[NID(cx(c),cy(c)),NID(cx(c)+1,cy(c)),NID(cx(c),cy(c)+1),NID(cx(c)+1,cy(c)+1)].filter(n=>adj[n].length);
+  const cells=shuffle(R,[...Array(CW*CH).keys()]);const sites=[];
+  const pickS=(want,tur)=>{for(const sp of [2,1])for(const c of cells){if(sites.filter(s=>s.tur===tur).length>=want)return;if(sites.some(s=>s.c===c||cheb(s.c,c)<sp))continue;if(corners(c).length<3)continue;
+    sites.push({c,t:tur?"ROOF":r()<0.6?"ROOF":"ALLEY",tur})}};
+  pickS(9,false);pickS(3,true);
+  // rank crew sites by how much of the plain shortest entry->Safehouse paths they cover
+  const dist=new Array(N).fill(Infinity);dist[safe]=0;const q=[safe];while(q.length){const u=q.shift();for(const [v] of adj[u])if(dist[v]===Infinity){dist[v]=dist[u]+1;q.push(v)}}
+  const onPath=new Set();for(const e of ents){let n=e.n,g=0;onPath.add(n);while(n!==safe&&g++<80){let b=-1;for(const [v] of adj[n])if(dist[v]===dist[n]-1&&(b<0||v<b))b=v;if(b<0)break;n=b;onPath.add(n)}}
+  const sxy=s=>[OX+GX*cx(s.c)+GX/2,OY+GY*cy(s.c)+GY/2];
+  const score=s=>{const [x,y]=sxy(s);const rr=s.t==="ROOF"?112:48;let c=0;for(const n of onPath){const [a,b]=NXY(n);if(Math.hypot(a-x,b-y)<=rr)c++}return c};
+  const crewS=sites.filter(s=>!s.tur).map(s=>({s,v:score(s)})).sort((a,b)=>b.v-a.v||a.s.c-b.s.c).map(x=>x.s);
+  const nests=[...crewS,...sites.filter(s=>s.tur)].map((s,k)=>{const [x,y]=sxy(s);return{k,t:s.t,turret:s.tur,c:s.c,i:cx(s.c),j:cy(s.c),x,y}});
+  // named blocks: union the cells merged by built-over streets, one name per building
+  const par=[...Array(CW*CH).keys()];const fnd=x=>par[x]===x?x:(par[x]=fnd(par[x]));const uni=(a,b)=>{a=fnd(a);b=fnd(b);if(a!==b)par[Math.max(a,b)]=Math.min(a,b)};
+  for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){if(i<CW-1&&!on[key["v"+(i+1)+","+j]])uni(j*CW+i,j*CW+i+1);if(j<CH-1&&!on[key["h"+i+","+(j+1)]])uni(j*CW+i,(j+1)*CW+i)}
+  const groups=new Map();for(let c=0;c<CW*CH;c++){const g=fnd(c);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(c)}
+  const pool=shuffle(R,[...BLOCK_NAMES]);let pi=0;const names=[];
+  for(const [,cs] of groups){const free=cs.filter(c=>!sites.some(s=>s.c===c));if(!free.length)continue;names.push({c:free[Math.floor(free.length/2)],name:pool[pi++%pool.length],size:cs.length})}
+  // RELAY spots: avenue streets nearest the middle, spread apart
+  const cxm=OX+GX*(COLS-1)/2,cym=OY+GY*(ROWS-1)/2;
+  const mid=e=>{const [x1,y1]=NXY(e.a),[x2,y2]=NXY(e.b);return Math.hypot((x1+x2)/2-cxm,(y1+y2)/2-cym)};
+  const relayE=[];for(const t of ["ave","st"])for(const e of edges.filter(e=>e.t===t).sort((p,q)=>mid(p)-mid(q)||p.id-q.id)){if(relayE.length>=3)break;if(relayE.some(y=>md(edges[y].a,e.a)<3))continue;relayE.push(e.id)}
+  const an=shuffle(R,[...AVE_NAMES]);const dl=DIST_NAMES.length;
+  const d={seed,name:DIST_NAMES[(seed-1)%dl]+(seed>dl?" "+(Math.floor((seed-1)/dl)+1):""),aveRow,aveCol,aveNames:[an[0],an[1]],safe,entries:ents,edges,adj,gaps,drop,nests,names,relayE,
+    stats:{streets:edges.length,alleys:edges.filter(e=>e.t==="aly").length,dead:[...Array(N).keys()].filter(n=>!prot.has(n)&&adj[n].length===1).length,dropped:drop.length,entries:ents.length}};
+  DCACHE.set(seed,d);return d}
+function loadDistrict(d){D=d;EDGES=d.edges;ADJ=d.adj;SAFE=d.safe;ENTRIES=d.entries;NESTS=d.nests;FCACHE.clear()}
+const edgeOf=(a,b)=>{const x=ADJ[a].find(q=>q[0]===b);return x?x[1]:-1};
+/* ---------- content ---------- */
+const UNITS={
+  TROOPER:{n:"Trooper",l:"T",hp:8,spd:1,br:2,col:"#ff5d6c",tx:"Walks the shortest road. A block stops it."},
+  BIKE:{n:"Bike",l:"B",hp:5,spd:2,br:2,col:"#ffb547",tx:"Moves 2 nodes a tick. Loves avenues: a side street or alley counts as BIKEST for its route."},
+  DRONE:{n:"Drone",l:"D",hp:3,spd:1,br:1,air:true,col:"#8fd3ff",tx:"Flies over blocks, spikes and smoke. Fragile."},
+  HEAVY:{n:"Heavy",l:"H",hp:15,spd:1,br:3,armor:1,col:"#c792ea",tx:"Armor 1. Too wide for alleys. Rams a block on its route when smashing it (RAMDMG per tick) is quicker than the detour."},
+  ENFORCER:{n:"Enforcer",l:"E",hp:7,spd:1,br:2,sup:true,col:"#ff7ad9",tx:"Walks the shortest road. Standing on a corner of a manned nest's block, it suppresses that nest: no shot that tick (red line in the forecast). Jammed, it does not."}};
+const KL={T:"TROOPER",B:"BIKE",D:"DRONE",H:"HEAVY",E:"ENFORCER"};
+const OPS=["GUNNER","SAPPER","HACKER","FIXER"];
+const CREW={
+  GUNNER:{n:"Gunner",l:"G",dmg:1,shots:2,tx:"Two 1-damage shots every tick."},
+  SAPPER:{n:"Sapper",l:"X",dmg:1,shots:1,ap:true,tx:"Ignores armor; +SAPH against Heavies."},
+  HACKER:{n:"Hacker",l:"K",dmg:1,shots:1,jam:true,tx:"One 1-damage shot every tick, and the unit hit is jammed: it skips its next move and suppression (never two ticks running)."},
+  FIXER:{n:"Fixer",l:"F",dmg:1,shots:1,fix:true,tx:"+FIXB roadblock at setup and every new wave. Each tick repairs 1 hp on the most damaged roadblock in reach; otherwise one 1-damage shot."},
+  MARKSMAN:{n:"Marksman",l:"M",dmg:1,shots:1,hired:true,tx:"Hired gun for an empty slot: one 1-damage shot every tick."},
+  TURRET:{n:"Turret",l:"⌖",dmg:1,shots:1,tx:"Auto-gun from your netrun on its own rooftop."}};
+const TOOLS={BLOCK:{n:"Roadblock",key:"1",tx:"Burning car (BLOCKHP hp): cannot be crossed (Heavies ram it, Drones fly over)."},
+  SPIKE:{n:"Spike strip",key:"2",kit:"spike",tx:"Does not block. Every ground unit crossing takes SPIKED."},
+  SMOKE:{n:"Smoke",key:"3",kit:"smoke",tx:"Does not block. Crossing costs ground units +SMOKED tick; routes count it."}};
+const KIT=[["spike","Spike strips (SPIKEN)","a new block type: lay it on the route instead of across it; it damages everything on the ground that crosses."],
+  ["smoke","Smoke canisters (SMOKEN)","a new block type: slows ground units by a tick, and routes count it, so it steers softly without risking a ram."],
+  ["reloc","Second relocation","move a crew member twice a fight: chase the maze as it changes."],
+  ["salvage","Salvage crew","blocks recharge: +1 roadblock every RECH turns during a wave."]];
+/* Takeover segment type -> raid asset (Bridge 1). Same keys as takeover_run.html's RAID map; counts stack. */
+const ASSETS=[["TURRET","gun nest","an auto-gun nest each (1 damage a tick, rooftop reach), on the district's turret roofs (max 3)."],
+  ["RELAY","hacked traffic barrier","a free, reusable roadblock each (max 3). At setup put it on any street (4); after that click it (or T) to open or close it, free, any turn. A Heavy can smash it (RELAYHP hp)."],
+  ["NODE","intel","each one shows one more future wave's units and entry (normally only the next one)."],
+  ["SPAWNER","a smaller wave","each one takes one unit out of a wave, last waves first."],
+  ["CACHE","supply drop","+CACHEB roadblocks at the start each."],
+  ["FIREWALL","tougher blocks","every roadblock gets +FWHP hp each, so Heavies detour more and smash less."],
+  ["CORE","server keys","HQ raids only: no effect in a district raid."]];
+const BASE={target:10,cleanLoss:2,ticks:4,startBlocks:4,waveBlocks:2,blockHp:6,ram:2,bikeSt:2,smokeD:1,spikeDmg:1,spikeN:2,smokeN:2,rRoof:112,rAlley:48,alleyB:1,sapH:2,supR:48,relocs:1,rech:3,relayHp:5,cacheB:2,fwHp:2,fixerB:1,hpPct:100,
+  district:1,heat:0,crewSize:3,crew:"GUNNER,SAPPER,HACKER",startNests:"",waves:"T,T,B,E,D,T|H,T,B,E,D,B,T,T",
+  kit:{spike:false,smoke:false,reloc:false,salvage:false},assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,CORE:0}};
+const FIGHTS={easy:{waves:"T,T,B,E,D,T|H,T,B,E,D,B,T,T"},medium:{waves:"T,B,T,D,E|H,T,B,E,D,B|B,H,T,E,T,D,B"},hard:{waves:"T,B,B,D,E,T|H,T,B,D,E,B,T|H,B,T,H,E,D,B,D,T"}};
+const LEVERS=[["target","Safehouse integrity"],["cleanLoss","Clean if lost at most"],["ticks","Ticks per turn"],["startBlocks","Roadblocks at start"],["waveBlocks","Roadblocks per new wave"],["blockHp","Roadblock hp"],["ram","Heavy ram damage / tick"],
+  ["bikeSt","Bike: side-street route cost"],["smokeD","Smoke delay (ticks)"],["spikeDmg","Spike damage"],["spikeN","Spike strips (kit)"],["smokeN","Smoke canisters (kit)"],["rRoof","Rooftop reach (px)"],["rAlley","Alley reach (px)"],["supR","Enforcer reach (px)"],
+  ["alleyB","Alley damage bonus"],["sapH","Sapper bonus vs Heavy"],["fixerB","Fixer roadblocks per wave"],["relocs","Relocations per fight"],["rech","Salvage: turns per block (kit)"],["relayHp","RELAY hp (asset)"],["cacheB","CACHE roadblocks (asset)"],["fwHp","FIREWALL block hp (asset)"],["hpPct","Corp unit hp %"],["crewSize","Crew slots"],
+  ["crew","Crew (comma list)","t"],["startNests","Starting nests (comma list)","t"],["waves","Waves (T,B,D,H,E; | between waves)","t"]];
+let cfg=null;
+/* mk(fight, opts): a config. opts may hold any BASE key (heat, district, crew as array or comma list, levers), kit {k:bool}
+   and assets {TURRET:n, ...} (booleans count as 1; keys any case; each 0-3). */
+function mk(f,o){o=o||{};const c=JSON.parse(JSON.stringify(BASE));const fk=FIGHTS[f]?f:"easy";Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[fk])));c.fight=fk;
+  for(const k of Object.keys(BASE)){if(k==="kit"||k==="assets"||o[k]===undefined||o[k]===null)continue;c[k]=k==="crew"&&Array.isArray(o.crew)?o.crew.join(","):k==="district"&&typeof o.district==="object"?o.district.seed:o[k]}
+  if(o.kit)for(const k in o.kit)if(k in c.kit)c.kit[k]=!!o.kit[k];
+  if(o.assets)for(const k in o.assets){const K=k.toUpperCase();if(!(K in c.assets))continue;const v=o.assets[k];c.assets[K]=Math.max(0,Math.min(3,Math.floor(typeof v==="boolean"?(v?1:0):+v||0)))}
+  c.heat=Math.max(0,Math.min(5,Math.floor(+c.heat||0)));c.district=Math.max(1,Math.floor(+c.district||1));return c}
+function setCfg(c){cfg=c;loadDistrict(genDistrict(c.district));buildCover()}
+const TXK=()=>({BIKEST:cfg.bikeSt,RAMDMG:cfg.ram,SPIKED:cfg.spikeDmg,SMOKED:cfg.smokeD,SAPH:cfg.sapH,SPIKEN:cfg.spikeN,SMOKEN:cfg.smokeN,RECH:cfg.rech,RELAYHP:cfg.relayHp,CACHEB:cfg.cacheB,ALLEYB:cfg.alleyB,WAVEB:cfg.waveBlocks,FIXB:cfg.fixerB,FWHP:cfg.fwHp,BLOCKHP:blockMax(),CLEANL:cfg.cleanLoss});
+const tx=t=>{for(const [k,v] of Object.entries(TXK()))t=t.replaceAll(k,v);return t};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function buildCover(){const near=(p,r)=>{const set={};for(let n=0;n<N;n++){if(!ADJ[n].length)continue;const [x,y]=NXY(n);if(Math.hypot(x-p.x,y-p.y)<=r)set[n]=true}return set};
+  COVER=NESTS.map(p=>near(p,p.t==="ROOF"?cfg.rRoof:cfg.rAlley));SUPR=NESTS.map(p=>near(p,cfg.supR));FCACHE.clear()}
+const blockMax=()=>cfg.blockHp+cfg.fwHp*(cfg.assets.FIREWALL|0);
+function crewList(){const out=[];for(const x0 of String(cfg.crew).split(",")){const x=x0.trim().toUpperCase();if(x==="MARKSMAN"||(OPS.includes(x)&&!out.includes(x)))out.push(x)}
+  const sq=out.slice(0,cfg.crewSize);while(sq.length<cfg.crewSize)sq.push("MARKSMAN");return sq}
+/* ---------- engine ---------- */
+const hasFixer=s=>s.crew.some(c=>c.k==="FIXER");
+function newState(seed){buildCover();const A=cfg.assets,heat=cfg.heat;
+  const s={rng:Math.imul((seed|0)||1,2654435761)|0,turn:1,setup:true,wave:0,inWave:false,queue:[],units:[],uid:1,target:cfg.target,blocks:{},relays:[],relayCur:0,
+    stock:{BLOCK:cfg.startBlocks+(A.CACHE|0)*cfg.cacheB,SPIKE:cfg.kit.spike?cfg.spikeN:0,SMOKE:cfg.kit.smoke?cfg.smokeN:0},
+    crew:[],reloc:cfg.relocs+(cfg.kit.reloc?1:0),tickN:0,dmg:0,smashed:0,leak:0,repaired:0,outcome:"",grade:"",how:"",waves:[],sal:0,supp:[]};
+  const ws=cfg.waves.split("|").map(w=>w.split(",").map(x=>KL[x.trim().toUpperCase()]).filter(Boolean)).filter(w=>w.length);
+  const pool=["TROOPER","BIKE","DRONE"].concat(heat>=2?["ENFORCER"]:[],heat>=3?["HEAVY"]:[]);
+  ws.forEach((w,i)=>{const x=Math.floor(heat*(i+2)/5);for(let k=0;k<x;k++)w.push(pool[Math.floor(rnd(s)*pool.length)])});
+  ws.forEach(w=>shuffle(s,w));
+  const late=ws.map((w,i)=>i).filter(i=>i>=1||ws.length===1).reverse();for(let k=0;k<(A.SPAWNER|0)&&late.length;k++){const w=ws[late[k%late.length]];if(w.length>1)w.pop()}
+  let prev=-1;ws.forEach(w=>{const E=ENTRIES.length;const e=prev<0||E<2?Math.floor(rnd(s)*E):(prev+1+Math.floor(rnd(s)*(E-1)))%E;prev=e;s.waves.push({entry:e,units:w})});
+  const sn=String(cfg.startNests||"").split(",").filter(x=>x.trim()!=="").map(Number);const cs=NESTS.filter(p=>!p.turret).map(p=>p.k);
+  crewList().forEach((k,i)=>{let n=sn[i];if(!cs.includes(n)||s.crew.some(c=>c.nest===n))n=cs.find(q=>!s.crew.some(c=>c.nest===q));s.crew.push({id:i+1,k,nest:n})});
+  NESTS.filter(p=>p.turret).slice(0,A.TURRET|0).forEach((p,t)=>s.crew.push({id:90+t,k:"TURRET",nest:p.k}));
+  D.relayE.slice(0,A.RELAY|0).forEach((e,r)=>s.relays.push({id:r,e,closed:false,hp:cfg.relayHp}));
+  if(hasFixer(s))s.stock.BLOCK+=cfg.fixerB;
+  return s}
+const live=s=>s.units.filter(u=>u.alive&&!u.thru);
+const relayAt=(s,e)=>s.relays.find(r=>r.e===e&&r.hp>0);
+function barrier(s,e){const it=s.blocks[e];if(it&&it.k==="BLOCK")return it;const r=relayAt(s,e);return r&&r.closed?r:null}
+function edgeCost(s,k,e){if(k==="DRONE")return 1;const E=EDGES[e];if(k==="HEAVY"&&E.t==="aly")return Infinity;let c=1;if(k==="BIKE"&&E.t!=="ave")c=cfg.bikeSt;const it=s.blocks[e];if(it&&it.k==="SMOKE")c+=cfg.smokeD;
+  const b=barrier(s,e);if(b){if(k==="HEAVY")c+=Math.ceil(b.hp/Math.max(1,cfg.ram));else return Infinity}return c}
+function moveCost(s,k,e){if(k==="DRONE")return 1;const it=s.blocks[e];return 1+(it&&it.k==="SMOKE"?cfg.smokeD:0)}
+function field(s,k){const d=new Array(N).fill(Infinity),done=new Array(N).fill(false);d[SAFE]=0;
+  for(;;){let u=-1;for(let i=0;i<N;i++)if(!done[i]&&d[i]<Infinity&&(u<0||d[i]<d[u]))u=i;if(u<0)break;done[u]=true;for(const [v,e] of ADJ[u]){const c=edgeCost(s,k,e);if(d[u]+c<d[v])d[v]=d[u]+c}}return d}
+function sig(s){let k="";for(const e in s.blocks){const b=s.blocks[e];k+=e+b.k[1]+(b.hp||0)+","}for(const r of s.relays)k+="r"+r.e+(r.closed?1:0)+r.hp;return k}
+/* Distance fields per unit type, cached by the board's barrier signature (cleared on any config or district change). */
+function fields(s){const k=sig(s);let F=FCACHE.get(k);if(F)return F;if(FCACHE.size>6000)FCACHE.clear();F={};for(const t of Object.keys(UNITS))F[t]=field(s,t);FCACHE.set(k,F);return F}
+function nextStep(s,F,k,n){let best=null,bv=Infinity;for(const [v,e] of ADJ[n]){const t=edgeCost(s,k,e)+F[v];if(t<bv-1e-9){bv=t;best=[v,e]}}return bv<Infinity?best:null}
+function routeOf(s,F,k,n){const nodes=[n],rams=[];let g=0;while(n!==SAFE&&g++<90){const st=nextStep(s,F[k],k,n);if(!st)break;if(k==="HEAVY"&&barrier(s,st[1]))rams.push(st[1]);n=st[0];nodes.push(n)}return{nodes,rams}}
+function sealed(s){const seen=new Array(N).fill(false);seen[SAFE]=true;const q=[SAFE];while(q.length){const u=q.pop();for(const [v,e] of ADJ[u])if(!seen[v]&&!barrier(s,e)){seen[v]=true;q.push(v)}}
+  if(ENTRIES.some(x=>!seen[x.n]))return true;return live(s).some(u=>(u.k==="TROOPER"||u.k==="BIKE"||u.k==="ENFORCER")&&!seen[u.node])}
+function canPlace(s,k,e){if(s.outcome||!TOOLS[k]||!(s.stock[k]>0)||e<0||e>=EDGES.length||s.blocks[e]||relayAt(s,e))return false;
+  if(k!=="BLOCK")return true;s.blocks[e]={k,hp:1};const bad=sealed(s);delete s.blocks[e];return !bad}
+function place(s,k,e){if(!canPlace(s,k,e))return false;s.blocks[e]=k==="BLOCK"?{k,hp:blockMax()}:{k};s.stock[k]--;return true}
+function canPick(s,e){return !s.outcome&&!s.inWave&&!!s.blocks[e]}
+function pick(s,e){if(!canPick(s,e))return false;const it=s.blocks[e];delete s.blocks[e];if(it.k==="BLOCK"&&it.hp<blockMax())return true;s.stock[it.k]++;return true}
+function canToggle(s,ri=0){const r=s.relays[ri];if(s.outcome||!r||r.hp<=0)return false;if(r.closed)return true;r.closed=true;const bad=sealed(s);r.closed=false;return !bad}
+function toggle(s,ri=0){if(!canToggle(s,ri))return false;const r=s.relays[ri];r.closed=!r.closed;return true}
+function canMoveRelay(s,e,ri){if(ri==null)ri=s.relayCur||0;const r=s.relays[ri];if(s.outcome||!s.setup||!r||r.hp<=0||e<0||e>=EDGES.length||s.blocks[e]||s.relays.some(x=>x.e===e))return false;
+  const k=r.e,c=r.closed;r.e=e;r.closed=true;const bad=sealed(s);r.e=k;r.closed=c;return !bad}
+function moveRelay(s,e,ri){if(ri==null)ri=s.relayCur||0;if(!canMoveRelay(s,e,ri))return false;const r=s.relays[ri];r.e=e;r.closed=true;s.relayCur=(ri+1)%s.relays.length;return true}
+const crewSite=n=>n>=0&&n<NESTS.length&&!NESTS[n].turret;
+function canReloc(s,cid,n){const c=s.crew.find(x=>x.id===cid);if(s.outcome||!c||c.k==="TURRET"||!crewSite(n)||c.nest===n||s.crew.some(x=>x.nest===n))return false;return s.setup||s.reloc>0}
+function reloc(s,cid,n){if(!canReloc(s,cid,n))return false;s.crew.find(x=>x.id===cid).nest=n;if(!s.setup)s.reloc--;return true}
+function dmgOf(c,u){let d=CREW[c.k].dmg;if(d<=0)return 0;if(NESTS[c.nest].t==="ALLEY")d+=cfg.alleyB;if(CREW[c.k].ap){if(u.k==="HEAVY")d+=cfg.sapH}else d-=UNITS[u.k].armor||0;return Math.max(0,d)}
+const threat=c=>CREW[c.k].dmg*CREW[c.k].shots+(CREW[c.k].jam?0.5:0)+(NESTS[c.nest].t==="ALLEY"?cfg.alleyB:0);
+const unm=u=>`${UNITS[u.k].n} #${u.id}`;
+function kill(s,u,ev){u.alive=false;u.diedAt=u.node;u.diedT=s.tickN;ev.push(["g",`${unm(u)} destroyed at ${nname(u.node)}.`])}
+function tick(s,ev){s.tickN++;
+  if(s.queue.length){const k=s.queue.shift();const hp=Math.max(1,Math.round(UNITS[k].hp*cfg.hpPct/100));s.units.push({id:s.uid++,k,w:s.wave,node:ENTRIES[s.waves[s.wave].entry].n,hp,max:hp,mp:0,stun:0,alive:true,thru:false,fresh:true})}
+  let F=fields(s);
+  for(const u of live(s).sort((a,b)=>a.id-b.id)){if(u.fresh){u.fresh=false;continue}if(u.stun>0){u.stun--;u.mp=0;u.held=s.tickN;continue}
+    u.mp=Math.min(UNITS[u.k].spd+cfg.smokeD,u.mp+UNITS[u.k].spd);let g=0;
+    while(u.alive&&!u.thru&&g++<8){const st=nextStep(s,F[u.k],u.k,u.node);if(!st){u.mp=0;break}const [v,e]=st;
+      const b=u.k==="DRONE"?null:barrier(s,e);
+      if(b){b.hp-=cfg.ram;u.mp=0;if(b.hp<=0){if(s.blocks[e]===b){delete s.blocks[e];ev.push(["n",`Heavy #${u.id} smashes the roadblock.`])}else{b.closed=false;ev.push(["n",`Heavy #${u.id} smashes the RELAY barrier.`])}s.smashed++}else ev.push(["d",`Heavy #${u.id} rams a block (${b.hp} hp left).`]);F=fields(s);break}
+      const c=moveCost(s,u.k,e);if(u.mp<c)break;u.mp-=c;u.node=v;
+      const it=s.blocks[e];if(it&&it.k==="SPIKE"&&u.k!=="DRONE"){const d=Math.min(u.hp,cfg.spikeDmg);u.hp-=d;s.dmg+=d;if(u.hp<=0){kill(s,u,ev);break}}
+      if(v===SAFE){u.thru=true;u.thruT=s.tickN;s.target-=UNITS[u.k].br;s.leak+=UNITS[u.k].br;ev.push(["n",`${unm(u)} hits the Safehouse: −${UNITS[u.k].br}.`]);break}}}
+  if(s.target<=0)return check(s);
+  const sup={};
+  for(const u of live(s).sort((a,b)=>a.id-b.id)){if(!UNITS[u.k].sup||u.held===s.tickN)continue;
+    const cs=s.crew.filter(c=>c.nest>=0&&!(c.nest in sup)&&SUPR[c.nest][u.node]).sort((a,b)=>threat(b)-threat(a)||a.nest-b.nest);
+    if(cs.length){const c=cs[0];sup[c.nest]=u.id;s.supp.push({t:s.tickN,u:u.id,node:u.node,nest:c.nest,c:c.id});ev.push(["n",`${unm(u)} suppresses the ${CREW[c.k].n}: no shot this tick.`])}}
+  for(const c of s.crew){if(c.nest<0||c.nest in sup)continue;const C=CREW[c.k];
+    if(C.fix){const mx=blockMax();const bl=Object.entries(s.blocks).filter(([e,b])=>b.k==="BLOCK"&&b.hp<mx&&(COVER[c.nest][EDGES[e].a]||COVER[c.nest][EDGES[e].b])).sort((x,y)=>x[1].hp-y[1].hp||x[0]-y[0])[0];
+      if(bl){bl[1].hp++;s.repaired++;ev.push(["d",`Fixer repairs a roadblock (${bl[1].hp} hp).`]);continue}}
+    for(let k=0;k<C.shots;k++){const cs=live(s).filter(u=>COVER[c.nest][u.node]&&(dmgOf(c,u)>0||C.jam));if(!cs.length)break;
+      const kl=cs.filter(u=>dmgOf(c,u)>=u.hp);const pk=(kl.length?kl.sort((a,b)=>UNITS[b.k].br-UNITS[a.k].br||F[a.k][a.node]-F[b.k][b.node]||a.id-b.id):cs.sort((a,b)=>F[a.k][a.node]-F[b.k][b.node]||a.id-b.id))[0];
+      const d=Math.min(pk.hp,dmgOf(c,pk));pk.hp-=d;s.dmg+=d;if(pk.hp<=0)kill(s,pk,ev);else if(C.jam&&pk.jt!==s.tickN-1){pk.stun=1;pk.jt=s.tickN;ev.push(["d",`Hacker jams ${unm(pk)}.`])}}}
+  check(s)}
+function check(s){if(s.outcome)return;if(s.target<=0){s.outcome="lost";s.grade="overrun";s.how="The Safehouse is overrun.";return}
+  if(s.inWave&&!s.queue.length&&!live(s).length){s.inWave=false;s.wave++;
+    if(s.wave>=s.waves.length){s.outcome="won";const lost=cfg.target-s.target;s.grade=lost<=cfg.cleanLoss?"clean":"damaged";s.how=lost===0?"Not a scratch on the Safehouse.":s.grade==="clean"?`Barely a scratch (−${lost}).`:`The Safehouse holds, damaged (−${lost}).`}
+    else s.stock.BLOCK+=cfg.waveBlocks+(hasFixer(s)?cfg.fixerB:0)}}
+function endTurn(s,snaps){const ev=[];if(s.outcome)return ev;if(!s.inWave){s.inWave=true;s.queue=[...s.waves[s.wave].units];ev.push(["s",`Wave ${s.wave+1} rolls in from ${ENTRIES[s.waves[s.wave].entry].name}.`])}
+  s.setup=false;const w=s.wave;for(let t=0;t<cfg.ticks&&!s.outcome&&s.wave===w;t++){tick(s,ev);if(snaps)snaps.push(clone(s))}
+  if(s.wave!==w&&!s.outcome)ev.push(["g",`Wave ${w+1} is over. +${cfg.waveBlocks+(hasFixer(s)?cfg.fixerB:0)} roadblocks.`]);
+  if(cfg.kit.salvage&&s.inWave){s.sal++;if(s.sal%Math.max(1,cfg.rech)===0){s.stock.BLOCK++;ev.push(["g","Salvage: +1 roadblock."])}}
+  s.turn++;return ev}
+function handsOffWave(s){const f=clone(s);const w=f.wave;let n=0;while(!f.outcome&&f.wave===w&&n<80){endTurn(f);n++}return f}
+function handsOff(s){const f=clone(s);let n=0;while(!f.outcome&&n<200){endTurn(f);n++}return f}
+function known(s,i){return i<=s.wave+(cfg.assets.NODE|0)}
+function resultOf(s){return{outcome:s.outcome,grade:s.grade,integrity:Math.max(0,s.target),max:cfg.target,damage:cfg.target-Math.max(0,s.target),smashed:s.smashed,turns:s.turn-1,wave:Math.min(s.wave+1,s.waves.length),waves:s.waves.length,
+  district:{seed:D.seed,name:D.name},heat:cfg.heat,fight:cfg.fight,crew:s.crew.filter(c=>c.k!=="TURRET").map(c=>c.k)}}
+/* ---------- UI ---------- */
+let S=null,undo=[],tool="BLOCK",selCrew=0,hover=null,hoverNest=-1,log=[],anim=null,onEnd=null,reported=null;
+const UO={kit:{},assets:{},crew:BASE.crew.split(","),heat:0,district:1};
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){if(anim){clearTimeout(anim.t);anim=null}S=newState(+$("seed").value||1);undo=[];tool="BLOCK";selCrew=0;hover=null;hoverNest=-1;reported=null;
+  log=[`${D.name}: move your crew between nests for free, drop roadblocks, then START WAVE.`];render()}
+function applyIt(t,it){if(!it)return false;if(it.kind==="place")return place(t,it.k,it.e);if(it.kind==="pick")return pick(t,it.e);if(it.kind==="relay")return toggle(t,it.r);if(it.kind==="mvrelay")return moveRelay(t,it.e,it.r);if(it.kind==="reloc")return reloc(t,it.c,it.n);return false}
+function view(){let st=S;if(hover){const t=clone(S);if(applyIt(t,hover))st=t}const f=clone(st);const ev=endTurn(f);const h=handsOffWave(st);return{st,f,ev,h}}
+function summary(st,f,ev,h){const L=[];const ids=new Set(st.units.map(u=>u.id));
+  const killed=f.units.filter(u=>!u.alive&&(!ids.has(u.id)||st.units.find(x=>x.id===u.id).alive));const thru=f.units.filter(u=>u.thru&&(!ids.has(u.id)||!st.units.find(x=>x.id===u.id).thru));
+  L.push(["s",`<b>${st.inWave?"END TURN":"START WAVE "+(st.wave+1)}${st!==S?" (with this move)":""}:</b> ${killed.length?"kills "+killed.map(unm).join(", "):"no kills"}${thru.length?` · <span class="n">${thru.map(unm).join(", ")} hit${thru.length>1?"":"s"} the Safehouse: ${st.target} → ${Math.max(0,f.target)}</span>`:""}`]);
+  const ns=f.supp.filter(x=>x.t>st.tickN);if(ns.length)L.push(["n",`Suppressed: ${ns.map(x=>`${CREW[f.crew.find(c=>c.id===x.c).k].n} t${x.t-st.tickN} (E#${x.u})`).join(", ")}.`]);
+  for(const [k,t] of ev)if(k==="n"&&/smash/.test(t)||k==="d")L.push([k,t]);
+  if(f.outcome)L.push([f.outcome==="won"?"g":"n",(f.outcome==="won"?`WIN (${f.grade}): `:"OVERRUN: ")+f.how]);
+  else{const wv=st.wave;const W=h.units.filter(u=>u.w===wv);const th=W.filter(u=>u.thru);const hs=h.supp.length-st.supp.length;
+    L.push([th.length?"n":"g",`Rest of wave ${wv+1}, hands off: ${W.filter(u=>!u.alive).length}/${h.waves[wv].units.length} destroyed, ${th.length} through${th.length?" ("+th.map(u=>`${UNITS[u.k].l}#${u.id} tick ${u.thruT}`).join(", ")+")":""}, Safehouse ${st.target} → ${Math.max(0,h.target)}${h.smashed>st.smashed?`, ${h.smashed-st.smashed} block${h.smashed-st.smashed>1?"s":""} smashed`:""}${hs>0?`, ${hs} nest-tick${hs>1?"s":""} suppressed`:""}.`])}
+  return L.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>")}
+const KOFF={TROOPER:-5,BIKE:-2.5,DRONE:0,HEAVY:2.5,ENFORCER:5};
+function heatMap(st){const H=new Array(N).fill(0);for(const c of st.crew){if(c.nest<0)continue;const fake={k:"TROOPER"};for(const n of Object.keys(COVER[c.nest]))H[n]+=dmgOf(c,fake)*CREW[c.k].shots}return H}
+function render(snap){const v=snap?{st:snap,f:null,ev:[],h:null}:view();const st=v.st,f=v.f,h=v.h;let o="";
+  // buildings: every block, the built-over streets, dropped crossings, names
+  for(let j=0;j<CH;j++)for(let i=0;i<CW;i++)o+=`<rect x="${OX+GX*i+7}" y="${OY+GY*j+7}" width="${GX-14}" height="${GY-14}" rx="3" fill="#121922"/>`;
+  for(const g of D.gaps){if(g.h){const y=OY+GY*g.j,y0=g.j===0?y-1:y-8,y1=g.j===ROWS-1?y+1:y+8;o+=`<rect x="${OX+GX*g.i+7}" y="${y0}" width="${GX-14}" height="${y1-y0}" fill="#121922"/>`}
+    else{const x=OX+GX*g.i,x0=g.i===0?x-1:x-8,x1=g.i===COLS-1?x+1:x+8;o+=`<rect x="${x0}" y="${OY+GY*g.j+7}" width="${x1-x0}" height="${GY-14}" fill="#121922"/>`}}
+  for(const n of D.drop){const [x,y]=NXY(n);o+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" fill="#121922"/>`}
+  for(const b of D.names){const x=OX+GX*(b.c%CW)+GX/2,y=OY+GY*Math.floor(b.c/CW)+GY/2;const w=b.name.split(" ");
+    if(w.length>1&&b.name.length>8)o+=`<text x="${x}" y="${y-1}" text-anchor="middle" font-size="7.5" fill="#4c5a6b" pointer-events="none"><tspan x="${x}">${w[0]}</tspan><tspan x="${x}" dy="9">${w.slice(1).join(" ")}</tspan></text>`;
+    else o+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="7.5" fill="#4c5a6b" pointer-events="none">${b.name}</text>`}
+  // streets
+  for(const e of EDGES){const [x1,y1]=NXY(e.a),[x2,y2]=NXY(e.b);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${e.t==="ave"?"#243040":e.t==="aly"?"#1f2833":"#1a222d"}" stroke-width="${e.t==="ave"?15:e.t==="aly"?4:9}" stroke-linecap="round"/>`}
+  {const hr=EDGES.filter(e=>e.t==="ave"&&NJ(e.a)===NJ(e.b)).sort((a,b)=>a.a-b.a);if(hr.length>2){const e=hr[1];const [x1,y1]=NXY(e.a);o+=`<text x="${x1+GX/2}" y="${y1+2.5}" text-anchor="middle" font-size="7" fill="#5d6b7d" letter-spacing="2" pointer-events="none">${D.aveNames[0]}</text>`}
+   const vc=EDGES.filter(e=>e.t==="ave"&&NI(e.a)===NI(e.b)).sort((a,b)=>a.a-b.a);if(vc.length>2){const e=vc[vc.length-2];const [x1,y1]=NXY(e.a);o+=`<text x="${x1}" y="${y1+GY/2}" text-anchor="middle" font-size="7" fill="#5d6b7d" letter-spacing="2" pointer-events="none" transform="rotate(90 ${x1} ${y1+GY/2})" dy="2.5">${D.aveNames[1]}</text>`}}
+  const [sx,sy]=NXY(SAFE);o+=`<line x1="${sx}" y1="${sy}" x2="${sx+26}" y2="${sy}" stroke="#1a222d" stroke-width="9"/>`;
+  // kill-zone heat
+  const H=heatMap(st);for(let n=0;n<N;n++)if(H[n]>0&&ADJ[n].length){const [x,y]=NXY(n);o+=`<circle cx="${x}" cy="${y}" r="11" fill="#36d6c3" fill-opacity="${Math.min(.5,.11*H[n])}" pointer-events="none"/>`}
+  // hovered/selected nest coverage
+  const sc=st.crew.find(c=>c.id===selCrew);const showN=hoverNest>=0?hoverNest:sc?sc.nest:-1;
+  if(showN>=0){const p=NESTS[showN];for(const k of Object.keys(COVER[showN])){const [x,y]=NXY(+k);o+=`<line x1="${p.x}" y1="${p.y}" x2="${x}" y2="${y}" stroke="#ffe066" stroke-opacity=".35"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ffe066" stroke-opacity=".6"/>`}
+    for(const k of Object.keys(SUPR[showN])){const [x,y]=NXY(+k);o+=`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#ff7ad9" stroke-opacity=".45" stroke-dasharray="2 2"/>`}}
+  // nodes
+  for(let n=0;n<N;n++){if(!ADJ[n].length)continue;const [x,y]=NXY(n);o+=`<circle cx="${x}" cy="${y}" r="2.6" fill="#2c3846" pointer-events="none"/>`;if(H[n]>0)o+=`<text x="${x+7}" y="${y-5}" font-size="7.5" fill="#5fe0cf" pointer-events="none">${H[n]}</text>`}
+  // routes: dark casing first, then the colored lines
+  const F=fields(st);const seen=new Set();const RT=[];
+  for(const u of live(st))RT.push([u.k,u.node,false]);
+  if(st.queue.length)for(const k of st.queue)RT.push([k,ENTRIES[st.waves[st.wave].entry].n,true]);
+  else if(!st.inWave&&st.wave<st.waves.length)for(const k of st.waves[st.wave].units)RT.push([k,ENTRIES[st.waves[st.wave].entry].n,true]);
+  const ramMarks=[];let cas="",lin="";
+  for(const [k,n,q] of RT){const key=k+":"+n;if(seen.has(key))continue;seen.add(key);const r=routeOf(st,F,k,n);const off=KOFF[k];
+    for(let i=0;i+1<r.nodes.length;i++){const [x1,y1]=NXY(r.nodes[i]),[x2,y2]=NXY(r.nodes[i+1]);const hz=y1===y2;const a=`x1="${x1+(hz?0:off)}" y1="${y1+(hz?off:0)}" x2="${x2+(hz?0:off)}" y2="${y2+(hz?off:0)}"`;
+      cas+=`<line ${a} stroke="#06090d" stroke-width="5.6" stroke-opacity=".75" stroke-linecap="round" pointer-events="none"/>`;
+      lin+=`<line ${a} stroke="${UNITS[k].col}" stroke-width="3.2" stroke-opacity="${q?.7:.95}" ${q?'stroke-dasharray="6 4"':""} stroke-linecap="round" pointer-events="none"/>`}
+    for(const e of r.rams)ramMarks.push(e)}
+  o+=cas+lin;
+  // street items + hit areas
+  const sel=snap?null:tool;
+  for(const e of EDGES){const [x1,y1]=NXY(e.a),[x2,y2]=NXY(e.b);const mx=(x1+x2)/2,my=(y1+y2)/2,hz=y1===y2;const it=st.blocks[e.id];
+    if(it&&it.k==="BLOCK"){const w=hz?9:24,hh=hz?24:9;const fb=f?f.blocks[e.id]:it;const hurt=f&&(!fb||fb.hp<it.hp);o+=`<rect x="${mx-w/2}" y="${my-hh/2}" width="${w}" height="${hh}" rx="2" fill="#5a2a12" stroke="#ffb547" stroke-width="1.6" pointer-events="none"/><text x="${mx+(hz?0:17)}" y="${my+(hz?-15:4)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${hurt?"#ff8f9a":"#ffb547"}" pointer-events="none">${it.hp}${hurt?"→"+(fb?fb.hp:"✕"):""}</text>`}
+    else if(it&&it.k==="SPIKE"){o+=`<polyline points="${hz?`${mx-12},${my} ${mx-8},${my-4} ${mx-4},${my} ${mx},${my-4} ${mx+4},${my} ${mx+8},${my-4}`:`${mx},${my-12} ${mx-4},${my-8} ${mx},${my-4} ${mx-4},${my} ${mx},${my+4} ${mx-4},${my+8}`}" fill="none" stroke="#ffe066" stroke-width="2" pointer-events="none"/>`}
+    else if(it&&it.k==="SMOKE"){o+=`<circle cx="${mx}" cy="${my}" r="13" fill="#9aa7b5" fill-opacity=".3" stroke="#9aa7b5" stroke-dasharray="2 3" pointer-events="none"/>`}
+    const ry=relayAt(st,e.id);if(ry){const c=ry.closed;o+=`<rect x="${mx-(hz?5:14)}" y="${my-(hz?14:5)}" width="${hz?10:28}" height="${hz?28:10}" rx="2" fill="${c?"#123c39":"none"}" stroke="#36d6c3" stroke-width="2" ${c?"":'stroke-dasharray="3 3"'} pointer-events="none"/><text x="${mx}" y="${my-(hz?18:10)}" text-anchor="middle" font-size="8" fill="#36d6c3" pointer-events="none">RELAY${st.relays.length>1?" "+(ry.id+1):""} ${c?"closed":"open"} ${ry.hp}hp</text>`}
+    const ri=ry?ry.id:-1;const lit=!snap&&!anim&&(sel==="RELAY"?canMoveRelay(S,e.id):ri>=0?canToggle(S,ri):canPick(S,e.id)||canPlace(S,sel,e.id));
+    o+=`<line data-edge="${e.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffe066" stroke-opacity="${hover&&hover.e===e.id?.25:0}" stroke-width="18" style="cursor:${lit?"pointer":"default"}"/>`}
+  for(const e of ramMarks){const [x1,y1]=NXY(EDGES[e].a),[x2,y2]=NXY(EDGES[e].b);const b=barrier(st,e);if(!b)continue;const hz=y1===y2;o+=`<text x="${(x1+x2)/2+(hz?0:22)}" y="${(y1+y2)/2+(hz?22:4)}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10.5" fill="#c792ea" pointer-events="none">RAM ${Math.ceil(b.hp/Math.max(1,cfg.ram))}t</text>`}
+  // entries
+  ENTRIES.forEach((en,i)=>{const [x,y]=NXY(en.n);const act=st.wave<st.waves.length&&st.waves[st.wave].entry===i&&known(st,st.wave);const fc=act?"#ff5d6c":"#3e4c5e",tc=act?"#ff8f9a":"#5d6b7d";
+    const lab=`${en.name.toUpperCase()}${act&&st.queue.length?" +"+st.queue.length:""}`;let ix,iy,anc;
+    if(en.side==="L"){o+=`<path d="M${x-24},${y-6} L${x-24},${y+6} L${x-14},${y}Z" fill="${fc}"/>`;ix=4;iy=y-11;anc="start"}
+    else if(en.side==="T"){o+=`<path d="M${x-6},${y-21} L${x+6},${y-21} L${x},${y-11}Z" fill="${fc}"/>`;ix=x;iy=y-26;anc="middle"}
+    else{o+=`<path d="M${x-6},${y+21} L${x+6},${y+21} L${x},${y+11}Z" fill="${fc}"/>`;ix=x;iy=y+32;anc="middle"}
+    o+=`<text x="${ix}" y="${iy}" text-anchor="${anc}" font-size="9" fill="${tc}" font-weight="${act?600:400}" pointer-events="none">${lab}</text>`;
+    const later=st.waves.map((w,k)=>k).filter(k=>k>st.wave&&known(st,k)&&st.waves[k].entry===i);if(later.length)o+=`<text x="${ix}" y="${iy+(en.side==="B"?10:-10)}" text-anchor="${anc}" font-size="8" fill="#c792ea" pointer-events="none">intel: wave ${later.map(k=>k+1).join(",")}</text>`});
+  // safehouse
+  const low=st.target<=cfg.target*0.3,dmgd=cfg.target-st.target>cfg.cleanLoss;
+  o+=`<rect x="${sx+26}" y="${sy-28}" width="52" height="56" rx="5" fill="#123c39" stroke="${low?"#ff5d6c":dmgd?"#ffb547":"#36d6c3"}" stroke-width="2"/><text x="${sx+52}" y="${sy-12}" text-anchor="middle" font-family="Oxanium" font-size="8.5" fill="#36d6c3">SAFEHOUSE</text><text x="${sx+52}" y="${sy+14}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="20" fill="${low?"#ff5d6c":dmgd?"#ffb547":"#d9e2ec"}">${Math.max(0,st.target)}</text>`;
+  const A=cfg.assets,al=Object.keys(A).filter(k=>A[k]>0&&k!=="CORE").map(k=>`${k}×${A[k]}`);if(al.length)o+=`<text x="6" y="${OY+GY*(ROWS-1)+42}" font-size="8" fill="#7ee787" pointer-events="none">netrun assets: ${al.join(" · ")}${A.FIREWALL?` (blocks ${blockMax()} hp)`:""}</text>`;
+  // nests and crew
+  const scr=S.crew.find(c=>c.id===selCrew);const occ=new Set(st.crew.map(c=>c.nest));
+  for(const p of NESTS){if(p.turret&&!occ.has(p.k))continue;const lit=!snap&&scr&&canReloc(S,scr.id,p.k);const sc2=lit?"#ffe066":"#3e4c5e";const sw=lit?2.2:1.2;
+    if(p.t==="ROOF")o+=`<rect data-nest="${p.k}" x="${p.x-14}" y="${p.y-14}" width="28" height="28" fill="#151d27" stroke="${sc2}" stroke-width="${sw}" stroke-dasharray="4 2" style="cursor:${lit?"pointer":"default"}"/>`;
+    else o+=`<polygon data-nest="${p.k}" points="${p.x},${p.y-15} ${p.x+15},${p.y} ${p.x},${p.y+15} ${p.x-15},${p.y}" fill="#151d27" stroke="${sc2}" stroke-width="${sw}" style="cursor:${lit?"pointer":"default"}"/>`}
+  // suppression: forecast (dashed, which tick) or the tick being played (solid)
+  const SP=snap?st.supp.filter(x=>x.t===st.tickN):f&&!st.outcome?f.supp.filter(x=>x.t>st.tickN):[];const supN={};
+  for(const x of SP){const [ux,uy]=NXY(x.node),p=NESTS[x.nest];o+=`<line x1="${ux}" y1="${uy}" x2="${p.x}" y2="${p.y}" stroke="#ff3b4e" stroke-width="3.2" ${snap?"":'stroke-dasharray="6 3"'} pointer-events="none"/><circle cx="${ux}" cy="${uy}" r="13" fill="none" stroke="#ff3b4e" stroke-width="1.6" pointer-events="none"/>`;(supN[x.nest]=supN[x.nest]||[]).push(x.t-st.tickN)}
+  for(const c of st.crew){if(c.nest<0)continue;const p=NESTS[c.nest];const s_=c.id===selCrew;const sp=supN[c.nest];
+    o+=`<circle data-crew="${c.id}" cx="${p.x}" cy="${p.y}" r="11" fill="${sp?"#3a1720":"#123c39"}" stroke="${s_?"#ffe066":sp?"#ff3b4e":"#36d6c3"}" stroke-width="${s_||sp?2.6:1.5}" style="cursor:${c.k==="TURRET"?"default":"pointer"}"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#36d6c3" pointer-events="none">${CREW[c.k].l}</text>`;
+    if(sp)o+=`<text x="${p.x}" y="${p.y-17}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ff8f9a" pointer-events="none">${snap?"SUPPRESSED":"no shot t"+[...new Set(sp)].join(",")}</text>`}
+  // units: stacked 2 x 2 on a node, hp inside the token
+  const atN={};for(const u of live(st))(atN[u.node]=atN[u.node]||[]).push(u);
+  const POS=[[[0,0]],[[-11,0],[11,0]],[[-11,-8],[11,-8],[0,8]],[[-11,-8],[11,-8],[-11,8],[11,8]]];
+  for(const list0 of Object.values(atN)){const list=list0.sort((a,b)=>a.id-b.id);const c=list.length;const shown=c>4?list.slice(0,3):list;const P=POS[Math.min(4,c)-1];
+    shown.forEach((u,i)=>{const [bx,by]=NXY(u.node);const x=bx+P[i][0],y=by+P[i][1];const d=UNITS[u.k];
+      o+=`<rect x="${x-11}" y="${y-7.5}" width="22" height="15" rx="3" fill="#2a1420" stroke="${d.col}" stroke-width="1.7" ${u.stun?'stroke-dasharray="3 2"':""} pointer-events="none"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10" fill="${d.col}" pointer-events="none">${d.l}<tspan fill="#d9e2ec" font-size="8.5">${u.hp}</tspan></text>`;
+      if(u.stun&&c===1)o+=`<text x="${x}" y="${y-11}" text-anchor="middle" font-size="8" fill="#ffe066" pointer-events="none">jammed</text>`;
+      if(h&&c<=2){const hu=h.units.find(q=>q.id===u.id);if(hu){const t=hu.thru?`→${hu.thruT-st.tickN}`:!hu.alive?`✕${hu.diedT-st.tickN}`:"";if(t)o+=`<text x="${x}" y="${y+17}" text-anchor="middle" font-size="8.5" fill="${hu.thru?"#ff8f9a":"#7ee787"}" pointer-events="none">${t}</text>`}}});
+    if(c>4){const [bx,by]=NXY(list[0].node);o+=`<rect x="${bx}" y="${by}" width="22" height="15" rx="3" fill="#1b1f26" stroke="#d9e2ec" pointer-events="none"/><text x="${bx+11}" y="${by+11}" text-anchor="middle" font-size="9" fill="#d9e2ec" pointer-events="none">+${c-3}</text>`}}
+  // forecast ghosts
+  if(f&&!st.outcome){for(const u of f.units){const a=st.units.find(x=>x.id===u.id);if(a&&(!a.alive||a.thru))continue;
+    if(!u.alive){const [x,y]=NXY(u.diedAt);o+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#7ee787" opacity=".85" pointer-events="none">✕</text>`;continue}
+    if(u.thru||(a&&u.node===a.node))continue;const [x,y]=NXY(u.node);o+=`<rect x="${x-9}" y="${y-7}" width="18" height="14" rx="3" fill="none" stroke="${UNITS[u.k].col}" stroke-dasharray="3 2" pointer-events="none"/><text x="${x+12}" y="${y+12}" font-size="8" fill="${UNITS[u.k].col}" pointer-events="none">${u.hp}</text>`}}
+  $("map").innerHTML=o;
+  $("wav").textContent=Math.min(st.wave+1,st.waves.length)+"/"+st.waves.length+(st.inWave?"":" (ready)");$("turn").textContent=st.turn;$("tgt").textContent=Math.max(0,st.target)+"/"+cfg.target;$("heatS").textContent=cfg.heat;$("rel").textContent=st.setup?"free (setup)":st.reloc;
+  $("fc").innerHTML=snap?`<span class="s">Rolling… tick ${anim?anim.i:""}/${cfg.ticks}</span>`:S.outcome?"":summary(st,f,v.ev,h);
+  $("banner").innerHTML=S.outcome&&!snap?`<div class="banner ${S.outcome==="lost"?"lost":S.grade==="damaged"?"damaged":"won"}">${S.outcome==="won"?`District held, ${S.grade.toUpperCase()}`:"OVERRUN: the raid gets through"}: ${S.how} Turn ${S.turn-1}, Safehouse ${Math.max(0,S.target)}/${cfg.target}, ${S.smashed} block${S.smashed===1?"":"s"} smashed. R restarts.</div>`:"";
+  renderSide(st,h)}
+function renderSide(st,h){const tb=$("tools");tb.innerHTML="";for(const [k,d] of Object.entries(TOOLS)){if(d.kit&&!cfg.kit[d.kit])continue;const b=el("button","tool"+(tool===k?" sel":"")+(d.kit?" kit":""));
+    b.innerHTML=`<span class="nm">${d.key}. ${d.n} ×${S.stock[k]}</span><span class="tx">${tx(d.tx)}</span>`;b.disabled=!!anim;b.onclick=()=>{tool=k;selCrew=0;hover=null;render()};tb.append(b)}
+  S.relays.forEach((r,ri)=>{if(r.hp<=0)return;const b=el("button","tool"+(r.closed?" sel":""));b.innerHTML=`<span class="nm">${ri===0?"T. ":""}RELAY${S.relays.length>1?" "+(ri+1):""}: ${r.closed?"closed":"open"}</span><span class="tx">Free, any turn. ${r.hp} hp vs a Heavy.</span>`;b.disabled=!!anim||!canToggle(S,ri);b.onclick=()=>doIntent({kind:"relay",r:ri,e:r.e});
+    b.onmouseenter=()=>{if(!anim&&canToggle(S,ri)){hover={kind:"relay",r:ri,e:r.e};render()}};b.onmouseleave=()=>{if(hover&&hover.kind==="relay"){hover=null;render()}};tb.append(b)});
+  if(S.relays.some(r=>r.hp>0)&&S.setup){const b=el("button","tool"+(tool==="RELAY"?" sel":""));b.innerHTML=`<span class="nm">4. Move RELAY${S.relays.length>1?" "+((S.relayCur||0)+1):""}</span><span class="tx">Setup only: pick the street it guards (it starts closed there).</span>`;b.disabled=!!anim;b.onclick=()=>{tool=tool==="RELAY"?"BLOCK":"RELAY";selCrew=0;hover=null;render()};tb.append(b)}
+  const cb=$("crew");cb.innerHTML="";for(const c of S.crew){const b=el("button","crew"+(c.id===selCrew?" sel":""));b.innerHTML=`<span class="nm">${CREW[c.k].l} ${CREW[c.k].n}</span><span class="tx">${NESTS[c.nest].t==="ROOF"?"roof":"alley"} nest · ${tx(CREW[c.k].tx)}</span>`;b.disabled=c.k==="TURRET"||!!anim;b.onclick=()=>{selCrew=selCrew===c.id?0:c.id;hover=null;render()};cb.append(b)}
+  const scr=S.crew.find(c=>c.id===selCrew);
+  $("hint").textContent=S.outcome?"":scr?(S.setup||S.reloc>0?`${CREW[scr.k].n}: click a gold nest to move there${S.setup?" (free during setup)":" (uses a relocation)"}.`:"No relocations left. Esc to go back to the streets."):
+    tool==="RELAY"?"Click any street to move the RELAY barrier there (setup only). 1 goes back to roadblocks.":(!S.inWave&&S.wave>0?`Wave ${S.wave} is over. Wave ${S.wave+1} comes from ${ENTRIES[S.waves[S.wave].entry].name}: re-shape the maze (click a block to pick it up), relocate, then START. `:"")+`Click a street to drop a ${TOOLS[tool].n.toLowerCase()} (×${S.stock[tool]})${S.inWave?"":"; click one of your blocks to pick it back up"}. Click a crew token to move it.`;
+  $("endBtn").textContent=S.inWave?"END TURN (Space)":`START WAVE ${S.wave+1} (Space)`;$("endBtn").disabled=!!S.outcome||!!anim;$("undo").disabled=!undo.length||!!anim;
+  const wb=$("waves");wb.innerHTML="";st.waves.forEach((w,i)=>{const r=el("div","wv"+(i<st.wave?" past":i===st.wave?" cur":""));const kn=known(st,i);
+    r.append(el("span","lab",`Wave ${i+1}${kn?" · from "+ENTRIES[w.entry].name:""}`));
+    if(!kn){r.append(el("span","note",`${w.units.length} units, hidden until wave ${i} is over (a NODE shows it)`))}
+    else if(i===st.wave&&h){const W=h.units.filter(u=>u.w===i);const cur=st.units.filter(u=>u.w===i);
+      for(const u of W){const a=cur.find(x=>x.id===u.id);const sp=el("span","chip"+(a&&!a.alive?" dead":a&&a.thru?" thru":""));sp.style.color=UNITS[u.k].col;
+        sp.textContent=`${UNITS[u.k].l}#${u.id} ${a?a.alive&&!a.thru?a.hp+"hp":a.thru?"through":"✕":"queued"}${a&&(!a.alive||a.thru)?"":u.thru?` → arrives t${u.thruT}`:!u.alive?` ✕ t${u.diedT}`:""}`;sp.title=tx(UNITS[u.k].tx);r.append(sp)}}
+    else for(const k of w.units){const sp=el("span","chip"+(i<st.wave?" dead":""),UNITS[k].l+" "+UNITS[k].n);sp.style.color=UNITS[k].col;r.append(sp)}
+    wb.append(r)});
+  $("log").textContent=log.join("\n")}
+function doIntent(it){if(anim||S.outcome)return;hover=null;act(()=>{const ok=applyIt(S,it);if(ok)log.unshift(`T${S.turn}: `+(it.kind==="place"?`${TOOLS[it.k].n} on ${nname(EDGES[it.e].a)}-${nname(EDGES[it.e].b)}`:it.kind==="pick"?`picked up a block`:it.kind==="relay"?`RELAY ${it.r+1} ${S.relays[it.r].closed?"closed":"opened"}`:it.kind==="mvrelay"?"RELAY moved":`${CREW[S.crew.find(c=>c.id===it.c).k].n} moves to a nest`));if(ok&&it.kind==="reloc")selCrew=0;return ok})}
+function targetOf(e){const n=e.target.closest("[data-edge],[data-nest],[data-crew]");if(!n)return null;const d=n.dataset;if(d.crew)return{crew:+d.crew};if(d.nest)return{nest:+d.nest};return{edge:+d.edge}}
+function intent(tg){if(!tg)return null;const scr=S.crew.find(c=>c.id===selCrew);
+  if(tg.nest!=null)return scr&&canReloc(S,scr.id,tg.nest)?{kind:"reloc",c:scr.id,n:tg.nest}:null;
+  if(tg.edge!=null&&tool==="RELAY"){return canMoveRelay(S,tg.edge)?{kind:"mvrelay",e:tg.edge,r:S.relayCur||0}:null}
+  if(tg.edge!=null){const e=tg.edge;const ry=relayAt(S,e);if(ry)return canToggle(S,ry.id)?{kind:"relay",r:ry.id,e}:null;if(canPick(S,e))return{kind:"pick",e};return canPlace(S,tool,e)?{kind:"place",k:tool,e}:null}
+  return null}
+$("map").addEventListener("click",e=>{if(anim||S.outcome)return;const tg=targetOf(e);if(!tg)return;
+  if(tg.crew!=null){const c=S.crew.find(x=>x.id===tg.crew);if(c&&c.k!=="TURRET"){selCrew=selCrew===c.id?0:c.id;hover=null;render()}return}
+  if(tg.edge!=null&&selCrew){selCrew=0}const it=intent(tg);if(it)doIntent(it);else render()});
+$("map").addEventListener("mousemove",e=>{if(anim)return;const tg=targetOf(e);const hn=tg&&tg.nest!=null?tg.nest:tg&&tg.crew!=null?(S.crew.find(c=>c.id===tg.crew)||{nest:-1}).nest:-1;
+  const it=tg&&tg.edge!=null&&selCrew?null:intent(tg);if(JSON.stringify(it)!==JSON.stringify(hover)||hn!==hoverNest){hover=it;hoverNest=hn;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover||hoverNest>=0){hover=null;hoverNest=-1;render()}});
+function reportEnd(){if(S.outcome&&reported!==S){reported=S;if(typeof onEnd==="function")try{onEnd(resultOf(S))}catch(err){console.error(err)}}}
+$("endBtn").onclick=()=>{if(S.outcome||anim)return;hover=null;selCrew=0;if(tool==="RELAY")tool="BLOCK";const snaps=[];const t0=S.turn;const ev=endTurn(S,snaps);undo=[];
+  log.unshift(...ev.map(([,t])=>`T${t0}: ${t}`).reverse());
+  anim={i:0,t:0};const stepA=()=>{if(anim.i<snaps.length){anim.i++;render(snaps[anim.i-1]);anim.t=setTimeout(stepA,280)}else{anim=null;render();reportEnd()}};stepA()};
+$("undo").onclick=()=>{if(undo.length&&!anim){S=undo.pop();hover=null;render()}};
+function reconf(){cfg=mk($("fight").value,UO);setCfg(cfg);rebuild();start()}
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;
+$("fight").onchange=reconf;$("heat").onchange=()=>{UO.heat=+$("heat").value;reconf()};$("dist").onchange=()=>{UO.district=+$("dist").value;reconf()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label",t==="t"?"wide":"");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.maxWidth="300px";lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.ticks=Math.max(1,cfg.ticks);cfg.target=Math.max(1,cfg.target);cfg.crewSize=Math.max(1,Math.min(5,cfg.crewSize));UO.crew=String(cfg.crew).split(",");setCfg(cfg);rebuild();start()};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];i.onchange=()=>{UO.kit[k]=i.checked;reconf()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${tx(n)}</b>: ${tx(t)}`;lb.append(sp);b.append(lb)}}
+function buildAssets(){const b=$("assets");b.innerHTML="";for(const [k,n,t] of ASSETS){const lb=el("label","");const i=el("input");i.type="number";i.min=0;i.max=3;i.value=cfg.assets[k];i.disabled=k==="CORE";
+    i.onchange=()=>{UO.assets[k]=Math.max(0,Math.min(3,+i.value||0));reconf()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${k}</b> → ${n}: ${tx(t)}`;lb.append(sp);b.append(lb)}}
+function buildPick(){const b=$("pick");b.innerHTML="";const cur=crewList();for(const k of OPS){const on=cur.includes(k);const bt=el("button","crew"+(on?" sel":" off"));bt.innerHTML=`<span class="nm">${CREW[k].l} ${k}</span><span class="tx">${tx(CREW[k].tx)}</span>`;
+    bt.onclick=()=>{let l=crewList().filter(x=>x!=="MARKSMAN");if(l.includes(k))l=l.filter(x=>x!==k);else{if(l.length>=cfg.crewSize)l.shift();l.push(k)}UO.crew=l;reconf()};b.append(bt)}
+  const hired=cur.filter(x=>x==="MARKSMAN").length;$("pickNote").textContent=`${cfg.crewSize} slots. Fielded: ${cur.map(x=>CREW[x].n).join(", ")}.${hired?` ${hired} empty slot${hired>1?"s":""} hire${hired>1?"":"s"} a Marksman (one 1-damage shot every tick).`:""} Picking a fourth drops the oldest pick.`}
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(UNITS)){const x=el("b","",t.l+" "+t.n);x.style.color=t.col;b.append(x);b.append(el("span","",`hp ${t.hp}, speed ${t.spd}, breach ${t.br}. ${tx(t.tx)}`))}
+  for(const k of [...OPS,"MARKSMAN","TURRET"]){const t=CREW[k];const x=el("b","",t.l+" "+t.n);x.style.color="#36d6c3";b.append(x);b.append(el("span","",tx(t.tx)))}
+  const M=[["Rooftop","Dashed square. Covers the 12 road nodes around it."],["Alley nest",tx("Diamond. Covers only its 4 corners, +ALLEYB damage from there.")],["Avenue","Wide road (named). Bikes stick to them; RELAY barriers sit on them."],
+    ["Alley","Thin lane. Heavies cannot fit; Bikes count it as a side street."],["Dead end","A street that leads nowhere: no unit enters it unless it spawns there."],["Unit token","Letter + hp. Dashed border = jammed. +n = more units on that node."],["Red line","An Enforcer will suppress that nest on the tick shown."],["Codes","Columns A-I, rows 1-7 (the log names nodes this way)."]];
+  for(const [a,c] of M){b.append(el("b","",a));b.append(el("span","",c))}}
+function syncControls(){$("fight").value=cfg.fight;$("heat").value=String(cfg.heat);const ds=$("dist");if(![...ds.options].some(o=>+o.value===cfg.district)){const op=el("option","",`${genDistrict(cfg.district).name}`);op.value=cfg.district;ds.append(op)}ds.value=String(cfg.district);$("dname").textContent=`${D.name}: ${D.stats.streets} streets, ${D.stats.alleys} alleys, ${D.stats.dead} dead ends, ${D.entries.length} entries`}
+function rebuild(){legend();buildLevers();buildKit();buildAssets();buildPick();syncControls();$("tkTx").textContent=$("tkTx2").textContent=cfg.ticks;$("clTx").textContent=cfg.cleanLoss;
+  $("relTx").textContent=(cfg.relocs+(cfg.kit.reloc?1:0))+"";const p=$("rules");if(!p.dataset.src)p.dataset.src=p.innerHTML;p.innerHTML=tx(p.dataset.src)}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="t"){if(canToggle(S,0))doIntent({kind:"relay",r:0,e:S.relays[0].e})}
+  else if(k==="tab"){e.preventDefault();const al=S.crew.filter(c=>c.k!=="TURRET");if(al.length){const i=al.findIndex(c=>c.id===selCrew);selCrew=al[(i+1)%al.length].id;hover=null;render()}}
+  else if(k==="escape"){selCrew=0;if(tool==="RELAY")tool="BLOCK";hover=null;render()}else if(k==="4"){if(S.relays.some(r=>r.hp>0)&&S.setup){tool="RELAY";selCrew=0;hover=null;render()}}else if(k==="1"||k==="2"||k==="3"){const key=["BLOCK","SPIKE","SMOKE"][+k-1];if(!TOOLS[key].kit||cfg.kit[TOOLS[key].kit]){tool=key;selCrew=0;hover=null;render()}}});
+for(let d=1;d<=12;d++){const op=el("option","",`${d}. ${genDistrict(d).name}`);op.value=d;$("dist").append(op)}
+cfg=mk("easy",UO);setCfg(cfg);rebuild();start();
+/* Campaign API. AMZ.newFight(seed, opts) with opts starts that fight on the page and returns the state:
+     opts = {fight:"easy"|"medium"|"hard", district:<int or {seed}>, crew:["GUNNER","SAPPER",...] (3 slots, empty -> Marksman),
+             assets:{TURRET:n,RELAY:n,NODE:n,SPAWNER:n,CACHE:n,FIREWALL:n,CORE:n} (takeover_run.html's R.assets works as is),
+             heat:0-5, kit:{spike,smoke,reloc,salvage}, onEnd:function(result)}.
+   AMZ.newFight(seed) with no opts returns a fresh engine state for the current config (bots). AMZ.result() = the live fight's result. */
+function apiNewFight(seed,o){if(o===undefined)return newState(seed);o=o||{};UO.kit={...(o.kit||{})};UO.assets={...(o.assets||{})};if(o.crew)UO.crew=Array.isArray(o.crew)?o.crew:String(o.crew).split(",");
+  UO.heat=o.heat!=null?o.heat:0;UO.district=o.district!=null?(typeof o.district==="object"?o.district.seed:o.district):1;if(!o.crew)UO.crew=BASE.crew.split(",");cfg=mk(o.fight||"easy",{...o,...UO});setCfg(cfg);rebuild();
+  $("seed").value=Math.floor(+seed)||1;onEnd=typeof o.onEnd==="function"?o.onEnd:null;start();return S}
+window.AMZ={get S(){return S},render:()=>render(),newFight:apiNewFight,newState,result:()=>resultOf(S),genDistrict,DGEN,DCACHE,get district(){return D},endTurn,place,canPlace,pick,toggle,canToggle,moveRelay,canMoveRelay,reloc,canReloc,routeOf,fields,handsOffWave,handsOff,live,clone,barrier,edgeOf,
+  cfg:()=>cfg,setCfg,mk,get EDGES(){return EDGES},get NESTS(){return NESTS},get SAFE(){return SAFE},get ENTRIES(){return ENTRIES},UNITS,CREW,OPS,TOOLS,ASSETS:ASSETS.map(a=>a[0])};
+/* Bot for balance checks (console: AMZ_BOT.table("hard",20), or async AMZ_BOT.jobs([{f:"hard",ban:"GUNNER",tag:"x",over:{heat:2}}],[1..20]) then read AMZ_BOT.RES / AMZ_BOT.DONE).
+   Each seed also picks the district (district = seed) unless over.district is given.
+   Setup: each crew member in turn takes the free nest with the best hands-off whole-fight result (no blocks).
+   Every planning point: greedy, one placement at a time: each legal (tool, street on a current or queued route), RELAY toggle and
+   (at setup) RELAY move is scored by playing the rest of the current wave hands off; a placement is taken when it gains more than its
+   COST (Safehouse points × 100 + damage dealt; COST is cut on the last wave). Between waves it also tries every relocation.
+   ban: a crew kind (removed; the slot hires a Marksman), BLOCKS (no roadblocks at all), RELOC (no relocations), RELAY (never toggled),
+   or a tool (SPIKE / SMOKE never used). */
+window.AMZ_BOT=(()=>{const T=AMZ;let api;
+function val(f){return(f.outcome==="lost"?-300:0)+Math.max(0,f.target)*100+f.dmg*2}
+const evalW=s=>val(T.handsOffWave(s)),evalF=s=>val(T.handsOff(s));
+function cands(s){const F=T.fields(s);const set=new Set();const add=(k,n)=>{const r=T.routeOf(s,F,k,n);for(let i=0;i+1<r.nodes.length;i++){const e=T.edgeOf(r.nodes[i],r.nodes[i+1]);if(e>=0)set.add(e)}};
+  for(const u of T.live(s))add(u.k,u.node);const w=s.waves[s.wave];if(w){const en=T.ENTRIES[w.entry].n;for(const k of new Set(s.inWave?s.queue:w.units))add(k,en)}return[...set].sort((a,b)=>a-b)}
+function rlen(s){const F=T.fields(s);let L=0;const add=(k,n)=>{L+=T.routeOf(s,F,k,n).nodes.length};for(const u of T.live(s))add(u.k,u.node);const w=s.waves[s.wave];if(w){const en=T.ENTRIES[w.entry].n;for(const k of new Set(s.inWave?s.queue:w.units))add(k,en)}return L}
+const sites=()=>T.NESTS.filter(p=>!p.turret).map(p=>p.k);
+function setupCrew(s){for(let pass=0;pass<2;pass++)for(const c of s.crew){if(c.k==="TURRET")continue;let best=c.nest,bv=evalF(s);for(const n of sites()){if(!T.canReloc(s,c.id,n))continue;const t=T.clone(s);T.reloc(t,c.id,n);const v=evalF(t);if(v>bv+0.5){bv=v;best=n}}if(best!==c.nest)T.reloc(s,c.id,best)}}
+function relocs(s,ban,stats){if(ban==="RELOC"||s.reloc<=0)return;let bv=evalW(s)+api.RCOST,best=null;for(const c of s.crew){if(c.k==="TURRET")continue;for(const n of sites()){if(!T.canReloc(s,c.id,n))continue;const t=T.clone(s);T.reloc(t,c.id,n);const v=evalW(t);if(v>bv){bv=v;best=[c.id,n]}}}
+  if(best){T.reloc(s,best[0],best[1]);stats.RELOC=(stats.RELOC||0)+1}}
+function blocks(s,ban,stats){const last=s.wave>=s.waves.length-1;for(let g=0;g<10;g++){const base=evalW(s);let bv=base,best=null;const E=cands(s);const singles=[];
+  for(const k of Object.keys(T.TOOLS)){if(!(s.stock[k]>0)||ban===k||(ban==="BLOCKS"&&k==="BLOCK"))continue;const cost=api.COST[k]*(last?api.LASTF:1);
+    for(const e of E){if(!T.canPlace(s,k,e))continue;const t=T.clone(s);T.place(t,k,e);const v=evalW(t)-cost;if(k==="BLOCK")singles.push({e,v,t,l:rlen(t)});if(v>bv+0.5){bv=v;best={k,e}}}}
+  if(ban!=="RELAY")s.relays.forEach((r,ri)=>{if(!T.canToggle(s,ri))return;const t=T.clone(s);T.toggle(t,ri);const v=evalW(t);if(v>bv+0.5){bv=v;best={relay:ri}}});
+  if(ban!=="RELAY"&&s.setup)s.relays.forEach((r,ri)=>{if(r.hp<=0)return;for(const e of E){if(!T.canMoveRelay(s,e,ri))continue;const t=T.clone(s);T.moveRelay(t,e,ri);const v=evalW(t);if(v>bv+0.5){bv=v;best={mv:e,ri}}}});
+  if(!best&&api.PAIRS&&s.stock.BLOCK>=2&&ban!=="BLOCKS"){const cost=api.COST.BLOCK*(last?api.LASTF:1);singles.sort((a,b)=>b.v-a.v||b.l-a.l||a.e-b.e);
+    for(const sg of singles.slice(0,api.PAIRS)){for(const e2 of cands(sg.t)){if(!T.canPlace(sg.t,"BLOCK",e2))continue;const t=T.clone(sg.t);T.place(t,"BLOCK",e2);const v=evalW(t)-2*cost;if(v>bv+0.5){bv=v;best={k:"BLOCK",e:sg.e}}}}}
+  if(!best)break;if(best.mv!=null){T.moveRelay(s,best.mv,best.ri);stats.RELAYMV=(stats.RELAYMV||0)+1}else if(best.relay!=null){T.toggle(s,best.relay);stats.RELAY=(stats.RELAY||0)+1}else{T.place(s,best.k,best.e);stats[best.k]=(stats[best.k]||0)+1}}}
+function runOne(fight,seed,ban,over){const keep=T.cfg();const o={district:seed,...(over||{})};const c=T.mk(fight,o);
+  if(ban&&T.CREW[ban])c.crew=c.crew.split(",").filter(x=>x.trim()!==ban).join(",");if(ban==="BLOCKS"){c.startBlocks=0;c.waveBlocks=0;c.assets.CACHE=0;c.kit.salvage=false;c.fixerB=0}if(ban==="RELOC"){c.relocs=0;c.kit.reloc=false}
+  T.setCfg(c);const s=T.newState(seed);const stats={};setupCrew(s);
+  while(!s.outcome&&s.turn<120){if(!s.inWave&&s.wave>0)relocs(s,ban,stats);blocks(s,ban,stats);T.endTurn(s)}
+  T.setCfg(keep);return{won:s.outcome==="won",grade:s.grade||"overrun",turns:s.turn-1,target:s.target,smashed:s.smashed,supp:s.supp.length,stats}}
+function agg(rs){let w=0,t=0,tg=0,sm=0,su=0;const g={clean:0,damaged:0,overrun:0};const pl={};for(const r of rs){if(r.won)w++;g[r.grade]=(g[r.grade]||0)+1;t+=r.turns;tg+=Math.max(0,r.target);sm+=r.smashed;su+=r.supp;for(const k in r.stats)pl[k]=(pl[k]||0)+r.stats[k]}const n=rs.length;
+  return `${w}/${n} (clean ${g.clean} / damaged ${g.damaged} / overrun ${g.overrun}) turns ${(t/n).toFixed(1)} safehouse ${(tg/n).toFixed(1)} smashed ${(sm/n).toFixed(1)} supp ${(su/n).toFixed(1)} uses ${JSON.stringify(pl)}`}
+function table(f,n,ban,over){const rs=[];for(let sd=1;sd<=n;sd++)rs.push(runOne(f,sd,ban,over));return `${f} ban ${ban||"-"}: ${agg(rs)}`}
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+  const step=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const a=acc.get(j)||[];a.push(runOne(j.f,sd,j.ban,j.over));acc.set(j,a);
+    if(a.length===seeds.length)api.RES.push(`${j.tag||""} ${j.f} ban ${j.ban||"-"}${j.over&&j.over.heat?" heat "+j.over.heat:""}: ${agg(a)}`);setTimeout(step,0)};setTimeout(step,0)}
+api={jobs,runOne,table,setupCrew,blocks,COST:{BLOCK:30,SPIKE:30,SMOKE:30},LASTF:0.3,RCOST:40,PAIRS:8,RES:[],DONE:true};return api})();
+</script>

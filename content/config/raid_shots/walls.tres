@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="RaidShotsData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lists = Dictionary[StringName, Array]({
+&"WALL": [
+{"on": "called", "do": "part", "what": "ram", "aim": 0.2},
+{"on": "called", "do": "look", "look": "cause+place", "wide": 230.0, "at": Vector2(0.5, 0.52), "to": 0.55},
+{"on": "called", "after": 0.1, "do": "spring"},
+{"on": "called", "after": 1.15, "do": "hush", "look": "place", "by": 0.45, "round": 40.0},
+{"on": "called", "after": 1.35, "do": "look", "look": "place", "wide": 230.0, "at": Vector2(0.5, 0.52), "to": 0.65},
+{"on": "called", "after": 2.6, "do": "leave", "to": 0.6},
+{"on": "called", "after": 2.6, "do": "out"}
+],
+&"WALL_LATER": [
+{"on": "called", "do": "part", "what": "ram", "aim": 0.0},
+{"on": "called", "do": "look", "look": "cause+place", "wide": 230.0, "at": Vector2(0.5, 0.52), "to": 0.55},
+{"on": "called", "after": 0.1, "do": "spring"},
+{"on": "called", "after": 0.95, "do": "hush", "look": "place", "by": 0.45, "round": 40.0},
+{"on": "called", "after": 1.0, "do": "look", "look": "place", "wide": 230.0, "at": Vector2(0.5, 0.52), "to": 0.55},
+{"on": "called", "after": 1.75, "do": "leave", "to": 0.55},
+{"on": "called", "after": 1.75, "do": "out"}
+],
+&"WALL_AGAIN": [
+{"on": "walked", "after": 0.22, "do": "out"}
+]
+})
+numbers = Dictionary[StringName, float]({
+&"RAM_BACK": 0.6,
+&"RAM_RUSH": 0.35,
+&"RAM_STICK": 0.08,
+&"RAM_ON": 0.67,
+&"RAM_RUN": 60.0,
+&"RAM_PAST": 6.0,
+&"RAM_ROLL": 12.0,
+&"RAM_FOLLOW": 1.3,
+&"WALL_MAP": 0.35,
+&"WALL_FADE": 0.3,
+&"WALL_DRIVE": 0.38,
+&"WALL_STEPS": 2.0,
+&"GARAGE_STEPS": 2.0,
+&"NUDGE": 0.3,
+&"NUDGE_PX": 9.0,
+&"JOLT_PX": 13.0,
+&"TICK_SWING": 0.17,
+&"TICK_APART": 0.06,
+&"GATE_MEET": 0.35,
+&"GATE_PRESS": 0.1,
+&"GATE_SHUT": 0.25,
+&"GATE_OPEN": 0.3,
+&"GATE_TWIN": 0.1,
+&"GATE_KNOCK": 3.0,
+&"GATE_STEPS": 6.0,
+&"GATE_CARRY": 0.45,
+&"RUBBLE_STEPS": 3.0,
+&"BRIDGE_UP": 0.4,
+&"BRIDGE_DOWN": 0.3
+})

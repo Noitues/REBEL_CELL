@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BCellConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_config_data.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+doctrine_on = true
+slots_max = 6
+pick_n = 3
+milestones = PackedStringArray("tier:1", "held:1", "hack:1", "netruns:5", "tier:2", "netruns:10")
+bench_talents = {
+"BANK": {
+"effect": "credits",
+"n": 4
+},
+"LEARN": {
+"effect": "xp_active",
+"n": 1
+},
+"MENDER": {
+"effect": "repair",
+"n": 1
+}
+}

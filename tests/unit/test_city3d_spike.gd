@@ -109,7 +109,7 @@ func test_car_tiers_swap_with_hysteresis() -> void:
 
 
 func test_quality_tiers_and_the_deck() -> void:
-	var deck := CityLod.quality(cfg, Settings.CITY_QUALITY_STEAM_DECK)
+	var deck := CityLod.quality(cfg, 1)
 	assert_eq(deck["tier"], 1, "the Deck is tier 1")
 	assert_eq(CityLod.quality(cfg, -1)["tier"], cfg.quality_default, "-1 = the renderer default")
 	assert_eq(CityLod.quality(cfg, 99)["tier"], cfg.quality_render_scale.size() - 1, "clamped")
@@ -120,7 +120,7 @@ func test_quality_tiers_and_the_deck() -> void:
 
 func test_instances_map_the_unit_footprint_onto_the_layout() -> void:
 	var checked := 0
-	for n in range(0, district.prisms.size(), 31):  # CITY-A2 r2: fewer prisms (the deck corridors), the same coverage
+	for n in range(0, district.prisms.size(), 24):  # a stride that keeps over 50 samples as the layout gains parks and bigger buildings
 		var pr: Dictionary = district.prisms[n]
 		var poly: PackedVector2Array = pr["poly"]
 		var xf := CityMeshKit.instance_transform(poly, pr["y0"], pr["h"])
@@ -142,7 +142,7 @@ func test_traffic_is_seeded_on_the_busiest_avenues() -> void:
 	var a := CityTraffic.build(cfg, district, 7)
 	var b := CityTraffic.build(cfg, district, 7)
 	assert_eq(a.cars.size(), b.cars.size())
-	assert_gt(a.cars.size(), 50)
+	assert_gt(a.cars.size(), 5)  # round 37: only street lots with 2 street neighbours carry cars
 	for k in a.cars.size():
 		assert_eq(a.cars[k]["color"], b.cars[k]["color"], "same seed, same lane colours")
 		assert_true(cfg.lane_colors.has(a.cars[k]["color"]))

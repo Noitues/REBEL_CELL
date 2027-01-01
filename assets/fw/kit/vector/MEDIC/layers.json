@@ -1,0 +1,183 @@
+{
+ "id": "MEDIC",
+ "family": "CHANGE-WEDGE",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 2,
+   "file": "refs/vector/cards/MEDIC/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2,
+   "file": "refs/vector/cards/MEDIC/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2,
+   "file": "refs/vector/cards/MEDIC/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/MEDIC/halftone.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 3,
+   "file": "refs/vector/cards/MEDIC/art_items.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/MEDIC/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/MEDIC/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/MEDIC/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 2
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 2
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "title",
+   "args": {
+    "text": "FIELD MEDIC",
+    "fs": 27.649769585253456,
+    "col": "#34f5a0",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.6324,
+    0,
+    0,
+    0.6324,
+    144,
+    174.3056
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M0,118 L-112,-96 A246,246 0 0 1 112,-96 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.6324,
+    0,
+    0,
+    0.6324,
+    144,
+    146.48
+   ]
+  },
+  {
+   "d": "M-16,108 A16,16 0 1 0 16,108 A16,16 0 1 0 -16,108Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.6324,
+    0,
+    0,
+    0.6324,
+    144,
+    146.48
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/MEDIC.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BRBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_rbuild_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Tech lockdown"
+class_id = "HACKER"
+counter = "JAMMING"
+weapons = PackedStringArray("JAMMER", "COIL", "LANCE", "SLICK", "PULSE")
+mods = PackedStringArray("REACH", "SHRED")
+devices = PackedStringArray("DECOY", "TAR", "MAST", "LURE")
+talents = PackedStringArray("SIGNAL", "OVERRIDE", "PIERCE", "STATIC")
+traits = PackedStringArray("WIRED", "SPOTTER", "OVERCLOCK", "STOIC", "OPPORTUNIST")
+traits_start = PackedStringArray("WIRED", "SPOTTER", "OVERCLOCK")
+assets = PackedStringArray("RELAY")
+kit = PackedStringArray()
+workshop = PackedStringArray("depot")
+synergies = PackedStringArray("BLACKOUT", "UPLINK")
+answers = PackedStringArray("a DECOY (it draws the EMP)", "an SMG or DRONES to kill the drones", "a LANCE or RAIL for damage that does not need a jam")
+capstone = "Overload Coil star 3 (every unit it hits is jammed) or Jammer Rig star 3 (+2 reach)"
+chain = "SLOW (Jammer) holds, SHRED (Lance, Static Burst) exposes, then every other source hits harder = SHRED + ANY, with HELD + BOMBARD / PIN + SNIPE on the held"
+plan = "Jam the column, then hit the helpless: jammed units skip moves and take double."
+scaling = "BLACKOUT (jammed take x2) stacked with the Overload Coil (x2 on a jammed unit) and OVERRIDE; the HACKER class adds +1 jam"
+weak = "EMP Drones suppress the TECH operator first; slow without a jam."
+rb19 = {
+"dev": ["MAST", "LURE"],
+"mod": ["REACH", "SHRED"],
+"tal": ["STATIC"],
+"tr": ["STOIC", "OPPORTUNIST"],
+"wpn": ["PULSE"]
+}
+id = &"b_rbuild_lockdown"
+proto_id = "LOCKDOWN"

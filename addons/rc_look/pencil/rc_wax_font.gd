@@ -44,6 +44,23 @@ static func advance(ch: String, px: float) -> float:
 ## stroke's letter index), x: PackedFloat32Array (each letter's pen x), missing: [{index, x}], width: float (the advance
 ## sum, as the TrueType face measures it)}. `seed` picks the hand; `look` its sizes.
 static func layout(text: String, px: float, seed: int, look: RcPencilLook) -> Dictionary:
+	# PERF1: a pure function of its arguments; the fight lays the same words move after move
+	var mk := "%s|%s|%d|%d" % [text, str(px), seed, look.get_instance_id() if look != null else 0]
+	if _layouts.has(mk):
+		return (_layouts[mk] as Dictionary).duplicate(true)
+	var out := _layout(text, px, seed, look)
+	if _layouts.size() >= LAYOUTS_CAP:
+		_layouts.clear()
+	_layouts[mk] = out.duplicate(true)
+	return out
+
+
+## PERF1: memoised layouts ("text|px|seed|look id" -> the layout), cleared when LAYOUTS_CAP is reached.
+static var _layouts: Dictionary = {}
+const LAYOUTS_CAP := 2048
+
+
+static func _layout(text: String, px: float, seed: int, look: RcPencilLook) -> Dictionary:
 	var glyphs: Dictionary = _load().get("glyphs", {})
 	var k := px / upm()
 	var strokes: Array[PackedVector2Array] = []

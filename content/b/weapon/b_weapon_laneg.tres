@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Lane Gun"
+abbr = "LANE"
+type_tags = PackedStringArray("AUTO", "TECH")
+rarity = "common"
+cost = 2
+shots = 3
+damage = 1
+reach = 5
+roles = PackedStringArray()
+starter_bias_classes = PackedStringArray()
+text = "3 shots down its own ROW of the grid: reach 5 along the row, any path (stand level with the road; the shading shows the row). AUTO + TECH: a HACKER gets its class bonus, an EMP Drone hunts its holder. Build: WIDE, BANK."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = "row"
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "rowbarrage"
+star4_rider_text = "★4 ROW BARRAGE: +3 reach along its row."
+ops = {
+"base": [{
+"field": "shape",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "rng",
+"mode": "add",
+"n": {
+"lv": "s4RowReach"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("AUTO", "TECH")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "FAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_laneg"
+proto_id = "LANEG"

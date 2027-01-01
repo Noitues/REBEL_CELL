@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "WILDFIRE"
+cls = "SAPPER"
+cost_line = "Every corp wedge has 1 more health in every fight."
+cost_when = "deck"
+display_name = "WILDFIRE"
+family = "splash"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_splash"
+kind = "UNIQUE"
+line = "An action of yours that hits 3 or more wedges leaves EXPOSED 1 and WEAKENED 1 on each corp wedge it hit."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_SPLASH"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

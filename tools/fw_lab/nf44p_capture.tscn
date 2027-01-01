@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/fw_lab/nf44p_capture.gd" id="1_nf44"]
+
+[node name="Nf44pCapture" type="Node"]
+script = ExtResource("1_nf44")

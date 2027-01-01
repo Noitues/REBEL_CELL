@@ -1,0 +1,2 @@
+selftest E12b: ring +1 Trigger targets N 0 E 312 K 312 R 404 (ring +2: {'N': 240, 'E': 232, 'K': 232, 'R': 324}); planner line replayed on the real state == preview 1491/1491 fights; seeded replays 40/40 identical; K == E 40/40; problems: none
+PASS

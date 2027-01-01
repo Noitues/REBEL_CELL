@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="RaidShotsData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
+
+; A roadblock comes down (RaidBoardSlam), seconds from the click: SLAM_BRAKES the car behind it brakes, _NUDGE it touches it (_GIVES px), _BACKS it drives off (_OFF how fast), _GONE all of it is over.
+; Their line breaks as it lands: _GAP (shares of the bar) to each side of its middle, its ends spring _KICK aside and lie there for _ENDS; _DUST how long the dust runs, _KNOCK share of a trap's knock.
+; FALSE ALARM from close (RaidBoardAlarm). Own heights: ALARM_FAR from the one in front back to the siren, _WALKS it stands short of its corner, _BEFORE road seen before it, _ROOM nobody else in it; _KERB share of
+; half the road; _ASIDE degrees the camera stands aside. The beam touches one after the other, no two sooner than _APART
+; seconds; the one in front _THINKS then until it turns, _TURNS it takes, _BACK until it runs into the next; then _GOES until they run, _EMPTY the empty street; on the map one sign after another _FLIPS, its arrow _SHOWS. _PACE, _RUNS: metres a second. The beam: _ROUNDS a second, _BEAM long
+; (metres), _STRONG on the road, _AIR in the air, _RAIN on the drops and _LIGHT on them how bright, _HARD how sharp its edge on them. _DIMS: how much darker their signs are than it.
+; PLACING. HAND_ASIDE: how far (px) the piece in hand is beside the pointer over one that lies there. PICK: seconds from the card to the pointer. MAGNET: how far the piece is drawn from the pointer to its place, in MAGNET_SECONDS. HAND_BIG: how large it is in hand, HAND_NEAR as it lies half down; HAND_CURL its raised corner.
+; LIT: seconds the streets take to light up; LIT_LEAST what the others keep of their light, LIT_POST all of them while a person is in hand; LIT_REACH how far (metres) a free crossing shines. HUSHED: what the order, the evidence and START keep.
+; CURL: how far a corner of a fresh piece stands up, CURL_UP seconds after its slap. LINE_AFTER: from a roadblock's click to the red line; LINE_BACK the same when one is taken off.
+; OFF: seconds a piece peels off, FLY: seconds to its card, FLY_HIGH how high its way bends (share of its length); AWAY: put back unused. HIT_PX, HIT_SECONDS: the slash strikes again.
+; POST_LEAN: degrees a person's light leans aside when the way of the raid runs under its sign, POST_LEAN_CLEAR px between the two (at 1080), POST_LEAN_SECONDS it takes.
+; RING_CLEAR: px from a roadblock to the middle of the ring where the next group comes in (at 1080).
+; POSTING. POST_DROP: seconds a person's sign falls on the post, POST_RISE its light shoots up, POST_BRIGHT it flares, POST_TAG their name; POST_RING the dashed ring closes. POST_SINK: it goes down when they are taken in hand again; POST_CROSS: from one post to another; POST_APART between two that go up by themselves.
+; GIFT: seconds from the click until what they bring is in the hand, GIFT_FLY of them on its way, GIFT_SHOWS its card keeps its colour. CREW_READY runs after the last one: `posts_dark` what nobody took goes out in POST_OUT, `wake` the cards take colour WAKE_APART one after another, `ready` START.
+; EXTRAS. TWIN_SLAP: DOUBLE UP comes down on the trap, TWIN_SLIDE its twin slides out. PEG: seconds a peg of a tripwire takes, WIRE_SNAP the wire, which is white WIRE_FLASH longer and hums WIRE_HUM, WIRE_SWING px far. GATE_LINE, BRIDGE_LINE: their line answers so long after a gate or a bridge.
+; BURNED. ASH_BURN: seconds the card burns, ASH_FLY its ash is on its way; ASH_READY, ASH_HUSH: how far the city steps back while it stands ready and while it burns. ASH_WAVE: from the first it reaches to the last.
+; SPIKE_OPEN: a strip snaps open, SPIKE_WHITE it shines, SPIKE_JOLT its symbol hops SPIKE_HOP px; SPIKE_STEPS: they are looked for so many frames back. FLIP: FALSE ALARM turns one round. KILL_BOLT: the bolt from the card stands; its light is out, KILL_SHADE so dark, after KILL_FALLS it lies (KILL_KNOCK: the map jumps, KILL_THUD: dust shoots out), after KILL_DARK it breaks for KILL_BITS and their line answers after KILL_LINE. CURL_APART: from trap to trap, REWIRE_CURL so far their corners stand up.
+; POWERS. POWER_FLASH: the light of whoever did it answers from foot to top, and fades in POWER_FADES; POWER_STILL: with reduced motion it is lit so long. BADGE_TURN: the FIXER's spanner turns, then the sticker slaps; BADGE_HOME: it flies back to their light, BADGE_OFF: the other badges go.
+; KILL_LARGE: the picture of whom it ends, at most, as a share of the screen's height (smaller where it would hide a sign); it begins to rise after KILL_RISES and takes KILL_RISE seconds; KILL_DIGITS it breaks into, KILL_DIGIT_HIGH of their usual size; KILL_SPARKS: how much larger the blow is.
+[resource]
+script = ExtResource("1")
+lists = Dictionary[StringName, Array]({
+&"CREW_READY": [
+{"on": "called", "after": 0.8, "do": "part", "what": "posts_dark"},
+{"on": "called", "after": 0.85, "do": "part", "what": "wake"},
+{"on": "called", "after": 1.2, "do": "part", "what": "ready"},
+{"on": "called", "after": 1.4, "do": "out"}
+],
+&"FALSE ALARM": [
+{"on": "called", "do": "look", "behind": true, "look": "fooled", "wide": 100.0, "at": Vector2(0.5, 0.68), "to": 0.6},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "turned", "do": "leave", "to": 0.6},
+{"on": "turned", "do": "out"}
+]
+})
+numbers = Dictionary[StringName, float]({
+&"SLAM_KNOCK": 1.0,
+&"SLAM_DUST": 0.55,
+&"SLAM_BRAKES": 0.36,
+&"SLAM_NUDGE": 0.62,
+&"SLAM_GIVES": 6.0,
+&"SLAM_BACKS": 1.5,
+&"SLAM_OFF": 2.4,
+&"SLAM_GONE": 2.5,
+&"SLAM_GAP": 0.42,
+&"SLAM_KICK": 0.3,
+&"SLAM_ENDS": 0.6,
+&"ALARM_FAR": 4.3,
+&"ALARM_KERB": 1.1,
+&"ALARM_WALKS": 1.0,
+&"ALARM_BEFORE": 1.7,
+&"ALARM_ASIDE": 34.0,
+&"ALARM_ROOM": 7.0,
+&"ALARM_DIMS": 0.45,
+&"ALARM_APART": 0.14,
+&"ALARM_THINKS": 0.4,
+&"ALARM_STARTS": 0.24,
+&"ALARM_TURNS": 0.14,
+&"ALARM_GOES": 0.4,
+&"ALARM_EMPTY": 0.75,
+&"ALARM_PACE": 12.0,
+&"ALARM_RUNS": 95.0,
+&"ALARM_ROUNDS": 0.42,
+&"ALARM_BACK": 0.36,
+&"ALARM_AIR": 0.4,
+&"ALARM_RAIN": 0.8,
+&"ALARM_FLIPS": 0.07,
+&"ALARM_SHOWS": 0.9,
+&"ALARM_BEAM": 170.0,
+&"ALARM_STRONG": 0.74,
+&"ALARM_LIGHT": 3.0,
+&"ALARM_HARD": 6.0,
+&"ALARM_KNOCK": 0.6,
+&"PICK": 0.1,
+&"MAGNET": 0.6,
+&"MAGNET_SECONDS": 0.08,
+&"HAND_BIG": 1.55,
+&"HAND_NEAR": 1.25,
+&"HAND_ASIDE": 58.0,
+&"HAND_CURL": 0.22,
+&"LIT": 0.12,
+&"LIT_LEAST": 0.25,
+&"LIT_POST": 0.45,
+&"LIT_REACH": 34.0,
+&"HUSHED": 0.35,
+&"CURL": 0.15,
+&"CURL_UP": 0.15,
+&"LINE_AFTER": 0.25,
+&"LINE_BACK": 0.15,
+&"OFF": 0.15,
+&"FLY": 0.2,
+&"FLY_HIGH": 0.18,
+&"AWAY": 0.12,
+&"HIT_PX": 6.0,
+&"HIT_SECONDS": 0.1,
+&"POST_DROP": 0.08,
+&"POST_LEAN": 28.0,
+&"POST_LEAN_CLEAR": 30.0,
+&"POST_LEAN_SECONDS": 0.25,
+&"RING_CLEAR": 62.0,
+&"POST_RISE": 0.2,
+&"POST_BRIGHT": 0.1,
+&"POST_TAG": 0.1,
+&"POST_RING": 0.15,
+&"POST_SINK": 0.15,
+&"POST_CROSS": 0.25,
+&"POST_APART": 0.12,
+&"POST_OUT": 0.3,
+&"GIFT": 0.5,
+&"GIFT_FLY": 0.25,
+&"GIFT_SHOWS": 0.6,
+&"WAKE_APART": 0.05,
+&"TWIN_SLAP": 0.18,
+&"TWIN_SLIDE": 0.12,
+&"PEG": 0.1,
+&"WIRE_SNAP": 0.05,
+&"WIRE_FLASH": 0.07,
+&"WIRE_HUM": 0.15,
+&"WIRE_SWING": 7.0,
+&"GATE_LINE": 0.5,
+&"BRIDGE_LINE": 0.4,
+&"ASH_BURN": 0.5,
+&"ASH_FLY": 0.35,
+&"ASH_READY": 0.25,
+&"ASH_HUSH": 0.45,
+&"ASH_WAVE": 0.4,
+&"SPIKE_OPEN": 0.1,
+&"SPIKE_WHITE": 0.07,
+&"SPIKE_JOLT": 0.14,
+&"SPIKE_HOP": 9.0,
+&"SPIKE_STEPS": 4.0,
+&"FLIP": 0.3,
+&"KILL_DARK": 0.78,
+&"KILL_FALLS": 0.68,
+&"KILL_BOLT": 0.3,
+&"KILL_KNOCK": 0.5,
+&"KILL_THUD": 0.22,
+&"KILL_SHADE": 0.75,
+&"KILL_LINE": 0.15,
+&"KILL_BITS": 0.95,
+&"KILL_DIGITS": 340.0,
+&"KILL_DIGIT_HIGH": 0.5,
+&"KILL_LARGE": 0.74,
+&"KILL_RISES": 0.12,
+&"KILL_RISE": 0.3,
+&"KILL_SPARKS": 3.0,
+&"CURL_APART": 0.08,
+&"REWIRE_CURL": 0.24,
+&"POWER_FLASH": 0.12,
+&"POWER_FADES": 0.25,
+&"POWER_STILL": 0.4,
+&"BADGE_TURN": 0.18,
+&"BADGE_OFF": 0.3,
+&"BADGE_HOME": 0.28
+})

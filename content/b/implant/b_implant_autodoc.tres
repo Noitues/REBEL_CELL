@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "AUTO-DOC"
+rarity = "uncommon"
+price_credits = 30
+text = "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK)."
+plus = "start with PLATING 1 (BLOCK bonus)"
+spike = false
+build = "BLOCK"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 4,
+"then": [{
+"n": 1,
+"op": "clear_debuffs"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 16
+carrier = "ONE_OPERATIVE"
+price_base = 16
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CLEAR"
+}
+id = &"b_implant_autodoc"
+proto_id = "AUTODOC"

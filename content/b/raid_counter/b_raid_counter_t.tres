@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BRaidCounterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_raid_counter_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+unit = "T"
+counter_role = "any"
+alt_role = ""
+why = "no resistance"
+answered_by_family = PackedStringArray()
+answered_by_damage_type = PackedStringArray("KINETIC", "BURN")
+answered_by_damage_tag = PackedStringArray()
+id = &"b_raid_counter_t"
+proto_id = "T"

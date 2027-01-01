@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "EXPLOSIVE"
+trait_id = "STEADY"
+text = "EXPLOSIVE reach +2, and splash also hits both neighboring nodes."
+short_text = "EXPLOSIVE reach +2, splash both sides"
+ops = {
+"base": [{
+"field": "rng",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "splash_behind",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_ahead",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_mortar"
+proto_id = "MORTAR"

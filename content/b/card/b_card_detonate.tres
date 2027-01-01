@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DETONATE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "common"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK", "SPLASH")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "Every MARKED corp segment takes 3 damage and its corp neighbors 1; the marks clear. Needs TAG."
+text_up1 = "Every MARKED corp segment takes 4 damage and its corp neighbors 1; the marks clear. Needs TAG."
+text_up2 = "Every MARKED corp segment takes 4 damage and its corp neighbors 1; the marks clear. Needs TAG. ++: draw a payload."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"args": {
+"dmg": {
+"add": 0,
+"lv": "markDetDmg"
+},
+"splash": {
+"lv": "markDetSplash"
+}
+},
+"id": "detonate_marks",
+"op": "named"
+}],
+"up1": [{
+"args": {
+"dmg": {
+"add": 1,
+"lv": "markDetDmg"
+},
+"splash": {
+"lv": "markDetSplash"
+}
+},
+"id": "detonate_marks",
+"op": "named"
+}],
+"up2": [{
+"args": {
+"dmg": {
+"add": 1,
+"lv": "markDetDmg"
+},
+"splash": {
+"lv": "markDetSplash"
+}
+},
+"id": "detonate_marks",
+"op": "named"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}]]
+ops_power = []
+ops_tags = PackedStringArray("aoe")
+tags = PackedStringArray("aoe")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray("AREA")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("BLAST", "MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_card_detonate"
+proto_id = "DETONATE"

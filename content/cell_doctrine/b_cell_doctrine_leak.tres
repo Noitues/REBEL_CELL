@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "LEAK"
+text = "You see where the next raid comes from one step earlier."
+tags = PackedStringArray("INFO")
+effect = "route_preview"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "INFO"
+text_old = "Combo: the reward page also shows where the next raid comes from."
+effects = [{
+"amount": 1,
+"effect": "route_preview",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "campaign: cellLeak(C) shows the route of the raid at the next unfired Heat threshold on the netrun-complete page, or of the queued raid (one step earlier than before)"
+effect_v53 = "route_preview"
+amount_v53 = 1
+lever_v53 = ""
+id = &"b_cell_doctrine_leak"
+proto_id = "LEAK"

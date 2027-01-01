@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PRIMED"
+rarity = "common"
+price_credits = 25
+text = "Primed: the first sticker you play each fight that takes a segment draws 2 stickers."
+plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
+spike = true
+build = "DRAW"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "card_took"
+},
+"on": "play.after",
+"once": "fight",
+"op": "trigger",
+"prio": 10,
+"then": [{
+"n": {
+"lv": "spPrimedDraw"
+},
+"op": "draw"
+}]
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 9
+carrier = "ONE_OPERATIVE"
+price_base = 9
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DRAW"
+}
+id = &"b_implant_primed"
+proto_id = "PRIMED"

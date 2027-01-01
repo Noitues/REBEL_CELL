@@ -1,0 +1,185 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=12 format=3]
+
+; FX3-C wheel_ratchet: option A (per-slot hop) per event; the last slot lands at the end of the impact; spread_px = C's thunk ring on the landing (0: none)
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"ratchet_click"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 0
+size_px = 8.0
+spread_px = 12.0
+cone_deg = 0.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.831373, 1.0, 0.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_ev")
+id = &"wheel_ratchet_spin"
+budget_motion = &"psa1_spin"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 20.0
+hitstop_ms = 0.0
+impact_ms = 180.0
+settle_ms = 100.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 1.0
+shake_hz = 30.0
+shake_decay = 30.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f1")])
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("1_fx")
+kind = &"ratchet_click"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 0
+size_px = 8.0
+spread_px = 10.0
+cone_deg = 0.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.831373, 1.0, 0.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("2_ev")
+id = &"wheel_ratchet_spin2"
+budget_motion = &"psa1_spin"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 20.0
+hitstop_ms = 0.0
+impact_ms = 180.0
+settle_ms = 100.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f3")])
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("1_fx")
+kind = &"ratchet_click"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 160.0
+anchor = &"at"
+count = 0
+size_px = 8.0
+spread_px = 9.0
+cone_deg = 0.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.831373, 1.0, 0.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_ev")
+id = &"wheel_ratchet_nudge"
+budget_motion = &"wheel_nudge"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 90.0
+settle_ms = 70.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f5")])
+
+[sub_resource type="Resource" id="f7"]
+script = ExtResource("1_fx")
+kind = &"double_fire"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 550.0
+anchor = &"at"
+count = 0
+size_px = 2.5
+spread_px = 30.0
+cone_deg = 6.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.831373, 1.0, 0.0, 1.0)
+fade_share = 0.0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("2_ev")
+id = &"wheel_ratchet_double_activation"
+budget_motion = &"psa1_attack"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 0.0
+hitstop_ms = 0.0
+impact_ms = 250.0
+settle_ms = 300.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f7")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"wheel_ratchet"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e2"), SubResource("e4"), SubResource("e6"), SubResource("e8")])

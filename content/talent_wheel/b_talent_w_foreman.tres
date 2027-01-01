@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FOREMAN"
+text = "Fixer signature: barricades on nodes within 2 of its spot +2 hp."
+class_id = "FIXER"
+ops = {
+"base": [{
+"field": "wall_hp",
+"mode": "add",
+"n": 2,
+"op": "r_aura",
+"radius": 2,
+"to": "walls"
+}]
+}
+tier = "SIGNATURE"
+tag = "BLOCK"
+new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "FIXER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_foreman"
+proto_id = "W_FOREMAN"

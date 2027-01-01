@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Overload Coil"
+abbr = "COIL"
+type_tags = PackedStringArray("TECH")
+rarity = "uncommon"
+cost = 3
+shots = 2
+damage = 2
+reach = 2
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in cell order)."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = true
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "wired"
+star3_rider_text = "every unit it hits is jammed"
+star4_rider_id = "overload3"
+star4_rider_text = "★4 OVERLOAD: ×3 (not ×2) on a JAMMED unit; place it after the Jammer in cell order."
+ops = {
+"base": [{
+"field": "vs_jam_mul",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}],
+"star3": [{
+"field": "wired_hits",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star4": [{
+"field": "vs_jam_mul",
+"mode": "set",
+"n": 3,
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("TECH")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_coil"
+proto_id = "COIL"

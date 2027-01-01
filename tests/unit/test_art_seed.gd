@@ -100,3 +100,33 @@ func test_seed_is_independent_of_call_order() -> void:
 		shuffled[j] = t
 	for inp: Array in shuffled:
 		assert_eq(ArtSeed.derive(inp[0], inp[1], inp[2]), forward[str(inp)], str(inp))
+
+
+## PG4p: the cached `derive` and the `head_state` chain give what the plain definition (the JSON text, FNV-1a over it) gives.
+func _plain_derive(layout_seed: int, stream: String, keys: Array) -> int:
+	var parts := PackedStringArray([ArtSeed.json_quote(ArtSeed.u64_str(layout_seed)), ArtSeed.json_quote("art/" + stream)])
+	for k: Variant in keys:
+		parts.append(str(k) if typeof(k) == TYPE_INT else ArtSeed.json_quote(String(k)))
+	return ArtSeed.fnv1a64(("[" + ",".join(parts) + "]").to_utf8_buffer())
+
+
+func test_cached_derive_and_state_chain_equal_the_plain_definition() -> void:
+	var cases: Array = [[0, "s", []], [7, "city_buildings", ["parcel", 12, 3]], [-424242, "city_parcels", ["block", 99, 0]],
+		[31337, "x", ["lit", 5, 6, "fin"]], [1, "caf\u00e9", ["k\"q", -3]]]
+	for _round in 2:  # the second round reads the caches
+		for c: Array in cases:
+			var want := _plain_derive(c[0], c[1], c[2])
+			assert_eq(ArtSeed.derive(c[0], c[1], c[2]), want, "derive %s" % [c])
+			var st := ArtSeed.head_state(c[0], c[1], [])
+			for k: Variant in c[2]:
+				st = ArtSeed.state_int(st, k) if typeof(k) == TYPE_INT else ArtSeed.state_str(st, String(k))
+			assert_eq(ArtSeed.state_close(st), want, "state chain %s" % [c])
+
+
+func test_city_draw_u_is_the_splitmix_draw() -> void:
+	var d := CityDraw.make(7, &"city_parcels", ["block", 4, 1])
+	var st := ArtSeed.derive(7, "city_parcels", ["block", 4, 1])
+	for i in 50:
+		var r := ArtSeed.splitmix64(st)
+		st = r[0]
+		assert_eq(d.u(), ArtSeed.uniform(r[1]), "draw %d" % i)

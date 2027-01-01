@@ -1,0 +1,2970 @@
+{
+ "note": "plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id). key_order = Object.keys(TK.IMPS) (the order rollImps walks).",
+ "iupb": {
+  "BLOCK": {
+   "fn": "$fn:TK.IUPB.BLOCK.fn",
+   "tx": "start with PLATING 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "PLATING",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "CHAIN": {
+   "fn": "$fn:TK.IUPB.CHAIN.fn",
+   "tx": "start with FOCUS 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "FOCUS",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "DELAY": {
+   "fn": "$fn:TK.IUPB.DELAY.fn",
+   "tx": "a TIME BOMB charge starts on the strongest corp segment",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "charge",
+        "sel": "corp_strongest",
+        "n_sel": 1,
+        "kind": "bomb",
+        "delay": {
+         "lv": "bombDelay",
+         "add": 1
+        },
+        "fixed": true,
+        "dmg": {
+         "lv": "bombDmg"
+        },
+        "splash": {
+         "lv": "bombSplash"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "DISABLE": {
+   "fn": "$fn:TK.IUPB.DISABLE.fn",
+   "tx": "every corp segment starts WEAKENED 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "corp_all",
+      "st": "WEAKENED",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "DRAW": {
+   "fn": "$fn:TK.IUPB.DRAW.fn",
+   "tx": "draw 1 extra payload in the opening hand",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "opening_draw",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "ENERGY": {
+   "fn": "$fn:TK.IUPB.ENERGY.fn",
+   "tx": "+1 energy on the first turn",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "energy_turn1",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "FIRE": {
+   "fn": "$fn:TK.IUPB.FIRE.fn",
+   "tx": "start with THORNS 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "THORNS",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "MARK": {
+   "fn": "$fn:TK.IUPB.MARK.fn",
+   "tx": "the weakest corp segment starts MARKED too",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "mark",
+        "sel": "corp_weakest",
+        "unmarked": true,
+        "n_sel": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "POINTER": {
+   "fn": "$fn:TK.IUPB.POINTER.fn",
+   "tx": "start with TEMPO (the first payload each turn costs 1 less)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "TEMPO",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "POWER": {
+   "fn": "$fn:TK.IUPB.POWER.fn",
+   "tx": "start with SHROUD 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "SHROUD",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "SPLASH": {
+   "fn": "$fn:TK.IUPB.SPLASH.fn",
+   "tx": "every corp segment starts EXPOSED 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "corp_all",
+      "st": "EXPOSED",
+      "n": 1
+     }
+    ]
+   }
+  },
+  "VIRUS": {
+   "fn": "$fn:TK.IUPB.VIRUS.fn",
+   "tx": "every corp segment starts with 1 virus",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "virus",
+        "sel": "corp_all",
+        "n": 1,
+        "mode": "add"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "key_order": [
+  "HEATSINK",
+  "CHAINRX",
+  "GHOSTPTR",
+  "BACKDOOR",
+  "SLEEPER",
+  "CAPACITOR",
+  "ZERODAY",
+  "VIRALLOAD",
+  "FAILSAFE",
+  "LIVEWIRE",
+  "LONGNUDGE",
+  "SNAPNUDGE",
+  "DEADMAN",
+  "OVERCHARGE",
+  "PRIMED",
+  "FILTER",
+  "ANTIBODY",
+  "PLATED",
+  "CORTEX",
+  "LENS",
+  "EMITTER",
+  "THORNCOAT",
+  "TRACKER",
+  "HOTSTREAK",
+  "DEMOLITIONS",
+  "BLASTDOORS",
+  "PLAGUE",
+  "POWERCELL",
+  "PARALLAX",
+  "REGULATOR",
+  "ROOTACCESS",
+  "SHAPED",
+  "NEURAL",
+  "AUTOLOADER",
+  "IRONHIDE",
+  "HAIRTRIGGER",
+  "DOSSIERCHIP",
+  "DEEPWELL",
+  "BUFFERED",
+  "PYRE",
+  "OVERSEER",
+  "ETCHING",
+  "FUSEWIRE",
+  "GYROSTAB",
+  "CLUSTERPACK",
+  "SNARE",
+  "LEDGERCHIP",
+  "MOMCELL",
+  "OVERVOLT",
+  "MARKSMAN",
+  "AUTODOC",
+  "HOLLOWPOINT",
+  "ACIDTIP",
+  "PILOTLIGHT"
+ ],
+ "implants": [
+  {
+   "id": "ACIDTIP",
+   "name": "ACID TIP",
+   "rarity": "uncommon",
+   "price_credits": 30,
+   "text": "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
+   "spike": false,
+   "build": "VIRUS",
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "once": "turn",
+      "if": {
+       "c": "card_targets_corp",
+       "arch": "virus"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "target",
+        "st": "CORRODE",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "VIRUS"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ANTIBODY",
+   "name": "ANTIBODY",
+   "rarity": "uncommon",
+   "price_credits": 28,
+   "text": "Antibody: THROTTLED and JAMMED HAND never land on you.",
+   "spike": false,
+   "build": "DRAW",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "status_block",
+      "sts": [
+       "THROTTLED",
+       "JAMMED"
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "AUTODOC",
+   "name": "AUTO-DOC",
+   "rarity": "uncommon",
+   "price_credits": 30,
+   "text": "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).",
+   "spike": false,
+   "build": "BLOCK",
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 4,
+      "then": [
+       {
+        "op": "clear_debuffs",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REFLECT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "AUTOLOADER",
+   "name": "AUTOLOADER",
+   "rarity": "uncommon",
+   "price_credits": 34,
+   "text": "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.",
+   "spike": false,
+   "build": "FIRE",
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 18,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "fire_out",
+      "src": "fire_card",
+      "add": {
+       "lv": "fireAuto"
+      },
+      "if": {
+       "c": "phase_is",
+       "id": "play"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HOT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BACKDOOR",
+   "name": "BACKDOOR",
+   "rarity": "common",
+   "price_credits": 25,
+   "text": "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
+   "spike": false,
+   "build": "VIRUS",
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "tag_target_virus",
+      "tag": "backdoor_ok"
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "VIRUS"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BALLAST",
+   "name": "BALLAST",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "One more free shield pip every fight.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_BALLAST",
+   "fw_family": null,
+   "fw_hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "BLASTDOORS",
+   "name": "BLAST DOORS",
+   "rarity": "uncommon",
+   "price_credits": 34,
+   "text": "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.",
+   "spike": false,
+   "build": "BLOCK",
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 18,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "guard_extra",
+      "n": {
+       "lv": "blastDoors"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REFLECT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BLOODBANK",
+   "name": "BLOOD BANK",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Health your segments pay for a payload (OVERDRAW) is 1 less.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_BLOODBANK",
+   "fw_family": "DRAIN",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAIN"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "BUFFERED",
+   "name": "BUFFERED CACHE",
+   "rarity": "uncommon",
+   "price_credits": 28,
+   "text": "Buffered cache: the 4th payload you play each turn draws 1 (DRAW).",
+   "spike": false,
+   "build": "DRAW",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "nth_in_turn",
+       "n": {
+        "lv": "bufN"
+       }
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "bufDraw"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CAPACITOR",
+   "name": "CAPACITOR",
+   "rarity": "rare",
+   "price_credits": 36,
+   "text": "Up to 2 unspent energy carries over to your next turn.",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 28,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "energy_carry",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CHAINRX",
+   "name": "CHAIN REACTOR",
+   "rarity": "uncommon",
+   "price_credits": 31,
+   "text": "Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.",
+   "spike": false,
+   "build": "CHAIN",
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "chain_energy",
+      "n": {
+       "lv": "chainImplant"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FOLLOW-UP"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CLUSTERPACK",
+   "name": "CLUSTER PACK",
+   "rarity": "uncommon",
+   "price_credits": 31,
+   "text": "Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
+   "spike": false,
+   "build": "SPLASH",
+   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "once": "turn",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "aoe"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "corp_all",
+        "st": "EXPOSED",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "BLAST"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY",
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CORTEX",
+   "name": "OVERCLOCKED CORTEX",
+   "rarity": "uncommon",
+   "price_credits": 33,
+   "text": "Overclocked cortex: the first time in a fight one of your segments fires twice in one turn, FOCUS 1.",
+   "spike": false,
+   "build": "FIRE",
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "text_old": "Overclocked cortex: start every fight with FOCUS 1.",
+   "trigger": "ON_FIRE",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fire.ours",
+      "once": "fight",
+      "if": {
+       "c": "seg_fired_twice"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "FOCUS",
+        "n": {
+         "lv": "trigFocus"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HOT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DEADMAN",
+   "name": "DEAD MAN'S SWITCH",
+   "rarity": "common",
+   "price_credits": 24,
+   "text": "Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN).",
+   "spike": true,
+   "build": "FIRE",
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "lose_seg",
+      "once": "end_turn",
+      "if": {
+       "c": "phase_is",
+       "id": "end"
+      },
+      "then": [
+       {
+        "op": "fire",
+        "sel": "self",
+        "times": 1,
+        "spike": true
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "HOT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT",
+     "IF_SCOPE"
+    ],
+    "verb": "REPEAT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DEEPWELL",
+   "name": "DEEP WELL",
+   "rarity": "common",
+   "price_credits": 26,
+   "text": "Deep well: when you skip a payload reward, your next fight starts with +2 energy (ENERGY).",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "text_old": "Deep well: +1 energy on the first turn of every fight (ENERGY).",
+   "trigger": "ON_REWARD",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "reward.skip",
+      "then": [
+       {
+        "op": "start_mod",
+        "field": "energy_turn1",
+        "n": {
+         "lv": "trigSkipEn"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_REWARD",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DEMOLITIONS",
+   "name": "DEMOLITIONS",
+   "rarity": "uncommon",
+   "price_credits": 31,
+   "text": "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.",
+   "spike": false,
+   "build": "DELAY",
+   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "charge_dmg_add",
+      "n": {
+       "lv": "delayImpBonus"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DELAY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DOSSIERCHIP",
+   "name": "DOSSIER CHIP",
+   "rarity": "uncommon",
+   "price_credits": 29,
+   "text": "Dossier chip: the first corp segment a pointer lands on in each fight is MARKED (MARK).",
+   "spike": false,
+   "build": "MARK",
+   "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "text_old": "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).",
+   "trigger": "ON_POINTER_LANDS",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "pointer.lands_corp",
+      "once": "fight",
+      "then": [
+       {
+        "op": "mark",
+        "sel": "it",
+        "n_sel": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "MARK"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "EMITTER",
+   "name": "SHROUD EMITTER",
+   "rarity": "uncommon",
+   "price_credits": 29,
+   "text": "Shroud emitter: each time the corp takes one of your segments, SHROUD 1.",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "text_old": "Shroud emitter: start every fight with SHROUD 2.",
+   "trigger": "ON_LOSE",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "lose_seg",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "SHROUD",
+        "n": {
+         "lv": "trigShroud"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ETCHING",
+   "name": "ETCHING ACID",
+   "rarity": "common",
+   "price_credits": 26,
+   "text": "Etching acid: CORRODE deals 1 more on every segment that has it (VIRUS, DELAY).",
+   "spike": false,
+   "build": "DELAY",
+   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "corrode_tick",
+      "src": "virus",
+      "add": {
+       "lv": "etchAdd"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "DELAY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FAILSAFE",
+   "name": "FAILSAFE",
+   "rarity": "uncommon",
+   "price_credits": 34,
+   "text": "Corp escalation starts 1 turn later in every fight.",
+   "spike": false,
+   "build": "DISABLE",
+   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "price_credits_old": 18,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "esc_from",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "JAM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FILTER",
+   "name": "TRASH FILTER",
+   "rarity": "common",
+   "price_credits": 27,
+   "text": "Trash filter: the first junk payload you draw each fight is exhausted instead of joining your hand (and you draw another payload).",
+   "spike": false,
+   "build": "DRAW",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 12,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "draw_junk",
+      "once": "fight",
+      "then": [
+       {
+        "op": "cancel",
+        "what": "draw"
+       },
+       {
+        "op": "draw",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "DRAW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_DRAW",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "PREVENT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FUSEWIRE",
+   "name": "FUSE WIRE",
+   "rarity": "uncommon",
+   "price_credits": 29,
+   "text": "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY).",
+   "spike": false,
+   "build": "DELAY",
+   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "delay_add",
+      "n": -1
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DELAY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "GHOSTPTR",
+   "name": "GHOST POINTER",
+   "rarity": "uncommon",
+   "price_credits": 31,
+   "text": "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
+   "spike": false,
+   "build": "FIRE",
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "ghost_pointer"
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HOT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "GYROSTAB",
+   "name": "GYRO STABILIZER",
+   "rarity": "common",
+   "price_credits": 26,
+   "text": "Gyro stabilizer: NUDGE draws 1 more payload (POINTER).",
+   "spike": false,
+   "build": "POINTER",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "nudge"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "AIM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HAIRTRIGGER",
+   "name": "HAIR TRIGGER",
+   "rarity": "uncommon",
+   "price_credits": 31,
+   "text": "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE).",
+   "spike": false,
+   "build": "CHAIN",
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "FOCUS",
+      "n": 2
+     },
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": {
+       "lv": "hairTrace"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FOLLOW-UP"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HEATSINK",
+   "name": "HEATSINK",
+   "rarity": "rare",
+   "price_credits": 35,
+   "text": "Every corp protocol hit and counterattack deals 1 less to your segments.",
+   "spike": false,
+   "build": "BLOCK",
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 24,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hit0_ours",
+      "src": "hostile",
+      "add": -1
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "REFLECT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HOLLOWPOINT",
+   "name": "HOLLOW POINT",
+   "rarity": "common",
+   "price_credits": 26,
+   "text": "Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
+   "spike": false,
+   "build": "CHAIN",
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "add": {
+       "lv": "hollowDmg"
+      },
+      "if": {
+       "c": "seg_hp_le",
+       "n": {
+        "lv": "hollowHp"
+       }
+      },
+      "prio": 2
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "FOLLOW-UP"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HOTSTREAK",
+   "name": "HOT STREAK",
+   "rarity": "uncommon",
+   "price_credits": 33,
+   "text": "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.",
+   "spike": false,
+   "build": "CHAIN",
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "if": {
+       "c": "nth_take_turn",
+       "n": {
+        "lv": "hotStreakN"
+       }
+      },
+      "then": [
+       {
+        "op": "energy",
+        "n": {
+         "lv": "hotStreakE"
+        },
+        "when": "now"
+       },
+       {
+        "op": "draw",
+        "n": {
+         "lv": "hotStreakD"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FOLLOW-UP"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": null
+   }
+  },
+  {
+   "id": "IRONHIDE",
+   "name": "IRON HIDE",
+   "rarity": "rare",
+   "price_credits": 35,
+   "text": "Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK).",
+   "spike": false,
+   "build": "BLOCK",
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 22,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "PLATING",
+      "n": {
+       "lv": "ironPlate"
+      }
+     },
+     {
+      "op": "start_mod",
+      "field": "hand",
+      "n": {
+       "lv": "ironHand",
+       "mul": -1
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "REFLECT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LASTLINE",
+   "name": "LAST LINE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "When your last shield pip is lost, every segment of yours gains 2 block, kept through the corp's next turn.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_LASTLINE",
+   "fw_family": null,
+   "fw_hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "BLOCK",
+    "scaler": ""
+   },
+   "fw_n": 2,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "LEDGERCHIP",
+   "name": "LEDGER CHIP",
+   "rarity": "uncommon",
+   "price_credits": 28,
+   "text": "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 3,
+      "if": {
+       "c": "energy_zero"
+      },
+      "then": [
+       {
+        "op": "energy",
+        "n": 1,
+        "when": "next"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LEECH",
+   "name": "LEECH LINE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "When TOXIN turns a heal on a corp segment into damage, your weakest segment heals 1.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_LEECH",
+   "fw_family": "DRAIN",
+   "fw_hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAIN"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "LENS",
+   "name": "EXPOSURE LENS",
+   "rarity": "uncommon",
+   "price_credits": 29,
+   "text": "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.",
+   "spike": false,
+   "build": "SPLASH",
+   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "status_extend",
+      "sts": [
+       "EXPOSED",
+       "WEAKENED"
+      ],
+      "n": 1,
+      "side": "corp"
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "BLAST"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LIVEWIRE",
+   "name": "LIVE WIRE",
+   "rarity": "common",
+   "price_credits": 24,
+   "text": "Live wire: the first segment you take each turn fires once for you at once (only the first; its hits do not chain into another fire).",
+   "spike": true,
+   "build": "FIRE",
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "once": "turn",
+      "if": {
+       "c": "phase_is",
+       "id": "play"
+      },
+      "then": [
+       {
+        "op": "fire",
+        "sel": "taken",
+        "times": 1,
+        "spike": true
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "HOT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT",
+     "IF_SCOPE"
+    ],
+    "verb": "REPEAT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LONGNUDGE",
+   "name": "LONG NUDGE",
+   "rarity": "common",
+   "price_credits": 24,
+   "text": "Long nudge: NUDGE shifts the corp spin by 2 instead of 1.",
+   "spike": true,
+   "build": "POINTER",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "nudge_size",
+      "n": {
+       "lv": "spLongNudge"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "AIM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "MARKSMAN",
+   "name": "MARKSMAN CHIP",
+   "rarity": "common",
+   "price_credits": 26,
+   "text": "Marksman chip: payload hits deal +1 on MARKED segments (MARK).",
+   "spike": false,
+   "build": "MARK",
+   "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "add": {
+       "lv": "markCard"
+      },
+      "if": {
+       "c": "seg_marked"
+      },
+      "prio": 1
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "MARK"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "MOMCELL",
+   "name": "MOMENTUM CELL",
+   "rarity": "uncommon",
+   "price_credits": 33,
+   "text": "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).",
+   "spike": false,
+   "build": "CHAIN",
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "every": {
+       "lv": "rageEvery"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "FOCUS",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FOLLOW-UP"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "NEURAL",
+   "name": "NEURAL CACHE",
+   "rarity": "uncommon",
+   "price_credits": 34,
+   "text": "Neural cache: hand size +1. Build: DRAW.",
+   "spike": false,
+   "build": "DRAW",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 20,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "hand",
+      "n": {
+       "lv": "drawNeural"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "OVERCHARGE",
+   "name": "OVERCHARGE",
+   "rarity": "common",
+   "price_credits": 25,
+   "text": "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment.",
+   "spike": true,
+   "build": "BLOCK",
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.energy_left",
+      "then": [
+       {
+        "op": "heal",
+        "sel": "ours_weakest",
+        "n": {
+         "lv": "spOverHp",
+         "mul": {
+          "count": "energy_unspent",
+          "cap": {
+           "lv": "spOverMax"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "REFLECT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "OVERSEER",
+   "name": "OVERSEER",
+   "rarity": "common",
+   "price_credits": 27,
+   "text": "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER).",
+   "spike": false,
+   "build": "POWER",
+   "plus": "start with SHROUD 1 (POWER bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 1,
+      "then": [
+       {
+        "op": "heal",
+        "sel": "ours_weakest",
+        "n": {
+         "count": "powers_in_play",
+         "mul": {
+          "lv": "watchImp"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "OVERVOLT",
+   "name": "OVERVOLT",
+   "rarity": "rare",
+   "price_credits": 35,
+   "text": "Overvolt: +1 energy every turn, but the counterattack is +1 in every fight (ENERGY).",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 24,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "energy_turn",
+      "n": {
+       "lv": "voltEnergy"
+      }
+     },
+     {
+      "op": "start_mod",
+      "field": "counter",
+      "n": {
+       "lv": "voltCounter"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PARALLAX",
+   "name": "PARALLAX",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER.",
+   "spike": false,
+   "build": "POINTER",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "pointer.lands_ours",
+      "prio": 1,
+      "if": {
+       "c": "seg_fresh_free"
+      },
+      "then": [
+       {
+        "op": "heal",
+        "sel": "self",
+        "n": {
+         "lv": "posParallaxHp"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "AIM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PILOTLIGHT",
+   "name": "PILOT LIGHT",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once).",
+   "spike": false,
+   "build": null,
+   "plus": "no bonus",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "new_1130": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "turn.start",
+      "then": [
+       {
+        "op": "lockon",
+        "sel": "ours_type",
+        "types": [
+         "TURRET",
+         "NODE"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PLAGUE",
+   "name": "PLAGUE VECTOR",
+   "rarity": "uncommon",
+   "price_credits": 33,
+   "text": "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.",
+   "spike": false,
+   "build": "VIRUS",
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "virus_dmg",
+      "n": {
+       "lv": "plagueDmg"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "VIRUS"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PLATED",
+   "name": "PLATED CHASSIS",
+   "rarity": "uncommon",
+   "price_credits": 29,
+   "text": "Plated chassis: each time a bench assist is used, PLATING 1.",
+   "spike": false,
+   "build": "BLOCK",
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "text_old": "Plated chassis: start every fight with PLATING 1.",
+   "trigger": "ON_ASSIST_USED",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "assist.used",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "PLATING",
+        "n": {
+         "lv": "trigPlating"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REFLECT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_ASSIST_USED",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "POWERCELL",
+   "name": "POWER CELL",
+   "rarity": "rare",
+   "price_credits": 35,
+   "text": "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.",
+   "spike": false,
+   "build": "POWER",
+   "plus": "start with SHROUD 1 (POWER bonus)",
+   "price_credits_old": 26,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "kind",
+      "kind": "POWER",
+      "add": {
+       "lv": "powerCostCut",
+       "mul": -1
+      },
+      "floor": 0
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PRIMED",
+   "name": "PRIMED",
+   "rarity": "common",
+   "price_credits": 25,
+   "text": "Primed: the first payload you play each fight that takes a segment draws 2 payloads.",
+   "spike": true,
+   "build": "DRAW",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "once": "fight",
+      "prio": 10,
+      "if": {
+       "c": "card_took"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "spPrimedDraw"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "DRAW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PYRE",
+   "name": "PYRE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).",
+   "spike": false,
+   "build": "VIRUS",
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "virus_tick",
+      "src": "virus",
+      "prio": 1,
+      "add": 1,
+      "if": {
+       "c": "seg_virus_ge",
+       "n": {
+        "lv": "pyreAt"
+       }
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "VIRUS"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "QUICKCHANGE",
+   "name": "QUICK-CHANGE RIG",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "The first mode payload you play each turn draws 1.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_QUICKCHANGE",
+   "fw_family": "REWIRE",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "RECLAIM",
+   "name": "RECLAIM",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Retaking a segment the corp took from you restores one shield pip (once a fight).",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_RECLAIM",
+   "fw_family": null,
+   "fw_hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "REGULATOR",
+   "name": "REGULATOR",
+   "rarity": "uncommon",
+   "price_credits": 30,
+   "text": "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "free_per_turn",
+      "n": 0,
+      "mode": "set"
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "REMOTE",
+   "name": "REMOTE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "HAYWIRE and PUPPET draw 1.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_REMOTE",
+   "fw_family": "HAYWIRE",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HAYWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "ROOTACCESS",
+   "name": "ROOT ACCESS",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE.",
+   "spike": false,
+   "build": "DISABLE",
+   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "disabler"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "rootDraw"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "JAM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHAPED",
+   "name": "SHAPED CHARGES",
+   "rarity": "uncommon",
+   "price_credits": 34,
+   "text": "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH.",
+   "spike": false,
+   "build": "SPLASH",
+   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_area",
+      "src": "area",
+      "add": {
+       "lv": "shapedBonus"
+      }
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "BLAST"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SLEEPER",
+   "name": "SLEEPER CELL",
+   "rarity": "rare",
+   "price_credits": 36,
+   "text": "Sleeper cell: start every fight also owning the segment opposite your beachhead.",
+   "spike": false,
+   "build": "FIRE",
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 26,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "start_owned_opposite"
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "HOT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SNAPNUDGE",
+   "name": "SNAP NUDGE",
+   "rarity": "common",
+   "price_credits": 25,
+   "text": "Snap nudge: NUDGE moves the spin to the next stop in that direction that arms (corpAllAct: doubles) a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.",
+   "spike": true,
+   "build": "POINTER",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "nudge_snap"
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "AIM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SNARE",
+   "name": "SNARE",
+   "rarity": "common",
+   "price_credits": 27,
+   "text": "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE).",
+   "spike": false,
+   "build": "DISABLE",
+   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "disabler",
+       "sel": "target",
+       "side": "corp"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "target",
+        "st": "WEAKENED",
+        "n": {
+         "lv": "snareWeak"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "JAM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SPAREPARTS",
+   "name": "SPARE PARTS",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "A segment of yours whose type you changed this turn heals 1 before it acts.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_SPAREPARTS",
+   "fw_family": "REWIRE",
+   "fw_hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "STRAY",
+   "name": "STRAY VOLTAGE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "The first time each turn a corp segment damages a corp segment, the segment that was hit gets 1 EXPOSED.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_STRAY",
+   "fw_family": "HAYWIRE",
+   "fw_hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HAYWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "THORNCOAT",
+   "name": "THORN COAT",
+   "rarity": "uncommon",
+   "price_credits": 28,
+   "text": "Thorn coat: each time a GUARD blocks a hit, THORNS 1 (at most 3 a fight).",
+   "spike": false,
+   "build": "POWER",
+   "plus": "start with SHROUD 1 (POWER bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "text_old": "Thorn coat: start every fight with THORNS 1.",
+   "trigger": "ON_BLOCKED",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "guard_block",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "THORNS",
+        "n": {
+         "lv": "trigThorns"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_BLOCKED",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TRACKER",
+   "name": "TRACKER",
+   "rarity": "uncommon",
+   "price_credits": 30,
+   "text": "Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.",
+   "spike": false,
+   "build": "MARK",
+   "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.marks",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "corp_marked_any",
+        "n": {
+         "lv": "markTrackDmg"
+        },
+        "src": "tick"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "MARK"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "VIRALLOAD",
+   "name": "VIRAL LOAD",
+   "rarity": "common",
+   "price_credits": 27,
+   "text": "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
+   "spike": false,
+   "build": "VIRUS",
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take_virus",
+      "then": [
+       {
+        "op": "virus",
+        "sel": "self_corp_nb",
+        "n": 1,
+        "mode": "add"
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "VIRUS"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ZERODAY",
+   "name": "ZERO DAY",
+   "rarity": "rare",
+   "price_credits": 36,
+   "text": "Zero day: the first payload you play each turn costs 1 less.",
+   "spike": false,
+   "build": "ENERGY",
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 30,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "first_while_zd",
+      "add": -1,
+      "floor": 0
+     }
+    ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "ENERGY"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

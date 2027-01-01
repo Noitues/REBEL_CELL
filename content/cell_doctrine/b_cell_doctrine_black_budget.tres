@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "BLACK BUDGET"
+text = "Every HQ action costs 2 credits less (at least 1)."
+tags = PackedStringArray("WAR")
+effect = "hq_action_discount"
+amount = 2
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "WAR"
+text_old = ""
+effects = [{
+"amount": 2,
+"effect": "hq_action_discount",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "HQ: every workshop buy (ws:slot, ws:inv, ws:dev, ws:depot, ws:vault, ws:repair, ws:order) costs blackBudgetOff (2) less, at least 1; the safehouse shop and the raid shop are not HQ actions"
+effect_v53 = ""
+amount_v53 = 0
+lever_v53 = ""
+id = &"b_cell_doctrine_black_budget"
+proto_id = "BLACK_BUDGET"

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BPlanStepData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_plan_step_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "STATIC THEN HIT"
+effects = [{
+"kind": "inflict",
+"params": {
+"n": 2,
+"st": "STATIC"
+}
+}, {
+"kind": "strike",
+"params": {
+"m": 1
+}
+}]
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "runner",
+"st": "STATIC"
+}, {
+"n": {
+"add": {
+"cfg": "seqPlus"
+},
+"lv": "seqStrike",
+"mul": 1
+},
+"op": "hit",
+"sel": "ours_weakest_any",
+"src": "protocol"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "APPLY"
+}
+id = &"b_plan_step_stt"
+proto_id = "stt"

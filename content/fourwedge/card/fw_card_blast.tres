@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "BLAST"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "+1 PER TARGET",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "BLAST"
+id = &"fw_card_blast"
+is_status = false
+kind = "KIND_SIGNATURE"
+only_on = ""
+plays_as = "buff"
+proto_id = "BLAST"
+rarity = "C"
+readings = PackedStringArray()
+rule_text = "+1 for each wedge it reaches beyond the first (max +3). Loves RANGE."
+tags = PackedStringArray("EXPLOSIVE", "UNIQUE")
+target = "TG_OWN_WEDGE"

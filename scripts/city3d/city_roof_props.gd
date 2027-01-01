@@ -29,6 +29,9 @@ const BILLBOARD_DRAWN := 5.75
 const SALT := 5050
 
 static var _meshes: Dictionary = {}
+static var _shaped: Dictionary = {}
+## -1: the shipped config decides; 0 / 1: forced off / on by `force_shapes` (the A-213 before / after captures).
+static var _force: int = -1
 
 
 ## Every prop name, in the export's order.
@@ -40,7 +43,21 @@ static func names() -> Array[StringName]:
 
 ## The exported mesh of prop `prop_name` (null when the export is missing). Read-only: a
 ## caller that sets materials duplicates it first.
+## Art city kit 1 (A-213): with CityKitConfigData.roof_shapes_on the tank and antenna are CityRoofPropShapes' figure-free meshes.
 static func mesh_of(prop_name: StringName) -> Mesh:
+	if _shaped.is_empty():
+		if exported_of(prop_name) == null:
+			return null
+		_shaped = _meshes.duplicate()
+		var kc := CityKitConfigData.shipped()
+		if (kc.roof_shapes_on and _force != 0) or _force == 1:
+			_shaped[TANK] = CityRoofPropShapes.tank(kc)
+			_shaped[ANTENNA] = CityRoofPropShapes.antenna(kc)
+	return _shaped.get(prop_name)
+
+
+## The glTF export's own mesh of prop `prop_name` (null when the export is missing), whatever the A-213 shapes switch says.
+static func exported_of(prop_name: StringName) -> Mesh:
 	if _meshes.is_empty():
 		var scene := load(PATH) as PackedScene if ResourceLoader.exists(PATH) else null
 		if scene == null:
@@ -107,3 +124,10 @@ static func _spot(key: int, salt: int, lo: Vector2, hi: Vector2) -> Vector2:
 	if hi.x < lo.x or hi.y < lo.y:
 		return (lo + hi) * 0.5
 	return Vector2(lerpf(lo.x, hi.x, CityMeshKit.hash01(key, SALT, salt)), lerpf(lo.y, hi.y, CityMeshKit.hash01(key, SALT, salt + 1)))
+
+
+## Forces the A-213 shapes on (`on`) or off for every later `mesh_of` (`clear`: back to the shipped config). Captures and tests only;
+## a view built before keeps its copies.
+static func force_shapes(on: bool, clear: bool = false) -> void:
+	_force = -1 if clear else (1 if on else 0)
+	_shaped.clear()

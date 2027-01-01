@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="WorldFxFamilyData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/world_fx_option_data.gd" id="1_opt"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/world_fx_family_data.gd" id="2_fam"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/world_fx_event_data.gd" id="3_ev"]
+
+[sub_resource type="Resource" id="o_A"]
+script = ExtResource("1_opt")
+variant = &"A"
+title = "drop and dust + acid pen ring"
+tier = &"fx_beat"
+length_ms = 280.0
+windup_ms = 110.0
+drop_height = 0.9
+drop_size = 0.5
+smoke_count = 10
+smoke_size = 0.48
+smoke_grow = 2.2
+smoke_rise = 0.05
+smoke_spread = 1.05
+smoke_life_ms = 170.0
+smoke_alpha = 0.55
+smoke_color = Color(0.42, 0.4, 0.37, 1.0)
+ring_radius = 1.1
+ring_width = 0.08
+ring_ms = 140.0
+ring_alpha = 0.6
+flash_energy = 24.0
+flash_range = 1.8
+flash_lift = 1.2
+flash_ms = 160.0
+pen_kind = &"ring"
+pen_size_px = 33.8
+pen_start = 0.0
+pen_ms = 110.0
+pen_px = 5.0
+shake_px = 2.0
+shake_decay = 30.0
+hot_color = Color(1.0, 0.93, 0.8, 1.0)
+
+[sub_resource type="Resource" id="e_dock"]
+script = ExtResource("3_ev")
+event = &"dock_weapon"
+tier = &"fx_beat"
+owner = &"ours"
+pen = &"acid"
+note = "the puck drops and squashes, dust kicks out, the acid pen ring closes on the landing with the acid down-light"
+
+[sub_resource type="Resource" id="e_bot"]
+script = ExtResource("3_ev")
+event = &"deploy_device_bot"
+tier = &"fx_beat"
+owner = &"ours"
+pen = &"acid"
+note = "the bot drops in lit by the city, ring ping"
+
+[sub_resource type="Resource" id="e_op"]
+script = ExtResource("3_ev")
+event = &"place_operative"
+tier = &"fx_beat"
+scale = 1.1
+owner = &"ours"
+pen = &"acid"
+note = "the post marker stamps with the acid ring"
+
+[sub_resource type="Resource" id="e_swap"]
+script = ExtResource("3_ev")
+event = &"replace_support"
+tier = &"fx_beat"
+owner = &"ours"
+pen = &"acid"
+note = "the new piece slaps in on the old one's cell (the old one's lift plays first)"
+
+[sub_resource type="Resource" id="e_lift"]
+script = ExtResource("3_ev")
+event = &"lift_piece"
+tier = &"fx_whisper"
+scale = 0.9
+owner = &"ours"
+pen = &"none"
+off = Array[StringName]([&"drop", &"decal", &"sparks", &"debris", &"smoke", &"shake"])
+ring_alpha = 1.0
+note = "FX4: brighter (faint on the blue plan view); a lift (pick up, drop held, undo): the down-light and the ring only, quick"
+
+[resource]
+script = ExtResource("2_fam")
+id = &"place_snap"
+option = &"A"
+budget_motion = &"raid_dock_circle"
+budget_share = 1.0
+options = Array[ExtResource("1_opt")]([SubResource("o_A")])
+rows = Array[ExtResource("3_ev")]([SubResource("e_dock"), SubResource("e_bot"), SubResource("e_op"), SubResource("e_swap"), SubResource("e_lift")])

@@ -84,9 +84,10 @@ func begin() -> void:
 ## A mark `key` of `strokes` (local px, in writing order) in `ink`, dashed for a what-if. With
 ## `progress` AUTO it writes itself on; else it is written to `progress` and wiped from
 ## `wiped` (shares of its length) as its owner drives them. `hero`: the hero weight (the aim,
-## a TARGET ring; GreasePencilMark.hero).
+## a TARGET ring; GreasePencilMark.hero). `width_share`: GreasePencilMark.width_share (1 = the kit's width); a change
+## re-lays the mark's lines.
 func stroke(key: String, strokes: Array[PackedVector2Array], ink: GreasePencilMark.Ink, progress: float = AUTO,
-		wiped: float = 0.0, dashed: bool = false, seed: int = 1, hero: bool = false) -> GreasePencilMark:
+		wiped: float = 0.0, dashed: bool = false, seed: int = 1, hero: bool = false, width_share: float = 1.0) -> GreasePencilMark:
 	_used[key] = true
 	var m: GreasePencilMark = _marks.get(key)
 	var driven := progress >= 0.0
@@ -100,7 +101,8 @@ func stroke(key: String, strokes: Array[PackedVector2Array], ink: GreasePencilMa
 	m.dashed = dashed
 	m.seed = seed
 	m.hero = hero
-	var h := 0
+	m.width_share = width_share
+	var h := 0 if width_share == 1.0 else hash(width_share)
 	for s in strokes:
 		if s.size() > 0:
 			h = hash([h, s.size(), Vector2i(s[0]), Vector2i(s[s.size() - 1]), Vector2i(s[s.size() / 2])])
@@ -137,8 +139,9 @@ func word(key: String, text: String, centre: Vector2, step: int, ink: GreasePenc
 	_used[key] = true
 	var w: GreasePencilWord = _words.get(key)
 	var driven := shown_to >= 0.0
-	if w == null:
-		w = GreasePencilWord.new()
+	var fresh := w == null
+	if fresh:
+		w = GreasePencilWord.new(true)  # PERF1: built once, after its text, size and hero are set below
 		w.name = "Word_%d" % _words.size()
 		w.auto_write = not driven
 		add_child(w)
@@ -148,6 +151,8 @@ func word(key: String, text: String, centre: Vector2, step: int, ink: GreasePenc
 	w.ink = ink
 	w.hero = hero
 	w.text_step = step
+	if fresh:
+		w.hold_rebuild(false)
 	w.scale = Vector2.ONE * k
 	w.rotation = tilt
 	var size := word_size(text, step) * k
@@ -166,7 +171,20 @@ func word(key: String, text: String, centre: Vector2, step: int, ink: GreasePenc
 static func word_size(text: String, step: int) -> Vector2:
 	var font := Palette.pencil()
 	var px := UiTheme.font_px(step)
-	return Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, font.get_height(px))
+	# PERF1: the fight lays hundreds of words a move; the same word at the same size measures the same
+	var key := "%d|%s" % [px, text]
+	if _sizes.has(key):
+		return _sizes[key]
+	var out := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, font.get_height(px))
+	if _sizes.size() >= SIZES_CAP:
+		_sizes.clear()
+	_sizes[key] = out
+	return out
+
+
+## PERF1: word sizes measured so far ("px|text" -> Vector2), cleared when it reaches SIZES_CAP.
+static var _sizes: Dictionary = {}
+const SIZES_CAP := 4096
 
 
 ## The centre of a word whose baseline starts at `baseline_left` (turned `tilt`), for `word`.
@@ -188,6 +206,15 @@ func end() -> void:
 		if not _used.has(key):
 			_retire(_words[key])
 			_words.erase(key)
+
+
+## Takes every mark whose key begins with `start` away at once, without the cloth (the ground under it moves).
+func drop(start: String) -> void:
+	for key: String in _marks.keys():
+		if key.begins_with(start):
+			(_marks[key] as Node).queue_free()
+			_marks.erase(key)
+			_keys.erase(key)
 
 
 ## Wipes every mark and word off (the view closed its pencil).

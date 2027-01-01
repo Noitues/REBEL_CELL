@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_class_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Fixer"
+netrun_archetype = "engine"
+netrun_starter_cards = PackedStringArray("BATTERY", "OVERDRIVE")
+netrun_passive = "Block payloads (GUARD, BULWARK) also give +1 integrity."
+raid_role_text = "in raids: a copy of another's trap"
+class_starter_deck = PackedStringArray("GUARD", "BATTERY", "SURGE", "BASTION")
+class_pool = PackedStringArray("GUARD", "BULWARK", "COUNTERMEASURE", "ANCHOR", "BATTERY", "OVERDRIVE", "SIPHON", "SURGE", "DISARM", "TIMELOCK", "BARRICADE", "BASTION", "AEGIS", "DYNAMO", "GRIDTIE", "FUSION", "LOCKDOWN", "ABLATIVE", "BARBED", "BUFFER", "METRONOME", "SANDBAG", "MIRRORPLATE", "IRONCURTAIN", "BULKHEAD", "SPILLWAY", "CATALYST", "OVERWATCH", "TEMPOENGINE", "FLYWHEEL", "REACTOR", "DISCHARGE")
+raid_signature_traits = PackedStringArray("SCAVENGER", "STEADY", "DEMO", "TINKER")
+takeover_note = "hand size in Takeover"
+run_hp = 33
+weapon_types = PackedStringArray("SMG", "GL", "BARRIER")
+raid_lean = "leans SCAVENGER / STEADY / DEMO"
+class_roles = PackedStringArray("BLOCK", "MEND")
+class_roles_c6 = PackedStringArray()
+starter_cards = PackedStringArray("GUARD", "BATTERY", "SURGE", "BASTION")
+tag_class = "FIXER"
+fire_pattern = PackedStringArray("AUTO", "BUILD")
+object_type = "CLASS"
+scope = "BOTH"
+family = PackedStringArray("REFLECT")
+tag_hook = {}
+id = &"b_class_fixer"
+proto_id = "FIXER"

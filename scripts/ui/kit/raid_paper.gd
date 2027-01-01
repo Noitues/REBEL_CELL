@@ -11,11 +11,11 @@ extends PanelContainer
 ## seal, redactions, clip and stamp are drawn. Put rows in `body` (`add_row`). Seam: 1B's
 ## corp paper panel material replaces `_draw`'s stock (DECISIONS "Art direction — ART-6 3A").
 
-## Rubber stamp words (translated when drawn).
-const STAMP_INTERCEPTED := "INTERCEPTED" # TR
-const STAMP_CLASSIFIED := "CLASSIFIED" # TR
+## Rubber stamp words.
+const STAMP_INTERCEPTED := "INTERCEPTED"
+const STAMP_CLASSIFIED := "CLASSIFIED"
 ## The footer meta line (round 21).
-const FOOTER := "%s  //  INTERNAL  //  DO NOT FORWARD" # TR
+const FOOTER := "%s  //  INTERNAL  //  DO NOT FORWARD"
 
 ## The letterhead's height (px at text scale 1.0) and the seal's radius in it.
 const LETTERHEAD_H := 46.0
@@ -63,7 +63,7 @@ const ROW_LABEL_MIN_W := 60.0
 ## Body rows separation (px at 1.0).
 const BODY_SEPARATION := 2.0
 ## Label ink blend toward paper.
-const ROW_LABEL_FADE := 0.3
+const ROW_LABEL_FADE := 0.12
 ## Rule colour darkening.
 const RULE_DARKEN := 0.12
 ## Corp hue lightening on the letterhead.
@@ -81,12 +81,19 @@ var body: VBoxContainer
 ## 1B's sheet under the words, and the layer the Cell's view of it draws on.
 var paper: CorpPaperPanel
 var _deco_node: Control
+## A larger print for the rows added after it is set (0 = the sizes of a small sheet): the height of a row, of its label, of its value (px at 1.0).
+var row_high: float = 0.0
+var row_label_px: int = 0
+var row_value_px: int = 0
 var title_label: Label
 var sub_label: Label
 var _k: float = 1.0
 
 
 func _init(p_corporation: StringName = &"halcyon", p_title: String = "", p_stamp: String = STAMP_INTERCEPTED, p_number: String = "") -> void:
+	var print_look := Theme.new()  # what is printed on it casts no shadow
+	print_look.set_color(&"font_shadow_color", &"Label", Palette.AUTO)
+	theme = print_look
 	skin = RaidSkin.of(p_corporation)
 	stamp_word = p_stamp
 	number = p_number
@@ -99,7 +106,7 @@ func _init(p_corporation: StringName = &"halcyon", p_title: String = "", p_stamp
 	box.content_margin_top = (CorpPaperPanel.LETTERHEAD_H + DIVISION_ROOM) * _k + top_pad()
 	# Parity fix (RAID-02 / RAID-11): the rows end above the rubber stamp, which sits on the
 	# footer's redactions (round 20-21), never on a row's words.
-	box.content_margin_bottom = maxf(FOOTER_H * _k, CorpPaperPanel.stamp_reach(tr(p_stamp)) + STAMP_CLEAR * _k)
+	box.content_margin_bottom = maxf(FOOTER_H * _k, CorpPaperPanel.stamp_reach(String(p_stamp)) + STAMP_CLEAR * _k)
 	add_theme_stylebox_override("panel", box)
 	# 1B's corp paper is the sheet (stock, letterhead, rule, the stamp in its slot).
 	paper = CorpPaperPanel.new()
@@ -110,7 +117,7 @@ func _init(p_corporation: StringName = &"halcyon", p_title: String = "", p_stamp
 	# name stays on the footer.
 	paper.letterhead_name = skin.letterhead_name()
 	paper.corp_color = skin.paper_hue.lightened(HUE_LIGHTEN) if Palette.luminance(skin.hue) > Palette.luminance(Palette.TEXT_MID) else skin.hue
-	paper.stamp = tr(p_stamp)
+	paper.stamp = String(p_stamp)
 	paper.seed = absi(p_title.hash()) % PAPER_SEED_MOD + 1
 	paper.top_pad = top_pad()
 	# M14 BIG-TEXT b (art director, 4a): the letterhead grows with the sheet's text (its rows start
@@ -190,10 +197,11 @@ func add_row(label: String, value: String, value_col: Color = Palette.INK, value
 	row.name = "Row_%d" % body.get_child_count()
 	row.add_theme_constant_override("separation", roundi(ROW_SEPARATION * _k))
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.custom_minimum_size.y = row_high * _k
 	var l := Label.new()
 	l.text = label
 	l.add_theme_font_override("font", Palette.paper())
-	l.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	l.add_theme_font_size_override("font_size", UiTheme.font_px(row_label_px if row_label_px > 0 else UiTheme.CAPTION))
 	l.add_theme_color_override("font_color", Palette.INK.lerp(Palette.PAPER, ROW_LABEL_FADE))
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -205,7 +213,7 @@ func add_row(label: String, value: String, value_col: Color = Palette.INK, value
 		v.name = value_name
 	v.text = value
 	v.add_theme_font_override("font", Palette.display())
-	v.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
+	v.add_theme_font_size_override("font_size", UiTheme.font_px(row_value_px if row_value_px > 0 else UiTheme.BODY))
 	v.add_theme_color_override("font_color", value_col)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -268,6 +276,13 @@ func division_px(width: float) -> int:
 	return px
 
 
+## `line` without its last "//" parts that do not fit `room` px at size `px`: a narrow sheet says less, but whole words.
+static func whole_parts(line: String, px: int, room: float) -> String:
+	while line.contains("//") and Palette.paper().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		line = line.substr(0, line.rfind("//")).strip_edges()
+	return line
+
+
 ## The document's id (its number, else its title) the tilt is seeded from (D24).
 func tilt_id() -> String:
 	return "%s|%s" % [skin.corporation_id, number if number != "" else title_label.text]
@@ -288,10 +303,10 @@ func _deco(on: Control) -> void:
 	var meta_font := Palette.paper()
 	var meta_px := UiTheme.font_px_at(UiTheme.CAPTION, _k)
 	var div_px := division_px(r.size.x)
-	HighContrast.draw_text(on, meta_font, Vector2(UiTheme.SP_L, top_pad() + paper.head_h + meta_px * DIVISION_BASELINE), skin.division(),
+	HighContrast.draw_text(on, meta_font, Vector2(UiTheme.SP_L, top_pad() + paper.head_h + meta_px * DIVISION_BASELINE), whole_parts(skin.division(), div_px, r.size.x - UiTheme.SP_L * 2.0),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, div_px, Palette.PAPER_INK_SOFT)
 	# The footer: redacted lines and the meta line.
-	var fy := r.size.y - FOOTER_H * k + 8.0 * k
+	var fy := r.size.y - FOOTER_H * k + 3.0 * k
 	for row in REDACT_ROWS:
 		var bx := PAD * k
 		var i := 0
@@ -300,7 +315,7 @@ func _deco(on: Control) -> void:
 			on.draw_rect(Rect2(bx, fy + row * (REDACT_H + 5.0) * k, ln, REDACT_H * k), Palette.INK)
 			bx += ln + (REDACT_GAP_BASE + REDACT_GAP_VAR * absf(RaidPencil.noise(row * 17 + 3, i))) * k
 			i += 1
-	HighContrast.draw_text(on, meta_font, Vector2(PAD * k, r.size.y - 7.0 * k), tr(FOOTER) % skin.corp_name(), HORIZONTAL_ALIGNMENT_LEFT, r.size.x * REDACT_SPAN, meta_px,
+	HighContrast.draw_text(on, meta_font, Vector2(PAD * k, r.size.y - 7.0 * k), whole_parts(String(FOOTER) % skin.corp_name(), meta_px, r.size.x - PAD * 2.0 * k), HORIZONTAL_ALIGNMENT_LEFT, -1, meta_px,
 		Palette.PAPER_INK_SOFT)
 	_clip(on, k)
 

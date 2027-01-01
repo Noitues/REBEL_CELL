@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "TIME BOMB"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "WAIT · NEXT ×2",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": "DELAY"
+}
+family = "DELAY"
+id = &"fw_card_bomb"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "BOMB"
+rarity = "C"
+readings = PackedStringArray()
+rule_text = "Sits out now and is CHARGED: next turn it counts double."
+tags = PackedStringArray("DELAYED")
+target = "TG_OWN_WEDGE"

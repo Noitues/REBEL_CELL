@@ -1,0 +1,49 @@
+{
+ "source": "WS1 (2026-12-11): the compositor constants of art-pass tools/art_pipeline/port_export/export_nf34.py (NF34 / NF35 / NF36 wrap it) transcribed as data: colours as [r,g,b,a] 0..255, sizes in card px (a card is 178 x 228 inside a 12 px margin). Not kit art: the kit's own files sit beside this one. FwWeaponCard draws from it, nothing is hard-coded in the script.",
+ "layer": [202, 252],
+ "text_supersample": 4,
+ "fonts": {
+  "Anton": {"mid_em": 0.4235, "ink_mid_em": 0.43},
+  "Permanent Marker": {"mid_em": 0.396, "ink_mid_em": 0.40}
+ },
+ "colours": {
+  "ink": [11, 10, 16, 255],
+  "paper": [244, 241, 230, 255],
+  "white": [244, 242, 234, 255],
+  "red": [255, 59, 92, 255],
+  "yellow": [255, 225, 74, 255],
+  "acid": [212, 255, 0, 255],
+  "hazard": [255, 210, 31, 255],
+  "amber": [224, 138, 0, 255],
+  "road": [166, 159, 140, 255],
+  "grid_line": [58, 54, 64, 110],
+  "wall": [138, 106, 58, 255],
+  "gun_box": [255, 251, 232, 255],
+  "snow": [30, 90, 160, 255],
+  "shield": [60, 60, 80, 220],
+  "snail": [120, 190, 120, 255],
+  "worm": [80, 160, 60, 255],
+  "flame": [230, 90, 20, 255]
+ },
+ "lift_px": 7,
+ "dots_tone": -0.30,
+ "poor": {"luma": [0.3, 0.59, 0.11], "grey": 0.55, "keep": 0.15, "strip_h": 22, "strip_pad": 18,
+  "strip_inset": [5, 4, 5, 18], "font_px": 14, "strip_border": 1.0},
+ "shadow": {"alpha": 0.59, "dx": 1.0, "dy": 1.5},
+ "glyph": {"disc_extra": 2.2, "disc_w": 1.2, "size_ratio": 0.86},
+ "bignum": {"rim": 2.2, "ink": 2.0, "picto_r": 7.6, "picto_ratio": 0.78, "picto_dx_em": 0.52, "picto_dy_em": 0.34, "disc_w": 1.1},
+ "chip": {"font_px": 10.5, "h": 15, "pad": 10, "radius": 7, "w": 1.1, "text_dx": 5, "text_dy": 8.4, "pip_w": 6, "pip_extra": 2, "pip_r": 2.1,
+  "pip_dy": 7.5, "pip_tone": -0.35, "pip_line": 0.6, "rarity_pips": {"COMMON": 1, "UNCOMMON": 2, "RARE": 3}},
+ "q": {"r": 8, "w": 1.2, "font_px": 11, "dy": 1},
+ "banner": {"font_px": 21, "max_w": 158, "rim": 3.0, "ink": 1.8, "keep_pad": 5},
+ "tag": {"tape_at": [[6, 6], [76, 54]], "tape_deg": -38, "cell": 10, "grid": [7, 5], "origin": [4, 4], "shadow_blur_alpha": 0.59},
+ "badge": {"outer_pad": 1.8, "outer_r": 9, "inner_r": 7.5, "line": 1.0, "tone": -0.45, "picto_px": 15, "picto_dx": 5, "num_dx": 30, "num_dy": 1,
+  "num_font_px": 15, "num_rim": 1.0},
+ "price": {"font_px": 21, "dx": 40, "dy": 19, "rim": 1.2},
+ "diagram": {
+  "grid_w": 0.6, "reach_alpha": 120, "blast_alpha": 170, "box_w": 1.1, "aura_w": 1.0, "aura_alpha": 200, "arc_w": 1.4,
+  "wall_half": 4.6, "wall_line": 1.0, "wall_cross": 0.7, "gun_half": 4.0, "gun_line": 1.1, "gun_dot": 1.6, "gun_dot_w": 0.5,
+  "enemy_r": 3.0, "enemy_w": 0.8, "enemy_cross": 3.0, "enemy_cross_w": 1.3, "cone_alpha": 200, "tick_r": 1.1,
+  "pierce_w": 1.5, "pierce_dx": 5, "blast_w": 1.2, "text_px": 7.0, "text_hot_px": 8.5, "text_hot_rim": 0.9
+ }
+}

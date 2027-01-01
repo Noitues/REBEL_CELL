@@ -1,0 +1,153 @@
+{
+ "note": "TS-A: the 10 raid units re-described in template words (section D): one body + the non-default value of each behavior pair + defense numbers. A pair that is not on the row takes its default (the first value of tags.json axes.enemy_behavior[pair]). id = the unit id of units.json (rows and goldens of units.json are untouched). armor / shield / hp are flat; shield 0 until gap C5; hp = the lever default of the unit (units.json hp_value).",
+ "schema": [
+  "id",
+  "name",
+  "body",
+  "speed",
+  "layer",
+  "reach",
+  "approach",
+  "entry",
+  "focus",
+  "group",
+  "armor",
+  "shield",
+  "hp",
+  "new_1201"
+ ],
+ "rows": [
+  {
+   "id": "A",
+   "name": "Aegis Walker",
+   "body": "ROBOT",
+   "armor": 0,
+   "shield": 5,
+   "hp": 10,
+   "new_1201": true
+  },
+  {
+   "id": "B",
+   "name": "Bike",
+   "body": "VEHICLE",
+   "speed": "FAST",
+   "armor": 0,
+   "shield": 0,
+   "hp": 7
+  },
+  {
+   "id": "D",
+   "name": "Drone",
+   "body": "ROBOT",
+   "layer": "FLYING",
+   "armor": 0,
+   "shield": 0,
+   "hp": 5
+  },
+  {
+   "id": "E",
+   "name": "EMP Drone",
+   "body": "ROBOT",
+   "layer": "FLYING",
+   "reach": "RANGED",
+   "focus": "OPERATIVES",
+   "armor": 0,
+   "shield": 0,
+   "hp": 8
+  },
+  {
+   "id": "F",
+   "name": "Flanker",
+   "body": "INFANTRY",
+   "reach": "RANGED",
+   "entry": "FLANK",
+   "focus": "OPERATIVES",
+   "armor": 0,
+   "shield": 0,
+   "hp": 6
+  },
+  {
+   "id": "H",
+   "name": "Heavy",
+   "body": "INFANTRY",
+   "armor": 1,
+   "shield": 0,
+   "hp": 18
+  },
+  {
+   "id": "K",
+   "name": "Crawler",
+   "body": "VEHICLE",
+   "speed": "SLOW",
+   "armor": 1,
+   "shield": 0,
+   "hp": 16,
+   "new_1201": true
+  },
+  {
+   "id": "M",
+   "name": "Mortar",
+   "body": "VEHICLE",
+   "reach": "RANGED",
+   "focus": "OPERATIVES",
+   "armor": 0,
+   "shield": 0,
+   "hp": 10
+  },
+  {
+   "id": "N",
+   "name": "Scrap Swarm",
+   "body": "ROBOT",
+   "group": "SWARM",
+   "armor": 0,
+   "shield": 0,
+   "hp": 3,
+   "new_1201": true
+  },
+  {
+   "id": "R",
+   "name": "Riot",
+   "body": "INFANTRY",
+   "armor": 2,
+   "shield": 0,
+   "hp": 11
+  },
+  {
+   "id": "S",
+   "name": "Sniper",
+   "body": "INFANTRY",
+   "reach": "RANGED",
+   "focus": "OPERATIVES",
+   "armor": 0,
+   "shield": 0,
+   "hp": 7
+  },
+  {
+   "id": "T",
+   "name": "Trooper",
+   "body": "INFANTRY",
+   "armor": 0,
+   "shield": 0,
+   "hp": 8
+  },
+  {
+   "id": "W",
+   "name": "Wrecker",
+   "body": "VEHICLE",
+   "focus": "DEVICES",
+   "armor": 0,
+   "shield": 0,
+   "hp": 12
+  },
+  {
+   "id": "Z",
+   "name": "Shade Rover",
+   "body": "VEHICLE",
+   "approach": "STEALTH",
+   "armor": 0,
+   "shield": 0,
+   "hp": 8,
+   "new_1201": true
+  }
+ ]
+}

@@ -19,6 +19,10 @@ uniform vec2 ramp_edges = vec2(0.118, 0.363);
 uniform float lit_emission = 0.42;
 uniform float neon_gain = 1.0;
 uniform float window_gain = 1.0;
+// S9.2 (FACADE_RULES A5 / B5): the occupancy of the authored windows as one floor-band mask: a floor band is lit when its hash is under occ_share
+// (1 = every band, today's look). occ_floor is the band height in world units.
+uniform float occ_share = 1.0;
+uniform float occ_floor = 3.0;
 uniform vec3 glass = vec3(0.0);
 uniform float glass_mix = 0.0;
 uniform float sign_gain = 1.0;
@@ -94,6 +98,9 @@ void fragment() {
 			if (a > (1.0 - reveal_q) * lines_window_share) {
 				discard;
 			}
+		}
+		if (role == 4 && occ_share < 1.0 && hash13(vec3(floor(v_world.y / max(occ_floor, 0.1)), 7.0, 13.0)) >= occ_share) {
+			discard;
 		}
 		ALBEDO = vec3(0.0);
 		EMISSION = mix(c * window_gain * (role == 7 ? fist_gain : 1.0), glass, glass_mix);

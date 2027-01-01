@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "OPEN SOURCE"
+text = "One extra sticker choice on every reward page."
+tags = PackedStringArray("INFO")
+effect = "reward_cards"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "INFO"
+text_old = "One extra card choice on every reward page."
+effects = [{
+"amount": 1,
+"effect": "reward_cards",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "campaign: C.offer cards = 3 + cellFx(reward_cards) on every reward page (rewardOffer in finishFight)"
+effect_v53 = "reward_cards"
+amount_v53 = 1
+lever_v53 = ""
+id = &"b_cell_doctrine_open_source"
+proto_id = "OPEN_SOURCE"

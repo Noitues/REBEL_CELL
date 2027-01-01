@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HOLLOW POINT"
+rarity = "common"
+price_credits = 26
+text = "Hollow point: sticker hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH)."
+plus = "start with FOCUS 1 (CHAIN bonus)"
+spike = false
+build = "CHAIN"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"add": {
+"lv": "hollowDmg"
+},
+"if": {
+"c": "seg_hp_le",
+"n": {
+"lv": "hollowHp"
+}
+},
+"op": "damage_mod",
+"prio": 2,
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("FOLLOW-UP")
+tag_hook = {
+"filters": ["IF_LOW"],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_hollowpoint"
+proto_id = "HOLLOWPOINT"

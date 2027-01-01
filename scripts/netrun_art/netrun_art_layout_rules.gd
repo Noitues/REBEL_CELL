@@ -79,6 +79,13 @@ static func apply_layout_rules(city: Dictionary, net: Dictionary, border_mode: S
 				if float(bi["h"]) < want:
 					base["h"] = want - float(base["z0"])
 					raised += 1
+				# G3FIX2 (A): the face shift shrinks the base box; in a merged block of near-equal parts (DENSE2) another part
+				# can then be the largest, so the building reads from that part and no longer from the raised one. The part the
+				# building now reads from is raised too, so the frontage minimum holds for the building as it is read after.
+				var shifted: Dictionary = NetrunArtLayout.building_info(_own(out, cow, bi["bid"]))
+				if not shifted.is_empty() and int(shifted["base"]) != int(bi["base"]) and float(shifted["h"]) < want:
+					var now_base: Dictionary = _own(out, cow, bi["bid"])["parts"][int(shifted["base"])]
+					now_base["h"] = want - float(now_base["z0"])
 	stats["frontage"] = done.size()
 	stats["raised"] = raised
 	stats["moved"] = moved

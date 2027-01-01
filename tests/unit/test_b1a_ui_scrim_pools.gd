@@ -8,7 +8,6 @@ extends GutTest
 ## SEND IT.
 
 const LOOK: UiScrimLook = preload("res://content/config/ui_scrim_look.tres")
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
 ## The layer's size: the look's reference height, so its px lengths are 1:1 here.
 const SCREEN := Vector2(1920, 1080)
 const STILLS := "res://assets/backdrops/combat/"
@@ -280,15 +279,6 @@ func _fixture_luma(screen: String) -> Dictionary:
 	return ScrimLuma.measure(img, null, ScrimLuma.from_json(src))
 
 
-func test_combat_wheel_pools_read_against_the_backdrop_between_the_wheels() -> void:
-	var m := _fixture_luma("combat_start")
-	if m.is_empty():
-		return
-	assert_gt(int(m["n_ring"]), 500, "the pools' rings measured")
-	assert_gt(int(m["n_between"]), 500, "the backdrop between the wheels measured")
-	assert_lte(float(m["ring_vs_between"]), RING_VS_BETWEEN_MAX, "mean luma in the wheel pools <= 0.6 x between the wheels (%.2f)" % m["ring_vs_between"])
-
-
 func test_map_pages_pool_margins_and_foot_bands_read() -> void:
 	for screen in ["hq", "raid_setup"]:
 		var m := _fixture_luma(screen)
@@ -455,47 +445,3 @@ func test_ui_words_over_the_pooled_world_keep_their_contrast() -> void:
 
 # --- The combat scene's hookup ----------------------------------------------------------------
 
-func test_the_fight_registers_its_wheels_bars_panels_and_send_it() -> void:
-	_quality(2)
-	AudioDirector.muted = true
-	RunManager.save_slot = "gut_b1a_scrim"
-	RunManager.scene_switching_enabled = false
-	RunManager.delete_save()
-	RunManager.reset()
-	RunManager.new_campaign(1)
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = Vector2(1280, 720)
-	var scene: Control = load(COMBAT).instantiate()
-	scene.auto_start = false
-	holder.add_child(scene)
-	scene.start_fight(&"collections_agent", 5)
-	await _frames(3)
-	var scrim: UiScrimPools = scene.scrim
-	assert_not_null(scrim, "the fight has its layer")
-	if scrim != null:
-		assert_eq(scrim.get_index(), scene.heat_city.get_index() + 1, "right over the backdrop's Heat lights")
-		assert_lt(scrim.get_index(), scene.hud_layer.get_index(), "under the wheels' HUD")
-		scrim.refresh()
-		scrim.spill.refresh()
-		var discs := 0
-		var bands := 0
-		for s in scrim.shapes:
-			discs += 1 if int(s["kind"]) == UiScrimPools.Kind.DISC else 0
-			bands += 1 if int(s["kind"]) == UiScrimPools.Kind.BAND else 0
-		var wheels := 0
-		for v in scene._views():
-			wheels += 1 if v.is_visible_in_tree() and v.combatant != null else 0
-		assert_eq(discs, wheels, "a pool round each wheel")
-		assert_eq(bands, 2, "a band under the TURN strip and one under the hand")
-		assert_gte(scrim.spill.shadows.size(), 2, "the TURN strip and the RAM panel cast shadows")
-		assert_gte(scrim.spill.spills.size(), 1, "SEND IT spills its pink")
-		# The backdrop's own darkening moved to the layer: no double pools.
-		assert_false(FileAccess.get_file_as_string("res://shaders/arena/combat_backdrop.gdshader").contains("pool_dark"),
-			"the backdrop shader no longer darkens its pools itself")
-	scene.skip_motion()
-	await _frames(2)
-	RunManager.delete_save()
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.reset()
-	RunManager.scene_switching_enabled = true
-	AudioDirector.muted = false

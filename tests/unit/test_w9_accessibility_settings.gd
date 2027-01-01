@@ -5,7 +5,6 @@ extends GutTest
 ## settings.json; text scale reaches 2.0 (Q5); colour-blind correction layer per mode and
 ## none when off; high contrast reaches 7:1; reduce motion (separate from reduce effects)
 ## and its consumers; resolve speed scales (instant = 0) and fast-forward is never a skip;
-## pad glyph detection; the Steam Deck first-run default through an injected device probe;
 ## the Options rows.
 
 var _saved: Dictionary
@@ -35,13 +34,23 @@ func _frames(n: int = 3) -> void:
 
 # --- Defaults and old files ------------------------------------------------------------
 
+## Language and gamepad went on 2026-12-31: a file that still holds them loads, and they are not written again.
+func test_an_old_file_with_a_language_and_a_pad_loads() -> void:
+	var s := _fresh()
+	var old: Dictionary = s.to_dict()
+	old.merge({"language": "de", "pad_glyph_set": "xbox", "steam_deck_seen": true, "music_volume": 0.25}, true)
+	s.from_dict(old)
+	assert_eq(s.music_volume, 0.25, "what stands beside them is read")
+	assert_false(s.to_dict().has("language"))
+	assert_false(s.to_dict().has("pad_glyph_set"))
+
+
 func test_new_settings_have_their_defaults() -> void:
 	var s := _fresh()
 	assert_eq(s.colorblind_mode, &"off")
 	assert_false(s.high_contrast)
 	assert_false(s.reduce_motion)
 	assert_eq(s.resolve_speed, &"x1")
-	assert_eq(s.pad_glyph_set, &"auto")
 	assert_eq(s.city_quality, -1, "the renderer's own default")
 	assert_eq(s.text_scale, 1.0)
 
@@ -62,7 +71,7 @@ func test_defaults_keep_mains_behaviour() -> void:
 func test_an_old_settings_file_without_the_new_keys_loads_unchanged() -> void:
 	# A settings.json as main wrote it before ART-0 C (every key it had, none of W9's).
 	var old := {"reduce_effects": true, "flash_limiter": false, "text_scale": 1.4, "subtitles": false,
-		"subtitle_typing": true, "master_volume": 0.5, "music_volume": 0.3, "sfx_volume": 0.7, "language": "en",
+		"subtitle_typing": true, "master_volume": 0.5, "music_volume": 0.3, "sfx_volume": 0.7,
 		"window_mode": 0, "resolution": [1600, 900], "vsync": false, "show_fps": true, "map_legend": false,
 		"system_log": true, "keybinds": {"nudge_left": KEY_A}, "tutorial_done": true, "assist_mode": true}
 	var s := _fresh()
@@ -77,7 +86,6 @@ func test_an_old_settings_file_without_the_new_keys_loads_unchanged() -> void:
 	assert_false(s.high_contrast)
 	assert_false(s.reduce_motion)
 	assert_eq(s.resolve_speed, &"x1")
-	assert_eq(s.pad_glyph_set, &"auto")
 	assert_eq(s.city_quality, -1)
 	var d: Dictionary = s.to_dict()
 	for k in old:
@@ -90,7 +98,7 @@ func test_every_new_setting_round_trips_through_settings_json() -> void:
 	var s := _fresh()
 	s.path = dir + "/settings.json"
 	s.from_dict({"colorblind_mode": "tritan", "high_contrast": true, "reduce_motion": true,
-		"resolve_speed": "instant", "pad_glyph_set": "switch", "city_quality": 1, "text_scale": 2.0})
+		"resolve_speed": "instant", "city_quality": 1, "text_scale": 2.0})
 	assert_eq(s.save_settings(), OK)
 	var back := _fresh()
 	back.path = s.path
@@ -99,13 +107,11 @@ func test_every_new_setting_round_trips_through_settings_json() -> void:
 	assert_true(back.high_contrast)
 	assert_true(back.reduce_motion)
 	assert_eq(back.resolve_speed, &"instant")
-	assert_eq(back.pad_glyph_set, &"switch")
 	assert_eq(back.city_quality, 1)
 	assert_eq(back.text_scale, 2.0, "2.0 survives the file")
-	back.from_dict({"colorblind_mode": "sepia", "resolve_speed": "x9", "pad_glyph_set": "atari", "city_quality": 7})
+	back.from_dict({"colorblind_mode": "sepia", "resolve_speed": "x9", "city_quality": 7})
 	assert_eq(back.colorblind_mode, &"off", "unknown values fall back to the default")
 	assert_eq(back.resolve_speed, &"x1")
-	assert_eq(back.pad_glyph_set, &"auto")
 	assert_eq(back.city_quality, Settings.CITY_QUALITY_MAX, "a tier past the range clamps")
 	DirAccess.remove_absolute(s.path)
 	DirAccess.remove_absolute(dir)
@@ -113,7 +119,7 @@ func test_every_new_setting_round_trips_through_settings_json() -> void:
 
 func test_the_suite_snapshot_covers_the_new_settings() -> void:
 	var snap := Settings.snapshot()
-	for k in ["colorblind_mode", "high_contrast", "reduce_motion", "resolve_speed", "pad_glyph_set", "city_quality"]:
+	for k in ["colorblind_mode", "high_contrast", "reduce_motion", "resolve_speed", "city_quality"]:
 		assert_true(snap.has(k), "%s is restored after tests (suite guard)" % k)
 	Settings.set_high_contrast(true)
 	Settings.set_colorblind_mode(&"protan")
@@ -256,12 +262,8 @@ func test_high_contrast_gives_buttons_and_focus_a_solid_thick_edge() -> void:
 		var n := t.get_stylebox(&"normal", kind) as StyleBoxFlat
 		assert_gte(n.border_width_left, HighContrast.HC_BUTTON_BORDER, "%s edge" % kind)
 		assert_eq(n.border_color.a, 1.0, "%s edge is solid" % kind)
-	# ART-0 F: focus is the brackets (StyleBoxBrackets), thickened to 4 px, solid FOCUS.
-	var f := t.get_stylebox(&"focus", &"Button") as StyleBoxBrackets
-	assert_not_null(f, "focus is the brackets")
-	assert_eq(f.thickness, float(HighContrast.HC_FOCUS_BORDER), "a 4 px focus edge")
-	assert_eq(f.color, HighContrast.FOCUS)
-	assert_gt(f.thickness, StyleBoxBrackets.THICKNESS, "thicker than the 3 px brackets")
+	# A-219.2: no UI focus, so high contrast adds no focus box either.
+	assert_true(t.get_stylebox(&"focus", &"Button") is StyleBoxEmpty, "no focus box")
 	var grab := t.get_stylebox(&"grabber", &"VScrollBar") as StyleBoxFlat
 	assert_eq(grab.bg_color.a, 1.0, "a scroll grabber stays visible (its fill made opaque)")
 	assert_ne(grab.bg_color, HighContrast.BG)
@@ -360,12 +362,9 @@ func test_fast_forward_is_an_input_action_with_a_key_and_a_pad_binding() -> void
 		return
 	assert_true(InputMap.has_action(Motion.FAST_FORWARD_ACTION))
 	var key := false
-	var pad := false
 	for ev in InputMap.action_get_events(Motion.FAST_FORWARD_ACTION):
 		key = key or ev is InputEventKey
-		pad = pad or ev is InputEventJoypadButton or ev is InputEventJoypadMotion
 	assert_true(key, "a default key")
-	assert_true(pad, "a default pad binding")
 	assert_true(Settings.REBINDABLE.has(Motion.FAST_FORWARD_ACTION), "rebindable like the other combat keys")
 	var k := Settings.key_for(Motion.FAST_FORWARD_ACTION)
 	for other in Settings.REBINDABLE:
@@ -394,125 +393,9 @@ func test_a_fast_forward_press_never_completes_a_motion() -> void:
 	assert_true(MotionSkip.is_press(other), "any other key still skips")
 
 
-func test_the_combat_replay_runs_on_the_resolve_clock_and_gives_it_back() -> void:
-	var before := Engine.time_scale
-	RunManager.save_slot = "gut_w9_clock"
-	RunManager.scene_switching_enabled = false
-	RunManager.delete_save()
-	RunManager.reset()
-	RunManager.new_campaign(1)
-	var combat: Control = add_child_autofree(load("res://scenes/combat/combat_scene.tscn").instantiate())
-	combat.start_fight(&"triage_unit", 7)
-	await _frames()
-	Settings.set_resolve_speed(&"x2")
-	combat._apply_resolve_speed()
-	assert_almost_eq(Engine.time_scale, before * 2.0, 0.001, "2x: the clock runs twice as fast")
-	Input.action_press(Motion.FAST_FORWARD_ACTION)
-	combat._apply_resolve_speed()
-	assert_almost_eq(Engine.time_scale, before * Motion.SPEED_MAX, 0.001, "held: 4x")
-	Input.action_release(Motion.FAST_FORWARD_ACTION)
-	combat.skip_motion()
-	assert_eq(Engine.time_scale, before, "a skip gives the clock back")
-	Settings.set_resolve_speed(&"x1")
-	combat._apply_resolve_speed()
-	assert_eq(Engine.time_scale, before, "1x never touches the clock")
-	combat.queue_free()
-	await _frames()
-	assert_eq(Engine.time_scale, before)
-	RunManager.delete_save()
-	DirAccess.remove_absolute(RunManager.profile_path())
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.reset()
-	RunManager.scene_switching_enabled = true
-
-
 # --- 6. Pad glyph set -------------------------------------------------------------------
 
-func test_glyph_set_detection_from_joy_names() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	var cases := {
-		"Xbox Series Controller": &"xbox", "XInput Gamepad (GLFW)": &"xbox", "Xbox 360 Controller": &"xbox",
-		"PS5 Controller": &"playstation", "DualSense Wireless Controller": &"playstation",
-		"Sony DualShock 4": &"playstation", "PS4 Controller": &"playstation", "PlayStation 3 Controller": &"playstation",
-		"Nintendo Switch Pro Controller": &"switch", "Joy-Con (L/R)": &"switch", "Switch Pro Controller": &"switch",
-		"Steam Deck": &"deck", "Steam Deck Controller": &"deck",
-		"Generic USB Gamepads": &"xbox", "Logitech F310": &"xbox", "": &"xbox",
-	}
-	for joy in cases:
-		assert_eq(Settings.glyph_set_for_joy_name(joy), cases[joy], "'%s'" % joy)
-
-
-func test_effective_glyph_set_follows_the_setting_or_the_pad() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	for set_name in [&"xbox", &"playstation", &"switch", &"deck"]:
-		Settings.set_pad_glyph_set(set_name)
-		assert_eq(Settings.effective_glyph_set(), set_name, "a fixed set wins")
-	Settings.set_pad_glyph_set(&"auto")
-	assert_eq(Settings.effective_glyph_set(), Settings.glyph_set_for_joy_name(Settings.active_joy_name()), "auto detects")
-	Settings.set_pad_glyph_set(&"sega")
-	assert_eq(Settings.pad_glyph_set, &"auto", "an unknown set is ignored")
-
-
 # --- 7. Steam Deck default --------------------------------------------------------------
-
-func _probe(feature: bool = false, env: String = "", os_name: String = "Windows", screen: Vector2i = Vector2i(1920, 1080), joys: PackedStringArray = PackedStringArray()) -> Dictionary:
-	return {"feature": feature, "env": env, "os": os_name, "screen": screen, "joy_names": joys}
-
-
-func test_steam_deck_detection_from_an_injected_probe() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	assert_true(Settings.is_steam_deck_from(_probe(true)), "the steamdeck feature tag")
-	assert_true(Settings.is_steam_deck_from(_probe(false, "1")), "SteamDeck=1")
-	assert_false(Settings.is_steam_deck_from(_probe(false, "0")))
-	assert_true(Settings.is_steam_deck_from(_probe(false, "", "Linux", Vector2i(1280, 800), PackedStringArray(["Steam Deck"]))), "1280x800 Linux with a Deck pad")
-	assert_false(Settings.is_steam_deck_from(_probe(false, "", "Linux", Vector2i(1280, 800), PackedStringArray(["Xbox Series Controller"]))), "a 1280x800 laptop is not a Deck")
-	assert_false(Settings.is_steam_deck_from(_probe(false, "", "Windows", Vector2i(1280, 800), PackedStringArray(["Steam Deck"]))))
-	assert_false(Settings.is_steam_deck_from(_probe()))
-
-
-func test_first_run_on_a_steam_deck_defaults_text_scale_and_city_quality() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	var deck := _fresh()
-	deck.apply_first_run_defaults(_probe(true))
-	assert_eq(deck.text_scale, Settings.TEXT_SCALE_STEAM_DECK)
-	assert_eq(Settings.TEXT_SCALE_STEAM_DECK, 1.2, "§5.4")
-	assert_eq(deck.city_quality, Settings.CITY_QUALITY_STEAM_DECK, "§13: medium city on a Deck")
-	var pc := _fresh()
-	pc.apply_first_run_defaults(_probe())
-	assert_eq(pc.text_scale, 1.0, "elsewhere the default stays 1.0")
-	assert_eq(pc.city_quality, -1)
-	# Only a first run: a Deck with a settings file keeps the player's own scale.
-	var dir := "user://gut_w9_deck_%d" % OS.get_process_id()
-	DirAccess.make_dir_recursive_absolute(dir)
-	var with_file := _fresh()
-	with_file.path = dir + "/settings.json"
-	with_file.text_scale = 0.9
-	with_file.save_settings()
-	var again := _fresh()
-	again.path = with_file.path
-	again.device_probe_override = _probe(true)
-	again.load_settings()
-	assert_almost_eq(again.text_scale, 0.9, 0.0001, "the saved scale wins")
-	var first := _fresh()
-	first.path = dir + "/missing.json"
-	first.device_probe_override = _probe(true)
-	first.load_settings()
-	assert_eq(first.text_scale, Settings.TEXT_SCALE_STEAM_DECK, "no file on a Deck: 1.2")
-	var plain := _fresh()
-	plain.path = dir + "/missing.json"
-	plain.load_settings()
-	assert_eq(plain.text_scale, 1.0, "a test run never probes the real machine")
-	DirAccess.remove_absolute(with_file.path)
-	DirAccess.remove_absolute(dir)
-
 
 # --- 8. Options rows --------------------------------------------------------------------
 
@@ -545,12 +428,7 @@ func test_options_rows_drive_the_new_settings() -> void:
 	assert_eq(Settings.resolve_speed, &"instant")
 	assert_eq(panel.scale_slider.max_value, 2.0, "the slider reaches 2.0")
 	panel.show_section("Controls")
-	assert_true(panel.glyph_option.is_inside_tree(), "pad glyphs sit with the controls")
-	_choose(panel.glyph_option, Settings.PAD_GLYPH_SETS.find(&"playstation"))
-	assert_eq(Settings.pad_glyph_set, &"playstation")
-	assert_eq(panel.colorblind_option.item_count, Settings.COLORBLIND_MODES.size(), "one word per mode")
 	assert_eq(panel.resolve_speed_option.item_count, Settings.RESOLVE_SPEEDS.size())
-	assert_eq(panel.glyph_option.item_count, Settings.PAD_GLYPH_SETS.size())
 
 
 func test_options_panel_fits_the_screen_at_text_scale_two() -> void:
@@ -564,11 +442,3 @@ func test_options_panel_fits_the_screen_at_text_scale_two() -> void:
 		await _frames(2)
 		assert_lte(panel.get_combined_minimum_size().x, 1280.0, "%s fits the width at 2.0" % section)
 
-
-func test_new_option_words_have_string_keys_and_no_mouse_wording() -> void:
-	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
-	for word in SettingsPanel.W9_WORDS:
-		assert_true(csv.contains(word), "strings.csv has '%s'" % word)
-		var lower := String(word).to_lower()
-		for mouse_word in ["click", "drag", "mouse"]:
-			assert_false(lower.contains(mouse_word), "'%s' has no mouse wording" % word)

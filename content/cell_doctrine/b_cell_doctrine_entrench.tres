@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "ENTRENCH"
+text = "Stationing or moving an operative between sites is free."
+tags = PackedStringArray("WAR")
+effect = "station_free"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = true
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "WAR"
+text_old = "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual)."
+effects = [{
+"amount": 1,
+"effect": "station_free",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "stations: moveFree(C,o) is true, so a restation is the free move and has no Heat / credit price (pins still apply)"
+effect_v53 = "raid_lever"
+amount_v53 = 10
+lever_v53 = "dugDmg"
+id = &"b_cell_doctrine_entrench"
+proto_id = "ENTRENCH"

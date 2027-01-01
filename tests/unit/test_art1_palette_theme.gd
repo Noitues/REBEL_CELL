@@ -144,9 +144,8 @@ func test_theme_has_the_v2_type_variations() -> void:
 		assert_eq(panel.border_color, Palette.TERMINAL_EDGE, "cyan edge")
 		assert_eq(panel.corner_radius_top_right, UiTheme.TERMINAL_CHAMFER_PX, "the cut corner")
 		assert_eq(panel.corner_detail, 1, "a straight cut (a chamfer, not a round)")
-		assert_true(t.get_stylebox(&"focus", UiTheme.TERMINAL_BUTTON) is StyleBoxBrackets, "TerminalButton focus = F's brackets")
-		assert_false(t.get_stylebox(&"focus", &"HotButton") is StyleBoxBrackets, "a sticker gets its halo, no brackets")
-		assert_eq((t.get_stylebox(&"focus", &"HotButton") as StyleBoxFlat).border_color, Palette.FOCUS, "the lime halo")
+		assert_true(t.get_stylebox(&"focus", UiTheme.TERMINAL_BUTTON) is StyleBoxEmpty, "TerminalButton: no focus box (A-219.2)")
+		assert_true(t.get_stylebox(&"focus", &"HotButton") is StyleBoxEmpty, "a sticker: no brackets, no halo (A-217)")
 		var hot := t.get_stylebox(&"hover", &"Button") as StyleBoxFlat
 		assert_eq(hot.border_color, Palette.NET_CYAN, "hover lights the cyan edge (no pink)")
 		assert_eq((t.get_stylebox(&"pressed", &"Button") as StyleBoxFlat).bg_color, Palette.SELECTED, "pressed fills cyan")

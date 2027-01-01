@@ -11,10 +11,11 @@ const SEED_SIZE := 7772
 const SEED_COL := 7773
 
 
-## The vegetation of `terrain` (city seed `city_seed`) with the city's built rect `hole` skipped (null when none grows).
-static func multimesh(cfg: CityConfig, terrain: CityA2Terrain, city_seed: int, hole: Rect2i) -> MultiMesh:
+## The vegetation of `terrain` (city seed `city_seed`) with the city's built rect `hole` skipped, as plain data a worker thread can
+## build: {"mesh": the unit dome (MeshBlueprint), "xfs": transforms, "cols": colours}; empty when none grows.
+static func data(cfg: CityConfig, terrain: CityA2Terrain, city_seed: int, hole: Rect2i) -> Dictionary:
 	if terrain == null:
-		return null
+		return {}
 	var xfs: Array[Transform3D] = []
 	var cols: Array[Color] = []
 	var cr := terrain.coarse_rect
@@ -44,11 +45,25 @@ static func multimesh(cfg: CityConfig, terrain: CityA2Terrain, city_seed: int, h
 		if CityMeshKit.hash01(SEED_PICK + 1, l.x, l.y) < cfg.veg_bare_share:
 			_add(cfg, terrain, Vector2(l) + Vector2(0.5, 0.5), l.x, l.y, xfs, cols)
 	if xfs.is_empty():
+		return {}
+	return {"mesh": _unit_dome(cfg), "xfs": xfs, "cols": cols}
+
+
+## The vegetation of `terrain` as a MultiMesh (null when none grows): `data` made into the MultiMesh (main thread).
+static func multimesh(cfg: CityConfig, terrain: CityA2Terrain, city_seed: int, hole: Rect2i) -> MultiMesh:
+	return to_multimesh(data(cfg, terrain, city_seed, hole))
+
+
+## The MultiMesh of `d` (what `data` returned; null when it is empty). Main thread: a MultiMesh is a RenderingServer object.
+static func to_multimesh(d: Dictionary) -> MultiMesh:
+	if d.is_empty():
 		return null
+	var xfs: Array[Transform3D] = d["xfs"]
+	var cols: Array[Color] = d["cols"]
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _unit_dome(cfg)
+	mm.mesh = (d["mesh"] as MeshBlueprint).to_mesh()
 	mm.instance_count = xfs.size()
 	for n in xfs.size():
 		mm.set_instance_transform(n, xfs[n])
@@ -79,9 +94,9 @@ static func _add(cfg: CityConfig, terrain: CityA2Terrain, at: Vector2, i: int, j
 
 
 ## One white dome of radius 1 and height 1 (CityParkKit._dome) for the instances to scale.
-static func _unit_dome(cfg: CityConfig) -> ArrayMesh:
+static func _unit_dome(cfg: CityConfig) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	CityParkKit._dome(st, cfg, Vector3.ZERO, 1.0, 1.0, Color.WHITE)
 	st.generate_normals()
-	return st.commit()
+	return MeshBlueprint.of(st.commit_to_arrays())

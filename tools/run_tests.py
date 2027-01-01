@@ -7,6 +7,7 @@ exits non-zero on any failure, crash or timeout.
     python tools/run_tests.py                 # full suite, 4 shards
     python tools/run_tests.py -j 2            # full suite, 2 shards
     python tools/run_tests.py --tier fast     # the fast tier only (iteration)
+    python tools/run_tests.py --tier importer # only the Campaign B importer test (also in the full run)
     python tools/run_tests.py --tier deferred # only the deferred scripts (text scale > 1.0, high contrast, gamepad, colour-blind)
     python tools/run_tests.py --select pass24 # scripts whose path contains "pass24"
     python tools/run_tests.py --update-times  # also write measured times to the manifest
@@ -241,6 +242,8 @@ def isolate(scripts: list[str], out: Path, args, not_run: list[str] | None = Non
             alone_fails = res["failures"] if res is not None else None
             if alone_fails is None:
                 print(f"  ALONE {r['s']}: {why} (log {r['dir'] / 'gut.log'})")
+            elif res["tests"] == 0:
+                print(f"  ALONE {r['s']}: ran no test alone either (does it parse? log {r['dir'] / 'gut.log'})")
             elif alone_fails:
                 print(f"  ALONE {r['s']}: fails alone too ({len(alone_fails)} failing)")
             elif r["s"] in not_run:
@@ -261,8 +264,8 @@ def tier_selected(script_tier: str | None, wanted: str) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-j", "--jobs", type=int, default=4, help="number of shards (Godot processes)")
-    ap.add_argument("--tier", choices=["all", "fast", "deferred"], default="all",
-                    help="all = every script except the deferred tier; fast; deferred = only the deferred scripts (text scale > 1.0, high contrast, gamepad, colour-blind)")
+    ap.add_argument("--tier", choices=["all", "fast", "importer", "deferred"], default="all",
+                    help="all = every script except the deferred tier; fast; importer = the Campaign B importer scripts; deferred = only the deferred scripts (text scale > 1.0, high contrast, gamepad, colour-blind)")
     ap.add_argument("--select", action="append", default=[], help="only scripts whose path contains this text (repeatable: any match)")
     ap.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     ap.add_argument("--timeout", type=float, default=3600.0, help="seconds per shard")

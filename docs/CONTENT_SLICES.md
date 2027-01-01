@@ -1,5 +1,10 @@
 # Content Slices — running list
 
+> **ARCHIVED (G5c, 2026-11-21).** This list tracked content slices for the v0.9 wheel game and the Shifting Waves v2 branch
+> (classes, Firmware, Daemons, slices). It no longer serves: Campaign B content is generated from the export data by the
+> importer (`tools/import_b/import_b.gd`, output in `content/b/`, lists in `docs/GDD.md` Appendix A). New content kinds and
+> counts: `tools/proto_web/export/data/export_info.json`. Kept as the record.
+
 Two kinds of content work (designer ruling 2026-09-24):
 
 - **Vertical slices** make the loop complete end to end for one class, one corporation

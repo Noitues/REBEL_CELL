@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Hair Trigger"
+cost = 4
+rar = 3
+text = "Its first shot each round deals ×2. Partners: TALL, NEST (one big opening shot), COOL HAND."
+ops = {
+"base": [{
+"field": "opener_mul",
+"mode": "set",
+"n": {
+"lv": "mdOpenMul"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "RARE"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_opener"
+proto_id = "OPENER"

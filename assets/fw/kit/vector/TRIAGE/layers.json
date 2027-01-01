@@ -1,0 +1,294 @@
+{
+ "id": "TRIAGE",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 5,
+   "file": "refs/vector/cards/TRIAGE/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 5,
+   "file": "refs/vector/cards/TRIAGE/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 5,
+   "file": "refs/vector/cards/TRIAGE/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 4,
+   "file": "refs/vector/cards/TRIAGE/halftone.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 2,
+   "file": "refs/vector/cards/TRIAGE/art_items.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/TRIAGE/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 13,
+   "file": "refs/vector/cards/TRIAGE/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/TRIAGE/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/TRIAGE/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 5
+  },
+  {
+   "role": "die_cut",
+   "leaves": 5
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 5
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "art_items",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 13
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "3",
+     "%HEAL"
+    ],
+    "x": 0,
+    "y": 14,
+    "s": 66
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "3",
+    "x": -33.660000000000004,
+    "y": 14,
+    "w": 47.519999999999996,
+    "h": 68.64,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "leaf",
+   "args": {
+    "key": "HEAL",
+    "x": 26.928000000000004,
+    "y": 14,
+    "s": 60.720000000000006
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "TRIAGE",
+    "fs": 52,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    230.0064
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-36,-50 V-78 H36 V-50",
+   "stroke_width": 29.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-78,-52 H78 A18,18 0 0 1 96,-34 V62 A18,18 0 0 1 78,80 H-78 A18,18 0 0 1 -96,62 V-34 A18,18 0 0 1 -78,-52Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-72,-6 H-16 A10,10 0 0 1 -6,4 V60 A10,10 0 0 1 -16,70 H-72 A10,10 0 0 1 -82,60 V4 A10,10 0 0 1 -72,-6Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-51,2 H-37 A3,3 0 0 1 -34,5 V59 A3,3 0 0 1 -37,62 H-51 A3,3 0 0 1 -54,59 V5 A3,3 0 0 1 -51,2Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-71,22 H-17 A3,3 0 0 1 -14,25 V39 A3,3 0 0 1 -17,42 H-71 A3,3 0 0 1 -74,39 V25 A3,3 0 0 1 -71,22Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/TRIAGE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

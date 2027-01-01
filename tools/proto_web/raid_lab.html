@@ -1,0 +1,546 @@
+<title>Rebel Cell Raid Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same operator console as the Combat Lab. City map on the left (our HOME at the left edge, the corp Core on the right), controls on the right; stacks on phones. Single dark look by choice. */
+:root{
+  --bg:#0d1117; --panel:#151b24; --line:#283241; --fg:#d9e2ec; --dim:#7d8b9c;
+  --accent:#36d6c3; --warn:#ffb547; --bad:#ff5d6c; --good:#7ee787; --enemy:#c792ea; --gold:#ffe066;
+  --tD:#ff8a3d; --tN:#6aa8ff; --tE:#e7e35a;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px;margin:0}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:disabled{opacity:.4;cursor:default}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.top .sp{flex:1}
+.wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.mapbox{min-width:0;display:flex;flex-direction:column;gap:6px}
+#map{width:100%;height:auto;max-height:74vh;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:6px;user-select:none}
+#map .tgt{cursor:pointer}
+#map [data-line]{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--dim);align-items:center}
+.legend i{font-style:normal;font-weight:600}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.stats b{font-family:var(--display);font-size:20px}
+.fc{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:#10151d}
+.fc h3{font-family:var(--display);font-size:13px;margin:0 0 4px;letter-spacing:.04em;color:var(--dim);font-weight:500}
+.fcrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;padding:2px 0}
+.fcrow .pk{color:var(--dim);min-width:70px}
+.fcrow .hm{font-family:var(--display);font-size:16px}
+.tier{font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:12px;padding:1px 6px;border-radius:3px}
+.tier.HOLDS{background:#173a22;color:var(--good)}
+.tier.SITES{background:#3a3016;color:var(--warn)}
+.tier.DAMAGED{background:#3a2416;color:#ff9f6b}
+.tier.BREACHED{background:#3a1720;color:var(--bad)}
+.n{color:var(--bad)} .z{color:var(--good)} .w{color:var(--warn)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:118px;min-height:92px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px 6px 6px 10px;position:relative;border-left-width:5px}
+.card .nm{font-family:var(--display);font-size:14px;letter-spacing:.04em}
+.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.card.dead{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--accent);font-weight:600;padding:8px 14px}
+.lines{display:flex;flex-direction:column;gap:3px}
+.ln{display:flex;gap:8px;align-items:center;text-align:left;padding:4px 6px;font-size:11px;width:100%}
+.ln .chip{font-family:var(--display);font-weight:700;color:#0d1117;border-radius:3px;padding:0 5px;min-width:30px;text-align:center}
+.ln.tgt{border-color:var(--gold)}
+.ln.off{opacity:.45}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:170px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+details{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--panel)}
+summary{cursor:pointer;font-family:var(--display);letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}
+.grid2 label{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px}
+.grid2 input[type=number]{width:56px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}
+.banner.good{background:#173a22;color:var(--good)}
+.banner.mid{background:#3a3016;color:var(--warn)}
+.banner.bad{background:#3a1720;color:var(--bad)}
+textarea{width:100%;font-family:var(--mono);font-size:11px;background:#0a0e13;color:var(--fg);border:1px solid var(--line);border-radius:4px}
+</style>
+
+<div class="top">
+  <h1>Raid Lab</h1>
+  <label>Idea <select id="preset"></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:70px"></label>
+  <button id="newSeed">New raid (N)</button>
+  <button id="restart">Restart (R)</button>
+  <span class="sp"></span>
+  <button id="copy">Copy settings</button>
+</div>
+<p class="note" id="presetNote"></p>
+<div class="wrap">
+  <div class="mapbox">
+    <div class="hint" id="hint"></div>
+    <svg id="map" viewBox="0 0 1000 430" role="img" aria-label="City map"></svg>
+    <div class="legend">
+      <span><i style="color:var(--accent)">●</i> our Site (R relay, F firewall)</span>
+      <span><i style="color:var(--enemy)">◆</i> corp Site (lines pass, no harm)</span>
+      <span><i style="color:var(--tD)">D</i> / <i style="color:var(--tN)">N</i> / <i style="color:var(--tE)">E</i> line types</span>
+      <span>solid = known · dashed = sealed, one of its two paths</span>
+      <span>▶ ROUTE hits HOME · ⊣ STREET stops · dot on a Site = a line's front (multi-turn)</span>
+      <span>⊘ = line stops here · →DOWN / →TAKEN = what this plan costs (? = depends on a sealed line)</span>
+    </div>
+  </div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats" id="stats"></div>
+    <div class="fc" id="forecast"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row">
+      <button class="end" id="endBtn">RESOLVE (Space)</button>
+      <button id="undo">Undo (Z)</button>
+      <button id="repairBtn">Repair (P)</button>
+    </div>
+    <div class="lines" id="lines"></div>
+    <div class="log" id="log"></div>
+    <details id="settings">
+      <summary>Levers (apply restarts the raid)</summary>
+      <div class="grid2" id="levers"></div>
+      <div class="grid2" id="deckLevers"></div>
+      <div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div>
+    </details>
+    <details>
+      <summary>Keys and rules</summary>
+      <p class="note">Pick a card (1-8 or click), then click a ringed Site or a line (its label on the map or its row in the list). Space resolves (or ends the turn), Z undoes, R restarts, N is a new raid, P repairs, Esc cancels. Hover a target to see the forecast with that play.<br>
+      Lines start at the corp Core. In order (known, sealed, STREET, then newer lines) each line walks its path: a GUARD of the line's type stops it (the whole line, or at its Site, per lever); an OK Firewall Relay stops the first line of its own type on its Site; otherwise every one of our Sites it passes is hit (OK → DOWN, DOWN → TAKEN, a TAKEN Site is the corp's). A ROUTE that reaches HOME costs home integrity. Home gate: a GUARD on the last of our Sites before HOME on any ROUTE also guards HOME against every ROUTE of its type. Result: BREACHED (home 0), DAMAGED (home hit), SITES LOST (2+ newly DOWN or any TAKEN), else HOLDS; clean = no TAKEN and at most 1 newly DOWN.</p>
+    </details>
+    <textarea id="copyBox" rows="3" hidden></textarea>
+  </div>
+</div>
+
+<script>
+"use strict";
+const TYPES=["D","N","E"];
+const TCOL={D:"#ff8a3d",N:"#6aa8ff",E:"#e7e35a"};
+const CITY={small:{S:3,D:3},medium:{S:3,D:4},large:{S:4,D:4},xl:{S:4,D:5}};
+const SPOKE="ABCDE";
+const CARD_KEYS=["GD","GN","GE","SD","SN","SE","JD","JN","JE","X"];
+const CNAME={G:"GUARD",S:"SHIFT",J:"JAM",X:"INFECTED"};
+const BASE={city:"medium",cross:1,owned:7,homeBias:2,firewalls:1,startDown:1,
+  known:1,sealed:2,hunters:1,newPerTurn:0,
+  hand:5,sentries:2,responses:1,repairs:0,turns:1,advance:0,persist:true,
+  guardStops:"line",guardUses:1,homeGate:true,typedResp:true,
+  home:50,dmg:20,homeOnce:true,spread:false,forecast:true,
+  deck:{GD:2,GN:2,GE:1,SD:1,SN:0,SE:1,JD:0,JN:1,JE:0,X:0}};
+const PRESETS={
+  tide:{name:"v2 Tide (simplified)",note:"GDD §7.2 cut to what a player can read: 1 known ROUTE, 2 sealed ROUTEs (each drawn as its two possible paths), 1 STREET hunter. Place up to 2 GUARDs, then one response (SHIFT or JAM, or HOLD = just resolve). A GUARD blocks a whole line of its type; the home gate is on. Starting defense deck (8).",cfg:{}},
+  open:{name:"All visible (pure triage)",note:"No sealed lines: every line is drawn exactly. More lines than answers: 2 GUARDs, no responses. Each GUARD stops a line at its own Site (Sites before it, nearer the Core, are still hit). The question is only: what do I let fall?",
+    cfg:{known:3,sealed:0,hunters:1,sentries:2,responses:0,homeGate:false,guardStops:"site",owned:8,firewalls:1,startDown:1,home:50,dmg:20,homeOnce:false,deck:{GD:2,GN:2,GE:2,SD:0,SN:0,SE:0,JD:0,JN:0,JE:0,X:0}}},
+  siege:{name:"NEW: Siege (multi-turn)",note:"The Tide walks its lines one Site per END TURN over 5 turns (2 known ROUTEs, 1 sealed, 1 STREET to start). Each turn: 3 cards, place 1 GUARD (they stay), 1 SHIFT / JAM, and repair 1 DOWN Site. A Site that goes TAKEN starts a new line from there next turn (spread), and one new line leaves the Core each turn. A sealed line commits to a path when it reaches the fork.",
+    cfg:{turns:5,advance:1,known:2,sealed:1,hunters:1,newPerTurn:1,hand:3,sentries:1,responses:1,repairs:1,persist:true,spread:true,home:40,dmg:10,homeOnce:false,guardStops:"site",guardUses:1,homeGate:false,owned:8,firewalls:1,startDown:0,deck:{GD:3,GN:3,GE:3,SD:1,SN:1,SE:1,JD:1,JN:1,JE:1,X:0}}},
+  funnel:{name:"NEW: Funnel (steer the Tide onto one wall)",note:"My idea: make the raid a steering puzzle, not a guess. Every line is exact; you get only 1 GUARD but it stops every line of its type at its Site, and 2 SHIFTs of any type bend lines one link: herd same-type lines onto the wall, or steer them through corp ground where they do no harm.",
+    cfg:{known:3,sealed:0,hunters:1,sentries:1,responses:2,typedResp:false,guardUses:0,guardStops:"site",homeGate:false,owned:7,homeBias:0,firewalls:0,startDown:0,cross:2,home:60,dmg:20,homeOnce:false,deck:{GD:1,GN:1,GE:1,SD:2,SN:2,SE:2,JD:0,JN:0,JE:0,X:0}}}
+};
+const LEVERS=[
+  ["city","City size","s",["small","medium","large","xl"]],["cross","Cross links per spoke pair","n",0,3],["owned","Our Sites","n",1,20],["homeBias","Our Sites cluster near HOME (0 = anywhere)","n",0,3],["firewalls","Our Firewall Relays","n",0,6],["startDown","Our Sites already DOWN","n",0,6],
+  ["known","Known lines (exact)","n",0,8],["sealed","Sealed lines (one of two paths)","n",0,3],["hunters","STREET lines","n",0,4],["newPerTurn","New lines each later turn","n",0,4],
+  ["hand","Hand size","n",1,8],["sentries","GUARDs per turn","n",0,6],["responses","SHIFT / JAM plays per turn","n",0,6],["repairs","Repairs per turn","n",0,4],
+  ["turns","Turns (1 = one-shot raid)","n",1,8],["advance","Sites a line walks per turn (0 = all)","n",0,4],["persist","GUARDs stay between turns","b"],
+  ["guardStops","GUARD stops","s",["line","site"]],["guardUses","Lines one GUARD stops (0 = all its type)","n",0,4],["homeGate","Home gate (§7.2)","b"],["typedResp","SHIFT / JAM only touch their type","b"],
+  ["home","Home integrity","n",1,200],["dmg","Damage per home hit","n",1,100],["homeOnce","Home hit at most once per turn","b"],["spread","Spread: TAKEN Site starts a line","b"],["forecast","Show forecast","b"]
+];
+
+/* ---------- RNG ---------- */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function rint(s,a,b){return a+Math.floor(rnd(s)*(b-a+1))}
+function shuffle(s,arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+const clone=o=>structuredClone(o);
+
+/* ---------- City ---------- */
+let cfg=null, presetKey="tide";
+function mkCfg(key){const p=PRESETS[key];const c=clone(BASE);Object.assign(c,clone(p.cfg));c.deck=Object.assign({},BASE.deck,p.cfg.deck||{});return c}
+function sid(sp,d){return SPOKE[sp]+d}
+const isSite=id=>id!=="H"&&id!=="C";
+function siteIds(s){return Object.keys(s.nodes).filter(isSite).sort()}
+function live(s,id){const n=s.nodes[id];return isSite(id)&&n.owned&&n.state!=="TAKEN"}
+function buildCity(s){
+  const {S,D}=CITY[cfg.city]||CITY.medium;s.S=S;s.D=D;
+  s.nodes={H:{id:"H"},C:{id:"C"}};const adj={H:[],C:[]};s.links=[];
+  const link=(a,b)=>{adj[a].push(b);adj[b].push(a);s.links.push([a,b])};
+  for(let sp=0;sp<S;sp++)for(let d=1;d<=D;d++){const id=sid(sp,d);s.nodes[id]={id,sp,d,owned:false,state:"OK",node:"",ft:TYPES[sp%3]};adj[id]=[]}
+  for(let sp=0;sp<S;sp++){link("H",sid(sp,1));for(let d=1;d<D;d++)link(sid(sp,d),sid(sp,d+1));link(sid(sp,D),"C")}
+  for(let sp=0;sp<S-1;sp++){const ds=shuffle(s,[...Array(D).keys()].map(x=>x+1)).slice(0,Math.min(cfg.cross,D)).sort((a,b)=>a-b);for(const d of ds)link(sid(sp,d),sid(sp+1,d))}
+  for(const k in adj)adj[k].sort();s.adj=adj;
+  const want=Math.min(cfg.owned,S*D);const owned=new Set();
+  while(owned.size<want){
+    const fr=siteIds(s).filter(id=>!owned.has(id)&&adj[id].some(m=>m==="H"||owned.has(m)));if(!fr.length)break;
+    const w=fr.map(id=>(D+1-s.nodes[id].d)**cfg.homeBias);let r=rnd(s)*w.reduce((a,b)=>a+b,0);let pick=fr[fr.length-1];
+    for(let i=0;i<fr.length;i++){r-=w[i];if(r<0){pick=fr[i];break}}owned.add(pick)}
+  for(const id of owned){s.nodes[id].owned=true;s.nodes[id].node="R"}
+  const ol=shuffle(s,[...owned].sort());
+  for(let i=0;i<Math.min(cfg.firewalls,ol.length);i++)s.nodes[ol[i]].node="F";
+  const dl=shuffle(s,[...owned].sort());
+  for(let i=0;i<Math.min(cfg.startDown,dl.length);i++)s.nodes[dl[i]].state="DOWN";
+}
+function enumRoutes(s){
+  const out=[];
+  const dfs=(path,crossed)=>{const cur=path[path.length-1];
+    if(cur==="H"){out.push(path.slice());return}
+    if(cur==="C"){for(let sp=0;sp<s.S;sp++)dfs([...path,sid(sp,s.D)],crossed);return}
+    const n=s.nodes[cur];dfs([...path,n.d===1?"H":sid(n.sp,n.d-1)],crossed);
+    if(!crossed.length)for(const m of s.adj[cur])if(isSite(m)&&s.nodes[m].d===n.d&&!path.includes(m))dfs([...path,m],[...crossed,n.d])};
+  dfs(["C"],[]);return out;
+}
+function enumStreets(s){const out=[];for(let sp=0;sp<s.S;sp++)for(let e=1;e<=Math.min(2,s.D);e++){const p=["C"];for(let d=s.D;d>=e;d--)p.push(sid(sp,d));out.push(p)}return out}
+function ownedOn(s,p){return p.filter(id=>live(s,id)).length}
+function pickPath(s,pool,used){
+  const sc=pool.map(p=>({p,k:p.join(),v:ownedOn(s,p)})).filter(o=>!used.has(o.k));
+  if(!sc.length)return pool[rint(s,0,pool.length-1)].slice();
+  const mx=Math.max(...sc.map(o=>o.v));const top=sc.filter(o=>o.v>=mx-1);const o=top[rint(s,0,top.length-1)];used.add(o.k);return o.p.slice();
+}
+function addLine(s,kind,paths,src){const L={id:s.nextLine,n:s.nextLine,type:TYPES[rint(s,0,2)],kind,paths,choice:paths.length>1?rint(s,0,1):0,revealed:paths.length===1,head:0,done:false,jammed:false,fate:"",stopAt:"",src,hits:[]};s.nextLine++;s.lines.push(L);return L}
+
+/* ---------- Raid ---------- */
+function newRaid(seed){
+  const s={rng:(seed*2654435761)|0,lines:[],nextLine:1,hand:[],draw:[],discard:[],uid:1,guards:{},homeHp:cfg.home,homeHit:false,turn:1,used:{g:0,r:0,p:0},fwUsed:{},outcome:null,pendingSpread:[]};
+  buildCity(s);
+  s.start={};for(const id of siteIds(s))s.start[id]={owned:s.nodes[id].owned,state:s.nodes[id].state};
+  s.routes=enumRoutes(s);s.streets=enumStreets(s);
+  const used=new Set();
+  for(let i=0;i<cfg.known;i++)addLine(s,"route",[pickPath(s,s.routes,used)],"known");
+  for(let i=0;i<cfg.sealed;i++){const a=pickPath(s,s.routes,used);let b=pickPath(s,s.routes,used);if(b.join()===a.join()){const alt=s.routes.find(p=>p.join()!==a.join());if(alt)b=alt.slice()}addLine(s,"route",[a,b],"sealed")}
+  for(let i=0;i<cfg.hunters;i++)addLine(s,"street",[pickPath(s,s.streets,used)],"street");
+  for(const k of CARD_KEYS)for(let i=0;i<(cfg.deck[k]||0);i++)s.draw.push({id:s.uid++,k:k[0],t:k[1]||""});
+  shuffle(s,s.draw);drawCards(s,cfg.hand);
+  return s;
+}
+function drawCards(s,n){for(let i=0;i<n;i++){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const lab=L=>L.type+L.n;
+function effPath(L){return L.paths.length===1||L.revealed?L.paths[L.choice]:null}
+function active(L){return !L.done&&!L.jammed}
+function gateSites(s){const g=new Set();if(!cfg.homeGate)return g;
+  for(const L of s.lines){if(L.kind!=="route"||!active(L))continue;const ps=effPath(L)?[effPath(L)]:L.paths;
+    for(const p of ps){for(let i=p.length-2;i>L.head;i--){if(live(s,p[i])){g.add(p[i]);break}}}}return g}
+function useGuard(s,id){const g=s.guards[id];if(g.uses>0){g.uses--;if(g.uses===0)delete s.guards[id]}}
+function enterNode(s,L,id,ev){
+  if(id==="H"){
+    if(L.kind!=="route")return"stop";
+    if(cfg.homeGate){const gs=[...gateSites(s)].find(x=>s.guards[x]&&s.guards[x].t===L.type);if(gs){L.stopAt="H";L.fate=`stopped at HOME by the ${L.type} gate on ${gs}`;ev.push(`${lab(L)} stopped at HOME by the ${L.type} gate (${gs}).`);return"stop"}}
+    if(cfg.homeOnce&&s.homeHit){L.fate="HOME already hit this turn";ev.push(`${lab(L)} reaches HOME, already hit this turn.`);return"stop"}
+    s.homeHp-=cfg.dmg;s.homeHit=true;L.hits.push("HOME");L.fate="hit HOME";ev.push(`${lab(L)} hits HOME for ${cfg.dmg}.`);return"stop"}
+  const n=s.nodes[id];const g=s.guards[id];
+  if(cfg.guardStops==="site"&&g&&g.t===L.type){useGuard(s,id);L.stopAt=id;L.fate=`stopped by the ${L.type} GUARD on ${id}`;ev.push(`${lab(L)} stopped by the ${L.type} GUARD on ${id}.`);return"stop"}
+  if(n.owned&&n.node==="F"&&n.state==="OK"&&n.ft===L.type&&!s.fwUsed[id]){s.fwUsed[id]=true;L.stopAt=id;L.fate=`stopped by the Firewall on ${id}`;ev.push(`${lab(L)} stopped by the ${n.ft} Firewall on ${id}.`);return"stop"}
+  if(n.owned){if(n.state==="OK"){n.state="DOWN";L.hits.push(id);ev.push(`${lab(L)} hits ${id}: DOWN.`)}
+    else if(n.state==="DOWN"){n.state="TAKEN";n.owned=false;delete s.guards[id];L.hits.push(id);ev.push(`${lab(L)} hits ${id}: TAKEN.`);if(cfg.spread)s.pendingSpread.push(id)}}
+  return"go";
+}
+function walkLine(s,L,steps,ev){
+  while(steps-->0&&active(L)){
+    let p=effPath(L);
+    if(!p){const [a,b]=L.paths;if(a[L.head+1]!==b[L.head+1]){L.revealed=true;ev.push(`${lab(L)} (sealed) takes path ${"ab"[L.choice]}.`)}p=L.revealed?L.paths[L.choice]:a}
+    if(L.head+1>=p.length){L.done=true;break}
+    if(cfg.guardStops==="line"){const real=L.paths[L.choice];const gs=real.slice(L.head+1).find(id=>s.guards[id]&&s.guards[id].t===L.type);
+      if(gs){if(!L.revealed&&L.paths.length>1){L.revealed=true;ev.push(`${lab(L)} (sealed) takes path ${"ab"[L.choice]}.`)}useGuard(s,gs);L.done=true;L.stopAt="ALL";L.fate=`blocked whole by the ${L.type} GUARD on ${gs}`;ev.push(`${lab(L)} blocked by the ${L.type} GUARD on ${gs}.`);break}}
+    const id=p[L.head+1];L.head++;
+    if(enterNode(s,L,id,ev)==="stop"){L.done=true;break}
+    if(L.head+1>=p.length){L.done=true;if(!L.fate)L.fate=`ended at ${id}`}
+  }
+}
+function resolveTurn(s){const ev=[];s.homeHit=false;const steps=cfg.advance>0?cfg.advance:1e9;
+  for(const L of s.lines)if(active(L))walkLine(s,L,steps,ev);return ev}
+function endTurn(s){
+  const ev=resolveTurn(s);
+  for(const c of s.hand)s.discard.push(c);s.hand=[];
+  if(!cfg.persist)s.guards={};
+  if(s.homeHp<=0||s.turn>=cfg.turns){finish(s,ev);return ev}
+  s.turn++;s.used={g:0,r:0,p:0};
+  if(cfg.spread)for(const id of s.pendingSpread){const n=s.nodes[id];const p=[id];for(let d=n.d-1;d>=1;d--)p.push(sid(n.sp,d));p.push("H");const L=addLine(s,"route",[p],"spread");ev.push(`Spread: ${lab(L)} starts at TAKEN ${id}.`)}
+  s.pendingSpread=[];
+  const used=new Set();for(let i=0;i<cfg.newPerTurn;i++){const L=addLine(s,"route",[pickPath(s,s.routes,used)],"wave");ev.push(`${lab(L)} leaves the Core.`)}
+  if(!s.lines.some(active)){finish(s,ev);return ev}
+  drawCards(s,cfg.hand);
+  return ev;
+}
+function result(s){
+  const down=[],taken=[];
+  for(const id of siteIds(s)){const st=s.start[id],n=s.nodes[id];if(!st.owned)continue;if(n.state==="TAKEN")taken.push(id);else if(n.state==="DOWN"&&st.state==="OK")down.push(id)}
+  const homeDmg=cfg.home-s.homeHp;
+  const tier=s.homeHp<=0?"BREACHED":homeDmg>0?"DAMAGED":(down.length>=2||taken.length>=1)?"SITES LOST":"HOLDS";
+  return{down,taken,homeDmg,home:s.homeHp,tier,clean:!taken.length&&down.length<=1};
+}
+function finish(s,ev){const left=s.lines.filter(active).length;if(left)ev.push(`${left} line(s) fade as the raid ends.`);for(const L of s.lines)if(active(L)){L.done=true;L.fate=L.fate||"faded"}s.outcome=result(s)}
+
+/* ---------- Actions ---------- */
+function guardTargets(s){return siteIds(s).filter(id=>live(s,id)&&!s.guards[id])}
+function moveTargets(s,from){return s.adj[from].filter(m=>live(s,m)&&!s.guards[m])}
+function typeOk(c,L){return !cfg.typedResp||c.t===L.type}
+function bendOptions(s,L){
+  const p=effPath(L);if(!p||!active(L))return[];const out=[];const seen=new Set();const endD=L.kind==="street"?s.nodes[p[p.length-1]].d:0;
+  for(let i=L.head;i<p.length-1;i++){const cur=p[i];const nx=p[i+1];
+    for(const m of s.adj[cur]){if(!isSite(m)||p.includes(m)||seen.has(m))continue;const mn=s.nodes[m];
+      if(cur==="C"){if(!isSite(nx)||Math.abs(mn.sp-s.nodes[nx].sp)!==1)continue}
+      else if(mn.d>s.nodes[cur].d)continue;
+      const cont=[m];if(L.kind==="route"){for(let d=mn.d-1;d>=1;d--)cont.push(sid(mn.sp,d));cont.push("H")}else{for(let d=mn.d-1;d>=endD;d--)cont.push(sid(mn.sp,d))}
+      const np=p.slice(0,i+1).concat(cont);if(new Set(np).size!==np.length)continue;
+      seen.add(m);out.push({site:m,path:np})}}
+  return out;
+}
+function canCard(s,c){if(!c||s.outcome)return false;if(c.k==="G")return s.used.g<cfg.sentries;if(c.k==="S"||c.k==="J")return s.used.r<cfg.responses;return false}
+function spend(s,ci){const [c]=s.hand.splice(ci,1);s.discard.push(c);return c}
+function doAction(s,a){
+  if(s.outcome)return false;
+  if(a.a==="repair"){if(s.used.p>=cfg.repairs)return false;const n=s.nodes[a.site];if(!n||!n.owned||n.state!=="DOWN")return false;n.state="OK";s.used.p++;return true}
+  const c=s.hand[a.ci];if(!canCard(s,c))return false;
+  if(a.a==="guard"){if(c.k!=="G"||!guardTargets(s).includes(a.site))return false;s.guards[a.site]={t:c.t,uses:cfg.guardUses>0?cfg.guardUses:-1};s.used.g++;spend(s,a.ci);return true}
+  if(a.a==="move"){if(c.k!=="S"||!s.guards[a.from]||!moveTargets(s,a.from).includes(a.to))return false;s.guards[a.to]=s.guards[a.from];delete s.guards[a.from];s.used.r++;spend(s,a.ci);return true}
+  if(a.a==="bend"){const L=s.lines.find(x=>x.id===a.line);if(c.k!=="S"||!L||!typeOk(c,L))return false;const o=bendOptions(s,L).find(x=>x.site===a.site);if(!o)return false;L.paths=[o.path];L.choice=0;L.bent=true;s.used.r++;spend(s,a.ci);return true}
+  if(a.a==="jam"){const L=s.lines.find(x=>x.id===a.line);if(c.k!=="J"||!L||!active(L)||!typeOk(c,L))return false;L.jammed=true;L.fate="JAMMED";s.used.r++;spend(s,a.ci);return true}
+  return false;
+}
+function describe(s,a){const c=a.ci!=null?s.hand[a.ci]:null;const cn=c?CNAME[c.k]+" "+c.t:"";const L=a.line?s.lines.find(x=>x.id===a.line):null;
+  return a.a==="guard"?`${cn} on ${a.site}.`:a.a==="move"?`${cn}: sentry ${a.from} → ${a.to}.`:a.a==="bend"?`${cn}: ${lab(L)} bent through ${a.site}.`:a.a==="jam"?`${cn}: ${lab(L)} cancelled.`:`Repaired ${a.site}.`}
+function allActions(s){const out=[];const seen=new Set();
+  s.hand.forEach((c,ci)=>{const key=c.k+c.t;if(seen.has(key)||!canCard(s,c))return;seen.add(key);
+    if(c.k==="G")for(const site of guardTargets(s))out.push({a:"guard",ci,site});
+    if(c.k==="S"){for(const g of Object.keys(s.guards).sort())for(const to of moveTargets(s,g))out.push({a:"move",ci,from:g,to});
+      for(const L of s.lines)if(typeOk(c,L))for(const o of bendOptions(s,L))out.push({a:"bend",ci,line:L.id,site:o.site})}
+    if(c.k==="J")for(const L of s.lines)if(active(L)&&typeOk(c,L))out.push({a:"jam",ci,line:L.id})});
+  if(s.used.p<cfg.repairs)for(const id of siteIds(s))if(s.nodes[id].owned&&s.nodes[id].state==="DOWN")out.push({a:"repair",site:id});
+  return out}
+
+/* ---------- Forecast ---------- */
+function forecast(st,toEnd){
+  const open=st.lines.filter(L=>active(L)&&L.paths.length>1&&!L.revealed);const rows=[];
+  for(let m=0;m<(1<<open.length);m++){const t=clone(st);open.forEach((L,i)=>{t.lines.find(x=>x.id===L.id).choice=(m>>i)&1});
+    if(toEnd){let g=0;while(!t.outcome&&g++<20){t.hand=[];endTurn(t)}}else resolveTurn(t);
+    rows.push({pick:open.map((L,i)=>lab(L)+"ab"[(m>>i)&1]),res:result(t),t,open:open.map((L,i)=>[L.id,(m>>i)&1])})}
+  return rows;
+}
+function lossOf(r){return r.homeDmg+10*r.taken.length+4*r.down.length+(r.tier==="BREACHED"?500:0)}
+function expLoss(s){const rows=forecast(s,true);return rows.reduce((a,r)=>a+lossOf(r.res),0)/rows.length}
+function greedyTurn(s){
+  for(let g=0;g<12;g++){const base=expLoss(s);let best=null,bv=base-1e-9;
+    for(const a of allActions(s)){const t=clone(s);if(doAction(t,a)){const v=expLoss(t);if(v<bv){bv=v;best=a}}}
+    if(best){doAction(s,best);continue}
+    // nothing helps alone: try two plays together (a bend that sets up a GUARD)
+    for(const a of allActions(s)){const t=clone(s);if(!doAction(t,a))continue;for(const b of allActions(t)){const u=clone(t);if(doAction(u,b)){const v=expLoss(u);if(v<bv){bv=v;best=[a,b]}}}}
+    if(!best)return;doAction(s,best[0]);doAction(s,best[1])}
+}
+
+/* ---------- UI state ---------- */
+let S=null, undoStack=[], sel=-1, pick=null, hover=null, mode="", lastLog="", hiLine=null;
+const $=id=>document.getElementById(id);
+function snap(){undoStack.push(clone(S))}
+function act(fn){snap();if(!fn()){undoStack.pop();return false}render();return true}
+function clearSel(){sel=-1;pick=null;hover=null;mode=""}
+function start(){S=newRaid(+$("seed").value||1);undoStack=[];clearSel();lastLog="Raid set up. Lines come from the corp Core (right) toward your HOME (left).";render()}
+function pendingAction(){
+  if(!hover||S.outcome)return null;
+  if(mode==="repair")return hover.site?{a:"repair",site:hover.site}:null;
+  const c=S.hand[sel];if(!c)return null;
+  if(c.k==="G"&&hover.site)return{a:"guard",ci:sel,site:hover.site};
+  if(c.k==="J"&&hover.line)return{a:"jam",ci:sel,line:hover.line};
+  if(c.k==="S"&&pick&&hover.site){if(pick.kind==="guard")return{a:"move",ci:sel,from:pick.site,to:hover.site};if(pick.kind==="line")return{a:"bend",ci:sel,line:pick.id,site:hover.site}}
+  return null;
+}
+function targets(){
+  const t={sites:new Set(),lines:new Set()};if(S.outcome)return t;
+  if(mode==="repair"){for(const id of siteIds(S))if(S.nodes[id].owned&&S.nodes[id].state==="DOWN")t.sites.add(id);return t}
+  const c=S.hand[sel];if(!c||!canCard(S,c))return t;
+  if(c.k==="G")guardTargets(S).forEach(x=>t.sites.add(x));
+  if(c.k==="J")S.lines.forEach(L=>{if(active(L)&&typeOk(c,L))t.lines.add(L.id)});
+  if(c.k==="S"){
+    if(!pick){for(const g of Object.keys(S.guards))if(moveTargets(S,g).length)t.sites.add(g);S.lines.forEach(L=>{if(typeOk(c,L)&&bendOptions(S,L).length)t.lines.add(L.id)})}
+    else if(pick.kind==="guard")moveTargets(S,pick.site).forEach(x=>t.sites.add(x));
+    else{const L=S.lines.find(x=>x.id===pick.id);bendOptions(S,L).forEach(o=>t.sites.add(o.site))}}
+  return t;
+}
+function view(){let st=S;const a=pendingAction();if(a){const t=clone(S);if(doAction(t,a))st=t}
+  const multi=cfg.turns>1;const now=forecast(st,!multi);const end=multi?forecast(st,true):now;return{st,now,end,previewing:st!==S}}
+
+/* ---------- Render ---------- */
+function geom(st){const W=1000,top=34,bot=26,H=Math.max(380,st.S*112+top+bot);
+  const pos=id=>id==="H"?[66,H/2]:id==="C"?[934,H/2]:[66+st.nodes[id].d*868/(st.D+1),top+(st.nodes[id].sp+.5)*(H-top-bot)/st.S];return{W,H,pos}}
+function offsetPts(pts,off){if(!off)return pts;return pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;return[p[0]-dy/l*off,p[1]+dx/l*off]})}
+const ptsStr=pts=>pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function siteMarks(st,rows){ // per Site: forecast end state across rows
+  const m={};for(const id of siteIds(st)){const cur=st.nodes[id].state;const fs=rows.map(r=>r.t.nodes[id].state);const worse=fs.filter(x=>x!==cur);
+    if(!worse.length)continue;const w=worse.includes("TAKEN")?"TAKEN":"DOWN";m[id]={to:w,sure:worse.length===rows.length&&fs.every(x=>x===fs[0]),n:worse.length,of:rows.length}}return m}
+function lineStops(L,rows,cand){const vals=new Set();for(const r of rows){const o=r.open.find(x=>x[0]===L.id);if(cand!=null&&o&&o[1]!==cand)continue;const tl=r.t.lines.find(x=>x.id===L.id);vals.add(tl.stopAt||"")}return[...vals]}
+function renderMap(st,rows,tg){
+  const {W,H,pos}=geom(st);const svg=$("map");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let o=`<defs>${TYPES.map(t=>`<marker id="ar${t}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${TCOL[t]}"/></marker>`).join("")}</defs>`;
+  o+=`<text x="66" y="20" text-anchor="middle" fill="#7d8b9c" font-size="12" font-family="IBM Plex Mono">US</text><text x="934" y="20" text-anchor="middle" fill="#7d8b9c" font-size="12" font-family="IBM Plex Mono">CORP</text>`;
+  for(const [a,b] of st.links){const [x1,y1]=pos(a),[x2,y2]=pos(b);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2c3747" stroke-width="3"/>`}
+  // lines
+  const polys=[];for(const L of st.lines){const ps=effPath(L)?[effPath(L)]:L.paths;ps.forEach((p,ci)=>polys.push({L,p,cand:ps.length>1?ci:null}))}
+  const shown=polys.filter(q=>active(q.L)||q.L.done);const nP=shown.length;const firstSeg={};const labels=[];const heads=[];
+  shown.forEach((q,i)=>{const {L,p,cand}=q;const off=(i-(nP-1)/2)*Math.min(7,30/Math.max(1,nP));const pts=offsetPts(p.map(pos),off);const col=TCOL[L.type];
+    const dim=(hiLine!=null&&hiLine!==L.id)||!active(L);const sealed=cand!=null;
+    const stops=active(L)&&rows?lineStops(L,rows,cand):[];const whole=stops.length===1&&stops[0]==="ALL";
+    const op=dim?.22:whole?.35:1;const dash=sealed?' stroke-dasharray="10 7"':'';const sw=hiLine===L.id?6:3.5;
+    const end=L.kind==="route"&&p[p.length-1]==="H"?`marker-end="url(#ar${L.type})"`:"";
+    const h=Math.min(L.head,pts.length-1);
+    if(h>0)o+=`<polyline points="${ptsStr(pts.slice(0,h+1))}" fill="none" stroke="${col}" stroke-width="1.5" opacity="${dim?.15:.35}"${dash}/>`;
+    o+=`<polyline points="${ptsStr(pts.slice(h))}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" opacity="${op}"${dash} ${end}/>`;
+    if(L.kind==="street"){const a=pts[pts.length-2],b=pts[pts.length-1];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;const nx=-dy/l*11,ny=dx/l*11;o+=`<line x1="${b[0]+nx}" y1="${b[1]+ny}" x2="${b[0]-nx}" y2="${b[1]-ny}" stroke="${col}" stroke-width="4" opacity="${op}"/>`}
+    if(active(L)&&cfg.turns>1&&isSite(p[h]))heads.push({x:pts[h][0],y:pts[h][1],col});
+    o+=`<polyline points="${ptsStr(pts.slice(h))}" fill="none" stroke="transparent" stroke-width="14" data-line="${L.id}"/>`;
+    if(active(L))for(const sp of stops){if(!sp||sp==="ALL")continue;const k=p.indexOf(sp);if(k<0)continue;const [x,y]=pts[k];const sure=stops.length===1;
+      o+=`<circle cx="${x}" cy="${y}" r="8" fill="#0a0e13" stroke="${col}" stroke-width="2.5"${sure?"":' stroke-dasharray="3 2"'}/><line x1="${x-5}" y1="${y+5}" x2="${x+5}" y2="${y-5}" stroke="${col}" stroke-width="2.5"/>`}
+    // label on the line's first segment past the Core (the Core end is crowded), stacked per segment
+    const j=p[h]==="C"&&p.length>h+2?h+1:h;const a=pts[j],b=pts[Math.min(j+1,pts.length-1)];const key=p[j]+">"+(p[j+1]||"");const k=firstSeg[key]=(firstSeg[key]||0)+1;const tt=.22+.19*((k-1)%4);const dy=Math.floor((k-1)/4)*20;
+    labels.push({x:a[0]+(b[0]-a[0])*tt,y:a[1]+(b[1]-a[1])*tt+dy,txt:lab(L)+(sealed?"ab"[cand]:""),col,L,op:dim?.35:1,whole,sealed,jam:L.jammed})});
+  // sites
+  const marks=rows?siteMarks(st,rows):{};const gates=gateSites(st);
+  const homeR=rows?[...new Set(rows.map(r=>st.homeHp-r.t.homeHp))].sort((a,b)=>a-b):[];
+  for(const id of siteIds(st)){const n=st.nodes[id];const [x,y]=pos(id);const ours=n.owned;const tk=n.state==="TAKEN";const lines=st.lines.filter(L=>(effPath(L)?[effPath(L)]:L.paths).some(p=>p.slice(L.head+1).includes(id))&&active(L)).map(lab);
+    const mk=marks[id];let tip=`${id}: ${tk?"TAKEN (corp now)":ours?"ours, "+(n.node==="F"?n.ft+" Firewall Relay":"Relay")+", "+n.state:"corp Site"}`;
+    if(lines.length)tip+=`\nLines through it: ${lines.join(", ")}`;if(st.guards[id])tip+=`\n${st.guards[id].t} GUARD here`;if(gates.has(id))tip+=`\nHome gate: a GUARD here also guards HOME against every ROUTE of its type`;
+    if(mk)tip+=`\nForecast: ${mk.to}${mk.sure?"":` in ${mk.n} of ${mk.of} cases`}`;
+    o+=`<g data-site="${id}">`;
+    if(tg.sites.has(id))o+=`<circle class="tgt" cx="${x}" cy="${y}" r="35" fill="rgba(255,224,102,.08)" stroke="#ffe066" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if(ours){const dn=n.state==="DOWN";if(n.node==="F")o+=`<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="${TCOL[n.ft]}" stroke-width="2.5"${st.fwUsed[id]?' opacity=".3"':""}/>`;
+      o+=`<circle cx="${x}" cy="${y}" r="23" fill="${dn?"#3a3016":"#123c39"}" stroke="${dn?"#ffb547":"#36d6c3"}" stroke-width="3"${dn?' stroke-dasharray="6 4"':""}/>`;
+      o+=`<text x="${x}" y="${y+7}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="20" fill="${dn?"#ffb547":"#36d6c3"}">${n.node}</text>`;
+      if(n.node==="F")o+=`<text x="${x-27}" y="${y-22}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="${TCOL[n.ft]}">${n.ft}</text>`;
+      if(dn)o+=`<text x="${x}" y="${y-31}" text-anchor="middle" font-size="11" font-weight="600" fill="#ffb547" font-family="IBM Plex Mono">DOWN</text>`}
+    else{const r=19;o+=`<polygon points="${x},${y-r} ${x+r},${y} ${x},${y+r} ${x-r},${y}" fill="${tk?"#3a1720":"#1e1527"}" stroke="${tk?"#ff5d6c":"#8a6aa6"}" stroke-width="2"/>`;
+      if(tk)o+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#ff5d6c">✕</text><text x="${x}" y="${y-25}" text-anchor="middle" font-size="11" font-weight="600" fill="#ff5d6c" font-family="IBM Plex Mono">TAKEN</text>`}
+    o+=`<text x="${x}" y="${y+40}" text-anchor="middle" font-size="12" font-family="IBM Plex Mono" fill="${ours?"#9fe8de":tk?"#ff8f9a":"#a98bc4"}">${id}${gates.has(id)?" ·gate":""}</text>`;
+    const g=st.guards[id];if(g)o+=`<g><path d="M${x+14},${y-34} h22 v12 q0,10 -11,15 q-11,-5 -11,-15z" fill="${TCOL[g.t]}" stroke="#0d1117" stroke-width="1.5"/><text x="${x+25}" y="${y-20}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#0d1117">${g.t}</text>${g.uses>1||g.uses<0?`<text x="${x+40}" y="${y-30}" font-size="10" fill="#d9e2ec">${g.uses<0?"∞":"×"+g.uses}</text>`:""}</g>`;
+    if(mk){const c=mk.to==="TAKEN"?"#ff5d6c":"#ffb547";const t="→"+mk.to+(mk.sure?"":"?");const w=t.length*7+8;o+=`<rect x="${x+8}" y="${y+12}" width="${w}" height="16" rx="3" fill="${c}"${mk.sure?"":' fill-opacity=".55"'}/><text x="${x+12}" y="${y+24}" font-size="11" font-weight="600" fill="#0d1117" font-family="IBM Plex Mono">${t}</text>`}
+    o+=`<title>${esc(tip)}</title></g>`}
+  for(const q of heads)o+=`<circle cx="${q.x}" cy="${q.y}" r="7" fill="${q.col}" stroke="#0d1117" stroke-width="2.5"><title>line front</title></circle>`;
+  // home and core
+  const [hx,hy]=pos("H");o+=`<g><rect x="${hx-42}" y="${hy-58}" width="84" height="116" rx="10" fill="#123c39" stroke="#36d6c3" stroke-width="3"/><text x="${hx}" y="${hy-22}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="18" fill="#36d6c3">HOME</text><text x="${hx}" y="${hy+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="22" fill="#d9e2ec">${Math.max(0,st.homeHp)}</text><text x="${hx}" y="${hy+22}" text-anchor="middle" font-size="10" fill="#7d8b9c">of ${cfg.home}</text>`;
+  if(homeR.some(x=>x>0))o+=`<text x="${hx}" y="${hy+46}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#ff5d6c">${homeR.map(x=>"−"+x).join(" / ")}</text>`;
+  o+=`<title>HOME: integrity ${st.homeHp} of ${cfg.home}. Each ROUTE that reaches it costs ${cfg.dmg}.</title></g>`;
+  const [cx,cy]=pos("C");const hex=[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i;return(cx+44*Math.cos(a)).toFixed(1)+","+(cy+44*Math.sin(a)).toFixed(1)}).join(" ");
+  o+=`<polygon points="${hex}" fill="#2a1836" stroke="#c792ea" stroke-width="3"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="16" fill="#c792ea">CORE</text>`;
+  for(const l of labels){const w=l.txt.length*9+12;o+=`<g data-line="${l.L.id}" opacity="${l.op}"><rect x="${l.x-w/2}" y="${l.y-10}" width="${w}" height="20" rx="4" fill="${l.sealed?"#0a0e13":l.col}" stroke="${l.col}" stroke-width="2"${tg.lines.has(l.L.id)?' style="stroke:#ffe066;stroke-width:3"':""}/><text x="${l.x}" y="${l.y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="${l.sealed?l.col:"#0d1117"}">${esc(l.txt)}</text>${l.jam||l.whole?`<line x1="${l.x-w/2}" y1="${l.y}" x2="${l.x+w/2}" y2="${l.y}" stroke="#ff5d6c" stroke-width="2.5"/>`:""}<title>${esc(lineText(st,l.L))}</title></g>`}
+  svg.innerHTML=o;
+}
+function lineText(st,L){const kind=L.kind==="street"?"STREET (stops on its spoke)":"ROUTE (ends at HOME)";const src={known:"known",sealed:"sealed: takes path a or b, you learn which when it resolves",street:"hunter",spread:"spread from a TAKEN Site",wave:"new from the Core"}[L.src];
+  let t=`${lab(L)} · ${L.type} ${kind} · ${src}`;if(L.bent)t+=" · bent";if(L.jammed)t+=" · JAMMED";else if(L.done)t+=` · done: ${L.hits.length?"hit "+L.hits.join(", ")+"; ":""}${L.fate}`;return t}
+function tierHtml(r){return`<span class="tier ${r.tier.split(" ")[0]}">${r.tier}</span>${r.clean?' <span class="z">clean</span>':' <span class="n">not clean</span>'}`}
+function rowHtml(r,label){const x=r.res;return`<div class="fcrow"><span class="pk">${esc(label)}</span><span class="hm ${x.homeDmg?"n":"z"}">HOME −${x.homeDmg}</span><span>DOWN <b class="${x.down.length?"w":"z"}">${x.down.join(" ")||"none"}</b></span><span>TAKEN <b class="${x.taken.length?"n":"z"}">${x.taken.join(" ")||"none"}</b></span>${tierHtml(x)}</div>`}
+function fcBlock(title,rows){if(!rows.length)return"";let h=`<h3>${title}</h3>`;
+  if(rows.length<=4)h+=rows.map(r=>rowHtml(r,r.pick.length?"if "+r.pick.join(", "):"exact")).join("");
+  else{const s=[...rows].sort((a,b)=>lossOf(a.res)-lossOf(b.res));h+=rowHtml(s[0],"best case")+rowHtml(s[s.length-1],"worst case")}return h}
+function hintText(){
+  if(S.outcome)return"Raid over. R restarts it, N plays a new raid.";
+  if(mode==="repair")return"Click one of your DOWN Sites (ringed) to repair it to OK.";
+  const c=S.hand[sel];
+  if(!c)return`Pick a card (1-${S.hand.length}) and place it, or press Space to ${cfg.turns>1?"end the turn":"resolve"}.`;
+  if(c.k==="G")return`GUARD ${c.t}: click one of your ringed Sites. It stops ${cfg.guardUses===1?"the first":cfg.guardUses>0?"up to "+cfg.guardUses:"every"} ${c.t} line ${cfg.guardStops==="line"?"anywhere on its path":"at that Site"}.`;
+  if(c.k==="J")return`JAM ${c.t}: click a ${cfg.typedResp?c.t+" ":""}line (its label or its row) to cancel it.`;
+  if(c.k==="S"){if(!pick)return`SHIFT ${c.t}: click a GUARD to move it one link, or a ${cfg.typedResp?c.t+" ":""}line to bend it.`;
+    if(pick.kind==="guard")return`Click a ringed Site next to ${pick.site} to move the GUARD there.`;
+    return`Click a ringed Site to bend ${lab(S.lines.find(x=>x.id===pick.id))} through it.`}
+  return"INFECTED is a dead card.";
+}
+function cardText(c){if(c.k==="G")return`Place on one of your Sites: stops ${cfg.guardUses===1?"the first":cfg.guardUses>0?cfg.guardUses:"every"} ${c.t} line ${cfg.guardStops==="line"?"(whole line)":"there"}.`;
+  if(c.k==="S")return`Move a GUARD one link, or bend a ${cfg.typedResp?c.t+" ":""}line one link.`;if(c.k==="J")return`Cancel one ${cfg.typedResp?c.t+" ":""}line.`;return"Dead card."}
+function render(){
+  const {st,now,end,previewing}=view();const tg=targets();const multi=cfg.turns>1;
+  renderMap(st,cfg.forecast&&!S.outcome?now:null,tg);
+  $("hint").textContent=hintText();
+  const u=S.used;
+  $("stats").innerHTML=`<span>HOME <b>${Math.max(0,S.homeHp)}</b>/${cfg.home}</span>${multi?`<span>Turn <b>${S.turn}</b>/${cfg.turns}</span>`:""}<span>GUARDs <b>${cfg.sentries-u.g}</b> left</span><span>SHIFT/JAM <b>${cfg.responses-u.r}</b> left</span>${cfg.repairs?`<span>Repairs <b>${cfg.repairs-u.p}</b></span>`:""}<span class="note">deck ${S.draw.length} · discard ${S.discard.length}</span>`;
+  if(cfg.forecast&&!S.outcome){const p=previewing?" (with this play)":"";
+    $("forecast").innerHTML=multi?fcBlock("Next END TURN"+p,now)+fcBlock("Raid end, if you play nothing more"+p,end):fcBlock("If you RESOLVE now"+p,now);$("forecast").hidden=false}
+  else $("forecast").hidden=true;
+  if(S.outcome){const r=S.outcome;const cls=r.tier==="HOLDS"?"good":r.tier==="BREACHED"?"bad":"mid";
+    $("banner").innerHTML=`<div class="banner ${cls}">${r.tier}${r.clean?" · clean":""}. HOME −${r.homeDmg} (${Math.max(0,r.home)} left) · newly DOWN ${r.down.join(" ")||"none"} · TAKEN ${r.taken.join(" ")||"none"}. R restarts, N new raid.</div>`}
+  else $("banner").innerHTML="";
+  const h=$("hand");h.innerHTML="";
+  S.hand.forEach((c,i)=>{const bt=el("button","card"+(i===sel?" sel":"")+(c.k==="X"?" dead":""));bt.style.borderLeftColor=c.t?TCOL[c.t]:"#ff5d6c";
+    bt.innerHTML=`<span class="nm">${i+1}. ${CNAME[c.k]} <span style="color:${TCOL[c.t]||"#ff5d6c"}">${c.t}</span></span><span class="tx">${cardText(c)}</span>`;
+    if(!canCard(S,c))bt.style.opacity=.45;bt.onclick=()=>cardClick(i);h.append(bt)});
+  if(!S.hand.length&&!S.outcome)h.append(el("span","note","No cards."));
+  $("endBtn").textContent=multi?`END TURN ${S.turn}/${cfg.turns} (Space)`:"RESOLVE (Space)";$("endBtn").disabled=!!S.outcome;$("undo").disabled=!undoStack.length;
+  $("repairBtn").hidden=!cfg.repairs;$("repairBtn").disabled=!!S.outcome||u.p>=cfg.repairs;$("repairBtn").textContent=mode==="repair"?"Pick a DOWN Site…":"Repair (P)";
+  const lb=$("lines");lb.innerHTML="";
+  for(const L of S.lines){const b=el("button","ln"+(tg.lines.has(L.id)?" tgt":"")+(active(L)?"":" off"));b.dataset.line=L.id;
+    b.innerHTML=`<span class="chip" style="background:${TCOL[L.type]}">${lab(L)}</span><span>${esc(lineText(S,L).split(" · ").slice(1).join(" · "))}</span>`;
+    b.onmouseenter=()=>{hiLine=L.id;hover={line:L.id};render()};b.onmouseleave=()=>{hiLine=null;hover=null;render()};b.onclick=()=>lineClick(L.id);lb.append(b)}
+  $("log").textContent=lastLog;
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* ---------- Input ---------- */
+function commit(a){const d=describe(S,a);clearSel();if(act(()=>doAction(S,a)))lastLog=d+"\n"+lastLog;render()}
+function cardClick(i){if(S.outcome)return;mode="";const c=S.hand[i];if(!canCard(S,c)){sel=-1;pick=null;render();return}sel=sel===i?-1:i;pick=null;hover=null;render()}
+function siteClick(id){
+  if(S.outcome)return;const tg=targets();
+  if(mode==="repair"){if(tg.sites.has(id))commit({a:"repair",site:id});return}
+  const c=S.hand[sel];if(!c)return;
+  if(c.k==="G"&&tg.sites.has(id))return commit({a:"guard",ci:sel,site:id});
+  if(c.k==="S"){if(!pick&&tg.sites.has(id)){pick={kind:"guard",site:id};hover=null;render();return}
+    if(pick&&tg.sites.has(id))return commit(pick.kind==="guard"?{a:"move",ci:sel,from:pick.site,to:id}:{a:"bend",ci:sel,line:pick.id,site:id});
+    if(pick){pick=null;render()}}
+}
+function lineClick(lid){
+  if(S.outcome)return;const c=S.hand[sel];const tg=targets();if(!c||!tg.lines.has(lid))return;
+  if(c.k==="J")return commit({a:"jam",ci:sel,line:lid});
+  if(c.k==="S"&&!pick){pick={kind:"line",id:lid};hover=null;render()}
+}
+function doEnd(){
+  if(S.outcome)return;clearSel();const t=S.turn;const ev=endTurn(S);undoStack=[];
+  lastLog=`${cfg.turns>1?"Turn "+t:"Resolve"}: ${ev.join(" ")||"nothing reached you."}`+"\n"+lastLog.split("\n").slice(0,8).join("\n");render()}
+const mapEl=$("map");
+mapEl.addEventListener("click",e=>{const t=e.target.closest("[data-site],[data-line]");if(!t)return;if(t.dataset.site)siteClick(t.dataset.site);else lineClick(+t.dataset.line)});
+mapEl.addEventListener("mousemove",e=>{const t=e.target.closest("[data-site],[data-line]");const h=t?(t.dataset.site?{site:t.dataset.site}:{line:+t.dataset.line}):null;
+  const k=JSON.stringify(h),k0=JSON.stringify(hover);const hl=h&&h.line!=null?h.line:null;if(k!==k0||hl!==hiLine){hover=h;hiLine=hl;render()}});
+mapEl.addEventListener("mouseleave",()=>{if(hover||hiLine!=null){hover=null;hiLine=null;render()}});
+
+/* ---------- Levers ---------- */
+function buildLevers(){
+  const box=$("levers");box.innerHTML="";
+  for(const [k,labl,t,a,b] of LEVERS){const l=el("label","");l.append(document.createTextNode(labl));let inp;
+    if(t==="b"){inp=el("input");inp.type="checkbox";inp.checked=!!cfg[k]}
+    else if(t==="s"){inp=el("select");for(const o of a){const op=el("option","",o);op.value=o;inp.append(op)}inp.value=cfg[k]}
+    else{inp=el("input");inp.type="number";inp.min=a;inp.max=b;inp.value=cfg[k]}
+    inp.id="lv_"+k;l.append(inp);box.append(l)}
+  const db=$("deckLevers");db.innerHTML="";
+  for(const k of CARD_KEYS){const l=el("label","");l.append(document.createTextNode("Deck: "+CNAME[k[0]]+" "+(k[1]||"")));const inp=el("input");inp.type="number";inp.min=0;inp.max=9;inp.value=cfg.deck[k]||0;inp.id="dk_"+k;l.append(inp);db.append(l)}
+}
+function readLevers(){
+  for(const [k,,t] of LEVERS){const inp=$("lv_"+k);if(t==="b")cfg[k]=inp.checked;else if(t==="s")cfg[k]=inp.value;else cfg[k]=Math.max(+inp.min,Math.min(+inp.max,+inp.value||0))}
+  for(const k of CARD_KEYS)cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);
+}
+function loadPreset(k){presetKey=k;$("preset").value=k;cfg=mkCfg(k);$("presetNote").textContent=PRESETS[k].note;buildLevers();start()}
+
+/* ---------- Wiring ---------- */
+for(const k of Object.keys(PRESETS)){const o=el("option","",PRESETS[k].name);o.value=k;$("preset").append(o)}
+$("preset").onchange=e=>loadPreset(e.target.value);
+$("restart").onclick=start;
+$("newSeed").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};
+$("seed").onchange=start;
+$("endBtn").onclick=doEnd;
+$("undo").onclick=()=>{if(undoStack.length){S=undoStack.pop();clearSel();render()}};
+$("repairBtn").onclick=()=>{if(S.outcome)return;sel=-1;pick=null;mode=mode==="repair"?"":"repair";render()};
+$("apply").onclick=()=>{readLevers();start()};
+$("copy").onclick=()=>{const txt=JSON.stringify({idea:presetKey,seed:+$("seed").value,cfg});const box=$("copyBox");
+  const show=()=>{box.hidden=false;box.value=txt;box.select()};
+  try{navigator.clipboard.writeText(txt).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy settings",1500)},show)}catch(e){show()}};
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,select,textarea"))return;
+  const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();doEnd()}
+  else if(k==="z"){$("undo").click()}
+  else if(k==="r"){start()}
+  else if(k==="n"){$("newSeed").click()}
+  else if(k==="p"&&cfg.repairs){$("repairBtn").click()}
+  else if(k==="escape"){clearSel();render()}
+  else if(/^[1-8]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}
+});
+/* Bot hook for the lab check (greedy plan vs no plan); not used by play. */
+window.RAIDLAB={run(key,seed,policy){const keep=cfg;cfg=mkCfg(key);const s=newRaid(seed);let g=0;while(!s.outcome&&g++<20){if(policy==="greedy")greedyTurn(s);endTurn(s)}const r=s.outcome;cfg=keep;return r},PRESETS};
+loadPreset("tide");
+</script>

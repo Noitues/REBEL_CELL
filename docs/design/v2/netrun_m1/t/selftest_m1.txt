@@ -1,0 +1,8 @@
+M1 selftest tier 1 chips [] freesoak 0: 20 fights replayed identically; fw_shots 0, free_soak 0; NODE_N (0, 0, 10, 2, 3, 0.0); problems: none
+PASS
+M1 selftest tier 2 chips [] freesoak 0: 20 fights replayed identically; fw_shots 0, free_soak 0; NODE_N (0, 0, 10, 3, 6, 0.0); problems: none
+PASS
+M1 selftest tier 3 chips [('shot', 0), ('shot', 4)] freesoak 1: 20 fights replayed identically; fw_shots 183, free_soak 20; NODE_N (0, 0, 10, 3, 6, 0.0); problems: none
+PASS
+M1 selftest tier 4 chips [('shot', 0), ('shot', 4), ('shot', 2)] freesoak 2: 20 fights replayed identically; fw_shots 287, free_soak 38; NODE_N (0, 0, 10, 3, 6, 0.0); problems: none
+PASS

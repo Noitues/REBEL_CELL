@@ -26,22 +26,22 @@ var close_button: Button
 ## drawn in the fight ("OVFL", "1/0", "D 0"), `title` its whole name, `text` what it does.
 static func entries() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var sec_slices := TranslationServer.translate("SLICES (on the wheels)")
+	var sec_slices := "SLICES (on the wheels)"
 	for t in Palette.SLICE_NAMES:
 		var code := String(Palette.SLICE_NAMES[t])
 		if t == RC.SliceType.NULL:
 			code = "1/0"
-		out.append({"section": sec_slices, "code": code, "title": TranslationServer.translate(String(Palette.SLICE_WORDS.get(t, ""))),
+		out.append({"section": sec_slices, "code": code, "title": String(Palette.SLICE_WORDS.get(t, "")),
 			"text": _body(String(Codex.SLICE_TYPE_TEXT.get(t, "")))})
-	var sec_status := TranslationServer.translate("STATUSES (on a slice)")
+	var sec_status := "STATUSES (on a slice)"
 	for st in Codex.STATUS_TEXT:
-		out.append({"section": sec_status, "code": String(Palette.STATUS_GLYPHS.get(st, "")), "title": TranslationServer.translate(String(Palette.STATUS_WORDS.get(st, ""))),
+		out.append({"section": sec_status, "code": String(Palette.STATUS_GLYPHS.get(st, "")), "title": String(Palette.STATUS_WORDS.get(st, "")),
 			"text": _body(String(Codex.STATUS_TEXT[st]))})
-	var sec_aim := TranslationServer.translate("AIM (the tag on a pointer)")
+	var sec_aim := "AIM (the tag on a pointer)"
 	for tier in Codex.TIER_TEXT:
-		out.append({"section": sec_aim, "code": TranslationServer.translate(String(Palette.TIER_NAMES.get(tier, ""))), "title": "",
+		out.append({"section": sec_aim, "code": String(Palette.TIER_NAMES.get(tier, "")), "title": "",
 			"text": String(Codex.TIER_TEXT[tier])})
-	var sec_read := TranslationServer.translate("READOUTS (HP, RAM and the chips)")
+	var sec_read := "READOUTS (Integrity, RAM and the chips)"
 	for r in readouts():
 		r["section"] = sec_read
 		out.append(r)
@@ -51,17 +51,16 @@ static func entries() -> Array[Dictionary]:
 ## The HUD readouts (not slices or statuses): the chips beside a wheel's HP, the RAM panel and
 ## the Daemon badge.
 static func readouts() -> Array[Dictionary]:
-	var t := TranslationServer
 	return [
-		{"code": "60/60", "title": t.translate("HP"), "text": t.translate("Hit points now and the most. At 0 the wheel's owner is down.")},
-		{"code": t.translate("HP -11"), "title": t.translate("HP lost"), "text": t.translate("What SEND IT would take off HP if pressed now (red box). A skull means it is lethal.")},
-		{"code": t.translate("BLOCKED (3"), "title": t.translate("Absorbed"), "text": t.translate("Damage that block and shield soak up before it reaches HP.")},
-		{"code": t.translate("GUARD +3"), "title": t.translate("Guard gained"), "text": t.translate("Block or shield this play adds. Block expires at the start of your next turn; shield stays.")},
-		{"code": t.translate("RAM 6/12"), "title": t.translate("RAM"), "text": t.translate("What cards, respins and extra nudges cost. It refills each turn.")},
-		{"code": t.translate("RAM (-1 THIS PLAY)"), "title": t.translate("RAM after this play"), "text": t.translate("The card or action under your pointer costs this much RAM. Negative means it spends RAM; positive means it gives some back.")},
-		{"code": t.translate("RAM (-1 AT SEND IT)"), "title": t.translate("RAM at SEND IT"), "text": t.translate("Nothing is played or aimed: SEND IT itself changes your RAM by this much (a CORRUPTED slice bites RAM).")},
-		{"code": "☠?", "title": t.translate("Random status"), "text": t.translate("A status lands on a random slice. The chip's tooltip has the odds.")},
-		{"code": "D 0", "title": t.translate("Daemons"), "text": t.translate("The number is how many Daemons you have installed (D 0: none). Press it to open the tray.")},
+		{"code": "60/60", "title": "HP", "text": "Hit points now and the most. At 0 the wheel's owner is down."},
+		{"code": "HP -11", "title": "HP lost", "text": "What SEND IT would take off HP if pressed now (red box). A skull means it is lethal."},
+		{"code": "BLOCKED (3", "title": "Absorbed", "text": "Damage that block and shield soak up before it reaches HP."},
+		{"code": "GUARD +3", "title": "Guard gained", "text": "Block or shield this play adds. Block expires at the start of your next turn; shield stays."},
+		{"code": "RAM 6/12", "title": "RAM", "text": "What cards, respins and extra nudges cost. It refills each turn."},
+		{"code": "RAM (-1 THIS PLAY)", "title": "RAM after this play", "text": "The card or action under your pointer costs this much RAM. Negative means it spends RAM; positive means it gives some back."},
+		{"code": "RAM (-1 AT SEND IT)", "title": "RAM at SEND IT", "text": "Nothing is played or aimed: SEND IT itself changes your RAM by this much (a CORRUPTED slice bites RAM)."},
+		{"code": "☠?", "title": "Random status", "text": "A status lands on a random slice. The chip's tooltip has the odds."},
+		{"code": "D 0", "title": "Daemons", "text": "The number is how many Daemons you have installed (D 0: none). Press it to open the tray."},
 	]
 
 
@@ -97,15 +96,16 @@ func _ready() -> void:
 	col.add_child(head)
 	var title := Label.new()
 	title.name = "LegendTitle"
-	title.text = tr("LEGEND // WHAT THE FIGHT'S MARKS MEAN")
+	title.text = "LEGEND // WHAT THE FIGHT'S MARKS MEAN"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD
 	title.add_theme_color_override(&"font_color", PaletteSkins.chrome(HudSkin.TERMINAL_HI))
 	head.add_child(title)
 	close_button = Button.new()
+	close_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_button.name = "LegendClose"
-	close_button.text = tr("CLOSE")
-	close_button.focus_mode = Control.FOCUS_ALL
+	close_button.text = "CLOSE"
+	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	head.add_child(close_button)
 	InputPrompt.after(close_button, ACTION)
@@ -127,7 +127,6 @@ func _ready() -> void:
 			h.add_theme_color_override(&"font_color", Palette.CELL_ACID)
 			rows.add_child(h)
 		rows.add_child(_row(e, ts))
-	close_button.grab_focus.call_deferred()
 
 
 func _row(e: Dictionary, ts: float) -> Control:

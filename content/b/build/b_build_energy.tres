@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "FIXER"
+plan = "Ramp energy, then spend all of it in one SURGE or a stack of payloads."
+weak = "Energy does nothing without a payoff; DRAIN caps it."
+counter = "drain"
+capstone = "FUSION"
+answers = PackedStringArray("SCRAMBLE", "OVERLOAD", "DISARM")
+cards = PackedStringArray("BATTERY", "OVERDRIVE", "SIPHON", "SURGE", "DYNAMO", "GRIDTIE", "FUSION", "FLYWHEEL", "REACTOR", "DISCHARGE", "SALVAGE", "BUFFER")
+imps = PackedStringArray("CAPACITOR", "ZERODAY", "REGULATOR", "DEEPWELL", "LEDGERCHIP", "OVERVOLT", "EMITTER")
+payoff = PackedStringArray("DISCHARGE", "SURGE")
+scaling = PackedStringArray("REACTOR", "GRIDTIE", "SIPHON", "OVERDRIVE")
+setup = PackedStringArray("FLYWHEEL", "BATTERY", "DYNAMO")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("FLYWHEEL", "REACTOR", "DISCHARGE", "SALVAGE")
+implant_up_text = "+1 energy on the first turn"
+implant_up_ops = {
+"base": [{
+"field": "energy_turn1",
+"n": 1,
+"op": "start_mod"
+}]
+}
+id = &"b_build_energy"
+proto_id = "ENERGY"

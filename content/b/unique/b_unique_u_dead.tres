@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD HAND"
+build = "CLASS"
+class_id = "SAPPER"
+cost_kind = "playhp"
+cost_n = 1
+cost_status = ""
+cost_card = ""
+cost_text = "playing it costs you 1 health"
+effect_text = "when the corp takes one of your segments it first deals 6 (area) to both corp neighbors."
+ops = {
+"power": [{
+"if": {
+"c": "never_nested"
+},
+"on": "lose_seg",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"lv": "uDeadHand"
+},
+"op": "hit",
+"sel": "self_corp_nb",
+"src": "area",
+"wall": true
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. COST: playing it costs you 1 health."
+text_up1 = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. Costs 0. COST: playing it costs you 1 health."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_LOSE",
+"verb": "DAMAGE"
+}
+id = &"b_unique_u_dead"
+proto_id = "U_DEAD"

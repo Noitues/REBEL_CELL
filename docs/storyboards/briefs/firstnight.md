@@ -1,0 +1,8 @@
+# Group "firstnight": how a campaign begins
+Read `HELPER.md`, then `../transitions/group_doors.md` (A2 is where you begin), `city_view.md`, `poses.md`, `group_city.md`, `B1_pick_site.md`, `group_answer.md` (G3), `../city_mesh.md`, and all rulings in `../PROGRAM.md`.
+Edges:
+- **A3** new campaign to the first city. Today a page slides in 0.22 s: no target, no reason, no "this is ours". At the end of A3 the player must know, without having read more than ten words: this one pink light is us; those sites round it are ours; all the dark is theirs; that tower far off is where it ends; here I may begin. The browser rules open a campaign with "pick an upgrade": it belongs in here, as the first thing we do, not as a page before the game. Longest once (up to 9 s), 2.5 s for every later campaign, a press ends it. Let the city tell it: light, scale, where the camera looks. Words, if any, are few and in the crew's own voice; write three choices for the designer and use the plainest meanwhile.
+- **A6** title to the tutorial and back. The tutorial is a run like any other: it should use the edges other groups built (doors, rooms, runend), with its own start and its own way home.
+- **B4** an event at the hub and back. Today it is simply the next page. `C4` (event in a run) keeps its paper: same family, but this one happens at a place in OUR city.
+Facts come from the rules (GDD and the browser rules as summed up in PROGRAM.md): ask the orchestrator for any rule you miss. Do not write story that is not in the GDD or the lore docs; mark every new line of words as a proposal.
+Borrow: city stage and look from "city", camera path and haze from "doors", G3's light on ground from "answer", meshes from "cityraid" (`CityMeshes`). Change none of them.

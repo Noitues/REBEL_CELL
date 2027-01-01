@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TRACER [counters: ENERGY]"
+layout = "NODE:4,TURRET:3,ICE:1,RELAY:2,CACHE:1,SPAWNER:1"
+layout_counts = {
+"CACHE": 1,
+"ICE": 1,
+"NODE": 4,
+"RELAY": 2,
+"SPAWNER": 1,
+"TURRET": 3
+}
+plan_id = "tracer"
+plan_steps = PackedStringArray("trc", "st1", "ch", "tcs", "lk")
+wall_rule = "arc"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = ""
+hp = -1
+counters = "ENERGY"
+how = "Keep SHROUD or PLATING up or clear TRACED with DEBUG before you lose segments. Its plan also dumps a LEAK: in your hand at END TURN it costs your weakest segment 1 integrity (never below 1), so play around it or exhaust it with SWEEP, DEFRAG or RECYCLE."
+how_to_beat = []
+wst = PackedStringArray()
+rule = "Plan: TRACE (TRACED: your next health loss doubles), strike, charge, then TRACE and strike together. Protect your weakest segment in the TRACED turns."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_tracer"
+proto_id = "tracer"

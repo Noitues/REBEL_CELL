@@ -1,0 +1,53 @@
+{
+	"about": "Netrun FASTPATH rev 2 R1: the kit proof's inputs (kit_proof.py ROOMS, BLDG, the strata and its features) in NetrunKitCompose's input shape: run rooms on the grid (col, above grade or a band row), links, frontage buildings (px spans), PG8a volumes (px, y down from grade). The golden test composes this and compares with proof_layout_e7.json (proof y - 920).",
+	"site_id": "E7",
+	"street_id": "e7_fixture",
+	"city_seed": 7,
+	"proof_grade_y": 920,
+	"cols": 8,
+	"rooms": [
+		{"id": 1, "key": "L0_0", "col": 0, "up": true, "row": 0, "kind": "terminal", "state": "walked", "crew": true},
+		{"id": 2, "key": "L1_1", "col": 1, "up": false, "row": 0, "kind": "router", "state": "walked", "crew": true},
+		{"id": 3, "key": "L2_0", "col": 2, "up": false, "row": 1, "kind": "terminal", "state": "walked", "crew": true},
+		{"id": 4, "key": "L3_0", "col": 3, "up": false, "row": 1, "kind": "mainframe", "state": "current", "crew": true},
+		{"id": 5, "key": "L4_1", "col": 4, "up": false, "row": 0, "kind": "server_rack", "state": "next", "crew": true},
+		{"id": 6, "key": "L4_0", "col": 4, "up": false, "row": 2, "kind": "router", "state": "next", "crew": true},
+		{"id": 7, "key": "L5_1", "col": 5, "up": true, "row": 0, "kind": "router", "state": "ahead", "crew": true},
+		{"id": 8, "key": "L5_0", "col": 5, "up": false, "row": 2, "kind": "cache", "state": "ahead", "crew": true},
+		{"id": 9, "key": "L6_1", "col": 6, "up": true, "row": 1, "kind": "cache", "state": "ahead", "crew": true},
+		{"id": 10, "key": "L6_0", "col": 6, "up": false, "row": 1, "kind": "router", "state": "ahead", "crew": true},
+		{"id": 11, "key": "L7_0", "col": 7, "up": false, "row": 2, "kind": "vault", "state": "ahead", "crew": true}
+	],
+	"links": [[1, 2], [2, 3], [3, 4], [4, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 10], [10, 11]],
+	"buildings": [
+		{"bid": "b0", "x0": 0, "x1": 1020, "storeys": 2.5, "material": "brick", "type": "walkup", "age": 0.2},
+		{"bid": "b1", "x0": 1020, "x1": 1590, "storeys": 3.0, "material": "render", "type": "walkup", "age": 0.45},
+		{"bid": "b2", "x0": 2350, "x1": 3330, "storeys": 2.75, "material": "concrete", "type": "office_slab", "age": 0.6},
+		{"bid": "b3", "x0": 3330, "x1": 4080, "storeys": 6.0, "material": "panel", "type": "office_tower", "age": 0.8}
+	],
+	"under": [
+		{"id": "bsm_b0", "kind": "basement", "form": "slab", "material": "brick", "role": "", "view": "", "x0": 0, "x1": 720, "y0": 85, "y1": 345},
+		{"id": "bsm_b1", "kind": "basement", "form": "slab", "material": "brick", "role": "", "view": "", "x0": 1110, "x1": 1470, "y0": 85, "y1": 345},
+		{"id": "gal_0", "kind": "utility", "form": "gallery", "material": "concrete", "role": "", "view": "", "x0": 1590, "x1": 1950, "y0": 95, "y1": 335},
+		{"id": "bsm_b2", "kind": "basement", "form": "slab", "material": "concrete", "role": "", "view": "", "x0": 2550, "x1": 3270, "y0": 85, "y1": 345},
+		{"id": "bsm_b3", "kind": "basement", "form": "slab", "material": "steel", "role": "", "view": "", "x0": 3510, "x1": 3978, "y0": 85, "y1": 605},
+		{"id": "vault_0", "kind": "data_vault", "form": "vault", "material": "reinforced_concrete", "role": "", "view": "", "x0": 2070, "x1": 2430, "y0": 345, "y1": 605},
+		{"id": "gal_1a", "kind": "utility", "form": "gallery", "material": "concrete", "role": "", "view": "", "x0": 2550, "x1": 2910, "y0": 355, "y1": 475},
+		{"id": "gal_1b", "kind": "utility", "form": "gallery", "material": "concrete", "role": "", "view": "", "x0": 2550, "x1": 2910, "y0": 480, "y1": 600},
+		{"id": "sew_x0", "kind": "sewer", "form": "main", "material": "brick", "role": "", "view": "cross_section", "x0": 670, "x1": 870, "y0": 645, "y1": 845},
+		{"id": "gal_2a", "kind": "utility", "form": "gallery", "material": "concrete", "role": "", "view": "", "x0": 880, "x1": 1110, "y0": 610, "y1": 730},
+		{"id": "gal_2b", "kind": "utility", "form": "gallery", "material": "concrete", "role": "", "view": "", "x0": 880, "x1": 1110, "y0": 735, "y1": 855},
+		{"id": "met_x0", "kind": "metro", "form": "line", "material": "concrete", "role": "", "view": "cross_section", "x0": 1570, "x1": 1770, "y0": 645, "y1": 845},
+		{"id": "duct_a", "kind": "utility", "form": "duct_bank", "material": "concrete", "role": "", "view": "", "x0": 1790, "x1": 2030, "y0": 665, "y1": 725},
+		{"id": "duct_b", "kind": "utility", "form": "duct_bank", "material": "concrete", "role": "", "view": "", "x0": 1790, "x1": 2030, "y0": 745, "y1": 805},
+		{"id": "cab_v", "kind": "utility", "form": "", "material": "concrete", "role": "cable_vault", "view": "", "x0": 150, "x1": 510, "y0": 345, "y1": 605},
+		{"id": "risers", "kind": "utility", "form": "duct_bank", "material": "concrete", "role": "risers", "view": "", "x0": 0, "x1": 150, "y0": 355, "y1": 865},
+		{"id": "pump", "kind": "sewer", "form": "main", "material": "concrete", "role": "pump_room", "view": "", "x0": 150, "x1": 510, "y0": 605, "y1": 865},
+		{"id": "sump", "kind": "storm", "form": "drain", "material": "steel", "role": "sump", "view": "", "x0": 3030, "x1": 3390, "y0": 605, "y1": 865},
+		{"id": "bsm_b2b", "kind": "basement", "form": "slab", "material": "concrete", "role": "", "view": "", "x0": 3030, "x1": 3390, "y0": 85, "y1": 345},
+		{"id": "sew_x1", "kind": "sewer", "form": "main", "material": "concrete", "role": "", "view": "cross_section", "x0": 1190, "x1": 1390, "y0": 645, "y1": 845},
+		{"id": "valve", "kind": "utility", "form": "gallery", "material": "concrete", "role": "valve_chamber", "view": "", "x0": 1465, "x1": 1595, "y0": 0, "y1": 400},
+		{"id": "metro_l2", "kind": "metro", "form": "line", "material": "tunnel_lining", "role": "", "view": "", "x0": 0, "x1": 3510, "y0": 900, "y1": 1200},
+		{"id": "metro_l2_stn", "kind": "metro", "form": "station", "material": "tunnel_lining", "role": "", "view": "", "x0": 0, "x1": 1400, "y0": 900, "y1": 1200}
+	]
+}

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "CROSSED"
+title = "CROSSED LINES"
+needs = "RADIO MAST + FALSE ORDERS in the DMZ"
+text = "It reaches every unit in the DMZ[, {b} further]."
+by = Array[String](["ORDERS"])
+with = Array[String]([])
+family = "TALK"
+state = "DMZ"
+effect = "WIDER"
+n = PackedInt32Array(0, 4, 7, 7)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

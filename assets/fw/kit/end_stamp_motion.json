@@ -1,0 +1,271 @@
+{
+ "note": "NF5 end stamp. Times in seconds from the moment the fight ends. Easings: linear, in_quad, in_cubic, out_cubic, in_out_quad, in_out_cubic, out_back (standard Penner forms, t clamped 0..1). All coordinates are stamp-local units (1 unit = 1 wheel capture px, y down, origin = stamp centre = wheel centre (960,468)) unless noted.",
+ "fps": 60,
+ "total_s": 1.0,
+ "hold_after": "the painted word (layer 'word') stays until the result screen closes",
+ "wheel": {
+  "centre_xy": [
+   960,
+   468
+  ],
+  "R1": 372
+ },
+ "stamp": {
+  "angle_deg": -7.0,
+  "angle_note": "whole stamp (sheet, overspray, paint) rotated about the wheel centre; negative = counter-clockwise on screen",
+  "word_width_R": 2.5,
+  "word_width_px": 930.0,
+  "same_font_size_for_both_words": true,
+  "canvas_units": [
+   1048,
+   352
+  ],
+  "pivot": "canvas centre",
+  "word_size_px": {
+   "VICTORY": [
+    930.0,
+    233.3
+   ],
+   "DEFEAT": [
+    778.8,
+    233.3
+   ]
+  }
+ },
+ "words": {
+  "VICTORY": {
+   "side": "ours",
+   "paint_colours_bottom_to_top": [
+    "#ff7a1a",
+    "#ffb21f",
+    "#ffd21f"
+   ],
+   "colour_src": "WV.you #ffb21f + ATTACK hues #ff7a1a / #ffd21f (port_params.json wheel colours)",
+   "sheet_colour": "#cfc2a2",
+   "sheet_edge": "#8d7f61"
+  },
+  "DEFEAT": {
+   "side": "corp",
+   "paint_colours_bottom_to_top": [
+    "#3a6bff",
+    "#2fd6ff",
+    "#bff3ff"
+   ],
+   "colour_src": "WV.corp #2fd6ff + DEFEND hues #3a6bff / plate text #bff3ff (alt: WV.bad #ff2a4a)",
+   "sheet_colour": "#cfc2a2",
+   "sheet_edge": "#8d7f61"
+  }
+ },
+ "layer_order_bottom_to_top": [
+  "paint_1",
+  "paint_2",
+  "paint_3",
+  "(word = the three coats pre-merged, use instead of 1-3 when only the end state is needed)",
+  "sheet_shadow",
+  "sheet",
+  "overspray"
+ ],
+ "phases": [
+  {
+   "name": "stencil_drop",
+   "t0": 0.0,
+   "t1": 0.16,
+   "easing": "in_quad",
+   "layers": [
+    "sheet",
+    "overspray(not yet visible)"
+   ],
+   "scale": [
+    1.18,
+    1.0
+   ],
+   "offset_y": [
+    -70,
+    0
+   ],
+   "extra_rot_deg": [
+    4.0,
+    0.0
+   ],
+   "alpha": [
+    0.0,
+    1.0
+   ],
+   "alpha_t1": 0.06,
+   "shadow": {
+    "offset": [
+     3,
+     6
+    ],
+    "blur_sigma": 5,
+    "alpha": 0.55,
+    "note": "blurred offset copy of the sheet alpha, ink #0b0a10, like f9_sh"
+   }
+  },
+  {
+   "name": "stencil_squash",
+   "t0": 0.16,
+   "t1": 0.24,
+   "easing": "out_cubic",
+   "layers": [
+    "sheet"
+   ],
+   "scale_xy": [
+    [
+     1.035,
+     0.955
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "note": "contact squash about the stamp centre, settles to 1"
+  },
+  {
+   "name": "paint_layer_1",
+   "t0": 0.2,
+   "t1": 0.38,
+   "easing": "in_out_quad",
+   "layer": "paint_1",
+   "reveal": {
+    "type": "sweep",
+    "dir_deg": 8,
+    "softness": 0.28
+   },
+   "alpha": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "paint_layer_2",
+   "t0": 0.28,
+   "t1": 0.46,
+   "easing": "in_out_quad",
+   "layer": "paint_2",
+   "reveal": {
+    "type": "sweep",
+    "dir_deg": 188,
+    "softness": 0.28
+   },
+   "alpha": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "paint_layer_3",
+   "t0": 0.36,
+   "t1": 0.54,
+   "easing": "in_out_quad",
+   "layer": "paint_3",
+   "reveal": {
+    "type": "sweep",
+    "dir_deg": 8,
+    "softness": 0.28
+   },
+   "alpha": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "overspray",
+   "t0": 0.2,
+   "t1": 0.5,
+   "easing": "out_cubic",
+   "layer": "overspray",
+   "alpha": [
+    0,
+    1
+   ],
+   "note": "child of the sheet: it moves, folds and fades with the sheet, never drawn on the wheel"
+  },
+  {
+   "name": "hold",
+   "t0": 0.54,
+   "t1": 0.62
+  },
+  {
+   "name": "peel",
+   "t0": 0.62,
+   "t1": 0.96,
+   "layers": [
+    "sheet",
+    "overspray",
+    "sheet_shadow"
+   ],
+   "corner": "top_right",
+   "fold_normal_deg": -38.0,
+   "fold_normal_note": "unit vector n = (cos a, sin a) in stamp-local space, points to the side that lifts. extent d_max / d_min = max / min of dot(p, n) over the 4 sheet corners (sheet_quad in this file per word).",
+   "fold_position": {
+    "easing": "in_out_quad",
+    "from": "d_max",
+    "to": "d_min - 0.05*(d_max-d_min)",
+    "note": "fold_d(t) = d_max - e*(d_max-d_min)*1.05; points with dot(p,n) > fold_d are the flap, the rest stays flat"
+   },
+   "curl_theta_deg": {
+    "easing": "in_quad",
+    "from": 0,
+    "to": 172,
+    "note": "flap affine q = (I - (1-cos th) n n^T) p + (1-cos th) fold_d n ; th > 90 means the flap lies over the flat part (back face: darken x0.78, no overspray, alpha 0.9)"
+   },
+   "flap_lift": {
+    "scale_peak": 1.05,
+    "note": "flap scale about the fold line point nearest the stamp centre: 1 + 0.05 sin(th)"
+   },
+   "drift_and_fade": {
+    "t0": 0.88,
+    "t1": 0.96,
+    "easing": "in_quad",
+    "offset_along_n": 80,
+    "alpha": [
+     1,
+     0
+    ],
+    "note": "the whole peeled sheet slides along n and fades out at the end"
+   },
+   "result": "the painted word (layer 'word') with the stencil bridges of the face stays on the wheel"
+  }
+ ],
+ "sheet_quads": {
+  "VICTORY": [
+   [
+    -512.0,
+    -158.64621676891613
+   ],
+   [
+    513.0,
+    -163.64621676891613
+   ],
+   [
+    507.0,
+    156.64621676891613
+   ],
+   [
+    -506.0,
+    163.64621676891613
+   ]
+  ],
+  "DEFEAT": [
+   [
+    -436.40184049079755,
+    -158.64621676891613
+   ],
+   [
+    437.40184049079755,
+    -163.64621676891613
+   ],
+   [
+    431.40184049079755,
+    156.64621676891613
+   ],
+   [
+    -430.40184049079755,
+    163.64621676891613
+   ]
+  ]
+ },
+ "godot": "Compose in a Control / Node2D at the wheel centre: rotate the parent by stamp.angle_deg, draw layers in layer_order with the per-phase values; draw_set_transform_matrix for the flap affine; the half-plane (dot(p,n) > fold_d) is a polygon clip of the sheet quad (use draw_colored_polygon with the layer texture and UVs, or two draws with a clip rect rotated into n). Sweeps are a Light2D-free shader: alpha *= smoothstep(0, softness, r*(1+softness) - s) with s = projection onto dir_deg normalised 0..1."
+}

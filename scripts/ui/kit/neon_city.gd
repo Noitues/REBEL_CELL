@@ -343,7 +343,6 @@ var _infl: float = 0.0
 ## the one given to `bind_campaign`.
 const INFLUENCE_POLL := 0.5
 var follow_campaign: bool = false
-var _campaign: CampaignState = null
 var _corp: CorporationData = null
 var _poll_t: float = 0.0
 
@@ -519,12 +518,25 @@ func _notification(what: int) -> void:
 		# lands meanwhile shows at once when it comes back (the run's end after a fight that
 		# was a session's first page faded in over the silhouette for 20 frames).
 		_sky_shown = false
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and _asleep and is_node_ready():
+		_wake()
+
+
+## Nobody has seen this city yet: it reads no campaign and builds nothing. The whole plan of a city would be worked out for a page that never shows it
+## (most of a second in the frame a scene comes); from the first time it is in the picture on it goes on as ever, hidden or not.
+var _asleep := true
+
+
+func _wake() -> void:
+	_asleep = false
+	sync_influence()
 
 
 func _ready() -> void:
 	Settings.changed.connect(_apply_effects)
 	_apply_effects()
-	sync_influence()
+	if _painter or is_visible_in_tree():
+		_wake()
 
 
 func _apply_effects() -> void:
@@ -558,13 +570,6 @@ func refresh() -> void:
 		_view.queue_redraw()
 
 
-## Follows a campaign's Grid for the territory influence (read only; null = none).
-func bind_campaign(c: CampaignState, corp: CorporationData) -> void:
-	_campaign = c
-	_corp = corp
-	set_influence(CityInfluence.of(c, corp))
-
-
 ## Sets the territory influence; re-frames (and re-bakes) only when it changed.
 func set_influence(inf: Dictionary) -> void:
 	if CityInfluence.signature(inf) == CityInfluence.signature(influence):
@@ -581,7 +586,7 @@ func is_baked() -> bool:
 ## Re-reads the followed campaign's influence (re-bakes only if it changed).
 func sync_influence() -> void:
 	follow_city_seed()
-	if follow_campaign or _campaign != null:
+	if follow_campaign:
 		set_influence(_followed_influence())
 
 
@@ -616,17 +621,9 @@ func release_influence() -> void:
 	sync_influence()
 
 
-## The campaign whose influence this city shows (null when none).
-func _followed_campaign() -> CampaignState:
-	if follow_campaign:
-		return RunManager.campaign
-	return _campaign
-
-
-## The spread memory's key: world (net/physical), district and campaign.
+## The spread memory's key: world (net/physical) and district.
 func _family() -> String:
-	var c := _followed_campaign()
-	return "%s|%s|%s" % [net_mode, district, str(c.campaign_seed) + String(c.corporation_id) if c != null else "-"]
+	return "%s|%s" % [net_mode, district]
 
 
 ## True while a territory change is spreading (ANIM-5).
@@ -943,7 +940,7 @@ func _draw_mark_stamp(ci: CanvasItem, m: Dictionary, grow: float, alpha: float, 
 	var at: Vector2 = m["at"]
 	var c := grid_to_local(at.x + 0.5, at.y + 0.5)
 	var col: Color = m["color"]
-	var word := CityMapOverlay.tr_word(String(m["word"]))
+	var word := String(m["word"])
 	var spot := at_spot if at_spot.has_area() else stamp_rect(m)
 	var anchor := spot.get_center()
 	var edge := c + (anchor - c).normalized() * Vector2(TILE_A, TILE_B).length() * MARK_RADIUS * 0.5 if anchor != c else c
@@ -964,7 +961,7 @@ func stamp_rect(m: Dictionary, placed: Array[Rect2] = []) -> Rect2:
 	var k := 1.0 / maxf(0.001, scale.x)
 	var fs := maxi(1, roundi(MARK_FONT * Settings.text_scale * k))
 	var font := Palette.display()
-	var word := CityMapOverlay.tr_word(String(m["word"]))
+	var word := String(m["word"])
 	var size := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs) + Vector2(MARK_PAD, MARK_PAD) * 2.0 * k
 	var at: Vector2 = m["at"]
 	var c := grid_to_local(at.x + 0.5, at.y + 0.5)
@@ -1056,10 +1053,6 @@ func _draw_front() -> void:
 func _followed_influence() -> Dictionary:
 	if influence_pin != null:
 		return influence_pin
-	if follow_campaign:
-		return CityInfluence.of(RunManager.campaign, RunManager.corporation)
-	if _campaign != null:
-		return CityInfluence.of(_campaign, _corp)
 	return influence
 
 
@@ -1107,6 +1100,8 @@ static func ground_rect(iso: CityIsoCamera, px: Rect2) -> Rect2:
 
 
 func _process(delta: float) -> void:
+	if _asleep:
+		return
 	_step_silhouette()
 	if view3d != null and (far_lod_source.is_valid() or view3d.far_keep.has_area()):
 		sync_far_lod()
@@ -1116,7 +1111,7 @@ func _process(delta: float) -> void:
 	# Prebakes held for this city's own view go ahead once it is hidden (the page moved on).
 	if not _deferred_prebakes.is_empty() and not is_visible_in_tree():
 		_flush_prebakes()
-	if follow_campaign or _campaign != null:
+	if follow_campaign:
 		_poll_t += delta
 		if _poll_t >= INFLUENCE_POLL:
 			_poll_t = 0.0
@@ -1467,7 +1462,10 @@ func _sync_city3d() -> void:
 		view3d = null
 		city_motion = null
 	if _view != null:
-		_view.material = null if city3d else _live_material
+		var finish: ShaderMaterial = view3d.finish_material() if city3d and view3d != null else null
+		_view.material = finish if finish != null else (null if city3d else _live_material)
+		if view3d != null:
+			view3d.set_finish_2d(finish != null)
 	# ART-7 7w: the 2D bake's stand-in silhouette (ANIM-R3 B4) never draws over the 3D city
 	# (a page that turns the 3D city on after a 2D frame left it showing: flat roof slabs).
 	if _sil != null and city3d:
@@ -2391,7 +2389,7 @@ func prebake(region: Rect2, inf: Variant = null, outlive: bool = false, creep: f
 	# A city showing the 3D city bakes nothing, unless `under_3d` (ART-7 7w): the 2D look its
 	# next pages draw (the netrun route is 3D, its event / shop / loot pages 2D: baked ahead
 	# behind the route).
-	if not is_baked() or not is_inside_tree() or (city3d and not (under_3d and use_bake and CityBakeCache.can_bake())):
+	if _asleep or not is_baked() or not is_inside_tree() or (city3d and not (under_3d and use_bake and CityBakeCache.can_bake())):
 		return ""
 	var held: Dictionary = (_followed_influence() if inf == null else inf as Dictionary).duplicate(true)
 	if is_visible_in_tree() and not view_covered():
@@ -2484,6 +2482,8 @@ func _note_frame_size() -> void:
 ## drawn at lately (one region enclosing them all): a fight's arena, the Mainframe, event and
 ## loot pages open on their city. Returns prebake's key. `under_3d`: as prebake's.
 func prebake_frames(sizes: Array[Vector2], outlive: bool = false, under_3d: bool = false) -> String:
+	if _asleep:
+		return ""
 	var all: Array[Vector2] = sizes.duplicate()
 	for v in frame_sizes:
 		if not all.has(v):

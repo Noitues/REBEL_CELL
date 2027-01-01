@@ -1,75 +1,12 @@
-[gd_resource type="Resource" script_class="CampaignConfigData" load_steps=49 format=3]
+[gd_resource type="Resource" script_class="CampaignConfigData" load_steps=15 format=3]
 
-[ext_resource type="Resource" path="res://content/slices/shim_10.tres" id="sl_shim_10"]
-[ext_resource type="Resource" path="res://content/slices/overflow_16.tres" id="sl_overflow_16"]
-[ext_resource type="Resource" path="res://content/slices/hotfix_6.tres" id="sl_hotfix_6"]
-[ext_resource type="Resource" path="res://content/slices/sandbox_8.tres" id="sl_sandbox_8"]
-[ext_resource type="Resource" path="res://content/slices/detour_2.tres" id="sl_detour_2"]
 [ext_resource type="Script" path="res://scripts/data/campaign_config_data.gd" id="1_cfg"]
 [ext_resource type="Script" path="res://scripts/data/heat_threshold_data.gd" id="2_ht"]
-[ext_resource type="Script" path="res://scripts/data/rule_modifier_data.gd" id="3_rm"]
-[ext_resource type="Script" path="res://scripts/data/ice_level_data.gd" id="4_ice"]
-[ext_resource type="Script" path="res://scripts/data/slice_data.gd" id="5_slice"]
-[ext_resource type="Resource" path="res://content/slices/shim_6.tres" id="sl_shim_6"]
-[ext_resource type="Resource" path="res://content/slices/shim_8.tres" id="sl_shim_8"]
-[ext_resource type="Resource" path="res://content/slices/overflow_12.tres" id="sl_overflow_12"]
-[ext_resource type="Resource" path="res://content/slices/defrag_5.tres" id="sl_defrag_5"]
-[ext_resource type="Resource" path="res://content/slices/defrag_8.tres" id="sl_defrag_8"]
-[ext_resource type="Resource" path="res://content/slices/sandbox_5.tres" id="sl_sandbox_5"]
-[ext_resource type="Resource" path="res://content/slices/detour_1.tres" id="sl_detour_1"]
-[ext_resource type="Resource" path="res://content/raids/raid_heat_25.tres" id="raid_25"]
-[ext_resource type="Resource" path="res://content/raids/raid_heat_50.tres" id="raid_50"]
-[ext_resource type="Resource" path="res://content/raids/raid_heat_75.tres" id="raid_75"]
-[ext_resource type="Resource" path="res://content/raids/raid_purge.tres" id="raid_purge"]
-[ext_resource type="Resource" path="res://content/assets/turret.tres" id="station_turret"]
-[ext_resource type="Script" path="res://scripts/data/netrun_boost_data.gd" id="6_boost"]
-[ext_resource type="Resource" path="res://content/config/netrun_boosts.tres" id="boost_cache"]
-[ext_resource type="Resource" path="res://content/config/boost_overclocked_deck.tres" id="boost_deck"]
-[ext_resource type="Resource" path="res://content/config/boost_field_kit.tres" id="boost_kit"]
-
-; ---- Heat threshold modifiers (GDD 4.3) ----
-; RC.RuleModifierType: 0 HEAT_GAIN_PCT, 1 HEAT_SINK_PCT, 2 HEAT_OBJECTIVE_SITES,
-; 3 ELITE_FREQUENCY_PCT, 4 CYCLE_PRICE_PCT, 5 SHOP_STOCK, 6 RAID_STRENGTH_PCT,
-; 7 RAID_EXTRA_WAVE, 8 ENEMY_RESISTANCE, 9 DEATH_HEAT, 10 EXPLOIT_HEAT,
-; 11 BOSS_PHASE_EARLY, 12 BOSS_EXTRA_POINTER, 13 STARTING_BUG_CARD,
-; 14 NO_FIRST_TURN_FREE_NUDGE, 15 REPAIR_COST_PCT, 16 TAKEN_RAID_STRENGTH_PCT,
-; 17 PURGE_THRESHOLD
-
-[sub_resource type="Resource" id="rm_minor_shop_stock"]
-script = ExtResource("3_rm")
-type = 5
-value = -1.0
-
-[sub_resource type="Resource" id="rm_minor_extra_elite"]
-script = ExtResource("3_rm")
-type = 3
-value = 25.0
-
-[sub_resource type="Resource" id="rm_major_elites"]
-script = ExtResource("3_rm")
-type = 3
-value = 25.0
-
-[sub_resource type="Resource" id="rm_major_resistance"]
-script = ExtResource("3_rm")
-type = 8
-value = 1.0
-
-[sub_resource type="Resource" id="rm_major_raid_strength"]
-script = ExtResource("3_rm")
-type = 6
-value = 25.0
-
-; ---- Heat thresholds: MINOR every 10, MAJOR at 25/50/75, PURGE at 100 ----
-; RC.ThresholdKind: 0 MINOR, 1 MAJOR, 2 PURGE. event_raid is filled in M3.
-
 [sub_resource type="Resource" id="ht_10"]
 script = ExtResource("2_ht")
 id = &"heat_10"
 heat = 10
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_shop_stock")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "The next netrun's Mainframe carries one item fewer."
 
 [sub_resource type="Resource" id="ht_20"]
@@ -77,8 +14,6 @@ script = ExtResource("2_ht")
 id = &"heat_20"
 heat = 20
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_extra_elite")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "An extra elite patrols the next netrun."
 
 [sub_resource type="Resource" id="ht_25"]
@@ -86,9 +21,6 @@ script = ExtResource("2_ht")
 id = &"heat_25"
 heat = 25
 kind = 1
-event_raid = ExtResource("raid_25")
-event_complications = Array[ExtResource("3_rm")]([])
-ongoing_modifiers = Array[ExtResource("3_rm")]([SubResource("rm_major_elites")])
 event_text = "A raid is queued. While Heat stays at 25 or more, elites are more frequent."
 
 [sub_resource type="Resource" id="ht_30"]
@@ -96,8 +28,6 @@ script = ExtResource("2_ht")
 id = &"heat_30"
 heat = 30
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_shop_stock")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "The next netrun's Mainframe carries one item fewer."
 
 [sub_resource type="Resource" id="ht_40"]
@@ -105,8 +35,6 @@ script = ExtResource("2_ht")
 id = &"heat_40"
 heat = 40
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_extra_elite")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "An extra elite patrols the next netrun."
 
 [sub_resource type="Resource" id="ht_50"]
@@ -114,18 +42,13 @@ script = ExtResource("2_ht")
 id = &"heat_50"
 heat = 50
 kind = 1
-event_raid = ExtResource("raid_50")
-event_complications = Array[ExtResource("3_rm")]([])
-ongoing_modifiers = Array[ExtResource("3_rm")]([SubResource("rm_major_resistance")])
-event_text = "A raid is queued. While Heat stays at 50 or more, every enemy gains +1 resistance."
+event_text = "A raid is queued. While Heat stays at 50 or more, the Adjuster runs 2 Routers in 3."
 
 [sub_resource type="Resource" id="ht_60"]
 script = ExtResource("2_ht")
 id = &"heat_60"
 heat = 60
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_shop_stock")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "The next netrun's Mainframe carries one item fewer."
 
 [sub_resource type="Resource" id="ht_70"]
@@ -133,8 +56,6 @@ script = ExtResource("2_ht")
 id = &"heat_70"
 heat = 70
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_extra_elite")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "An extra elite patrols the next netrun."
 
 [sub_resource type="Resource" id="ht_75"]
@@ -142,18 +63,13 @@ script = ExtResource("2_ht")
 id = &"heat_75"
 heat = 75
 kind = 1
-event_raid = ExtResource("raid_75")
-event_complications = Array[ExtResource("3_rm")]([])
-ongoing_modifiers = Array[ExtResource("3_rm")]([SubResource("rm_major_raid_strength")])
-event_text = "A raid is queued. While Heat stays at 75 or more, raids are 25% stronger."
+event_text = "A raid is queued. While Heat stays at 75 or more, the Adjuster runs every Router."
 
 [sub_resource type="Resource" id="ht_80"]
 script = ExtResource("2_ht")
 id = &"heat_80"
 heat = 80
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_shop_stock")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "The next netrun's Mainframe carries one item fewer."
 
 [sub_resource type="Resource" id="ht_90"]
@@ -161,8 +77,6 @@ script = ExtResource("2_ht")
 id = &"heat_90"
 heat = 90
 kind = 0
-event_complications = Array[ExtResource("3_rm")]([SubResource("rm_minor_extra_elite")])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "An extra elite patrols the next netrun."
 
 [sub_resource type="Resource" id="ht_100"]
@@ -170,332 +84,19 @@ script = ExtResource("2_ht")
 id = &"heat_100"
 heat = 100
 kind = 2
-event_raid = ExtResource("raid_purge")
-event_complications = Array[ExtResource("3_rm")]([])
-ongoing_modifiers = Array[ExtResource("3_rm")]([])
 event_text = "PURGE: the corporation sends the largest raid of the campaign."
 
 ; ---- ICE ladder (GDD 11.9): 20 cumulative levels, one change per level ----
-
-[sub_resource type="Resource" id="rm_ice_1"]
-script = ExtResource("3_rm")
-type = 0
-value = 10.0
-
-[sub_resource type="Resource" id="rm_ice_2"]
-script = ExtResource("3_rm")
-type = 2
-value = -1.0
-
-[sub_resource type="Resource" id="rm_ice_3"]
-script = ExtResource("3_rm")
-type = 3
-value = 25.0
-
-[sub_resource type="Resource" id="rm_ice_4"]
-script = ExtResource("3_rm")
-type = 4
-value = 10.0
-
-[sub_resource type="Resource" id="rm_ice_5"]
-script = ExtResource("3_rm")
-type = 6
-value = 15.0
-
-[sub_resource type="Resource" id="rm_ice_6"]
-script = ExtResource("3_rm")
-type = 1
-value = -15.0
-
-[sub_resource type="Resource" id="rm_ice_7"]
-script = ExtResource("3_rm")
-type = 8
-value = 1.0
-
-[sub_resource type="Resource" id="rm_ice_8"]
-script = ExtResource("3_rm")
-type = 9
-value = 5.0
-
-[sub_resource type="Resource" id="rm_ice_9"]
-script = ExtResource("3_rm")
-type = 18
-value = 25.0
-
-[sub_resource type="Resource" id="rm_ice_11"]
-script = ExtResource("3_rm")
-type = 13
-value = 1.0
-
-[sub_resource type="Resource" id="rm_ice_12"]
-script = ExtResource("3_rm")
-type = 14
-value = 1.0
-
-[sub_resource type="Resource" id="rm_ice_13"]
-script = ExtResource("3_rm")
-type = 15
-value = 25.0
-
-[sub_resource type="Resource" id="rm_ice_14"]
-script = ExtResource("3_rm")
-type = 16
-value = 25.0
-
-[sub_resource type="Resource" id="rm_ice_16"]
-script = ExtResource("3_rm")
-type = 10
-value = 5.0
-
-[sub_resource type="Resource" id="rm_ice_17"]
-script = ExtResource("3_rm")
-type = 17
-value = 90.0
-
-[sub_resource type="Resource" id="rm_ice_18"]
-script = ExtResource("3_rm")
-type = 12
-value = 1.0
-
-[sub_resource type="Resource" id="rm_ice_19"]
-script = ExtResource("3_rm")
-type = 7
-value = 1.0
-
-[sub_resource type="Resource" id="ice_1"]
-script = ExtResource("4_ice")
-level = 1
-description = "Heat gain +10%."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_1")])
-
-[sub_resource type="Resource" id="ice_2"]
-script = ExtResource("4_ice")
-level = 2
-description = "One fewer Heat objective Site."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_2")])
-
-[sub_resource type="Resource" id="ice_3"]
-script = ExtResource("4_ice")
-level = 3
-description = "More elites."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_3")])
-
-[sub_resource type="Resource" id="ice_4"]
-script = ExtResource("4_ice")
-level = 4
-description = "Cycle prices +10%."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_4")])
-
-[sub_resource type="Resource" id="ice_5"]
-script = ExtResource("4_ice")
-level = 5
-description = "Raid strength +15%."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_5")])
-
-[sub_resource type="Resource" id="ice_6"]
-script = ExtResource("4_ice")
-level = 6
-description = "Heat sinks -15%."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_6")])
-
-[sub_resource type="Resource" id="ice_7"]
-script = ExtResource("4_ice")
-level = 7
-description = "Enemies +1 resistance."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_7")])
-
-[sub_resource type="Resource" id="ice_8"]
-script = ExtResource("4_ice")
-level = 8
-description = "Operative deaths +5 Heat."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_8")])
-
-[sub_resource type="Resource" id="ice_9"]
-script = ExtResource("4_ice")
-level = 9
-description = "Bosses +25% HP and damage."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_9")])
-
-[sub_resource type="Resource" id="ice_10"]
-script = ExtResource("4_ice")
-level = 10
-description = "Reserved (GDD 11.9 lists four changes for ICE 6-10)."
-modifiers = Array[ExtResource("3_rm")]([])
-
-[sub_resource type="Resource" id="ice_11"]
-script = ExtResource("4_ice")
-level = 11
-description = "Starting Bug card."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_11")])
-
-[sub_resource type="Resource" id="ice_12"]
-script = ExtResource("4_ice")
-level = 12
-description = "No free nudge on turn 1."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_12")])
-
-[sub_resource type="Resource" id="ice_13"]
-script = ExtResource("4_ice")
-level = 13
-description = "Repairs cost more."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_13")])
-
-[sub_resource type="Resource" id="ice_14"]
-script = ExtResource("4_ice")
-level = 14
-description = "TAKEN Sites spawn stronger raids."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_14")])
-
-[sub_resource type="Resource" id="ice_15"]
-script = ExtResource("4_ice")
-level = 15
-description = "Reserved (GDD 11.9 lists four changes for ICE 11-15)."
-modifiers = Array[ExtResource("3_rm")]([])
-
-[sub_resource type="Resource" id="ice_16"]
-script = ExtResource("4_ice")
-level = 16
-description = "Exploits +5 Heat."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_16")])
-
-[sub_resource type="Resource" id="ice_17"]
-script = ExtResource("4_ice")
-level = 17
-description = "Purge at 90 Heat."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_17")])
-
-[sub_resource type="Resource" id="ice_18"]
-script = ExtResource("4_ice")
-level = 18
-description = "Final boss +1 pointer."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_18")])
-
-[sub_resource type="Resource" id="ice_19"]
-script = ExtResource("4_ice")
-level = 19
-description = "Raids gain a second wave."
-modifiers = Array[ExtResource("3_rm")]([SubResource("rm_ice_19")])
-
-[sub_resource type="Resource" id="ice_20"]
-script = ExtResource("4_ice")
-level = 20
-description = "Reserved (GDD 11.9 lists four changes for ICE 16-20)."
-modifiers = Array[ExtResource("3_rm")]([])
-
-; ---- Global tuning (GDD 11) ----
 
 [resource]
 script = ExtResource("1_cfg")
 heat_max = 100
 heat_thresholds = Array[ExtResource("2_ht")]([SubResource("ht_10"), SubResource("ht_20"), SubResource("ht_25"), SubResource("ht_30"), SubResource("ht_40"), SubResource("ht_50"), SubResource("ht_60"), SubResource("ht_70"), SubResource("ht_75"), SubResource("ht_80"), SubResource("ht_90"), SubResource("ht_100")])
-death_heat_base = 10
-clean_defense_heat = 5
-exploit_heat = 5
-rack_heat_by_tier = PackedInt32Array(2, 3, 5, 8)
-cycles_per_schematic = 10
-rack_schematics_by_tier = PackedInt32Array(10, 17, 29, 50)
-raid_schematics_by_tier = PackedInt32Array(8, 12, 18, 25)
-node_repair_ratio = 0.5
-enemy_damage_by_tier = PackedFloat64Array(1, 1.3, 1.69, 2.2)
-enemy_hp_scale_by_tier = PackedFloat64Array(1, 1.6, 2.56, 4.096)
-reference_dpt_by_tier = PackedInt32Array(9, 11, 14, 18)
-target_turns_per_phase = 3.5
-hp_band_normal = PackedInt32Array(28, 36, 34, 44, 44, 56, 56, 70)
-hp_band_elite = PackedInt32Array(56, 72, 68, 88, 88, 112, 112, 144)
-hp_band_mini_boss_2 = PackedInt32Array(56, 72, 68, 88, 88, 112, 0, 0)
-hp_band_mini_boss_3 = PackedInt32Array(85, 105, 104, 128, 132, 162, 0, 0)
-boss_hp_band_open_ceiling = 99.0
-
-
-reward_scale_per_tier = 1.7
-cycles_combat_range = Vector2i(10, 20)
-cycles_elite_range = Vector2i(30, 40)
-cycles_router_range = Vector2i(15, 25)
-card_price_range = Vector2i(50, 75)
-firmware_price_range = Vector2i(75, 150)
-daemon_price_range = Vector2i(150, 250)
-card_removal_price = 50
-card_removal_increment = 25
-slice_overwrite_price = 100
-null_slice_overwrite_price = 150
-shop_slices = Array[ExtResource("5_slice")]([ExtResource("sl_shim_6"), ExtResource("sl_shim_8"), ExtResource("sl_overflow_12"), ExtResource("sl_defrag_5"), ExtResource("sl_defrag_8"), ExtResource("sl_sandbox_5"), ExtResource("sl_detour_1"), ExtResource("sl_shim_10"), ExtResource("sl_overflow_16"), ExtResource("sl_hotfix_6"), ExtResource("sl_sandbox_8"), ExtResource("sl_detour_2")])
-shop_slice_choices = 3
-rookie_cost = 15
-node_base_cost = 20
-node_upgrade_costs = PackedInt32Array(30, 60)
-node_upgrade_integrity_pct = 50.0
-node_upgrade_asset_slots = 1
-netrun_boost_cost_range = Vector2i(10, 20)
-netrun_boosts = Array[ExtResource("6_boost")]([ExtResource("boost_cache"), ExtResource("boost_deck"), ExtResource("boost_kit")])
-heat_purchase_amount = 7
-heat_purchase_cost = 25
-heat_purchase_increment = 5
-home_repair_cost_per_point = 1.0
-class_unlock_cost = 80
-hand_size = 5
-draw_per_turn = 5
-respin_ram_cost = 4
-weak_multiplier = 0.5
-overclock_multiplier = 1.5
-output_down_per_stack = 0.25
 parasite_output_down_stacks = 2
-status_stack_cap = 5
-shield_cap = 15
-sandbox_charges = 1
-sandbox_charges_perfect = 2
-listener_max_per_turn_default = 1
-corrupted_ram_cost_multiplier = 2
-corrupted_enemy_ram_divisor = 2
-extra_nudge_ram_cost = 1
-phase_count_min_by_class = PackedInt32Array(1, 1, 2, 3)
-phase_count_max_by_class = PackedInt32Array(1, 2, 3, 5)
-max_pointers = 4
-boss_extra_pointer_offsets = PackedInt32Array(15, 10, 20, 5, 25)
-operative_slice_cap = 6
-enemy_slice_cap = 30
-slice_size_min = 1
-tick_quality_good_reach = 1
-enrage_start_turn_by_class = PackedInt32Array(0, 8, 10, 10)
-enrage_every_n_turns_by_class = PackedInt32Array(0, 5, 5, 5)
-enrage_damage_pct_step_by_class = PackedInt32Array(0, 25, 25, 25)
-resistance_min_by_class = PackedInt32Array(1, 3, 3, 5)
-resistance_max_by_class = PackedInt32Array(2, 4, 4, 6)
-mirror_resistance = 3
-easy_normal_fights = 2
-event_fight_tier_cap = 4
-raid_win_event_enabled = true
-hq_event_every_runs = 3
 map_layers = 7
-map_nodes_min = 2
 map_nodes_max = 4
-rack_layers = PackedInt32Array(4, 7)
-map_mainframe_layers = Vector2i(3, 5)
-map_elite_layers = Vector2i(3, 6)
-map_elites_per_layer = 1
-map_terminal_ratio = 0.25
-elite_heat = 1
-router_firmware_chance = 0.35
-router_firmware_choices = 2
-card_reward_choices = 3
-elite_firmware_choices = 2
-rack_daemon_choices = 3
-asset_drop_chance = 0.4
-armory_capacity = 6
-station_deploy_asset = ExtResource("station_turret")
-raid_step_cap = 30
-cascade_ratio = 0.5
-starting_schematics = 20
-starting_rookies = 2
-min_exploits_for_breach = 3
-retaliation_min_heat = 50
-ice_ladder = Array[ExtResource("4_ice")]([SubResource("ice_1"), SubResource("ice_2"), SubResource("ice_3"), SubResource("ice_4"), SubResource("ice_5"), SubResource("ice_6"), SubResource("ice_7"), SubResource("ice_8"), SubResource("ice_9"), SubResource("ice_10"), SubResource("ice_11"), SubResource("ice_12"), SubResource("ice_13"), SubResource("ice_14"), SubResource("ice_15"), SubResource("ice_16"), SubResource("ice_17"), SubResource("ice_18"), SubResource("ice_19"), SubResource("ice_20")])
-rebel_cell_unlock_ice = 10
-new_corp_ice_offset = 5
 save_dir_source = "res://saves"
 save_dir_export = "user://saves"
-replay_subdir = "replays"
-write_replays = true
-max_replays = 50
 city_gen_edge_lots = 6
 city_gen_coast_clear = 4
 city_gen_aim_step_deg = 15.0
@@ -504,6 +105,11 @@ city_a2_metres_per_lot = 121.212
 city_a2_raster_margin = 16
 city_a2_river_kinds = PackedStringArray("river")
 city_a2_road_half_min = 0.5
+city_a2_road_half_m = {
+&"motorway": 20.0,
+&"ring": 20.0,
+&"truck": 20.0
+}
 city_a2_territories = {
 "centre": "rebel_cell",
 "halcyon": "halcyon",
@@ -516,21 +122,21 @@ city_a2_hq_tries = 24
 city_a2_hq_gap = 1
 city_a2_hq_search = 12
 city_a2_block_lots = Vector2i(4, 7)
-city_a2_merge_share = 0.1
-city_a2_inset = 0.12
+city_a2_merge_share = 0.5
+city_a2_inset = 0.0
 city_a2_heights = {
-&"corp": Vector2(10, 34),
-&"corp_halcyon": Vector2(10, 28),
-&"corp_meridian": Vector2(5, 14),
-&"corp_orbital": Vector2(16, 42),
-&"corp_solace": Vector2(12, 34),
-&"a2_tethys": Vector2(4, 44),
-&"industrial": Vector2(3, 8.5),
-&"informal": Vector2(1.5, 5),
-&"old_core": Vector2(3.5, 11),
-&"rail_grid": Vector2(3, 9),
-&"sprawl": Vector2(2.2, 9),
-&"suburb": Vector2(2, 6)
+&"corp": Vector2(50.0, 170.0),
+&"corp_halcyon": Vector2(50.0, 140.0),
+&"corp_meridian": Vector2(30.0, 90.0),
+&"corp_orbital": Vector2(80.0, 210.0),
+&"corp_solace": Vector2(60.0, 170.0),
+&"a2_tethys": Vector2(40.404, 444.444),
+&"industrial": Vector2(30.303, 85.859),
+&"informal": Vector2(15.152, 50.505),
+&"old_core": Vector2(35.354, 111.111),
+&"rail_grid": Vector2(30.303, 90.909),
+&"sprawl": Vector2(22.222, 90.909),
+&"suburb": Vector2(20.202, 60.606)
 }
 city_a2_height_pow = {
 &"a2_tethys": 2.6,
@@ -543,20 +149,20 @@ city_a2_height_pow = {
 city_a2_height_spike = Vector2(0.06, 1.9)
 city_a2_spike_hq_clear = 3
 city_a2_sink_share = 0.7
-city_a2_sink_bu = Vector2(3, 7)
+city_a2_sink_m = Vector2(30.303, 70.707)
 city_a2_dwindle = Vector3(0.45, 0.5, 14)
 city_a2_dwindle_h_min = 0.35
 city_a2_hq_rise = 1.2
 city_a2_hq_rise_lots = 18.0
-city_a2_setback_from = 18.0
+city_a2_setback_from = 181.818
 city_a2_setback = Vector2(0.18, 0.6)
 city_a2_taper = Vector2(0.85, 1)
 city_a2_corp_ink_share = 0.35
 city_a2_sub_kinds = Array[StringName]([&"a2_tethys", &"sprawl", &"suburb", &"informal", &"old_core", &"rail_grid", &"corp", &"corp_meridian", &"corp_halcyon", &"corp_solace", &"corp_orbital"])
-city_a2_sub_share = 0.85
-city_a2_sub_inset = 0.05
+city_a2_sub_share = 0.0
+city_a2_sub_inset = 0.0
 city_a2_sub_h_k = 0.8
-city_a2_sub_plinth_bu = 0.15
+city_a2_sub_plinth_m = 1.515
 city_a2_traffic = {
 &"arterial": 0.6,
 &"collector": 0.45,
@@ -569,9 +175,9 @@ city_a2_budget_s = 2.0
 city_a2_hill_exag = 1.5
 city_a2_outer_ring = &"road_001"
 city_a2_foot = Vector2(3, 30)
-city_a2_foot_h = 20.0
+city_a2_foot_h = 202.02
 city_a2_mountain = Vector2(24, 78)
-city_a2_mountain_h = 125.0
+city_a2_mountain_h = 1262.625
 city_a2_noise_cells = Vector3(33, 13, 40)
 city_a2_terrain_seed = 5101
 city_a2_mountain_shore = Vector2(1.2, 7.5)
@@ -579,105 +185,89 @@ city_a2_beach = Vector2(0.5, 2.5)
 city_a2_land_margin = 120
 city_a2_land_step = 3
 city_a2_mountain_edge = Vector3(0.45, 78, 124)
-city_a2_relief = Vector3(70, 17, 7)
+city_a2_relief = Vector3(707.07, 17, 7)
 city_a2_relief_from = Vector2(10, 40)
 city_a2_relief_warp = Vector3(9, 30, 0.22)
-city_a2_cliff = 14.0
+city_a2_cliff = 141.414
 city_a2_cliff_x = Vector2(-7000, -5500)
 city_a2_cliff_shore = Vector4(0.5, 3, 5, 14)
 city_a2_land_blend = 12.0
-city_a2_max_build_h = 42.0
+city_a2_max_build_h = 424.242
 city_a2_max_build_slope = 0.3
 city_a2_edge_noise = 5.0
-city_a2_sprawl_fade = Vector2(4, 22)
-city_a2_sprawl_streets = 16.0
-city_a2_prune_streets = 1
-city_a2_coast_setback = 2
+city_a2_sprawl_fade = Vector2(1, 2)
+city_a2_sprawl_streets = 4.0
+city_a2_prune_streets = 0
+city_a2_coast_setback = 0
 city_a2_coast_smooth = 2.0
 city_a2_sprawl_site_keep = 8
 city_a2_corridor = {
-&"motorway": 1,
-&"ring": 1,
-&"truck": 1
+&"motorway": 0,
+&"ring": 0,
+&"truck": 0
 }
+city_a2_corridor_m = {
+&"highway": 21.0,
+&"ramp": 40.0,
+&"rail": 7.0,
+&"wall": 12.0
+}
+city_a2_hygiene_sweeps = 64
+city_a2_connect_reach = 40
+city_a2_site_street_reach = 12
+city_a2_park_clear = true
+city_a2_site_strict = true
+city_a2_fill_depth = 0.0
+city_a2_cul_de_sac_max = 8
+city_a2_arterial_lots = Vector2i(8, 12)
+city_a2_local_period = Vector2i(4, 6)
+city_a2_frontage_merge = true
+city_a2_height_block = 8
+city_a2_height_jitter = 0.2
+city_a2_core_falloff = Vector3(0.7, 25, 70)
+city_a2_border_mix = 1.0
+city_a2_edge_step = Vector2(0.55, 4)
+city_a2_low_break = 0.015
+city_a2_low_break_corr_k = 3.0
+city_a2_low_k = 0.45
+city_a2_waterfront_lots = 0
+city_a2_waterfront_k = 0.35
+city_a2_river_reach = 0
+city_a2_river_k = 0.5
+city_a2_sprawl_block = 4
+city_a2_ramp_land = true
+city_a2_apron_lots = 0
+city_a2_apron_radius = 2
+city_a2_park_sliver = true
+city_a2_low_target = Vector2(0.03, 0.04)
+city_a2_low_frac = 0.5
+city_a2_low_block = 8
+city_a2_low_exclude = 4
 city_sol_layout = true
 city_sol_block_lots = Vector2i(2, 3)
 city_sol_gap_lots = 1
 city_sol_height_k = 0.5
 city_sol_min_floors = 3
-city_sol_plinth_r_bu = 35.0
+city_sol_plinth_r_m = 353.535
+city_sol_pad = Vector2(9, 4)
 city_sol_gate_spacing = 8
 city_sol_lanes = 3
 city_sol_path_wobble = 1.6
 city_sol_path_width_bu = 2.4
 city_sol_lane_width_bu = 4.0
-city_sol_ponds = 3
-city_sol_pond_r = Vector2(0.9, 1.4)
+city_sol_ponds = 5
+city_sol_pond_r = Vector2(1.2, 2.4)
 city_sol_outline_passes = 2
 city_sol_outline_wobble = 0.18
-map_v2_enabled = true
-map_unique_allow = PackedStringArray("orbital_uplink_dish")
-rest_heal_pct = 35
-rest_rewire_swaps = 1
-node_weight_rest = 100
-rest_guaranteed_layers = Vector2i(4, 5)
-rest_extra_layers = Vector2i(3, 6)
-rest_extra_chance_pct_by_tier = PackedInt32Array(0, 15, 35, 35)
-rest_max_per_run = 2
-workshop_offers_per_visit = 3
-workshop_buys_per_visit = 1
-workshop_slice_price = 60
-workshop_null_slice_price = 90
-node_weight_workshop = 90
-workshop_min_tier = 2
-workshop_layers = Vector2i(3, 6)
-node_weight_cache = 60
-cache_layers = Vector2i(2, 6)
-cache_cycles_range = Vector2i(30, 60)
-cache_card_choices = 3
-cache_puzzle_enabled = false
-; ---- Solace tide: the Infected Tide raid (SOLACE_RAID_SPEC section 7) ----
-solace_tide_route_max_links = 5
-solace_tide_candidates = 3
-solace_tide_hand_base = 4
-solace_tide_hand_heat = PackedInt32Array(25, 50, 75)
-solace_tide_beam_heat = PackedInt32Array(75, 100)
-solace_tide_max_placed = 2
-solace_tide_ghost_start = 2
-solace_tide_ghost_heat = 5
-solace_tide_card_response_heat = 2
-solace_tide_early_raids = 4
-solace_tide_early_route_pct = 100
-solace_tide_known_route_pct = 0
-solace_tide_home_hit_damage_by_band = PackedInt32Array(5, 10, 13, 29, 43)
-solace_tide_spread_min = 2
-solace_tide_doses_per_decay = 2
-solace_tide_dose_every = 4
-solace_tide_sacrifice_gap = 2
-solace_tide_clean_price = 10
-solace_tide_raid_every = 3
-solace_tide_home_hit_infects = true
-solace_tide_breach_retries = 1
-solace_tide_divert = true
-solace_tide_city_lost_at_raid_end = true
-solace_tide_known_target = true
-solace_tide_retake_taken = true
-solace_tide_retake_heat = 0
-solace_tide_retake_schematics = 0
-solace_tide_retake_node = &"firewall_relay"
-solace_tide_sentry_shields = true
-solace_tide_sentry_shield_beams = 1
-solace_tide_unguarded_fall = true
-solace_tide_infected_front_step_pct = 100
-solace_tide_boss_hp_pct_per_infected = 25
-solace_tide_start_deck = PackedStringArray("s0:D:GUARD", "s1:D:GUARD", "s2:N:GUARD", "s3:N:GUARD", "s4:E:GUARD", "s5:D:SHIFT", "s6:E:SHIFT", "s7:N:JAM")
-solace_tide_site_value_by_tier = PackedInt32Array(6, 8, 10)
-solace_tide_exploit_site_value = 6
-solace_tide_asset_card_types = PackedStringArray("D", "N", "E")
-solace_tide_asset_card_verbs = PackedStringArray("GUARD", "JAM", "SHIFT")
-solace_tide_class_cards = PackedStringArray("breaker:D:GUARD", "wrecker:D:GUARD", "overclocker:D:SHIFT", "ghost:E:GUARD", "phantom:E:SHIFT", "rigger:N:GUARD", "botnet:N:JAM", "hivemind:N:SHIFT")
-solace_tide_story_band = 2
-solace_tide_retaliation_band = 0
-solace_tide_auto_home_weight = 4
-solace_tide_auto_taken_weight = 3
-solace_tide_auto_down_weight = 1
+bloom_start_gap_milli_by_tier = PackedInt32Array(5000, 4750, 4500, 3750)
+bloom_hq_start_gap_milli = 3000
+bloom_pace_node_milli_by_tier = PackedInt32Array(400, 400, 400, 400)
+bloom_hq_pace_node_milli = 400
+bloom_pace_turn_milli = 210
+bloom_pace_heat_pct_by_band = PackedInt32Array(100, 105, 110, 120, 130)
+; ---- Game v2 (C1): raid cadence, Bugs, jack-out, run HP, Adjuster share (GDD v2 4.2, 4.4, 7) ----
+city_a2_plan_parks = false
+city_a2_ring_builds_steep = true
+city_a2_river_bed = true
+city_a2_coverage_first = true
+city_sol_park_blocks = false

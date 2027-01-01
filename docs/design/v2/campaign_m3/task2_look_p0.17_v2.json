@@ -1,0 +1,39 @@
+{
+ "look": {
+  "n": {
+   "N": 20,
+   "N-": 20,
+   "E": 16,
+   "K": 16,
+   "R": 16
+  },
+  "met": {
+   "scrap": 0.159,
+   "card": 0.011,
+   "daemon": 0.011,
+   "clean": 0.364
+  },
+  "before": {
+   "survive": 89.4,
+   "clear": 83.1,
+   "jack": 6.4,
+   "patches": 0,
+   "met_per_fight": 0.343
+  },
+  "after": {
+   "survive": 89.5,
+   "clear": 83.2,
+   "jack": 6.3,
+   "patches": 0.31,
+   "met_per_fight": 0.342
+  },
+  "ci_before": [
+   85.7,
+   94.0
+  ],
+  "ci_after": [
+   86.0,
+   94.3
+  ]
+ }
+}

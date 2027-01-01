@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SURGE"
+cost = -1
+cost_up1 = -1
+cost_up2 = -1
+cost_x = true
+cost_x_up1 = true
+target = "adj"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("ENERGY")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Spend all energy ([X]): 5×X damage to a corp segment [NEXT] and 2×X to its corp neighbors."
+text_up1 = "Spend all energy ([X]): 5×X +2 damage to a corp segment [NEXT] and 2×X to its corp neighbors."
+text_up2 = "Spend all energy ([X]): 5×X +2 damage to a corp segment [NEXT] and 2×X to its corp neighbors. ++: EXPOSED 1 on the target."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"count": "x",
+"mul": {
+"lv": "b21Surge"
+}
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": {
+"count": "x",
+"mul": {
+"lv": "b21SpillS"
+}
+},
+"op": "hit",
+"sel": "target_nb_corp_raw"
+}],
+"up1": [{
+"n": {
+"add": 2,
+"count": "x",
+"mul": {
+"lv": "b21Surge"
+}
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": {
+"count": "x",
+"mul": {
+"lv": "b21SpillS"
+}
+},
+"op": "hit",
+"sel": "target_nb_corp_raw"
+}],
+"up2": [{
+"n": {
+"add": 2,
+"count": "x",
+"mul": {
+"lv": "b21Surge"
+}
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": {
+"count": "x",
+"mul": {
+"lv": "b21SpillS"
+}
+},
+"op": "hit",
+"sel": "target_nb_corp_raw"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("backdoor_ok")
+tags = PackedStringArray("backdoor_ok")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": "X_COST",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_surge"
+proto_id = "SURGE"

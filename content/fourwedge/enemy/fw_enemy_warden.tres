@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "QUARANTINE WARDEN"
+enrage_from = 7
+guide = false
+id = &"fw_enemy_warden"
+layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
+layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "STATUS", "HEAL", "ATTACK", "ATTACK", "DEFEND", "STATUS", "ATTACK", "DEFEND", "HEAL")
+loop = [[[-1, "AMP"], [1, "VIRUS"]], [[-1, "AMP"], [-1, "AMP"], [3, "VIRUS"]], [[9, "ALL"], [9, "VIRUS"], [-1, "AMP"]]]
+opening = [[], [[-1, "AMP"], [3, "VIRUS"]]]
+power = ""
+power_text = ""
+proto_id = "warden"
+signature_status = "JAM"
+spins = PackedInt32Array(1, -2, 3, 2, -1)
+tier = "ELITE"
+walls = PackedInt32Array()
+wedge_hp = 9

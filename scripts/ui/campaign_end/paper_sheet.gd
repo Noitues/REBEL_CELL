@@ -45,6 +45,12 @@ func _init(p_stock: Color = Palette.END_REPORT, p_tilt: float = 0.0, pad: float 
 
 ## B5 (D24): the sheet wears the paper clip.
 var clip: bool = true
+## Critic end r1: the share of the corp paper's toner speckle this sheet prints with.
+var speckle: float = 1.0:
+	set(v):
+		speckle = v
+		if _mat != null:
+			_mat.set_shader_parameter(&"speckle", v)
 var _clip: Control = null
 
 

@@ -140,7 +140,7 @@ func test_terrain_is_deterministic_and_follows_a2() -> void:
 	var top := 0.0
 	for k in a.coarse.size():
 		top = maxf(top, a.coarse[k])
-	assert_gt(top, _cfg.city_a2_foot_h, "mountains past the outer ring")
+	assert_gt(top, _cfg.bu(_cfg.city_a2_foot_h), "mountains past the outer ring")
 	assert_almost_eq(CityPlan.for_seed(SEED).ground_at(hill.x, hill.y), a.height_at(hill.x, hill.y), 0.0001, "the plan's ground")
 
 
@@ -151,9 +151,9 @@ func test_buildings_and_picks_follow_the_ground() -> void:
 	var off := 0
 	var raised := 0
 	# LOOK L5 (designer 2026-10-20): in the drowned quarter `city_a2_sink_share` of the buildings stand sunk, their base
-	# up to `city_a2_sink_bu`.y under the ground.
+	# up to `city_a2_sink_m`.y under the ground.
 	var ras := CityPlan.for_seed(SEED).a2
-	var sink_max: float = _cfg.city_a2_sink_bu.y if _cfg.city_a2_sink_share > 0.0 else 0.0
+	var sink_max: float = _cfg.bu(_cfg.city_a2_sink_m.y) if _cfg.city_a2_sink_share > 0.0 else 0.0
 	for pr: Dictionary in _model.prisms:
 		var g := t.cell_ground(pr["cell"])
 		var floor_y := g - 0.0001
@@ -193,6 +193,21 @@ func test_features_are_deterministic_and_complete() -> void:
 	var b := CityA2Features.build(CITY_CONFIG, plan)
 	for k: String in CityA2Features.ORDER:
 		var pa: Dictionary = a["parts"][k]
+		if k in ["rails", "rail_glow", "stations"] and not CITY_CONFIG.a2_rails_draw:
+			assert_eq(int(pa["quads"]), 0, "rails not drawn")
+			continue
+		if k == "walls":
+			assert_eq(int(pa["quads"]), 0, "round 35: the wall routes draw as highways (roads / road_glow / hwy_light / pillars) or nothing, never as walls")
+			continue
+		if k == "walls" and not CITY_CONFIG.a2_walls_draw:
+			assert_eq(int(pa["quads"]), 0, "district walls are not drawn")
+			continue
+		if k == "ramps" and CITY_CONFIG.interchange_on and CITY_CONFIG.hide_plan_ramps:
+			# The plan's ground ramp stubs are hidden under the round-10 flyovers: either they are drawn or the flyovers replace them.
+			if not CITY_CONFIG.plan_ramps_on:
+				assert_eq(int(pa["quads"]), 0, "plan ramps hidden")  # round 37: with plan_ramps_on the plan ramps that land on road lots are drawn
+			assert_gt(int(a["parts"]["flyovers"]["quads"]), 0, "ramps replaced by flyovers")
+			continue
 		assert_gt(int(pa["quads"]), 0, "%s drawn" % k)
 		assert_eq(int(pa["quads"]), int(b["parts"][k]["quads"]), "%s: same count" % k)
 		if pa["mesh"] != null:
@@ -227,7 +242,8 @@ func test_the_land_is_one_surface_with_the_city() -> void:
 	for j in range(fr.position.y, fr.end.y + 1):
 		for x: int in [fr.position.x, fr.end.x]:
 			step = maxf(step, absf(t.height_at(x - 0.001, j) - t.height_at(x + 0.001, j)))
-	assert_lt(step, 0.05, "no step at the raster's edge (largest %.3f BU over 0.002 lots)" % step)
+	# PG0: the slope per lot grows with the lot (x retune_k), so the tolerance does.
+	assert_lt(step, 0.05 * cc.scale.retune_k(), "no step at the raster's edge (largest %.3f BU over 0.002 lots)" % step)
 	var mesh := CityMeshKit.land_mesh(cc, t, cc.city_rect)
 	assert_not_null(mesh, "land past the city")
 	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -241,7 +257,7 @@ func test_the_land_is_one_surface_with_the_city() -> void:
 			inside += 1
 		elif (is_equal_approx(l.x, r.position.x) or is_equal_approx(l.y, r.position.y)) and r.grow(1).has_point(Vector2i(l.round())):
 			edge += 1
-			if absf(v.y - (t.height_at(roundf(l.x), roundf(l.y)) - 0.02)) > 0.0005:
+			if absf(v.y - (CityMeshKit.shore_h(cc, t, int(roundf(l.x)), int(roundf(l.y))) - 0.02)) > 0.0005:  # G1: the visual ground's beach is smoothed (shore_h), the same on the chunks' corners
 				off_edge += 1
 	assert_eq(inside, 0, "the chunks draw the city rect's ground")
 	assert_gt(edge, 0, "the land meets the city edge")
@@ -268,7 +284,7 @@ func test_the_sea_follows_the_coast_to_the_extent() -> void:
 				past_dry += 1
 	assert_gt(past_wet, 0, "sea past the raster")
 	assert_gt(past_dry, 0, "land wraps round past the raster")
-	var sea := CityWater._sea_mesh(CITY_CONFIG, p)
+	var sea := MeshBlueprint.realize(CityWater._sea_mesh(CITY_CONFIG, p)) as ArrayMesh
 	assert_gte(sea.get_aabb().size.x, float(t.coarse_rect.size.x - 2 * t.step) * CITY_CONFIG.lot_bu, "the sea spans the land's extent")
 
 
@@ -292,34 +308,164 @@ func test_open_land_corridors_and_sprawl() -> void:
 			bare += 1
 		if kind[k] != CityA2Builder.K_BUILDING:
 			continue
-		var steep := t.height_at(c.x, c.y) > _cfg.city_a2_max_build_h or t.slope_at(c.x, c.y) > _cfg.city_a2_max_build_slope
-		if steep and not CityA2Builder._near_site(p, l):
+		var steep := t.height_at(c.x, c.y) > _cfg.bu(_cfg.city_a2_max_build_h) or t.slope_at(c.x, c.y) > _cfg.city_a2_max_build_slope
+		# COV2 (designer 2026-11-23, "Every remaining green or open lot inside the city (hillside and steep ground inside the ring ...)
+		# gets buildings"; city_a2_ring_builds_steep): only steep ground past the outer ring stays open
+		var in_ring := _cfg.city_a2_ring_builds_steep and t.outside_ring(c.x, c.y) <= 0.0
+		if steep and not in_ring and not CityA2Builder._near_site(p, l):
 			bad += 1
 		if t.outside_ring(c.x, c.y) > _cfg.city_a2_sprawl_fade.y + _cfg.city_a2_edge_noise:
 			past += 1
 			if not zone.has(l):
 				past_built += 1
-	assert_eq(bad, 0, "no building on high or steep ground")
+	assert_eq(bad, 0, "no building on high or steep ground past the ring")
 	assert_gt(bare, 0, "open land")
 	assert_eq(past_built, 0, "no sprawl far past the outer ring")
 	var ring_lots: Array = p.a2.road_lots.get(&"road_000", p.a2.road_lots.get("road_000", []))
 	assert_gt(ring_lots.size(), 0, "R1's lots")
-	var in_corridor := 0
-	for l: Vector2i in ring_lots:
-		for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
-			var q := l + d
-			if R.has_point(q) and kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] == CityA2Builder.K_BUILDING \
-					and not CityA2Builder._near_site(p, q):
-				in_corridor += 1
-	assert_eq(in_corridor, 0, "the ring's deck runs over open ground")
+	# DENSE1: the clearing is the deck's own footprint plus a small clearance (`city_a2_corridor_m`), no longer a lot ring round the road's
+	# lots, so a building may stand on a lot beside a deck. What stays: no building lot touches a ring / motorway / truck deck's footprint
+	# (half DECK_HALF_M each side of the polyline; the piers stand on that line), a Site's own neighbourhood aside.
+	# COV2 (designer 2026-11-23, "roads ... removing only the buildings they cross"): the deck clips by its own footprint, so a lot under
+	# a deck keeps buildings beside it; the check reads the building footprints, not the lot squares
+	assert_eq(_buildings_under_decks(p, lots), [] as Array[Vector2i], "the ring's deck runs over open ground: no building on a deck or its piers")
 	for l: Vector2i in p.a2_sites:
-		var built := false
-		var reach: int = CITY_CONFIG.art_site_bid_reach_lots
-		for dj in range(-reach, reach + 1):
-			for di in range(-reach, reach + 1):
-				var q := l + Vector2i(di, dj)
-				built = built or (R.has_point(q) and kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] == CityA2Builder.K_BUILDING)
-		assert_true(built, "Site %s keeps a building" % l)
+		var built := CityGenFixture.site_has_building(CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0), l, CITY_CONFIG.art_site_bid_reach_lots)
+		assert_true(built, "Site %s keeps a building (surface or underground)" % l)
 	CityA2Builder.forget()
 	var again := CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0)
 	assert_eq(again["kind"], kind, "the same lots again")
+
+
+const DECK_HALF_M := 20.0  # the elevated roads are 40 m wide (plan metres)
+
+
+## DENSE1: the building lots (a Site's neighbourhood aside) touching a highway deck's footprint. COV2: by each ground-standing building's
+## footprint (CityParcels.seg_poly_dist), not its home lot's square: the record's home lot, one per lot.
+func _buildings_under_decks(p: CityPlan, lots: Dictionary) -> Array[Vector2i]:
+	var half := DECK_HALF_M / p.a2.metres_per_lot
+	var segs: Array = []
+	for cor: Dictionary in CityA2Corridors.polylines(p, CITY_CONFIG):
+		if cor["class"] != &"highway":
+			continue
+		var pts: PackedVector2Array = cor["points"]
+		for s in pts.size() - 1:
+			segs.append([pts[s], pts[s + 1]])
+	var bad: Array[Vector2i] = []
+	for rec: Dictionary in lots["cells"]:
+		if rec.has("underground"):
+			continue
+		var l: Vector2i = (rec["cell"] as Rect2i).position
+		if CityA2Builder._near_site(p, l) or bad.has(l):
+			continue
+		for e: Dictionary in rec["extrusions"]:
+			if float(e["z0"]) > 0.0:
+				continue
+			var base: PackedVector2Array = e["base"]
+			var c := Vector2.ZERO
+			for q in base:
+				c += q / float(base.size())
+			var hit := false
+			for sg: Array in segs:
+				var a: Vector2 = sg[0]
+				var b: Vector2 = sg[1]
+				if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) > half + 3.0:
+					continue
+				if CityParcels.seg_poly_dist(a, b, base) < half:
+					hit = true
+					break
+			if hit:
+				bad.append(l)
+				break
+	return bad
+
+
+## DENSE3: an elevated road (ring / motorway / truck) takes exactly the raster lots whose square lies within the deck's half width
+## (`city_a2_road_half_m`) of its polyline: no lot the deck does not touch is a road lot, and every lot it touches is (the polyline is
+## walked in lot space, so a lot grazed at the corner counts too).
+func test_elevated_road_raster_is_the_deck_footprint() -> void:
+	var p := CityPlan.for_seed(SEED)
+	var ras := p.a2
+	var half := float(_cfg.city_a2_road_half_m[&"ring"]) / ras.metres_per_lot
+	var checked := 0
+	for rd: Dictionary in ras.a2.roads:
+		if not _cfg.city_a2_road_half_m.has(rd["class"]) or not ras.road_lots.has(rd["id"]):
+			continue
+		var pts := PackedVector2Array()
+		for m: Vector2 in rd["polyline"]:
+			pts.append(ras.lot_of(m))
+		var on_road := {}
+		for l: Vector2i in ras.road_lots[rd["id"]]:
+			on_road[l] = true
+		var far := 0
+		for l: Vector2i in on_road:
+			var d := INF
+			for s in pts.size() - 1:
+				d = minf(d, CityA2Corridors.seg_square_dist(pts[s], pts[s + 1], l.x, l.y))
+			# the corner lot that keeps a diagonal run 4-connected sits up to one lot's diagonal off the line
+			if d > half and d > 0.75:
+				far += 1
+		assert_eq(far, 0, "road %s: no raster lot beyond the deck footprint (and a diagonal's corner lot)" % rd["id"])
+		var touched := 0
+		var missing := 0
+		for s in pts.size() - 1:
+			var a := pts[s]
+			var b := pts[s + 1]
+			for j in range(floori(minf(a.y, b.y)) - 1, floori(maxf(a.y, b.y)) + 2):
+				for i in range(floori(minf(a.x, b.x)) - 1, floori(maxf(a.x, b.x)) + 2):
+					if ras.rect.has_point(Vector2i(i, j)) and CityA2Corridors.seg_square_dist(a, b, i, j) < half - 0.02:
+						touched += 1
+						if not on_road.has(Vector2i(i, j)):
+							missing += 1
+		assert_eq(missing, 0, "road %s: every lot the deck covers is a road lot" % rd["id"])
+		checked += touched
+	assert_gt(checked, 0, "elevated roads checked")
+
+
+## Placement audit (round 16): highway traffic dashes ride their deck. Every road_glow vertex is either at street level (under 1 BU, the avenue lines) or at or over the lowest elevated deck lift: nothing floats between the ground and a deck.
+func test_highway_traffic_dashes_ride_the_deck() -> void:
+	var plan := CityPlan.for_seed(SEED)
+	var built := CityA2Features.build(CITY_CONFIG, plan)
+	var mesh: ArrayMesh = built["parts"]["road_glow"]["mesh"]
+	var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var min_lift := 1e9
+	for k in CITY_CONFIG.a2_road_lift:
+		var lv: Variant = CITY_CONFIG.a2_road_lift[k]
+		var f := minf((lv as Vector2).x, (lv as Vector2).y) if lv is Vector2 else float(lv)
+		if f >= CITY_CONFIG.a2_pillar_from:
+			min_lift = minf(min_lift, f)
+	for id in CITY_CONFIG.a2_road_lift_ids:
+		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
+	var floating := 0
+	for p in v:
+		var lp := CityIsoCamera.world_to_lot(CITY_CONFIG, p)
+		var above := p.y - plan.terrain.height_at(lp.x, lp.y)
+		if above > 1.0 and above < min_lift - 0.5:
+			floating += 1
+	assert_eq(floating, 0, "no road glow or dash floats between the ground and the lowest deck (%.1f BU over the terrain)" % min_lift)
+
+
+## Round 19: the rails and stations are hidden (A-106 not landed), and the highway lights (lit streams, deck edges, glow) ride the decks like the dashes did: nothing floats between the ground and the lowest deck.
+func test_rails_hidden_and_highway_lights_ride_the_deck() -> void:
+	assert_false(CITY_CONFIG.a2_rails_draw, "rails and stations are not drawn until the plan's rail is rerouted")
+	var plan := CityPlan.for_seed(SEED)
+	var built := CityA2Features.build(CITY_CONFIG, plan)
+	var min_lift := 1e9
+	for k in CITY_CONFIG.a2_road_lift:
+		var lv: Variant = CITY_CONFIG.a2_road_lift[k]
+		var f := minf((lv as Vector2).x, (lv as Vector2).y) if lv is Vector2 else float(lv)
+		if f >= CITY_CONFIG.a2_pillar_from:
+			min_lift = minf(min_lift, f)
+	for id in CITY_CONFIG.a2_road_lift_ids:
+		min_lift = minf(min_lift, float(CITY_CONFIG.a2_road_lift_ids[id]))
+	for part in ["hwy_light"]:
+		var pa: Dictionary = built["parts"][part]
+		assert_gt(int(pa["quads"]), 100, "%s drawn" % part)
+		var v: PackedVector3Array = (pa["mesh"] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floating := 0
+		for p in v:
+			var lp := CityIsoCamera.world_to_lot(CITY_CONFIG, p)
+			var above := p.y - plan.terrain.height_at(lp.x, lp.y)
+			if above > 1.0 and above < min_lift - 0.5:
+				floating += 1
+		assert_eq(floating, 0, "%s: nothing floats between the ground and the lowest deck" % part)

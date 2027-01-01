@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ProtoSliceConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proto_slice/proto_slice_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+sectors = 6
+start_hp = 72
+hand_size = 4
+energy_per_turn = 2
+deck_counts = {
+"gun": 4,
+"harden": 1,
+"shield": 4
+}
+card_costs = {
+"gun": 1,
+"harden": 0,
+"shield": 1
+}
+slice_hp = {
+"gun": 1,
+"shield": 2
+}
+gun_damage = 1
+gun_fires_all = true
+drone_hp = 2
+drone_hit = 1
+breach_cost = 5
+drone_consumed = true
+wave_count = 8
+wave_size = 4
+drone_steps = PackedInt32Array(0)
+distinct_landing_sectors = true
+lane_count = 4
+lane_shift_every = 1
+lane_shift = 1
+turn_limit = 0
+playback_seconds = PackedFloat32Array(0.4, 0.45, 0.35, 0.35)

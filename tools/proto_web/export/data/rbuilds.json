@@ -1,0 +1,722 @@
+{
+ "note": "Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",
+ "rbuilds": [
+  {
+   "answers": [
+    "a Barrier Kit or Razor Wire early",
+    "a Jammer Rig",
+    "TAR"
+   ],
+   "asset": [
+    "CACHE"
+   ],
+   "capstone": "BANKER + Vault: interest cap +4, every AUTO kill pays 2",
+   "chain": "ECON + COMBO: a kill on a unit any chain touched pays +2; Bounty Carbine, SCRAPPER and BOUNTY stack on top",
+   "cls": "FIXER",
+   "counter": "BLITZ",
+   "dev": [],
+   "id": "BANK",
+   "kit": [
+    "fence"
+   ],
+   "mod": [
+    "ANTIAIR",
+    "BELT"
+   ],
+   "nm": "Economy",
+   "plan": "Earn on every kill and every saved credit, then convert it to Workshop power between raids.",
+   "scaling": "interest (the BANKER talent and the Vault) plus SCRAPPER and BOUNTY kill pay; credits come home to the Workshop",
+   "syn": [
+    "SCRAPPER",
+    "BOUNTY"
+   ],
+   "tal": [
+    "BANK",
+    "HEAD",
+    "HAGGLE",
+    "TRAINER"
+   ],
+   "tr": [
+    "SCAVENGER",
+    "INVESTOR"
+   ],
+   "tr0": [
+    "SCAVENGER"
+   ],
+   "weak": "A slow start: early pressure (Blitz) arrives before the money does.",
+   "wpn": [
+    "SMG",
+    "PISTOL",
+    "BOUNTYG",
+    "LANEG"
+   ],
+   "ws": [
+    "vault",
+    "depot",
+    "slot"
+   ]
+  },
+  {
+   "answers": [
+    "a DECOY",
+    "staying DUG IN",
+    "a MARKS or RAIL behind the line",
+    "spreading out (no LINKS)"
+   ],
+   "asset": [
+    "TURRET"
+   ],
+   "capstone": "Breach Shotgun star 3 (its pellets ignore armor) or Monoblade star 3 (every kill is another cut)",
+   "chain": "SLOW (Shock Fence, Lure) holds the front, then point-blank SNIPE (Blade, Shotgun) = PIN + SNIPE; a Mine on the held = HELD + BOMBARD",
+   "cls": "SAPPER",
+   "counter": "SIEGE",
+   "dev": [
+    "MINE",
+    "SHOCK",
+    "LURE"
+   ],
+   "id": "BRAWLER",
+   "kit": [],
+   "mod": [
+    "CHOKE",
+    "ANTIARM",
+    "SLOW"
+   ],
+   "nm": "Brawler line",
+   "plan": "Stand at the front in the SHORT band and cut everything down at reach 1-2.",
+   "scaling": "BRAWLER + SHOTGUN = BREACHER (x2, ignores armor, within 1 node); the SAPPER class gives SHORT +25% more",
+   "syn": [
+    "BREACHER",
+    "KNOCKBACK",
+    "PHANTOM"
+   ],
+   "tal": [
+    "DMG",
+    "EXEC",
+    "TANK",
+    "QUICK",
+    "CQB"
+   ],
+   "tr": [
+    "BRAWLER",
+    "POINTMAN",
+    "GHOST",
+    "DEMO",
+    "CROSSFIRE",
+    "OPPORTUNIST"
+   ],
+   "tr0": [
+    "BRAWLER",
+    "POINTMAN",
+    "GHOST",
+    "DEMO"
+   ],
+   "weak": "Snipers pin the operator nearest the front; Mortars shell a clumped front.",
+   "wpn": [
+    "SMG",
+    "FLAMER",
+    "BLADE",
+    "SHOTGUN",
+    "PISTOL"
+   ],
+   "ws": [
+    "slot"
+   ]
+  },
+  {
+   "answers": [
+    "operators within 2 nodes of the devices",
+    "kill the Wreckers first",
+    "a DECOY"
+   ],
+   "asset": [
+    "RELAY",
+    "FIREWALL"
+   ],
+   "capstone": "a SENTRY at star 2 with a TINKER and a BEACON beside it, or MINE at star 2 behind a TAR",
+   "chain": "REDIRECT (Gate, Lure) + SLOW (Tar) feed BOMBARD (Mine, Sentry): REDIRECT + HELD, then HELD + BOMBARD",
+   "cls": "FIXER",
+   "counter": "SIEGE",
+   "dev": [
+    "MINE",
+    "TAR",
+    "SHOCK",
+    "SENTRY",
+    "DECOY",
+    "BEACON",
+    "BARRICADE",
+    "GATE",
+    "LURE",
+    "DRONE",
+    "MAST"
+   ],
+   "id": "ENGINEER",
+   "kit": [
+    "claymore"
+   ],
+   "mod": [
+    "CHOKE"
+   ],
+   "nm": "Device engineer",
+   "plan": "Win with devices: mines, tar, shock, sentries and a decoy, tuned by a TINKER standing next to them.",
+   "scaling": "Workshop device stars (ws:dev) and TINKER within 2 nodes of the devices",
+   "syn": [],
+   "tal": [
+    "LEARN",
+    "CROSS",
+    "OVERSEER"
+   ],
+   "tr": [
+    "TINKER",
+    "STOIC"
+   ],
+   "tr0": [
+    "TINKER"
+   ],
+   "weak": "Wreckers smash devices one per tick.",
+   "wpn": [
+    "PISTOL"
+   ],
+   "ws": [
+    "dev",
+    "inv"
+   ]
+  },
+  {
+   "answers": [
+    "a DECOY",
+    "an operator far back with reach",
+    "a SENTRY or TURRET behind the line",
+    "LONG reach to kill Flankers"
+   ],
+   "asset": [
+    "FIREWALL"
+   ],
+   "capstone": "Barrier Kit star 3 (4 spikes) with DEMOLITION blasts",
+   "chain": "BLOCK + MEND (Bulwark, Barrier Kit, Repair Drone, Mender): the mended wall counter-hits every smasher; PIN + SNIPE from behind it",
+   "cls": "FIXER",
+   "counter": "FLANKING",
+   "dev": [
+    "BARRICADE",
+    "DRONE",
+    "GATE"
+   ],
+   "id": "FORTRESS",
+   "kit": [
+    "claymore"
+   ],
+   "mod": [
+    "CHOKE",
+    "ANTIARM"
+   ],
+   "nm": "Wall fortress",
+   "plan": "Stack barricades with teeth on the track and let the column grind itself on them.",
+   "scaling": "KILL BOX (x2 hp and 2 to every smasher) plus Razor Wire spikes; the FIXER class makes BUILD walls +2 hp",
+   "syn": [
+    "KILL BOX",
+    "DEMOLITION"
+   ],
+   "tal": [
+    "FORT",
+    "MENDER"
+   ],
+   "tr": [
+    "DEMO",
+    "STEADY",
+    "CROSSFIRE",
+    "OPPORTUNIST"
+   ],
+   "tr0": [
+    "DEMO",
+    "STEADY"
+   ],
+   "weak": "Flankers hit from behind; Heavies smash walls fast.",
+   "wpn": [
+    "BARRIER",
+    "NAIL",
+    "CHARGE",
+    "WIRE",
+    "BULWARK"
+   ],
+   "ws": [
+    "repair"
+   ]
+  },
+  {
+   "answers": [
+    "an SMG or DRONES for the flyers",
+    "a TURRET asset",
+    "a second operator with AUTO"
+   ],
+   "asset": [
+    "TURRET"
+   ],
+   "capstone": "Grenade Launcher star 3 (splash on three nodes) with DEMOLITION, or Slick Grenade star 3",
+   "chain": "SLOW (Slick Grenade, Tar) + BOMBARD (Grenade Launcher, Mortar, Mine) = HELD + BOMBARD (x2 and a bunch bonus)",
+   "cls": "SAPPER",
+   "counter": "SWARM",
+   "dev": [
+    "TAR",
+    "MINE",
+    "SHOCK",
+    "LURE",
+    "GATE"
+   ],
+   "id": "KILLZONE",
+   "kit": [
+    "claymore"
+   ],
+   "mod": [
+    "SLOW",
+    "SPLASH"
+   ],
+   "nm": "Kill zone",
+   "plan": "Slow the column in a clump with TAR and Slick Grenades, then drop area damage on the pile.",
+   "scaling": "RESONANCE (+1 per other unit on the node) and a TAR pile-up; MORTAR/DEMOLITION widen the splash",
+   "syn": [
+    "DEMOLITION",
+    "MORTAR"
+   ],
+   "tal": [
+    "RESON",
+    "PIERCE",
+    "SHRAPNEL"
+   ],
+   "tr": [
+    "DEMO",
+    "STEADY",
+    "CROSSFIRE"
+   ],
+   "tr0": [
+    "DEMO",
+    "STEADY"
+   ],
+   "weak": "Drones fly over devices and barricades.",
+   "wpn": [
+    "GL",
+    "FLAMER",
+    "SLICK",
+    "CHARGE",
+    "MORTAR",
+    "FLAK",
+    "CROSS"
+   ],
+   "ws": [
+    "dev"
+   ]
+  },
+  {
+   "answers": [
+    "a DECOY (it draws the EMP)",
+    "an SMG or DRONES to kill the drones",
+    "a LANCE or RAIL for damage that does not need a jam"
+   ],
+   "asset": [
+    "RELAY"
+   ],
+   "capstone": "Overload Coil star 3 (every unit it hits is jammed) or Jammer Rig star 3 (+2 reach)",
+   "chain": "SLOW (Jammer) holds, SHRED (Lance, Static Burst) exposes, then every other source hits harder = SHRED + ANY, with HELD + BOMBARD / PIN + SNIPE on the held",
+   "cls": "HACKER",
+   "counter": "JAMMING",
+   "dev": [
+    "DECOY",
+    "TAR",
+    "MAST",
+    "LURE"
+   ],
+   "id": "LOCKDOWN",
+   "kit": [],
+   "mod": [
+    "REACH",
+    "SHRED"
+   ],
+   "nm": "Tech lockdown",
+   "plan": "Jam the column, then hit the helpless: jammed units skip moves and take double.",
+   "scaling": "BLACKOUT (jammed take x2) stacked with the Overload Coil (x2 on a jammed unit) and OVERRIDE; the HACKER class adds +1 jam",
+   "syn": [
+    "BLACKOUT",
+    "UPLINK"
+   ],
+   "tal": [
+    "SIGNAL",
+    "OVERRIDE",
+    "PIERCE",
+    "STATIC"
+   ],
+   "tr": [
+    "WIRED",
+    "SPOTTER",
+    "OVERCLOCK",
+    "STOIC",
+    "OPPORTUNIST"
+   ],
+   "tr0": [
+    "WIRED",
+    "SPOTTER",
+    "OVERCLOCK"
+   ],
+   "weak": "EMP Drones suppress the TECH operator first; slow without a jam.",
+   "wpn": [
+    "JAMMER",
+    "COIL",
+    "LANCE",
+    "SLICK",
+    "PULSE"
+   ],
+   "ws": [
+    "depot"
+   ]
+  },
+  {
+   "answers": [
+    "a DECOY",
+    "a second line that is not linked",
+    "a barricade to hold Bikes",
+    "a SENTRY forward"
+   ],
+   "asset": [
+    "NODE"
+   ],
+   "capstone": "Marksman Rifle star 3 (+2 reach) with DEADEYE chains",
+   "chain": "SUPPORT (Beacon, Relay Mast, Uplink) + SNIPE reach that covers two paths = SUPPORT + REACH; a block on the front pins it for PIN + SNIPE",
+   "cls": "GUNNER",
+   "counter": "SHELLING",
+   "dev": [
+    "BEACON",
+    "DECOY",
+    "MAST"
+   ],
+   "id": "NEST",
+   "kit": [
+    "longrifle"
+   ],
+   "mod": [
+    "REACH",
+    "SOLO",
+    "OPENER"
+   ],
+   "nm": "Sniper nest",
+   "plan": "Sit far back with reach 5 or more: every shot lands before the column arrives.",
+   "scaling": "reach (STEADY, BEACON, UPLINK) plus LONG SHOT; the GUNNER class takes the LONG-band penalty away",
+   "syn": [
+    "DEADEYE",
+    "UPLINK"
+   ],
+   "tal": [
+    "REACH",
+    "SCOPE",
+    "SKEET",
+    "AP",
+    "RANGEFINDER"
+   ],
+   "tr": [
+    "COOLHAND",
+    "STEADY",
+    "LONER"
+   ],
+   "tr0": [
+    "COOLHAND",
+    "STEADY"
+   ],
+   "weak": "Mortars out-range it; Bikes close the gap before the shots count.",
+   "wpn": [
+    "RAIL",
+    "LONG",
+    "MARKS",
+    "DRONES",
+    "PULSE",
+    "CROSS"
+   ],
+   "ws": [
+    "order"
+   ]
+  },
+  {
+   "answers": [
+    "a Grenade Launcher or Flamer",
+    "an SMG on a second operator",
+    "a TURRET asset"
+   ],
+   "asset": [
+    "SPAWNER"
+   ],
+   "capstone": "Rail Rifle star 3 (every kill is another shot) held alone by a MASTER (star 4)",
+   "chain": "one SNIPE weapon pinned by a block or a slow (PIN + SNIPE), opened by SHRED (Lance, Shred Rounds)",
+   "cls": "GUNNER",
+   "counter": "SWARM",
+   "dev": [],
+   "id": "TALL",
+   "kit": [
+    "armorer"
+   ],
+   "mod": [
+    "OPENER",
+    "SOLO"
+   ],
+   "nm": "Merge-tall carry",
+   "plan": "Put every resource into one weapon at star 3 on one operator.",
+   "scaling": "MASTER and STAR POWER add stars, PACK RAT and the kept star 2 carry the weapon, Armorer merges at 2 copies",
+   "syn": [
+    "DEADEYE"
+   ],
+   "tal": [
+    "STAR",
+    "PACK",
+    "AP",
+    "VETHANDS"
+   ],
+   "tr": [
+    "MASTER",
+    "COOLHAND",
+    "LONER"
+   ],
+   "tr0": [
+    "MASTER",
+    "COOLHAND"
+   ],
+   "weak": "Swarms of small units outnumber one big gun.",
+   "wpn": [
+    "RAIL",
+    "BLADE",
+    "LONG",
+    "LANCE",
+    "FLAK"
+   ],
+   "ws": [
+    "order"
+   ]
+  },
+  {
+   "answers": [
+    "one RAIL, LANCE or SHOTGUN star 3",
+    "TANK BUSTER or AP ROUNDS",
+    "a Shaped Charge"
+   ],
+   "asset": [],
+   "capstone": "SMG star 3 (acts twice every tick) with BULLET HOSE",
+   "chain": "SHRED + ANY: one Shred Rounds mod or Lance exposes a unit and every other small AUTO hit deals +50% rounded up (a 1-damage hit becomes 2); Spotter reach = SUPPORT + REACH. WIDE stays a build (v13 to v27 it was unviable alone; the chain is its way in)",
+   "cls": "HACKER",
+   "counter": "ARMORED",
+   "dev": [
+    "LURE"
+   ],
+   "id": "WIDE",
+   "kit": [],
+   "mod": [
+    "BELT",
+    "HOT",
+    "ANTIAIR",
+    "SHRED",
+    "SPLASH"
+   ],
+   "nm": "Go wide",
+   "plan": "Many cheap automatic weapons on many operators, linked and spotted.",
+   "scaling": "VOLLEY (+1 shot beside a SPOTTER), AKIMBO and EXTRA MAG multiply the shots; LINKS add COVER FIRE",
+   "syn": [
+    "AKIMBO",
+    "BULLET HOSE",
+    "VOLLEY"
+   ],
+   "tal": [
+    "SHOT",
+    "HOLSTER",
+    "QUICK",
+    "SKEET",
+    "SWARMTAC"
+   ],
+   "tr": [
+    "TWOGUN",
+    "OVERCLOCK",
+    "SPOTTER"
+   ],
+   "tr0": [
+    "TWOGUN",
+    "OVERCLOCK",
+    "SPOTTER"
+   ],
+   "weak": "Armor 2 turns 1-damage hits into nothing.",
+   "wpn": [
+    "SMG",
+    "PISTOL",
+    "DRONES",
+    "FLAMER",
+    "NAIL",
+    "LANEG",
+    "BOUNTYG"
+   ],
+   "ws": [
+    "slot",
+    "inv",
+    "depot"
+   ]
+  }
+ ],
+ "rb19": {
+  "BANK": {
+   "mod": [
+    "ANTIAIR",
+    "BELT"
+   ],
+   "tal": [
+    "HAGGLE",
+    "TRAINER"
+   ],
+   "tr": [
+    "INVESTOR"
+   ],
+   "wpn": [
+    "BOUNTYG",
+    "LANEG"
+   ]
+  },
+  "BRAWLER": {
+   "dev": [
+    "LURE"
+   ],
+   "mod": [
+    "CHOKE",
+    "ANTIARM",
+    "SLOW"
+   ],
+   "tal": [
+    "CQB"
+   ],
+   "tr": [
+    "CROSSFIRE",
+    "OPPORTUNIST"
+   ]
+  },
+  "ENGINEER": {
+   "dev": [
+    "GATE",
+    "LURE",
+    "DRONE",
+    "MAST"
+   ],
+   "mod": [
+    "CHOKE"
+   ],
+   "tal": [
+    "OVERSEER"
+   ],
+   "tr": [
+    "STOIC"
+   ]
+  },
+  "FORTRESS": {
+   "dev": [
+    "DRONE",
+    "GATE"
+   ],
+   "mod": [
+    "CHOKE",
+    "ANTIARM"
+   ],
+   "tal": [
+    "MENDER"
+   ],
+   "tr": [
+    "CROSSFIRE",
+    "OPPORTUNIST"
+   ],
+   "wpn": [
+    "BULWARK"
+   ]
+  },
+  "KILLZONE": {
+   "dev": [
+    "LURE",
+    "GATE"
+   ],
+   "mod": [
+    "SLOW",
+    "SPLASH"
+   ],
+   "tal": [
+    "SHRAPNEL"
+   ],
+   "tr": [
+    "CROSSFIRE"
+   ],
+   "wpn": [
+    "MORTAR",
+    "FLAK",
+    "CROSS"
+   ]
+  },
+  "LOCKDOWN": {
+   "dev": [
+    "MAST",
+    "LURE"
+   ],
+   "mod": [
+    "REACH",
+    "SHRED"
+   ],
+   "tal": [
+    "STATIC"
+   ],
+   "tr": [
+    "STOIC",
+    "OPPORTUNIST"
+   ],
+   "wpn": [
+    "PULSE"
+   ]
+  },
+  "NEST": {
+   "dev": [
+    "MAST"
+   ],
+   "mod": [
+    "REACH",
+    "SOLO",
+    "OPENER"
+   ],
+   "tal": [
+    "RANGEFINDER"
+   ],
+   "tr": [
+    "LONER"
+   ],
+   "wpn": [
+    "PULSE",
+    "CROSS"
+   ]
+  },
+  "TALL": {
+   "mod": [
+    "OPENER",
+    "SOLO"
+   ],
+   "tal": [
+    "VETHANDS"
+   ],
+   "tr": [
+    "LONER"
+   ],
+   "wpn": [
+    "FLAK"
+   ]
+  },
+  "WIDE": {
+   "dev": [
+    "LURE"
+   ],
+   "mod": [
+    "BELT",
+    "HOT",
+    "ANTIAIR",
+    "SHRED",
+    "SPLASH"
+   ],
+   "tal": [
+    "SWARMTAC"
+   ],
+   "wpn": [
+    "LANEG",
+    "BOUNTYG"
+   ]
+  }
+ }
+}

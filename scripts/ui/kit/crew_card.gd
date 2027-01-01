@@ -92,7 +92,7 @@ func _init(p_name: String, p_class: String, rank: int, hp: int, max_hp: int, det
 	add_child(box)
 	# H24 S3: the rank tag and the class tags in the player's language ("R0" and "RANK" were
 	# English); the words come translated, the card shows them as given.
-	polaroid = Polaroid.new(tr("%s R%d") % [p_name, rank], "[%s PORTRAIT]" % p_class.to_upper(), POLAROID_BASE_TILT + tilt)
+	polaroid = Polaroid.new("%s R%d" % [p_name, rank], "[%s PORTRAIT]" % p_class.to_upper(), POLAROID_BASE_TILT + tilt)
 	polaroid.custom_minimum_size = POLAROID_SIZE * (COMPACT_POLAROID if compact else 1.0)
 	polaroid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(polaroid)
@@ -104,7 +104,7 @@ func _init(p_name: String, p_class: String, rank: int, hp: int, max_hp: int, det
 	name_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	box.add_child(name_label)
 	var tags := Label.new()
-	tags.text = tr("// %s // RANK %d") % [p_class.to_upper(), rank]
+	tags.text = "// %s // RANK %d" % [p_class.to_upper(), rank]
 	tags.add_theme_color_override("font_color", PaperInk.text(Color(Palette.INK, TAGS_ALPHA)))
 	tags.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	tags.add_theme_font_size_override("font_size", roundi(DETAIL_SIZE * s))
@@ -177,8 +177,6 @@ func set_operative(class_id: StringName, operative_id: StringName) -> void:
 	polaroid.set_operative(class_id, operative_id)
 
 
-func _make_custom_tooltip(for_text: String) -> Object:
-	return UiTip.make(for_text, name_text) if for_text != "" else null
 
 
 func _ready() -> void:
@@ -189,7 +187,7 @@ func _ready() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(size.x * 0.5 - TAPE_HALF_W, TAPE_TOP, TAPE_W, TAPE_H), PaperInk.opaque(Palette.NOTE_TAPE, Palette.NOTE_PAPER))
 	if dead or stamp_text != "":
-		var t := stamp_text if stamp_text != "" else tr("FLATLINED")
+		var t := stamp_text if stamp_text != "" else "FLATLINED"
 		draw_set_transform(Vector2(size.x * 0.5, polaroid.position.y + polaroid.size.y * STAMP_Y_SHARE), STAMP_ROTATION, Vector2.ONE)
 		draw_rect(STAMP_RECT, Color(Palette.CELL_PINK, 0.85), false, STAMP_LINE_PX)
 		# Long Site names shrink to fit the stamp.

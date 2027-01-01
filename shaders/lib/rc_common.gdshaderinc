@@ -22,15 +22,17 @@
 #define RC_COMMON_INCLUDED
 
 global uniform float reduce_effects;
+// Seconds of TIME for which the game stood still so far (0 when nobody ever stopped it); set by GameClock.
+global uniform float clock_stood;
 
 // 1.0 while effects play, 0.0 under reduce effects.
 float rc_live() {
 	return 1.0 - clamp(reduce_effects, 0.0, 1.0);
 }
 
-// A clock that stops (at 0) under reduce effects: pass TIME.
+// A clock that stops (at 0) under reduce effects and goes on from the same moment after an open panel: pass TIME.
 float rc_time(float t) {
-	return t * rc_live();
+	return (t - clock_stood) * rc_live();
 }
 
 #endif

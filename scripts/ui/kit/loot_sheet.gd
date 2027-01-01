@@ -170,9 +170,9 @@ func _draw() -> void:
 		if absi(hash([i, 3])) % 3 != 0:
 			draw_rect(Rect2(bx + i * 2.0, fy - BARCODE.y * s, 1.0 + float(absi(hash([i, 5])) % 2), BARCODE.y * s), Palette.INK)
 	# the peel: the sticker's corner curling up off the slot
-	if peel_t > 0.0 and _peel_rect.size != Vector2.ZERO:
+	var curl := minf(_peel_rect.size.x, _peel_rect.size.y) * Motion.amplitude(&"loot_peel") * peel_t
+	if curl >= FLAP_LINE_W:  # smaller than its own outline it is no shape that can be filled
 		var c := _peel_rect.end
-		var curl := minf(_peel_rect.size.x, _peel_rect.size.y) * Motion.amplitude(&"loot_peel") * peel_t
 		var back := PackedVector2Array([c - Vector2(curl, 0), c, c - Vector2(0, curl)])
 		draw_colored_polygon(back, Palette.LINER)
 		var flap := PackedVector2Array([c - Vector2(curl, 0), c - Vector2(curl, curl) * FLAP_OVERSHOOT, c - Vector2(0, curl)])

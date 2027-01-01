@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="PanelNotebookLook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/panels/panel_notebook_look.gd" id="1"]
+
+[sub_resource type="Gradient" id="g_marble"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.44, 0.56)
+colors = PackedColorArray(0.075, 0.07, 0.085, 1, 0.88, 0.88, 0.87, 1, 0.075, 0.07, 0.085, 1)
+
+[sub_resource type="FastNoiseLite" id="n_marble"]
+noise_type = 3
+seed = 41
+frequency = 0.017
+fractal_octaves = 2
+fractal_gain = 0.4
+domain_warp_enabled = true
+domain_warp_amplitude = 22.0
+domain_warp_frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="t_marble"]
+width = 512
+height = 512
+seamless = true
+generate_mipmaps = false
+noise = SubResource("n_marble")
+color_ramp = SubResource("g_marble")
+
+[sub_resource type="Gradient" id="g_spray"]
+offsets = PackedFloat32Array(0.2, 0.5, 0.8)
+colors = PackedColorArray(0.62, 0.62, 0.62, 1, 0.9, 0.9, 0.9, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="n_spray"]
+seed = 7
+frequency = 0.045
+fractal_octaves = 5
+fractal_gain = 0.75
+
+[sub_resource type="NoiseTexture2D" id="t_spray"]
+width = 256
+height = 256
+seamless = true
+generate_mipmaps = false
+noise = SubResource("n_spray")
+color_ramp = SubResource("g_spray")
+
+[resource]
+script = ExtResource("1")
+marble = SubResource("t_marble")
+spray = SubResource("t_spray")
+paper = Color(0.941, 0.922, 0.863, 1)
+line = Color(0.706, 0.784, 0.855, 1)
+margin = Color(0.878, 0.549, 0.549, 1)
+pen = Color(0.118, 0.275, 0.659, 1)
+ink = Color(0.1, 0.13, 0.27, 1)
+pen_red = Color(0.784, 0.118, 0.196, 1)
+highlighter = Color(0.871, 1.000, 0.235, 1)
+post_its = Array[Color]([Color(0.953, 0.863, 0.478, 1), Color(1.000, 0.651, 0.839, 1), Color(0.878, 1.000, 0.431, 1), Color(0.675, 0.933, 1.000, 1)])
+card_tones = Array[Color]([Color(0.94, 0.33, 0.2, 1), Color(0.66, 0.9, 0.08, 1), Color(0.97, 0.55, 0.13, 1), Color(0.93, 0.75, 0.14, 1), Color(0.25, 0.72, 0.93, 1)])
+tape = Color(0.925, 0.886, 0.745, 0.88)
+chip = Color(0.125, 0.831, 0.627, 1)
+stencil = Color(0.063, 0.055, 0.078, 1)
+printed = Color(0.957, 0.965, 0.965, 1)
+families = Dictionary[StringName, Color]({
+&"attack": Color(0.965, 0.212, 0.361, 1),
+&"defend": Color(0.157, 0.769, 0.925, 1),
+&"heal": Color(0.212, 0.847, 0.549, 1),
+&"status": Color(0.627, 0.361, 0.965, 1)
+})
+root_tones = Dictionary[StringName, Color]({
+&"DISCIPLINE": Color(0.173, 0.490, 0.949, 1),
+&"GHOST": Color(0.541, 0.275, 0.933, 1),
+&"HARDLINE": Color(0.949, 0.722, 0.110, 1),
+&"LEAK": Color(0.086, 0.722, 0.769, 1),
+&"OPEN": Color(0.490, 0.902, 0.133, 1),
+&"SCORCHED": Color(0.949, 0.525, 0.110, 1),
+&"SUPPLY": Color(0.847, 0.871, 0.902, 1),
+&"BUDGET": Color(0.776, 0.878, 0.165, 1),
+&"EARLY": Color(0.949, 0.314, 0.173, 1),
+&"BENCH": Color(0.353, 0.784, 0.949, 1),
+&"SAFEHOUSE": Color(0.949, 0.298, 0.659, 1),
+&"ENTRENCH": Color(0.784, 0.604, 0.353, 1)
+})
+halos = Dictionary[StringName, Color]({
+&"uncommon": Color(0.1, 0.2, 0.55, 1),
+&"rare": Color(0.8, 0.53, 0.08, 1),
+&"epic": Color(0.48, 0.06, 0.2, 1),
+&"unique": Color(0.05, 0.04, 0.08, 1)
+})
+family_of = Dictionary[StringName, StringName]({
+&"AFTER": &"attack",
+&"CHAINB": &"attack",
+&"FAR": &"attack",
+&"REDLINE": &"attack",
+&"SHORTF": &"attack",
+&"FRESH": &"defend",
+&"DEEP": &"heal",
+&"TRANSF": &"heal",
+&"BADW": &"status",
+&"HANDOFF": &"status",
+&"NECRO": &"status",
+&"REFIT": &"status",
+&"RETOOL": &"status",
+&"STEADY": &"status",
+&"WARM": &"status"
+})
+family_proposed = Dictionary[StringName, StringName]({
+&"W_DEADSHOT": &"attack",
+&"RANGEFINDER": &"attack",
+&"VETHANDS": &"attack",
+&"SHRAPNEL": &"attack",
+&"AP": &"attack",
+&"EXEC": &"attack",
+&"PIERCE": &"attack",
+&"QUICK": &"attack",
+&"RESON": &"attack",
+&"OVERRIDE": &"attack",
+&"SHOT": &"attack",
+&"REACH": &"attack",
+&"DMG": &"attack",
+&"W_EDGE": &"attack",
+&"W_FUSE": &"attack",
+&"TANK": &"attack",
+&"SKEET": &"attack",
+&"W_TRIGGER": &"attack",
+&"CQB": &"defend",
+&"W_WRECK": &"defend",
+&"W_FOREMAN": &"defend",
+&"OVERSEER": &"defend",
+&"FORT": &"defend",
+&"W_PATCH": &"defend",
+&"W_SANDBAG": &"defend",
+&"W_RIG": &"defend",
+&"HAGGLE": &"heal",
+&"W_COUNTER": &"heal",
+&"STATIC": &"status",
+&"SWARMTAC": &"status",
+&"W_GHOST": &"status",
+&"W_LINES": &"status",
+&"W_ACID": &"status",
+&"W_TRACER": &"status",
+&"W_SPIKE": &"status",
+&"STAR": &"status",
+&"SIGNAL": &"status",
+&"W_RELAY": &"status",
+&"W_TILL": &"status"
+})

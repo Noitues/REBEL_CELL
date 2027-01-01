@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FLATLINE"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "DISABLE"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray("DISABLE")
+price_credits = 12
+text_base = "JAM (the corp wheel does not spin and arms nothing this END TURN) and WEAKENED 2 on every corp segment. Partners: DEADLOCK, STALL, LOCKDOWN."
+text_up1 = "JAM (the corp wheel does not spin and arms nothing this END TURN) and WEAKENED 3 on every corp segment. Costs 1. Partners: DEADLOCK, STALL, LOCKDOWN."
+text_up2 = "JAM (the corp wheel does not spin and arms nothing this END TURN) and WEAKENED 3 on every corp segment. Costs 1. Partners: DEADLOCK, STALL, LOCKDOWN. ++: draw a payload."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"flag": "jam",
+"op": "turn_flag"
+}, {
+"n": 2,
+"op": "status",
+"sel": "corp_all",
+"st": "WEAKENED"
+}],
+"up1": [{
+"flag": "jam",
+"op": "turn_flag"
+}, {
+"n": 3,
+"op": "status",
+"sel": "corp_all",
+"st": "WEAKENED"
+}],
+"up2": [{
+"flag": "jam",
+"op": "turn_flag"
+}, {
+"n": 3,
+"op": "status",
+"sel": "corp_all",
+"st": "WEAKENED"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "flag_unset",
+"flag": "jam"
+}], [{
+"c": "flag_unset",
+"flag": "jam"
+}], [{
+"c": "flag_unset",
+"flag": "jam"
+}]]
+ops_power = []
+ops_tags = PackedStringArray("disabler")
+tags = PackedStringArray("disabler")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_card_flatline"
+proto_id = "FLATLINE"

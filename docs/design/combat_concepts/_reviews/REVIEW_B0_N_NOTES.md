@@ -1,0 +1,14 @@
+# N notes (scrambled pass, cold, before readable frames)
+- start: two wheels L (pink, mine) R (green, enemy). 6 segments each with icon+number (sword 6/7, shield 5/6, burst 12, 1/0). Pointer at top with number badge = current segment. Reads: "the pointer value is what happens". Strong.
+- Q/E rotate buttons above my wheel, two more above enemy (no key labels there).
+- Under-wheel strip: 60/60, red 51->60 range, red badge 9-, blue (3), green box 3+, grey 2-. Colour-coded, but meaning of each chip not readable without words; too many chips in one line.
+- Cards: cost pip + rotate icon + number (3,3,x2,6,3). Arrow direction (cw/ccw) hard to tell between cards; the number is clear.
+- hover: big card + ghost arrow on enemy wheel showing landing segment (sword 7) with chevrons: strong preview. Forecast chip changes 51->56.
+- aiming: yellow scribble line from hand to enemy hub + yellow underline under both forecast rows. Reads as "target this".
+- resolving: binary digits stream from pointer, block bar arc appears; hub shows +3. Ambiguous what happened.
+- after: player 51/60, formula "sword12 - shield3 = 9" small and dim; enemy 42/42 unchanged; both wheels rotated a lot (my pointer moved from shield5 to sword6). Why did enemy take 0? Can't tell.
+- refused: red banner with no-entry icon under wheels; RAM bar 2/12 red. Readable.
+- clutter: firmware chips (circles with numbers) orbit wheels; 2 rows of chips; enemy HP 1638/1638 (test value?). Dense but structured.
+- boss p2/p3: two enemy pointers (top+bottom), 2-pointer reads. p2 vs p3 look identical except HP: phase change invisible.
+- victory/defeat: big stamp bottom-center, dim/vanished loser wheel. Victory: enemy wheel vanishes entirely (only ring). Readable.
+- legend: wall of text, lines run past the panel's right edge (clipped).

@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Prism Laser"
+abbr = "PRM"
+type_tags = PackedStringArray("RAMP")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 2
+reach = 3
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "ENERGY beam: every hit on the same unit this round deals one more than the last (RAMP), up to four more."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = ""
+star4_rider_text = ""
+ops = {
+"base": [{
+"field": "ramp_step",
+"mode": "set",
+"n": {
+"lv": "rampStep"
+},
+"op": "r_act"
+}, {
+"field": "ramp_max",
+"if": {
+"c": "r_has",
+"field": "ramp_step"
+},
+"mode": "set",
+"n": {
+"lv": "rampMax"
+},
+"op": "r_act"
+}],
+"star3": [],
+"star4": []
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("RAMP")
+damage_type = "ENERGY"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "MID"
+strong_vs = PackedStringArray("BOSS", "SLOW")
+applies = PackedStringArray()
+n6 = true
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = true
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_prism"
+proto_id = "PRISM"

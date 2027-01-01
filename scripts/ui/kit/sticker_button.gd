@@ -60,16 +60,48 @@ func _init(p_text: String = "", p_paper: Color = Palette.NOTE_YELLOW, p_tilt: fl
 	tilt = p_tilt
 	flat = true
 	clip_text = true  # the sticker measures and draws its own lettering (_fit)
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 		add_theme_color_override(key, Color(0, 0, 0, 0))  # the sticker draws its own text
-	mouse_entered.connect(func() -> void: _hot = true; queue_redraw())
-	mouse_exited.connect(func() -> void: _hot = false; queue_redraw())
-	focus_entered.connect(func() -> void: _hot = true; queue_redraw())
-	focus_exited.connect(func() -> void: _hot = false; queue_redraw())
+	mouse_entered.connect(func() -> void: _hot = true; _fx_hover(true); queue_redraw())
+	mouse_exited.connect(func() -> void: _hot = false; _fx_hover(false); queue_redraw())
+	button_down.connect(func() -> void: _fx_lift(true))
+	button_up.connect(func() -> void: _fx_lift(false))
+	pressed.connect(func() -> void: if fx != null and not disabled: fx.slam())   # STFX6: it stays on screen: slam only, no dissolve
 	KitState.track(self)  # ART-0 F (art pass W2, §6): the six states
 	_fit()
+
+
+## STFX1: the sticker's overlay (hover peels a corner, a press lifts it); made when the sticker enters the tree.
+var fx: StickerFx = null
+
+
+func _ready() -> void:
+	fx = StickerFx.attach(self)
+	fx.set_painter(_paint, Rect2(Vector2.ZERO, size))
+	fx.set_disabled(disabled)
+	resized.connect(_fx_resync)
+
+
+func _fx_resync() -> void:
+	if fx != null:
+		fx.set_painter(_paint, Rect2(Vector2.ZERO, size))
+		fx.set_disabled(disabled)
+
+
+func _fx_hover(on: bool) -> void:
+	if fx == null or disabled:
+		return
+	if on:
+		fx.hover_enter(get_local_mouse_position())
+	else:
+		fx.hover_exit()
+
+
+func _fx_lift(on: bool) -> void:
+	if fx != null and not disabled:
+		fx.set_lifted(on)
 
 
 ## ART-0 F (§6): the state drawn now (KitState).
@@ -89,61 +121,74 @@ static func font_px() -> int:
 
 ## The lettering as drawn and measured: translated (H23 S16: drawn words never were).
 func shown_text() -> String:
-	return text if pre_translated else tr(text)  # H24 S4: tr, so a page shown as given still translates the key
+	return text if pre_translated else String(text)  # H24 S4: tr, so a page shown as given still translates the key
 
 
 ## The label is already translated (its caller builds it from translated parts with a
 ## number or key hint in it, which no translation key matches).
 var pre_translated := false
+## The tape strip on the sticker's top edge (off for the HQ workshop's big primaries, where it read as an artifact).
+var taped := true
 
 
 func _fit() -> void:
 	var scale := Settings.text_scale
-	var w := Palette.marker().get_string_size(shown_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px()).x + PADDING * scale + (ICON_ROOM * scale if drawn_icon != "" else 0.0)
+	var w := Palette.marker().get_string_size(shown_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px()).x + PADDING * scale + (ICON_ROOM * scale if _icon_room() else 0.0)
 	custom_minimum_size = Vector2(maxf(MIN_WIDTH * scale, w), HEIGHT * scale)
 	size = get_combined_minimum_size()
 
 
 ## Re-measures after a text-scale change.
+func _icon_room() -> bool:
+	return drawn_icon != ""
+
+
 func refit() -> void:
 	_fit()
+	if fx != null:
+		fx.invalidate()
 	queue_redraw()
 
 
-func _draw_icon(c: Vector2, r: float, col: Color) -> void:
+func _draw_icon(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	match drawn_icon:
 		"respin":
-			draw_arc(c, r, -PI * RESPIN_ARC_START, PI * RESPIN_ARC_END, ARC_POINTS_RESPIN, col, ICON_LINE_PX)
+			ci.draw_arc(c, r, -PI * RESPIN_ARC_START, PI * RESPIN_ARC_END, ARC_POINTS_RESPIN, col, ICON_LINE_PX)
 			var a := PI * RESPIN_ARC_END
 			var tip := c + Vector2(cos(a), sin(a)) * r
 			var tg := Vector2(-sin(a), cos(a))
-			draw_colored_polygon(PackedVector2Array([tip + tg * RESPIN_HEAD_TANGENT_PX, tip + tg.orthogonal() * RESPIN_HEAD_NORMAL_PX, tip - tg.orthogonal() * RESPIN_HEAD_NORMAL_PX]), col)
+			ci.draw_colored_polygon(PackedVector2Array([tip + tg * RESPIN_HEAD_TANGENT_PX, tip + tg.orthogonal() * RESPIN_HEAD_NORMAL_PX, tip - tg.orthogonal() * RESPIN_HEAD_NORMAL_PX]), col)
 		"undo":
-			draw_arc(c + UNDO_CENTER_SHIFT, r * UNDO_ARC_RATIO, -PI * 0.5, PI * 0.5, ARC_POINTS_UNDO, col, ICON_LINE_PX)
-			draw_line(c + Vector2(1, -r * UNDO_ARC_RATIO + 1), c + Vector2(-r, -r * UNDO_ARC_RATIO + 1), col, ICON_LINE_PX)
+			ci.draw_arc(c + UNDO_CENTER_SHIFT, r * UNDO_ARC_RATIO, -PI * 0.5, PI * 0.5, ARC_POINTS_UNDO, col, ICON_LINE_PX)
+			ci.draw_line(c + Vector2(1, -r * UNDO_ARC_RATIO + 1), c + Vector2(-r, -r * UNDO_ARC_RATIO + 1), col, ICON_LINE_PX)
 			var tip := c + Vector2(-r - UNDO_TIP_EXTRA_PX, -r * UNDO_ARC_RATIO + 1)
-			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(UNDO_HEAD_LEN_PX, -UNDO_HEAD_HALF_PX), tip + Vector2(UNDO_HEAD_LEN_PX, UNDO_HEAD_HALF_PX)]), col)
+			ci.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(UNDO_HEAD_LEN_PX, -UNDO_HEAD_HALF_PX), tip + Vector2(UNDO_HEAD_LEN_PX, UNDO_HEAD_HALF_PX)]), col)
 
 
 func set_label(t: String) -> void:
 	if t != text:
 		text = t
 		_fit()
+		if fx != null:
+			fx.invalidate()
 		queue_redraw()
 
 
 func _draw() -> void:
-	var r := Rect2(Vector2.ZERO, size)
-	var st := state()
-	# ART-0 F (§6): hover lifts the sticker, a press drops it.
-	draw_set_transform(size * 0.5 + Vector2(0, KitState.lift(st)), deg_to_rad(tilt), Vector2.ONE)
+	_paint(self, Vector2.ZERO)
+
+
+## STFX1: paints the sticker at rest onto `ci` (itself, or the StickerFx's snapshot) with this control's (0, 0) at `origin`. Hover is a
+## peel and a press a lift (StickerFx); no hover glow, no outline.
+func _paint(ci: CanvasItem, origin: Vector2) -> void:
+	var live: bool = ci == self
+	var st: StringName = state() if live else (KitState.DISABLED if disabled else KitState.IDLE)
+	ci.draw_set_transform(origin + size * 0.5, deg_to_rad(tilt), Vector2.ONE)
 	var rr := Rect2(-size * 0.5, size)
-	if _hot and not disabled:
-		draw_rect(rr.grow(GLOW_GROW_PX), Color(Palette.CELL_ACID, GLOW_ALPHA))
-	draw_rect(Rect2(rr.position + SHADOW_OFFSET, rr.size), Palette.SHADOW)
-	draw_rect(rr, paper if not disabled else paper.darkened(DISABLED_DARKEN))
-	draw_rect(rr, Color(Palette.INK, OUTLINE_ALPHA), false, 1.0)
-	draw_rect(Rect2(Vector2(TAPE_OFFSET_X, rr.position.y - TAPE_RISE_PX), TAPE_SIZE), Palette.NOTE_TAPE)
+	ci.draw_rect(Rect2(rr.position + SHADOW_OFFSET, rr.size), Palette.SHADOW)
+	ci.draw_rect(rr, paper if not disabled else paper.darkened(DISABLED_DARKEN))
+	if taped:
+		ci.draw_rect(Rect2(Vector2(TAPE_OFFSET_X, rr.position.y - TAPE_RISE_PX), TAPE_SIZE), Palette.NOTE_TAPE)
 	var fs := font_px()
 	var baseline := rr.position.y + (rr.size.y + Palette.marker().get_ascent(fs) - Palette.marker().get_descent(fs)) * 0.5
 	var ink := Palette.INK if not disabled else Color(Palette.INK, DISABLED_INK_ALPHA)
@@ -152,12 +197,10 @@ func _draw() -> void:
 	if drawn_icon != "":
 		var s := Settings.text_scale
 		var ic := Vector2(rr.position.x + ICON_ROOM * 0.5 * s + 4.0, rr.position.y + rr.size.y * 0.5)
-		_draw_icon(ic, 7.0 * s, ink)
+		_draw_icon(ci, ic, 7.0 * s, ink)
 		text_x += ICON_ROOM * s
 		text_w -= ICON_ROOM * s
-	HighContrast.draw_text(self, Palette.marker(), Vector2(text_x, baseline), shown_text(), HORIZONTAL_ALIGNMENT_CENTER, text_w, fs, ink)
-	# ART-0 F (§6): the disabled lock and the refused mark on the sticker's face; its focus is
-	# the lime halo above (a sticker's focus, v2 §2.10), never brackets.
-	KitState.draw_frame(self, rr, st, false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	r = r
+	HighContrast.draw_text(ci, Palette.marker(), Vector2(text_x, baseline), shown_text(), HORIZONTAL_ALIGNMENT_CENTER, text_w, fs, ink)
+	if live:  # the refused mark; locked it is grey (ONE HAND: no lock, no circle)
+		KitState.draw_frame(self, rr, st)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

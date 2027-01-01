@@ -1,0 +1,33 @@
+{
+ "note": "V56: the 7 campaign goldens re-recorded with gridSource 0 (header levers). Replay: GOLD=tools/proto_web/export/data/golden/campaigns_layout node tools/proto_web/export/replay_golden.js",
+ "files": [
+  {
+   "file": "01_seed2_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "02_seed3_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "03_seed3_am2_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "04_seed3_am2scorch_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "05_seed4_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "06_seed5_won.json",
+   "kind": "campaign"
+  },
+  {
+   "file": "07_seed6_won.json",
+   "kind": "campaign"
+  }
+ ]
+}

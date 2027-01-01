@@ -1,0 +1,24 @@
+ok   selftest9.py full chain (M9 .. M3, not --skip8) still passes on the M10 code
+ok   (0) no M10 lever: the M9 pick, 40 campaigns x 4 modes, replays the M9 code exactly (273087 chars)
+ok   (RD9) 2 reveals (sealed A, then the hunter): the planner's preview equals the played cost and beats every stage-1 option (60 draws)
+ok   (RD9) revealed plans cost less on the same draws (mean 11.52 vs 15.25; worse on 0 of 60, the staged search)
+ok   (RD9) flawless counting: flawEK counts Elite / Rack fights at <= 1 pip (2), flaw any fight (3); (CP7) a layer-4 Rack won adds one reveal
+ok   (RD9) star reveals: never above the cap, spent at every raid (1.89 reveals per raid)
+ok   (RD4) CITY LOST when INFECTED held at the close >= 3, even with 9 DOSEs (the M9 rule does not fire at 3)
+ok   (RD4) clean first: at INFECTED 2 of 3 the HQ step CLEANs before it patches home (INFECTED 1, home 35)
+ok   (HT5) gained 0 / 7 / 13 / 19 / 30 -> step 0-4 sets the home hit (home, both) and the known beams (known, both) at COOL; the step clears after the raid
+ok   (HT5) a raid queued at 20 Heat gained hits home for the step-3 value ([36])
+ok   (NR6) a failed breach queues a raid at once at the Core home hit ([36])
+ok   (NR6) every breach failing: each failure is followed by a Core raid (3.73 per campaign); at a 36 hit no campaign is lost to one (0: home is patched to 50 first), at 50 some are (12)
+ok   (NR6) retry variant: only the failed retry queues the Core raid (1.53 Core raids per campaign, 4.73 failed breaches)
+ok   (NR6) retry variant: the first failed breach queues no Core raid, the failed retry does (0, 1)
+ok   (CP7) BOTH: an Elite / layer-4 Rack offer gives the card and the chip (199 runs with both)
+ok   (CP7) Elite Schematics: 2 Elites x 4 + a layer-4 Rack 6 = 14
+ok   (HQ4) a socket that comes with a chip lowers per-fight loss (2.84 -> 2.51 pips)
+ok   (HQ4) role2: Rank 2 by running -> socket, Rank 3 by running -> refit, Rank 2 on post -> station card
+ok   (HQ4) g2_gate: the 2-beam station card on its post guards home against D ROUTEs wherever it stands
+ok   (RD8) a wild guard covers any one type (and not two)
+ok   (RD8) safe_wild: the posted operative's station card is wild
+ok   (RD8) proxy_cut half: a Proxy Relay on the ROUTE halves the home hit (36 -> 18; M9 rule 35)
+ok   (r) seeded replay under each of the 10 M10 lever groups (incl. all together): 18 campaigns x 2 identical (preview == result asserted in each raid)
+M10 SELFTEST PASS (23 checks)

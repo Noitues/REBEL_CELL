@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BRaidLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_raid_level_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Hard"
+hp = 640
+waves = PackedStringArray("TTTTBTTBTTBTTBB", "TTBBDTTBTTHBTTBH", "TTTHHBBDTTTBHTTBB", "TTBBHHHDTTBBTHTTBH", "TTTTHHHHBBDDTTBHHTTBH")
+id = &"b_raid_level_hard"
+proto_id = "hard"

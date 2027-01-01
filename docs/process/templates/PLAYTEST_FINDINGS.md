@@ -23,8 +23,10 @@
 |---|---|---|---|---|---|---|---|
 
 Area = combat | city | screens | rules (docs/process/agent_rules). Confidence: confirmed (2+ testers
-or clean steps) · single (one tester, plausible) · unconfirmed-input (a click or drag that "did
-nothing": posted input is not a real mouse; needs a human repeat before any fix).
+or clean steps) · single (one tester, plausible). GA1 (designer 2026-11-01): testers play through game
+moves, never clicks or keys, so there is no input class: a listed move that did nothing (NOTHING CHANGED)
+or was refused right after it was listed is a gameplay bug; its repro is the session's moves log
+(`actions.log`: the `act` lines up to it). Clicks, keys and hit areas are checked by our own tools.
 
 ## 3. Clarity and UX (→ slice items, ranked by how many testers it cost)
 

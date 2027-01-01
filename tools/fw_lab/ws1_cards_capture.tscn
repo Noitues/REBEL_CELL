@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/fw_lab/ws1_cards_capture.gd" id="1_ws1"]
+
+[node name="Ws1CardsCapture" type="Node"]
+script = ExtResource("1_ws1")

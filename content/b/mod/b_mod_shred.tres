@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Shred Rounds"
+cost = 3
+rar = 2
+text = "Each hit strips 1 armor from the unit for the round (the next shot from anyone does more). Partners: WIDE, LOCKDOWN."
+ops = {
+"base": [{
+"field": "shred",
+"mode": "max",
+"n": {
+"lv": "mdShred"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray("EXPOSED")
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_shred"
+proto_id = "SHRED"

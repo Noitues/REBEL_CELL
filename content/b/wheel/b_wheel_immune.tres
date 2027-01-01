@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "IMMUNE SYSTEM [counters: VIRUS]"
+layout = "ICE:3,NODE:3,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 1,
+"ICE": 3,
+"NODE": 3,
+"RELAY": 2,
+"TURRET": 2
+}
+plan_id = "immune"
+plan_steps = PackedStringArray("ch", "st1", "pg")
+wall_rule = ""
+wall_param = 0
+seal_rule = "key"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = ""
+hp = -1
+counters = "VIRUS"
+how = "Use CORRODE, EXPOSED and payload damage: a virus tick deals at most 1 here."
+how_to_beat = []
+wst = PackedStringArray("ANTIVIRUS")
+rule = "ANTIVIRUS: a virus tick on this wheel deals at most 1. Plan: charge, strike, purge (marks and charges)."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_immune"
+proto_id = "immune"

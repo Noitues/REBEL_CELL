@@ -1,0 +1,1095 @@
+{
+ "note": "The talent wheel in a four-wedge fight (Campaign B ids, talent_wheel2.json). core_rule: the signature picked at level 2 names the fight's family; the fight starts as FW.newFight(enemy, seed, family, deck, {perks, holster, enBonus, mode}) and the deck is the family's starter (9 basics + the signature card) plus what the run added. A signature has no other fight rule. majors and minors: state FIGHT = pass the id in perks; the rule is in the engine (ENGINE_ORDER.md section G) and line says it in words. hook = [trigger, filters, verb, scaler] in the words of Campaign B's hooks.json; it DESCRIBES the rule, nothing resolves from it. n / n2 = the numbers the rule reads.",
+ "states": {
+  "FIGHT": "a rule inside the fight: pass the id in the fight's perks list",
+  "INPUT": "the campaign sets a fight input (deck, enBonus); no fight rule",
+  "SEAM": "campaign only; nothing in the fight",
+  "CORE": "a signature: picks the family",
+  "NEEDS_LINE": "no four-wedge line yet (designer)",
+  "NOT_BUILT": "has a line, not in the engine yet",
+  "WAIT": "waits for something that does not exist yet",
+  "DROP": "dropped for four-wedge"
+ },
+ "core_rule": "signature -> family -> the signature card sits in the starter deck; EXTRA MAG and LONG ARM read sig_number / sig_reach of that card on a wedge of yours that holds it",
+ "signatures": [
+  {
+   "id": "SHRAPNEL",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "delay",
+   "family_name": "DELAY",
+   "cls": "SAPPER",
+   "card": "DELAY",
+   "sig_number": "the late action's value",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "CQB",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "splash",
+   "family_name": "BLAST",
+   "cls": "SAPPER",
+   "card": "BLAST",
+   "sig_number": "its cap",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "W_WRECK",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "virus",
+   "family_name": "VIRUS",
+   "cls": "SAPPER",
+   "card": "VIRUS",
+   "sig_number": "the VIRUS its wedge applies",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "RANGEFINDER",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "pointer",
+   "family_name": "AIM",
+   "cls": "GUNNER",
+   "card": "AIM",
+   "sig_number": "the action's value",
+   "sig_reach": "also counts wedges 1 step from a needle"
+  },
+  {
+   "id": "W_DEADSHOT",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "chain",
+   "family_name": "FOLLOW-UP",
+   "cls": "GUNNER",
+   "card": "FOLLOWUP",
+   "sig_number": "the value of a repeated action",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "VETHANDS",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "fire",
+   "family_name": "HOT",
+   "cls": "GUNNER",
+   "card": "HOT",
+   "sig_number": "the bonus of each action after the first",
+   "sig_reach": "none"
+  },
+  {
+   "id": "SWARMTAC",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "mark",
+   "family_name": "MARK",
+   "cls": "HACKER",
+   "card": "MARK",
+   "sig_number": "the MARK its wedge applies",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "STATIC",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "disable",
+   "family_name": "JAM",
+   "cls": "HACKER",
+   "card": "JAM",
+   "sig_number": "the JAM its wedge applies",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "W_GHOST",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "haywire",
+   "family_name": "HAYWIRE",
+   "cls": "HACKER",
+   "card": "HAYWIRE",
+   "sig_number": "the HAYWIRE count",
+   "sig_reach": "none"
+  },
+  {
+   "id": "W_FOREMAN",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "block",
+   "family_name": "REFLECT",
+   "cls": "FIXER",
+   "card": "REFLECT",
+   "sig_number": "the damage a reflecting guard returns",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "OVERSEER",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "rewire",
+   "family_name": "REWIRE",
+   "cls": "FIXER",
+   "card": "TURRET",
+   "sig_number": "the action's value",
+   "sig_reach": "wedge"
+  },
+  {
+   "id": "HAGGLE",
+   "kind": "SIGNATURE",
+   "state": "CORE",
+   "family": "drain",
+   "family_name": "DRAIN",
+   "cls": "FIXER",
+   "card": "DRAIN",
+   "sig_number": "the action's value",
+   "sig_reach": "wedge"
+  }
+ ],
+ "majors": [
+  {
+   "id": "EXEC",
+   "campaign_b_id": "EXEC",
+   "name": "EXECUTIONER",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 1,
+   "line": "A hit of yours that leaves a corp wedge at 2 health or less takes it (3 or less in a FOLLOW-UP family fight).",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "TAKE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "HEAD",
+   "campaign_b_id": "HEAD",
+   "name": "HEADHUNTER",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 3,
+   "n2": 0,
+   "line": "The first wedge you take each fight pays 3 credits (fight output: cred).",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "HOLSTER",
+   "campaign_b_id": "HOLSTER",
+   "name": "SECOND HOLSTER",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "One card you choose (fight input: holster) always starts in your opening hand.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "OVERRIDE",
+   "campaign_b_id": "OVERRIDE",
+   "name": "OVERRIDE",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 3,
+   "n2": 0,
+   "line": "When a corp wedge spends its last JAM on a skipped action, it takes 3 (block does not stop it).",
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "PIERCE",
+   "campaign_b_id": "PIERCE",
+   "name": "OVERPENETRATION",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Each ATTACK hit of yours also deals 1 to the next corp wedge past the target.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "AP",
+   "campaign_b_id": "AP",
+   "name": "AP ROUNDS",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Your ATTACK hits ignore block.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "COMBO",
+   "campaign_b_id": "COMBO",
+   "name": "CHAIN RUNNER",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Each wedge you take makes one card next turn cost 1 less.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "FORT",
+   "campaign_b_id": "FORT",
+   "name": "FORTIFIER",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "When the wheel turns, your wedges under a needle keep their block.",
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "CROSS",
+   "campaign_b_id": "CROSS",
+   "name": "CROSS-TRAINED",
+   "kind": "MAJOR",
+   "state": "INPUT",
+   "n": 1,
+   "n2": 0,
+   "line": "Adds one copy of another signature's card to your deck (the campaign builds the deck).",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "PACK",
+   "campaign_b_id": "PACK",
+   "name": "PACK RAT",
+   "kind": "MAJOR",
+   "state": "SEAM",
+   "n": 1,
+   "n2": 0,
+   "line": "A normal fight gives a second card reward.",
+   "hook": {
+    "trigger": "ON_REWARD",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "BANK",
+   "campaign_b_id": "BANK",
+   "name": "BANKER",
+   "kind": "MAJOR",
+   "state": "SEAM",
+   "n": 4,
+   "n2": 0,
+   "line": "Bench line: nothing in it touches the fight rules.",
+   "hook": {
+    "trigger": "ON_FIGHT_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "LEARN",
+   "campaign_b_id": "LEARN",
+   "name": "FAST LEARNER",
+   "kind": "MAJOR",
+   "state": "SEAM",
+   "n": 1,
+   "n2": 0,
+   "line": "Bench line: nothing in it touches the fight rules.",
+   "hook": {
+    "trigger": "ON_FIGHT_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "MENDER",
+   "campaign_b_id": "MENDER",
+   "name": "MENDER",
+   "kind": "MAJOR",
+   "state": "SEAM",
+   "n": 1,
+   "n2": 0,
+   "line": "Bench line: nothing in it touches the fight rules.",
+   "hook": {
+    "trigger": "ON_FIGHT_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "TRAINER",
+   "campaign_b_id": "TRAINER",
+   "name": "TRAINER",
+   "kind": "MAJOR",
+   "state": "SEAM",
+   "n": 2,
+   "n2": 0,
+   "line": "Bench line: nothing in it touches the fight rules.",
+   "hook": {
+    "trigger": "ON_ASSIST_USED",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "QUICK",
+   "campaign_b_id": "QUICK",
+   "name": "QUICK DRAW",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "At the start of each turn, your first wedge under a needle (clockwise from the top) does one plain action right away, before you play cards.",
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "REPEAT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "RESON",
+   "campaign_b_id": "RESON",
+   "name": "RESONANCE",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "When a second wedge of yours hits the same corp wedge in one turn, that hit and every later hit on it deal +2.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "SCOPE",
+   "campaign_b_id": "SCOPE",
+   "name": "LONG SHOT",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 2,
+   "line": "Your hits deal +1 to a corp wedge 2 or more steps away.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "NECRO",
+   "campaign_b_id": "NECRO",
+   "name": "NECROSIS",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "A corp wedge that holds VIRUS cannot be healed.",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "HANDOFF",
+   "campaign_b_id": "HANDOFF",
+   "name": "HANDOFF",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MOVE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "AFTER",
+   "campaign_b_id": "AFTER",
+   "name": "AFTERSHOCK",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Your late actions ignore block.",
+   "hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "CHAINB",
+   "campaign_b_id": "CHAINB",
+   "name": "CHAIN BLAST",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "When an action of yours that reaches 3 or more wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "WARM",
+   "campaign_b_id": "WARM",
+   "name": "WARM BARREL",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "HOT's bonus starts at the first action (+1, then +2, +3).",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "TRANSF",
+   "campaign_b_id": "TRANSF",
+   "name": "TRANSFUSION",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Healing that a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "REFIT",
+   "campaign_b_id": "REFIT",
+   "name": "FIELD REFIT",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge whose type you change stays changed for its next turn too.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "BADW",
+   "campaign_b_id": "BADW",
+   "name": "BAD WIRING",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "SPREAD",
+    "scaler": ""
+   }
+  }
+ ],
+ "minors": [
+  {
+   "id": "SHOT",
+   "campaign_b_id": "SHOT",
+   "name": "EXTRA MAG",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your signature's number is 1 higher.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "REACH",
+   "campaign_b_id": "REACH",
+   "name": "LONG ARM",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your signature reaches 1 further.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_ACID",
+   "campaign_b_id": "W_ACID",
+   "name": "ACID",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge the signature's wedge lands on gets 1 VIRUS.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_TRACER",
+   "campaign_b_id": "W_TRACER",
+   "name": "TRACER",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge the signature's wedge lands on gets 1 MARK.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_SPIKE",
+   "campaign_b_id": "W_SPIKE",
+   "name": "SPIKE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge the signature's wedge lands on gets 1 WEAKENED.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "STAR",
+   "campaign_b_id": "STAR",
+   "name": "STAR POWER",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge the signature's wedge lands on gets 1 EXPOSED.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "DMG",
+   "campaign_b_id": "DMG",
+   "name": "HOLLOW POINTS",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your hits deal +1 to a corp wedge you already hit this turn.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_EDGE",
+   "campaign_b_id": "W_EDGE",
+   "name": "EDGE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your first hit each turn deals +1.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_FUSE",
+   "campaign_b_id": "W_FUSE",
+   "name": "FUSE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your late actions are +1.",
+   "hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_PATCH",
+   "campaign_b_id": "W_PATCH",
+   "name": "PATCH",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your DEFEND wedges give +1 block.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "SIGNAL",
+   "campaign_b_id": "SIGNAL",
+   "name": "SIGNAL BOOST",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "JAM you apply is +1.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_SANDBAG",
+   "campaign_b_id": "W_SANDBAG",
+   "name": "SANDBAG",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "When the wheel turns, each of your wedges keeps 1 block.",
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_RIG",
+   "campaign_b_id": "W_RIG",
+   "name": "RIG",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Every wedge of yours starts the fight with 1 block that stays through the first corp turn.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "TANK",
+   "campaign_b_id": "TANK",
+   "name": "TANK BUSTER",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "Your hits deal +2 to a corp wedge that holds block.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "SKEET",
+   "campaign_b_id": "SKEET",
+   "name": "SKEET",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Your hits deal +1 to corp ATTACK wedges.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_RELAY",
+   "campaign_b_id": "W_RELAY",
+   "name": "RELAY",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Draw +1 on turn 1.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_TRIGGER",
+   "campaign_b_id": "W_TRIGGER",
+   "name": "TRIGGER",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "+1 energy on turn 1.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "W_TILL",
+   "campaign_b_id": "W_TILL",
+   "name": "TILL",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "+1 credit for each fight won (fight output: cred).",
+   "hook": {
+    "trigger": "ON_FIGHT_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "FRESH",
+   "campaign_b_id": "FRESH",
+   "name": "FRESH RECRUIT",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge you take comes in with 1 more health.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "FAR",
+   "campaign_b_id": "FAR",
+   "name": "FAR EDGE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "REDLINE",
+   "campaign_b_id": "REDLINE",
+   "name": "RED LINE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "A wedge's third action in a turn, and each one after, is +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "STEADY",
+   "campaign_b_id": "STEADY",
+   "name": "STEADY",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first action of a wedge of yours under a needle is +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "DEEP",
+   "campaign_b_id": "DEEP",
+   "name": "DEEP CUT",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A heal is +1 on a wedge of yours at half health or less.",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "RETOOL",
+   "campaign_b_id": "RETOOL",
+   "name": "RETOOL",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge of yours whose type you changed this turn acts for +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "SHORTF",
+   "campaign_b_id": "SHORTF",
+   "name": "SHORT FUSE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Corp damage to a corp wedge ignores 1 block.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  }
+ ],
+ "cross_trained": {
+  "rule": "every CT_* row is the major CROSS: the deck gets one copy of that signature's card",
+  "rows": [
+   {
+    "id": "CT_CQB",
+    "adds_card": "BLAST",
+    "of_signature": "CQB"
+   },
+   {
+    "id": "CT_HAGGLE",
+    "adds_card": "DRAIN",
+    "of_signature": "HAGGLE"
+   },
+   {
+    "id": "CT_OVERSEER",
+    "adds_card": "TURRET",
+    "of_signature": "OVERSEER"
+   },
+   {
+    "id": "CT_RANGEFINDER",
+    "adds_card": "AIM",
+    "of_signature": "RANGEFINDER"
+   },
+   {
+    "id": "CT_SHRAPNEL",
+    "adds_card": "DELAY",
+    "of_signature": "SHRAPNEL"
+   },
+   {
+    "id": "CT_STATIC",
+    "adds_card": "JAM",
+    "of_signature": "STATIC"
+   },
+   {
+    "id": "CT_SWARMTAC",
+    "adds_card": "MARK",
+    "of_signature": "SWARMTAC"
+   },
+   {
+    "id": "CT_VETHANDS",
+    "adds_card": "HOT",
+    "of_signature": "VETHANDS"
+   },
+   {
+    "id": "CT_W_DEADSHOT",
+    "adds_card": "FOLLOWUP",
+    "of_signature": "W_DEADSHOT"
+   },
+   {
+    "id": "CT_W_FOREMAN",
+    "adds_card": "REFLECT",
+    "of_signature": "W_FOREMAN"
+   },
+   {
+    "id": "CT_W_GHOST",
+    "adds_card": "HAYWIRE",
+    "of_signature": "W_GHOST"
+   },
+   {
+    "id": "CT_W_WRECK",
+    "adds_card": "VIRUS",
+    "of_signature": "W_WRECK"
+   }
+  ]
+ },
+ "outputs": {
+  "cred": "credits the fight earned (HEADHUNTER, TILL): read s.cred when the fight ends"
+ },
+ "inputs": {
+  "perks": "ids with state FIGHT",
+  "holster": "SECOND HOLSTER: the card id that starts in the opening hand (must be in the deck)",
+  "enBonus": "DEEP WELL: +energy on turn 1",
+  "corpHpBonus": "a harder fight (elite): every corp wedge has that much more health and max health (a wall: double, then + this); a wedge the corp takes back has it too",
+  "enrageShift": "a harder fight (elite): enrage starts that many turns earlier"
+ }
+}

@@ -1,0 +1,1056 @@
+{
+ "note": "viewBox -64 -64 128 128, drawn at size 100 (k = 1) centred; PNG 128 px (1x) and 256 px (2x), transparent. picto_* = all PIC10 pictograms; wedge_<TYPE>_* = the category icons as the wheel draws them; tag_<GLYPH>_* = status glyphs on tags.",
+ "icons": [
+  {
+   "name": "picto_AIMAT",
+   "group": "picto",
+   "key": "AIMAT",
+   "nm": "AIM AT",
+   "cat": "ATTACK",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_ALLFOES",
+   "group": "picto",
+   "key": "ALLFOES",
+   "nm": "ALL FOES / ALL YOURS",
+   "cat": "ATTACK",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_ARROWR",
+   "group": "picto",
+   "key": "ARROWR",
+   "nm": "BECOMES",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_BLOCKHEALS",
+   "group": "picto",
+   "key": "BLOCKHEALS",
+   "nm": "BLOCK HEALS",
+   "cat": "DEFEND",
+   "option": "redone",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_BOLT",
+   "group": "picto",
+   "key": "BOLT",
+   "nm": "ENERGY",
+   "cat": "HEAL",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_BOUNCE",
+   "group": "picto",
+   "key": "BOUNCE",
+   "nm": "BOUNCE",
+   "cat": "STATUS",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_BUOY",
+   "group": "picto",
+   "key": "BUOY",
+   "nm": "SURVIVES",
+   "cat": "HEAL",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_BURST",
+   "group": "picto",
+   "key": "BURST",
+   "nm": "DMG / HITS",
+   "cat": "ATTACK",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CLEANSE",
+   "group": "picto",
+   "key": "CLEANSE",
+   "nm": "CLEANSE",
+   "cat": "HEAL",
+   "option": "redone",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CLOCK",
+   "group": "picto",
+   "key": "CLOCK",
+   "nm": "LATE / WAIT",
+   "cat": "STATUS",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CORP",
+   "group": "picto",
+   "key": "CORP",
+   "nm": "CORP (building)",
+   "cat": "ATTACK",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CORPW",
+   "group": "picto",
+   "key": "CORPW",
+   "nm": "CORP WEDGE",
+   "cat": "ATTACK",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CURS",
+   "group": "picto",
+   "key": "CURS",
+   "nm": "CURRENT TURN (stencil)",
+   "cat": "STATUS",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CWEDGE",
+   "group": "picto",
+   "key": "CWEDGE",
+   "nm": "CHANGE WEDGE",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_DOWN",
+   "group": "picto",
+   "key": "DOWN",
+   "nm": "DEBUFF",
+   "cat": "DEFEND",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_DRAW",
+   "group": "picto",
+   "key": "DRAW",
+   "nm": "DRAW",
+   "cat": "DEFEND",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_EYE",
+   "group": "picto",
+   "key": "EYE",
+   "nm": "SEE SPIN / SEE",
+   "cat": "STATUS",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_FAN",
+   "group": "picto",
+   "key": "FAN",
+   "nm": "REACH",
+   "cat": "HEAL",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_FF_A",
+   "group": "picto",
+   "key": "FF_A",
+   "nm": "FEEDBACK A",
+   "cat": "ATTACK",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_FF_B",
+   "group": "picto",
+   "key": "FF_B",
+   "nm": "FEEDBACK B",
+   "cat": "ATTACK",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_FF_C",
+   "group": "picto",
+   "key": "FF_C",
+   "nm": "FEEDBACK C",
+   "cat": "ATTACK",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_FLAG",
+   "group": "picto",
+   "key": "FLAG",
+   "nm": "TAKE / TAKEN",
+   "cat": "HEAL",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HASBLOCK",
+   "group": "picto",
+   "key": "HASBLOCK",
+   "nm": "HAS BLOCK",
+   "cat": "DEFEND",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HAYW",
+   "group": "picto",
+   "key": "HAYW",
+   "nm": "HAYWIRE A",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HAYWA",
+   "group": "picto",
+   "key": "HAYWA",
+   "nm": "HAYWIRE A",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HAYWB",
+   "group": "picto",
+   "key": "HAYWB",
+   "nm": "HAYWIRE B",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HAYWC",
+   "group": "picto",
+   "key": "HAYWC",
+   "nm": "HAYWIRE C",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HEALSELF",
+   "group": "picto",
+   "key": "HEALSELF",
+   "nm": "HEAL SELF",
+   "cat": "HEAL",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HEART",
+   "group": "picto",
+   "key": "HEART",
+   "nm": "HEALTH",
+   "cat": "HEAL",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_HURTFOES",
+   "group": "picto",
+   "key": "HURTFOES",
+   "nm": "HURT FOES",
+   "cat": "HEAL",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_IMMUNE",
+   "group": "picto",
+   "key": "IMMUNE",
+   "nm": "IMMUNE",
+   "cat": "DEFEND",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_INTEG",
+   "group": "picto",
+   "key": "INTEG",
+   "nm": "INTEGRITY SHIELD",
+   "cat": "DEFEND",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_JAM",
+   "group": "picto",
+   "key": "JAM",
+   "nm": "JAM",
+   "cat": "DEFEND",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_LOOP",
+   "group": "picto",
+   "key": "LOOP",
+   "nm": "AGAIN",
+   "cat": "ATTACK",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_MARK",
+   "group": "picto",
+   "key": "MARK",
+   "nm": "MARK",
+   "cat": "ATTACK",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_MIRROR",
+   "group": "picto",
+   "key": "MIRROR",
+   "nm": "MIRROR",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_MOVE",
+   "group": "picto",
+   "key": "MOVE",
+   "nm": "MOVE",
+   "cat": "STATUS",
+   "option": "redone",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NEEDLE",
+   "group": "picto",
+   "key": "NEEDLE",
+   "nm": "NEEDLE",
+   "cat": "ATTACK",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NEXTS",
+   "group": "picto",
+   "key": "NEXTS",
+   "nm": "NEXT TURN (stencil)",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NO",
+   "group": "picto",
+   "key": "NO",
+   "nm": "IMMUNE",
+   "cat": "DEFEND",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NOSPIN",
+   "group": "picto",
+   "key": "NOSPIN",
+   "nm": "NO SPIN",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NOW",
+   "group": "picto",
+   "key": "NOW",
+   "nm": "NOW / ACTS NOW",
+   "cat": "ATTACK",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NOWS",
+   "group": "picto",
+   "key": "NOWS",
+   "nm": "NOW (stencil)",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_NUDGE",
+   "group": "picto",
+   "key": "NUDGE",
+   "nm": "NUDGE",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_OFF_ATTACK",
+   "group": "picto",
+   "key": "OFF_ATTACK",
+   "nm": "ATTACK DISABLED",
+   "cat": "ATTACK",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_OFF_DEFEND",
+   "group": "picto",
+   "key": "OFF_DEFEND",
+   "nm": "DEFEND DISABLED",
+   "cat": "DEFEND",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_OFF_HEAL",
+   "group": "picto",
+   "key": "OFF_HEAL",
+   "nm": "HEAL DISABLED",
+   "cat": "HEAL",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_OFF_STATUS",
+   "group": "picto",
+   "key": "OFF_STATUS",
+   "nm": "STATUS DISABLED",
+   "cat": "STATUS",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_ORB",
+   "group": "picto",
+   "key": "ORB",
+   "nm": "STATUS",
+   "cat": "STATUS",
+   "option": "kept",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PERBREAK",
+   "group": "picto",
+   "key": "PERBREAK",
+   "nm": "PER BREAK",
+   "cat": "ATTACK",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PIN",
+   "group": "picto",
+   "key": "PIN",
+   "nm": "STAYS",
+   "cat": "HEAL",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PINLED",
+   "group": "picto",
+   "key": "PINLED",
+   "nm": "STAYS (signal)",
+   "cat": "HEAL",
+   "option": "variant",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PLAYS",
+   "group": "picto",
+   "key": "PLAYS",
+   "nm": "PLAYER ACT (stencil)",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PLAYW",
+   "group": "picto",
+   "key": "PLAYW",
+   "nm": "PLAYER WEDGE",
+   "cat": "DEFEND",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_POWERS",
+   "group": "picto",
+   "key": "POWERS",
+   "nm": "POWERS",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PSHIELD",
+   "group": "picto",
+   "key": "PSHIELD",
+   "nm": "+ SHIELD (block into the hit)",
+   "cat": "DEFEND",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PSPIKE",
+   "group": "picto",
+   "key": "PSPIKE",
+   "nm": "+ SPIKE (per hit)",
+   "cat": "ATTACK",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_PSWORD",
+   "group": "picto",
+   "key": "PSWORD",
+   "nm": "+ SWORD (per hit)",
+   "cat": "ATTACK",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_RANGECARD",
+   "group": "picto",
+   "key": "RANGECARD",
+   "nm": "RANGE (card shape)",
+   "cat": "HEAL",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_REBEL",
+   "group": "picto",
+   "key": "REBEL",
+   "nm": "PLAYER (rebel fist)",
+   "cat": "DEFEND",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SAMESTATUS",
+   "group": "picto",
+   "key": "SAMESTATUS",
+   "nm": "SAME STATUS",
+   "cat": "STATUS",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPILL",
+   "group": "picto",
+   "key": "SPILL",
+   "nm": "SPILL",
+   "cat": "HEAL",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPILLA",
+   "group": "picto",
+   "key": "SPILLA",
+   "nm": "SPILL A",
+   "cat": "HEAL",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPILLB",
+   "group": "picto",
+   "key": "SPILLB",
+   "nm": "SPILL B",
+   "cat": "HEAL",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPILLC",
+   "group": "picto",
+   "key": "SPILLC",
+   "nm": "SPILL C",
+   "cat": "HEAL",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPILLD",
+   "group": "picto",
+   "key": "SPILLD",
+   "nm": "SPILL D",
+   "cat": "HEAL",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPILLE",
+   "group": "picto",
+   "key": "SPILLE",
+   "nm": "SPILL E",
+   "cat": "HEAL",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPREAD",
+   "group": "picto",
+   "key": "SPREAD",
+   "nm": "SPREADS / CARRIES ON",
+   "cat": "STATUS",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPREADA",
+   "group": "picto",
+   "key": "SPREADA",
+   "nm": "SPREADS A",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPREADB",
+   "group": "picto",
+   "key": "SPREADB",
+   "nm": "SPREADS B",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPREADC",
+   "group": "picto",
+   "key": "SPREADC",
+   "nm": "SPREADS C",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_SPREADD",
+   "group": "picto",
+   "key": "SPREADD",
+   "nm": "SPREADS D",
+   "cat": "STATUS",
+   "option": "option",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_STILLHURT",
+   "group": "picto",
+   "key": "STILLHURT",
+   "nm": "WOUNDED / STILL HURT",
+   "cat": "ATTACK",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TARGET",
+   "group": "picto",
+   "key": "TARGET",
+   "nm": "TARGETS",
+   "cat": "ATTACK",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TOATTACK",
+   "group": "picto",
+   "key": "TOATTACK",
+   "nm": "TURNS INTO ATTACK",
+   "cat": "ATTACK",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TODEFEND",
+   "group": "picto",
+   "key": "TODEFEND",
+   "nm": "TURNS INTO DEFEND",
+   "cat": "DEFEND",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TOHEAL",
+   "group": "picto",
+   "key": "TOHEAL",
+   "nm": "TURNS INTO HEAL",
+   "cat": "HEAL",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TOSTATUS",
+   "group": "picto",
+   "key": "TOSTATUS",
+   "nm": "TURNS INTO STATUS",
+   "cat": "STATUS",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TOXIN",
+   "group": "picto",
+   "key": "TOXIN",
+   "nm": "TOXIN",
+   "cat": "HEAL",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TO_ATTACK",
+   "group": "picto",
+   "key": "TO_ATTACK",
+   "nm": "TURNS INTO ATTACK",
+   "cat": "ATTACK",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TO_DEFEND",
+   "group": "picto",
+   "key": "TO_DEFEND",
+   "nm": "TURNS INTO DEFEND",
+   "cat": "DEFEND",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TO_HEAL",
+   "group": "picto",
+   "key": "TO_HEAL",
+   "nm": "TURNS INTO HEAL",
+   "cat": "HEAL",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TO_STATUS",
+   "group": "picto",
+   "key": "TO_STATUS",
+   "nm": "TURNS INTO STATUS",
+   "cat": "STATUS",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TURN_NEXT",
+   "group": "picto",
+   "key": "TURN_NEXT",
+   "nm": "NEXT TURN",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TURN_NOW",
+   "group": "picto",
+   "key": "TURN_NOW",
+   "nm": "CURRENT TURN",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_UP",
+   "group": "picto",
+   "key": "UP",
+   "nm": "BUFF",
+   "cat": "DEFEND",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_UTURN",
+   "group": "picto",
+   "key": "UTURN",
+   "nm": "RETURN",
+   "cat": "DEFEND",
+   "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_VIRUS",
+   "group": "picto",
+   "key": "VIRUS",
+   "nm": "VIRUS",
+   "cat": "STATUS",
+   "option": "redrawn",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_WOUNDED",
+   "group": "picto",
+   "key": "WOUNDED",
+   "nm": "WOUNDED / STILL HURT",
+   "cat": "ATTACK",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "wedge_ATTACK_ink",
+   "group": "wedge_icon",
+   "use": "our wedge: the big stencil icon (ink fill, no outline); jammed = #3a3a44"
+  },
+  {
+   "name": "wedge_ATTACK_type",
+   "group": "wedge_icon",
+   "use": "corp wedge: flat type colour #ff2a5f (jammed #34414c), offset black shadow (+3,+3, 70 %)"
+  },
+  {
+   "name": "wedge_ATTACK_outlined",
+   "group": "wedge_icon",
+   "use": "forecast help marks / sticker icons: type colour with the ink outline"
+  },
+  {
+   "name": "wedge_ATTACK_white",
+   "group": "wedge_icon",
+   "use": "raw card icon, white + ink outline"
+  },
+  {
+   "name": "wedge_DEFEND_ink",
+   "group": "wedge_icon",
+   "use": "our wedge: the big stencil icon (ink fill, no outline); jammed = #3a3a44"
+  },
+  {
+   "name": "wedge_DEFEND_type",
+   "group": "wedge_icon",
+   "use": "corp wedge: flat type colour #1fe0ff (jammed #34414c), offset black shadow (+3,+3, 70 %)"
+  },
+  {
+   "name": "wedge_DEFEND_outlined",
+   "group": "wedge_icon",
+   "use": "forecast help marks / sticker icons: type colour with the ink outline"
+  },
+  {
+   "name": "wedge_DEFEND_white",
+   "group": "wedge_icon",
+   "use": "raw card icon, white + ink outline"
+  },
+  {
+   "name": "wedge_HEAL_ink",
+   "group": "wedge_icon",
+   "use": "our wedge: the big stencil icon (ink fill, no outline); jammed = #3a3a44"
+  },
+  {
+   "name": "wedge_HEAL_type",
+   "group": "wedge_icon",
+   "use": "corp wedge: flat type colour #34f5a0 (jammed #34414c), offset black shadow (+3,+3, 70 %)"
+  },
+  {
+   "name": "wedge_HEAL_outlined",
+   "group": "wedge_icon",
+   "use": "forecast help marks / sticker icons: type colour with the ink outline"
+  },
+  {
+   "name": "wedge_HEAL_white",
+   "group": "wedge_icon",
+   "use": "raw card icon, white + ink outline"
+  },
+  {
+   "name": "wedge_STATUS_ink",
+   "group": "wedge_icon",
+   "use": "our wedge: the big stencil icon (ink fill, no outline); jammed = #3a3a44"
+  },
+  {
+   "name": "wedge_STATUS_type",
+   "group": "wedge_icon",
+   "use": "corp wedge: flat type colour #b052ff (jammed #34414c), offset black shadow (+3,+3, 70 %)"
+  },
+  {
+   "name": "wedge_STATUS_outlined",
+   "group": "wedge_icon",
+   "use": "forecast help marks / sticker icons: type colour with the ink outline"
+  },
+  {
+   "name": "wedge_STATUS_white",
+   "group": "wedge_icon",
+   "use": "raw card icon, white + ink outline"
+  },
+  {
+   "name": "tag_VIRUS_white",
+   "group": "tag_glyph",
+   "use": "harmful status on our slap sticker (white, ink outline)"
+  },
+  {
+   "name": "tag_VIRUS_corp_cyan",
+   "group": "tag_glyph",
+   "use": "corp print label, helpful (cyan #2fd6ff)"
+  },
+  {
+   "name": "tag_VIRUS_corp_red",
+   "group": "tag_glyph",
+   "use": "corp print label, harmful (#ff8091)"
+  },
+  {
+   "name": "tag_VIRUS_cyan_outlined",
+   "group": "tag_glyph",
+   "use": "our sticker, helpful (cyan, ink outline)"
+  },
+  {
+   "name": "tag_VIRUS_hot",
+   "group": "tag_glyph",
+   "use": "MARK crosshair snap on a hit, hot red"
+  },
+  {
+   "name": "tag_VIRUS_ink",
+   "group": "tag_glyph",
+   "use": "sprayed status dab: ink glyph"
+  },
+  {
+   "name": "tag_JAM_white",
+   "group": "tag_glyph",
+   "use": "harmful status on our slap sticker (white, ink outline)"
+  },
+  {
+   "name": "tag_JAM_corp_cyan",
+   "group": "tag_glyph",
+   "use": "corp print label, helpful (cyan #2fd6ff)"
+  },
+  {
+   "name": "tag_JAM_corp_red",
+   "group": "tag_glyph",
+   "use": "corp print label, harmful (#ff8091)"
+  },
+  {
+   "name": "tag_JAM_cyan_outlined",
+   "group": "tag_glyph",
+   "use": "our sticker, helpful (cyan, ink outline)"
+  },
+  {
+   "name": "tag_JAM_hot",
+   "group": "tag_glyph",
+   "use": "MARK crosshair snap on a hit, hot red"
+  },
+  {
+   "name": "tag_JAM_ink",
+   "group": "tag_glyph",
+   "use": "sprayed status dab: ink glyph"
+  },
+  {
+   "name": "tag_MARK_white",
+   "group": "tag_glyph",
+   "use": "harmful status on our slap sticker (white, ink outline)"
+  },
+  {
+   "name": "tag_MARK_corp_cyan",
+   "group": "tag_glyph",
+   "use": "corp print label, helpful (cyan #2fd6ff)"
+  },
+  {
+   "name": "tag_MARK_corp_red",
+   "group": "tag_glyph",
+   "use": "corp print label, harmful (#ff8091)"
+  },
+  {
+   "name": "tag_MARK_cyan_outlined",
+   "group": "tag_glyph",
+   "use": "our sticker, helpful (cyan, ink outline)"
+  },
+  {
+   "name": "tag_MARK_hot",
+   "group": "tag_glyph",
+   "use": "MARK crosshair snap on a hit, hot red"
+  },
+  {
+   "name": "tag_MARK_ink",
+   "group": "tag_glyph",
+   "use": "sprayed status dab: ink glyph"
+  },
+  {
+   "name": "tag_HASBLOCK_white",
+   "group": "tag_glyph",
+   "use": "harmful status on our slap sticker (white, ink outline)"
+  },
+  {
+   "name": "tag_HASBLOCK_corp_cyan",
+   "group": "tag_glyph",
+   "use": "corp print label, helpful (cyan #2fd6ff)"
+  },
+  {
+   "name": "tag_HASBLOCK_corp_red",
+   "group": "tag_glyph",
+   "use": "corp print label, harmful (#ff8091)"
+  },
+  {
+   "name": "tag_HASBLOCK_cyan_outlined",
+   "group": "tag_glyph",
+   "use": "our sticker, helpful (cyan, ink outline)"
+  },
+  {
+   "name": "tag_HASBLOCK_hot",
+   "group": "tag_glyph",
+   "use": "MARK crosshair snap on a hit, hot red"
+  },
+  {
+   "name": "tag_HASBLOCK_ink",
+   "group": "tag_glyph",
+   "use": "sprayed status dab: ink glyph"
+  },
+  {
+   "name": "tag_IMMUNE_white",
+   "group": "tag_glyph",
+   "use": "harmful status on our slap sticker (white, ink outline)"
+  },
+  {
+   "name": "tag_IMMUNE_corp_cyan",
+   "group": "tag_glyph",
+   "use": "corp print label, helpful (cyan #2fd6ff)"
+  },
+  {
+   "name": "tag_IMMUNE_corp_red",
+   "group": "tag_glyph",
+   "use": "corp print label, harmful (#ff8091)"
+  },
+  {
+   "name": "tag_IMMUNE_cyan_outlined",
+   "group": "tag_glyph",
+   "use": "our sticker, helpful (cyan, ink outline)"
+  },
+  {
+   "name": "tag_IMMUNE_hot",
+   "group": "tag_glyph",
+   "use": "MARK crosshair snap on a hit, hot red"
+  },
+  {
+   "name": "tag_IMMUNE_ink",
+   "group": "tag_glyph",
+   "use": "sprayed status dab: ink glyph"
+  },
+  {
+   "name": "wedge_NULL_ink",
+   "group": "wedge_icon",
+   "use": "our wedge: the big stencil icon (ink fill #2e2a42, no outline); jammed = #3a3a44"
+  },
+  {
+   "name": "wedge_NULL_type",
+   "group": "wedge_icon",
+   "use": "corp wedge: flat type colour #8f86ad, offset black shadow (+3,+3, 70 %)"
+  },
+  {
+   "name": "wedge_NULL_outlined",
+   "group": "wedge_icon",
+   "use": "forecast help marks / sticker icons: type colour with the ink outline"
+  },
+  {
+   "name": "wedge_NULL_white",
+   "group": "wedge_icon",
+   "use": "raw card icon, white + ink outline"
+  }
+ ]
+}

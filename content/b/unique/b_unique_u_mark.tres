@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SPREADING BRAND"
+build = "MARK"
+class_id = "HACKER"
+cost_kind = "start"
+cost_n = 1
+cost_status = "STATIC"
+cost_card = ""
+cost_text = "you start every fight STATIC 1 (your payload damage is lower on the first turn)"
+effect_text = ""
+ops = {
+"power": [{
+"op": "rule_mod",
+"rule": "marks_kept"
+}, {
+"on": "end.pre",
+"op": "trigger",
+"prio": 5,
+"then": [{
+"op": "mark_spread"
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn)."
+text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn)."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_mark"
+proto_id = "U_MARK"

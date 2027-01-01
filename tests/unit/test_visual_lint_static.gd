@@ -109,3 +109,14 @@ func test_compare_flags_a_rise_names_lines_and_starts_new_files_at_zero() -> voi
 	assert_string_contains(cmp["up"][0], "a.gd [color] 2 > baseline 1, lines [3, 9]")
 	assert_string_contains(cmp["up"][1], "new.gd [font_override] 1 > baseline 0")
 	assert_eq((cmp["down"] as Array).size(), 1, "b.gd went down")
+
+
+## PRT1 (designer 2026-11-24 4A): the game shows no hover tooltips. Nothing in scripts/ui sets tooltip_text or draws a custom
+## tooltip; a note a test or the playtest bridge needs goes through UiTip.note (metadata, never drawn). Dev tools are not in scripts/ui.
+func test_no_tooltips_in_ui_scripts() -> void:
+	var rx := RegEx.create_from_string("\b(tooltip_text|_make_custom_tooltip|_get_tooltip)\b")
+	for p in Lint.ui_files():
+		var lines := FileAccess.get_file_as_string(p).split("\n")
+		for i in lines.size():
+			var code := Lint.strip_comment(lines[i])
+			assert_null(rx.search(code), "%s:%d draws a tooltip (use UiTip.note): %s" % [p, i + 1, code.strip_edges()])

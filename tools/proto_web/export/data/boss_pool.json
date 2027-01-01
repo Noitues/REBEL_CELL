@@ -1,0 +1,156 @@
+{
+ "note": "v74 BOSS1b (page v74-1, lever boss1Camp; docs/design/campaign_b/HQ_BOSSES.md section 1 'Campaign'; ENGINE_ORDER.md section AK). The campaign's Corp HQ fight is the boss of the pool. Today the pool has ONE entry and nothing is drawn from any stream.",
+ "boss_pool": [
+  "boss1"
+ ],
+ "master_lever": "boss1Camp",
+ "lever_default": 1,
+ "pick": {
+  "one_entry": "no draw: the boss is pool[0]; no RNG stream is touched, so lever-0 and one-entry streams equal today's",
+  "two_or_more": "NOT built: one draw on the named stream 'boss' (state = imul(seed,0x9E3779B1) ^ imul(7,0x85EBCA6B) ^ 0x0B055B05, the street / uq stream pattern) at campaign start, after the start moves: index = floor(rnd * pool.length)"
+ },
+ "bosses": {
+  "boss1": {
+   "id": "AUTOCLAVE",
+   "ability_sites": {
+    "A3": {
+     "ability": "AC_BARRIER2",
+     "name": "SECOND BARRIER"
+    },
+    "B3": {
+     "ability": "AC_LONGSEAL",
+     "name": "LONG SEALS"
+    },
+    "C3": {
+     "ability": "AC_REGROW",
+     "name": "REGROWTH"
+    },
+    "D3": {
+     "ability": "AC_FASTMEND",
+     "name": "FAST MENDING"
+    },
+    "E3": {
+     "ability": "AC_DEFUSE",
+     "name": "DEFUSING BARRIER"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_autoclave.json"
+  },
+  "boss2": {
+   "id": "THE BLOOM",
+   "ability_sites": {
+    "A3": {
+     "ability": "BL_EXTRABUD",
+     "name": "ONE MORE BUD"
+    },
+    "B3": {
+     "ability": "BL_FULLHEAL",
+     "name": "FULL HEAL"
+    },
+    "C3": {
+     "ability": "BL_SHORTREST",
+     "name": "SHORT REST"
+    },
+    "D3": {
+     "ability": "BL_BUDSHIELD",
+     "name": "SHIELDED BUDS"
+    },
+    "E3": {
+     "ability": "BL_DEEPREACH",
+     "name": "DEEP REACH"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_bloom.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss2"
+  },
+  "boss3": {
+   "id": "THE WARD: TRIAGE",
+   "ability_sites": {
+    "A3": {
+     "ability": "WD_MOREPATIENT",
+     "name": "ONE MORE PATIENT"
+    },
+    "B3": {
+     "ability": "WD_WIDESPREAD",
+     "name": "WIDE SPREAD"
+    },
+    "C3": {
+     "ability": "WD_FEWERTRIAGE",
+     "name": "FEWER TRIAGE"
+    },
+    "D3": {
+     "ability": "WD_SHIELDEDPATIENT",
+     "name": "SHIELDED PATIENTS"
+    },
+    "E3": {
+     "ability": "WD_READMIT",
+     "name": "READMISSION"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_triage.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss3"
+  },
+  "boss4": {
+   "id": "INFORMED CONSENT",
+   "ability_sites": {
+    "A3": {
+     "ability": "CS_SHORTHAND",
+     "name": "SHORT HAND"
+    },
+    "B3": {
+     "ability": "CS_COPAY",
+     "name": "COPAY"
+    },
+    "C3": {
+     "ability": "CS_SEDATION",
+     "name": "SEDATION"
+    },
+    "D3": {
+     "ability": "CS_RINSE",
+     "name": "RINSE"
+    },
+    "E3": {
+     "ability": "CS_RESTRAINT",
+     "name": "RESTRAINT"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_consent.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss4",
+   "note": "the sixth condition (PAPERWORK) has no site"
+  }
+ },
+ "held_rule": {
+  "count": "tier 3 sites (A3 B3 C3 D3 E3) whose state field (site.state) is 'claimed' at the moment the boss fight starts; 'taken' (retaken by the corp), 'open' and 'locked' do not count",
+  "read": "at the start of EVERY boss fight attempt (a retry attempt re-reads it after the retry raid)",
+  "effect": "each held site switches its ability off (boss_abilities.json); the spec is {held:[site ids]}"
+ },
+ "loss_flow": {
+  "runner": "lost for good like any lost netrun (the safety net saves once, as everywhere)",
+  "boss": "restored to full: the next attempt is a fresh fight",
+  "retry_raid": {
+   "builder": "the Heat 100 raid builder (raid thr heatPurge) with the target forced to OUR HQ (a site raid on the HQ)",
+   "heat": "Heat reads 100 for the raid and returns to its old value after it",
+   "extra_waves": 1,
+   "wave_pct": 125,
+   "rounding": "ceil on the live units of each wave; extra units copy the wave's live units in unit-letter order (ties: position), cycling",
+   "stack": "retryStack 0: the retry raid does not grow again after a further boss loss",
+   "slots": "no raid slot is added"
+  },
+  "raid_held": "HQ integrity above 0: another boss attempt with another operative (normal HQ approach)",
+  "raid_lost": "HQ integrity 0: campaign lost",
+  "no_operative_left": "campaign lost (endKind cell)"
+ },
+ "levers": {
+  "boss1Camp": 1,
+  "retryWaveAdd": 1,
+  "retryWavePct": 125,
+  "retryStack": 0
+ }
+}

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ROOTKIT"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every corp segment gets 1 [VIRUS]."
+text_up1 = "Every corp segment gets 1 [VIRUS]. Costs 1."
+text_up2 = "Every corp segment gets 1 [VIRUS]. Costs 1. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}],
+"up1": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}],
+"up2": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "corp_all"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_rootkit"
+proto_id = "ROOTKIT"

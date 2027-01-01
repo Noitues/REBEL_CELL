@@ -10,6 +10,9 @@ const CONFIG := preload("res://content/config/city_config.tres")
 ## CITY-A2 step 2: the 40 x 40 lots round Halcyon's HQ on the default city (an A2 city now; its hill under them).
 var PART := Rect2i(Vector2i(CityPlan.for_seed(7).hq_of(&"halcyon")) - Vector2i(18, 18), Vector2i(40, 40))
 
+## PG5c: float32 holds about 7 digits; a relative error of 1e-6 is the honest bound on a stored coordinate.
+const FLOAT32_REL := 1.0e-6
+
 var cfg: CityConfig = CONFIG
 var model: CityModel
 
@@ -91,7 +94,9 @@ func test_every_prism_of_a_chunk_lands_in_one_family_buffer() -> void:
 			var buf := CityMeshKit.instance_buffer(cfg, model.prisms, ids, inks)
 			assert_eq(buf.size(), ids.size() * CityMeshKit.INSTANCE_FLOATS)
 			var t := CityMeshKit.instance_transform(model.prisms[ids[0]]["poly"], model.prisms[ids[0]]["y0"], model.prisms[ids[0]]["h"])
-			assert_almost_eq(Vector3(buf[3], buf[7], buf[11]), t.origin, Vector3.ONE * 0.0001, "row-major transform, origin last")
+			# PG5c: the buffer is float32, so its error grows with the magnitude (z is ~2583 at the plate-scale city): relative tolerance
+			var tol := maxf(0.0001, FLOAT32_REL * maxf(absf(t.origin.x), maxf(absf(t.origin.y), absf(t.origin.z))))
+			assert_almost_eq(Vector3(buf[3], buf[7], buf[11]), t.origin, Vector3.ONE * tol, "row-major transform, origin last")
 			assert_almost_eq(buf[1], t.basis.y.x, 0.0001)
 		assert_eq(total, idx.size(), "chunk %s: every prism in a family" % key)
 
@@ -103,9 +108,9 @@ func test_top_at_is_the_tallest_roof_on_the_lot() -> void:
 
 
 func test_building_lod_by_ortho_with_hysteresis() -> void:
-	assert_eq(CityLod.building_lod(cfg, 300.0), 0, "raid frustum: LOD0")
+	assert_eq(CityLod.building_lod(cfg, 300.0 * _k()), 0, "raid frustum: LOD0")
 	assert_eq(CityLod.building_lod(cfg, cfg.grid_ortho), 1, "the City Grid: LOD1")
-	assert_eq(CityLod.building_lod(cfg, 1200.0), 2, "the whole city: LOD2")
+	assert_eq(CityLod.building_lod(cfg, 1200.0 * _k()), 2, "the whole city: LOD2")
 	var edge := cfg.lod0_below
 	assert_eq(CityLod.building_lod(cfg, edge * 1.02, 0), 0, "holds LOD0 inside the band")
 	assert_eq(CityLod.building_lod(cfg, edge * 1.2, 0), 1, "swaps past it")
@@ -115,6 +120,11 @@ func test_building_lod_by_ortho_with_hysteresis() -> void:
 	assert_eq(_rows(2), 1, "LOD2 is a plain extrusion")
 
 
+## PG0: the orthos below were tuned to a 6 BU lot; they scale with the lot.
+func _k() -> float:
+	return cfg.scale.retune_k()
+
+
 func _rows(lod: int) -> int:
 	return CityMeshKit.lod_rows(cfg, 2, lod)
 
@@ -122,11 +132,11 @@ func _rows(lod: int) -> int:
 func test_view_bands_host_the_views_by_zoom() -> void:
 	assert_eq(CityLod.band(cfg, cfg.grid_ortho), CityLod.Band.GRID, "the Grid at ortho 440 is solid")
 	assert_almost_eq(CityLod.opacity(cfg, CityIsoCamera.lod_of(cfg, cfg.grid_ortho)), 1.0, 0.001)
-	assert_eq(CityLod.band(cfg, 380.0), CityLod.Band.RAID, "the raid fit")
-	assert_eq(CityLod.band(cfg, 160.0), CityLod.Band.NETRUN, "the netrun transit")
-	assert_eq(CityLod.band(cfg, 430.0, CityLod.Band.GRID), CityLod.Band.GRID, "hysteresis keeps the Grid")
-	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 300.0)), 300.0, 0.01)
-	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 120.0)), 120.0, 0.01)
+	assert_eq(CityLod.band(cfg, 380.0 * _k()), CityLod.Band.RAID, "the raid fit")
+	assert_eq(CityLod.band(cfg, 160.0 * _k()), CityLod.Band.NETRUN, "the netrun transit")
+	assert_eq(CityLod.band(cfg, 430.0 * _k(), CityLod.Band.GRID), CityLod.Band.GRID, "hysteresis keeps the Grid")
+	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 300.0 * _k())), 300.0 * _k(), 0.01)
+	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 120.0 * _k())), 120.0 * _k(), 0.01)
 
 
 func test_zoom_is_log_linear_about_the_cursor_and_pan_slides() -> void:
@@ -190,8 +200,8 @@ func test_city_view_layers_and_picking_api() -> void:
 	var seen: Array = []
 	view.camera_changed.connect(func(c: CityIsoCamera) -> void: seen.append(c.ortho))
 	var target := view.ground_world(Vector2(PART.get_center()) + Vector2(0.5, 0.5))
-	view.set_iso(CityIsoCamera.make(cfg, target, 300.0, Vector2(1280, 720)))
-	assert_eq(seen, [300.0], "layers hear the camera")
+	view.set_iso(CityIsoCamera.make(cfg, target, 300.0 * _k(), Vector2(1280, 720)))
+	assert_eq(seen, [300.0 * _k()], "layers hear the camera")
 	assert_eq(view.band, CityLod.Band.RAID)
 	assert_eq(view.building_lod, 0)
 	assert_almost_eq(view.project(target), Vector2(640, 360), Vector2(0.01, 0.01))

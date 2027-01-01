@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHOCK"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "STUN any corp segment: its next protocol does not run. It cannot be stunned again the turn after. Partners: JAM, DISARM, SCRAMBLE."
+text_up1 = "STUN any corp segment: its next protocol does not run. It cannot be stunned again the turn after. Costs 0. Partners: JAM, DISARM, SCRAMBLE."
+text_up2 = "STUN any corp segment: its next protocol does not run. It cannot be stunned again the turn after. Costs 0. Partners: JAM, DISARM, SCRAMBLE. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "STUN"
+}],
+"up1": [{
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "STUN"
+}],
+"up2": [{
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "STUN"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_stun_free"
+}], [{
+"c": "seg_stun_free"
+}], [{
+"c": "seg_stun_free"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_shock"
+proto_id = "SHOCK"

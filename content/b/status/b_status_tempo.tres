@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TEMPO"
+holder = "runner"
+side = "buff"
+icon = "TMP"
+text = "The first sticker each turn costs 1 less."
+ops = {
+"base": [{
+"add": -1,
+"floor": 0,
+"op": "cost_mod",
+"which": "first_in_turn"
+}]
+}
+levers = PackedStringArray()
+duration_rule = "perm"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "HASTED"
+state_holder = "YOU"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_tempo"
+proto_id = "TEMPO"

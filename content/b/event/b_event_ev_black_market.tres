@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="BEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_event_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+label = "Black market"
+tiers = [1, 2, 3, "HQ"]
+weight = 4
+pick = "FIXED"
+event_kind = "DECISION"
+requires = {}
+once = false
+new_1201 = true
+options = [{
+"cost": {
+"n": 8,
+"verb": "CREDITS"
+},
+"gain": [{
+"n": 1,
+"verb": "CARD_OFFER"
+}],
+"id": "buy",
+"label": "Buy a card",
+"loss": [],
+"needs": []
+}, {
+"choose": "CARD",
+"cost": {
+"n": 1,
+"verb": "LOSE_CARD"
+},
+"gain": [{
+"n": 5,
+"verb": "CREDITS"
+}],
+"id": "sell",
+"label": "Sell a card",
+"loss": [],
+"needs": ["SELLABLE"]
+}, {
+"cost": {
+"verb": "NONE"
+},
+"gain": [],
+"id": "leave",
+"label": "Move on",
+"loss": [],
+"needs": []
+}]
+id = &"b_event_ev_black_market"
+proto_id = "EV_BLACK_MARKET"

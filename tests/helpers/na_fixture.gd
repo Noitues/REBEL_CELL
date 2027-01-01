@@ -9,6 +9,37 @@ const DIR := "res://tools/netrun_art/tests/fixtures/"
 ## The 12 fixture seeds (`gen_fixtures.SEEDS`).
 const SEEDS: Array[String] = ["101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112"]
 
+## The fixture cities are at the legacy 6 BU lot; PG5 rescaled the shipped street / layout rules to the plate city. A test that derives
+## a street from a fixture input calls `use_legacy_scale()` in before_all and `restore_scale()` in after_all (BASE1).
+static var _saved_cfg: NetrunArtConfigData = null
+
+
+## Swaps the cached shipped netrun-art config for a copy carrying the pre-PG5 (legacy lot) street and layout numbers.
+static func use_legacy_scale() -> void:
+	if _saved_cfg != null:
+		return
+	_saved_cfg = NetrunArtConfigData.shipped()
+	var c: NetrunArtConfigData = _saved_cfg.duplicate(true) as NetrunArtConfigData
+	c.street_rules["min_width"] = 2.5
+	c.street_rules["extend_retry"] = [2.0, 3.0, 4.0]
+	c.layout["front_band"] = [0.8, 6.5]
+	c.layout["extend"] = [12.0, 60.0]
+	var h: Dictionary = c.layout_rules["horizon"]
+	h["backdrop_band"] = [24.0, 170.0]
+	h["spike_min_w"] = 4.0
+	h["spike_spacing_bu"] = 30.0
+	h["pick_jitter"] = 25.0
+	h["default_median"] = 15.0
+	NetrunArtConfigData._shipped = c
+
+
+## Puts the shipped config back after `use_legacy_scale`.
+static func restore_scale() -> void:
+	if _saved_cfg == null:
+		return
+	NetrunArtConfigData._shipped = _saved_cfg
+	_saved_cfg = null
+
 
 ## The decoded inputs of one seed (`seed`, `site`, `corp`, `city`, `net`, `run_graph`, `partial_street`, `partial_hq`).
 static func load_inputs(seed_name: String) -> Dictionary:

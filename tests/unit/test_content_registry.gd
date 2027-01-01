@@ -17,12 +17,17 @@ func after_each() -> void:
 	_remove_temp_dir()
 
 
-func _slice(id: StringName) -> SliceData:
-	var s := SliceData.new()
-	s.id = id
-	s.slice_type = RC.SliceType.SHIM
-	s.base_output = 6
-	return s
+func _slice(id: StringName) -> SiteData:
+	return GridFixture.site(id, 1, [])
+
+
+func _grid(ids: Array) -> CityGridData:
+	var g := CityGridData.new()
+	var sites: Array[SiteData] = []
+	for i in ids:
+		sites.append(_slice(i))
+	g.sites = sites
+	return g
 
 
 func _remove_temp_dir() -> void:
@@ -77,27 +82,16 @@ func test_same_instance_registered_twice_is_not_a_duplicate() -> void:
 
 
 func test_nested_resources_are_registered_by_id() -> void:
-	var hub := HubCoreData.new()
-	hub.id = &"breaker_core"
-	var wheel := WheelData.new()
-	wheel.hub = hub
-	var slots: Array[WheelSlotData] = []
-	for s in [_slice(&"crit"), _slice(&"atk"), _slice(&"atk2"), _slice(&"atk3"), _slice(&"def"), _slice(&"null")]:
-		var slot := WheelSlotData.new()
-		slot.slice = s
-		slots.append(slot)
-	wheel.slots = slots
-	assert_eq(_registry.register(wheel).size(), 0)
-	assert_same(_registry.get_content(&"breaker_core"), hub)
+	var grid := _grid([&"crit", &"atk", &"atk2", &"atk3", &"def", &"null"])
+	assert_eq(_registry.register(grid).size(), 0)
+	assert_same(_registry.get_content(&"crit"), grid.sites[0])
 	assert_true(_registry.has_content(&"crit"))
 	assert_true(_registry.has_content(&"null"))
 
 
 func test_nested_duplicate_across_parents_is_reported() -> void:
-	var a := WheelSlotData.new()
-	a.slice = _slice(&"atk")
-	var b := WheelSlotData.new()
-	b.slice = _slice(&"atk")
+	var a := _grid([&"atk"])
+	var b := _grid([&"atk"])
 	_registry.register(a)
 	assert_eq(_registry.register(b).size(), 1)
 

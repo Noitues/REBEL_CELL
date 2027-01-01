@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "MARK"
+band = "OK"
+cell = "t2"
+class_id = "HACKER"
+strength_row = 4
+boss = false
+deck = PackedStringArray("BREACH", "BREACH", "BREACH", "COLLECTOR+", "DETONATE+", "DOSSIER", "DOSSIER", "EXECUTE+", "HUNTER-KILLER", "JAM", "PROFILE", "PROFILE", "SPLICE", "TAG")
+deck_size = 14
+implants = PackedStringArray("TRACKER", "DOSSIERCHIP", "MARKSMAN", "HEATSINK")
+id = &"b_ref_deck_mark_ok_t2"
+proto_id = "MARK/OK/t2"

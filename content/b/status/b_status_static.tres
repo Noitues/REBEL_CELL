@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "STATIC"
+holder = "runner"
+side = "debuff"
+icon = "STA"
+text = "Your sticker damage is 25% lower (rounded up, never below 1). Stacks = turns left."
+ops = {
+"base": [{
+"if": {
+"c": "runner_has_status",
+"st": "STATIC"
+},
+"min1": true,
+"op": "damage_mod",
+"pct": {
+"lv": "stStaticPct",
+"mul": -1
+},
+"prio": 4,
+"round": "up",
+"src": "card",
+"stage": "hitmods_card"
+}]
+}
+levers = PackedStringArray("stStaticPct")
+duration_rule = "decay"
+init_lever = ""
+init_text = false
+runner_debuff = true
+state_id = "WEAKENED"
+state_holder = "YOU"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "MODIFY_RULE"
+}
+id = &"b_status_static"
+proto_id = "STATIC"

@@ -34,7 +34,7 @@ func _init(p_text: String = "", p_line: String = "", p_accent: Color = Palette.N
 	text = p_text
 	line = p_line
 	accent = p_accent
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	clip_text = true
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
@@ -45,7 +45,6 @@ func _init(p_text: String = "", p_line: String = "", p_accent: Color = Palette.N
 	refit()
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
 	button_down.connect(queue_redraw)
 	button_up.connect(queue_redraw)
 
@@ -61,10 +60,10 @@ func _exit_tree() -> void:
 
 
 func shown_text() -> String:
-	return (text if pre_translated else tr(text)).to_upper()
+	return (text if pre_translated else String(text)).to_upper()
 
 
-## The second line as shown (translated where it is set).
+## The second line as shown.
 func set_line(t: String) -> void:
 	line = t
 	refit()
@@ -165,7 +164,7 @@ static func release() -> void:
 func _draw() -> void:
 	var st := KitState.of(self)
 	var r := Rect2(Vector2(0, KitState.lift(st)), size)
-	var hot := st == KitState.HOVER or st == KitState.FOCUS or st == KitState.PRESSED
+	var hot := st == KitState.HOVER or st == KitState.PRESSED
 	var pressed := st == KitState.PRESSED or (selected and not disabled)
 	if PLATES.has(plate):
 		var p: Array = PLATES[plate]
@@ -209,4 +208,4 @@ func _draw() -> void:
 		var ly := y + lf.get_descent(lp) + PAD.z + Palette.mono().get_ascent(sp)
 		HighContrast.draw_text(self, Palette.mono(), Vector2(r.position.x + PAD.x + g.x, ly), line, HORIZONTAL_ALIGNMENT_CENTER if plate != &"chip" else HORIZONTAL_ALIGNMENT_LEFT, r.size.x - PAD.x * 2.0 - g.x - g.z, sp,
 			Palette.GLYPH_INK if pressed else (Palette.TEXT_MID if not disabled else Palette.TEXT_LO))
-	KitState.draw_frame(self, r, st, false)
+	KitState.draw_frame(self, r, st)

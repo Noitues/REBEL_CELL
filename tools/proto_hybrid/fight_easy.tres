@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ProtoHybridConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proto_hybrid/proto_hybrid_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+lanes = 6
+columns = 6
+start_hp = 20
+hand_size = 4
+energy_per_turn = 2
+deck_counts = {
+"extend": 1,
+"gun": 4,
+"harden": 1,
+"shield": 4
+}
+slice_life = 2
+gun_fires_all = false
+slice_hit = 1
+free_rotations = 1
+rotate_cost = 1
+enemy_types = {
+"walker": {
+"drift": 0,
+"hit": 3,
+"hp": 2
+}
+}
+wave_sizes = PackedInt32Array(3, 4, 4, 4, 4, 4, 4, 4, 4, 4)
+first_col = 4
+kind_weights = {
+"walker": 1
+}
+special_from_wave = 1
+special_per_wave = 0
+base_kind = "walker"
+consistency = "swap"
+opening_guns = 1

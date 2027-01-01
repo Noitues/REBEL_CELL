@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "TECH"
+trait_id = "SPOTTER"
+text = "Every fielded operator gets +1 reach, not just its neighbors."
+short_text = "+1 reach for every operator"
+ops = {
+"base": [{
+"field": "reach_bonus",
+"mode": "add",
+"n": 1,
+"op": "r_aura",
+"radius": 0,
+"to": "all_ops"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_uplink"
+proto_id = "UPLINK"

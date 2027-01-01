@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PracticeLookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/practice_look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+on = true
+tag_at = Vector2(410, 40)
+tag_size = 0.85
+eye_back = 7.485
+eye_up = 1.818

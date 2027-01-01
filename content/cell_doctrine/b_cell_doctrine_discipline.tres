@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "CELL DISCIPLINE"
+text = "After a raid, each benched operative gains half the XP of the best active one."
+tags = PackedStringArray("CREW")
+effect = "bench_xp_pct"
+amount = 50
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "CREW"
+text_old = "After a raid, each benched operative gains half the XP of the best active one."
+effects = [{
+"amount": 50,
+"effect": "bench_xp_pct",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "campaign: cellAfterRaid gives each benched operative floor(best active XP gain x 50 / 100)"
+effect_v53 = "bench_xp_pct"
+amount_v53 = 50
+lever_v53 = ""
+id = &"b_cell_doctrine_discipline"
+proto_id = "CELL_DISCIPLINE"

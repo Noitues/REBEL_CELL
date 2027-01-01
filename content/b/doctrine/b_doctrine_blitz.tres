@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Blitz"
+text = "Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach."
+counter_text = "jams (Jammer Rig), barricades (Barrier Kit, Nail Gun) and reach"
+punish = "BANK"
+ops = {
+"base": [{
+"at": 0,
+"every": 3,
+"from": "T",
+"op": "r_wave",
+"to": "B"
+}, {
+"op": "r_wave_append",
+"to": "B"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "CONVERT"
+}
+id = &"b_doctrine_blitz"
+proto_id = "BLITZ"

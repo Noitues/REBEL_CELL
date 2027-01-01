@@ -1,0 +1,849 @@
+{
+ "layer": "fight",
+ "max_moves": 20000,
+ "max_netruns": 40,
+ "policy": "greedy",
+ "seeds": [
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "f2e8f678299c50493adc6965be3ca2714757d19bf66fba2802214b81d4523f7a",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 12,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "2878b648b8d987f91bb0610c4e0e7999be2b171aa6cdd0626d85a289111fce9d",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "7eaffe763466fd4628532cdea6abcf3b884ed04c1edf7e219cef3dc769ed66d4",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 13,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "9e5066ecb90b7c3b5e8a0c33d5e14a7065441c8212039fc28ae8f0e8fc8cfe46",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 12,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "2fe88e6fa0bab2bb130a191168de5891debfc09a31e766afddc8793b30e77fc9",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 15,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "34022a2af86c0a3619a23a2a34a0a994a7ad00f956d846d3e7186db1c9ecff4f",
+     "hp": 17,
+     "hp_lost": 13,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 16,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "0d7eb62009cf7a027e1252e0f6d7d7f00da7aabeba89d6d36dd4e926eeb5626c",
+     "hp": 15,
+     "hp_lost": 15,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 9,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "0395f97d56c24348a31d522f56a157a9c916eacd232b3975eedc11c451b734fa",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 10,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 140,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 1,
+   "wall_sec": 25.8
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "b6274fcbf581095b59a4be63fa1190135da18fdc9e39119cdde96bdfb0e4171d",
+     "hp": 27,
+     "hp_lost": 3,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 14,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "847dc4fb7cb9b1fbf2bb3024d7dc0d79e883e4bb1df4c4df19388bcc71d22280",
+     "hp": 7,
+     "hp_lost": 23,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 14,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "c40cab354a3cc8c4a62777641f8a4450ae5ab595ffa6317ca65f3556bae77107",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 13,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "9e3d077ef082a71b16ddbfadd8a09c357e038967b48fb53edaa2ce6d444235b9",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "97e3fd17c07cdf0d5b83c04c98f921db511f56a3d136e44978c985fd2a06a7b4",
+     "hp": 19,
+     "hp_lost": 11,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 16,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "821299c66a2b09ef65320e52a1be5340dc648ed8771baa82ae7de909f3b48861",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 18,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "b290d2aa3e681fe1764ddadd3cf5843f0115ea5c711eb12064c19ab63b933ed6",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 8,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "97a8ddaa70c3d53748a6a1cbe019ccbe930f373a8e5da215718994493b127e76",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 17,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 153,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 2,
+   "wall_sec": 36.8
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "b970d22b7f6d65147153b1aca0a9972f39d2c7dec92bb7605f2d02acc26bede6",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 13,
+     "result": "won",
+     "tier": "t1",
+     "turns": 5
+    },
+    {
+     "hash": "6c7a8eac6e514e13340c8c49fcac3914ba1a63e819e70aa88825166263ae729e",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "7803db548c47cc4ad92d6aee4d61671570af1ec4fa0cdb2780b319f3504e0346",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 8,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "1b87496ed7d6c191bbc1003071cd8ad7f229c5ab5abb54fb300979def9c45b2f",
+     "hp": 20,
+     "hp_lost": 10,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 12,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "0e55027eed20b324faea8d8ab28f8ac856e038db37b8a2962f65dea6bbe6d5a2",
+     "hp": 27,
+     "hp_lost": 3,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 15,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "a87015efb743192066884031ea32110fcd370736056dd38a103c25e9cc2da959",
+     "hp": 12,
+     "hp_lost": 18,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 16,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "81c3b8c312fe94ebbd149b42ef97564597335ac80a60f35a84863c47dc41bc6c",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 15,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "e09f55cada78662cb56dc98276a41288f3fe81c771a1f30666d33f846f445a0c",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 14,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 144,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 3,
+   "wall_sec": 35.1
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "8339bad6a3642a72dd96fe4c3bd50da79298b0ce499426b56a72b13a2d2cbfd0",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 9,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "17c4d08645f09fd916a4ef1df6329895194e63a9ef81db378ad66fff692bc2e5",
+     "hp": 21,
+     "hp_lost": 9,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "5218655b71cb0dd6f41635728663170d55d4e1f040550b9fb228681f55cb5f33",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 14,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "66fd5fc8df89b4c65b495f11b13009a13051a316b42552ac79edda4ad30d9eee",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 7,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "74f1460a60355e36b7f80c5ffefe5d2ae8efb5328fdfbaae0d31562368083b31",
+     "hp": 26,
+     "hp_lost": 4,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 17,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "7f7e47329f302a2b8bd5a648c2c4c889e1a595faf320422b3e6d4a0525da0c16",
+     "hp": 27,
+     "hp_lost": 3,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 17,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "2b76f3a5003a4e4b5ba716773708be9f928c400df07bff2aa1f1caa172be7650",
+     "hp": 27,
+     "hp_lost": 3,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "03ef2ffb46292ff3312fa54c8024d13f007fabb30ced14053f421cc44b0a239e",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 12,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 139,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 4,
+   "wall_sec": 26.2
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "24c6419d0e8e8c1b89ef3d7898d413cd969acb3ef507c04039f4e252d35868f6",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 8,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "1121d1af6cf0cbce66ae1abe75fe9c6795f39bd3233784f567ce456353ca71f0",
+     "hp": 20,
+     "hp_lost": 10,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 13,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "5af3b92a137c7c2801bff5a821a3d71247d334bedf3790726997eb7eb43dfe5d",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 11,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "debc7b91f0ab8270c46c11d5daf1c50d20b4073b3dd609ffe11d7b376f2ad490",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 12,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "5a3e5cb00854c9daa9cda0729f2683cfef5b52c6e1c37896c4f2b430b5a9d55c",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 18,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "b45b83e9f13d4cd73a316d39fa173796268ccbd7455deeb1eebbc662c85423ed",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 15,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "f2f15c4fe3177deac729111149ccd37ec029c7ee68ab7cb54f5c9337e125bd18",
+     "hp": 21,
+     "hp_lost": 9,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "f08e9ca086ac279e621404e7f20e5ad9615b8ac712742d6345cd3cb31172ce64",
+     "hp": 26,
+     "hp_lost": 4,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 14,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 144,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 5,
+   "wall_sec": 43.2
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "9c7197601695a021bdd566cefea2c2dd3c1d947233ee28dcf1cb3be2b25cbb18",
+     "hp": 27,
+     "hp_lost": 3,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 13,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "c2975dd6db69e955242ba103e0fd0687b6366ddd14ef4a095cb7a1900d37c179",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 12,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "61e20013611b4fdd71490205cee9e2d7ddae18bf71808fca3bdbe5411e57f5fa",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 9,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "cc0c4b8f542bab3c84a02db3fbaa1e8bf41ffaf26cf02e034cfdd998a492ccc5",
+     "hp": 19,
+     "hp_lost": 11,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 12,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "dbee1603eaa41b5e69877a1fdbcb46fc2047a4a2ed0ce7a12ad7ec26ad0f24e1",
+     "hp": 22,
+     "hp_lost": 8,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 13,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "2bc578f3873d4dccae02139d630504f5e663f56d843bd773b50c0b43f24731a6",
+     "hp": 24,
+     "hp_lost": 6,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "621f516b12f4e32288ae65f39a63835204cf6cfc9a02e04587e5bcd27c394cb3",
+     "hp": 26,
+     "hp_lost": 4,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 13,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "060b8118524a9db918f09952a378f1bb75c468ea3e69a056057fa8a78ae681d4",
+     "hp": 15,
+     "hp_lost": 15,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 10,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 134,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 6,
+   "wall_sec": 35.8
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "93c03f40d3bbf628878746ee23eaf057681fb83c2b2e32de0091c38084c0f184",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 12,
+     "result": "won",
+     "tier": "t1",
+     "turns": 5
+    },
+    {
+     "hash": "cd07bf481ac4ada80b3ea784f1c14ad8a8e959a64713cc72d92cdc898ee8a707",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "1cec44025599d3dc5a0607fcb7fd496be85204730ec2ee264a2ca87024021b41",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 12,
+     "result": "won",
+     "tier": "t1",
+     "turns": 5
+    },
+    {
+     "hash": "a240c3e719e5c8dde0dd7d0e93bc83f6aaad26099abfa5419f96f7eb322d6712",
+     "hp": 25,
+     "hp_lost": 5,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "61649bfc7873977d40eacb7b322d54828a4a2121a47a7232ab7c67366c4bf60f",
+     "hp": 11,
+     "hp_lost": 19,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 17,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "cf6c16fc6bcace7c0efa85b761331dcf9f440ca3dbab004656d2882a01e8765f",
+     "hp": 23,
+     "hp_lost": 7,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 14,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "a6941eef17469d42f71118e08873829a83edaab06317802137f3f2966ba019b7",
+     "hp": 30,
+     "hp_lost": 0,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "863a19349bfb34306021f31afc071354bd73415ddc0d930fe6b5f812b521d76d",
+     "hp": 25,
+     "hp_lost": 5,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 9,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 135,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 7,
+   "wall_sec": 36.4
+  },
+  {
+   "end": {
+    "cause": "all fights played",
+    "result": "fights"
+   },
+   "fights": [
+    {
+     "hash": "67cc0ac9cc7d83848e1e91a65942d1fa2792a5c0d809b0bbd635df82704d569e",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 10,
+     "result": "won",
+     "tier": "t1",
+     "turns": 5
+    },
+    {
+     "hash": "8453d1924ebc23e40ea398979085afa95ace9fbd521efec5985f5a23f0762188",
+     "hp": 13,
+     "hp_lost": 17,
+     "hp_start": 30,
+     "kind": "router",
+     "plays": 15,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "da4f32786f21708095d8d5d9ef6ea650c2b24b009423742d772629cd44063af3",
+     "hp": 23,
+     "hp_lost": 7,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 9,
+     "result": "won",
+     "tier": "t1",
+     "turns": 6
+    },
+    {
+     "hash": "9e38d52c0e423f1ff8c3ef82e46b3dd5c2629a623435b5873a3a89769be8150a",
+     "hp": 23,
+     "hp_lost": 7,
+     "hp_start": 30,
+     "kind": "elite",
+     "plays": 11,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "d9fbc5f30747f06311f1e4ab1b8c2acdebbe864dbbfdd6ffbabfc12ae836f198",
+     "hp": 24,
+     "hp_lost": 6,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 15,
+     "result": "won",
+     "tier": "t1",
+     "turns": 7
+    },
+    {
+     "hash": "56c5c8b6cc9d62aaeaa8a860497f473774b153e77168b39c54085de0f3ab13f2",
+     "hp": 28,
+     "hp_lost": 2,
+     "hp_start": 30,
+     "kind": "rack",
+     "plays": 17,
+     "result": "won",
+     "tier": "t2",
+     "turns": 7
+    },
+    {
+     "hash": "4632dc303bf273a576091819337e819e186335be6cfb616c3c8c92add3f41d97",
+     "hp": 22,
+     "hp_lost": 8,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 10,
+     "result": "won",
+     "tier": "t2",
+     "turns": 6
+    },
+    {
+     "hash": "2facb6ae916e845f500fb85b892f5ed50c2e29b3155b3b6ae60daf4b68b3e79b",
+     "hp": 29,
+     "hp_lost": 1,
+     "hp_start": 30,
+     "kind": "rack_l4",
+     "plays": 12,
+     "result": "won",
+     "tier": "t3",
+     "turns": 6
+    }
+   ],
+   "finding_counts": {},
+   "findings": [],
+   "heat": [],
+   "moves": 140,
+   "netruns": [],
+   "policy": "greedy",
+   "raids": [],
+   "seed": 8,
+   "wall_sec": 36.8
+  }
+ ],
+ "time_scale": 1.0
+}

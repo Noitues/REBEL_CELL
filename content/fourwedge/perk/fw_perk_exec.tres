@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "EXEC"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "EXECUTIONER"
+family = ""
+hook_filters = PackedStringArray("IF_LOW")
+hook_scaler = ""
+hook_trigger = "ON_HIT"
+hook_verb = "TAKE"
+id = &"fw_perk_exec"
+kind = "MAJOR"
+line = "A hit of yours that leaves a corp wedge at 2 health or less takes it (3 or less in a FOLLOW-UP family fight)."
+n = 2
+n2 = 1
+of_signature = ""
+proto_id = "EXEC"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

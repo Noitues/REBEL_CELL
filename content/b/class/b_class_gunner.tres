@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_class_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Gunner"
+netrun_archetype = "chain"
+netrun_starter_cards = PackedStringArray("OVERCLOCK", "SALVO")
+netrun_passive = "The first CHAIN payload (FOLLOW-UP, EXPLOIT, MOMENTUM) each turn counts its condition as met."
+raid_role_text = "in raids: two JAMs"
+class_starter_deck = PackedStringArray("FOLLOWUP", "OVERCLOCK", "DAISY", "PINCER")
+class_pool = PackedStringArray("FOLLOWUP", "EXPLOIT", "MOMENTUM", "OVERCLOCK", "SALVO", "LOCKON", "DAISY", "PINCER", "SPLICE", "SIGHTLINE", "RICOCHET", "SNOWBALL", "RAMPAGE", "CROSSFIRE", "HARDPOINT", "SUPPRESSION", "SHRAPNEL", "FRACTURE", "LASERSIGHT", "REDLINE", "SHOVE", "PINPOINT", "CROSSHAIR", "BURST", "COVERFIRE", "KILLZONE", "FOCUSEDFIRE", "GUNLINE", "OPPORTUNIST", "DOMINO", "WARPATH")
+raid_signature_traits = PackedStringArray("TWOGUN", "COOLHAND", "POINTMAN", "MASTER")
+takeover_note = "OVERCLOCK / SALVO payloads in Takeover"
+run_hp = 30
+weapon_types = PackedStringArray("SMG", "RAIL", "PISTOL")
+raid_lean = "leans TWO-GUN / COOL HAND / POINT MAN"
+class_roles = PackedStringArray("SNIPE", "SUPPORT")
+class_roles_c6 = PackedStringArray()
+starter_cards = PackedStringArray("FOLLOWUP", "OVERCLOCK", "DAISY", "PINCER")
+tag_class = "GUNNER"
+fire_pattern = PackedStringArray("AUTO", "HEAVY")
+object_type = "CLASS"
+scope = "BOTH"
+family = PackedStringArray("MARK", "DRAW")
+tag_hook = {}
+id = &"b_class_gunner"
+proto_id = "GUNNER"

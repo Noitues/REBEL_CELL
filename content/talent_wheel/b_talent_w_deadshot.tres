@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEADSHOT"
+text = "Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it."
+class_id = "GUNNER"
+ops = {
+"base": [{
+"field": "far_dmg",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "exec",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}]
+}
+tier = "SIGNATURE"
+tag = "SNIPE"
+new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "GUNNER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_deadshot"
+proto_id = "W_DEADSHOT"

@@ -122,6 +122,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project", default=str(ROOT), help="project folder (default: this checkout)")
     ap.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
+    ap.add_argument("--exe", action="store_true",
+                    help="--godot is an exported build: no --path (release templates refuse it); --project is the folder holding the exe, "
+                         "which reads override.cfg from there")
     ap.add_argument("--log", required=True, help="file for Godot's output")
     ap.add_argument("--timeout", type=float, default=600.0, help="seconds before the run is stopped")
     ap.add_argument("--allow-main-checkout", action="store_true",
@@ -130,7 +133,7 @@ def main() -> int:
     args = ap.parse_args()
     rest = args.godot_args[1:] if args.godot_args[:1] == ["--"] else args.godot_args
     project = Path(args.project).resolve()
-    if not (project / "project.godot").exists():
+    if not args.exe and not (project / "project.godot").exists():
         sys.exit("run_windowed: no project.godot in %s" % project)
     if is_main_checkout(project) and not args.allow_main_checkout:
         sys.exit("run_windowed: %s is the main checkout; run in a git worktree or a copy "
@@ -140,7 +143,7 @@ def main() -> int:
     me = acquire(project)
     env = dict(os.environ)
     env[ENV_FLAG] = "1"
-    cmd = [args.godot, "--path", str(project), "--audio-driver", "Dummy"] + rest
+    cmd = [args.godot, "--audio-driver", "Dummy"] + rest if args.exe else [args.godot, "--path", str(project), "--audio-driver", "Dummy"] + rest
     try:
         with open(args.log, "w", encoding="utf-8", errors="replace") as log:
             p = subprocess.Popen(cmd, cwd=str(project), stdout=log, stderr=subprocess.STDOUT, env=env)

@@ -58,10 +58,14 @@ var cfg: CityConfig = CONFIG
 ## The city seed (NeonCity.city_seed; NA-12: the running campaign's city, CityPlan.current_seed).
 var city_seed: int = CityPlan.current_seed()
 var model: CityModel = null
+## Round 23 / 27: the raid city's corporation colours (CityCorpColor: bodies, window hues, neon outlines) are on; the street netrun's view turns them off.
+var art_look: bool = true
 var iso: CityIsoCamera = null
 var camera: Camera3D
 var quality: Dictionary = {}
 var building_lod: int = -1
+## PZ1c: when >= 0, the building LOD level held whatever the camera (the jack's dive draws the landed street's level all the way).
+var building_lod_lock: int = -1
 var band: int = -1
 ## 0 paused / frozen .. 1 live (every ambient layer follows it).
 var ambient_scale: float = 1.0
@@ -72,6 +76,14 @@ var covered: bool = false:
 			covered = v
 			_sync_ambient()
 			_sync_update()
+var _render_step: int = 1
+## LIFE1: the motion overlay's viewport and camera, and the layers its nodes had before it took them ({node: layers}).
+var _life_vp: SubViewport = null
+var _life_cam: Camera3D = null
+var _life_saved: Dictionary = {}
+var _life_matte: CityLifeMatte = null
+## The frame the render step started on (RenderStep.FROZEN draws on it only).
+var _render_start: int = 0
 var network: CityNetworkData = null
 ## The view band the host holds whatever the zoom (-1: by zoom, CityLod.band). The City
 ## Grid holds Band.GRID: solid buildings and the city's full life at any player zoom (the
@@ -81,6 +93,7 @@ var band_lock: int = -1:
 		if v != band_lock:
 			band_lock = v
 			_sync_map_mode()
+			_apply_facade()
 			if iso != null and camera != null:
 				set_iso(iso)
 ## S-MAPVIEW (designer ruling 2026-10-05): the city drawn as a map, greyed and its opacity
@@ -137,10 +150,70 @@ var _host_paused: bool = false
 ## Async model builds in flight, by config path and seed: {"task", "recs", "keys", "rects"}.
 static var _jobs: Dictionary = {}
 
+## PERF2: the lots this view dresses in full (a host sets it before the model lands: BView.detail_rect_of); outside it the
+## buildings, ground, roads and lamps are drawn but no neon, kit signs or park / bare-lot / open-lot dressing. Empty: the city.
+var detail_rect: Rect2i = Rect2i()
+
+
+## PERF2: true when building cell `cell` lies in detail rect `r` (an empty rect: everywhere).
+static func in_detail(r: Rect2i, cell: Rect2i) -> bool:
+	return r.size == Vector2i.ZERO or r.intersects(cell)
+
+
+## PERF2: the lots the dressing plans run over: the city rect, cut to detail rect `r` when it has one.
+static func dress_rect(city: Rect2i, r: Rect2i) -> Rect2i:
+	return city if r.size == Vector2i.ZERO else city.intersection(r)
+
+
+## PERF2: `streets` (the model's street lots) inside detail rect `r` (all of them with an empty rect).
+static func streets_in(streets: Array[Dictionary], r: Rect2i) -> Array[Dictionary]:
+	if r.size == Vector2i.ZERO:
+		return streets
+	var out: Array[Dictionary] = []
+	for st: Dictionary in streets:
+		if r.has_point(st["lot"]):
+			out.append(st)
+	return out
+
+
+static func _static_init() -> void:
+	ExitJobs.add(finish_jobs)
+
+
+## QUIT1: joins and releases every async model build still in `_jobs` (the group task of the layout recordings, the
+## layout-rules task). Called when the game exits (RunManager._exit_tree, beside CityPrewarm.finish_all): a quit
+## with a build running or a finished task never released crashed the engine at exit (exit 139 / 0xC0000005).
+## The workers build plain arrays and never call the render server, so waiting is safe.
+static func finish_jobs() -> void:
+	for nt: int in _neon_tasks.keys():
+		WorkerThreadPool.wait_for_task_completion(nt)  # PERF4: the neon plans and builds still on workers (exit crash 139)
+	_neon_tasks.clear()
+	CityA2Features.finish_jobs()
+	for fk: String in _facade_jobs.keys():
+		_join_facade(fk)
+	for pk: String in _product_jobs.keys():
+		_join_product(pk)
+	for dt: int in _dress_live.keys():
+		WorkerThreadPool.wait_for_task_completion(dt)
+	_dress_live.clear()
+	CityZoomDress.finish_orphans()
+	for k: String in _jobs.keys():
+		var job: Dictionary = _jobs[k]
+		if job.has("assemble_task"):
+			WorkerThreadPool.wait_for_task_completion(int(job["assemble_task"]))
+		elif job.has("task"):
+			WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
+	_jobs.clear()
+
 
 ## True where a 3D city can be drawn (not the headless test runner).
 static func can_render() -> bool:
-	return DisplayServer.get_name() != "headless"
+	return headless_build or DisplayServer.get_name() != "headless"
+
+
+## Tools only (tools/raid/export_city_geo.gd): build the views' cities headless (the dummy renderer draws nothing; the
+## models, cameras and seams are the game's), so a headless tool reads the same city and raid state a capture shows.
+static var headless_build: bool = false
 
 
 func _init() -> void:
@@ -168,7 +241,7 @@ func _ready() -> void:
 	if model != null:
 		_on_model(model)
 	else:
-		# NA-12: deferred, so a host that hands its model right after add_child (RouteRig.setup) starts no build of the
+		# NA-12: deferred, so a host that hands its model right after add_child (the B street view) starts no build of the
 		# running campaign's city it never uses (an orphan worker job at exit).
 		_start_model_unless_given.call_deferred()
 
@@ -193,6 +266,402 @@ func _notification(what: int) -> void:
 ## The Node3D of scene layer `layer_name` (one of LAYERS).
 func layer(layer_name: StringName) -> Node3D:
 	return _layers.get(layer_name)
+
+
+## Critic r5 raid (quiet facades in the raid's plan step): sets city_building.gdshader's `quiet` on the buildings'
+## shared material (1.0 = untouched; RaidLook.plan_quiet gives the value). A dedicated uniform: the day / night sync
+## (set_night_share) re-sets window_gain / window_share / neon_gain each update, never `quiet`. A view call, no rule
+## reads it.
+func set_building_quiet(q: float) -> void:
+	apply_quiet(_building_mat, q)
+	# the signs, storefront bays, lamps and roof boards (city_neon / city_zoom_layer quads) are the pinpoint glitter too
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		var m := (n as GeometryInstance3D).material_override as ShaderMaterial
+		if m != null and m.shader != null and QUIET_SHADERS.has(m.shader.resource_path):
+			apply_quiet(m, q)
+
+
+## A-186 facade rules (procgen slice 1; FacadeRules, shaders/city/facade_rules.gdshaderinc): -1 = CityConfig's switch for
+## this view's role (`facade_role`), 0 = off, 1 = on (captures' before / after). A view switch, no rule reads it.
+var facade_rules: int = -1:
+	set(v):
+		facade_rules = v
+		_apply_facade()
+## The host's facade role: &"street" (CityNetrunPlate sets it while the netrun street is shown), else by the band.
+var facade_view: StringName = &"":
+	set(v):
+		facade_view = v
+		_apply_facade()
+var _facade_tex: ImageTexture = null
+## PG4q: the per-prism building fields (`CityBFieldImage`) the building shader reads for party walls.
+var _bf_tex: ImageTexture = null
+## Packed facade specs per city (city seed and prism count): one CPU pass shared by every view of that city.
+static var _facade_cache: Dictionary = {}
+
+
+## The view's facade role: &"street", &"raid" or &"map".
+func facade_role() -> StringName:
+	if facade_view != &"":
+		return facade_view
+	return &"raid" if band_lock == CityLod.Band.RAID else &"map"
+
+
+## Whether the rules path draws this view's facades (CityConfig fr_on and the role's switch, or `facade_rules`).
+func facade_on() -> bool:
+	if facade_rules >= 0:
+		return facade_rules == 1
+	if not cfg.fr_on:
+		return false
+	match facade_role():
+		&"street":
+			return cfg.fr_on_street
+		&"raid":
+			return cfg.fr_on_raid
+	return cfg.fr_on_city_map
+
+
+## The facade hour of this view (CityConfig.facade_hour of its role; designer 11-18: a fixed night hour, no cycle).
+func facade_hour() -> float:
+	return cfg.facade_hour(facade_role())
+
+
+## The packed facade specs of the model's city (FacadeRules.specs + pack), built once per city and shared.
+static func facade_image(p_cfg: CityConfig, m: CityModel) -> Image:
+	var key: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if _facade_jobs.has(key):
+		_join_facade(key)
+	if not _facade_cache.has(key):
+		_facade_cache[key] = FacadeRules.pack(FacadeRules.specs(p_cfg, m))
+	return _facade_cache[key]
+
+
+## PERF2: facade spec images building on a worker (key -> {"task", "out": [Image]}).
+static var _facade_jobs: Dictionary = {}
+
+
+# --- PERF3: products of a model alone, made once per city and shared by its views ----------------------------------------
+## The map and the street each made these on the main thread when their city came in (and the street again on every jack-in):
+## the lot terrain and roof height images (the post's), the per-prism building fields image and the Solace park's mesh arrays.
+## prefetch_products starts them on workers when a campaign's model lands; product() joins one still running, else makes it.
+const PRODUCTS: Array[StringName] = [&"terrain", &"bfield", &"solace_park"]
+## Models whose products are kept (the newest; older ones dropped).
+const PRODUCTS_KEEP := 2
+## "<model key>|<name>" -> value; the model keys in arrival order; key -> {"task", "out": [value]}.
+static var _products: Dictionary = {}
+static var _product_models: Array[String] = []
+static var _product_jobs: Dictionary = {}
+
+
+static func _model_key(p_cfg: CityConfig, m: CityModel) -> String:
+	return "%s|%d|%d" % [p_cfg.resource_path, m.city_seed, m.prisms.size()]
+
+
+## Product `name` (PRODUCTS) of model `m`: terrain = [lot ground Image, lot roof height Image]; bfield = CityBFieldImage.of;
+## solace_park = the park's mesh arrays ([] without a park).
+static func product(p_cfg: CityConfig, m: CityModel, name: StringName) -> Variant:
+	var key := _model_key(p_cfg, m) + "|" + String(name)
+	if _product_jobs.has(key):
+		_join_product(key)
+	if not _products.has(key):
+		_keep_product(p_cfg, m, key, _make_product(p_cfg, m, name, _product_input(m, name)))
+	return _products[key]
+
+
+## PERF3: starts every product of `m` not made yet on a worker (high priority: three short tasks; low priority queued them
+## behind the ~1,700 chunk-geometry tasks and a jack-in waited ~4 s for them).
+static func prefetch_products(p_cfg: CityConfig, m: CityModel) -> void:
+	if m == null or not can_render():
+		return
+	for name in PRODUCTS:
+		var key := _model_key(p_cfg, m) + "|" + String(name)
+		if _products.has(key) or _product_jobs.has(key):
+			continue
+		var inp: Variant = _product_input(m, name)  # main-thread caches read here, never on the worker
+		var out: Array = [null]
+		var task := WorkerThreadPool.add_task(func() -> void: out[0] = _make_product(p_cfg, m, name, inp), true, "CityProduct")
+		_product_jobs[key] = {"task": task, "out": out, "cfg": p_cfg, "model": m}
+
+
+static func _join_product(key: String) -> void:
+	var job: Dictionary = _product_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(job["task"]))
+	_product_jobs.erase(key)
+	_keep_product(job["cfg"], job["model"], key, (job["out"] as Array)[0])
+
+
+static func _keep_product(p_cfg: CityConfig, m: CityModel, key: String, value: Variant) -> void:
+	var mk := _model_key(p_cfg, m)
+	_product_models.erase(mk)
+	_product_models.append(mk)
+	while _product_models.size() > PRODUCTS_KEEP:
+		var old: String = _product_models.pop_front()
+		for k: String in _products.keys():
+			if k.begins_with(old + "|"):
+				_products.erase(k)
+	_products[key] = value
+
+
+## What product `name` reads from a cache that is not thread-safe (read on the main thread before a worker starts).
+static func _product_input(m: CityModel, name: StringName) -> Variant:
+	if name == &"solace_park":
+		return CitySolaceParkKit.data(m.city_seed)
+	return null
+
+
+## Makes product `name` of `m` (pure; a worker or the main thread).
+static func _make_product(p_cfg: CityConfig, m: CityModel, name: StringName, inp: Variant) -> Variant:
+	match name:
+		&"terrain":
+			return terrain_images(p_cfg, m)
+		&"bfield":
+			return CityBFieldImage.of(m) if m.fields != null else null
+		&"solace_park":
+			return CitySolaceParkKit.arrays(p_cfg, inp, m.terrain)
+	return null
+
+
+## The lot ground height image and the lot roof height image (the tallest prism over a lot, else its ground) of `m` over the
+## city rect: the post's terrain and sky-visibility height fields.
+static func terrain_images(p_cfg: CityConfig, m: CityModel) -> Array[Image]:
+	var r: Rect2i = p_cfg.city_rect
+	var img := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			img.set_pixel(x, y, Color(m.ground_at(Vector2(float(r.position.x + x) + 0.5, float(r.position.y + y) + 0.5)), 0.0, 0.0))
+	var himg := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			himg.set_pixel(x, y, Color(img.get_pixel(x, y).r, 0.0, 0.0))
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := CityShapeKit.field_height(p_cfg, pr)
+		for yy in range(maxi(cell.position.y, r.position.y), mini(cell.end.y, r.end.y)):
+			for xx in range(maxi(cell.position.x, r.position.x), mini(cell.end.x, r.end.x)):
+				var c := himg.get_pixel(xx - r.position.x, yy - r.position.y)
+				if top > c.r:
+					himg.set_pixel(xx - r.position.x, yy - r.position.y, Color(top, 0.0, 0.0))
+	return [img, himg]
+
+
+## PERF2: starts model `m`'s facade spec image (FacadeRules: pure reads of the model) on a worker unless it is cached or building;
+## facade_image joins it. BGame calls it once the campaign's model is in (~1.4 s off the map's first frame).
+static func prefetch_facade(p_cfg: CityConfig, m: CityModel) -> void:
+	if m == null or not p_cfg.fr_on:
+		return
+	var key: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if _facade_cache.has(key) or _facade_jobs.has(key):
+		return
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = FacadeRules.pack(FacadeRules.specs(p_cfg, m)), true, "FacadeRules")  # PERF3: high: never behind the chunk tasks
+	_facade_jobs[key] = {"task": task, "out": out}
+
+
+static func _join_facade(key: String) -> void:
+	var job: Dictionary = _facade_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(job["task"]))
+	_facade_jobs.erase(key)
+	if (job["out"] as Array)[0] != null:
+		_facade_cache[key] = (job["out"] as Array)[0]
+
+
+## Builds the spec texture for the model (rendering views only) and applies the switch.
+func _build_facade() -> void:
+	_facade_tex = null
+	if model != null and can_render() and (cfg.fr_on or facade_rules == 1):
+		_facade_tex = ImageTexture.create_from_image(facade_image(cfg, model))
+	_apply_facade()
+
+
+## PG4q: uploads the per-prism building fields (S5 / PG2 data) and switches the shader's party-wall rule on (only with a stack-on model).
+func _build_bfields() -> void:
+	_bf_tex = null
+	if model != null and can_render() and model.fields != null:
+		_bf_tex = ImageTexture.create_from_image(product(cfg, model, &"bfield"))  # PERF3: once per city
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"bf_on", 1.0 if _bf_tex != null else 0.0)
+		if _bf_tex != null:
+			_building_mat.set_shader_parameter(&"bf_tex", _bf_tex)
+
+
+## PG4q: the instances of S5 building `bid` (one per massing part, bottom to top): [{"chunk": Vector2i, "mm": MultiMesh, "index": int,
+## "prism": int}]. The planning overlay (art's RV5 per-building stop outlines on a separate per-chunk MultiMesh) builds from this; none of
+## the building MultiMesh's INSTANCE_CUSTOM channels is free for it.
+func building_instances(bid: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if model == null:
+		return out
+	for n: int in model.prisms_of_building(bid):
+		var at: Array = _inst_of.get(n, [])
+		if at.is_empty() or not is_instance_valid(at[0]):
+			continue
+		out.append({"chunk": model.prisms[n]["chunk"], "mm": at[0], "index": at[1], "prism": n})
+	return out
+
+
+## Sets the building material's rules-path uniforms (on only with a spec texture for this model).
+func _apply_facade() -> void:
+	if _building_mat == null:
+		return
+	var on: bool = _facade_tex != null and facade_on()
+	_building_mat.set_shader_parameter(&"fr_on", 1.0 if on else 0.0)
+	if not on:
+		return
+	var m: ShaderMaterial = _building_mat
+	m.set_shader_parameter(&"fr_tex", _facade_tex)
+	m.set_shader_parameter(&"fr_bu_per_m", 1.0 / cfg.fr_m_per_bu)
+	for k: String in ["storey", "ground", "crown", "pier", "bay", "sill", "mullion"]:
+		m.set_shader_parameter(StringName("fr_" + k), cfg.get("fr_%s_m" % k))
+	m.set_shader_parameter(&"fr_win", cfg.fr_win_m)
+	m.set_shader_parameter(&"fr_ground_retail", cfg.fr_ground_retail_m)
+	m.set_shader_parameter(&"fr_col", cfg.fr_col_m)
+	m.set_shader_parameter(&"fr_mullion_w", cfg.fr_mullion_w_m)
+	m.set_shader_parameter(&"fr_one_win_k", cfg.fr_one_win_k)
+	m.set_shader_parameter(&"fr_two_win_k", cfg.fr_two_win_k)
+	m.set_shader_parameter(&"fr_two_win_min_bay", cfg.fr_two_win_min_bay_m)
+	m.set_shader_parameter(&"fr_rear_win_k", cfg.fr_rear_win_k)
+	m.set_shader_parameter(&"fr_shop_post", cfg.fr_shop_post_m)
+	m.set_shader_parameter(&"fr_lobby_k", cfg.fr_lobby_k)
+	m.set_shader_parameter(&"fr_door", cfg.fr_door_m)
+	m.set_shader_parameter(&"fr_roller_h", cfg.fr_roller_h_m)
+	m.set_shader_parameter(&"fr_slab", cfg.fr_slab_m)
+	m.set_shader_parameter(&"fr_slab_dark", cfg.fr_slab_dark)
+	m.set_shader_parameter(&"fr_res_slab", 1.0 if cfg.fr_res_slab_lines else 0.0)
+	m.set_shader_parameter(&"fr_occ", cfg.fr_occ)
+	var hs: PackedFloat32Array = cfg.fr_occ_hours
+	m.set_shader_parameter(&"fr_occ_hours", Vector4(hs[0], hs[1], hs[2], hs[3]))
+	m.set_shader_parameter(&"fr_hour", facade_hour())
+	m.set_shader_parameter(&"fr_unit_col", cfg.fr_unit_cols)
+	m.set_shader_parameter(&"fr_retail_col", cfg.fr_retail_col)
+	m.set_shader_parameter(&"fr_tv_col", cfg.fr_tv_col)
+	m.set_shader_parameter(&"fr_tv_share", cfg.fr_tv_share)
+	m.set_shader_parameter(&"fr_dim_min", cfg.fr_dim_min)
+	m.set_shader_parameter(&"fr_curtain_k", cfg.fr_curtain_k)
+	m.set_shader_parameter(&"fr_stair_k", cfg.fr_stair_k)
+	m.set_shader_parameter(&"fr_pier_k", cfg.fr_pier_k)
+	m.set_shader_parameter(&"fr_spandrel_k", cfg.fr_spandrel_k)
+	m.set_shader_parameter(&"fr_shop", cfg.fr_shop_m)
+
+
+## Critic r5 raid: the emissive quad shaders that take `quiet` too (signs, storefronts, lamps, roof boards).
+const QUIET_SHADERS: Array[String] = ["res://shaders/city/city_neon.gdshader", "res://shaders/city/city_zoom_layer.gdshader"]
+
+
+## Critic r5 raid: `quiet` `q` on building material `m` (none: nothing). Static, so it is testable on any material.
+static func apply_quiet(m: ShaderMaterial, q: float) -> void:
+	if m != null:
+		m.set_shader_parameter(&"quiet", q)
+
+
+## Critic r5 raid: the buildings' `quiet` now (1.0 when unset or without the material).
+func building_quiet() -> float:
+	return quiet_of(_building_mat)
+
+
+## A-196 raid noir side version: city_building.gdshader's noir_* on the buildings' shared material. `p` holds the
+## uniform values by name without the `noir_` prefix (k, value, sat, slate, slate_k, emit, win_keep, win_emit, warm,
+## warm_k, wall_col, wall_k, wall_r, wall_h); `keep` the kept buildings' world xz rects (x min, z min, x max, z max);
+## `segs` the route's world xz segments (a.x, a.z, b.x, b.z). k 0 (an empty `p`) = off. A view call, no rule reads it.
+func set_noir(p: Dictionary, keep: Array[Vector4], segs: Array[Vector4]) -> void:
+	if _building_mat == null:
+		return
+	apply_noir(_building_mat, p, keep, segs)
+
+
+## A-196: the noir uniforms on material `m` (see set_noir). Static, so it is testable on any material.
+static func apply_noir(m: ShaderMaterial, p: Dictionary, keep: Array[Vector4], segs: Array[Vector4]) -> void:
+	m.set_shader_parameter(&"noir_k", float(p.get("k", 0.0)))
+	for key: String in p:
+		if key != "k":
+			m.set_shader_parameter(StringName("noir_" + key), p[key])
+	var kb: Array[Vector4] = keep.slice(0, NOIR_KEEP)
+	var n_keep: int = kb.size()
+	kb.resize(NOIR_KEEP)
+	m.set_shader_parameter(&"noir_keep", kb)
+	m.set_shader_parameter(&"noir_keep_n", n_keep)
+	var sg: Array[Vector4] = segs.slice(0, NOIR_SEGS)
+	var n_seg: int = sg.size()
+	sg.resize(NOIR_SEGS)
+	m.set_shader_parameter(&"noir_seg", sg)
+	m.set_shader_parameter(&"noir_seg_n", n_seg)
+
+
+## A-196: city_building.gdshader's noir array sizes (kept boxes, route segments).
+const NOIR_KEEP := 16
+const NOIR_SEGS := 64
+
+
+## Critic r5 raid: `quiet` on material `m` (1.0 when unset or none).
+static func quiet_of(m: ShaderMaterial) -> float:
+	var v: Variant = m.get_shader_parameter(&"quiet") if m != null else null
+	return float(v) if v != null else 1.0
+
+
+## Critic r5 raid (judge raid_ig4: "a yellow eye spotlight beam ... cuts across the target"): shows or hides every
+## landmark light beam (a mesh on the landmarks layer named with a word of cfg.landmark_footprint_skip, e.g. Halcyon
+## HQ's eye beam); the landmarks themselves stay. A view call, no rule reads it.
+func set_landmark_beams(on: bool) -> void:
+	var lm: Node3D = layer(&"landmarks")
+	if lm == null:
+		return
+	for n: Node in lm.find_children("*", "GeometryInstance3D", true, false):
+		var nm: String = String(n.name).to_lower()
+		for w: String in cfg.landmark_footprint_skip:
+			if nm.contains(w):
+				(n as GeometryInstance3D).visible = on
+				break
+
+
+## Critic r6 raid (the plan step's bright off-target masses): hides every drawn node whose name holds one of `words`
+## (case-insensitive) and whose bounds' centre lies farther than `keep_r` BU (ground plane) from all of `keep` (world
+## points), and shows again the ones it hid before (`words` empty: only shows them again). A view call, no rule reads it.
+func set_plan_damp(words: PackedStringArray, keep: Array[Vector3], keep_r: float) -> void:
+	for n: GeometryInstance3D in _plan_damped:
+		if is_instance_valid(n):
+			n.visible = true
+	_plan_damped.clear()
+	if words.is_empty():
+		return
+	for node: Node in find_children("*", "GeometryInstance3D", true, false):
+		var g := node as GeometryInstance3D
+		if not g.visible:
+			continue
+		var nm: String = String(g.name).to_lower()
+		var hit: bool = false
+		for w: String in words:
+			if nm.contains(w.to_lower()):
+				hit = true
+				break
+		if not hit:
+			continue
+		var c: Vector3 = g.global_transform * g.get_aabb().get_center()
+		var near: bool = false
+		for k: Vector3 in keep:
+			if Vector2(c.x - k.x, c.z - k.z).length() <= keep_r:
+				near = true
+				break
+		if not near:
+			g.visible = false
+			_plan_damped.append(g)
+
+
+## Critic r6 raid (the plan step's white shore lines): scales city_water.gdshader's `foam_gain` on every water surface
+## by `k` (1 = as set; the set value is kept on the material's meta, so any k is relative to it). A view call.
+func set_water_foam(k: float) -> void:
+	for node: Node in find_children("*", "GeometryInstance3D", true, false):
+		var m := (node as GeometryInstance3D).material_override as ShaderMaterial
+		if m == null or m.shader == null or m.shader.resource_path != WATER_SHADER_PATH:
+			continue
+		if not m.has_meta(&"foam_base"):
+			var v: Variant = m.get_shader_parameter(&"foam_gain")
+			m.set_meta(&"foam_base", float(v) if v != null else 0.3)
+		m.set_shader_parameter(&"foam_gain", float(m.get_meta(&"foam_base")) * k)
+
+
+const WATER_SHADER_PATH := "res://shaders/city/city_water.gdshader"
+
+
+## Critic r6 raid: the nodes set_plan_damp hid (shown again on the next call).
+var _plan_damped: Array[GeometryInstance3D] = []
 
 
 ## Parents `node` under layer `layer_name`; `ground_pass`: its visual instances also draw
@@ -242,7 +711,7 @@ func landmark_slot(corp: StringName) -> Transform3D:
 	if model == null or not model.hqs.has(corp):
 		return Transform3D()
 	var r: Rect2i = model.hqs[corp]
-	return Transform3D(Basis(), ground_world(Vector2(r.get_center())))
+	return Transform3D(Basis.from_scale(Vector3.ONE * HqCompoundStage.hq_scale(cfg, corp)), ground_world(Vector2(r.get_center())))
 
 
 ## Hides (or shows again) the stepped stand-in tower on `corp`'s HQ lot (a landmark took
@@ -290,6 +759,8 @@ func set_night_share(n: float, day: Dictionary) -> void:
 	if not _aaa_staging:  # only the staged HQ page sees the aaa2 state: any other caller (the combat backdrop) takes the view back
 		_aaa_page_off()
 	night_share = clampf(n, 0.0, 1.0)
+	if _facade_tex != null and _building_mat != null and facade_on():
+		_building_mat.set_shader_parameter(&"fr_hour", facade_hour())
 	_solace_park_look()
 	if water != null:
 		water.set_night(night_share)
@@ -314,6 +785,14 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		for m in [_building_mat, _ground_mat, _lane_mat, _outer_mat]:
 			if m != null:
 				(m as ShaderMaterial).set_shader_parameter(names[k], Vector3(col.r, col.g, col.b))
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		for gm6: ShaderMaterial in [_ground_mat, _lane_mat, _outer_mat]:
+			if gm6 != null:
+				for k8 in 3:
+					gm6.set_shader_parameter(names[k8], Vector3(cfg.r6_ground_ramp[k8].r, cfg.r6_ground_ramp[k8].g, cfg.r6_ground_ramp[k8].b))  # round 32: a neutral ramp for the ground (the violet building ramp tinted it)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		for k6 in 3:
+			_building_mat.set_shader_parameter(names[k6], Vector3(cfg.r6_ramp[k6].r, cfg.r6_ramp[k6].g, cfg.r6_ramp[k6].b))  # round 28: three hard bands, light enough to read as muted concrete
 	if _compound_aaa.is_empty():
 		_building_mat.set_shader_parameter(&"kit_dark", 1.0)
 		_building_mat.set_shader_parameter(&"kit_band_k", 1.0)
@@ -331,6 +810,26 @@ func set_night_share(n: float, day: Dictionary) -> void:
 		_ground_mat.set_shader_parameter(&"cloud_edge", cfg.whole_cloud_edge)
 	_building_mat.set_shader_parameter(&"window_gain", lerpf(float(day["window_gain"]), cfg.window_gain, night_share))
 	_building_mat.set_shader_parameter(&"neon_gain", lerpf(float(day["neon_gain"]), cfg.neon_gain, night_share))
+	if CityGradeLook.active(int(quality.get("tier", 0))):
+		# G1: the plates towers carry bright, dense window grids.
+		var gc := CityGradeLook.config()
+		_building_mat.set_shader_parameter(&"window_gain", lerpf(float(day["window_gain"]), cfg.window_gain * gc.window_gain_k, night_share))
+		_building_mat.set_shader_parameter(&"window_share", cfg.window_share * gc.window_share_k)
+		_building_mat.set_shader_parameter(&"window_pitch", cfg.window_pitch * gc.window_pitch_k)
+		_building_mat.set_shader_parameter(&"window_size", cfg.window_size * gc.window_size_k)
+		_building_mat.set_shader_parameter(&"window_all", 1.0 if gc.window_all else 0.0)
+		if gc.window_dim_min >= 0.0:
+			_building_mat.set_shader_parameter(&"window_dim_min", gc.window_dim_min)
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		# Round 28 (designer: the city returns to the round-6 look): sparse small square windows, hard toon bands with a wide tone jitter per facet.
+		_building_mat.set_shader_parameter(&"window_pitch", cfg.r6_window_pitch)
+		_building_mat.set_shader_parameter(&"window_size", cfg.r6_window_size)
+		_building_mat.set_shader_parameter(&"window_share", cfg.r6_window_share)
+		_building_mat.set_shader_parameter(&"window_all", 1.0)
+		_building_mat.set_shader_parameter(&"window_gain", cfg.r6_window_gain)
+		_building_mat.set_shader_parameter(&"window_dim_min", 0.75)
+		_building_mat.set_shader_parameter(&"tone_min", cfg.r6_tone.x)
+		_building_mat.set_shader_parameter(&"tone_max", cfg.r6_tone.y)
 	CitySolaceKit.apply_material(_building_mat, cfg, night_share)
 	# LOOK L5: the whole-city night keeps the plate's neutral charcoal air, not the map's violet haze and grade.
 	var n_haze: Color = cfg.whole_night_haze if whole_look else cfg.haze
@@ -353,6 +852,7 @@ func set_night_share(n: float, day: Dictionary) -> void:
 	_post.set_shader_parameter(&"rain_on", bool(quality.get("rain", true)) and night and not whole_look)
 	_post.set_shader_parameter(&"fog_on", bool(quality.get("fog", true)) and (night or band == CityLod.Band.GRID))
 	_env.background_color = (day["sky"] as Color).lerp(cfg.whole_fog_night if whole_look else cfg.sky, night_share)
+	_lot_air_rebase()
 	var lm_night := bool(day.get("landmarks_night", night))
 	if lm_night != _landmarks_night:
 		_landmarks_night = lm_night
@@ -492,6 +992,7 @@ func set_look_blend(lb: float) -> void:
 	_env.tonemap_exposure = 1.0
 	NetrunShaderKitAaa.setup_post(_post, look_blend > 0.0, _aaa_exposure)
 	NetrunShaderKitAaa.apply_world(_env, _sun, look_blend, cfg.sky)
+	_lot_air_rebase()
 	NetrunShaderKit.dim_landmarks(landmark_mats, look_blend)
 	_whole_landmarks()
 	if not _compound_aaa.is_empty():  # the AAA-2 HQ page: a clean frame (no film grain over the fog and the skin)
@@ -822,9 +1323,39 @@ func _whole_building() -> void:
 		var pc := Palette.corp_color(corp)
 		tc.append(Vector3(pc.r, pc.g, pc.b))
 	_building_mat.set_shader_parameter(&"terr_colors", tc)
-	_building_mat.set_shader_parameter(&"terr_win_k", cfg.whole_terr_win_k * night_share if whole_look else 0.0)
-	_building_mat.set_shader_parameter(&"terr_wall_emit", cfg.whole_terr_wall_emit * night_share if whole_look else 0.0)
-	_building_mat.set_shader_parameter(&"terr_albedo_k", cfg.whole_terr_albedo_k * (1.0 - night_share) if whole_look else 0.0)
+	_building_mat.set_shader_parameter(&"art_on", 1.0 if cfg.corp_color_on and art_look else 0.0)
+	var at_: Array[Vector4] = [Vector4(0, 0, 0, 0)]
+	var ag_: Array[float] = [1.0]
+	for ak in cfg.corp_order.size():
+		var ac := CityCorpColor.color_of(cfg, ak + 1)
+		at_.append(Vector4(ac.r, ac.g, ac.b, 0.95))
+		ag_.append(cfg.corp_window_gain)
+	while at_.size() < 8:
+		at_.append(Vector4(0, 0, 0, 0))
+		ag_.append(1.0)
+	_building_mat.set_shader_parameter(&"art_tint", at_)
+	_building_mat.set_shader_parameter(&"art_gain", PackedFloat32Array(ag_))
+	_building_mat.set_shader_parameter(&"art_lit", cfg.corp_window_lit)
+	_building_mat.set_shader_parameter(&"art_neon", Vector4(cfg.corp_neon_share, cfg.corp_neon_roof_share, cfg.corp_neon_bu, cfg.corp_neon_emit * night_share))
+	if art_look and cfg.r6_look and _post != null:
+		_post.set_shader_parameter(&"bloom", cfg.r6_bloom)
+		_post.set_shader_parameter(&"map_saturation", cfg.r6_saturation)
+		_post.set_shader_parameter(&"map_contrast", cfg.r6_contrast)
+		_post.set_shader_parameter(&"haze_k", cfg.r6_haze_k)
+		_post.set_shader_parameter(&"fog_amount", cfg.r6_fog)
+		_post.set_shader_parameter(&"ink_alpha", cfg.r6_ink_alpha)
+		_post.set_shader_parameter(&"ink_depth_edge", cfg.r6_ink_depth)
+		_post.set_shader_parameter(&"ink_wobble_px", cfg.r6_ink_wobble)
+		for gm: ShaderMaterial in [_ground_mat, _outer_mat]:
+			if gm != null:
+				for k7 in 3:
+					gm.set_shader_parameter([&"ramp_shadow", &"ramp_mid", &"ramp_lit"][k7], Vector3(cfg.r6_ground_ramp[k7].r, cfg.r6_ground_ramp[k7].g, cfg.r6_ground_ramp[k7].b))  # round 32: a neutral ramp (the violet building ramp tinted the ground)
+		if _ground_mat != null:
+			_ground_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_ground_mul.r, cfg.r6_ground_mul.g, cfg.r6_ground_mul.b))
+		if _outer_mat != null:
+			_outer_mat.set_shader_parameter(&"ground_mul", Vector3(cfg.r6_sea_mul.r, cfg.r6_sea_mul.g, cfg.r6_sea_mul.b))
+		for m6: ShaderMaterial in [_ground_mat, _building_mat]:
+			m6.set_shader_parameter(&"spill_gain", 0.0)  # round 28: no pink street spill; the sign and neon haze fans carry the light spill
 	_whole_road_glow()
 	for m: ShaderMaterial in [_ground_mat, _outer_mat]:
 		if whole_look:
@@ -1020,6 +1551,12 @@ func top_at(lot: Vector2i) -> float:
 	return model.top_at(lot) if model != null else 0.0
 
 
+## B-108 seam (art lane B; the city provides, the host draws): this city's stop positions for a host that draws its
+## picture at `picture` (host px): the camera it is shown with now and its ground (sea level before the model).
+func stop_seam(picture: Rect2) -> CityStopSeam:
+	return CityStopSeam.make(cfg, iso, model.ground_at if model != null else Callable(), picture)
+
+
 # --- Camera -----------------------------------------------------------------------------------
 
 ## Points the camera (`cam`'s target and ortho; its viewport is this viewport's size) and
@@ -1031,6 +1568,12 @@ func set_iso(cam: CityIsoCamera) -> void:
 		return
 	camera.global_transform = iso.transform()
 	camera.size = iso.ortho
+	if _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * (0.6 + 160.0 / maxf(iso.ortho, 20.0)))  # round 28: the ink keeps its weight as the camera zooms
+	if zoom_rules_on and _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		# ART zoom rules: a pixel stays a pixel (docs 5.4); the r43 formula below the District zone, so the City band is unchanged.
+		var zppb := CityZoomLayers.focus_ppb(iso)
+		_post.set_shader_parameter(&"ink_width", lerpf(cfg.r6_ink_width * (0.6 + 160.0 / maxf(iso.ortho, 20.0)), CityZoomRules.ink_width(cfg, zppb), CityZoomRules.above(cfg, 0, zppb)))
 	_ground_cam.global_transform = camera.global_transform
 	_ground_cam.size = iso.ortho
 	if water != null:
@@ -1039,9 +1582,29 @@ func set_iso(cam: CityIsoCamera) -> void:
 	for c: Camera3D in [camera, _ground_cam]:
 		c.projection = Camera3D.PROJECTION_PERSPECTIVE if iso.perspective() else Camera3D.PROJECTION_ORTHOGONAL
 		c.fov = iso.fov_deg if iso.perspective() else c.fov
+		# PZ1: a narrow lens on a map-wide frame stands its eye far back (the jack's dive from the map's camera): the far plane
+		# reaches past the city as the orthographic camera's does
+		c.far = maxf(cfg.camera_far, iso.eye_distance() + cfg.camera_far - cfg.camera_distance) if iso.perspective() else cfg.camera_far
+		if zoom_rules_on:
+			# ART zoom rules: the street camera's near plane (0.25 BU) and vertical lens shift (frustum projection, size = width at the near plane).
+			c.near = iso.near_bu if iso.near_bu > 0.0 else 1.0
+			if iso.perspective() and iso.shift_y != 0.0:
+				# Round 3 fix: the camera keeps its WIDTH (KEEP_WIDTH), so the frustum size is the frame WIDTH at the near plane (rounds 1-2 passed the height: the render was 1.8x zoomed, 22 degrees vertical,
+				# and the frontage sat below the frame); the lens shift is a share of the frame HEIGHT.
+				var fsz_w := 2.0 * c.near * tan(deg_to_rad(iso.fov_deg) * 0.5)
+				c.projection = Camera3D.PROJECTION_FRUSTUM
+				c.size = fsz_w
+				c.frustum_offset = Vector2(0.0, iso.shift_y * fsz_w * float(size.y) / float(size.x))
 	_post.set_shader_parameter("cam_distance", iso.eye_distance())
+	if _sun != null and not whole_look:
+		# PZ1: the sun's shadows reach as far past a far-back perspective eye as past the orthographic camera's
+		_sun.directional_shadow_max_distance = cfg.camera_far * 0.5 + maxf(0.0, iso.eye_distance() - cfg.camera_distance) if iso.perspective() \
+			else cfg.camera_far * 0.5
 	var lod := view_lod(cfg, iso.ortho, band_lock)
 	var op := CityLod.opacity(cfg, lod)
+	# G1: under the grade the buildings are opaque (the plates are): no ground pass shows the roads through them.
+	if CityGradeLook.opaque_buildings(int(quality.get("tier", 0))):
+		op = 1.0
 	var city := CityLod.city_share(cfg, lod)
 	_post.set_shader_parameter("opacity", op)
 	_post.set_shader_parameter("has_ground", op < 0.999)
@@ -1061,7 +1624,7 @@ func set_iso(cam: CityIsoCamera) -> void:
 		for key: Vector2i in _chunks:
 			for mi: MultiMeshInstance3D in _chunks[key].get("props", []):
 				mi.visible = _props_on and not _prop_hidden(mi)
-	var lod_now := CityLod.building_lod(cfg, iso.ortho, building_lod)
+	var lod_now := building_lod_lock if building_lod_lock >= 0 else CityLod.building_lod(cfg, iso.ortho, building_lod)
 	if lod_now != building_lod:
 		building_lod = lod_now
 		_apply_building_lod()
@@ -1070,6 +1633,12 @@ func set_iso(cam: CityIsoCamera) -> void:
 	if band_now != band:
 		band = band_now
 		band_changed.emit(band)
+	if zoom_layers_on and not zoom_rules_on and iso.perspective() and _post != null and art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"ink_width", cfg.r6_ink_width * cfg.zl_ink_persp)  # art/netrun-zoom: a low perspective camera keeps a fine ink line
+	if zoom_layers != null:
+		zoom_layers.sync(iso)
+	if zoom_street != null:
+		zoom_street.sync(iso)
 	camera_changed.emit(iso)
 
 
@@ -1137,7 +1706,7 @@ func set_network(d: CityNetworkData) -> void:
 # --- Ambient (pause, reduce effects / motion) -----------------------------------------------
 
 func _sync_ambient() -> void:
-	var live := not covered and _focused and not Settings.reduce_effects and not Settings.reduce_motion
+	var live := not covered and _focused and not Settings.reduce_effects and not Settings.reduce_motion and not zr_freeze
 	var s := 1.0 if live else 0.0
 	if _post != null:
 		_post.set_shader_parameter("time_scale", s)
@@ -1152,6 +1721,156 @@ func _sync_ambient() -> void:
 	if hp != _host_paused:
 		_host_paused = hp
 		host_pause_changed.emit(hp)
+
+
+## PERF5g: a city a room's board covers (the fight, the reward) draws one frame in `n` (1: every frame). The picture between
+## stays the last render, as when `covered`. Restores the always-on mode at 1. RenderStep.FROZEN draws once, then holds.
+func set_render_step(n: int) -> void:
+	n = maxi(n, RenderStep.FROZEN)
+	if n == _render_step:
+		return
+	_render_step = n
+	_render_start = Engine.get_frames_drawn()
+	var hooked := RenderingServer.frame_pre_draw.is_connected(_step_render)
+	if n != 1 and not hooked:
+		RenderingServer.frame_pre_draw.connect(_step_render)
+	elif n == 1 and hooked:
+		RenderingServer.frame_pre_draw.disconnect(_step_render)
+		_sync_update()
+
+
+## LIFE1: true while the motion overlay (the live moving lights over the held picture) is on.
+func life_overlay_on() -> bool:
+	return _life_vp != null
+
+
+## LIFE1: the overlay's picture (additive over the held one), null while it is off.
+func life_texture() -> ViewportTexture:
+	return _life_vp.get_texture() if _life_vp != null else null
+
+
+## LIFE1: the geometry under the motion groups (the nodes that carry the life bit while the overlay is on).
+func life_nodes() -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	for g: String in cfg.life_groups:
+		var holder: Node = _layers.get(StringName(g))
+		if holder == null:
+			continue
+		# the motion layers' group nodes inside the scene layer (the layer also holds the city's own static dressing)
+		for c: Node in holder.get_children():
+			if c.has_meta(CityMotionLayers.LIFE_META):
+				_collect_geo(c, out)
+	return out
+
+
+static func _collect_geo(n: Node, out: Array[GeometryInstance3D]) -> void:
+	if n is GeometryInstance3D:
+		out.append(n as GeometryInstance3D)
+	for c: Node in n.get_children():
+		_collect_geo(c, out)
+
+
+## LIFE1: the motion groups draw into a second viewport (same world, same camera, black ground, only render layer
+## `life_layer_bit`) instead of the city's own picture, which holds without them. Off puts the nodes back on their layers.
+func set_life_overlay(on: bool) -> void:
+	if on == (_life_vp != null):
+		return
+	if not on:
+		if RenderingServer.frame_pre_draw.is_connected(_life_sync):
+			RenderingServer.frame_pre_draw.disconnect(_life_sync)
+		for k: Variant in _life_saved:
+			if is_instance_valid(k):
+				(k as GeometryInstance3D).layers = int(_life_saved[k])
+		_life_saved.clear()
+		_life_vp.queue_free()
+		_life_vp = null
+		_life_cam = null
+		if _life_matte != null:
+			_life_matte.clear()
+			_life_matte = null
+		_life_street(false)
+		return
+	var bit: int = cfg.life_layer_bit
+	for n: GeometryInstance3D in life_nodes():
+		_life_saved[n] = n.layers
+		n.layers = 1 << (bit - 1)
+	_life_vp = SubViewport.new()
+	_life_vp.name = "LifeOverlay"
+	_life_vp.own_world_3d = false  # an own world would be a copy; assigning a world to a viewport that is not a child is ignored
+	_life_vp.msaa_3d = Viewport.MSAA_DISABLED
+	_life_vp.handle_input_locally = false
+	_life_vp.gui_disable_input = true
+	_life_vp.size = (Vector2(size) * cfg.life_scale).max(Vector2(2, 2))
+	_life_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	_life_cam = Camera3D.new()
+	_life_cam.environment = env
+	_life_cam.cull_mask = 1 << (bit - 1)
+	_life_vp.add_child(_life_cam)
+	add_child(_life_vp)  # a child viewport with no world of its own draws its parent's world (the same motion nodes)
+	_life_cam.current = true
+	_life_sync()
+	RenderingServer.frame_pre_draw.connect(_life_sync)
+	_life_street(true)
+	if cfg.life_matte_on:
+		_life_matte = CityLifeMatte.new()
+		_life_matte.build(self, _life_cam, bit)
+
+
+## LIFE2: the street's own traffic and sky-lane rules give way under a board (their cars draw in the overlay), and the city's own
+## camera leaves the life bit out (the held picture never carries the matte or the cars). Back on the street: the rules again.
+func _life_street(on: bool) -> void:
+	if camera != null:
+		camera.cull_mask = (camera.cull_mask & ~(1 << (cfg.life_layer_bit - 1))) if on else (camera.cull_mask | (1 << (cfg.life_layer_bit - 1)))
+	var cm: Node = find_child("CityMotion", false, false)
+	if cm != null and cm.get("layers") != null:
+		(cm.get("layers") as CityMotionLayers).set_under_board(on)
+	if zoom_street != null:
+		zoom_street.resync_cars()
+
+
+func _life_sync() -> void:
+	if _life_cam == null or camera == null or not camera.is_inside_tree() or not _life_cam.is_inside_tree():
+		return
+	var mask: int = 1 << (cfg.life_layer_bit - 1)
+	for n: GeometryInstance3D in life_nodes():  # nodes the layers built since the overlay went on join it
+		if not _life_saved.has(n):
+			_life_saved[n] = n.layers
+			n.layers = mask
+	_life_cam.projection = camera.projection
+	_life_cam.keep_aspect = camera.keep_aspect
+	_life_cam.size = camera.size
+	_life_cam.fov = camera.fov
+	_life_cam.near = camera.near
+	_life_cam.far = camera.far
+	_life_cam.h_offset = camera.h_offset
+	_life_cam.v_offset = camera.v_offset
+	_life_cam.frustum_offset = camera.frustum_offset
+	_life_cam.global_transform = life_pose(camera.global_transform)
+	if _life_matte != null and _life_matte.built_at != _life_cam.global_transform:  # the camera moved (the dock move): the matte follows its frustum
+		_life_matte.build(self, _life_cam, cfg.life_layer_bit)
+
+
+## LIFE2: the overlay camera's pose for the city camera's `t`: the docked pose stands against a building wall with no street in
+## frame, so the overlay looks at the same focus from `life_cam_lift_bu` higher (the street and the lanes between the buildings
+## come into frame; the held picture behind the board's blur is abstract). 0: the city camera's own pose.
+func life_pose(t: Transform3D) -> Transform3D:
+	if cfg.life_cam_lift_bu <= 0.0:
+		return t
+	var focus: Vector3 = t.origin - t.basis.z * cfg.life_cam_focus_bu
+	var o: Vector3 = t.origin + Vector3.UP * cfg.life_cam_lift_bu
+	return Transform3D(Basis.looking_at(focus - o, Vector3.UP), o)
+
+
+func _step_render() -> void:
+	if covered:
+		return
+	render_target_update_mode = SubViewport.UPDATE_ONCE if RenderStep.draws(_render_step, _render_start, Engine.get_frames_drawn()) else SubViewport.UPDATE_DISABLED
 
 
 func _sync_update() -> void:
@@ -1221,12 +1940,16 @@ func _build_scene() -> void:
 	outer.position = Vector3(0, -0.05, 0)
 	var om := CityMaterials.ground(cfg, false)
 	om.set_shader_parameter(&"band_soft", cfg.outer_land_band_soft)
+	outer.set_instance_shader_parameter(&"class_rough", CityGradeLook.outer_class())
 	_outer_mat = om
 	outer.material_override = om
 	outer.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	outer.visible = _outer_ground_on  # B2: a street-level close-up hides it (show_outer_ground)
 	layer(&"ground").add_child(outer)
 	_post = CityMaterials.post(cfg, quality, _ground_vp.get_texture())
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		_post.set_shader_parameter(&"g1_level", cfg.r6_grade_level)  # round 28: the cel + ink post, no realism grade
+	_post.set_shader_parameter(&"g1_finish_2d", finish_2d)
 	var qm := QuadMesh.new()
 	qm.size = Vector2(2, 2)
 	var post_mi := MeshInstance3D.new()
@@ -1288,7 +2011,9 @@ func _sync_map_mode() -> void:
 	var g := map_grade(cfg, band_lock)
 	_post.set_shader_parameter(&"map_saturation", g["saturation"])
 	_post.set_shader_parameter(&"map_contrast", g["contrast"])
-	_veil_mi.visible = map_mode and bool(g["veil"])
+	# G1: the graded raid city replaces the map greying and its veil.
+	var graded: bool = CityGradeLook.active(int(quality.get("tier", 0)))
+	_veil_mi.visible = map_mode and bool(g["veil"]) and not graded
 	for m in [_net_mat, _net_xray_mat]:
 		(m as ShaderMaterial).set_shader_parameter(&"halo", cfg.net_halo * (cfg.map_net_halo if map_mode or ring_halos else 1.0))
 		# B3 (D5): no glow discs under the map's nodes, a thin halo ring round each instead.
@@ -1346,99 +2071,268 @@ func _start_model() -> void:
 	if m != null:
 		_on_model(m)
 		return
-	var k := "%s|%d" % [cfg.resource_path, city_seed]
-	if not _jobs.has(k):
-		var keys := CityModel.chunk_keys(cfg, cfg.city_rect)
-		var recs: Array[CityLayoutRecorder] = []
-		var rects: Array[Rect2i] = []
-		for key in keys:
-			recs.append(CityModel.recorder(city_seed))
-			rects.append(CityModel.chunk_rect(cfg, key))
-		var task := WorkerThreadPool.add_group_task(func(i: int) -> void: recs[i].record(rects[i]), keys.size(), -1, true,
-			"CityModel")
-		_jobs[k] = {"task": task, "recs": recs, "keys": keys, "rects": rects}
+	prefetch_model(cfg, city_seed)
 	set_process(true)
+
+
+## PERF2: starts the shared model of `p_cfg` and `p_seed` on worker threads (the layout recordings as a group task, then the
+## layout rules; advance_model_job lands it) unless it is built or building. A view, or the title for the next campaign's city.
+## `urgent` false (the title's prefetch): the recordings take all the worker threads but PREFETCH_FREE_THREADS, so the engine's own
+## worker tasks are not queued behind them (a ~3 s title stall with every thread taken).
+static func prefetch_model(p_cfg: CityConfig, p_seed: int, urgent: bool = true) -> void:
+	if CityModel.shared_if_built(p_cfg, p_seed) != null:
+		return
+	var k := "%s|%d" % [p_cfg.resource_path, p_seed]
+	if _jobs.has(k):
+		return
+	var keys := CityModel.chunk_keys(p_cfg, p_cfg.city_rect)
+	var recs: Array[CityLayoutRecorder] = []
+	var rects: Array[Rect2i] = []
+	for key in keys:
+		recs.append(CityModel.recorder(p_seed))
+		rects.append(CityModel.chunk_rect(p_cfg, key))
+	var threads := -1 if urgent else maxi(1, OS.get_processor_count() - PREFETCH_FREE_THREADS)
+	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: FirstRun.run(&"city record", func(k: int) -> void: recs[k].record(rects[k]), i), keys.size(), threads, true,
+		"CityModel")
+	_jobs[k] = {"task": task, "recs": recs, "keys": keys, "rects": rects, "urgent": urgent}
+
+
+## PERF2: the worker threads a prefetch leaves to the engine.
+const PREFETCH_FREE_THREADS := 2
+
+
+## PERF2: true while a worker build of this model runs (prefetch_model).
+static func model_job_running(p_cfg: CityConfig, p_seed: int) -> bool:
+	return _jobs.has("%s|%d" % [p_cfg.resource_path, p_seed])
+
+
+## PERF2: moves the worker build of this model on by the steps that have finished (main thread): the recordings become a model
+## and its rules task starts; the rules land and the model is kept shared. Returns the shared model once built, else null.
+## `block`: waits for each step instead (join_model).
+static func advance_model_job(p_cfg: CityConfig, p_seed: int, block: bool = false) -> CityModel:
+	var m := CityModel.shared_if_built(p_cfg, p_seed)
+	if m != null:
+		return m
+	var k := "%s|%d" % [p_cfg.resource_path, p_seed]
+	var job: Dictionary = _jobs.get(k, {})
+	if job.is_empty():
+		return null
+	if job.has("assemble_task"):
+		# Stage 2 (PERF3: on a worker, was the main thread's ~0.5 s): the chunks' recordings joined into the model, then the layout
+		# rules; the city appears when they land.
+		if not block and not WorkerThreadPool.is_task_completed(int(job["assemble_task"])):
+			return null
+		WorkerThreadPool.wait_for_task_completion(int(job["assemble_task"]))
+		_jobs.erase(k)
+		var out: Dictionary = job["out"]
+		m = out["model"]
+		var rules: Dictionary = out["rules"]
+		if not rules.is_empty():
+			m.ruled_parts = CityLayoutRuler.land_job(m, rules)
+		CityModel.keep_shared(m)
+		return m
+	if not block and not WorkerThreadPool.is_group_task_completed(int(job["task"])):
+		return null
+	WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
+	var recs: Array[CityLayoutRecorder] = job["recs"]
+	var keys: Array[Vector2i] = job["keys"]
+	var rects: Array[Rect2i] = job["rects"]
+	var res := {}
+	var corps: Variant = CityModel.layout_corps()  # the content registry is read here, never on the worker
+	_jobs[k] = {"out": res, "assemble_task": WorkerThreadPool.add_task(
+		func() -> void: _assemble_model(p_cfg, p_seed, recs, keys, rects, corps, res), true, "CityModelAssemble")}
+	return advance_model_job(p_cfg, p_seed, block) if block else null
+
+
+## PERF3 (a worker): the recorded chunks joined into seed `p_seed`'s model and its layout rules run; `out` gets {model, rules}
+## (rules {} when the model has none to run). The main thread lands the rules (advance_model_job).
+static func _assemble_model(p_cfg: CityConfig, p_seed: int, recs: Array[CityLayoutRecorder], keys: Array[Vector2i],
+		rects: Array[Rect2i], corps: Variant, out: Dictionary) -> void:
+	var m := CityModel.new()
+	m.cfg = p_cfg
+	m.city_seed = p_seed
+	for i in keys.size():
+		m.add_recording(keys[i], rects[i], recs[i])
+	m.finish(true)
+	var rules := m.layout_rules_job_for(corps)
+	if not rules.is_empty():
+		CityLayoutRuler.run_job(rules)
+	out["rules"] = rules
+	out["model"] = m
+
+
+## PERF2: the worker build of this model finished on this thread (waits for its steps); null when none runs and none is built.
+static func join_model(p_cfg: CityConfig, p_seed: int) -> CityModel:
+	return advance_model_job(p_cfg, p_seed, true)
 
 
 func _process(_delta: float) -> void:
 	if model == null:
 		_poll_model()
 		return
+	if not _stage_steps.is_empty():
+		_run_stage()  # PERF3: the model's arrival, a few steps a frame
+		return
+	_poll_prewarm()
+	if not _neon_job.is_empty():
+		_join_neon_job(true, false)  # PERF2: the map's neon plan landed: its meshes now
+	if not _neon_build.is_empty():
+		_join_neon_build(false)  # PERF4: the neon meshes' arrays landed
 	var n := 0
-	while not _pending.is_empty() and n < CHUNKS_PER_FRAME:
-		_build_chunk(_pending.pop_front())
+	while not _pending.is_empty() and n < CHUNKS_PER_FRAME and not hold_chunks:
+		var next := _next_chunk_index()
+		if next < 0:
+			break  # the workers have not built any waiting chunk's geometry yet: a frame without a hitch
+		_build_chunk(_pending.pop_at(next))
 		n += 1
-	if _pending.is_empty():
+	# RV5: outlines asked for before their chunks were built are made as the chunks arrive
+	if n > 0 and _holo_outline_short:
+		_rebuild_holo_outlines()
+	if _pending.is_empty() and not _merge_dirty.is_empty():
+		_merge_some()  # PERF2: the block merge, once every chunk is built
+		if not _merge_dirty.is_empty():
+			return
+	elif not _merge_dirty.is_empty():
+		_merge_some(true)  # PERF4: blocks whose chunks are all in merge while the rest still arrive (the map back from a quick netrun)
+	if _merge_only and _neon_job.is_empty() and _neon_build.is_empty():
+		_merge_only = false
+		set_process(false)
+		return
+	if _pending.is_empty() and _sea_wait == null and _land_wait == null and _neon_job.is_empty() and _neon_build.is_empty():
 		set_process(false)
 		model_ready.emit()
 
 
+## Jack-in prewarm: the index in `_pending` of the next chunk to build: the first whose geometry the worker threads have built,
+## or the first when no worker job is running for this city (the chunk then builds its own); -1 when the workers have none ready.
+func _next_chunk_index() -> int:
+	if model == null or not CityChunkGeometry.caches(cfg, model) or not CityChunkGeometry.building(cfg, model.city_seed):
+		return 0
+	return CityChunkGeometry.first_ready(cfg, model, _pending)  # PERF3: one lock, no key strings
+
+
 func _poll_model() -> void:
-	var m := CityModel.shared_if_built(cfg, city_seed)
+	var m := advance_model_job(cfg, city_seed)
 	if m != null:
 		_on_model(m)
-		return
-	var k := "%s|%d" % [cfg.resource_path, city_seed]
-	var job: Dictionary = _jobs.get(k, {})
-	if job.is_empty():
-		return
-	if job.has("rules_task"):
-		# Stage 2: the layout rules run on a worker; the city appears when they land.
-		if not WorkerThreadPool.is_task_completed(int(job["rules_task"])):
-			return
-		WorkerThreadPool.wait_for_task_completion(int(job["rules_task"]))
-		_jobs.erase(k)
-		m = job["model"]
-		m.ruled_parts = CityLayoutRuler.land_job(m, job["rules"])
-		CityModel.keep_shared(m)
-		_on_model(m)
-		return
-	if not WorkerThreadPool.is_group_task_completed(int(job["task"])):
-		return
-	WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
-	m = CityModel.new()
-	m.cfg = cfg
-	m.city_seed = city_seed
-	var recs: Array[CityLayoutRecorder] = job["recs"]
-	var keys: Array[Vector2i] = job["keys"]
-	var rects: Array[Rect2i] = job["rects"]
-	for i in keys.size():
-		m.add_recording(keys[i], rects[i], recs[i])
-	m.finish(true)
-	var rules := m.layout_rules_job()
-	if rules.is_empty():
-		_jobs.erase(k)
-		CityModel.keep_shared(m)
-		_on_model(m)
-		return
-	_jobs[k] = {"model": m, "rules": rules,
-		"rules_task": WorkerThreadPool.add_task(func() -> void: CityLayoutRuler.run_job(rules), true, "CityLayoutRules")}
 
 
 ## Takes model `m` and queues its chunks, nearest the camera first.
 func _on_model(m: CityModel) -> void:
 	model = m
+	if zoom_layers != null:
+		zoom_layers.queue_free()
+		zoom_layers = null
+	if zoom_street != null:
+		zoom_street.queue_free()
+		zoom_street = null
+	if cfg.zoom_rules_on:
+		zoom_rules_on = true
+	if cfg.zoom_layers_on:
+		zoom_layers_on = true
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
+	var steps: Array[Callable] = [_build_pockets.bind(m), _build_wall_skip.bind(m), _prep_model_look.bind(m)]
+	if can_render():
+		steps.append(place_landmarks)
+	steps.append_array([_build_water.bind(m), _build_land.bind(m), _build_features.bind(m), _build_facades, _build_terrain_tex.bind(m),
+		_build_lamps.bind(m), _build_neon.bind(m), (_build_park_dress_step if staged_build and can_render() else _build_park_dress).bind(m),
+		_finish_model.bind(m)])
+	if staged_build and can_render():
+		steps.push_front(_products_landed.bind(m))  # PERF3: a staged view waits a frame at a time, never blocks
+	_stage_steps.clear()
+	if staged_build and can_render():
+		_stage_steps = steps  # PERF3: run from _process, under a time budget a frame
+		set_process(true)
+		return
+	for st: Callable in steps:
+		st.call()
+
+
+## PERF3 (designer 2026-11-23: "a seamless looking and feeling game"): with staged_build on (the map and the netrun street), the
+## steps a model's arrival takes (pockets, wall skips, landmarks, water, land, road features, facades, terrain, lamps, neon, park
+## dress, then the chunk queue) run from _process, as many a frame as fit in CityConfig.stage_budget_ms (one at least), instead of
+## all in the frame the model lands (the first map open froze ~4 s). Off: all in the call, as before.
+var staged_build: bool = false
+## PERF6: true while the city is about to be hidden (the map under the jack-in): its waiting chunks are not built (the street
+## and the zoom behind it need the frames); they go on when it is shown again.
+var hold_chunks: bool = false
+var _stage_steps: Array[Callable] = []
+
+
+## Runs the waiting arrival steps that fit in this frame's budget (at least one).
+func _run_stage() -> void:
+	var t0 := Time.get_ticks_usec()
+	while not _stage_steps.is_empty():
+		var st: Callable = _stage_steps[0]
+		var r: Variant = st.call()
+		if r is bool and not r:
+			break  # the step waits on a worker: again next frame
+		_stage_steps.pop_front()
+		if float(Time.get_ticks_usec() - t0) >= cfg.stage_budget_ms * 1000.0:
+			break
+
+
+## PERF3 (a staged step): true once no product of `m`, nor its facade specs or road features, is still being made on a worker
+## (the finished products are joined; the facade and features are joined by their own steps, done by then).
+func _products_landed(m: CityModel) -> bool:
+	var pre := _model_key(cfg, m) + "|"
+	var waiting := false
+	var fk: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if _facade_jobs.has(fk) and not WorkerThreadPool.is_task_completed(int(_facade_jobs[fk]["task"])):
+		waiting = true
+	if not CityA2Features.job_done(cfg, CityPlan.for_seed(m.city_seed)):
+		waiting = true
+	for k: String in _product_jobs.keys():
+		if k.begins_with(pre):
+			if WorkerThreadPool.is_task_completed(int(_product_jobs[k]["task"])):
+				_join_product(k)
+			else:
+				waiting = true
+	return not waiting
+
+
+## True while the model's arrival steps still run (staged_build).
+func staging() -> bool:
+	return not _stage_steps.is_empty()
+
+
+func _prep_model_look(m: CityModel) -> void:
+	if art_look:
+		CityCorpColor.prepare(cfg, m.hqs, m.prisms, m.city_seed)
+		CityCorpColor.traffic = CityTrafficCorp.make(cfg, m.hqs, m.city_seed) if cfg.traffic_corp_colour_on else null
+	else:
+		CityCorpColor.kinds.clear()
+		CityCorpColor.traffic = null
 	_inks = CityMeshKit.ink_palette(m.prisms)
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
 		set_iso(iso)
+
+
+## The last arrival step: the chunk queue (nearest the camera first), the zoom layers and rules, the network decal, the facade
+## and field textures; headless, model_ready at once.
+func _finish_model(m: CityModel) -> void:
 	if can_render():
-		place_landmarks()
-	_build_water(m)
-	_build_land(m)
-	_build_features(m)
+		CityChunkGeometry.start(cfg, m)  # jack-in prewarm: every chunk's ground, parks and lanes on worker threads
+	_apply_zoom_layers()
+	_apply_zoom_rules()
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
-	var at := Vector2(iso.target.x, iso.target.z) if iso != null else Vector2.ZERO
+	_merge_only = false
+	var at := chunk_focus if chunk_focus != Vector2.INF else (Vector2(iso.target.x, iso.target.z) if iso != null else Vector2.ZERO)
+	var dist := {}  # PERF1/2: each chunk's distance once (the sort asked twice per compare)
+	for ck: Vector2i in _pending:
+		dist[ck] = _chunk_centre(ck).distance_squared_to(at)
 	_pending.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var da := _chunk_centre(a).distance_squared_to(at)
-		var db := _chunk_centre(b).distance_squared_to(at)
+		var da: float = dist[a]
+		var db: float = dist[b]
 		if not is_equal_approx(da, db):
 			return da < db
 		return a.y < b.y if a.y != b.y else a.x < b.x)
+	_build_facade()
+	_build_bfields()
 	if not can_render():
 		# Headless: the model answers picking; nothing is drawn.
 		_pending.clear()
@@ -1446,6 +2340,178 @@ func _on_model(m: CityModel) -> void:
 		return
 	set_process(true)
 
+
+## PZ1c: the point the chunk queue is ordered from when set (Vector2.INF: the camera's target).
+var chunk_focus: Vector2 = Vector2.INF
+
+
+## PZ1c: the waiting chunks re-queued nearest world X/Z point `at` first (the jack's dive: the street's surroundings are built
+## before the far city, so the picture under the map's dissolve is the dense city round the lot, not a scatter).
+func prioritize_chunks(at: Vector2) -> void:
+	chunk_focus = at
+	var dist := {}
+	for ck: Vector2i in _pending:
+		dist[ck] = _chunk_centre(ck).distance_squared_to(at)
+	_pending.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: float = dist[a]
+		var db: float = dist[b]
+		if not is_equal_approx(da, db):
+			return da < db
+		return a.y < b.y if a.y != b.y else a.x < b.x)
+
+
+## ART per-zoom layers (art/netrun-zoom): the view switch (starts at CityConfig.zoom_layers_on, default off), the dressing node and the shader switch of the building material.
+## View only: no game state is read or written. With the switch off the building shader's zl_on stays 0 and no node exists, so every existing view is unchanged.
+var zoom_layers_on: bool = false
+## PERF3: the zoom dress (CityZoomDress) plans its street frontage on a worker (the netrun street sets it); off: in the call.
+var zoom_async: bool = false
+var zoom_layers: CityZoomLayers = null
+
+
+## Switches the per-zoom detail layers on or off at runtime (a capture or a settings toggle).
+func set_zoom_layers(on: bool) -> void:
+	zoom_layers_on = on
+	_apply_zoom_layers()
+	if iso != null:
+		set_iso(iso)
+
+
+func _apply_zoom_layers() -> void:
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"zl_on", 1.0 if zoom_layers_on else 0.0)
+		_building_mat.set_shader_parameter(&"zl_win_ppb", cfg.zl_win_ppb)
+		_building_mat.set_shader_parameter(&"zl_win_grow", cfg.zl_win_grow)
+		_building_mat.set_shader_parameter(&"zl_win_calm", cfg.zl_win_calm)
+		_building_mat.set_shader_parameter(&"zl_pane_mullion", cfg.zl_pane_mullion)
+		_building_mat.set_shader_parameter(&"zl_win_lit", cfg.zl_win_lit)
+		_building_mat.set_shader_parameter(&"zl_win_low", cfg.zl_win_low)
+	if zoom_layers_on and zoom_layers == null and model != null and can_render():
+		zoom_layers = CityZoomLayers.new()
+		add_child(zoom_layers)
+		zoom_layers.setup(self)
+	elif not zoom_layers_on and zoom_layers != null:
+		zoom_layers.queue_free()
+		zoom_layers = null
+
+
+
+## ART zoom rules (art/netrun-zoom round 1, docs ZOOM_RULES.md): the view switch (starts at CityConfig.zoom_rules_on, default off). View only. Off: no node, every zr uniform 0, the
+## camera as before (r43 pixels). The prisms the rules hide (building, roof props and neon dropped) or flatten (props and neon dropped; the building is cut by its packed state).
+var zoom_rules_on: bool = false
+var zoom_street: CityZoomStreet = null
+## A host's street light for the zoom rules' post look (CityZoomStreet.light; the Campaign B street, CityZoomToRun.dress); empty: the config's.
+var zoom_light: Dictionary = {}
+var zr_hidden: Dictionary = {}
+var zr_flat: Dictionary = {}
+
+
+## ART zoom rules round 2: deterministic capture. On: the post and water clocks, the motion layers (street cars included), the neon screens' rc_time (the global reduce_effects shader switch) and the
+## ambient sky sway stand still, so two renders of one pose are bit-identical. Off (default) restores them. View only; nothing of the game state changes.
+var zr_freeze: bool = false
+
+
+## ART round 7: the neon sign flicker clock (CityZoomFlicker), made on first use; the City neon material and the street dressing register their shader materials with it.
+var flicker: CityZoomFlicker = null
+
+
+func flicker_clock() -> CityZoomFlicker:
+	if flicker == null:
+		flicker = CityZoomFlicker.new()
+		add_child(flicker)
+		flicker.setup(self)
+	return flicker
+
+
+func set_zoom_freeze(on: bool) -> void:
+	zr_freeze = on
+	CityMotionClock.frozen = on
+	RenderingServer.global_shader_parameter_set(&"reduce_effects", 1.0 if (on or Settings.reduce_effects) else 0.0)
+	_sync_ambient()
+
+
+## Switches the street-level zoom rules on or off at runtime (a capture or a settings toggle).
+func set_zoom_rules(on: bool) -> void:
+	zoom_rules_on = on
+	_apply_zoom_rules()
+	if iso != null:
+		set_iso(iso)
+
+
+func _apply_zoom_rules() -> void:
+	if cfg.zr_freeze and not zr_freeze:
+		set_zoom_freeze(true)
+	if _building_mat != null and not zoom_rules_on:
+		CityZoomStreet.apply_building_uniforms(_building_mat, cfg, false)
+	if zoom_rules_on and zoom_street == null and model != null and can_render():
+		zoom_street = CityZoomStreet.new()
+		add_child(zoom_street)
+		zoom_street.setup(self)
+	elif not zoom_rules_on and zoom_street != null:
+		zoom_street.release()
+		camera.near = 1.0
+		_ground_cam.near = 1.0
+		zoom_street.queue_free()
+		zoom_street = null
+		zr_set_skip({}, {})
+		if _post != null:
+			_post.set_shader_parameter(&"zr_on", 0.0)
+			_post.set_shader_parameter(&"zr_k", Vector2.ZERO)
+
+
+## Sets the prisms the zoom rules drop from the chunks (hidden: building, props, neon; flat: props and neon) and rebuilds the chunks and the neon mesh that hold a changed one.
+func zr_set_skip(hidden: Dictionary, flat: Dictionary) -> void:
+	if model == null:
+		return
+	var touched := {}
+	for d: Dictionary in [hidden, flat, zr_hidden, zr_flat]:
+		for n: int in d:
+			var was := zr_hidden.has(n) or zr_flat.has(n)
+			var now := hidden.has(n) or flat.has(n)
+			if was != now or (zr_hidden.has(n) != hidden.has(n)):
+				touched[model.prisms[n].get("chunk", Vector2i(-99999, -99999))] = true
+	zr_hidden = hidden
+	zr_flat = flat
+	for key: Vector2i in touched:
+		if _chunks.has(key):
+			_free_chunk(key)
+			_build_chunk(key)
+	if not touched.is_empty():
+		if neon_hold:
+			_neon_held = true  # PZ1c: the dive's corridor drops the signs in the shader; one plan once it lands
+		else:
+			_neon_stale()
+
+
+## PZ1c: true while the jack's dive plays: the hidden set changing step by step plans no neon (the corridor's cut drops the hidden
+## buildings' signs, set_neon_cut); set false, a change held meanwhile plans it once.
+var neon_hold: bool = false:
+	set(v):
+		neon_hold = v
+		if not v and _neon_held:
+			_neon_held = false
+			if model != null:
+				_neon_stale()
+var _neon_held: bool = false
+
+
+## PERF1: seconds the street camera's hidden set must hold before the neon is planned again for it. The set changes pose by pose
+## while the camera moves (the jack-in's dive: seven whole-city plans of ~3 s each); the buildings hide at once, the neon follows
+## once the set holds. 0 plans at every change.
+const NEON_SETTLE_S := 0.35
+var _neon_gen: int = 0
+
+
+func _neon_stale() -> void:
+	_neon_gen += 1
+	if NEON_SETTLE_S <= 0.0 or not is_inside_tree() or not can_render():
+		_build_neon(model)
+		return
+	get_tree().create_timer(NEON_SETTLE_S).timeout.connect(_neon_settled.bind(_neon_gen))
+
+
+func _neon_settled(gen: int) -> void:
+	if gen == _neon_gen and model != null:
+		_build_neon(model)
 
 ## NA-12 r2: the sea of a generated city (CityWater: sea, void, sea wall, piers) for model `m`; none for the fixed city
 ## (no coast) or headless.
@@ -1456,10 +2522,17 @@ func _build_water(m: CityModel) -> void:
 	if water != null:
 		water.queue_free()
 		water = null
+	_sea_wait = null
 	var plan := CityPlan.for_seed(m.city_seed)
 	if plan.coast.is_empty() or not can_render():
 		return
-	water = CityWater.make(cfg, plan, m, OUTER_GROUND_BU)
+	# Jack-in prewarm: the sea's node and materials are made at once (the A2 features, the day ramp and the look take them); its
+	# meshes are added when the worker job that builds them (started by the HQ ahead, or here) has landed.
+	water = CityWater.make_shell(cfg, plan)
+	CityPrewarm.start_piers(cfg, m, OUTER_GROUND_BU)
+	var now := cfg.resource_path == "" or _sea_landed(plan)
+	if now:
+		water.populate(m, OUTER_GROUND_BU)
 	add_to_layer(&"ground", water, true)
 	water.set_night(night_share)
 	water.set_look_blend(look_blend)
@@ -1468,6 +2541,40 @@ func _build_water(m: CityModel) -> void:
 		water.set_zoom(iso.ortho)
 	if not _last_day.is_empty():
 		_ramp_water(_last_day)
+	if not now:
+		CityPrewarm.start(cfg, m.city_seed, OUTER_GROUND_BU)
+		_sea_wait = m
+		set_process(true)
+
+
+## True when the worker jobs of the city's sea (base geometry, piers and smears) have landed.
+func _sea_landed(plan: CityPlan) -> bool:
+	return CityPrewarm.sea_ready(cfg, plan, OUTER_GROUND_BU) and CityPrewarm.piers_ready(cfg, plan.city_seed, OUTER_GROUND_BU)
+
+
+## The model whose sea / land is waiting for its worker job (null: none).
+var _sea_wait: CityModel = null
+var _land_wait: CityModel = null
+
+
+## Jack-in prewarm: adds the sea and land whose worker jobs have landed, and says the city is ready once they are in.
+func _poll_prewarm() -> void:
+	var late := false
+	if _sea_wait != null:
+		var plan := CityPlan.for_seed(_sea_wait.city_seed)
+		if _sea_landed(plan):
+			var m := _sea_wait
+			_sea_wait = null
+			if water != null and not water.populated:
+				water.populate(m, OUTER_GROUND_BU)
+				late = true
+	if _land_wait != null and CityPrewarm.land_ready(cfg, _land_wait.city_seed):
+		var m := _land_wait
+		_land_wait = null
+		_attach_land(m)
+		late = true
+	if late and not _last_day.is_empty():
+		set_night_share(night_share, _last_day)  # the whole-city look, shadows and ramp reach the meshes that arrived late
 
 
 ## CITY-A2 step 2: the land past the city (CityMeshKit.land_mesh over the terrain's coarse grid), in the chunks' ground material;
@@ -1482,34 +2589,847 @@ func _build_land(m: CityModel) -> void:
 		var o := layer(&"ground").get_node_or_null(^"OuterGround") as Node3D
 		if o != null:
 			o.visible = _outer_ground_on
+	_land_wait = null
 	if m.terrain == null or not can_render():
 		return
-	var mesh := CityMeshKit.land_mesh(cfg, m.terrain, cfg.city_rect)
+	if cfg.resource_path != "" and not CityPrewarm.land_ready(cfg, m.city_seed):
+		# Jack-in prewarm: the land is built on a worker (started by the HQ ahead, or here); `_poll_prewarm` adds it when it lands.
+		CityPrewarm.start(cfg, m.city_seed, OUTER_GROUND_BU)
+		_land_wait = m
+		set_process(true)
+		return
+	_attach_land(m)
+
+
+## Adds the outer land (and its vegetation) of `m`'s city from the per-city cache (V1f: built once per city, shared by every view).
+func _attach_land(m: CityModel) -> void:
+	var cached := CityPrewarm.land_geometry(cfg, m.terrain, m.city_seed)
+	var mesh: ArrayMesh = cached["mesh"]
 	if mesh == null:
 		return
 	land = MeshInstance3D.new()
 	land.name = "OuterLand"
 	land.mesh = mesh
-	land.material_override = _ground_mat  # CITY-A2 r2: the city's own ground material (day ramp, spill): one surface, one tone
+	if art_look and cfg.corp_color_on and cfg.r6_look and cfg.r6_bay_on:
+		# Round 34 (designer: the land past the city is the bay): the OuterLand expanse draws as opaque deep water in the river's blue family.
+		var bm := CityMaterials.ground(cfg, false)
+		bm.set_shader_parameter(&"bay", Vector4(cfg.r6_bay.r, cfg.r6_bay.g, cfg.r6_bay.b, 1.0))
+		bm.set_shader_parameter(&"bay_var", cfg.r6_bay_var)
+		land.material_override = bm
+	else:
+		land.material_override = _ground_mat  # CITY-A2 r2: the city's own ground material (day ramp, spill): one surface, one tone
 	land.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	land.visible = _outer_ground_on
+	land.set_instance_shader_parameter(&"class_rough", CityGradeLook.outer_class())
 	layer(&"ground").add_child(land)
 	_whole_shadows()
 	var outer := layer(&"ground").get_node_or_null(^"OuterGround") as Node3D
 	if outer != null:
 		outer.visible = false  # CITY-A2 r2: the land replaces the flat plane (no second slab under it)
 	# LOOK L5: light vegetation on the green land, shown at the whole-city pose.
-	var vm := CityVegetationKit.multimesh(cfg, m.terrain, m.city_seed, cfg.city_rect)
+	var vm: MultiMesh = cached["veg"]
 	if vm != null:
 		var vg := MultiMeshInstance3D.new()
 		vg.name = "Vegetation"
 		vg.multimesh = vm
 		vg.material_override = _ground_mat
+		vg.set_instance_shader_parameter(&"class_rough", CityGradeLook.park_class())
 		vg.layers = 1 << (WORLD_LAYER - 1)
 		vg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		vg.visible = whole_look
 		land.add_child(vg)
+
+
+## G1: the terrain height over the city rect as a texture (one texel per lot, R = height BU) for the grade post: height above ground tells the street from a bridge deck.
+func _build_terrain_tex(m: CityModel) -> void:
+	if _post == null or not can_render():
+		return
+	var r: Rect2i = cfg.city_rect
+	# The roof height of every lot (the tallest prism over it, else the ground): the height field the sky visibility reads, built from the layout at load, any seed.
+	var imgs: Array = product(cfg, m, &"terrain")  # PERF3: made once per city (on a worker when prefetched)
+	var img: Image = imgs[0]
+	var himg: Image = imgs[1]
+	_post.set_shader_parameter(&"g1_height_tex", ImageTexture.create_from_image(himg))
+	var o := lot_world(Vector2(r.position))
+	_post.set_shader_parameter(&"g1_terrain_tex", ImageTexture.create_from_image(img))
+	_post.set_shader_parameter(&"g1_terrain_rect", Vector4(o.x, o.z, float(r.size.x) * cfg.lot_bu, float(r.size.y) * cfg.lot_bu))
+
+
+## G1 round 9: the street lamps from the road network (CityLampPlan) as the post's lamp grid: kerb lamps along the streets, the intersection corners, plaza edges, bridge rails and
+## the river quay. None when the grade is off or headless.
+var lamp_lots: PackedVector2Array = PackedVector2Array()
+## The A2 road classes that run on elevated decks.
+const HIGHWAY_CLASSES: Array[StringName] = [&"ring", &"motorway", &"truck"]
+
+
+func _build_lamps(m: CityModel) -> void:
+	if _post == null or not can_render():
+		return
+	var lk := "%d|%s|%d" % [m.get_instance_id(), cfg.resource_path, hash(pocket_lamp_lots)]
+	if not _lamp_memo.has(lk):
+		_lamp_memo[lk] = _lamp_plan(m)  # PERF4: once per city (the map's); the street's view of it reuses it (~0.35 s)
+		while _lamp_memo.size() > LAMP_KEEP:
+			_lamp_memo.erase(_lamp_memo.keys()[0])
+	var lp: Dictionary = _lamp_memo[lk]
+	lamp_lots = lp["lots"]
+	_post.set_shader_parameter(&"g1_lamp_tex", lp["tex"])
+	_post.set_shader_parameter(&"g1_lamp_grid", lp["grid"])
+
+
+## PERF4: the lamp plans of the last LAMP_KEEP cities (model, config and pocket lamps -> {lots, tex, grid}).
+static var _lamp_memo: Dictionary = {}
+const LAMP_KEEP := 2
+
+
+## The lamp lots and the lamp texture of model `m` (with this view's pocket lamps): {lots, tex, grid}.
+func _lamp_plan(m: CityModel) -> Dictionary:
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	var rect: Rect2i = cfg.city_rect
+	var gcfg := CityGradeLook.config()
+	var is_river := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)
+	var is_water := func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_water(i, j)
+	var road := {}
+	for st: Dictionary in m.streets:
+		road[st["lot"]] = true
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+		road[pz["lot"]] = true
+	# The lots a building stands on: a street with none beside it runs through open ground and stays dark.
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var bc: Rect2i = pr["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	lamp_lots = CityLampPlan.lamps(m.streets, plaza_lots, is_river, is_water, gcfg.lamp_per_lot, built, m.city_seed, gcfg.lamp_plaza_spacing_lots)
+	# No streetlight on or beside an elevated highway (ring, motorway, truck road) or its ramps.
+	var hw: Array = []
+	if ras != null and ras.a2 != null:
+		for rd: Dictionary in ras.a2.roads:
+			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
+				hw.append_array(ras.road_lots[rd["id"]])
+		for ix: Dictionary in ras.a2.interchanges:
+			for pl: PackedVector2Array in ix["ramps"]:
+				for q in pl:
+					var ll := ras.lot_of(q)
+					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+	if ras != null:
+		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
+			for q in rpl:
+				var rl := ras.lot_of(q)
+				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
+	lamp_lots = CityLampPlan.without(lamp_lots, CityLampPlan.highway_zone(hw, gcfg.lamp_highway_reach_lots))
+	lamp_lots = CityLampPlan.merge(lamp_lots, pocket_lamp_lots)
+	# Avenues carry more light than side streets: the street's traffic scales its lamps (the busiest = 1).
+	var max_tr := 0.001
+	for st2: Dictionary in m.streets:
+		max_tr = maxf(max_tr, float(st2["traffic"]))
+	var mean_h := _local_mean_height(m, rect, gcfg.lamp_area_radius_lots)
+	var street_scale := {}
+	for st2: Dictionary in m.streets:
+		var sl: Vector2i = st2["lot"]
+		var mh := float(mean_h.get(sl, 0.0))
+		# The surrounding buildings' mean height blends smoothly from the low-rise scale to 1 (never a hard edge).
+		var area := lerpf(gcfg.lamp_low_scale, gcfg.lamp_high_scale, smoothstep(gcfg.lamp_area_h.x, gcfg.lamp_area_h.y, mh))
+		street_scale[sl] = lerpf(gcfg.lamp_side_street_scale, 1.0, clampf(float(st2["traffic"]) / max_tr, 0.0, 1.0)) * area * gcfg.lamp_global_gain
+		if ras != null and ras.is_river(sl.x, sl.y):
+			# A bridge's lamp string is always the full warm amber, whatever the buildings round it.
+			street_scale[sl] = gcfg.lamp_global_gain
+	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
+	var o := lot_world(Vector2(rect.position))
+	return {"lots": lamp_lots, "tex": ImageTexture.create_from_image(img), "grid": Vector4(o.x, o.z, float(img.get_width()), float(img.get_height()))}
+
+
+## G1 round 10: pocket parks in the Solace sector (CitySolacePockets), visual only: the lots, the building left out there, the lamps at the street edge.
+var pocket_lots: Dictionary = {}
+## Prism indices the district wall route crosses: left out of the draw (view only) so the wall never clips a building.
+var wall_skip: Dictionary = {}
+var pocket_lamp_lots: PackedVector2Array = PackedVector2Array()
+var pocket_node: Node3D = null
+
+
+## PERF1: the wall skip of each shared city model (instance id -> Dictionary): the title, map and street views of one city
+## build the same; the last WALL_SKIP_KEEP models are kept.
+static var _wall_skips: Dictionary = {}
+const WALL_SKIP_KEEP := 4
+
+
+func _build_wall_skip(m: CityModel) -> void:
+	wall_skip.clear()
+	if not cfg.a2_walls_draw and not cfg.a2_rails_draw:
+		return
+	var wk := "%d|%s" % [m.get_instance_id(), cfg.resource_path]
+	if _wall_skips.has(wk):
+		wall_skip = (_wall_skips[wk] as Dictionary).duplicate()
+		return
+	_build_wall_skip_now(m)
+	if _wall_skips.size() >= WALL_SKIP_KEEP:
+		_wall_skips.erase(_wall_skips.keys()[0])
+	_wall_skips[wk] = wall_skip.duplicate()
+
+
+func _build_wall_skip_now(m: CityModel) -> void:
+	var plan := CityPlan.for_seed(m.city_seed)
+	for n in CityA2Features.wall_clash(cfg, CityA2Features.wall_segments(cfg, plan), m.prisms):
+		wall_skip[int(n)] = true
+	if cfg.a2_rails_draw:
+		for n in CityA2Features.wall_clash(cfg, CityA2Features.rail_segments(cfg, plan), m.prisms, 1.0, cfg.a2_rail_under_half_bu + 2.5):
+			wall_skip[int(n)] = true
+
+
+func _build_pockets(m: CityModel) -> void:
+	if pocket_node != null:
+		pocket_node.queue_free()
+		pocket_node = null
+	pocket_lots.clear()
+	pocket_lamp_lots = PackedVector2Array()
+	if cfg.pocket_park_count <= 0 or m.terrain == null or not can_render():
+		return
+	var picks := CitySolacePockets.select(cfg, m)
+	if picks.is_empty():
+		return
+	var lots: Array[Vector2i] = []
+	var sol := {}
+	var lamps := PackedVector2Array()
+	for pk in picks:
+		pocket_lots[pk["lot"]] = true
+		lots.append(pk["lot"])
+		sol[pk["lot"]] = true
+		lamps.append_array(CitySolacePockets.lamps(pk, m.city_seed))
+	pocket_lamp_lots = lamps
+	var lawn := CityParkKit.mesh(cfg, lots, m.terrain, sol, true)
+	pocket_node = Node3D.new()
+	pocket_node.name = "PocketParks"
+	if lawn != null:
+		var mi := MeshInstance3D.new()
+		mi.mesh = lawn
+		mi.material_override = _ground_mat
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pocket_node.add_child(mi)
+	var st2 := SurfaceTool.new()
+	st2.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pcol := cfg.pocket_path_color
+	for pk in picks:
+		var q := CitySolacePockets.path_quad(pk, cfg.pocket_path_bu, cfg.lot_bu, func(p: Vector2, lift: float) -> Vector3: return lot_world(p, m.ground_at(p) + lift), cfg.park_lawn_lift * 3.0)
+		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+			for e: int in tri:
+				st2.set_color(Color(pcol.r, pcol.g, pcol.b, CityParkKit.TREE_TAG_ALPHA))
+				st2.add_vertex(q[e])
+	st2.generate_normals()
+	var pm := MeshInstance3D.new()
+	pm.mesh = st2.commit()
+	pm.material_override = _ground_mat
+	pm.layers = 1 << (WORLD_LAYER - 1)
+	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pocket_node.add_child(pm)
+	add_to_layer(&"props", pocket_node)
+
+
+## The mean height (BU) of the buildings within `radius` lots of each street lot (lot -> float), a box blur of the per-lot tallest roof: the local building height the lamp scale reads.
+func _local_mean_height(m: CityModel, rect: Rect2i, radius: int) -> Dictionary:
+	var w := rect.size.x
+	var hh := rect.size.y
+	var sum := PackedFloat32Array()
+	var cnt := PackedFloat32Array()
+	sum.resize(w * hh)
+	cnt.resize(w * hh)
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := float(pr["y0"]) + float(pr["h"])
+		for yy in range(maxi(cell.position.y, rect.position.y), mini(cell.end.y, rect.end.y)):
+			for xx in range(maxi(cell.position.x, rect.position.x), mini(cell.end.x, rect.end.x)):
+				var i := (yy - rect.position.y) * w + (xx - rect.position.x)
+				sum[i] = maxf(sum[i], top)
+				cnt[i] = 1.0
+	# Separable box blur of sum and count.
+	for pass_i in 2:
+		var ns := PackedFloat32Array()
+		var nc := PackedFloat32Array()
+		ns.resize(w * hh)
+		nc.resize(w * hh)
+		for y in hh:
+			for x in w:
+				var a := 0.0
+				var b := 0.0
+				for d in range(-radius, radius + 1):
+					var xx2 := x + d if pass_i == 0 else x
+					var yy2 := y if pass_i == 0 else y + d
+					if xx2 < 0 or yy2 < 0 or xx2 >= w or yy2 >= hh:
+						continue
+					a += sum[yy2 * w + xx2]
+					b += cnt[yy2 * w + xx2]
+				ns[y * w + x] = a
+				nc[y * w + x] = b
+		sum = ns
+		cnt = nc
+	var out := {}
+	for st: Dictionary in m.streets:
+		var l: Vector2i = st["lot"]
+		if not rect.has_point(l):
+			continue
+		var i2 := (l.y - rect.position.y) * w + (l.x - rect.position.x)
+		out[l] = sum[i2] / cnt[i2] if cnt[i2] > 0.5 else 0.0
+	return out
+
+
+## G1 round 10: the city's neon (CityNeonKit): hotspot screens, storefront glow, wet streaks, LED crowns, as one emissive mesh that keeps its colour through the grade (the neon class tag).
+var neon: MeshInstance3D = null
+var neon_quads: int = 0
+
+
+## Round 26: what the warm street strips need to stay off open ground, highways and the river: {"built": lot -> true (a building stands there), "is_river": Callable(i, j), "zone": lots in or beside an elevated highway or ramp}.
+func warm_strip_context(m: CityModel) -> Dictionary:
+	return strip_context(cfg, m)
+
+
+## PERF2: warm_strip_context as a pure function of the config and the model (the worker neon plan calls it).
+static func strip_context(cfg: CityConfig, m: CityModel) -> Dictionary:
+	var plan := CityPlan.for_seed(m.city_seed)
+	var ras: CityA2Raster = plan.a2
+	var rect: Rect2i = cfg.city_rect
+	var built := {}
+	for pr: Dictionary in m.prisms:
+		var bc: Rect2i = pr["cell"]
+		for yy in range(bc.position.y, bc.end.y):
+			for xx in range(bc.position.x, bc.end.x):
+				built[Vector2i(xx, yy)] = true
+	var hw: Array = []
+	if ras != null and ras.a2 != null:
+		for rd: Dictionary in ras.a2.roads:
+			if rd["class"] in HIGHWAY_CLASSES and ras.road_lots.has(rd["id"]):
+				hw.append_array(ras.road_lots[rd["id"]])
+		for ix: Dictionary in ras.a2.interchanges:
+			for pl: PackedVector2Array in ix["ramps"]:
+				for q in pl:
+					var ll := ras.lot_of(q)
+					hw.append(Vector2i(floori(ll.x), floori(ll.y)))
+		for rpl: PackedVector2Array in CityA2Features.ramp_polylines(cfg, plan):
+			for q in rpl:
+				var rl := ras.lot_of(q)
+				hw.append(Vector2i(floori(rl.x), floori(rl.y)))
+	return {"built": built, "zone": CityLampPlan.highway_zone(hw, CityGradeLook.config().lamp_highway_reach_lots),
+		"is_river": func(i: int, j: int) -> bool: return ras != null and rect.has_point(Vector2i(i, j)) and ras.is_river(i, j)}
+
+
+var park_dress_nodes: Array[Node3D] = []
+## Round 43: the bare lots the view dresses as lawn (BareDressLawn), so their chunk ground can sink under the lawn like a park lot's.
+var _dress_lawn_lots: Dictionary = {}
+
+
+## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
+## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
+## PERF3: the plan and its meshes are a pure function of _park_dress_begin's snapshot (park_dress_data, any thread), kept per
+## snapshot (the map's and the street's are mostly the same: the jack-in made it again, ~1.5 s); a staged view makes it on a
+## worker (_build_park_dress_step) while the frames go on.
+func _build_park_dress(m: CityModel) -> void:
+	var inp := _park_dress_begin(m)
+	if inp.is_empty():
+		return
+	var sig := _dress_sig(inp)
+	if not _dress_cache.has(sig):
+		_keep_dress(sig, park_dress_data(inp))
+	_land_park_dress(_dress_cache[sig])
+
+
+## PERF3: the park dress kept per snapshot signature (the newest DRESS_KEEP), the running worker task ids (finish_jobs waits).
+static var _dress_cache: Dictionary = {}
+static var _dress_live: Dictionary = {}
+const DRESS_KEEP := 2
+## This view's running park dress job: {"sig", "out", "task"} or {}.
+var _dress_job: Dictionary = {}
+
+
+## PERF3: the staged step: starts the worker plan, then lands it; true once done.
+func _build_park_dress_step(m: CityModel) -> bool:
+	if _dress_job.is_empty():
+		var inp := _park_dress_begin(m)
+		if inp.is_empty():
+			return true
+		var sig := _dress_sig(inp)
+		if _dress_cache.has(sig):
+			_land_park_dress(_dress_cache[sig])
+			return true
+		var out := {}
+		var task := WorkerThreadPool.add_task(func() -> void: out.merge(park_dress_data(inp)), true, "CityParkDress")
+		_dress_live[task] = true
+		_dress_job = {"sig": sig, "out": out, "task": task}
+		return false
+	var t := int(_dress_job["task"])
+	if not WorkerThreadPool.is_task_completed(t):
+		return false
+	WorkerThreadPool.wait_for_task_completion(t)
+	_dress_live.erase(t)
+	var sig2: String = _dress_job["sig"]
+	_keep_dress(sig2, _dress_job["out"])
+	_dress_job = {}
+	_land_park_dress(_dress_cache[sig2])
+	return true
+
+
+static func _keep_dress(sig: String, res: Dictionary) -> void:
+	_dress_cache.erase(sig)
+	_dress_cache[sig] = res
+	while _dress_cache.size() > DRESS_KEEP:
+		_dress_cache.erase(_dress_cache.keys()[0])
+
+
+static func _dress_sig(inp: Dictionary) -> String:
+	var skip: Dictionary = inp["skip"]
+	return "%s|%d|%s|%s|%d|%d|%s" % [(inp["cfg"] as CityConfig).resource_path, int(inp["seed"]), str(inp["drect"]), str(inp["detail"]),
+		skip.size(), hash(skip.keys()), str(inp["apron"])]
+
+
+## Clears this view's park dress and snapshots what the plan reads ({} when the view draws none): the main-thread caches and the
+## view's own state (the buildings it does not draw: the wall skips, the cleared lots, the pocket parks' lots).
+func _park_dress_begin(m: CityModel) -> Dictionary:
+	for nd in park_dress_nodes:
+		if is_instance_valid(nd):
+			nd.queue_free()
+	park_dress_nodes.clear()
+	_dress_lawn_lots.clear()
+	_dress_lawn_index.clear()
+	CityParkDress.no_tree.clear()
+	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
+		return {}
+	var drect := dress_rect(cfg.city_rect, detail_rect)
+	var skip := {}
+	if cfg.apron_dress_on:
+		for n10 in m.prisms.size():
+			var pr9: Dictionary = m.prisms[n10]
+			if wall_skip.has(n10) or _in_cleared(pr9["centre"]) or (pocket_lots.has((pr9["cell"] as Rect2i).position) and (pr9["cell"] as Rect2i).size == Vector2i.ONE):
+				skip[n10] = true  # round 42: a building the view does not draw leaves a bare lot
+	return {"cfg": cfg, "m": m, "seed": m.city_seed, "zone": warm_strip_context(m)["zone"], "drect": drect, "detail": detail_rect,
+		"parks": CityParkKit.parks_in(m.city_seed, drect), "solace": CitySolaceParkKit.lot_set(m.city_seed),
+		"open": CityOpenLotKit.of(m.city_seed), "plan": CityPlan.for_seed(m.city_seed), "skip": skip, "apron": cfg.apron_dress_on}
+
+
+## PERF3: the park dress of snapshot `inp` (_park_dress_begin): {"no_tree": lot -> true, "lawn_lots": Array[Vector2i],
+## "meshes": [[name, ArrayMesh, "ground" / "lane"]]} in the order the view adds them. Pure (any thread).
+static func park_dress_data(inp: Dictionary) -> Dictionary:
+	var cfg: CityConfig = inp["cfg"]
+	var m: CityModel = inp["m"]
+	var zone: Dictionary = inp["zone"]
+	var drect: Rect2i = inp["drect"]
+	var park_list: Array[Vector2i] = inp["parks"]
+	var no_tree := {}
+	var meshes: Array = []
+	var lawn_lots: Array[Vector2i] = []
+	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, inp["solace"], no_tree)
+	if bool(inp["apron"]):
+		# Round 41: the bare lots of the city rect (the bay apron, plazas, empty slabs) are dressed view-side: quay + tree line + warehouses on the apron, lawn with trees elsewhere.
+		var street_set := {}
+		for st9: Dictionary in m.streets:
+			street_set[st9["lot"]] = true
+		var park_set := {}
+		for pl9 in park_list:
+			park_set[pl9] = true
+		for ol9: Vector2i in inp["open"]:
+			park_set[ol9] = true  # PG6: a dressed open lot (parking, plaza, monument) takes no lawn
+		var plan9: CityPlan = inp["plan"]
+		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
+		var skip: Dictionary = inp["skip"]
+		var tall_built := {}
+		for n10 in m.prisms.size():
+			if skip.has(n10):
+				continue
+			var pr9: Dictionary = m.prisms[n10]
+			if float(pr9["h"]) >= 2.5:
+				var bc9: Rect2i = pr9["cell"]
+				for yy9 in range(bc9.position.y, bc9.end.y):
+					for xx9 in range(bc9.position.x, bc9.end.x):
+						tall_built[Vector2i(xx9, yy9)] = true
+		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
+		# Round 43: a street lot under a raised deck draws no street quad (the deck is the road), so its ground stayed bare grey; it counts as bare and is dressed with the lots around it.
+		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.deck_street_dress_on and cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
+		var bare := CityApronDress.bare_lots(drect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
+		for bl: Vector2i in bare:
+			if zone.has(bl):
+				no_tree[bl] = true  # lawn, no trees, under and beside the decks
+		var ap := CityApronDress.plan(cfg, m.city_seed, drect, bare, zone)
+		lawn_lots.append_array(ap["lawn_lots"])
+		lawn_lots.append_array(ap["tree_lots"])
+		if not lawn_lots.is_empty():
+			var lawn_mesh := CityParkKit.mesh(cfg, lawn_lots, m.terrain, {}, true, true, no_tree)
+			if lawn_mesh != null:
+				meshes.append(["BareDressLawn", lawn_mesh, "ground"])
+		var am := CityApronDress.meshes(cfg, ap, m.terrain)
+		if am["ground"] != null:
+			meshes.append(["ApronDress", am["ground"], "ground"])
+		if am["glow"] != null:
+			meshes.append(["ApronDressGlow", am["glow"], "lane"])
+	# PG6: the few open lots' placeholder props (parking, plaza with a fountain, monument); park lots are K_PARK (the park kit).
+	var open_lots: Dictionary = inp["open"]
+	var detail: Rect2i = inp["detail"]
+	if detail.size != Vector2i.ZERO:
+		var kept_ol: Dictionary = {}
+		for ol: Vector2i in open_lots:
+			if detail.has_point(ol):
+				kept_ol[ol] = open_lots[ol]
+		open_lots = kept_ol
+	var olm := CityOpenLotKit.mesh(cfg, open_lots, m.terrain)
+	if olm != null:
+		meshes.append(["OpenLots", olm, "ground"])
+	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
+	if ms["ground"] != null:
+		meshes.append(["ParkDress", ms["ground"], "ground"])
+	if ms["glow"] != null:
+		meshes.append(["ParkDressGlow", ms["glow"], "lane"])
+	return {"no_tree": no_tree, "lawn_lots": lawn_lots, "meshes": meshes}
+
+
+## Puts park dress `res` (park_dress_data) on this view: the tree skip the chunks read, the lawn lots, the nodes.
+func _land_park_dress(res: Dictionary) -> void:
+	CityParkDress.no_tree.clear()
+	CityParkDress.no_tree.merge(res["no_tree"])
+	for dl: Vector2i in res["lawn_lots"]:
+		_dress_lawn_lots[dl] = true
+	_dress_lawn_index.clear()
+	for e: Array in res["meshes"]:
+		var mi := MeshInstance3D.new()
+		mi.name = String(e[0])
+		mi.mesh = e[1]
+		mi.material_override = _ground_mat if String(e[2]) == "ground" else _lane_mat
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_to_layer(&"props", mi)
+		park_dress_nodes.append(mi)
+
+
+func _build_neon(m: CityModel) -> void:
+	_neon_build_gen += 1  # a build still running on a worker is stale now
+	_neon_build = {}
+	if not can_render() or not cfg.neon_on or _post == null:
+		_drop_neon()
+		return
+	var kit_cfg := CityKitConfigData.shipped()
+	var shown_now := _neon_shown(m)  # PERF5f: the shown set walked once for the check, the job and the base
+	if neon_async and not _neon_planned(m, shown_now):
+		_start_neon_job(m, kit_cfg, shown_now)  # PERF2: the plan lands in _process, which builds the neon then
+		return
+	var base := _neon_base_for(m, kit_cfg, shown_now)
+	var inp := _neon_input(m, kit_cfg, base)
+	if neon_async:
+		_start_neon_build(m, inp)  # PERF4: the meshes' arrays on a worker; the neon shown stays until they land
+		return
+	_land_neon(m, base, neon_data(inp))
+
+
+## PERF4: the neon meshes' arrays being made on a worker: {"task", "gen", "model", "base", "out": [data]} (empty: none).
+var _neon_build: Dictionary = {}
+var _neon_build_gen: int = 0
+
+
+func _drop_neon() -> void:
+	if neon != null:
+		neon.queue_free()
+		neon = null
+	neon_quads = 0
+
+
+## The inputs of neon_data for model `m` and base plan `base` (the hidden sets and the zoom filter's camera copied).
+func _neon_input(m: CityModel, kc: CityKitConfigData, base: Dictionary) -> Dictionary:
+	return {"cfg": cfg, "kc": kc, "model": m, "base": base, "hidden": zr_hidden.duplicate(), "flat": zr_flat.duplicate(),
+		"zoom": zoom_street.filter_snapshot() if zoom_street != null else {}, "art": art_look}
+
+
+## PERF4: the neon and kit surface arrays for `inp` (_neon_input): the base plan less the hidden buildings' quads, the beacons
+## recoloured, the zoom street's filter; {"n", "main", "haze", "zoom", "kit"}. Pure (under _neon_lock on a worker).
+static func neon_data(inp: Dictionary) -> Dictionary:
+	var base: Dictionary = inp["base"]
+	var p_cfg: CityConfig = inp["cfg"]
+	var kc: CityKitConfigData = inp["kc"]
+	var quads: Array[Dictionary] = _drop_hidden(base["quads"], base["idx"], "own", PackedInt32Array(), inp["hidden"], inp["flat"])
+	quads.append_array(base["extra"])
+	if kc.kit_on and kc.beacon_on:
+		# art city kit 1: mast tips amber / white (A-208 RECIPE 6); S9e.1: only the kept share of the tall masts (mast_keep)
+		quads = CityKit208.recolour_beacons(kc, quads, CityKit208.mast_keep(p_cfg, kc, (inp["model"] as CityModel).prisms))
+	var zs: Dictionary = {}
+	if not (inp["zoom"] as Dictionary).is_empty():
+		zs = CityZoomStreet.filter_neon_with(inp["zoom"], quads)  # ART zoom rules: one hero screen at most, under its area cap
+		quads = zs["quads"]
+	var out := {"n": quads.size(), "main": CityNeonKit.arrays(quads, false, p_cfg.neon_dither), "haze": CityNeonKit.arrays(quads, true),
+		"zoom": zs, "kit": {}}
+	if NEON_PLAN_ONCE:
+		var kq := _drop_hidden(base["kit"], base["idx"], "", base["kit_own"], inp["hidden"], inp["flat"])
+		out["kit"] = CityKitLayer.kit_data(p_cfg, kc, inp["model"], kq, bool(inp["art"]), false)
+	return out
+
+
+func _start_neon_build(m: CityModel, inp: Dictionary) -> void:
+	var out: Array = [null]
+	var gen := _neon_build_gen
+	var task := WorkerThreadPool.add_task(func() -> void:
+		_neon_lock.lock()
+		out[0] = neon_data(inp)
+		_neon_lock.unlock(), true, "CityNeonBuild")
+	_neon_tasks[task] = true
+	_neon_build = {"task": task, "gen": gen, "model": m, "base": inp["base"], "out": out}
+	set_process(true)
+
+
+## Lands the neon build when its worker is done (`block`: waits for it) and it is still this view's latest.
+func _join_neon_build(block: bool) -> void:
+	if _neon_build.is_empty():
+		return
+	if not block and not WorkerThreadPool.is_task_completed(int(_neon_build["task"])):
+		return
+	_wait_neon_task(int(_neon_build["task"]))
+	var job := _neon_build
+	_neon_build = {}
+	if int(job["gen"]) == _neon_build_gen and job["model"] == model and model != null:
+		_land_neon(model, job["base"], (job["out"] as Array)[0])
+
+
+## The neon and kit nodes from neon_data `d` (the neon shown until now goes).
+func _land_neon(m: CityModel, base: Dictionary, d: Dictionary) -> void:
+	_drop_neon()
+	if zoom_street != null and not (d["zoom"] as Dictionary).is_empty():
+		zoom_street.neon_screens = int(d["zoom"]["screens"])
+		zoom_street.neon_dropped = int(d["zoom"]["dropped"])
+	neon_quads = int(d["n"])
+	var msh := CityMeshKit.mesh_of_arrays(d["main"])
+	if msh == null:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/city/city_neon.gdshader")
+	mat.set_shader_parameter(&"legacy", 1.0 if cfg.neon_r12 else 0.0)
+	flicker_clock().register(mat, false)
+	_post.set_shader_parameter(&"g1_neon_hue", 0.0 if cfg.neon_r12 else 1.0)
+	neon = MeshInstance3D.new()
+	neon.name = "Neon"
+	neon.mesh = msh
+	neon.material_override = mat
+	neon.layers = 1 << (WORLD_LAYER - 1)
+	var hz := CityMeshKit.mesh_of_arrays(d["haze"])
+	if hz != null:
+		var hm := ShaderMaterial.new()
+		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
+		_neon_haze_mat = hm
+		hm.set_shader_parameter(&"raid_k", lerpf(1.0, _raid_haze, _raid_k))
+		var hi := MeshInstance3D.new()
+		hi.name = "NeonHaze"
+		hi.mesh = hz
+		hi.material_override = hm
+		hi.layers = 1 << (WORLD_LAYER - 1)
+		hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		neon.add_child(hi)
+	neon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_to_layer(&"props", neon)
+	# art city kit 1 (A-208 RECIPE 6, 7, 9, 10): signs, holo ads, storefronts, clutter, beacons, steam
+	if NEON_PLAN_ONCE:
+		CityKitLayer.attach_data(self, d["kit"])
+	else:
+		CityKitLayer.attach(self, m, base["shown"], null, false)
+	_apply_neon_cut()
+
+
+## PZ1c: the jack's dive corridor (CityZoomStreet) on the neon and the kit signs: segment `seg` (eye X/Z, focus X/Z), `cut`
+## (half width BU, kept length before the focus BU, melt 0..1, -), `keep` (the street's lots, min X/Z, max X/Z); cut.z 0: off.
+## Kept across neon rebuilds (pz_neon_cut.gdshaderinc).
+func set_neon_cut(seg: Vector4, cut: Vector4, keep: Vector4) -> void:
+	if seg == _pz_cut_seg and cut == _pz_cut and keep == _pz_keep:
+		return
+	_pz_cut_seg = seg
+	_pz_cut = cut
+	_pz_keep = keep
+	_apply_neon_cut()
+
+
+var _pz_cut_seg := Vector4.ZERO
+var _pz_cut := Vector4.ZERO
+var _pz_keep := Vector4.ZERO
+
+
+func _apply_neon_cut() -> void:
+	var mats: Array[ShaderMaterial] = []
+	if neon != null and is_instance_valid(neon) and neon.material_override is ShaderMaterial:
+		mats.append(neon.material_override as ShaderMaterial)
+	if _neon_haze_mat != null:
+		mats.append(_neon_haze_mat)
+	var props := layer(&"props")
+	var kit := props.get_node_or_null(CityKitLayer.NODE_NAME) if props != null else null
+	if kit != null:
+		for c: Node in kit.get_children():
+			if c is GeometryInstance3D and (c as GeometryInstance3D).material_override is ShaderMaterial:
+				mats.append((c as GeometryInstance3D).material_override as ShaderMaterial)
+	for mt: ShaderMaterial in mats:
+		mt.set_shader_parameter(&"pz_cut_seg", _pz_cut_seg)
+		mt.set_shader_parameter(&"pz_cut", _pz_cut)
+		mt.set_shader_parameter(&"pz_keep", _pz_keep)
+
+
+## PERF1: true plans the neon and kit signs once for the buildings the view draws (wall / pocket skips and cleared rects out) and
+## drops the street camera's hidden / flattened buildings' own quads; false plans both again for every hidden set (the
+## pre-PERF1 look, ~3 s a room move in the street).
+const NEON_PLAN_ONCE := true
+## The last base plan: {key, shown, idx (shown -> model prism), quads, extra, kit, kit_own}.
+var _neon_base: Dictionary = {}
+
+
+## PERF2: true plans this view's neon on a worker (a host sets it before the model lands: the campaign map); the city draws
+## while it plans and the signs appear when it lands. False: planned in place.
+var neon_async: bool = false
+## The plan running on a worker: {"task", "model", "key", "out": [base]} (empty: none).
+var _neon_job: Dictionary = {}
+## One neon / kit plan at a time (CityNeonKit.plan and CityKit208.plan keep statics of their last plan).
+static var _neon_lock := Mutex.new()
+## PERF4: every neon plan / build task not yet waited for (task id -> true): finish_jobs waits them at the game's exit.
+static var _neon_tasks: Dictionary = {}
+
+
+## Waits for neon task `t` unless finish_jobs already has (a task is waited once).
+static func _wait_neon_task(t: int) -> void:
+	if _neon_tasks.has(t):
+		_neon_tasks.erase(t)
+		WorkerThreadPool.wait_for_task_completion(t)
+
+
+## The buildings this view's neon is planned for (wall / pocket skips, cleared rects and the detail rect out) and their key.
+func _neon_shown(m: CityModel) -> Dictionary:
+	var shown: Array[Dictionary] = []
+	var idx := PackedInt32Array()
+	for n9 in m.prisms.size():
+		var p9: Dictionary = m.prisms[n9]
+		if (not NEON_PLAN_ONCE and (zr_hidden.has(n9) or zr_flat.has(n9))) or wall_skip.has(n9) or _in_cleared(p9["centre"]) \
+				or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE) \
+				or not in_detail(detail_rect, p9["cell"]):
+			continue
+		shown.append(p9)
+		idx.append(n9)
+	return {"shown": shown, "idx": idx, "key": [m.get_instance_id(), hash(idx), art_look, detail_rect]}
+
+
+func _neon_planned(m: CityModel, p_sh: Dictionary = {}) -> bool:
+	return not _neon_base.is_empty() and _neon_base["key"] == (p_sh if not p_sh.is_empty() else _neon_shown(m))["key"]
+
+
+func _start_neon_job(m: CityModel, kc: CityKitConfigData, p_sh: Dictionary = {}) -> void:
+	var sh: Dictionary = p_sh if not p_sh.is_empty() else _neon_shown(m)
+	if not _neon_job.is_empty() and _neon_job["key"] == sh["key"]:
+		return
+	_join_neon_job(false)
+	var out: Array = [null]
+	var lamps := lamp_lots.duplicate()
+	var p_art := art_look
+	var p_detail := detail_rect
+	var p_cfg := cfg
+	var task := WorkerThreadPool.add_task(func() -> void:
+		_neon_lock.lock()
+		out[0] = _neon_plan(p_cfg, m, kc, sh, lamps, p_art, p_detail)
+		_neon_lock.unlock(), true, "CityNeonPlan")  # PERF3: high: the signs never wait behind the chunk tasks
+	_neon_tasks[task] = true
+	_neon_job = {"task": task, "model": m, "key": sh["key"], "out": out}
+	set_process(true)
+
+
+## Lands the neon plan job when it is done (`block`: waits for it); builds the neon if it is this view's model's plan.
+func _join_neon_job(build: bool, block: bool = true) -> void:
+	if _neon_job.is_empty():
+		return
+	if not block and not WorkerThreadPool.is_task_completed(int(_neon_job["task"])):
+		return
+	_wait_neon_task(int(_neon_job["task"]))
+	var job := _neon_job
+	_neon_job = {}
+	if (job["out"] as Array)[0] != null:
+		_neon_base = (job["out"] as Array)[0]
+	if build and model != null and job["model"] == model:
+		_build_neon(model)
+
+
+## The neon and kit plans of the buildings this view draws apart from the street camera's hidden set (NEON_PLAN_ONCE), or with
+## that set taken out (the old path); planned again only when that set of buildings changes.
+func _neon_base_for(m: CityModel, kc: CityKitConfigData, p_sh: Dictionary = {}) -> Dictionary:
+	if not _neon_job.is_empty():
+		_join_neon_job(false)
+	var sh: Dictionary = p_sh if not p_sh.is_empty() else _neon_shown(m)
+	if not _neon_base.is_empty() and _neon_base["key"] == sh["key"]:
+		return _neon_base
+	_neon_lock.lock()
+	_neon_base = _neon_plan(cfg, m, kc, sh, lamp_lots, art_look, detail_rect)
+	_neon_lock.unlock()
+	return _neon_base
+
+
+## The neon and kit plans for the buildings `sh` (_neon_shown) of model `m` (a pure function of its arguments and the corp colours
+## CityCorpColor.prepare set: a worker may run it under _neon_lock).
+static func _neon_plan(p_cfg: CityConfig, m: CityModel, kc: CityKitConfigData, sh: Dictionary, p_lamps: PackedVector2Array, p_art: bool, p_detail: Rect2i) -> Dictionary:
+	var shown: Array[Dictionary] = sh["shown"]
+	var idx: PackedInt32Array = sh["idx"]
+	var key: Array = sh["key"]
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		if in_detail(p_detail, Rect2i(pz["lot"], Vector2i.ONE)):
+			plaza_lots.append(pz["lot"])
+	var streets := streets_in(m.streets, p_detail)
+	var crossings: Array[Dictionary] = []
+	for cr: Dictionary in m.crossings:
+		if in_detail(p_detail, Rect2i(cr["lot"], Vector2i.ONE)):
+			crossings.append(cr)
+	var quads := CityNeonKit.plan(p_cfg, shown, streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, crossings, m.fields)
+	var extra: Array[Dictionary] = []
+	if p_art and p_cfg.corp_color_on and p_cfg.r6_look:
+		var sc := strip_context(p_cfg, m)
+		if not p_cfg.traffic_corp_colour_on:
+			extra.append_array(CityNeonKit.avenue_strips(p_cfg, streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
+		var mast_prisms: Array[Dictionary] = m.prisms
+		if p_detail.size != Vector2i.ZERO:
+			mast_prisms = []
+			for pm: Dictionary in m.prisms:
+				if in_detail(p_detail, pm["cell"]):
+					mast_prisms.append(pm)
+		extra.append_array(CityNeonKit.masts(p_cfg, mast_prisms))
+		extra.append_array(CityNeonKit.bay_bank(p_cfg, m.terrain, dress_rect(p_cfg.city_rect, p_detail)))
+	var kit: Array[Dictionary] = []
+	var kit_own := PackedInt32Array()
+	if NEON_PLAN_ONCE and kc.kit_on and m.fields != null:
+		kit = CityKit208.plan(p_cfg, kc, shown, m.fields, streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, p_lamps)
+		kit_own = CityKit208.last_owner
+	return {"key": key, "shown": shown, "idx": idx, "quads": quads, "extra": extra, "kit": kit, "kit_own": kit_own}
+
+
+## `quads` without those of a building the street camera hides or flattens: a quad's building is its `own_key` entry (an index in
+## the planned prisms, mapped to the model's by `idx`) or `owners[i]`; -1 / none = the street's own, kept.
+func _neon_drop_hidden(quads: Array[Dictionary], idx: PackedInt32Array, own_key: String, owners: PackedInt32Array) -> Array[Dictionary]:
+	return _drop_hidden(quads, idx, own_key, owners, zr_hidden, zr_flat)
+
+
+## _neon_drop_hidden for hidden / flattened sets `hidden` and `flat` (pure).
+static func _drop_hidden(quads: Array[Dictionary], idx: PackedInt32Array, own_key: String, owners: PackedInt32Array, hidden: Dictionary,
+		flat: Dictionary) -> Array[Dictionary]:
+	if not NEON_PLAN_ONCE or (hidden.is_empty() and flat.is_empty()):
+		return quads.duplicate()
+	var out: Array[Dictionary] = []
+	for i in quads.size():
+		var q: Dictionary = quads[i]
+		var o: int = int(q.get(own_key, -1)) if own_key != "" else (owners[i] if i < owners.size() else -1)
+		if o >= 0 and o < idx.size() and (hidden.has(idx[o]) or flat.has(idx[o])):
+			continue
+		out.append(q)
+	return out
+
+
+## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
+var facades: Node3D = null
+
+
+func _build_facades() -> void:
+	if facades != null:
+		facades.queue_free()
+		facades = null
+	if not can_render():
+		return
+	if art_look and cfg.corp_color_on:
+		return  # round 27: the plates' pale hero facades and signs are off (no fully white buildings; signs are the corporation-coloured neon quads)
+	facades = CityFacadeLook.build(city_seed, int(quality.get("tier", 0)))
+	if _post != null:
+		_post.set_shader_parameter(&"g1_plate_lights", 1.0 if facades != null else 0.0)
+	if facades != null:
+		add_to_layer(&"props", facades)
 
 
 ## CITY-A2 step 2: A2's roads by class, rails and stations, walls and checkpoints, the port, the drowned quarter and the
@@ -1552,6 +3472,54 @@ func _chunk_centre(key: Vector2i) -> Vector2:
 	return Vector2(w.x, w.z)
 
 
+## Round 43: lot -> BU the chunk ground of each lawn lot in `r` (the park lots `parks` and the dressed bare lots) sinks under its lawn (CityParkKit.ground_sink).
+## PERF1: the dressed lawn lots by grid cell (LAWN_CELL lots; cell -> [[order, lot], ...]), built from `_dress_lawn_lots` when
+## first asked after it changed (`_dress_lawn_index` cleared).
+const LAWN_CELL := 16
+var _dress_lawn_index: Dictionary = {}
+
+
+## The dressed lawn lots inside `r`, in `_dress_lawn_lots`' order (what a scan of every lot gave).
+func _dress_lawn_in(r: Rect2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _dress_lawn_lots.is_empty():
+		return out
+	if _dress_lawn_index.is_empty():
+		var k := 0
+		for dl: Vector2i in _dress_lawn_lots:
+			var c := Vector2i(floori(float(dl.x) / LAWN_CELL), floori(float(dl.y) / LAWN_CELL))
+			if not _dress_lawn_index.has(c):
+				_dress_lawn_index[c] = []
+			(_dress_lawn_index[c] as Array).append([k, dl])
+			k += 1
+	var hits: Array = []
+	var c0 := Vector2i(floori(float(r.position.x) / LAWN_CELL), floori(float(r.position.y) / LAWN_CELL))
+	var c1 := Vector2i(floori(float(r.end.x - 1) / LAWN_CELL), floori(float(r.end.y - 1) / LAWN_CELL))
+	for cy in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			for e: Array in _dress_lawn_index.get(Vector2i(cx, cy), []):
+				if r.has_point(e[1]):
+					hits.append(e)
+	hits.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+	for e: Array in hits:
+		out.append(e[1])
+	return out
+
+
+func lawn_sink(r: Rect2i, parks: Array[Vector2i]) -> Dictionary:
+	var out := {}
+	if model == null or model.terrain == null or not cfg.park_ground_sink_on:
+		return out
+	var lots: Array[Vector2i] = []
+	lots.append_array(parks)
+	lots.append_array(_dress_lawn_in(r))
+	for l: Vector2i in lots:
+		var d := CityParkKit.ground_sink(cfg, model.terrain, l)
+		if d > 0.0:
+			out[l] = d
+	return out
+
+
 func _build_chunk(key: Vector2i) -> void:
 	var ch: Dictionary = model.chunks[key]
 	var idx := _chunk_prisms(key)
@@ -1578,20 +3546,45 @@ func _build_chunk(key: Vector2i) -> void:
 	var a := lot_world(Vector2(r.position))
 	var b := lot_world(Vector2(r.end))
 	var area := Rect2(Vector2(minf(a.x, b.x), minf(a.z, b.z)), Vector2(absf(b.x - a.x), absf(b.z - a.z)))
+	# Jack-in prewarm: with terrain the chunk's ground, park and lane arrays come from CityChunkGeometry (shared by every view of the
+	# city; built by worker threads once the model is there, or here when they are not); the fixed city builds its own.
+	var geo: Dictionary = {}
 	var plazas: Array = []
-	for n: int in ch["plazas"]:
-		plazas.append(model.plazas[n])
 	var streets: Array = []
-	for n: int in ch["streets"]:
-		streets.append(model.streets[n])
+	if model.terrain != null:
+		geo = CityChunkGeometry.chunk_geometry(cfg, model, key, CityChunkGeometry.caches(cfg, model))
+	else:
+		for n: int in ch["plazas"]:
+			plazas.append(model.plazas[n])
+		for n: int in ch["streets"]:
+			streets.append(model.streets[n])
 	var g := MeshInstance3D.new()
-	g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain) if model.terrain != null 		else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
+	# Round 43 (lawn ground sink) and round 39 (park clearings) on the port's prewarm: CityChunkGeometry's shared arrays are the
+	# plain chunk (no view state); a chunk that carries this view's dressing builds that part here, on the main thread.
+	var chunk_parks := CityParkKit.parks_in(model.city_seed, r)
+	var sink := lawn_sink(r, chunk_parks)
+	var dressed := false
+	for pl: Vector2i in chunk_parks:
+		if CityParkDress.no_tree.has(pl):
+			dressed = true
+			break
+	if not geo.is_empty() and not sink.is_empty():
+		for n: int in ch["plazas"]:
+			plazas.append(model.plazas[n])
+		for n: int in ch["streets"]:
+			streets.append(model.streets[n])
+		g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain, sink)
+	else:
+		g.mesh = (geo["ground"] as MeshBlueprint).to_mesh() if not geo.is_empty() else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
+		if merge_chunks > 0 and not geo.is_empty():
+			entry["ground_arrays"] = (geo["ground"] as MeshBlueprint).arrays  # PERF2: the block merge's copy
+	entry["ground"] = g
 	g.material_override = _ground_mat
 	g.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(g)
 	# LOOK L5: the chunk's park lots as lawn and tree clumps (CityParkKit, the Blender plate's parks).
-	var pm := CityParkKit.mesh(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
+	var pm: ArrayMesh = (MeshBlueprint.realize(geo["parks"]) as ArrayMesh) if not geo.is_empty() and not dressed else CityParkKit.mesh(cfg, chunk_parks, model.terrain, CitySolaceParkKit.lot_set(model.city_seed))
 	if pm != null:
 		var pk := MeshInstance3D.new()
 		pk.name = "Parks"
@@ -1600,7 +3593,10 @@ func _build_chunk(key: Vector2i) -> void:
 		pk.layers = 1 << (WORLD_LAYER - 1)
 		pk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(pk)
-	var lm := CityMeshKit.lane_mesh_of(cfg, streets, model.terrain)
+		entry["parks"] = pk
+		if merge_chunks > 0 and not geo.is_empty() and not dressed and geo["parks"] is MeshBlueprint:
+			entry["parks_arrays"] = (geo["parks"] as MeshBlueprint).arrays  # PERF2: the block merge's copy
+	var lm: ArrayMesh = (MeshBlueprint.realize(geo["lanes"]) as ArrayMesh) if not geo.is_empty() else CityMeshKit.lane_mesh_of(cfg, streets, model.terrain)
 	if lm != null:
 		var l := MeshInstance3D.new()
 		l.name = "Lanes"
@@ -1610,7 +3606,11 @@ func _build_chunk(key: Vector2i) -> void:
 		l.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(l)
+		entry["lanes"] = l
+		if merge_chunks > 0 and not geo.is_empty() and geo["lanes"] is MeshBlueprint:
+			entry["lanes_arrays"] = (geo["lanes"] as MeshBlueprint).arrays  # PERF2: the block merge's copy
 	_chunks[key] = entry
+	_merge_mark(key)
 
 
 ## NA-23: prism index -> [MultiMesh, instance index] of its building instance, and the packed INSTANCE_CUSTOM.w the street
@@ -1635,6 +3635,13 @@ func prism_w(prism: int) -> float:
 
 
 func _write_prism_w(prism: int, w: float) -> void:
+	var hid: bool = _hide_over.has(prism)
+	var mt: Array = _merged_of.get(prism, [])
+	if not mt.is_empty() and is_instance_valid(mt[0]) and int(mt[1]) < (mt[0] as MultiMesh).instance_count:
+		var mc: Color = (mt[0] as MultiMesh).get_instance_custom_data(int(mt[1]))
+		mc.a = w
+		mc.b = hide_seed(hide_seed(mc.b, false), hid)
+		(mt[0] as MultiMesh).set_instance_custom_data(int(mt[1]), mc)
 	var at: Array = _inst_of.get(prism, [])
 	if at.is_empty() or not is_instance_valid(at[0]):
 		return
@@ -1644,8 +3651,257 @@ func _write_prism_w(prism: int, w: float) -> void:
 		return
 	var c: Color = mm.get_instance_custom_data(i)
 	c.a = w
+	c.b = hide_seed(hide_seed(c.b, false), hid)
 	mm.set_instance_custom_data(i, c)
 
+
+## PZ2A: the prisms the netrun lot (CityNetrunLot) replaces (prism -> true), kept across chunk rebuilds like `_w_over`.
+var _hide_over: Dictionary = {}
+
+
+## PZ2A: marks prism `prism` replaced by the netrun lot (`on`) or gives it back: the per-instance bit is the sign of its
+## INSTANCE_CUSTOM.z seed (hide_seed); the building shader drops it under the lot's cap as the lot's band weight rises
+## (set_lot_band). No chunk rebuild. View state only.
+func set_prism_hide(prism: int, on: bool) -> void:
+	if on:
+		_hide_over[prism] = true
+	else:
+		_hide_over.erase(prism)
+	_write_prism_w(prism, float(_w_over.get(prism, 0.0)) if _w_over.has(prism) else _prism_w_now(prism))
+
+
+## The packed `w` an instance of prism `prism` carries now (0 when it is not built).
+func _prism_w_now(prism: int) -> float:
+	var at: Array = _inst_of.get(prism, [])
+	if at.is_empty() or not is_instance_valid(at[0]) or int(at[1]) >= (at[0] as MultiMesh).instance_count:
+		return 0.0
+	return (at[0] as MultiMesh).get_instance_custom_data(int(at[1])).a
+
+
+## PZ2A: a building seed `z` (INSTANCE_CUSTOM.z, 0..1) with the lot's hide bit `on` (-(z + 1): always under -0.5), or a
+## stored value given back as its plain seed (`on` false). Pure; the shader decodes it the same way.
+static func hide_seed(z: float, on: bool) -> float:
+	var plain: float = -z - 1.0 if z < -0.5 else z
+	return -plain - 1.0 if on else plain
+
+
+## PZ2A: the netrun lot's band weight `k` (0..1: the replaced prisms dissolve out, Bayer) and its cap height `cap_y` (world
+## BU: a replaced tower stands on above it) on the building material. PZ2D: `dim` (darken share, desaturate share, ramp BU
+## under the cap) steps the towers over the band back by the band weight (zero: off). PZ2L: `haze` (colour, share) the
+## depth haze they take with it.
+func set_lot_band(k: float, cap_y: float, dim: Vector3 = Vector3.ZERO, haze: Color = Color(0, 0, 0, 0),
+		air: Color = Color(0, 0, 0, 0)) -> void:
+	_lot_air(k, air)
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"pz2_lot", Vector2(k, cap_y))
+		_building_mat.set_shader_parameter(&"pz2_dim", dim)
+		_building_mat.set_shader_parameter(&"pz2_haze", Vector4(haze.r, haze.g, haze.b, haze.a))
+
+
+## PZ2L3: the air a gap between the towers shows (a cross street's canyon, the edge of the built city: the camera sees past the last
+## tower to the background colour, which the tone mapper takes to black) eases from the city's background colour to `air` (alpha 0:
+## off) by the band weight `k`, as the towers recede into the haze. The city's own colour is kept and given back when the band closes.
+var _air_bg0: Color = Color(0, 0, 0, 0)
+var _air_on: bool = false
+var _air_k: float = 0.0
+var _air: Color = Color(0, 0, 0, 0)
+
+
+func _lot_air(k: float, air: Color) -> void:
+	_air_k = k
+	_air = air
+	if _env == null or whole_look:
+		return
+	var on: bool = k > 0.0 and air.a > 0.0
+	if on and not _air_on:
+		_air_bg0 = _env.background_color
+	if on:
+		_env.background_color = _air_bg0.lerp(Color(air.r, air.g, air.b), clampf(k, 0.0, 1.0))
+	elif _air_on:
+		_env.background_color = _air_bg0
+	_air_on = on
+
+
+## The look (night share, look blend) wrote the city's background colour again under an open lot band: the air over it again.
+func _lot_air_rebase() -> void:
+	if not _air_on or _env == null:
+		return
+	_air_bg0 = _env.background_color
+	_lot_air(_air_k, _air)
+
+
+## The city's sun (the netrun lot keeps its own layer out of it).
+func sun() -> DirectionalLight3D:
+	return _sun
+
+
+
+# --- RV5 holo planning board (A-211) ------------------------------------------------------------------------------------
+
+const HOLO_OUTLINE_SHADER := preload("res://shaders/raid_noir/raid_holo_outline.gdshader")
+## Over the city's post (render_priority -100) and its transparent layers.
+const HOLO_OUTLINE_PRIORITY := 60
+## The board's share now (0 = the city as it is, 1 = the planning board): city_post.gdshader's `holo_k`.
+var holo_k: float = 0.0
+var _holo_hidden: Array[Node3D] = []
+var _holo_outline_mat: ShaderMaterial = null
+var _holo_outline_node: Node3D = null
+var _holo_outline_req: Array[Dictionary] = []
+var _holo_outline_key: String = ""
+var _holo_outline_short: bool = false
+
+
+## RV5: the raid planning board's look on the city (Call Down from the raid view): `k` the board's share (the one uniform
+## the transition tweens), `p` its numbers (BRaidView.holo_params: RaidHoloLook in BU, the active stop's world point, the
+## ping now). Above half the board, the city's transparent dressing (traffic, props, network decals, sky, heat, fx, the map
+## veil, the facade windows, signs, water, beams and park dress) hides: the board is the buildings' wire over the
+## table. View state only.
+func set_holo(k: float, p: Dictionary) -> void:
+	holo_k = clampf(k, 0.0, 1.0)
+	if _post != null:
+		_post.set_shader_parameter(&"holo_k", holo_k)
+		for key: String in p:
+			_post.set_shader_parameter(StringName("holo_" + key), p[key])
+	if _holo_outline_mat != null:
+		_holo_outline_mat.set_shader_parameter(&"holo_k", holo_k)
+		if iso != null:
+			_holo_outline_mat.set_shader_parameter(&"ortho", iso.ortho)
+	if _holo_outline_node != null:
+		_holo_outline_node.visible = holo_k > 0.0
+	var hide: bool = holo_k >= 0.5
+	if hide and _holo_hidden.is_empty():
+		var nodes: Array[Node3D] = []
+		for ln: StringName in [&"network", &"props", &"traffic", &"sky", &"heat", &"fx"]:
+			if layer(ln) != null:
+				nodes.append(layer(ln))
+		if _veil_mi != null:
+			nodes.append(_veil_mi)
+		# the lit dressing drawn over the post (facade windows, signs, beams, water, park dress, pockets, zoom layers)
+		for nd0: Node3D in [facades, neon, water, pocket_node, zoom_layers, _uplinks]:
+			if nd0 != null and is_instance_valid(nd0):
+				nodes.append(nd0)
+		for nd1: Node3D in park_dress_nodes:
+			if nd1 != null and is_instance_valid(nd1):
+				nodes.append(nd1)
+		for nd2b: MeshInstance3D in _hq_beams:
+			if nd2b != null and is_instance_valid(nd2b):
+				nodes.append(nd2b)
+		for nd: Node3D in nodes:
+			if nd.visible:
+				nd.visible = false
+				_holo_hidden.append(nd)
+	elif not hide and not _holo_hidden.is_empty():
+		for nd2: Node3D in _holo_hidden:
+			if is_instance_valid(nd2):
+				nd2.visible = true
+		_holo_hidden.clear()
+
+
+## RV5: the outline overlay's look (RaidHoloLook stop outlines; px at 1080p).
+func set_holo_outline_look(width_px: float, glow_px: float, glow_k: float, gain: float, normal_edge: float, depth_edge: float) -> void:
+	_holo_outline_material()
+	_holo_outline_mat.set_shader_parameter(&"width_px", width_px)
+	_holo_outline_mat.set_shader_parameter(&"glow_px", glow_px)
+	_holo_outline_mat.set_shader_parameter(&"glow_k", glow_k)
+	_holo_outline_mat.set_shader_parameter(&"gain", gain)
+	_holo_outline_mat.set_shader_parameter(&"normal_edge", normal_edge)
+	_holo_outline_mat.set_shader_parameter(&"depth_edge", depth_edge)
+
+
+## RV5: the stop and cell buildings outlined in their stop's colour: `groups` = [{prisms: PackedInt32Array (indices into
+## model.prisms), color: Color}] (RaidHoloKeep.groups). Drawn by a SEPARATE per-chunk outline MultiMesh per source family
+## MultiMesh (a copy of each kept instance: transform and INSTANCE_CUSTOM as the city wrote them, so the copy lies on its
+## building; the stop colour as the outline instance's `stop_col` instance uniform). The city's MultiMeshes and their INSTANCE_CUSTOM (PG4q's
+## look fields) are never written. Rebuilt when the set changes or a chunk the set needs arrives.
+func set_holo_outlines(groups: Array[Dictionary]) -> void:
+	var key: String = str(groups)
+	if key == _holo_outline_key and not _holo_outline_short:
+		return
+	_holo_outline_key = key
+	_holo_outline_req = groups
+	_rebuild_holo_outlines()
+
+
+## RV5 adapter (one function, so it can switch to PG4q's building id -> (chunk, index) lookup when that lands): the
+## [MultiMesh, instance index] drawing prism `prism` now, or [] when its chunk is not built.
+func holo_instance_of(prism: int) -> Array:
+	var at: Array = _inst_of.get(prism, [])
+	if at.is_empty() or not is_instance_valid(at[0]) or int(at[1]) >= (at[0] as MultiMesh).instance_count:
+		return []
+	return at
+
+
+## RV5: how many outline instances are drawn now (tests and the parity tool read it).
+func holo_outline_count() -> int:
+	var n: int = 0
+	if _holo_outline_node != null:
+		for mi: MultiMeshInstance3D in _holo_outline_node.get_children():
+			n += mi.multimesh.instance_count
+	return n
+
+
+func _holo_outline_material() -> ShaderMaterial:
+	if _holo_outline_mat == null:
+		_holo_outline_mat = ShaderMaterial.new()
+		_holo_outline_mat.shader = HOLO_OUTLINE_SHADER
+		_holo_outline_mat.render_priority = HOLO_OUTLINE_PRIORITY
+		_holo_outline_mat.set_shader_parameter(&"holo_k", holo_k)
+	return _holo_outline_mat
+
+
+func _rebuild_holo_outlines() -> void:
+	if _holo_outline_node != null and is_instance_valid(_holo_outline_node):
+		_holo_outline_node.queue_free()
+	_holo_outline_node = null
+	_holo_outline_short = false
+	if _holo_outline_req.is_empty() or model == null:
+		return
+	_holo_outline_material()
+	# per source MultiMesh (one per chunk and family), the kept instances in the request's order
+	var by_src: Dictionary = {}
+	var order: Array[MultiMesh] = []
+	var keys: Array[String] = []
+	for gr: Dictionary in _holo_outline_req:
+		for n: int in gr["prisms"]:
+			var at: Array = holo_instance_of(n)
+			if at.is_empty():
+				_holo_outline_short = true
+				continue
+			var src: MultiMesh = at[0]
+			var gk: String = "%d|%s" % [order.find(src) if order.has(src) else order.size(), (gr["color"] as Color).to_html()]
+			if not order.has(src):
+				order.append(src)
+			if not by_src.has(gk):
+				by_src[gk] = [src, gr["color"], []]
+				keys.append(gk)
+			(by_src[gk][2] as Array).append(int(at[1]))
+	var root := Node3D.new()
+	root.name = "HoloOutlines"
+	root.visible = holo_k > 0.0
+	for gk2: String in keys:
+		var src2: MultiMesh = by_src[gk2][0]
+		var rows: Array = by_src[gk2][2]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = false
+		mm.use_custom_data = true
+		mm.mesh = src2.mesh
+		mm.instance_count = rows.size()
+		mm.custom_aabb = src2.custom_aabb
+		for i in rows.size():
+			var si: int = rows[i]
+			mm.set_instance_transform(i, src2.get_instance_transform(si))
+			mm.set_instance_custom_data(i, src2.get_instance_custom_data(si))
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Outline_%d" % root.get_child_count()
+		mi.multimesh = mm
+		mi.material_override = _holo_outline_mat
+		mi.set_instance_shader_parameter(&"stop_col", by_src[gk2][1])
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	layer(&"buildings").add_child(root)
+	_holo_outline_node = root
 
 func _free_chunk(key: Vector2i) -> void:
 	var e: Dictionary = _chunks.get(key, {})
@@ -1653,6 +3909,236 @@ func _free_chunk(key: Vector2i) -> void:
 		return
 	(e["node"] as Node).queue_free()
 	_chunks.erase(key)
+	_merge_mark(key)
+
+
+# --- PERF2: block merge (the map's draw calls) ----------------------------------------------------------------------------
+
+## PERF2 (designer 2026-11-23: keep everything smooth): with merge_chunks > 0 (a host sets it before the model lands: the campaign
+## map), once every chunk is built the building families (near and far), ground, parks and lanes of each block of merge_chunks x
+## merge_chunks chunks draw as one node each, the chunks' own nodes hidden (~14k building draws -> ~1k on the map). A chunk built
+## again or freed takes its block apart (its chunks draw their own nodes) until the block is merged again. 0: no merge.
+var merge_chunks: int = 0
+## Blocks to merge (block key -> true), the merged nodes (block key -> Node3D), and prism -> [MultiMesh, index] in a merged node.
+var _merge_dirty: Dictionary = {}
+var _merged: Dictionary = {}
+var _merged_of: Dictionary = {}
+var _merged_prisms: Dictionary = {}
+## True while the view processes only to merge blocks (the chunks are built: model_ready is not emitted again).
+var _merge_only: bool = false
+## Blocks merged a frame.
+const MERGE_PER_FRAME := 3
+## PERF3 (designer 2026-11-23: "8x8 closer 16x16 further, 32x32 even further"): block level L spans merge_chunks * 2^L chunks a
+## side; a chunk joins the biggest block (up to CityConfig.map_merge_far_chunks.size() - 1) whose distance in chunks from the
+## detail rect (the site network) is at least map_merge_far_chunks[L]. A block key is Vector3i(level, x, y) on its level's grid.
+## The nested grids keep it a partition: every chunk of a block picks that same block. No detail rect: level 0 everywhere.
+func _block_of(key: Vector2i) -> Vector3i:
+	return block_of(key, merge_chunks, cfg.map_merge_far_chunks, _detail_chunks())
+
+
+## Block level `L`'s key of chunk `key` (merge_chunks `m`, the far thresholds `far`, the focus in chunks `focus`). Pure.
+static func block_of(key: Vector2i, m: int, far: PackedInt32Array, focus: Rect2i) -> Vector3i:
+	if focus.has_area():
+		for lv in range(far.size() - 1, 0, -1):
+			var s := m << lv
+			var b := Vector2i(floori(float(key.x) / s), floori(float(key.y) / s))
+			if _rect_gap(Rect2i(b * s, Vector2i(s, s)), focus) >= far[lv]:
+				return Vector3i(lv, b.x, b.y)
+	return Vector3i(0, floori(float(key.x) / m), floori(float(key.y) / m))
+
+
+## The gap (chunks, Chebyshev) between rects `a` and `b`; 0 when they touch or overlap.
+static func _rect_gap(a: Rect2i, b: Rect2i) -> int:
+	var dx := maxi(0, maxi(b.position.x - a.end.x, a.position.x - b.end.x))
+	var dy := maxi(0, maxi(b.position.y - a.end.y, a.position.y - b.end.y))
+	return maxi(dx, dy)
+
+
+## The detail rect in chunks (empty without one).
+func _detail_chunks() -> Rect2i:
+	if detail_rect.size == Vector2i.ZERO:
+		return Rect2i()
+	var c := cfg.chunk_lots
+	var p := Vector2i(floori(float(detail_rect.position.x) / c), floori(float(detail_rect.position.y) / c))
+	var e := Vector2i(ceili(float(detail_rect.end.x) / c), ceili(float(detail_rect.end.y) / c))
+	return Rect2i(p, e - p)
+
+
+## The side of block `b` in chunks.
+func _block_side(b: Vector3i) -> int:
+	return merge_chunks << b.x
+
+
+## The built chunks of block `b`, in row order.
+func _block_keys(b: Vector3i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var s := _block_side(b)
+	var o := Vector2i(b.y, b.z) * s
+	for dy in s:
+		for dx in s:
+			var k := o + Vector2i(dx, dy)
+			if _chunks.has(k):
+				out.append(k)
+	return out
+
+
+## True when one of block `b`'s chunks is still in `waiting` (chunk key -> true): the block is not whole yet.
+func _block_waiting(b: Vector3i, waiting: Dictionary) -> bool:
+	var s := _block_side(b)
+	var o := Vector2i(b.y, b.z) * s
+	for dy in s:
+		for dx in s:
+			if waiting.has(o + Vector2i(dx, dy)):
+				return true
+	return false
+
+
+## Chunk `key` changed: its block draws from the chunks again and waits for a merge.
+func _merge_mark(key: Vector2i) -> void:
+	if merge_chunks <= 0:
+		return
+	var b := _block_of(key)
+	_unmerge(b)
+	_merge_dirty[b] = true
+	if not is_processing() and model != null and can_render():
+		_merge_only = true
+		set_process(true)
+
+
+func _unmerge(b: Vector3i) -> void:
+	var n: Node = _merged.get(b)
+	if n == null:
+		return
+	_merged.erase(b)
+	n.queue_free()
+	for p: int in _merged_prisms.get(b, PackedInt32Array()):
+		_merged_of.erase(p)
+	_merged_prisms.erase(b)
+	for key in _block_keys(b):
+		var e: Dictionary = _chunks[key]
+		for d: String in ["families", "far_families"]:
+			for mi: MultiMeshInstance3D in (e.get(d, {}) as Dictionary).values():
+				mi.visible = true
+		for part: String in ["ground", "parks"]:
+			if e.has(part) and is_instance_valid(e[part]):
+				(e[part] as Node3D).visible = true
+		if e.has("lanes") and is_instance_valid(e["lanes"]):
+			(e["lanes"] as Node3D).visible = not whole_look
+
+
+## Merges waiting blocks (level, then row order) up to MERGE_PER_FRAME level-0 blocks' worth of chunks a frame (one block at least).
+## `complete_only`: only blocks none of whose chunks is still pending (PERF4).
+func _merge_some(complete_only: bool = false) -> void:
+	var waiting := {}
+	if complete_only:
+		for ck: Vector2i in _pending:
+			waiting[ck] = true
+	var keys: Array = _merge_dirty.keys()
+	keys.sort_custom(func(a: Vector3i, b: Vector3i) -> bool:
+		if a.x != b.x:
+			return a.x < b.x
+		return a.z < b.z if a.z != b.z else a.y < b.y)
+	var room := MERGE_PER_FRAME * merge_chunks * merge_chunks
+	for k: Vector3i in keys:
+		var s := _block_side(k)
+		if room <= 0:
+			break
+		if complete_only and _block_waiting(k, waiting):
+			continue
+		room -= s * s
+		_merge_dirty.erase(k)
+		_merge_block(k)
+
+
+func _merge_block(b: Vector3i) -> void:
+	_unmerge(b)
+	var keys := _block_keys(b)
+	if keys.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "Merged_%d_%d_%d" % [b.x, b.y, b.z]
+	var prisms := PackedInt32Array()
+	# Building families: one MultiMesh per (near / far, family) from the chunks' instance copies.
+	var groups := {}
+	for key in keys:
+		var e: Dictionary = _chunks[key]
+		for d: String in ["families", "far_families"]:
+			var fams: Dictionary = e.get(d, {})
+			for fk: int in fams:
+				var mi: MultiMeshInstance3D = fams[fk]
+				if not mi.has_meta(&"merge_buf"):
+					continue
+				var gk := "%s|%d" % [d, fk]
+				if not groups.has(gk):
+					groups[gk] = []
+				(groups[gk] as Array).append(mi)
+	var gkeys: Array = groups.keys()
+	gkeys.sort_custom(func(a: String, b: String) -> bool: return a < b)
+	for gk: String in gkeys:
+		var mis: Array = groups[gk]
+		var first: MultiMeshInstance3D = mis[0]
+		var buf := PackedFloat32Array()
+		var count := 0
+		var box := AABB()
+		var m2 := MultiMesh.new()
+		m2.transform_format = MultiMesh.TRANSFORM_3D
+		m2.use_colors = true
+		m2.use_custom_data = true
+		m2.mesh = first.multimesh.mesh
+		for mi: MultiMeshInstance3D in mis:
+			var ids: PackedInt32Array = mi.get_meta(&"merge_ids")
+			for i in ids.size():
+				_merged_of[ids[i]] = [m2, count + i]
+			prisms.append_array(ids)
+			buf.append_array(mi.get_meta(&"merge_buf"))
+			box = mi.multimesh.custom_aabb if count == 0 else box.merge(mi.multimesh.custom_aabb)
+			count += ids.size()
+		m2.instance_count = count
+		m2.buffer = buf
+		m2.custom_aabb = box
+		var mi2 := MultiMeshInstance3D.new()
+		mi2.name = gk.replace("|", "_")
+		mi2.multimesh = m2
+		mi2.material_override = first.material_override
+		mi2.layers = first.layers
+		mi2.cast_shadow = first.cast_shadow
+		mi2.set_meta(&"merge_fam", [gk.begins_with("far"), int(gk.get_slice("|", 1))])
+		root.add_child(mi2)
+		for mi: MultiMeshInstance3D in mis:
+			mi.visible = false
+	# Ground, parks and lanes: one mesh each from the chunks' worker-built arrays (chunks without them keep their own node).
+	for part: String in ["ground", "parks", "lanes"]:
+		var arrs: Array = []
+		var nodes: Array[Node3D] = []
+		for key in keys:
+			var e: Dictionary = _chunks[key]
+			if e.has(part + "_arrays") and e.has(part) and is_instance_valid(e[part]):
+				arrs.append(e[part + "_arrays"])
+				nodes.append(e[part])
+		if nodes.size() < 2:
+			continue
+		var cat := CityMeshKit.concat_arrays(arrs)
+		if cat.is_empty():
+			continue
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cat)
+		var src := nodes[0] as GeometryInstance3D
+		var gm := MeshInstance3D.new()
+		gm.name = "Merged_" + part
+		gm.mesh = am
+		gm.material_override = src.material_override
+		gm.layers = (src as VisualInstance3D).layers
+		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gm.visible = part != "lanes" or not whole_look
+		root.add_child(gm)
+		for nd in nodes:
+			nd.visible = false
+	_merged[b] = root
+	_merged_prisms[b] = prisms
+	layer(&"buildings").add_child(root)
+	for p: int in prisms:
+		if _w_over.has(p) or _hide_over.has(p):
+			_write_prism_w(p, float(_w_over[p]) if _w_over.has(p) else _prism_w_now(p))
 
 
 ## AAA-2 (MATERIAL_SPEC 3): selects the prisms that draw with their own fgrid facet geometry (`NetrunFgrid`: flat triangles of
@@ -1675,11 +4161,11 @@ func _add_grit(node: Node3D, n: int, out: Array) -> void:
 	mm.use_custom_data = true
 	mm.mesh = _grit_meshes[mk]
 	mm.instance_count = 1
-	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks)
+	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed, art_look, true)
 	mm.custom_aabb = model.chunk_aabb(pr["chunk"])
 	_inst_of[n] = [mm, 0]
-	if _w_over.has(n):
-		_write_prism_w(n, float(_w_over[n]))
+	if _w_over.has(n) or _hide_over.has(n):
+		_write_prism_w(n, float(_w_over[n]) if _w_over.has(n) else _prism_w_now(n))
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "Grit_%d" % n
 	mi.multimesh = mm
@@ -1708,20 +4194,24 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.use_custom_data = true
 		mm.mesh = CityMeshKit.family_mesh(cfg, fk, lod)
 		mm.instance_count = ids.size()
-		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks)
+		var buf := CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look, true)
+		mm.buffer = buf
 		# A buffer written whole does not refresh the MultiMesh's bounds: the chunk's box
 		# (its prisms) is the cull box.
 		mm.custom_aabb = model.chunk_aabb(key)
 		for i in ids.size():
 			_inst_of[ids[i]] = [mm, i]
-			if _w_over.has(ids[i]):
-				_write_prism_w(ids[i], float(_w_over[ids[i]]))
+			if _w_over.has(ids[i]) or _hide_over.has(ids[i]):
+				_write_prism_w(ids[i], float(_w_over[ids[i]]) if _w_over.has(ids[i]) else _prism_w_now(ids[i]))
 		var mi := MultiMeshInstance3D.new()
 		mi.name = ("Far_%d" if far else "Fam_%d") % fk
 		mi.multimesh = mm
 		mi.material_override = _building_mat
 		mi.layers = 1 << (WORLD_LAYER - 1)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if merge_chunks > 0:
+			mi.set_meta(&"merge_buf", buf)  # PERF2: the block merge reads the instances from here (a MultiMesh buffer read is a GPU readback)
+			mi.set_meta(&"merge_ids", ids)
 		node.add_child(mi)
 		out[fk] = mi
 
@@ -1734,6 +4224,13 @@ func _apply_building_lod() -> void:
 		var far: Dictionary = _chunks[key].get("far_families", {})
 		for fk: int in far:
 			(far[fk] as MultiMeshInstance3D).multimesh.mesh = CityMeshKit.family_mesh(cfg, fk, CityLod.far_level(cfg, building_lod))
+	for b: Vector3i in _merged:
+		for c: Node in (_merged[b] as Node).get_children():
+			if c.has_meta(&"merge_fam"):
+				var mf: Array = c.get_meta(&"merge_fam")
+				(c as MultiMeshInstance3D).multimesh.mesh = CityMeshKit.family_mesh(cfg, int(mf[1]), CityLod.far_level(cfg, building_lod) if bool(mf[0]) else building_lod)
+	if not _holo_outline_req.is_empty():
+		_rebuild_holo_outlines()  # RV5: the outline copies take the new level's meshes
 
 
 # --- Far LOD (M14 perf slice) ------------------------------------------------------------------
@@ -1782,6 +4279,22 @@ func set_ink_keep(px_rect: Rect2) -> void:
 		_post.set_shader_parameter(&"ink_keep_feather", cfg.far_ink_feather_share * float(size.y))
 
 
+## G1: true while the host runs the 2D finish (set_finish_2d).
+var finish_2d: bool = false
+
+
+## G1: the 2D finish material for this view's quality tier (null when the grade is off or lite).
+func finish_material() -> ShaderMaterial:
+	return CityGradeLook.finish_material(int(quality.get("tier", 0)))
+
+
+## G1: tells the post whether the host runs the 2D finish (vignette, scanlines and grain then leave the 3D post).
+func set_finish_2d(on: bool) -> void:
+	finish_2d = on
+	if _post != null:
+		_post.set_shader_parameter(&"g1_finish_2d", on)
+
+
 ## LOOK-TOOLBOX: this view's post material (city_post), for a caller that owns a preset of its own (the combat
 ## backdrop's ink and grime: CityConfig.backdrop_post); null before the scene is built.
 ## LOOK-TOOLBOX: the whole-city dressing's node (CityA2Dress: port, cranes, ships, helicopters), or null.
@@ -1789,8 +4302,59 @@ func dress_node() -> Node3D:
 	return (_a2_hqs["~dress"] as Dictionary).get("node") as Node3D if _a2_hqs.has("~dress") else null
 
 
+## The ground material (the zoom rules clear the street camera forecourt of trees through it).
+func ground_material() -> ShaderMaterial:
+	return _ground_mat
+
+
 func post_material() -> ShaderMaterial:
 	return _post
+
+
+## Round 43: the raid-mode grade. While a raid is forecast, revealed and played the city steps back so the raid marks lead (a view-only dim: it changes no game state). `on` blends the grade in (or out)
+## over `look.raid_grade_secs`; `immediate` jumps (tests, captures). The numbers are TideLookData `raid_grade_*`. What draws after the post pass (the tide ribbon, the raid FX, the UI) stays ungraded.
+func set_raid_grade(on: bool, look: TideLookData, immediate: bool = false) -> void:
+	_raid_look = look
+	_raid_target = 1.0 if on else 0.0
+	if _raid_tween != null and _raid_tween.is_valid():
+		_raid_tween.kill()
+	_raid_tween = null
+	if look == null or immediate or look.raid_grade_secs <= 0.0 or not is_inside_tree() or not can_render():
+		_apply_raid_k(_raid_target)
+		return
+	_raid_tween = create_tween()
+	_raid_tween.tween_method(_apply_raid_k, _raid_k, _raid_target, look.raid_grade_secs * absf(_raid_target - _raid_k))
+
+
+## The raid grade's blend now (0 = off, 1 = full) and where it is heading.
+func raid_grade_k() -> float:
+	return _raid_k
+
+
+func raid_grade_target() -> float:
+	return _raid_target
+
+
+var _raid_k: float = 0.0
+var _raid_target: float = 0.0
+var _raid_haze: float = 1.0
+var _raid_look: TideLookData = null
+var _raid_tween: Tween = null
+var _neon_haze_mat: ShaderMaterial = null
+
+
+func _apply_raid_k(k: float) -> void:
+	_raid_k = clampf(k, 0.0, 1.0)
+	if _raid_look != null:
+		_raid_haze = _raid_look.raid_grade_haze
+	if _post != null and _raid_look != null:
+		_post.set_shader_parameter(&"raid_mix", _raid_k)
+		_post.set_shader_parameter(&"raid_building", _raid_look.raid_grade_building)
+		_post.set_shader_parameter(&"raid_neon", _raid_look.raid_grade_neon)
+		_post.set_shader_parameter(&"raid_ground", _raid_look.raid_grade_ground)
+		_post.set_shader_parameter(&"raid_water", _raid_look.raid_grade_water)
+	if _neon_haze_mat != null:
+		_neon_haze_mat.set_shader_parameter(&"raid_k", lerpf(1.0, _raid_haze, _raid_k))
 
 
 ## The ink weight (0..1) the post pass gives view pixel `p` (CPU mirror of city_post's ink box).
@@ -1813,7 +4377,7 @@ func _chunk_prisms(key: Vector2i) -> PackedInt32Array:
 		var pr := model.prisms[n]
 		if pr.get("hq", false) and _hidden_hq.has(pr["terr"]):
 			continue
-		if _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
+		if zr_hidden.has(n) or wall_skip.has(n) or (not pocket_lots.is_empty() and pocket_lots.has((pr["cell"] as Rect2i).position) and (pr["cell"] as Rect2i).size == Vector2i.ONE) or _in_cleared(pr["centre"]) or in_view_cut(pr["centre"], float(pr["y0"]) + float(pr["h"])):
 			continue
 		idx.append(n)
 	return idx
@@ -1851,7 +4415,7 @@ func chunks_built() -> int:
 ## M14 12Q-RAID: the model is built and every chunk is placed (the view draws the whole city;
 ## `model_ready` has fired).
 func built() -> bool:
-	return model != null and _pending.is_empty()
+	return model != null and _pending.is_empty() and _stage_steps.is_empty()
 
 
 # --- Landmarks: the art pass's own models (5b), never re-modelled -----------------------------
@@ -1878,7 +4442,7 @@ func place_landmarks() -> void:
 		if _place_landmark(corp, path, landmark_slot(corp), look):
 			hide_stand_in(corp)
 	var centre := CityPlan.for_seed(city_seed).hq_of(CELL) + Vector2(NeonCity.HQ_LOTS, NeonCity.HQ_LOTS) * 0.5
-	_place_landmark(CELL, "%s/%s/%s" % [LANDMARKS_DIR, CELL, CELL_DISTRICT_FILE], Transform3D(Basis(), ground_world(centre)), look)
+	_place_landmark(CELL, "%s/%s/%s" % [LANDMARKS_DIR, CELL, CELL_DISTRICT_FILE], cell_district_slot(centre), look)
 	_place_site_landmark()
 	_whole_cell_district()
 	_place_solace_park()
@@ -1893,8 +4457,7 @@ var _solace_park_mat: ShaderMaterial = null
 func _place_solace_park() -> void:
 	if solace_park_node != null or not cfg.solace_park_draw or model == null or not can_render():
 		return
-	var park := CitySolaceParkKit.data(city_seed)
-	var m := CitySolaceParkKit.mesh(cfg, park, model.terrain)
+	var m := CityMeshKit.mesh_of_arrays(product(cfg, model, &"solace_park"))  # PERF3: once per city, shared by the map and street
 	if m == null:
 		return
 	_solace_park_mat = ShaderMaterial.new()
@@ -1929,6 +4492,19 @@ func _solace_park_look() -> void:
 	_solace_park_mat.set_shader_parameter(&"pool", Vector4(_hq_pool_at.x, _hq_pool_at.y + cfg.solace_plinth_top, _hq_pool_at.z, pr * cfg.hq_page_pool_plinth.y) if on else Vector4())
 	var pc := cfg.hq_page_pool_color
 	_solace_park_mat.set_shader_parameter(&"pool_col", Vector3(pc.r, pc.g, pc.b) * cfg.hq_page_pool_plinth.x if on else Vector3.ZERO)
+
+
+## PG5 (designer ruling 2026-11-19, 2: "Rescale [the Rebel Cell district] to match the city scale. It shouldn't be treated special"):
+## the Cell's district glTF was built at the legacy lot (manifest: 1 lot = 6 BU), so it stands scaled by the lot ratio
+## (`CityScaleConfigData.retune_k`, 36.36 / 6) and covers the same lots as every other district; centred on the district's lots.
+func cell_district_slot(centre: Vector2) -> Transform3D:
+	return Transform3D(cell_district_basis(cfg), ground_world(centre))
+
+
+## PG5: the Cell's district glTF basis under config `c`: uniform scale by the lot ratio (1 without a scale).
+static func cell_district_basis(c: CityConfig) -> Basis:
+	var k := c.scale.retune_k() if c.scale != null else 1.0
+	return Basis().scaled(Vector3.ONE * k)
 
 
 ## LOOK L5 (the designer): under the whole-city pose the Cell's blocks are the city's ordinary mix: the Cell's district
@@ -1970,6 +4546,24 @@ func _place_landmark(corp: StringName, path: String, at: Transform3D, look: Land
 	node.transform = at
 	add_to_layer(&"landmarks", node)
 	landmarks[corp] = node
+	var holo_spec: Dictionary = (look.crown_holo_by_corp.get(corp, {}) as Dictionary).duplicate()
+	var hs := HqCompoundStage.hq_scale(cfg, corp)
+	if hs != 1.0:  # S9c: the crown hologram grows with its building
+		for k in ["r", "h", "lift"]:
+			if holo_spec.has(k):
+				holo_spec[k] = float(holo_spec[k]) * hs
+	# PERF4: the landmark's roof height and footprint (every triangle read back from its meshes, ~0.1 s each) once per scene,
+	# placement and plinth: the map's and the street's views of one city place the same landmarks
+	var lm_key := "%s|%s|%s|%s|%s" % [path, str(at), str(plinth.scale if plinth != null else Vector3.ZERO), str(_landmarks_night), cfg.resource_path]
+	if not _landmark_geo.has(lm_key):
+		_landmark_geo[lm_key] = {"top": _landmark_top(corp, at.origin.y)}
+		while _landmark_geo.size() > LANDMARK_GEO_KEEP:
+			_landmark_geo.erase(_landmark_geo.keys()[0])
+	var geo: Dictionary = _landmark_geo[lm_key]
+	var holo := CityCrownHolo.build(holo_spec, Vector3(at.origin.x, float(geo["top"]), at.origin.z))  # S9.2: crown hologram at the slot
+	if holo != null:
+		node.get_parent().add_child(holo)
+		holo.name = "CrownHolo_%s" % corp
 	var box := _ground_box(node)
 	if box.has_area():
 		var r := Rect2(box.get_center() - box.size * CLEAR_SHARE * 0.5, box.size * CLEAR_SHARE)
@@ -1978,11 +4572,19 @@ func _place_landmark(corp: StringName, path: String, at: Transform3D, look: Land
 		# Parity S-ARENA round 2: inside its box only the lots the landmark stands on give way
 		# (not the ground under its light beams, nor its yard's open corners: blank lots).
 		if corp != CELL:  # the Cell's district brings its own street grid: its whole box gives way
-			_clear_masks[r] = footprint_lots(node, cfg)
+			if not geo.has("foot"):
+				geo["foot"] = footprint_lots(node, cfg)
+			_clear_masks[r] = geo["foot"]
 	if corp == CELL:
 		LandmarkMaterials.set_reveal(landmark_mats[corp], cell_reveal)
 		LandmarkMaterials.show_dispatch(node, cell_dispatch)
 	return true
+
+
+## PERF4: each placed landmark's roof height and footprint lots (scene, placement, plinth, night, config -> {top, foot}), the
+## newest LANDMARK_GEO_KEEP.
+static var _landmark_geo: Dictionary = {}
+const LANDMARK_GEO_KEEP := 32
 
 
 ## ART-5 5e: the materials of each placed landmark (key -> LandmarkMaterials.apply's
@@ -2168,6 +4770,22 @@ static func _lot_of(c: CityConfig, w: Vector2) -> Vector2i:
 	return Vector2i(floori(l.x), floori(l.y))
 
 
+## B-103 (view only): the lots a landmark or staged compound took from the procedural city (lot -> true): the solid lots the zoom staging never melts (CityZoomRun).
+func cleared_lots() -> Dictionary:
+	var out := {}
+	for r in _cleared:
+		var a := CityIsoCamera.world_to_lot(cfg, Vector3(r.position.x, 0.0, r.position.y))
+		var b := CityIsoCamera.world_to_lot(cfg, Vector3(r.end.x, 0.0, r.end.y))
+		for y in range(floori(minf(a.y, b.y)), ceili(maxf(a.y, b.y))):
+			for x in range(floori(minf(a.x, b.x)), ceili(maxf(a.x, b.x))):
+				var l := Vector2i(x, y)
+				var w := CityIsoCamera.lot_to_world(cfg, Vector2(l) + Vector2(0.5, 0.5))
+				var c := Vector2(w.x, w.z)
+				if r.has_point(c) and _in_cleared(c):
+					out[l] = true
+	return out
+
+
 ## The lots (world lot grid, Vector2i -> true) a landmark `node` stands on: under every
 ## triangle of its meshes (beams left out: CityConfig.landmark_footprint_skip) that reaches
 ## the ground (below landmark_footprint_ground BU) and rises (above landmark_footprint_rise
@@ -2251,7 +4869,7 @@ func stage_compound(corp: StringName) -> Node3D:
 	dirty.append(fp)
 	var fr := float((m.get("footprint", {}) as Dictionary).get("radius", 0.0))
 	if fr > 0.0:  # LOOK Solace HQ: a round footprint (plinth + park ring): only the lots under the circle give way
-		_clear_masks[fp] = _circle_lots(at, fr)
+		_clear_masks[fp] = _circle_lots(at, fr * HqCompoundStage.hq_scale(cfg, corp))
 	# ART-5 5e's Site landmark (and its cleared block) gives way inside the compound too; the
 	# roof props follow the cleared prisms (they ride the rebuilt chunks).
 	if landmarks.has(SITE_KEY) and fp.intersects(_ground_box(landmarks[SITE_KEY])):
@@ -2495,6 +5113,12 @@ var _prop_mats: Dictionary = {}
 ## One MultiMesh per prop on the chunk's prisms `idx` under `node` (shadows off); returns them.
 func _add_roof_props(node: Node3D, idx: PackedInt32Array) -> Array:
 	var out: Array = []
+	if not zr_flat.is_empty():
+		var keep := PackedInt32Array()
+		for n: int in idx:
+			if not zr_flat.has(n):
+				keep.append(n)
+		idx = keep
 	var placed := CityRoofProps.place(cfg, model.prisms, idx)
 	for nm in CityRoofProps.names():
 		var xfs: Array = placed[nm]

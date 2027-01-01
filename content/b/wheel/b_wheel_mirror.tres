@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "MIRROR [counters: SPLASH]"
+layout = "ICE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 1,
+"ICE": 3,
+"NODE": 3,
+"RELAY": 1,
+"TURRET": 2
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("SPLASH")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "SPLASH"
+how = ""
+how_to_beat = [{
+"answers": ["VIRUS", "WORM", "SPLICE"],
+"build": "SPLASH",
+"weak": "A MIRROR reflects area damage."
+}]
+wst = PackedStringArray()
+rule = "MIRROR: area damage (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) that hits a corp ICE reflects 2 damage to each of your segments next to it. Take the ICE with single hits first, or use virus."
+cnt = {
+"k": "mirror"
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_mirror"
+proto_id = "mirror"

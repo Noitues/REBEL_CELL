@@ -62,7 +62,7 @@ static func show_on(host: Control, text: String, warn: bool = false, icon_kind: 
 	t._place.call_deferred()
 	if host.is_inside_tree():
 		# Bound to the note itself: a note already replaced or freed drops the call.
-		host.get_tree().create_timer(hold_seconds()).timeout.connect(t.queue_free)
+		host.get_tree().create_timer(hold_seconds(), false).timeout.connect(t.queue_free)
 	return t
 
 
@@ -94,6 +94,7 @@ func _place() -> void:
 		# its first line only, "...has no f"): take the size again then.
 		_resize.call_deferred()
 	_put(host)
+	FxESeams.drop(host, self, &"toast_note", &"paper", get_index())  # FX3-E seam: the slip drops on tape
 
 
 func _resize() -> void:

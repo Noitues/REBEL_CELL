@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Hot Load"
+cost = 3
+rar = 2
+text = "+1 damage a hit: twice an SMG or Drone shot, so armor 1 stops nothing. Partners: WIDE (many weapons, one mod each), BULLET HOSE, SCRAPPER."
+ops = {
+"base": [{
+"field": "dmg",
+"mode": "add",
+"n": {
+"lv": "mdHot"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_hot"
+proto_id = "HOT"

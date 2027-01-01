@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "W_TRACER"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "TRACER"
+family = ""
+hook_filters = PackedStringArray("IF_FAMILY")
+hook_scaler = ""
+hook_trigger = "ON_HIT"
+hook_verb = "APPLY"
+id = &"fw_perk_w_tracer"
+kind = "MINOR"
+line = "A corp wedge the signature's wedge lands on gets 1 MARK."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "W_TRACER"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

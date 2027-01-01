@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="RaidShotsData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
+
+; JAM from close. PINCH_FACED: metres a trooper may stand further off than the nearest and still be the one; PINCH_FACES: degrees the camera looks into its face; PINCH_HIGH, PINCH_ROOM: what is in the picture round it.
+; PINCH_BEHIND, PINCH_BEFORE: metres from it to each bumper; PINCH_SECOND: the car before it touches so much later; they come from PINCH_FROM metres in PINCH_COMES seconds, turned by PINCH_SKEW, and jerk PINCH_JERK metres; no other car within PINCH_CLEAR of their lengths; PINCH_PAINT which paint, PINCH_PALE that of the car before it (the seed of raid_car.gdshader; pale under 0.35).
+; PINCH_LAMP, PINCH_LIGHT, PINCH_REACH, PINCH_LIT_HIGH: their headlights and that light on it; PINCH_SEES: it sees them so long before; PINCH_SHOVES: metres it is pushed; PINCH_FALLS: seconds until it is up and beats; PINCH_HEEDS: so much of the light of the hit is on it. PINCH_QUEUE: so many more behind each, PINCH_CLOSES seconds later, PINCH_APART of their length on.
+; CLINGS and CLINGS_SCOUT, _TRUCK, _BIKE: so high (shares of its height) the foam hangs on a machine that stands in it, there CLINGS_AFTER seconds after it came, gone CLINGS_BURNS after fire took it, and only CLINGS_BARE of it where a way was cleared
+; SEAT: who stands in foam while a blow is on its way is drawn so much nearer (world units), and left out below SEAT_SUNK (shares of its height), with foam dragged up to about SEAT_DRAGS of that; who turned round in foam: SEAT_TURNED nearer, and nothing left out, foam up to CLINGS_TURNED and ink down to INKED_TURNED
+; SOOT_HIGH: so high fire blackens who stands in it, within SOOT_AFTER seconds
+; FIRE_SHADE_LONG, _WIDE: the shadow of who stands by a fire, in shares of the room it takes and of its height; FIRE_SHADE_LEAST: none where less of its light comes
+; RIM_WIDE, RIM_BIG: how far the dust round something heavy that came down rolls and how big its clouds are (shares of other dust)
+; SPLASH_*: foam thrown up by what runs into it: how high at most towards the camera (share), drops, seconds it leaps, stands and sinks
+; BURN_WIDE: soot round a hole that a shot burned (shares of the dent)
+[resource]
+script = ExtResource("1")
+lists = Dictionary[StringName, Array]({
+&"FOAM": [
+{"on": "called", "do": "look", "look": "held", "wide": 165.0, "at": Vector2(0.48, 0.62), "to": 0.6},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
+{"on": "sprung", "after": 0.7, "do": "look", "look": "same", "share": 0.96, "to": 0.8, "ease": "out"},
+{"on": "sprung", "after": 1.8, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.8, "do": "out"}
+],
+&"FOAM_LATER": [
+{"on": "called", "do": "look", "look": "held", "wide": 165.0, "at": Vector2(0.48, 0.62), "to": 0.5},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "held", "by": 0.45, "round": 62.0},
+{"on": "sprung", "after": 1.1, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.1, "do": "out"}
+],
+&"FIRE_ALONE": [
+{"on": "called", "do": "look", "look": "trap+victim", "wide": 205.0, "at": Vector2(0.48, 0.67), "to": 0.6},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.0, "do": "hush", "look": "trap", "by": 0.5, "round": 70.0},
+{"on": "sprung", "after": 1.9, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.9, "do": "out"}
+],
+&"FIRE_ALONE_LATER": [
+{"on": "called", "do": "look", "look": "trap+victim", "wide": 205.0, "at": Vector2(0.48, 0.67), "to": 0.5},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "sprung", "after": 0.0, "do": "hush", "look": "trap", "by": 0.5, "round": 70.0},
+{"on": "sprung", "after": 1.3, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.3, "do": "out"}
+],
+&"JAM": [
+{"on": "called", "do": "look", "behind": true, "look": "pinch", "wide": 84.0, "at": Vector2(0.5, 0.56), "to": 0.6},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
+{"on": "sprung", "after": 1.35, "do": "look", "behind": true, "look": "pinch", "wide": 200.0, "at": Vector2(0.5, 0.56), "to": 0.7},
+{"on": "sprung", "after": 2.9, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 2.9, "do": "out"}
+],
+&"JAM_LATER": [
+{"on": "called", "do": "look", "behind": true, "look": "pinch", "wide": 84.0, "at": Vector2(0.5, 0.56), "to": 0.5},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
+{"on": "sprung", "after": 1.1, "do": "look", "behind": true, "look": "pinch", "wide": 200.0, "at": Vector2(0.5, 0.56), "to": 0.6},
+{"on": "sprung", "after": 2.2, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 2.2, "do": "out"}
+],
+&"JAM_ALONE": [
+{"on": "called", "do": "look", "look": "trap+near", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "there", "do": "spring"},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
+{"on": "sprung", "after": 1.2, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.2, "do": "out"}
+]
+})
+numbers = Dictionary[StringName, float]({
+&"CLINGS": 0.38,
+&"SEAT": 2.0,
+&"SEAT_SUNK": 0.27,
+&"SEAT_TURNED": 1.3,
+&"CLINGS_TURNED": 0.26,
+&"INKED_TURNED": 0.14,
+&"SEAT_DRAGS": 0.95,
+&"CLINGS_SCOUT": 0.3,
+&"CLINGS_TRUCK": 0.24,
+&"CLINGS_BIKE": 0.3,
+&"CLINGS_AFTER": 0.45,
+&"CLINGS_BURNS": 0.5,
+&"CLINGS_BARE": 0.1,
+&"SOOT_HIGH": 0.4,
+&"SOOT_AFTER": 0.7,
+&"FIRE_SHADE_LEAST": 0.16,
+&"FIRE_SHADE_LONG": 2.1,
+&"FIRE_SHADE_WIDE": 0.2,
+&"RIM_WIDE": 0.3,
+&"RIM_BIG": 0.5,
+&"SPLASH_OPEN": 0.3,
+&"SPLASH_DROPS": 10.0,
+&"SPLASH_LEAPS": 0.16,
+&"SPLASH_STAYS": 2.2,
+&"SPLASH_SINKS": 0.9,
+&"BURN_WIDE": 1.6,
+&"SHY_MOST": 3.0,
+&"SHY_FROM": 64.0,
+&"SHY_DEEP": 32.0,
+&"SHY_WALKS": 20.0,
+&"SHY_FAST": 34.0,
+&"SHY_APART": 0.08,
+&"SHY_STARTS": 0.16,
+&"SHY_STANDS": 0.45,
+&"SHY_TAKES": 1.0,
+&"SHY_BACK": 9.0,
+&"SHY_GAP": 19.0,
+&"SHY_ASIDE": 8.5,
+&"SHY_LIT": 1.6,
+&"SHY_LIT_FAR": 120.0,
+&"SHY_LIT_HIGH": 8.0,
+&"SHY_SWAYS": 0.9,
+&"NEAR": 200.0,
+&"JAM_CONTACT": 0.65,
+&"PINCH_FACED": 60.0,
+&"PINCH_FACES": 24.0,
+&"PINCH_HIGH": 1.35,
+&"PINCH_ROOM": 3.0,
+&"PINCH_BEHIND": -1.0,
+&"PINCH_BEFORE": 11.0,
+&"PINCH_SECOND": 0.16,
+&"PINCH_SKEW": 0.16,
+&"PINCH_CLEAR": 1.15,
+&"PINCH_COMES": 0.42,
+&"PINCH_FROM": 110.0,
+&"PINCH_JERK": 2.0,
+&"PINCH_PAINT": 3.0,
+&"PINCH_PALE": 0.045,
+&"PINCH_HEEDS": 0.4,
+&"PINCH_QUEUE": 2.0,
+&"PINCH_CLOSES": 0.14,
+&"PINCH_APART": 1.06,
+&"PINCH_LAMP": 0.55,
+&"PINCH_LIT_HIGH": 8.0,
+&"PINCH_REACH": 60.0,
+&"PINCH_LIGHT": 1.0,
+&"PINCH_SHOVES": 2.0,
+&"PINCH_SEES": 0.4,
+&"PINCH_FALLS": 0.45,
+&"JAM_TOGETHER": 130.0,
+&"JAM_TAIL": 0.7,
+&"JAM_CONTACT_MAP": 0.45,
+&"JAM_WET": 30.0,
+&"SET_UP_WIDE": 330.0,
+&"SET_UP_TAKES": 0.7,
+&"JAM_MIRROR_RIGHT": -11.0,
+&"JAM_MIRROR_NEAR": -6.0,
+&"HOLD_BEADS": 3.0,
+&"HOLD_BEADS_CROWD": 2.0,
+&"HOLD_BEAD_COMES": 0.12,
+&"HOLD_POP": 0.2,
+&"HOLD_CUT_STEPS": 3.0,
+&"HOLD_HALVES": 0.3,
+&"HOLD_RING": 0.25,
+&"HOLD_FREE_WAITS": 0.15,
+&"HOLD_HOP": 3.0,
+&"HOLD_HOP_SECONDS": 0.15,
+&"HOLD_TICK_TURNS": 0.15,
+&"HOLD_STREAK": 0.15,
+&"HOLD_POWER_AFTER": 0.2,
+&"HOLD_POWER_LIGHT": 0.2,
+&"FLAME_SMALL": 12.0,
+&"FLAME_MIDDLE": 32.0,
+&"FLAME_GREAT": 60.0,
+&"PAST_CORNER": 56.0,
+&"PEAK_STANDS": 0.3,
+&"PEAK_GONE": 0.55,
+&"LAST_WIDE": 195.0,
+&"LAST_HIGH": 1.5,
+&"LAST_HOLDS": 1.5,
+&"SOOT_DARK": 0.3
+})

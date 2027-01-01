@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "HIJACK"
+title = "HIJACK"
+needs = "FALSE ORDERS + truck stuck in FOAM"
+text = "The truck drives back, whoever it rams is stuck {n}, and it parks as a roadblock."
+by = Array[String](["ORDERS"])
+with = Array[String](["FOAM"])
+family = "TALK"
+state = "FOAMTRUCK"
+effect = "DRIVE"
+n = PackedInt32Array(2, 5, 7, 7)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

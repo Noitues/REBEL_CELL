@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PILEDRIVER [counters: BLOCK]"
+layout = "TURRET:4,NODE:3,FIREWALL:2,RELAY:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 2,
+"NODE": 3,
+"RELAY": 1,
+"TURRET": 4
+}
+plan_id = "piledriver"
+plan_steps = PackedStringArray("ca", "cr")
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = ""
+hp = -1
+counters = "BLOCK"
+how = "Read the plan: it names your toughest breakable segment a full turn ahead, then CRUSHES it (GUARD does not stop it). SEAL that segment (SANCTUARY, BREAKWATER), pile integrity on it beyond the hit, give it up on purpose first, or JAM / STUN the plan."
+how_to_beat = []
+wst = PackedStringArray()
+rule = "CRUSH: every other END TURN it LOCKS ON your toughest segment that a CRUSH can break (else your toughest), and the END TURN after that one huge hit lands on it (8 on the weakest strength rows, more on higher rows). GUARD and BULWARK do not stop it; a SEAL absorbs it; losing the segment costs 5 extra health. Plan: lock on, crush."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = true
+spins_back = false
+brood = false
+id = &"b_wheel_piledriver"
+proto_id = "piledriver"

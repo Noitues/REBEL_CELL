@@ -13,7 +13,10 @@ config_version=5
 config/name="REBEL_CELL"
 config/version="0.9.0"
 config/features=PackedStringArray("4.7")
-run/main_scene="res://scenes/menu/title_scene.tscn"
+run/main_scene="res://scenes/b/start.tscn"
+boot_splash/bg_color=Color(0.0196, 0.051, 0.1098, 1)
+boot_splash/image="res://assets/title/boot_splash.png"
+boot_splash/stretch_mode=4
 
 [autoload]
 
@@ -33,10 +36,6 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
-
-[internationalization]
-
-locale/translations=PackedStringArray("res://assets/text/strings.en.translation")
 
 [editor_plugins]
 
@@ -156,8 +155,16 @@ open_settings={
 ]
 }
 
+[rendering]
+
+limits/global_shader_variables/buffer_size=131072
+
 [shader_globals]
 
+clock_stood={
+"type": "float",
+"value": 0.0
+}
 reduce_effects={
 "type": "float",
 "value": 0.0
@@ -454,3 +461,7 @@ rc_vinyl_ink={
 "type": "color",
 "value": Color(0.078431375, 0.06666667, 0.09411765, 1)
 }
+
+[rendering]
+
+environment/defaults/default_clear_color=Color(0.0313726, 0.0509804, 0.101961, 1)

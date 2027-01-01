@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "SPLASH"
+band = "STRONG"
+cell = "t2"
+class_id = "SAPPER"
+strength_row = 4
+boss = false
+deck = PackedStringArray("BARRAGE+", "BREACH+", "BREACH+", "DETONATE+", "FALLOUT+", "FIRESTORM++", "OVERLOAD+", "SCATTER+", "SHOCKWAVE++", "SHRAPNEL+", "TIME BOMB+")
+deck_size = 11
+implants = PackedStringArray("SHAPED", "CLUSTERPACK", "HOLLOWPOINT", "HEATSINK", "FAILSAFE", "LENS")
+id = &"b_ref_deck_splash_strong_t2"
+proto_id = "SPLASH/STRONG/t2"

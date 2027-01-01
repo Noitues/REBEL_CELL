@@ -1,0 +1,29 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// A street in the city view: with power a vein of light with traffic on it, without a dark gap. UV = metres along, -1 to 1 across;
+// UV2.y = its kind: 0 street, 1 avenue, 2 alley, 3 bridge, 4 overpass, 9 the highway.
+#include "res://shaders/lib/rc_common.gdshaderinc"
+#include "city_view.gdshaderinc"
+uniform int look = 0;
+varying vec3 at;
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec4 state = cv_state(at.xz);
+	float kind = UV2.y, big = (kind > 0.5 && kind < 1.5) || kind > 2.5 ? 1.0 : 0.0, deck = step(8.5, kind);
+	float spot = cv_spot(at.xz), y = abs(UV.y), lively = cv_lively(at.xz), power = state.x;
+	vec3 sodium = vec3(0.95, 0.42, 0.1), hue = mix(sodium, cv_tube(at.xz, 0.5), look == 1 ? 0.75 : 0.35);
+	float strong = big > 0.5 ? (look == 1 ? 1.0 : 0.7) : (look == 1 ? 0.42 : 0.16) + 0.3 * lively;
+	vec3 col = mix(vec3(0.005, 0.006, 0.013), hue * strong * (y < 0.45 ? 1.0 : 0.42), power);
+	col = mix(col, vec3(0.03, 0.032, 0.05) + sodium * 0.22 * power * step(0.6, y), deck);
+	// traffic: tail lights one way, head lights the other
+	float side = sign(UV.y), run = UV.x * side - rc_time(TIME) * (deck > 0.5 ? 60.0 : 24.0) + UV2.x * 731.0, slot = floor(run / 62.0), f = run - slot * 62.0;
+	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(power, deck * 0.8)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);
+	col = mix(col, (side > 0.0 ? vec3(1.0, 0.9, 0.68) : vec3(1.0, 0.12, 0.06)) * mix(0.35, 1.1, max(power, deck * 0.7)), car);
+	col = mix(col, vec3(0.75, 0.55, 0.26), spot * 0.8);
+	col *= mix(1.0, 0.5, state.z);
+	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(at.xz, rc_time(TIME)) * 0.7;
+}

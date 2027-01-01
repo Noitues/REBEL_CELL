@@ -1,0 +1,32 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// The ground between the houses, and the river with the lights of the bank in it. UV2.x as RaidBoardMesher.ground writes it: 3 water, 4 quay.
+#include "res://shaders/lib/rc_common.gdshaderinc"
+#include "city_view.gdshaderinc"
+uniform int look = 0;
+varying vec3 at;
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec4 state = cv_state(at.xz);
+	if (at.y < -0.05) state = vec4(0.0, 0.0, 1.0, 0.0); // the bare ground round the city is nobody's
+	vec2 m = at.xz / metre;
+	float spot = cv_spot(at.xz), power = state.x, time = rc_time(TIME);
+	vec3 col = mix(vec3(0.004, 0.005, 0.011), vec3(0.02, 0.017, 0.028), power);
+	vec2 q = fract(m / vec2(31.0, 27.0)) - 0.5; // lamps in the yards
+	col += vec3(1.0, 0.55, 0.2) * step(length(q * vec2(31.0, 27.0)), 4.0) * step(0.7, rb_hash(floor(m / vec2(31.0, 27.0)))) * power * 0.7;
+	col = mix(col, vec3(0.5, 0.38, 0.19), spot * 0.85);
+	if (UV2.x > 3.5) col = mix(vec3(0.03, 0.04, 0.07), vec3(0.8, 0.42, 0.14), power * step(0.4, fract((m.x + m.y) / 34.0)));
+	else if (UV2.x > 2.5) { // what stands on the bank lies in the water, drawn long towards the eye
+		vec2 to_eye = normalize(vec2(-1.0, 1.0));
+		float along = dot(m, to_eye), across = dot(m, vec2(to_eye.y, -to_eye.x));
+		float slab = floor(across / 11.0), band = rb_noise(vec2(slab * 3.7, along * 0.012 + time * 0.03)), near = 0.0;
+		for (int i = 1; i < 5; i++) near = max(near, cv_state(at.xz - to_eye * float(i) * 9.0).x * (1.0 - float(i) * 0.17));
+		col = vec3(0.007, 0.016, 0.032) + vec3(0.012, 0.02, 0.034) * step(0.62, rb_noise(m * vec2(0.03, 0.11) + time * 0.06));
+		col += cv_tube(at.xz - to_eye * 20.0, rb_hash(vec2(slab, 5.0))) * step(0.6, band) * step(0.25, fract(along / 9.0 + band * 3.0)) * near * 0.6;
+	}
+	ALBEDO = col * (1.0 - all_dark * (1.0 - spot)) + rb_fire(at.xz, time) * 0.7;
+}

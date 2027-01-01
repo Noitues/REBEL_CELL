@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="WorldFxFamilyData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/world_fx_option_data.gd" id="1_opt"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/world_fx_family_data.gd" id="2_fam"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/world_fx_event_data.gd" id="3_ev"]
+
+[sub_resource type="Resource" id="o_A"]
+script = ExtResource("1_opt")
+variant = &"A"
+title = "drop-in + light sight"
+tier = &"fx_beat"
+length_ms = 300.0
+windup_ms = 180.0
+drop_height = 2.5
+drop_size = 0.44
+flash_energy = 28.0
+flash_range = 2.4
+flash_lift = 0.15
+flash_ms = 130.0
+glow_size = 1.0
+glow_ms = 130.0
+roof_energy = 9.0
+roof_range = 6.0
+roof_lift = 2.6
+roof_ms = 100.0
+roof_owner = 1.0
+ring_radius = 1.4
+ring_width = 0.12
+ring_ms = 120.0
+smoke_count = 6
+smoke_size = 0.4
+smoke_grow = 2.0
+smoke_rise = 0.1
+smoke_spread = 0.6
+smoke_life_ms = 120.0
+smoke_alpha = 0.6
+smoke_color = Color(0.42, 0.4, 0.37, 1.0)
+spark_count = 6
+spark_speed = 4.0
+spark_life_ms = 110.0
+spark_streak = 0.04
+spark_size = 0.03
+spark_fall = 5.0
+spark_cone_deg = 120.0
+tracer_width = 0.16
+tracer_ms = 120.0
+glint_size = 0.7
+sight_width = 0.16
+shake_px = 2.0
+shake_decay = 30.0
+hot_color = Color(1.0, 0.93, 0.8, 1.0)
+
+[sub_resource type="Resource" id="e_spawn"]
+script = ExtResource("3_ev")
+event = &"enemy_spawn"
+tier = &"fx_beat"
+owner = &"corp"
+pen = &"none"
+off = Array[StringName]([&"tracer"])
+note = "the pod drops in at the lane mouth, lit corp-colour flash and roof pulse, dust ring, within one tick"
+
+[sub_resource type="Resource" id="e_snipe"]
+script = ExtResource("3_ev")
+event = &"enemy_snipe"
+tier = &"fx_beat"
+owner = &"corp"
+pen = &"none"
+off = Array[StringName]([&"drop", &"roof", &"smoke", &"ring", &"glow"])
+note = "a corp-colour light sight draws on through the wind-up (reads before the hit), a wide tracer, the hit flash lights the target; no red pen (the pen is the player's own mark)"
+
+[sub_resource type="Resource" id="e_hit"]
+script = ExtResource("3_ev")
+event = &"raid_hit_ring"
+tier = &"fx_beat"
+scale = 0.9
+owner = &"corp"
+pen = &"none"
+off = Array[StringName]([&"drop", &"tracer", &"roof", &"smoke"])
+note = "ring and flash on the hit unit, 2 px shake, gone by tick 2 (the number pop is the board's)"
+
+[sub_resource type="Resource" id="e_status"]
+script = ExtResource("3_ev")
+event = &"unit_status"
+tier = &"fx_whisper"
+scale = 1.0
+owner = &"corp"
+pen = &"none"
+off = Array[StringName]([&"drop", &"tracer", &"roof", &"smoke", &"sparks", &"shake"])
+note = "FX4: bigger, with its ground ring (faint under the board chips); a small light pop on the token as its status changes (the icon is the board's)"
+
+[sub_resource type="Resource" id="e_wall"]
+script = ExtResource("3_ev")
+event = &"barricade_damage"
+tier = &"fx_beat"
+scale = 1.1
+owner = &"damage"
+pen = &"none"
+off = Array[StringName]([&"drop", &"tracer", &"roof", &"smoke"])
+shake_px = 2.0
+note = "FX4: bigger, with its ground ring (faint under the board chips); lit chips and a 2 px shake per hit (triage W; beat caps so the shake it asks for can play)"
+
+[resource]
+script = ExtResource("2_fam")
+id = &"world_spawn_tracer"
+option = &"A"
+budget_motion = &"raid_move"
+budget_share = 1.0
+max_per_tick = 4
+options = Array[ExtResource("1_opt")]([SubResource("o_A")])
+rows = Array[ExtResource("3_ev")]([SubResource("e_spawn"), SubResource("e_snipe"), SubResource("e_hit"), SubResource("e_status"), SubResource("e_wall")])

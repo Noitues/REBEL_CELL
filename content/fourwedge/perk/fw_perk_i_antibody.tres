@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "ANTIBODY"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "ANTIBODY"
+family = ""
+hook_filters = PackedStringArray("IF_COUNT")
+hook_scaler = ""
+hook_trigger = "ON_APPLY"
+hook_verb = "PREVENT"
+id = &"fw_perk_i_antibody"
+kind = "IMPLANT"
+line = "The first JAM the corp puts on your wedges each turn does not land."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "I_ANTIBODY"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

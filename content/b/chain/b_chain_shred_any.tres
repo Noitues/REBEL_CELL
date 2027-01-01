@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BChainData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_chain_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+need = [["SHRED"], ["SNIPE", "BOMBARD", "SLOW", "BLOCK", "DAMAGE", "TRAP", "RATE"]]
+text = "A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it."
+extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chExposePct"
+},
+"op": "rule_mod",
+"rule": "r_ch_shred_any"
+}]
+}
+object_type = "CHAIN_SEAM"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_chain_shred_any"
+proto_id = "SHRED + ANY"

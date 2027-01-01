@@ -1,0 +1,183 @@
+{
+ "id": "SPIKE",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "emblems",
+   "leaves": 7,
+   "file": "refs/vector/cards/SPIKE/emblems.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/SPIKE/title.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/SPIKE/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 28,
+   "file": "refs/vector/cards/SPIKE/icons.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/SPIKE/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "emblems",
+   "leaves": 7
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 28
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "title",
+   "args": {
+    "text": "SPIKE",
+    "fs": 46.875,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.7812,
+    0,
+    0,
+    0.7812,
+    144,
+    222.12
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "2",
+     "%ATTACK"
+    ],
+    "x": 0,
+    "y": -26,
+    "s": 70
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "2",
+    "x": -35.7,
+    "y": -26,
+    "w": 50.4,
+    "h": 72.8,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "leaf",
+   "args": {
+    "key": "ATTACK",
+    "x": 28.560000000000002,
+    "y": -26,
+    "s": 64.4
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [],
+ "decomposed": false,
+ "full_svg": "refs/vector/cards/SPIKE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

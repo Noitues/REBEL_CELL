@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SKIM"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "DRAW"
+exhaust = true
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DRAW")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "[DRAW|Draw] 2 payloads. [EXHAUST|Exhaust]."
+text_up1 = "[DRAW|Draw] 3 payloads. [EXHAUST|Exhaust]."
+text_up2 = "[DRAW|Draw] 3 payloads. [EXHAUST|Exhaust]. ++: +1 energy."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "drawSkim"
+},
+"op": "draw"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "drawSkim"
+},
+"op": "draw"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "drawSkim"
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DRAW"
+}
+id = &"b_card_skim"
+proto_id = "SKIM"

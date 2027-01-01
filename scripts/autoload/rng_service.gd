@@ -51,3 +51,36 @@ func to_dict() -> Dictionary:
 
 func from_dict(data: Dictionary) -> void:
 	_streams = RngStreams.from_dict(data)
+
+
+# --- Campaign B (ProtoRng, rng.json; the v2 streams above stay until S10) -----------------------
+
+var _proto: ProtoStreams = ProtoStreams.new()
+
+
+## (Re)creates the Campaign B persistent streams (campaign, operatives) from the campaign seed.
+func seed_proto(p_campaign_seed: int) -> void:
+	_proto.reseed(p_campaign_seed)
+
+
+## The live Campaign B stream `stream_name` (ProtoStreams.CAMPAIGN or OPERATIVES).
+func proto_stream(stream_name: StringName) -> ProtoRng:
+	return _proto.get_stream(stream_name)
+
+
+## A copy for a forecast; drawing on it never advances the real stream.
+func proto_forecast_copy(stream_name: StringName) -> ProtoRng:
+	return _proto.forecast_copy(stream_name)
+
+
+## A fresh on-demand stream (fight, raid, street ...); see ProtoStreams.make_stream for params.
+func make_proto_stream(stream_name: StringName, params: Array) -> ProtoRng:
+	return _proto.make_stream(stream_name, params)
+
+
+func proto_to_dict() -> Dictionary:
+	return _proto.to_dict()
+
+
+func proto_from_dict(data: Dictionary) -> void:
+	_proto = ProtoStreams.from_dict(data)

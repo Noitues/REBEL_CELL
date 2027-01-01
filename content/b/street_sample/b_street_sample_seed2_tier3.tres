@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="BStreetSampleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_street_sample_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+seed_value = 2
+site_tier = 3
+depth = 8
+places = PackedStringArray("street level", "security desk", "parking deck", "courier hall", "skybridge", "atrium", "server floor", "roof relay")
+layers = [[{
+"arch": "bunker",
+"id": 11,
+"layer": 1,
+"links": [21, 22],
+"row": 0,
+"tier": 5,
+"type": "fight"
+}, {
+"arch": "bunker",
+"id": 12,
+"layer": 1,
+"links": [22],
+"row": 1,
+"tier": 5,
+"type": "fight"
+}, {
+"arch": "immune",
+"id": 13,
+"layer": 1,
+"links": [23],
+"row": 3,
+"tier": 5,
+"type": "fight"
+}], [{
+"arch": "failover",
+"id": 21,
+"layer": 2,
+"links": [31],
+"row": 0,
+"tier": 5,
+"type": "fight"
+}, {
+"arch": "landfill",
+"id": 22,
+"layer": 2,
+"links": [32],
+"row": 1,
+"tier": 5,
+"type": "fight"
+}, {
+"arch": "gyro",
+"id": 23,
+"layer": 2,
+"links": [32, 33],
+"row": 2,
+"tier": 5,
+"type": "fight"
+}], [{
+"arch": "phoenix",
+"id": 31,
+"layer": 3,
+"links": [41, 42],
+"row": 1,
+"tier": 5,
+"type": "fight"
+}, {
+"arch": "piledriver",
+"id": 32,
+"layer": 3,
+"links": [42, 43],
+"row": 2,
+"tier": 5,
+"type": "fight"
+}, {
+"arch": "berserk",
+"id": 33,
+"layer": 3,
+"links": [43],
+"row": 3,
+"tier": 5,
+"type": "fight"
+}], [{
+"arch": "phoenix",
+"id": 41,
+"layer": 4,
+"links": [51, 52],
+"row": 0,
+"tier": 6,
+"type": "elite"
+}, {
+"arch": "berserk",
+"id": 42,
+"layer": 4,
+"links": [51, 52],
+"row": 1,
+"tier": 6,
+"type": "rack"
+}, {
+"arch": "shatter",
+"id": 43,
+"layer": 4,
+"links": [53],
+"row": 2,
+"tier": 6,
+"type": "fight"
+}], [{
+"arch": "mimic",
+"id": 51,
+"layer": 5,
+"links": [61],
+"row": 0,
+"tier": 6,
+"type": "elite"
+}, {
+"arch": null,
+"id": 52,
+"layer": 5,
+"links": [61, 62],
+"row": 1,
+"tier": 6,
+"type": "shop"
+}, {
+"arch": "piledriver",
+"id": 53,
+"layer": 5,
+"links": [63],
+"row": 2,
+"tier": 6,
+"type": "fight"
+}], [{
+"arch": "mimic",
+"id": 61,
+"layer": 6,
+"links": [71, 72],
+"row": 1,
+"tier": 6,
+"type": "fight"
+}, {
+"arch": "citadel",
+"id": 62,
+"layer": 6,
+"links": [71, 72],
+"row": 2,
+"tier": 6,
+"type": "elite"
+}, {
+"arch": "null",
+"id": 63,
+"layer": 6,
+"links": [72, 73],
+"row": 3,
+"tier": 6,
+"type": "fight"
+}], [{
+"arch": null,
+"id": 71,
+"layer": 7,
+"links": [81],
+"row": 0,
+"tier": 6,
+"type": "shop"
+}, {
+"arch": null,
+"id": 72,
+"layer": 7,
+"links": [81],
+"row": 1,
+"tier": 6,
+"type": "event"
+}, {
+"arch": "immune",
+"id": 73,
+"layer": 7,
+"links": [81],
+"row": 3,
+"tier": 6,
+"type": "fight"
+}], [{
+"arch": "landfill",
+"id": 81,
+"layer": 8,
+"links": [],
+"row": 2,
+"tier": 6,
+"type": "rack"
+}]]
+hq = false
+id = &"b_street_sample_seed2_tier3"
+proto_id = "seed2_tier3"

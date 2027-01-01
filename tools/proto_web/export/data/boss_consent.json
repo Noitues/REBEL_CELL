@@ -1,0 +1,234 @@
+{
+ "note": "v79 BOSS4 (page v79-1): INFORMED CONSENT, the fourth Solace HQ boss, a dev prototype and, with bossPick boss4, the campaign's HQ fight (docs/design/campaign_b/HQ_BOSSES.md section 4; ENGINE_ORDER.md section AQ). Everything here is read from the page; the numbers are the levers boss4* in levers.json (domain netrun) and boss4Proto / bossPick (campaign). Readings marked mine are the prototype's, not the designer's.",
+ "id": "INFORMED CONSENT",
+ "corp": "SOLACE",
+ "master_lever": "boss4Proto",
+ "pick_lever": "bossPick",
+ "wheel_base": "boss (the BLOCK SERVER's wheel, setup, spins and enrage; the corp plan steps and the stub's phase effects are OFF; every corp wedge acts under corpAllAct as in any fight)",
+ "model": {
+  "reading": "mine",
+  "text": "the fight opens with six conditions on you; each tier 3 site held removes one before the fight; the boss makes up to boss4Offers offers (a condition each, drawn at fight start from the live ones, shown only when offered); accept = the condition is lifted now, the bill gets one more segment, the enrage comes boss4Sooner turn(s) sooner; decline = nothing changes; win = own every segment; loss = run health 0 as in any fight; no condition costs health",
+  "state": "s.b4 = {held {site: 1}, live [condition ids, sorted], lift {id: 1}, off [the drawn offer ids, in offer order: hidden until offered], offN (offers opened), open (the offer open now or null), ans [{id, acc, t}], p2at, p3at, cur (sleep cursor), sleep (the sleeping wedge or -1), bill (accepted helps), billDone, billed [wedges], free [wedges billed at the last END TURN], formN}"
+ },
+ "conditions": [
+  {
+   "id": "CS_SHORTHAND",
+   "site": "A3",
+   "name": "SHORT HAND",
+   "text": "one payload fewer in your hand",
+   "levers": [
+    "boss4Short"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_COPAY",
+   "site": "B3",
+   "name": "COPAY",
+   "text": "the first payload you play each turn costs 1 more",
+   "levers": [
+    "boss4Copay"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_SEDATION",
+   "site": "C3",
+   "name": "SEDATION",
+   "text": "one segment of yours sleeps each turn, in a fixed order",
+   "levers": [
+    "boss4Step",
+    "boss4KeepLast"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_RINSE",
+   "site": "D3",
+   "name": "RINSE",
+   "text": "your statuses are wiped every rotation",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_RESTRAINT",
+   "site": "E3",
+   "name": "RESTRAINT",
+   "text": "spin and pointer payloads move one step less",
+   "levers": [
+    "boss4Rest"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_PAPERWORK",
+   "site": null,
+   "name": "PAPERWORK",
+   "text": "a FORM payload that does nothing joins your hand each turn",
+   "levers": [
+    "boss4Form"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  }
+ ],
+ "site_mapping": {
+  "rule": "tier 3 sites A3 B3 C3 D3 E3 take the first five conditions in list order; a HELD site removes its condition before the fight (it is not live, so it is never applied and never offered); the sixth, PAPERWORK, has no site, so at least one condition is always live",
+  "map": {
+   "A3": "CS_SHORTHAND",
+   "B3": "CS_COPAY",
+   "C3": "CS_SEDATION",
+   "D3": "CS_RINSE",
+   "E3": "CS_RESTRAINT"
+  },
+  "sites": {
+   "names": {
+    "A3": "Static Alley at Ward Gate",
+    "B3": "Ember Drive at Ward Gate",
+    "C3": "Copper Row at Ward Gate",
+    "D3": "Gantry Way at Ward Gate",
+    "E3": "Vector Road at Ward Gate"
+   },
+   "default_held": [
+    "A3",
+    "B3",
+    "C3"
+   ]
+  }
+ },
+ "applied_as": {
+  "CS_SHORTHAND": "draw target (the hand size after END TURN, and the opening hand) is boss4Short lower, never below 1 (the existing draw() rule)",
+  "CS_COPAY": "the first card played each turn (s.nPlayed 0, not junk, not an answer card, not an X cost) costs boss4Copay more energy (the existing cost0 chain; TEMPO and the free-card limit read it as any cost)",
+  "CS_SEDATION": "at each turn start (after the END TURN), ONE wedge of yours sleeps: the first wedge of yours with integrity from a cursor that starts at wedge 0 and steps boss4Step after each pick (never your last wedge, boss4KeepLast); a sleeping wedge does not fire at END TURN, no card or bench assist can target it, it is still hit by the corp; lifted = it wakes at once",
+  "CS_RINSE": "after the statuses tick at END TURN, every runner status (s.rs) and every status of your wedges (not SEALED) is wiped",
+  "CS_RESTRAINT": "a spin card (NUDGE, CALIBRATE, SHOVE, and the LONG / SNAP NUDGE implants, all through nudgeInfo / the SHOVE rule) moves the spin boss4Rest step less, never below 0; no card moves a pointer (the pointers are fixed on the wheel), so 'pointer cards' are the same cards",
+  "CS_PAPERWORK": "boss4Form FORM cards join the hand before every draw (the opening draw and every END TURN draw), so they take a slot: they are junk (cannot be played, exhausted at END TURN, SWEEP / DEFRAG / RECYCLE clear them); lifted = the FORM cards in hand are exhausted now"
+ },
+ "offers": {
+  "draw": {
+   "stream": "the fight stream (s.rng, rnd(s))",
+   "position": "in newFight, right after the deck shuffle and the sort, before the opening draw; nothing else draws from the stream at that point",
+   "rule": "live condition ids sorted by id; for k in 0..n-1 (n = min(boss4Offers, live count)): j = k + floor(rnd * (live count - k)); swap positions k and j; offer k = position k (a partial Fisher-Yates; ties by condition id)",
+   "reproduced_by": "the same seed and held sites; a forecast clone and a save / load carry s.b4.off, so nothing is redrawn"
+  },
+  "timing": {
+   "offer_1": "the first player turn of phase 2 (the turn after the one the phase began in)",
+   "offer_2": "the first player turn at least boss4Gap2 turns after phase 2 began, or when phase 3 has begun",
+   "offer_3": "the first player turn at least boss4Gap3 turns after phase 2 began, or when phase 3 has begun; one offer a turn, in order",
+   "reading": "mine"
+  },
+  "moves": {
+   "accept": "offer:accept (a free move: no energy, no health, no turn end; undone with the card moves)",
+   "decline": "offer:decline (the same)",
+   "end_turn": "END TURN with an offer open declines it (reading mine)"
+  },
+  "hidden": "a condition is revealed only when it is offered (the panel, the move list and the log never name an unoffered one); the digest of a golden carries offers_drawn for the port's check"
+ },
+ "bill": {
+  "when": "phase 3, at END TURN after bossCheck (and again every END TURN while an accepted help is not yet billed)",
+  "rule": "each accepted help takes one segment of yours: the one with the least integrity, ties the lowest segment id, never your last (boss4KeepLast); it becomes a corp segment keeping its type with boss4BillHp integrity, no status, mark, guard or charge",
+  "must_die_last": "reading mine: a billed wedge cannot be damaged and cannot be targeted while any OTHER corp wedge (with integrity, not billed) stands; once only billed wedges stand they can all be hit",
+  "enrage": "each accepted help lowers s.escDelay by boss4Sooner at once, so the escalation (enrage) starts that many turns sooner",
+  "no_health_loss": "a billed wedge is in s.b4.free and not counted by healthTick"
+ },
+ "form_card": {
+  "id": "FORM",
+  "new_1201": true,
+  "cost": 0,
+  "junk": true,
+  "text": "fight-only paperwork: cannot be played, exhausted at END TURN; ids 910001..",
+  "never_in_the_campaign_deck": "it joins the hand directly, never the deck; the campaign deck is untouched"
+ },
+ "phases": [
+  {
+   "phase": 1,
+   "name": "Diagnosis",
+   "starts_at_owned": 1,
+   "ends": "offer 1 opens when phase 2 begins"
+  },
+  {
+   "phase": 2,
+   "name": "Treatment",
+   "starts_at_owned": 4,
+   "offers": "offers 2 and 3 at fixed turns"
+  },
+  {
+   "phase": 3,
+   "name": "The bill",
+   "starts_at_owned": 8,
+   "bill": "one billed wedge per accepted help"
+  }
+ ],
+ "assists": {
+  "note": "G3 / G4 bench assists (once per class per fight, everyone but the runner; the engine's own effects)",
+  "GUNNER": "hits a corp wedge (a billed wedge is refused while another corp wedge stands); a sleeping wedge of yours is not a target of anything",
+  "SAPPER": "a delayed charge on a corp wedge (a protected billed wedge refused)",
+  "HACKER": "scramble: a corp wedge does not act this END TURN (a protected billed wedge refused)",
+  "FIXER": "guard on a wedge of yours (a sleeping wedge refused)",
+  "under_conditions": "COPAY, SHORT HAND, PAPERWORK and RESTRAINT do not touch an assist (it is not a card); RINSE wipes a guard or charge status only if it is a status (the assist's effects are counters, not statuses)"
+ },
+ "campaign": {
+  "lever": "bossPick",
+  "default": "boss1",
+  "values": [
+   "boss1",
+   "boss2",
+   "boss3",
+   "boss4"
+  ],
+  "needs": [
+   "boss1Camp 1",
+   "boss4Proto 1"
+  ],
+  "pool": "boss_pool.json stays [boss1]: no draw, the pick is the designer's switch later",
+  "loss_line": "CONSENT WITHDRAWN. SOLACE STRIKES BACK: defend the HQ."
+ },
+ "levers": {
+  "boss4P2": 4,
+  "boss4P3": 8,
+  "boss4Offers": 3,
+  "boss4Gap2": 3,
+  "boss4Gap3": 6,
+  "boss4Short": 1,
+  "boss4Copay": 1,
+  "boss4Step": 5,
+  "boss4Rest": 1,
+  "boss4Form": 1,
+  "boss4BillHp": 8,
+  "boss4Sooner": 1,
+  "boss4KeepLast": 1
+ },
+ "levers_campaign": {
+  "boss4Proto": 1,
+  "bossPick": "boss1"
+ }
+}

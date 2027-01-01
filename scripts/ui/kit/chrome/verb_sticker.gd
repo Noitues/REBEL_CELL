@@ -5,14 +5,14 @@ extends Button
 ## Anton lettering with an ink keyline and extrude, a white die-cut border, a vertical fill
 ## gradient with the rest gloss (0.22), one gloss sweep on hover. States: hover grows it
 ## (`sticker_hover`, 1.05) and sweeps the gloss, a press squashes it (`sticker_press`), focus
-## is a lime die-cut halo (never brackets, §2.10), disabled is 80 % grey. Fills: PINK (the
+## is the peel-back curl (A-217: no halo, never brackets), disabled is 80 % grey. Fills: PINK (the
 ## committing verb), YELLOW (the safe choice, screen titles), BLUE (OVERTHROW, with a red
 ## rebel fist for one letter), GLITCH (SIMULATE: the CORRUPTED glitch inside the letters,
 ## bursting twice a loop, `title_glitch_burst`). A sticker is a word that never changes; the
 ## scene decides what a press means. View only.
 ## PINK and YELLOW are drawn by Group 1B's VinylSticker (`vinyl`, the kit material: die-cut,
 ## keyline, extrude, rim, gloss, its own hover / press / disabled states and motions); this
-## Button gives it focus, presses and the lime focus halo. BLUE (the pictogram letter) and
+## Button gives it focus (the curl) and presses. BLUE (the pictogram letter) and
 ## GLITCH have no kit fill yet, so they are drawn here with the kit's raster Anton.
 
 ## WHITE (B5, round 44 `b44.FILL_WHITE`): white vinyl lettering with the ink keyline, for a sticker that is not
@@ -36,12 +36,14 @@ const CAP_SHARE := 0.74
 ## The shadow under the die-cut (offset as a share of the size) and its alpha.
 const SHADOW_SHARE := 0.07
 const SHADOW_ALPHA := 0.55
-## The die-cut's ink rim (px beyond the white) and the focus halo's ink rim.
+## The die-cut's ink rim (px beyond the white).
 const RIM_PX := 2.0
 ## Stickers scale as whole objects with the text (§5.6), up to this share.
 const SCALE_MAX := 1.5
 ## Disabled: greyscale share (§4.13: disabled greyscale 80 %).
 const DISABLED_GREY := 0.8
+## Locked, the pale fills are so much darker, too: grey alone leaves white as it was.
+const LOCKED_DARK := 0.4
 ## The glitch: the light split at rest (px at size 44) and the burst's band offsets (shares
 ## of the size), and the frames of the 48-frame loop the bursts cover (round 33: 9-10, 27-28).
 const SPLIT_SHARE := 0.045
@@ -62,6 +64,11 @@ var base_size: float = 40.0
 var tilt: float = 0.0
 ## The letter index drawn as the red rebel fist (-1: none).
 var fist_at: int = -1
+## Why it cannot be pressed, in a word or three ("$6 SHORT"): on a paper strip under it while it is disabled.
+var why := "":
+	set(v):
+		why = v
+		queue_redraw()
 ## The label is already translated.
 var pre_translated := false
 
@@ -76,12 +83,10 @@ var _scale_to: Vector2 = Vector2.ONE
 const SWEEP_OFF := -10000.0
 ## Group 1B's sticker drawing a PINK / YELLOW word (null for BLUE / GLITCH).
 var vinyl: VinylSticker = null
-## Room round the kit sticker's body for the focus halo (px), the halo's stroke and corner.
+## Room round the kit sticker's body (px) for its focus grow and peel (laid out for the old halo; A-217 kept it).
 const HALO_ROOM := 9.0
 ## The kit sticker's die-cut border as a share of the lettering size.
 const KIT_DIE_CUT := 0.2
-const HALO_STROKE := 4.0
-const HALO_RADIUS := 16
 
 
 ## The concept art baked by tools/art/bake_menus_r33.py (round 33 title.py / menu33.py /
@@ -111,8 +116,8 @@ var _art_body: Rect2 = Rect2()
 ## The baked art's image (its die-cut silhouette and edge colour for the curl's corner cover).
 var _art_img: Image = null
 var _art_bursts: Array[Texture2D] = []
-## Hovered or focused (the rainbow sheen and the curl show).
-var _focused: bool = false
+## Hovered (the curl shows; A-219: no UI focus).
+var _hovered: bool = false
 ## The corner curl's size as a share of the sticker's shorter side, the sheen's band width as a share of its
 ## height, and where the static sheen (no motion) stands across its width.
 const CURL_BACK_LIGHTEN := 0.35
@@ -136,6 +141,17 @@ func uses_kit() -> bool:
 ## fold cuts its corner away and the adhesive back lies over the face, as on the kit stickers).
 func uses_art() -> bool:
 	return _art_rest != null
+
+
+## The sticker as a picture, {texture, rect in its own px}; empty where nothing is drawn (headless).
+func picture() -> Dictionary:
+	if _art_rest == null:
+		var drawn := vinyl.art_texture().get_image() if vinyl != null and DisplayServer.get_name() != "headless" else null
+		if drawn == null or drawn.is_empty():
+			return {}
+		return {"texture": ImageTexture.create_from_image(drawn), "rect": Rect2(vinyl.position, vinyl.size)}
+	var sz := _art_rest.get_size() * ART_TO_GAME * art_scale * clampf(Settings.text_scale, 1.0, SCALE_MAX)
+	return {"texture": _art_rest, "rect": Rect2((size - sz) * 0.5, sz)}
 
 
 func _load_art() -> void:
@@ -173,13 +189,13 @@ func _init(p_text: String = "", p_fill: int = Fill.PINK, p_size: float = 40.0, p
 	art_key = p_art
 	_load_art()
 	fill = p_fill
+	ambient_sweep = p_fill != Fill.WHITE  # a way out never shines: a coloured stripe across a word reads as struck out
 	base_size = p_size
 	tilt = p_tilt
 	flat = true
 	clip_text = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	set_meta(UiFocus.META_NO_SCALE, true)  # it grows itself on hover / focus
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	for key in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color", &"font_disabled_color"]:
@@ -190,7 +206,6 @@ func _init(p_text: String = "", p_fill: int = Fill.PINK, p_size: float = 40.0, p
 	KitState.track(self)
 	mouse_entered.connect(_hot.bind(true))
 	mouse_exited.connect(_hot.bind(false))
-	focus_exited.connect(queue_redraw)
 	button_down.connect(_press.bind(true))
 	button_up.connect(_press.bind(false))
 	_fit()
@@ -223,8 +238,10 @@ func _ready() -> void:
 		vinyl.ambient_sweep = ambient_sweep
 		vinyl.sweep_primary = sweep_primary
 		vinyl.seed = hash(text) % 997
+		vinyl.show_behind_parent = true  # sweep 5: the state marks (why it is locked) draw over the vinyl, not under its word
 		add_child(vinyl)
 		_fit()
+	pressed.connect(func() -> void: if vinyl != null: vinyl.slam())   # STFX6: a verb stays on screen: slam only, no dissolve
 	Settings.changed.connect(_refit_later)
 	resized.connect(_pivot)
 	_pivot()
@@ -241,7 +258,7 @@ func _exit_tree() -> void:
 		Settings.changed.disconnect(_refit_later)
 
 
-## The state drawn now (KitState: idle, hover, focus, pressed, disabled, refused).
+## The state drawn now (KitState: idle, hover, pressed, disabled, refused).
 func state() -> StringName:
 	return KitState.of(self)
 
@@ -251,9 +268,24 @@ func refuse() -> void:
 	KitState.refuse(self)
 
 
-## The lettering as drawn (translated unless given).
+## V1i B8: a press (left click, or accept while focused) on a DISABLED sticker: the screen says why it cannot work (a disabled
+## Button never emits `pressed`, so the click was silent).
+signal blocked_pressed
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not disabled:
+		return
+	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
+		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	if click or event.is_action_pressed(&"ui_accept"):
+		refuse()
+		blocked_pressed.emit()
+
+
+## The lettering as drawn.
 func shown_text() -> String:
-	return text if pre_translated else tr(text)
+	return text if pre_translated else String(text)
 
 
 ## Lettering size now (px): the base size grown with the text scale up to SCALE_MAX.
@@ -319,25 +351,18 @@ func set_label(t: String) -> void:
 
 
 func _hot(on: bool) -> void:
-	_grow(on or has_focus())
+	_grow(on)
 	queue_redraw()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_FOCUS_ENTER:
-		_grow(true)
-	elif what == NOTIFICATION_FOCUS_EXIT:
-		_grow(bool(get_meta(KitState.META_HOVER, false)))
-
-
-## Hover / focus: the sticker grows to the `sticker_hover` amplitude (1.05) about its centre.
+## Hover (A-219: no UI focus): the sticker grows to the `sticker_hover` amplitude (1.05) about its centre.
 func _grow(on: bool) -> void:
 	if vinyl != null:
 		vinyl.set_state(VinylSticker.State.DISABLED if disabled else (VinylSticker.State.HOVER if on else VinylSticker.State.REST))
 		return
-	# Focus / hover (designer 2026-10-06, B1d): the peel-back only (the corner curl, _draw_curl, and the
+	# Hover (designer 2026-10-06, B1d; A-219 no focus): the peel-back only (the corner curl, _draw_curl, and the
 	# grow); the rainbow gloss is the one scheduled sweep (run_sweep), never focus.
-	_focused = on and not disabled
+	_hovered = on and not disabled
 	queue_redraw()
 	var to := Vector2.ONE * (Motion.amplitude(HOVER_MOTION) if on and not disabled else 1.0)
 	if _scale_tween != null:
@@ -352,11 +377,11 @@ func _press(down: bool) -> void:
 	if disabled:
 		return
 	if vinyl != null:
-		var hot := has_focus() or bool(get_meta(KitState.META_HOVER, false))
+		var hot := bool(get_meta(KitState.META_HOVER, false))
 		vinyl.set_state(VinylSticker.State.PRESSED if down else (VinylSticker.State.HOVER if hot else VinylSticker.State.REST))
 		return
 	var a := Motion.amplitude(PRESS_MOTION)
-	var hover := Motion.amplitude(HOVER_MOTION) if (has_focus() or bool(get_meta(KitState.META_HOVER, false))) else 1.0
+	var hover := Motion.amplitude(HOVER_MOTION) if bool(get_meta(KitState.META_HOVER, false)) else 1.0
 	var to := Vector2(VinylSticker.PRESS_X, a) if down else Vector2.ONE * hover
 	if _scale_tween != null:
 		_scale_tween.kill()
@@ -416,16 +441,16 @@ func run_sweep() -> float:
 func _finish_sweep() -> void:
 	_mat.set_shader_parameter(&"sweep", SWEEP_OFF)
 	_mat.set_shader_parameter(&"rainbow", 0.0)
-	StickerSweepQueue.done(self, Time.get_ticks_msec(), Motion.seconds(SWEEP_MOTION))
+	StickerSweepQueue.done(self, StickerSweepQueue.now(), Motion.seconds(SWEEP_MOTION))
 
 
-func _process_sweep() -> void:
-	if ambient_sweep and vinyl == null and StickerSweepQueue.take_turn(self, Time.get_ticks_msec()):
+func _process_sweep(delta: float) -> void:
+	if ambient_sweep and vinyl == null and StickerSweepQueue.take_turn(self, StickerSweepQueue.tick(delta)):
 		run_sweep()
 
 
 func _process(delta: float) -> void:
-	_process_sweep()
+	_process_sweep(delta)
 	if fill != Fill.GLITCH:
 		return
 	if fill != Fill.GLITCH or not Motion.live(GLITCH_MOTION):
@@ -517,7 +542,7 @@ func _draw() -> void:
 	_mat.set_shader_parameter(&"band_h", cap / BURST_SHIFTS.size())
 	_mat.set_shader_parameter(&"grey", DISABLED_GREY if disabled else 0.0)
 	var outer := roundi((die + key) * 2.0)
-	# The shadow, the ink rim and the white die-cut (focus is the rainbow sheen and the curl, never a halo).
+	# The shadow, the ink rim and the white die-cut (hover is the curl, never a halo; A-219: no focus).
 	draw_string_outline(f, origin + Vector2(s * SHADOW_SHARE * 0.5, s * SHADOW_SHARE), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outer + roundi(RIM_PX * 2.0), Color(Palette.VINYL_INK, SHADOW_ALPHA))
 	draw_string_outline(f, origin, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outer + roundi(RIM_PX * 2.0), Palette.VINYL_INK)
 	draw_string_outline(f, origin, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outer, Palette.STICKER_DIE_CUT)
@@ -543,22 +568,24 @@ func _draw() -> void:
 		draw_string(f, origin, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.STICKER_FILL_MARKER)
 	var edge := die + key
 	var drawn_body := Rect2(Vector2(origin.x - edge, top - edge), Vector2(w + ext + edge * 2.0, cap + ext + edge * 2.0))
-	_draw_curl(drawn_body, func(y_rel: float) -> float: return rounded_right_edge(drawn_body, edge, y_rel), Palette.STICKER_DIE_CUT)
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	var drawn_edge := func(y_rel: float) -> float: return rounded_right_edge(drawn_body, edge, y_rel)
+	_draw_curl(drawn_body, drawn_edge, Palette.STICKER_DIE_CUT)
+	_draw_state(drawn_body)
 
 
-## The concept art: its disabled state follows the Button's, the lime halo round
-## its body on focus (designer 2026-10-05: no halo, no brackets: the kit sticker's own rainbow sheen and curl).
+## The concept art: its disabled state follows the Button's; hover is the kit sticker's own curl (A-217: no halo, no
+## brackets).
 func _draw_kit_frame() -> void:
 	var want := VinylSticker.State.DISABLED if disabled else vinyl.state
 	if vinyl.state != want or (vinyl.state == VinylSticker.State.DISABLED and not disabled):
 		vinyl.set_state.call_deferred(want if disabled else VinylSticker.State.REST)
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	vinyl.modulate = Palette.NO_TINT.darkened(LOCKED_DARK) if disabled and fill in [Fill.YELLOW, Fill.WHITE] else Palette.NO_TINT
+	_draw_state(kit_body())
 
 
-## The concept art: rest, focus (lime halo), the sweep's frame, the glitch's burst frame; centred.
+## The concept art: rest, hover (the curl), the sweep's frame, the glitch's burst frame; centred.
 func _draw_art() -> void:
-	var tex := _art_rest  # focus is not baked: the rainbow sheen and the curl are drawn over it
+	var tex := _art_rest  # hover is not baked: the rainbow sheen and the curl are drawn over it
 	var ph := burst_phase()
 	if ph >= 0 and ph < _art_bursts.size():
 		tex = _art_bursts[ph]
@@ -567,27 +594,53 @@ func _draw_art() -> void:
 	draw_texture_rect(tex, Rect2((size - sz) * 0.5, sz), false)
 	var origin_px := (size - sz) * 0.5
 	var body := Rect2(origin_px + _art_body.position * k, _art_body.size * k)
-	_draw_curl(body, func(y_rel: float) -> float: return origin_px.x + _art_right_edge(int(_art_body.position.y + y_rel / k)) * k, _art_edge_colour())
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	var art_edge := func(y_rel: float) -> float: return origin_px.x + _art_right_edge(int(_art_body.position.y + y_rel / k)) * k
+	_draw_curl(body, art_edge, _art_edge_colour())
+	_draw_state(body)
 
 
-## The focus curl for the drawn and baked stickers: the top right corner peels back (a paper-backed
+## The kit sticker's die-cut body in this button's px (the vinyl's body rect where the vinyl sits).
+func kit_body() -> Rect2:
+	if vinyl == null:
+		return Rect2(Vector2.ZERO, size)
+	return Rect2(vinyl.position + vinyl.body_rect.position, vinyl.body_rect.size)
+
+
+## The state marks over the sticker: locked it is grey, its word stays readable, and a strip under its die-cut `body` says why; the other
+## states' marks over the button (KitState.draw_frame).
+func _draw_state(body: Rect2) -> void:
+	var st := state()
+	if st == KitState.DISABLED:
+		KitState.draw_reason(self, body, why)
+	else:
+		KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st)
+
+
+## The hover curl for the drawn and baked stickers (A-219: no UI focus): the top right corner peels back (a paper-backed
 ## flap over the corner and its cast shadow; the kit sticker's own curl is the shader's fold).
 func _draw_curl(body: Rect2, right_edge: Callable, cover_colour: Color) -> void:
-	if not _focused:
+	if not _hovered:
 		return
 	var c := VinylSticker.peel_leg(body.size.x, get_viewport_rect().size.y)  # round 44: a fixed 45 degree fold
+	draw_corner_curl(self, body, c, right_edge, cover_colour)
+
+
+## The hover curl drawn on `ci` over a sticker image whose die-cut body is `body`: the top right corner (fold leg
+## `c` px) covered in `cover_colour` (clipped to the die-cut by `right_edge`, see corner_cover), the paler adhesive
+## flap and its soft shadow. Shared by the drawn and baked VerbStickers and by any baked sticker button that is
+## not a VerbSticker (the HQ-run gate's BREACH; A-219: hover only, no UI focus).
+static func draw_corner_curl(ci: CanvasItem, body: Rect2, c: float, right_edge: Callable, cover_colour: Color) -> void:
 	var tr := body.position + Vector2(body.size.x, 0.0)
 	# 1. the corner the fold takes away is covered with the die-cut's colour, clipped to the die-cut shape
 	var cover := corner_cover(body, c, right_edge)
 	if cover.size() >= 3:
-		draw_colored_polygon(cover, cover_colour)
+		ci.draw_colored_polygon(cover, cover_colour)
 	# 2. the flap (paler adhesive back) and its soft 2-3 px shadow on top
 	var flap := curl_flap(body, c)
 	var shade := PackedVector2Array([tr + Vector2(-c, c), tr + Vector2(0.0, c), tr + Vector2(-c, c + CURL_SHADOW_PX)])
-	draw_colored_polygon(shade, Color(Palette.VINYL_INK, SHADOW_ALPHA * 0.5))
-	draw_colored_polygon(flap, Palette.VINYL_BACKING.lightened(CURL_BACK_LIGHTEN))
-	draw_polyline(PackedVector2Array([flap[0], flap[1]]), Color(Palette.STICKER_DIE_CUT, 0.9), 1.0)
+	ci.draw_colored_polygon(shade, Color(Palette.VINYL_INK, SHADOW_ALPHA * 0.5))
+	ci.draw_colored_polygon(flap, Palette.VINYL_BACKING.lightened(CURL_BACK_LIGHTEN))
+	ci.draw_polyline(PackedVector2Array([flap[0], flap[1]]), Color(Palette.STICKER_DIE_CUT, 0.9), 1.0)
 
 
 ## The curl's flap (the folded-over triangle, below the 45 degree fold line) on a sticker whose body is `body`, for a

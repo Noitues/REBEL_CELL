@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 4
+glyph = "N"
+fire_text = "Fires for you: 1 damage to each corp neighbor."
+protocol_name = "TRACE"
+protocol_text = "1 damage to each of your segments within 2."
+ops = {
+"fire": [{
+"n": {
+"cfg": "nodeDmg"
+},
+"op": "hit",
+"sel": "self_foe_reach",
+"src": "plain"
+}],
+"passive": [],
+"proto": [{
+"n": {
+"cfg": "pro.node"
+},
+"op": "hit",
+"reach": {
+"cfg": "pro.reach"
+},
+"sel": "self_ours_within",
+"src": "protocol"
+}]
+}
+raid_role = "intel (see one hidden corp unit)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "DAMAGE"
+}
+id = &"b_protocol_node"
+proto_id = "NODE"

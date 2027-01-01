@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SCRAMBLE"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "A corp segment: its protocol does not run this END TURN."
+text_up1 = "A corp segment: its protocol does not run this END TURN. Costs 0."
+text_up2 = "A corp segment: its protocol does not run this END TURN. Costs 0. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "scramble",
+"sel": "target"
+}],
+"up1": [{
+"op": "scramble",
+"sel": "target"
+}],
+"up2": [{
+"op": "scramble",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_not_scrambled"
+}], [{
+"c": "seg_not_scrambled"
+}], [{
+"c": "seg_not_scrambled"
+}]]
+ops_power = []
+ops_tags = PackedStringArray("disabler")
+tags = PackedStringArray("disabler")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_scramble"
+proto_id = "SCRAMBLE"

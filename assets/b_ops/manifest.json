@@ -1,0 +1,13 @@
+{
+ "schema": "rebel_cell.art_export/1",
+ "asset": "b_ops",
+ "about": "OP2: the operative pick screen's backdrop, art's A4 safehouse plate.",
+ "items": [
+  {
+   "file": "op_pick_bg.jpg",
+   "source": "art-pass docs/concepts/round42_hq_room/hq_room.png (round 42 HQ room)",
+   "made_by": "make_bg.py: red marks pulled to violet, Gaussian blur 11, brightness 1.25, radial vignette; 1920 x 1080 RGB JPEG quality 88",
+   "size": [1920, 1080]
+  }
+ ]
+}

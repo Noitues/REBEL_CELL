@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REBOOT"
+holder = "seg"
+side = "debuff"
+icon = "RBT"
+text = "A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1)."
+ops = {
+"base": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"on": "end.status",
+"op": "trigger",
+"prio": 3,
+"then": [{
+"n": -1,
+"op": "status",
+"sel": "self",
+"st": "REBOOT"
+}, {
+"if": {
+"c": "seg_status_le",
+"n": 0,
+"st": "REBOOT"
+},
+"op": "branch",
+"then": [{
+"else": [{
+"op": "retake",
+"sel": "self"
+}],
+"if": {
+"c": "seg_both_nb_ours"
+},
+"op": "branch",
+"then": [{
+"n": 1,
+"op": "status_set",
+"sel": "self",
+"st": "REBOOT"
+}]
+}]
+}]
+}]
+}
+levers = PackedStringArray("stRebootTurns")
+duration_rule = "count"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "CHARGED"
+state_holder = "YOURS"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_POSITION", "IF_LOW"],
+"scaler": null,
+"trigger": "ON_STATE_EXPIRES",
+"verb": "APPLY"
+}
+id = &"b_status_reboot"
+proto_id = "REBOOT"

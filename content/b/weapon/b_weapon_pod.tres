@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Micro-Missile Pod"
+abbr = "POD"
+type_tags = PackedStringArray("EXPLOSIVE")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 1
+reach = 3
+roles = PackedStringArray("BOMBARD")
+starter_bias_classes = PackedStringArray()
+text = "SPLIT: one salvo of small missiles, each seeking a DIFFERENT unit in reach (nearest first); a spare missile is lost, never stacked on one unit. Homing: +2 on a flying or fast unit."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = ""
+star4_rider_text = ""
+ops = {
+"base": [{
+"field": "split_missiles",
+"mode": "set",
+"n": {
+"lv": "podMissiles"
+},
+"op": "r_act"
+}, {
+"field": "skeet_dmg",
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}],
+"star3": [],
+"star4": []
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray()
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE", "SPLIT")
+delivery = "DIRECT"
+range_band = "MID"
+strong_vs = PackedStringArray("FAST", "FLYING")
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = true
+split = true
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_pod"
+proto_id = "POD"

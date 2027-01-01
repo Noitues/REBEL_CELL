@@ -1,0 +1,146 @@
+{
+ "id": "THORNS",
+ "family": "CLOVER",
+ "layers": [
+  {
+   "role": "zine",
+   "leaves": 228,
+   "file": "refs/vector/cards/THORNS/zine.svg"
+  },
+  {
+   "role": "emblems",
+   "leaves": 12,
+   "file": "refs/vector/cards/THORNS/emblems.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/THORNS/title.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 8,
+   "file": "refs/vector/cards/THORNS/icons.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/THORNS/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/THORNS/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "zine",
+   "leaves": 228
+  },
+  {
+   "role": "emblems",
+   "leaves": 12
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "icons",
+   "leaves": 8
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "title",
+   "args": {
+    "text": "THORNS",
+    "fs": 56.903765690376574,
+    "col": "#e9f2ff",
+    "rot": -28,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "THORNS",
+    "x": 0,
+    "y": 128,
+    "s": 72
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "ENEMY",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/THORNS.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

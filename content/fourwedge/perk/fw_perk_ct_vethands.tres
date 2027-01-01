@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = "HOT"
+campaign_b_id = ""
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = ""
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_ct_vethands"
+kind = "CROSS_TRAINED"
+line = ""
+n = 0
+n2 = 0
+of_signature = "VETHANDS"
+proto_id = "CT_VETHANDS"
+sig_number = ""
+sig_reach = ""
+state = "INPUT"

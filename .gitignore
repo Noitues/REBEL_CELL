@@ -36,3 +36,14 @@ batches/
 # Local junk
 *.stackdump
 __pycache__/
+world_cost_card.txt
+card_minute.txt
+card_minute.log
+card_minute_import.log
+start_minute.txt
+start_minute*.log
+start_minute_import.log
+world_cost.log
+
+# FwKit reads its files raw at runtime: the keep-importer sidecars ship (EXPORT1)
+!assets/fw/kit/**/*.import

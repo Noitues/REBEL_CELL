@@ -3,9 +3,9 @@ extends CheckButton
 ## ART-10 4C: an Options row with an ON / OFF switch (ART_BIBLE v2 §4.13 "Settings"; round 31
 ## `settings_menu.jpg`, round 33 `ui_kit.jpg` TOGGLES): the setting's name in terminal CAPS,
 ## what it does under it in Plex, the switch at the right (ON = a cyan pill with its word
-## and the knob right; OFF = an outlined pill, knob left; never colour alone). Focus: the
-## lime brackets round the row (the theme) and a `>` caret before the name; the row never
-## grows with the pad focus scale (UiFocus.META_NO_SCALE, ART-0 carry-over). `text` keeps
+## and the knob right; OFF = an outlined pill, knob left; never colour alone). No focus look
+## (A-219.2: no UI focus); hover tints the row cyan. The row never
+## grows on hover. `text` keeps
 ## the whole setting line ("Name (what it does)"): the name is the part before " (", the
 ## line the part inside. An optional `note` callable returns a warn chip shown under the
 ## line ("LIMITED: ..."; "" = none). Still a CheckButton: `button_pressed` and `toggled`
@@ -18,7 +18,7 @@ const PILL := Vector2(48, 22)
 const KNOB_INSET := 3.0
 ## The OFF track's fill: this share of the cyan over the glass.
 const OFF_TRACK := 0.22
-## The caret's room before the name (shares of the name's size).
+## The room kept before the name (shares of the name's size; the old caret's, kept as laid out).
 const CARET_SHARE := 1.1
 const NAME_STEP := UiTheme.LABEL
 const LINE_STEP := UiTheme.BODY
@@ -34,8 +34,8 @@ func _init(p_text: String = "") -> void:
 	PaletteSkins.watch(self)  # ART-12 12s-b: the skin's chrome follows a pick
 	text = p_text
 	clip_text = true
-	set_meta(UiFocus.META_NO_SCALE, true)
-	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+	focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
+	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	for key in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color", &"font_disabled_color"]:
 		add_theme_color_override(key, Palette.AUTO)
@@ -44,7 +44,7 @@ func _init(p_text: String = "") -> void:
 		add_theme_icon_override(icon, none)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	KitState.track(self)
-	for s in [mouse_entered, mouse_exited, focus_exited]:
+	for s in [mouse_entered, mouse_exited]:
 		(s as Signal).connect(queue_redraw)
 	toggled.connect(func(_on: bool) -> void: queue_redraw())
 	resized.connect(_rewrap)
@@ -68,7 +68,7 @@ func _settings_changed() -> void:
 
 ## The setting's name (CAPS) and what it does, from `text` ("Name (what it does)").
 func parts() -> PackedStringArray:
-	var t := tr(text) if can_auto_translate() else text
+	var t := text
 	var at := t.find(" (")
 	if at < 0:
 		return PackedStringArray([t.to_upper(), ""])
@@ -143,7 +143,7 @@ static func _longest_word(f: Font, t: String, px: int) -> float:
 
 func _draw() -> void:
 	var st := KitState.of(self)
-	var hot := st == KitState.HOVER or st == KitState.FOCUS or st == KitState.PRESSED
+	var hot := st == KitState.HOVER or st == KitState.PRESSED
 	var r := Rect2(Vector2.ZERO, size)
 	if hot:
 		draw_rect(r, Color(PaletteSkins.chrome(Palette.NET_CYAN), 0.08))
@@ -154,8 +154,6 @@ func _draw() -> void:
 	var x := PAD.x + np * CARET_SHARE
 	var y := PAD.y + nf.get_ascent(np)
 	var dim := disabled
-	if hot and not dim:
-		HighContrast.draw_text(self, nf, Vector2(PAD.x, y), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, np, Palette.FOCUS if st == KitState.FOCUS else PaletteSkins.chrome(Palette.NET_CYAN))
 	var name_h := nf.get_multiline_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, _line_room(size.x), np, -1, WRAP).y
 	HighContrast.draw_lines(self, nf, Vector2(x, y), p[0], HORIZONTAL_ALIGNMENT_LEFT, _line_room(size.x), np, -1, Palette.TEXT_LO if dim else Palette.TEXT_HI, WRAP)
 	var s := Settings.text_scale
@@ -179,7 +177,7 @@ func _draw() -> void:
 		draw_rect(chip, Palette.WARN, false, 1.0)
 		HighContrast.draw_text(self, cf, Vector2(chip.position.x + 4.0, chip.position.y + 1.0 + cf.get_ascent(cp)), n, HORIZONTAL_ALIGNMENT_LEFT, -1, cp, Palette.WARN)
 	_draw_pill(pill, button_pressed, dim)
-	KitState.draw_frame(self, r, st, false)
+	KitState.draw_frame(self, r, st)
 
 
 ## The switch: ON = cyan fill, ink "ON", knob right; OFF = outline, "OFF", knob left.
@@ -190,7 +188,7 @@ const TOGGLE_SCALE := 2.0 / 3.0
 
 
 func _draw_pill(pill: Rect2, on: bool, dim: bool) -> void:
-	var st := "disabled" if dim else ("hover" if KitState.of(self) in [KitState.HOVER, KitState.FOCUS] else "idle")
+	var st := "disabled" if dim else ("hover" if KitState.of(self) == KitState.HOVER else "idle")
 	var path := TOGGLE_DIR + "toggle_%s_%s.png" % ["on" if on else "off", st]
 	if ResourceLoader.exists(path):
 		var tex := Chrome.held(_held, path)
@@ -211,7 +209,7 @@ func _draw_pill(pill: Rect2, on: bool, dim: bool) -> void:
 	draw_circle(Vector2(kx, pill.position.y + rad), kr, Palette.TEXT_HI)
 	var f := Palette.mono()
 	var cp := Chrome.px(UiTheme.CAPTION)
-	var word := tr("ON") if on else tr("OFF")
+	var word := "ON" if on else "OFF"
 	var tx := pill.position.x + rad * 0.5 if on else pill.position.x + rad * 2.0
 	HighContrast.draw_text(self, f, Vector2(tx, pill.position.y + (pill.size.y + f.get_ascent(cp) - f.get_descent(cp)) * 0.5), word, HORIZONTAL_ALIGNMENT_LEFT, pill.size.x - rad * 2.2, cp,
 		Palette.GLYPH_INK if on else cyan)

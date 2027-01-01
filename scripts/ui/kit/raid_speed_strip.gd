@@ -6,8 +6,8 @@ extends Control
 ## greyed out (nothing plays yet): this preview draws the same strip the playout's live
 ## buttons wear (`style_button`), so the controls never move. Takes no input.
 
-const KEYS: Array[String] = ["1x", "2x", "4x", "SKIP"] # TR
-const STEP_IDLE := "STEP -- / %d" # TR
+const KEYS: Array[String] = ["1x", "2x", "4x", "SKIP"]
+const STEP_IDLE := "STEP -- / %d"
 ## The strip's height and key widths (px at 1.0), the gap between keys.
 const HEIGHT := 34.0
 const KEY_W := 40.0
@@ -52,7 +52,7 @@ var _keys: Control
 
 
 func _step_w() -> float:
-	return Palette.mono().get_string_size(tr(STEP_IDLE) % steps_max, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.BODY)).x + GAP * 2.0
+	return Palette.mono().get_string_size(String(STEP_IDLE) % steps_max, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.BODY)).x + GAP * 2.0
 
 
 func _draw_keys() -> void:
@@ -66,13 +66,13 @@ func _draw_keys() -> void:
 		var box := Rect2(x, PAD * k * 0.6, w, size.y - PAD * k * 1.2)
 		_keys.draw_rect(box, Color(PaletteSkins.chrome(Palette.NET_CYAN), 0.12 * a))
 		_keys.draw_rect(box, Color(PaletteSkins.chrome(Palette.NET_CYAN), a), false, 1.0)
-		var word := tr(key)
+		var word := String(key)
 		var tw := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		HighContrast.draw_text(_keys, f, Vector2(box.get_center().x - tw * 0.5, box.get_center().y + f.get_ascent(px) * 0.4), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(PaletteSkins.chrome(Palette.NET_CYAN), a))
 		x += w + GAP * k
 	if size.x - x < _step_w():
 		return
-	HighContrast.draw_text(_keys, f, Vector2(x + GAP * k, size.y * 0.5 + f.get_ascent(px) * 0.4), tr(STEP_IDLE) % steps_max, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.TERMINAL_TEXT, a))
+	HighContrast.draw_text(_keys, f, Vector2(x + GAP * k, size.y * 0.5 + f.get_ascent(px) * 0.4), String(STEP_IDLE) % steps_max, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Palette.TERMINAL_TEXT, a))
 
 
 ## Dresses a live playout button `b` as a key of this strip: navy key with a cyan edge, lit

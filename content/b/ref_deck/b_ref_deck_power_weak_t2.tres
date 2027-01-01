@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "POWER"
+band = "WEAK"
+cell = "t2"
+class_id = "FIXER"
+strength_row = 4
+boss = false
+deck = PackedStringArray("BASTION", "BATTERY", "BREACH", "BREACH", "BREACH", "FORTIFY", "FORTIFY", "GUARD", "NUDGE", "SURGE", "TEMPO ENGINE")
+deck_size = 11
+implants = PackedStringArray("POWERCELL")
+id = &"b_ref_deck_power_weak_t2"
+proto_id = "POWER/WEAK/t2"

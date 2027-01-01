@@ -1,0 +1,51 @@
+diff --git a/scripts/ui/kit/closed_notebook.gd b/scripts/ui/kit/closed_notebook.gd
+index 01c6c7f5a..029b8e112 100644
+--- a/scripts/ui/kit/closed_notebook.gd
++++ b/scripts/ui/kit/closed_notebook.gd
+@@ -23,6 +23,8 @@ var style: int = NotebookCoverArt.STYLE_ROSTER
+ var lines: PackedStringArray = PackedStringArray()
+ var _marble: Texture2D = null
+ var _cloth: Texture2D = null
++## NB1b: the cover art slot texture, loaded here (a texture first loaded inside _draw paints that frame white).
++var _art: Texture2D = null
+ 
+ 
+ func _init(p_title: String = "", p_style: int = NotebookCoverArt.STYLE_ROSTER) -> void:
+@@ -38,6 +40,7 @@ func _init(p_title: String = "", p_style: int = NotebookCoverArt.STYLE_ROSTER) -
+ 	rotation_degrees = look.closed_tilt_deg
+ 	_marble = load(look.marble_path) as Texture2D
+ 	_cloth = load(look.cloth_path) as Texture2D
++	_art = NotebookPieces.cover_art(look.cover_art_path, style)
+ 	mouse_entered.connect(func() -> void: set_hot(true))
+ 	mouse_exited.connect(func() -> void: set_hot(false))
+ 
+@@ -109,7 +112,7 @@ func _draw() -> void:
+ 	var lw: float = body.size.x * look.cover_label_share.x
+ 	var lh: float = body.size.y * look.cover_label_share.y * (1.4 if big else 1.0)
+ 	var label := Rect2(body.position + Vector2((body.size.x - lw) * 0.5, (body.size.y - lh) * 0.5), Vector2(lw, lh))
+-	var art_tex: Texture2D = NotebookPieces.art(look.cover_art_path)  # ART-PASS SLOT: a drawn cover replaces the generated bombing
++	var art_tex: Texture2D = _art  # ART-PASS SLOT: a drawn cover replaces the generated bombing
+ 	if art_tex != null:
+ 		draw_texture_rect(art_tex, body, false)
+ 	else:
+diff --git a/scripts/ui/kit/notebook_pieces.gd b/scripts/ui/kit/notebook_pieces.gd
+index e2b8600c4..cb777cd7a 100644
+--- a/scripts/ui/kit/notebook_pieces.gd
++++ b/scripts/ui/kit/notebook_pieces.gd
+@@ -36,6 +36,16 @@ static func art(path: String) -> Texture2D:
+ 	return load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else null
+ 
+ 
++## NB1b: the cover art for a notebook `style` (NotebookCoverArt.STYLE_*): `path` for ROSTER, `<path>_archive.png` for ARCHIVE
++## (the ROSTER one when that file is missing); null when `path` is empty.
++static func cover_art(path: String, style: int) -> Texture2D:
++	if style == NotebookCoverArt.STYLE_ARCHIVE and path.ends_with(".png"):
++		var t: Texture2D = art(path.trim_suffix(".png") + "_archive.png")
++		if t != null:
++			return t
++	return art(path)
++
++
+ ## Graffiti `text` with its baseline at `base`: a dark outline, the fill, and `drips` drips off its letters. Every notebook title
+ ## and name is drawn here (one place for the art pass to restyle).
+ static func draw_graffiti(ci: CanvasItem, base: Vector2, text: String, px: int, ink: Color, drips: int = 2) -> void:

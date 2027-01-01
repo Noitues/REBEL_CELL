@@ -1,0 +1,311 @@
+[gd_resource type="Resource" script_class="FxFamilyEvents" load_steps=46 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_set"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 9
+spread_px = 95
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 36
+color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("1_fx")
+kind = &"edge"
+count = 60
+size_px = 2.2
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("1_fx")
+kind = &"blob"
+count = 4
+size_px = 7
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("1_fx")
+kind = &"drip"
+count = 8
+size_px = 3
+spread_px = 60
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("1_fx")
+kind = &"owner"
+color = Color(0.83137, 1, 0, 1)
+
+[sub_resource type="Resource" id="v7"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_default"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 110
+hitstop_ms = 110
+impact_ms = 260
+settle_ms = 520
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 12
+shake_hz = 18
+shake_decay = 9
+effects = Array[ExtResource("1_fx")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6")])
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 9
+spread_px = 95
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 36
+color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("1_fx")
+kind = &"edge"
+count = 60
+size_px = 2.2
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("1_fx")
+kind = &"blob"
+count = 4
+size_px = 7
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("1_fx")
+kind = &"drip"
+count = 8
+size_px = 3
+spread_px = 60
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("1_fx")
+kind = &"owner"
+color = Color(1, 0.23922, 0.65882, 1)
+
+[sub_resource type="Resource" id="v14"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_combat_loss"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 110
+hitstop_ms = 110
+impact_ms = 260
+settle_ms = 520
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 12
+shake_hz = 18
+shake_decay = 9
+effects = Array[ExtResource("1_fx")]([SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13")])
+
+[sub_resource type="Resource" id="e15"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 9
+spread_px = 95
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="e16"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 36
+color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="Resource" id="e17"]
+script = ExtResource("1_fx")
+kind = &"holo"
+count = 6
+size_px = 7
+spread_px = 4
+
+[sub_resource type="Resource" id="e20"]
+script = ExtResource("1_fx")
+kind = &"owner"
+color = Color(0.482353, 0.878431, 0.482353, 1)
+
+[sub_resource type="Resource" id="v21"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_raid_held"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 110
+hitstop_ms = 110
+impact_ms = 260
+settle_ms = 520
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 12
+shake_hz = 18
+shake_decay = 9
+effects = Array[ExtResource("1_fx")]([SubResource("e15"), SubResource("e16"), SubResource("e17"), SubResource("e20")])
+
+[sub_resource type="Resource" id="e22"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 9
+spread_px = 95
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="e23"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 36
+color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="Resource" id="e24"]
+script = ExtResource("1_fx")
+kind = &"holo"
+count = 6
+size_px = 7
+spread_px = 4
+
+[sub_resource type="Resource" id="e27"]
+script = ExtResource("1_fx")
+kind = &"owner"
+color = Color(1, 0.266667, 0.2, 1)
+
+[sub_resource type="Resource" id="v28"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_raid_lost"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 110
+hitstop_ms = 110
+impact_ms = 260
+settle_ms = 520
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 12
+shake_hz = 18
+shake_decay = 9
+effects = Array[ExtResource("1_fx")]([SubResource("e22"), SubResource("e23"), SubResource("e24"), SubResource("e27")])
+
+[sub_resource type="Resource" id="e29"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 9
+spread_px = 95
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="e30"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 36
+color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="Resource" id="e31"]
+script = ExtResource("1_fx")
+kind = &"edge"
+count = 60
+size_px = 2.2
+
+[sub_resource type="Resource" id="e32"]
+script = ExtResource("1_fx")
+kind = &"blob"
+count = 4
+size_px = 7
+
+[sub_resource type="Resource" id="e33"]
+script = ExtResource("1_fx")
+kind = &"drip"
+count = 8
+size_px = 3
+spread_px = 60
+
+[sub_resource type="Resource" id="e34"]
+script = ExtResource("1_fx")
+kind = &"owner"
+color = Color(0.83137, 1, 0, 1)
+
+[sub_resource type="Resource" id="v35"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_level_up"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 90
+hitstop_ms = 70
+impact_ms = 220
+settle_ms = 420
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 8
+shake_hz = 18
+shake_decay = 9
+effects = Array[ExtResource("1_fx")]([SubResource("e29"), SubResource("e30"), SubResource("e31"), SubResource("e32"), SubResource("e33"), SubResource("e34")])
+
+[sub_resource type="Resource" id="e36"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 9
+spread_px = 95
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="e37"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 36
+color = Color(1, 1, 1, 0.3)
+
+[sub_resource type="Resource" id="e38"]
+script = ExtResource("1_fx")
+kind = &"edge"
+count = 60
+size_px = 2.2
+
+[sub_resource type="Resource" id="e39"]
+script = ExtResource("1_fx")
+kind = &"blob"
+count = 4
+size_px = 7
+
+[sub_resource type="Resource" id="e40"]
+script = ExtResource("1_fx")
+kind = &"drip"
+count = 8
+size_px = 3
+spread_px = 60
+
+[sub_resource type="Resource" id="e41"]
+script = ExtResource("1_fx")
+kind = &"owner"
+color = Color(0.83137, 1, 0, 1)
+
+[sub_resource type="Resource" id="v42"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_campaign_end"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 130
+hitstop_ms = 110
+impact_ms = 280
+settle_ms = 680
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 12
+shake_hz = 18
+shake_decay = 9
+effects = Array[ExtResource("1_fx")]([SubResource("e36"), SubResource("e37"), SubResource("e38"), SubResource("e39"), SubResource("e40"), SubResource("e41")])
+
+[resource]
+script = ExtResource("3_set")
+family = &"moment_outcome"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("v7"), SubResource("v14"), SubResource("v21"), SubResource("v28"), SubResource("v35"), SubResource("v42")])

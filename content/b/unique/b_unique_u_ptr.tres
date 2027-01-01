@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TARGETING SUITE"
+build = "POINTER"
+class_id = "GUNNER"
+cost_kind = "playhp"
+cost_n = 1
+cost_status = ""
+cost_card = ""
+cost_text = "playing it costs you 1 health"
+effect_text = "each pointer that lands on a corp segment also hits it for 5."
+ops = {
+"power": [{
+"if": {
+"c": "seg_fresh_free"
+},
+"on": "pointer.lands_corp",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uPtrDmg"
+},
+"op": "hit",
+"sel": "self",
+"src": "plain"
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. COST: playing it costs you 1 health."
+text_up1 = "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. Costs 1. COST: playing it costs you 1 health."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "DAMAGE"
+}
+id = &"b_unique_u_ptr"
+proto_id = "U_PTR"

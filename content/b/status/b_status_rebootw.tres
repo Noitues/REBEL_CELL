@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "REBOOT"
+holder = "wheel"
+side = "buff"
+icon = "RBW"
+text = "A key segment you take comes back to the corp 3 END TURNs later unless both its neighbors are yours."
+ops = {
+"base": [{
+"if": {
+"c": "seg_rebootable"
+},
+"on": "take",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "status_stacks",
+"sel": "wheel",
+"st": "REBOOTW"
+},
+"op": "status_set",
+"sel": "taken",
+"st": "REBOOT"
+}]
+}]
+}
+levers = PackedStringArray("stRebootTurns")
+duration_rule = ""
+init_lever = "stRebootTurns"
+init_text = false
+runner_debuff = false
+state_id = "CHARGED"
+state_holder = "CORP"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_TAKE",
+"verb": "APPLY"
+}
+id = &"b_status_rebootw"
+proto_id = "REBOOTW"

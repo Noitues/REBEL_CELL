@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "OVERCLOCK"
+text = "Acts twice on tick 1."
+signature_for = PackedStringArray("HACKER")
+ops = {
+"base": [{
+"field": "t1extra",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tag_class = "HACKER"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_overclock"
+proto_id = "OVERCLOCK"

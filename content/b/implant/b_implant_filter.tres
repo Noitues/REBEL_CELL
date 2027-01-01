@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TRASH FILTER"
+rarity = "common"
+price_credits = 27
+text = "Trash filter: the first junk sticker you draw each fight is exhausted instead of joining your hand (and you draw another sticker)."
+plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
+spike = false
+build = "DRAW"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"on": "draw_junk",
+"once": "fight",
+"op": "trigger",
+"then": [{
+"op": "cancel",
+"what": "draw"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 12
+carrier = "ONE_OPERATIVE"
+price_base = 12
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_DRAW",
+"verb": "PREVENT"
+}
+id = &"b_implant_filter"
+proto_id = "FILTER"

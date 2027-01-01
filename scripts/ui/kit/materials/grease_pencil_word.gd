@@ -72,6 +72,12 @@ var shown_to: float = 1.0e6:
 ## The font px the word was last laid at (text_step's guard).
 var _drawn_px: int = -1
 
+## The dark rim under the letters (`GreasePencilMark.rim`).
+var rim: float:
+	get:
+		return _mark.rim
+	set(v):
+		_mark.rim = v
 var _mark: GreasePencilMark = null
 ## Characters RC Wax lacks, in the TrueType twin: the wax grain over its shadow copy.
 var _fallback: Node2D = null
@@ -86,7 +92,9 @@ var _tween_kind: StringName = &""
 var _pending: bool = true
 
 
-func _init() -> void:
+## PERF1: `hold` defers the first build until `hold_rebuild(false)` (PencilSet sets the text, size and hero first).
+func _init(hold: bool = false) -> void:
+	_hold = hold
 	add_to_group(GreasePencilMark.GROUP)
 	_mark = GreasePencilMark.new()
 	_mark.name = "Wax"
@@ -110,6 +118,17 @@ func _init() -> void:
 	_fallback.draw.connect(_draw_fallback.bind(false))
 	add_child(_fallback)
 	_rebuild()
+
+
+## PERF1: while true, the setters do not lay the letters (a new pooled word is built once, with all its values).
+var _hold: bool = false
+
+
+## Holds (true) or lets go and lays the letters (false).
+func hold_rebuild(on: bool) -> void:
+	_hold = on
+	if not on:
+		_rebuild()
 
 
 func _ready() -> void:
@@ -141,7 +160,7 @@ func _sync() -> void:
 
 ## Lays the letters again (the text or its size changed).
 func _rebuild() -> void:
-	if _mark == null:
+	if _mark == null or _hold:
 		return
 	var px := font_px()
 	_drawn_px = px
@@ -155,8 +174,8 @@ func _rebuild() -> void:
 	var lens := PackedFloat32Array()
 	lens.resize(text.length())
 	lens.fill(0.0)
+	_mark.add_strokes(strokes)
 	for i in strokes.size():
-		_mark.add_stroke(strokes[i])
 		lens[letter[i]] += PencilShapes.length_of(PencilShapes.resample(strokes[i], GreasePencilMark.STEP_PX))
 	var total := 0.0
 	for l in lens:

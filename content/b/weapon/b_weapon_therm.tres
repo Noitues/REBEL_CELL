@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Thermite Trap"
+abbr = "THM"
+type_tags = PackedStringArray("BUILD")
+rarity = "uncommon"
+cost = 3
+shots = -1
+damage = -1
+reach = -1
+roles = PackedStringArray("TRAP")
+starter_bias_classes = PackedStringArray()
+text = "A TRAP on the track: each unit that steps onto its cell starts BURNING (BURN damage each tick), for two units a round."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = ""
+star4_rider_text = ""
+ops = {
+"base": [{
+"field": "trap_uses",
+"if": {
+"c": "r_tag",
+"tag": "TRAP"
+},
+"mode": "set",
+"n": {
+"lv": "trapUses"
+},
+"op": "r_act"
+}, {
+"field": "trap_burn_dot",
+"if": {
+"c": "r_unit_state",
+"tag": "BURNING"
+},
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "burn_ticks",
+"if": {
+"c": "r_has",
+"field": "trap_uses"
+},
+"mode": "set",
+"n": {
+"lv": "burnTicks"
+},
+"op": "r_act"
+}],
+"star3": [],
+"star4": []
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "BURN"
+damage_tags = PackedStringArray("TRAP", "DOT")
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray("INFANTRY", "SWARM")
+applies = PackedStringArray("BURNING")
+n6 = true
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = true
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 2
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": ["IF_FAMILY", "IF_TARGET_STATE", "IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_therm"
+proto_id = "THERM"

@@ -173,5 +173,5 @@ func test_the_generator_draws_no_global_rng_and_no_campaign_stream() -> void:
 	RngService.seed_campaign(77)
 	var before := JSON.stringify(RngService.to_dict(), "", true)
 	CityPlan.generate(CityGenFixture.seed_of(3), _cfg)
-	CampaignRules.city_seed_for(77)
+	RngStreams.city_seed_for(77)
 	assert_eq(JSON.stringify(RngService.to_dict(), "", true), before, "no campaign stream advanced")

@@ -484,11 +484,12 @@ func ring(at: Vector2, radius: float, color: Color, id: StringName) -> void:
 ## ANIM-R3 A6c: the aim's multiplier rides too: with `from_label` (the slice's own value)
 ## that value shows at launch and shrinks into `label` (the hit it deals: "12" becomes
 ## "6" at half power) over `ride_swap` of the flight; `scale` > 1 draws the riding
-## number bigger (a PERFECT landing).
-func hit_line(from: Vector2, to: Vector2, color: Color, label: String = "", from_label: String = "", scale: float = 1.0) -> void:
-	if not Motion.live(&"hit_line") or from.distance_to(to) < 1.0:
+## number bigger (a PERFECT landing). MO3: `id` is the line's motion entry (duration and width; `hit_line` by default).
+func hit_line(from: Vector2, to: Vector2, color: Color, label: String = "", from_label: String = "", scale: float = 1.0,
+		id: StringName = &"hit_line") -> void:
+	if not Motion.live(id) or from.distance_to(to) < 1.0:
 		return
-	_add({"kind": "line", "from": from, "to": to, "color": color, "dur": Motion.seconds(&"hit_line"), "width": Motion.amplitude(&"hit_line"),
+	_add({"kind": "line", "from": from, "to": to, "color": color, "dur": Motion.seconds(id), "width": Motion.amplitude(id),
 		"label": label, "from_label": from_label, "scale": scale})
 
 
@@ -515,8 +516,8 @@ func travelling() -> bool:
 
 
 ## Seconds from a hit's launch to its impact at the victim (0 when hits don't fly).
-static func impact_seconds() -> float:
-	return Motion.seconds(&"hit_line") * line_share() if Motion.live(&"hit_line") else 0.0
+static func impact_seconds(id: StringName = &"hit_line") -> float:
+	return Motion.seconds(id) * line_share() if Motion.live(id) else 0.0
 
 
 ## ANIM-R4 C5: the share of `hit_line` the projectile flies (the table's `hit_line_flight`).

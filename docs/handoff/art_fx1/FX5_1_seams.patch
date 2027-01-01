@@ -1,0 +1,56 @@
+FX5-1 seams (ART-FX1 round 1): applies on top of docs/handoff/art_fx1/FX_seams.patch (git apply FX_seams.patch, then
+this). Needs art/fx5-1's families. Changes:
+  BFightPlay._fx3c_start K_SHIELD -> FxStickerSlap `shield` (the crystal, then the SHIELD sticker; #3), was FxKit fx_shield.
+  BFightView._commit_pressed -> FxFamPressIn.send_it(ctx + core = CENTER, done): peel, slap on the core, code bits; MOVE_END
+                          is emitted from `done` (at once when motion is off; #71).
+  BFightView.fx3a_block    ctx + poly (the wedge) + center: BLOCK grows the crystal first (#8).
+Call sites for build (new): FxFamPenDrawOn.play(&"retaken", {poly, center, at}, host) on a wedge we take back (#9);
+  WheelRatchet.play(&"double_activation", {poly, at, poly_color, label = tr("x2")}, host) on a pointer's second firing;
+  FxStampThunk held / target_acquired and FxMomentOutcome raid_held / raid_lost with the corp's words STILL AT LARGE /
+  TARGET CAPTURED (strings to add); sticker_slap heat_tag at FxFamNumberPop.hud_place(host, &"heat") with label "+1"; stamp turn at CENTER.
+
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 6546d9d9a..8746b195c 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -490,7 +490,12 @@ func _fx3c_start() -> void:
+ 				if kd == K_HIT:
+ 					_fx4_number(b, ctx)
+ 			K_SHIELD:
+-				fp = FxKit.play(FxKit.SHIELD, ctx, self)
++				# FX5-1 (#3): a seal / plank / wall rises: blue bits up the wedge, clear glass, a sheen, the SHIELD sticker
++				# drops (the corp's colour: the event's own)
++				var tape: Vector2 = ctx.get("size", Vector2(66, 30))
++				ctx["size"] = Vector2(maxf(tape.x, 66.0), maxf(tape.y, 30.0))
++				ctx["label"] = TranslationServer.translate("SHIELD")
++				fp = FxStickerSlap.play(ctx, self, false, &"shield")
+ 			K_HEALTH:
+ 				ctx["at"] = center
+ 				ctx["from"] = center
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index 0e560bb15..6f0ccc6df 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -719,8 +719,10 @@ func _commit_pressed() -> void:
+ 		_end_replay()
+ 		return
+ 	_committing = true
+-	FxFamPressIn.play(&"send_it", {"seed": 1, "press": _commit, "at": _commit.position + _commit.size * 0.5, "size": _commit.size, "shake": self}, self)
+-	intent.emit(TakeoverSession.MOVE_END)
++	# FX5-1 (#71): the SEND IT sticker peels from its top-right corner, slaps on the wheel core and dissolves into code
++	# bits; then the SEND IT sequence runs. Motion off: at once.
++	FxFamPressIn.send_it({"seed": 1, "press": _commit, "at": _commit.position + _commit.size * 0.5, "size": _commit.size,
++		"core": CENTER, "shake": _wheel}, self, func() -> void: intent.emit(TakeoverSession.MOVE_END))
+ 
+ 
+ ## The fight the wheel shows: the one before COMMIT while the replay runs, else the fight now.
+@@ -1236,7 +1238,8 @@ func fx3a_block(i: int, word: String, color: Color) -> void:
+ 	var chord: float = 2.0 * (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5 * sin(deg_to_rad(float(k["SLOT_DEG"])) * 0.5)
+ 	var ctx: Dictionary = {"seed": hash(["block", i, fs.s.turn]), "label": word, "poly_color": color, "accent": color,
+ 		"at": seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5),
+-		"size": Vector2(maxf(chord * 0.9, 66.0), maxf((float(k["R_OUT"]) - float(k["R_IN"])) * 0.35, 30.0)), "shake": _wheel}
++		"size": Vector2(maxf(chord * 0.9, 66.0), maxf((float(k["R_OUT"]) - float(k["R_IN"])) * 0.35, 30.0)), "shake": _wheel,
++		"poly": wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"])), "center": CENTER}  # FX5-1 (#3, #8): the crystal first
+ 	FxStickerSlap.play(ctx, self, false, &"block")
+ 
+ 

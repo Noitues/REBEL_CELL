@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "INTAKE DAEMON"
+enrage_from = 8
+guide = false
+id = &"fw_enemy_intake"
+layout_owner = PackedStringArray("P", "C", "C", "P", "P", "C", "P", "C", "C", "P", "P", "C")
+layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "DEFEND", "HEAL", "STATUS", "ATTACK", "ATTACK", "HEAL", "STATUS", "DEFEND", "STATUS")
+loop = [[[-1, "AMP"], [1, "RANGE"]], [[-1, "AMP"], [5, "VIRUS"]], [[-1, "AMP"], [7, "AMP"]]]
+opening = [[], [[-1, "AMP"]]]
+power = ""
+power_text = ""
+proto_id = "intake"
+signature_status = "VIRUS"
+spins = PackedInt32Array(1, 2, -1, 3, -2)
+tier = "NORMAL"
+walls = PackedInt32Array()
+wedge_hp = 8
