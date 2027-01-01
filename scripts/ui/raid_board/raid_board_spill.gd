@@ -226,7 +226,8 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies and what it lies before
 	if _run["stall"]:  # round its front wheel, the cloth on it and the post
-		return PackedVector2Array([at - _run["way"] * _high() * 0.45, at + _run["way"] * _high() * _n(&"SPILL_LOOP")])
+		var beads := view.stage.city_point(view.stage.pixel(view.marks.spots().get(_run["id"], _run["to"])) + Vector2.DOWN * (view.stage.px(view.stage.figures.below(_run["id"])) + view.stage.px(_high()) * _n(&"SPILL_BEADS")))  # inside it, not on its line
+		return PackedVector2Array([at - _run["way"] * _high() * 0.45, at + _run["way"] * _high() * _n(&"SPILL_LOOP"), beads])
 	return PackedVector2Array([at - _run["way"] * _high() * 0.35, view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
 
 

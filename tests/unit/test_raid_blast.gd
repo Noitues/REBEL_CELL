@@ -554,6 +554,10 @@ func test_spill_goes_from_the_roadblock_to_the_bike() -> void:
 		assert_true(part.skids.has("25"))
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		_assert_named_by_its_loop(view)
+		if length == RaidBoardEvent.Length.FIRST:  # its stall breaks: the beads lie inside the loop, clear of its line
+			var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+			var beads: Vector2 = view.stage.pixel(view.marks.spots()[25]) + Vector2.DOWN * view.stage.px(view.stage.figures.below(25))
+			assert_lt(beads.y, loop.end.y - RaidBoardBeads.BEAD.y * view.marks.k())
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
 		assert_true(view.stage.figures._bodies.has(25), "it is still there")
