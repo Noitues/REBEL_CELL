@@ -22624,3 +22624,13 @@ Asked for by the orchestrator after the round. View only, no rule touched.
 - **FALSE ALARM**: a beam a third stronger with a clean edge; whom it touches throws up an arm before it turns.
 - **ROADBLOCK**: more dust and jolt as it lands; the broken line lies there 0.3 s longer.
 - **Common rule for named combos** (the flash is short and before the name, under it the damage stands uncovered): looked at in BUSY HANDS, BACKFIRE and STAMPEDE, kept already.
+
+## 2027-01-01: Batch 33 (orchestrator)
+- Joined: panels, cityraid, doors, rooms, runend, fight, city, helper 1, firstnight, end (with answer, hold, clock and walls). What each group changed stands in its own entry above.
+- **One enemy, one picture**: 18 objects by enemy id, the same one in the window, in the hall and on the wheel's back door; each ordinary one has one moving part. The windows say beforehand which elite or rack waits.
+- **The first hour**: a newcomer's first raid upgrades are plain ones, one of the stolen goods is always within reach, the guided fight has the health of every other fight. New campaigns only (`plainStart`).
+- **The campaign remembers its raids**: what it has shown once it shows shorter later. Pictures only.
+- **A card says what is in the hand**, not what the RADIO MAST has in store: the counts of 10 are gone.
+- **The reward's ring no longer draws every frame** after the first fight of a run (since batch 32).
+- **Four tier 3 sites have a hack, one has none**, and their HQ wants three. A test that took the one without thought the HQ stayed shut; it sets up its own three now.
+- Blind pairs, new against old: the seven combos 7 of 7, the raid's map 3 of 3, five raid moments 5 of 5, street and rooms 8 of 8, fight 4 of 5 (the shop, lost, was mended after).
