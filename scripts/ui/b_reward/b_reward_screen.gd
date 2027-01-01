@@ -594,6 +594,12 @@ func _only_thing() -> String:
 	return there[0] if there.size() == 1 else ""
 
 
+## An elite's one implant is chosen from the start too, or SKIP after the card was chosen threw it away unseen; a press takes it back. "" where there are two.
+func _only_implant() -> String:
+	var o := gs.c.offer
+	return o.imps[0] if o != null and gs.c.fw_goods and o.imps.size() == 1 and not o.imp_taken else ""
+
+
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
 func _press_leave() -> void:
 	sel_term = "leave"
@@ -627,7 +633,7 @@ func _rebuild() -> void:
 		_flights.clear()
 		_sent = false
 		sel_card = ""
-		sel_imp = ""
+		sel_imp = _only_implant()
 		sel_uq = ""
 		sel_term = _only_thing()
 		sel_upg = 0
