@@ -1,5 +1,17 @@
 # Reports of group "rooms", newest first
 
+## 2027-01-01, FINISHED, the climb and a lost fight looked at (your note of 01:48): `2569e84e81d464f4c740ecba4afb11a0077c32c2`, please join it in 33
+
+**The climb was not right.** In two of the three first choices (and in FIREBREAK, a RACK and an EVENT higher up) the window did not show who waits: there one looks into the rooms from the side and saw only a side wall. Now every window of the three choices I looked at shows it: `stills/climb_step0_after4.png`, `climb_step3_after4.png`, `climb_step7_after4.png` (1280x720).
+- The object stands at the wall one sees through the window, so in the climb it can be left or right. The object itself is the same as everywhere.
+- Where even that is hidden, a copy stands right behind the window until the camera is on its way in, as in the street's windows. For a moment of the way in the real one takes over; I looked at stills of it (0.1 to 0.85 s), not at a film.
+
+**A lost fight is right:** DEFEAT, the wheel empties, the door stays shut, DOWN, out through the window, SAFETY NET USED. `films/rooms_lost_fight.mp4`, 1280x720, the fight of room 1 lost by the dev move. New in the walk tool: `--lose=<room>`.
+
+**Checked:** 1145 tests in 118 scripts, 0 failing, 20 pending; schema smoke and content validation pass, all on this hash. The run before (`b0a4feafe`) had one failure, my own new check, and it was right: from the front a room showed its object twice. Fixed in the code, the check is as it was.
+**New test:** what waits is seen through every window of a choice, and never twice from the front or from inside.
+**Not checked:** a real graphics card, an event that turns into a fight, draw calls in the climb.
+
 ## 2027-01-01, FINISHED, your order of 23:29 for batch 33, on hub 32 (`9cb1183fc`): `6d6fab2c38acd8158dc91b0b761a5375dbd4325a`
 
 **Pairs to judge**, 1920x1080, same seed, room, moment and camera, `stills/pairs/<n>_before4.jpg` (= `d51ec9484`) / `<n>_after4.jpg` (= `3c4c184bd`, same picture as the finished hash):
