@@ -129,6 +129,26 @@ func test_their_hq_opens_with_the_hacks() -> void:
 	assert_eq(now.model.free[CityViewModel.THEIRS]["gives"], [])
 
 
+## Four of the five third tier sites have a hack: the one without says what its kind brings, as every other place does.
+func test_a_third_tier_place_says_hack_only_where_there_is_one() -> void:
+	_g.old_raid_out = true  # as the game plays
+	for id: String in ["A1", "A2"]:
+		_win(id)
+	_g.c.stn_at[_g.c.crew[0].id] = "A2"
+	var at := CityCampaign.place_of("A3").x
+	_g.c.site("A3")["hack"] = 0
+	_g.c.site("A3")["heatObj"] = false
+	var site: Dictionary = _now().model.sites[at]
+	assert_eq([site["gives"], site["note"]], ["HACK", "%d hacks open their HQ" % _g.K.lv("hacksNeeded")])
+	_g.c.hacks.append("any")
+	assert_eq(_now().model.sites[at]["note"], "", "known once one is ours")
+	_g.c.hacks.clear()
+	_g.c.site("A3")["hack"] = null
+	site = _now().model.sites[at]
+	assert_eq(site["gives"], CityCampaign.BRINGS[site["kind"]][0])
+	assert_ne(site["note"], CityCampaign.HACK_SAYS % _g.K.lv("hacksNeeded"))
+
+
 func test_the_bars_on_their_tower_are_what_the_boss_fight_reads() -> void:
 	assert_eq(_now().model.powers, [true, true, true, true, true] as Array[bool])
 	for i in 5:
