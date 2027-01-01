@@ -1,3 +1,12 @@
+# CONTACT, second round, finished: 559e1f117 (8f9461eea and one small mend)
+
+**Pairs** (`pairs/`, 12, 1280x720, 24 frames a second): old side 447c6a4dd for light_carfire, light_carfire_later, sparks_carfire; b45dd7fcc for the other nine. New side 8f9461eea, dust_crush 559e1f117. The word EVIDENCE under the number comes from hub 33, not from me. Films: `films/contact/`.
+**New in 559e1f117:** dust round a container bursts from where it lies; it was laid round the spot it was aimed at, and the box slides off that. Most of its left edge stands behind the crushed machine, so little of it shows there.
+**Points 1 to 5:** foam in broad planes away from machines; walker in CAR FIRE with plates and hard steps of light; crust in plates with glowing cracks; dust of a ram ahead of the bumper in the street's colours; its sparks back past the truck, shorter and of uneven width, with a higher bounce.
+**Flash** (light / red, limit 25 %): FOAM 1.5 / 0, FLASHOVER 11.2 / 1.5, CAR FIRE 4.2 / 0.5, CRUSH 11.9 / 0.1, BOOMERANG 0.3 / 0.1. All measured at 24, films of 559e1f117.
+**Weak points I see:** in burning_1 the troopers stand waist-deep and no leg shows below (the foam is deeper there than what is drawn nearer). In sparks_carfire there are few sparks at that moment.
+**Raid set on 559e1f117:** running, the result follows above this entry. Frame time on a graphics card: not measured (none here).
+
 # CONTACT, second round: 8f9461eea (on hub 33, 4e4bc53d4) - A and B are mended, clock can take it
 
 **A, the lost shop front.** Cause: a house that stands before a unit was pressed flat into the ground and painted over as pavement. What you saw as its "lit front wall" in the old pictures was only its shop's glow, left lying on the street; my mend in the first round took that away, and nothing was left. Now such a house is cut down only as far as it must be, never below six metres: its lit shop front stands, has a dark roof with an edge, and the wet gives back exactly what is left of it (`raid_foot.gdshaderinc`, one rule for wall and reflection).
