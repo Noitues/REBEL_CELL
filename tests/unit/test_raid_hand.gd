@@ -359,7 +359,7 @@ func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> 
 	var part: RaidBoardAlarm = _part(view, "RaidBoardAlarm")
 	var at := {}  # who -> the second it faces the other way
 	var ahead := Vector2.ZERO
-	for i in 200:
+	for i in 280:
 		view._process(0.03)
 		view.marks._process(0.03)
 		if part._run.is_empty() or part._over:
@@ -374,12 +374,27 @@ func test_false_alarm_is_seen_from_close_once_and_the_front_one_turns_last() -> 
 				at[id] = part._t
 	assert_eq(at.size(), us.size(), "all of them turn")
 	assert_eq(at.values().max(), at.get(us[0]), "the one in front is the last to notice")
+	assert_eq(RaidBoardAlarm.fooled(view.model, frames[2], frames[3]).filter(func(id: int) -> bool: return us.has(id)).size(), us.size(), "on the map each of them flips, and all the others it reaches")
+	assert_true(part._fooled.is_empty() and view.marks.sizes.is_empty(), "and that is over")
 	assert_false(view.at_event(), "and the map is back")
 	assert_false(part.siren.visible)
 	assert_true(view.event.of(frames[2], frames[3]).is_empty(), "the second time the map tells it")
 	for raid: String in ["card_kill", "card_overclock", "card_rewire", "card_spike"]:
 		var other := _view(raid, 2)
 		assert_true(other.event.of(other.model.frames[2], other.model.frames[3]).is_empty(), raid)
+
+
+## The beam goes from the rear to the front whatever side it stands on, each when it points at it, the one in front last.
+func test_the_beam_touches_them_from_the_rear_to_the_front() -> void:
+	var line: Array[Vector2] = [Vector2(0, 0), Vector2(-20, 4), Vector2(-32, -5), Vector2(-42, 3)]
+	for side: float in [-14.0, 14.0]:
+		for n: int in [2, 3, 4]:
+			var q := RaidBoardAlarm.sweep(n, Vector2.RIGHT, Vector2(-50, side), func(i: int) -> Vector2: return line[i], 2.6, 0.14)
+			for i in range(1, n):
+				assert_gte(float(q["touched"][i - 1]), float(q["touched"][i]) + 0.139)
+			var points := float(q["from"]) + float(q["turns"]) * 2.6 * float(q["touched"][n - 1])
+			var is_at := (line[n - 1] - Vector2(-50, side)).angle()
+			assert_almost_eq(absf(cos(points - is_at)), 1.0, 0.03, "it points at the last one as that turns")
 
 
 ## A roadblock that comes down is nudged by the car behind it and stands where it belongs in the end; the line breaks and the way round is there. A press ends it.
