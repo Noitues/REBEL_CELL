@@ -90,9 +90,9 @@ static func of(pose: WorldPose, metre := 0.1) -> HqPose:
 	return HqPose.new(pose.target / metre - ahead * far_off, ahead, pose.lens, far_off)
 
 
-## The whole city with a horizon, the Core in it.
+## The whole city with a horizon, the Core left in it and our HQ's quarter free in the lower middle right.
 static func far() -> HqPose:
-	return seen(Vector3(1000, 1250, 2600), Vector3(-2500, 60, -950), 55.0, FAR)
+	return seen(Vector3(2500, 1000, 2200), Vector3(1715, 826, 1605), 55.0, FAR)
 
 
 ## The same for the World's camera; `metre` = world units a metre.

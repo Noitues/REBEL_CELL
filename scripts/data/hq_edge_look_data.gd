@@ -124,7 +124,7 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var line_px: int = 26
 @export var word_px: float = 56.0
 @export var overthrown_px: float = 84.0
-@export var overthrown_at := Vector2(985, 432)
+@export var overthrown_at := Vector2(900, 150)
 @export var verb_px: float = 44.0
 ## A name under a photo, against the photo's height.
 @export var name_share: float = 0.155

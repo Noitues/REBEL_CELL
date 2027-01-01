@@ -619,6 +619,8 @@ func _levels() -> void:
 		_down_at = low
 		_dim_city()
 	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - (1.0 - smoothstep(numbers.won_map.x, numbers.won_map.y, camera.eye().y / look.metre) if _won else deep)))
+	_give(_shared, &"won_far", map_share if _won and _pose.lens > 0.0 else 0.0)
+	neon.visible = not _won  # its words are laid out for the map
 	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0

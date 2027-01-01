@@ -99,6 +99,11 @@ func test_a_won_city_is_lit_to_the_shore_and_the_next_campaign_begins_dark() -> 
 	won.seek(HqEdge.LOOK.front.x)
 	assert_almost_eq(_world._fronts[HqFacts.everywhere().filter(func(id: int) -> bool: return not id in _facts().ours)[0]].z, HqEdge.LOOK.foot_far * _world.look.metre, 0.01, "our light runs out from the foot of the Core")
 	won.seek(won.length())
+	assert_false(_world.neon.visible, "no word of the map stands at the horizon")
+	var home := _world.pixel(_world.at(CityViewModel.HOME)) * won.size / _world.camera.viewport
+	assert_true(Rect2(640, 360, 480, 260).has_point(home), "our HQ's quarter is in the lower middle right: %s" % home)
+	for over: Control in [won._word_up, won.button]:
+		assert_false(over.get_global_rect().grow(20.0).has_point(home), "nothing lies on it")
 	_world.show_from(TitleCity.new().title)
 	assert_eq(_world.map_share, 0.0, "the title keeps its own light")
 	await _play(HqApproach.new(), _facts())

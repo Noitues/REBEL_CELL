@@ -14,6 +14,7 @@ uniform float front_hot = 2.4;
 uniform vec3 front_first = vec3(1.0, 0.97, 0.9); // the edge itself, linear
 uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: lit whatever its front does
 uniform float on_map = 0.0; // our ground on the map: only there (0 to 1), the streets and the title keep their own light
+uniform float won_far = 0.0; // the won city from afar: the map's colours, but its walls are as dark as the night
 uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
 uniform float metre = 0.1;
