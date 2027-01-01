@@ -7,7 +7,7 @@ extends RaidSticker
 const ON_CITY := Palette.VINYL_INK
 
 ## The least ink a spot of it keeps on paper: it has to be read at once.
-const ON_PAPER := 0.72
+const ON_PAPER := 0.96
 
 var stamp: RubberStamp
 var _goes: Tween = null
