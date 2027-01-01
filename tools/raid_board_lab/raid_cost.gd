@@ -7,18 +7,18 @@ extends Control
 ##   the scripts alone. `thread` is all the processor time of the main thread in a picture, where the system tells it (Linux).
 ##   --views: what each viewport draws
 ##   --shots=<dir>: no times but pictures, each at the same moment every time, to be laid over those of another version (`tools/dev/same_picture.py`)
-##   --mark: says on stdout when each stand begins and ends, for `script_profile.gd`     --only=map,plan,close,turn,event
+##   --mark: says on stdout when each stand begins and ends, for `script_profile.gd`     --only=map,plan,close,turn,event,end     --still: motion reduced
 ## The stands: `map` at rest between two steps, `plan` at rest while a round is planned, `close` at rest with the camera down at an event, `turn` a plain
-## step from the first moment to the last, `event` a trap that goes off, all of it.
+## step from the first moment to the last, `event` a trap that goes off, all of it, `end` (only when asked for) what the raid leaves, at rest.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
-const STANDS: Array[String] = ["map", "plan", "close", "turn", "event"]
+const STANDS: Array[String] = ["map", "plan", "close", "turn", "event", "end"]
 ## Pictures before a stand is measured: it has only just come.
 const COMES := 40
 ## And before one at rest: what came with the frame has come to its end.
 const RESTS := 240
 ## `--shots`: the pictures of a stand that are kept, and for how many before each the city is drawn.
-const KEPT := {"map": [0], "plan": [0], "close": [0], "turn": [20, 50], "event": [30, 60, 110, 200]}
+const KEPT := {"map": [0], "plan": [0], "close": [0], "turn": [20, 50], "event": [30, 60, 110, 200], "end": [0]}
 const DRAWN := 3
 ## What is drawn may ask others to draw, which come after it in the same picture.
 const HOPS := 3
@@ -43,7 +43,7 @@ func _ready() -> void:
 	AudioDirector.muted = true
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	Settings.reduce_motion = false
+	Settings.reduce_motion = arg.has("still")
 	seed(1)
 	var last := Node.new()
 	last.set_script(preload("res://tools/raid_board_lab/raid_cost_last.gd"))
@@ -59,7 +59,7 @@ func _ready() -> void:
 	var frames := view.model.frames
 	var event := frames.find_custom(func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")
 	var plan := frames.find_custom(func(f: Dictionary) -> bool: return f["phase"] == "plan")
-	var stands := {"map": event - 1, "plan": plan, "close": event, "turn": event - 1, "event": event}
+	var stands := {"map": event - 1, "plan": plan, "close": event, "turn": event - 1, "event": event, "end": frames.size() - 1 if (arg["only"] as String).contains("end") else -1}
 	for s in STANDS:
 		if arg["only"] != "" and not (arg["only"] as String).split(",").has(s) or stands[s] < 0:
 			continue
@@ -93,7 +93,7 @@ func _stand(s: String, frame: int) -> void:
 	view.show_frame(frame - 1, true)
 	for i in COMES:
 		await get_tree().process_frame
-	if s in ["map", "plan"]:
+	if s in ["map", "plan", "end"]:
 		view.show_frame(frame, true)
 		for i in RESTS:
 			await get_tree().process_frame
