@@ -22434,3 +22434,11 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **From here on for all named combos: the contact stays at its peak while the name stands**, the yellow ring is thin and fades. For batch 32.
 - **Second raid**: evidence 62 -> 26 (about 117 -> 81), for batch 32. A strong bot holds it in 36% then (17% before; the browser's own bot holds its second raid in 33%). One number undoes it.
 - The enemy's own name stands small under FIGHT on a street door (batch 32); this changes "the enemy's sign is not shown at the door", which stays true for signs.
+
+## 2027-01-01: Five raid moments after the blind pairs (group answer, for batch 33)
+Ordered by the orchestrator from the blind comparison; the pictures are described in `docs/storyboards/raid/` (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`).
+- **BLACKOUT**: whole houses go dark, from close and on the map; the blue ring is gone in both. On the map the houses beside the dark have all their lights on: that is its reach. Lamps sit on heads and shine where these look.
+- **JAM**: after the hit the camera draws back to the queue. 0.7 s longer the first time, 0.6 s later.
+- **KILL SWITCH**: bolt, visor, knees, ground, and only then 0s and 1s. The large machine gets smaller rather than hide a sign, a site or a trap.
+- **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
+- **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
