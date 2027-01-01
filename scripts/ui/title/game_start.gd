@@ -5,13 +5,19 @@ extends Control
 ## first picture: `tests/unit/test_start_is_small.gd` watches it (docs/TECH_SPEC.md, "The start").
 
 const GAME := "res://scenes/b/b_game.tscn"
-## The game is wanted for something else than its title: it is read at once, without a city before it.
-const STRAIGHT: Array[String] = ["--jump=", "--boss1="]
+## The game is wanted for something else than its title: it is read at once, without a city before it. `-- --at-once` does the same for the title, to
+## compare the two (the times stand in the log, after START).
+const STRAIGHT: Array[String] = ["--jump=", "--boss1=", "--at-once"]
 ## Pictures of the city before the reading begins: what the main thread itself still has to load would wait for the whole of it.
 const FIRST := 2
+## The reading hands textures and shaders to this thread, which takes them once a picture: where pictures are slow, that is most of the time it
+## needs. So much of each picture's time goes into taking them more often (at 60 pictures a second 4 ms).
+const SHARE := 0.25
 
 var city: TitleCity
 var _reads := false
+var _last := 0  # microseconds: when the last picture was begun
+static var _said := {}
 
 
 func _ready() -> void:
@@ -26,6 +32,8 @@ func _ready() -> void:
 	city.open(self)
 	for i in FIRST:
 		await RenderingServer.frame_post_draw
+	_say("the city is seen")
+	_last = Time.get_ticks_usec()
 	_reads = ResourceLoader.load_threaded_request(GAME) == OK
 	if _reads:
 		set_process(true)
@@ -43,15 +51,36 @@ static func goes_straight(args: PackedStringArray, bridge: String) -> bool:
 
 
 func _process(_delta: float) -> void:
-	if ResourceLoader.load_threaded_get_status(GAME) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		set_process(false)
-		_go_on()
+	var now := Time.get_ticks_usec()
+	var until := now + int((now - _last) * SHARE)
+	_last = now
+	while ResourceLoader.load_threaded_get_status(GAME) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		if Time.get_ticks_usec() >= until:
+			return
+		RenderingServer.force_sync()
+		OS.delay_usec(100)
+	set_process(false)
+	_say("the game is read")
+	_go_on()
+
+
+## The title's words stand (`BTitleView`).
+static func words_stand() -> void:
+	_say("the title's words are seen")
+
+
+## Once in a session: how long after the program began.
+static func _say(what: String) -> void:
+	if not _said.has(what) and DisplayServer.get_name() != "headless":
+		_said[what] = true
+		print("START %6d ms  %s" % [Time.get_ticks_msec(), what])
 
 
 func _go_on() -> void:
 	var game := (ResourceLoader.load_threaded_get(GAME) if _reads else load(GAME)) as PackedScene
 	_reads = false
 	get_tree().change_scene_to_packed(game)
+	ContentRegistry.ahead()  # the title does without it, a campaign does not
 
 
 ## The window is closed before the game is there: the reading has to end first, or the engine goes down under its own thread.

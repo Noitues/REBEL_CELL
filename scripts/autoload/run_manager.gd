@@ -25,8 +25,6 @@ var profile_state: RefCounted:
 
 
 func _ready() -> void:
-	if resolver == null and ContentRegistry.config != null:
-		resolver = _make_context()
 	load_profile()
 
 
