@@ -432,9 +432,21 @@ func enters(t: int) -> Vector2:
 
 ## How far (px) `p` is from the nearest way they still have before them on the map; INF without one.
 func off(p: Vector2) -> float:
-	var out := INF
+	return off_of(p, ahead())
+
+
+## The ways they still have before them on the map (px), as they are now.
+func ahead() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
 	for q in _lines:
-		var px := at_sign(_pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"]))), int((q["way"] as Array).back()) if not (q["way"] as Array).is_empty() else -1)
+		out.append(at_sign(_pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"]))), int((q["way"] as Array).back()) if not (q["way"] as Array).is_empty() else -1))
+	return out
+
+
+## `off` of these `ways`, for whoever asks for several places at once.
+static func off_of(p: Vector2, ways: Array[PackedVector2Array]) -> float:
+	var out := INF
+	for px in ways:
 		for i in range(1, px.size()):
 			out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, px[i - 1], px[i])))
 	return out

@@ -22593,3 +22593,10 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - Ruled by the orchestrator: the arrows on a fight's first ring are as wide as on the later ones, at every window size. `GreasePencilMark.laid_at` fixes the scale a mark is laid for; the ring's marks are laid as on the fitted page. The first ring and the ring on the door had the thicker pen in every window (the canvas is always 1280 x 720); later rings are unchanged.
 - The ring that comes onto a room's door was built and drawn in one picture (124 to 145 ms here). `RingPicture.bit_by_bit` makes it over several, beginning while the workers still paint its wedges, and gives it to the door when its numbers are sprayed: the door never shows a ring that changes. `RingPicture.of` still makes one at once where nobody can wait.
 - What is made ahead (this ring, the fight's page) takes one piece in a picture and more up to 8 ms, up to 20 ms when the pictures are slow anyway.
+
+## 2027-01-01: Nothing of a raid waits for one thread for long (group end)
+- What the campaign makes of a raid (`RaidBVerdict`) is worked out beside the picture while the board still shows how it ended; the campaign's move takes it over if it is about the very same moves, else it works it out at once as before. The result is the same either way. Nothing of it is saved.
+- The houses of the sites are made one a picture while the order lies over the city (`RaidHousesAhead`), with the folded bonnets of a truck in a container. The board is set up in one picture and the map begins to tip in the next. After a raid the board is put away in one picture and the raid itself in the next.
+- START no longer works out what the best roadblock of a planning would have gained: nothing of a roadblock stays after a raid, so nobody read it. `RaidB.start()` still does for whoever compares with the browser build.
+- The board waits a picture or two for foam that is still being shaped beside the picture, instead of shaping it a second time at once.
+- The first music makes the other pages' beds beside the picture as well.

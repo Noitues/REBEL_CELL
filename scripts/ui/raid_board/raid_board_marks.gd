@@ -1197,13 +1197,14 @@ func foot_of(i: int, at: Vector2) -> Vector2:
 	if not _sides.has(i):
 		var most := -INF
 		var comes := route.enters(aimed_at(i))
+		var ways := route.ahead()
 		for side: float in [1.0, -1.0]:
 			var by := Vector2(POST_AT.x * side, POST_AT.y) * r * CROSS_R
 			var foot := at + by
 			var box := _post_box(i, at, side)
 			var free := tall * 2.0
 			for p: Vector2 in [foot, foot - Vector2(0, tall * 0.6), foot - Vector2(0, tall * 1.2)]:
-				free = minf(free, route.off(p))
+				free = minf(free, RaidBoardRoute.off_of(p, ways))
 				for e: float in _now["roadblocks"]:
 					free = minf(free, bar_at(int(e))[0].distance_to(p))
 				for u: Dictionary in _now["units"]:

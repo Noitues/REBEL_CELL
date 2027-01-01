@@ -90,6 +90,8 @@ var _laid: Dictionary = {}  # as it was laid last: in which picture, with the ca
 var _laid_in := -1
 var _laid_with := -1
 var _laid_for: Dictionary = {}
+var _ways_of: Dictionary[int, PackedVector2Array] = {}  # what `_ways` says: a street does not move
+var _ways_in: RaidBoardModel = null
 var _marks: RaidBoardMarks
 
 
@@ -458,21 +460,26 @@ func _place(heaps: Dictionary, order: Array, mine: Array[Rect2]) -> Dictionary:
 	var sizes := {}
 	var left := {}
 	goes = {}
+	var k := _marks.k()
+	var free := FREE * k
+	var sites: Array[Rect2] = []  # with the signs of features, as they lie now (px)
+	for i in (_marks.model.data["sites"] as Array).size():
+		sites.append(_square(_marks.site_pixel(i), _marks.ring_r(i)))
 	for c: int in order:
 		sizes[c] = _boxes(heaps[c])
 	for turn in ROUNDS:
 		for c: int in order:
-			var others := _others(c, order, sizes)
+			var others := _others(c, order, sizes) + sites
 			var home := _marks.stage.pixel(_marks.model.corners[c])
 			var best := _cover(sizes[c], home, mine) * OURS + _cover(sizes[c], home, others)
 			goes.erase(c)
 			left[c] = best
-			if best <= FREE * _marks.k():
+			if best <= free:
 				continue
 			for q in _ways(c):
 				var there := _marks.stage.pixel(_marks.model.corners[c] + q)
 				var covers := _cover(sizes[c], there, mine) * OURS + _cover(sizes[c], there, others)
-				var costs := covers + q.length() * FAR_COSTS * _marks.k()
+				var costs := covers + q.length() * FAR_COSTS * k
 				if costs < best - 0.01:
 					best = costs
 					left[c] = covers
@@ -537,7 +544,7 @@ func _lies(n: int) -> Vector2:
 	return _marks.stage.pixel(_marks.model.corners[n] + (goes.get(n, Vector2.ZERO) as Vector2))
 
 
-## The other heaps, the sites and the signs of features, as they lie now (px).
+## The other heaps, as they lie now (px).
 func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for o: int in order:
@@ -546,9 +553,6 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 		var mid := _marks.stage.pixel(_marks.model.corners[o] + (goes.get(o, Vector2.ZERO) as Vector2))
 		for b: Rect2 in sizes[o]:
 			out.append(Rect2(b.position + mid, b.size))
-	for i in (_marks.model.data["sites"] as Array).size():
-		var q: Dictionary = _marks.model.data["sites"][i]
-		out.append(_square(_marks.site_pixel(i), _marks.ring_r(i)))
 	return out
 
 
@@ -624,8 +628,17 @@ static func _cover(boxes: Array, mid: Vector2, things: Array[Rect2]) -> float:
 
 ## Where the heap of corner `n` may go: metres from it, along each of its streets.
 func _ways(n: int) -> PackedVector2Array:
-	var out := PackedVector2Array()
 	var m := _marks.model
+	if not is_same(_ways_in, m):
+		_ways_in = m
+		_ways_of.clear()
+	if not _ways_of.has(n):
+		_ways_of[n] = _ways_from(m, n)
+	return _ways_of[n]
+
+
+func _ways_from(m: RaidBoardModel, n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
 	for e in (m.data["streets"] as Array).size():
 		var s: Dictionary = m.data["streets"][e]
 		if int(s["a"]) != n and int(s["b"]) != n:
