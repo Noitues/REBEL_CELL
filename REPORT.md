@@ -1,3 +1,51 @@
+# An evening on hub 33, played by hand
+
+**Tip: `29158bab6`**, on hub `4e4bc53d4`. New campaign, first run, elite, shop, first raid, back in the city, then the second raid up to its first step. Most fights were won with a lab key and Heat was raised by hand, so this says nothing about how hard the game is.
+
+Pairs, old = hub 33, same moves in both, in `films/start/evening33/<name>_before.png` and `_after.png`. 1920x1080 except `10_last_turn`.
+
+## Mended
+
+| What a newcomer met | Now | Pair |
+|---|---|---|
+| **A raid with two people and one post stops dead**: every card grey, no START, nothing says what it waits for. I stood there for a while myself | Who is free carries the two lime chevrons, as the cards do at START. No words | `5_crew_awaited` |
+| **The upper half of ROADBLOCK and JAM took no press.** An empty bar of the game's frame lay over them | The whole card takes it | `7_jam_taken` |
+| Raid cards could not be dragged, though cards in a fight and people in the city are | They can. Whoever clicks plays as before | by test only |
+| **An elite's implant was thrown away by SKIP**, without a word, after I had chosen the card | The one implant is chosen from the start; a press takes it back | `3_elite_reward`, `4_elite_card` |
+| A room's sticker vanished for good when the pointer had crossed it | It stays | `1_room_sticker` |
+| SHOP and ELITE lay under PAUSE, HQ and CREW | The street's camera rises until they are clear, and only then | `2_shop_elite` |
+| TARGET stood on a shut window | It leaves it where there is room close by | by test only |
+| JAM's tip lay under PAUSE, its title hidden | Under the tabs | `6_jam_tip` |
+| LAST TURN ran under Solace's paper ("AST TURN") when the camera was near | Under the burned end of the bar | `10_last_turn` (see below) |
+
+## The tier 3 site without a hack
+Nobody will expect one there. It names what its own kind brings: SILK MARKET says ROADBLOCK, "A free roadblock every round" (`9_tier3_no_hack`, unchanged). What was missing was the other side: **HACK itself explained nothing**. It now says "3 hacks open their HQ" until the first is ours (`8_tier3_hack`; my words, the number is the rules'). That line also keeps clear of HQ and MARKET now.
+
+## Found, not mended
+1. **A room needs two presses** and nothing says so since GO IN is gone: the first only lifts its sticker. That was decided, so I left it. It is the first thing a newcomer meets in the street.
+2. "$0 +$34" in the street (banked, and still at risk) is understood only when BANKED comes.
+3. In the city the small photo of whoever stands at a place covers the name of the deeper site there: IRON YARD reads "N YARD" (`found_name_under_photo.png`).
+4. MOVE IN and BACK TO HQ explain themselves only under the pointer.
+5. The crew on the page of stolen goods has no price, everything else there has one.
+6. PATCH at full health is dimmed but still shows "+0".
+
+Good as it is: the line under ELITE, the shop, what is too dear (grey), the red route going round a roadblock, the end of the raid. I closed the game once in the evening, in the city: no crash.
+
+## About the pairs
+- `10_last_turn_before` is the evening's own picture (1280x720, camera near). `_after` is another raid in the board's lab at the same size, camera further off: it shows the new place, not the same moment.
+- `8` and `9`: the sites before them were given by a lab key.
+
+## Checks
+Long selection against `4e4bc53d4`, run on the tip itself: 1126 tests, 0 failing, 2 pending; parse, smoke and content exit 0; lints 18, 0 failing. The run before it had 26 failures, all from one fault of mine in TARGET (a window seen from very far got a negative size); that is mended and the whole selection was run again. The pairs were taken before that last mend.
+
+No test of its own: the sticker that vanished, and the implant's note moved clear of its ring. Both were looked at in the pictures.
+
+`docs/CURRENT.md`: no row changed. `docs/DECISIONS.md`: one entry, 1 January.
+
+Files of others that I touched: raid (`raid_board_view`, `_card`, `_crew`, `_marks`, `_tip`), city (`city_campaign`, `city_view_signs`, `b_city_page`), rooms (`world_route_data`, `street_route_overlay`, `street_route.tres`, `b_reward_screen`), fight (`vinyl_sticker`), the frame (`b_game`, one line).
+
+---
+
 # Your list for the first hour, built on batch 32
 
 **Tip: `a5c5605ad`** (hub `9cb1183fc` is merged into it). It is joined in batch 33. No question is open from me. Your answer about the three lines in the raid is followed: pictures only, no sentence.
