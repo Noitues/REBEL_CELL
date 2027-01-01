@@ -211,31 +211,33 @@ func test_the_truck_stops_where_the_container_comes_down_and_its_wreck_stands_th
 	assert_almost_eq(Vector2(wreck.position.x, wreck.position.z) / view.look.metre, boxes.truck_at(29), Vector2.ONE)
 
 
-## Its bonnet is crushed at once, its tail goes up and stays half up, and the container lies tilted on it; on the map it lies as it was meant to.
-func test_the_container_lies_on_the_bonnet_of_the_truck() -> void:
+## Its tail is up first, and only as it comes half down the bonnet folds and the container is pushed the rest of the way; on the map it lies as it was meant to.
+func test_the_truck_drives_into_the_container_and_pushes_it() -> void:
 	assert_eq(RaidBoardWreck.tail(0.0), 0.0)
 	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.REARS), RaidBoardWreck.TAIL, 0.001)
-	assert_gt(RaidBoardWreck.folded(0.1), 0.5)
+	assert_lt(RaidBoardWreck.folded(RaidBoardWreck.DROPS), 0.3)
+	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.CRASHES + 1.0), RaidBoardWreck.TAIL * RaidBoardWreck.STAYS, 0.001, "it stays tilted: its nose is under the container")
 	assert_eq(RaidBoardWreck.folded(RaidBoardWreck.CRASHES), 1.0)
-	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.CRASHES + 1.0), RaidBoardWreck.TAIL * RaidBoardWreck.STAYS, 0.001)
+	assert_gt(RaidBoardWreck.pushes(INF), RaidBoardWreck.pushes(RaidBoardWreck.DROPS))
 	var view := _good(2)
 	view.show_frame(3)
 	var boxes := view.stage.props.boxes
-	var seen := 0
+	var lay := INF
+	var pushed := 0.0
 	for i in 150:
 		_play(view, 0.05)
-		if not boxes.down.has(29) or view.stage.near() < 0.999 or float(boxes.down[29]["t"]) > -RaidBoardWreck.CRASHES:
+		if not boxes.down.has(29):
 			continue
-		seen += 1
 		var node: Node3D = boxes.down[29]["node"]
-		var way := Vector3((boxes.down[29]["way"] as Vector2).x, 0.0, (boxes.down[29]["way"] as Vector2).y)
-		assert_almost_eq(node.basis.y.normalized().angle_to(Vector3.UP), RaidBoardWreck.LEANS, 0.001)
-		assert_gt(node.basis.y.dot(way), 0.0, "its near edge is up")
-		var far := node.position + (way - node.basis.y.normalized() * way.dot(node.basis.y.normalized())).normalized() * boxes._size(boxes.down[29]).y * 0.5
-		assert_almost_eq(far.y, (boxes.at(29) - Vector3.UP * view.look.box_size.y * boxes._props.bulk * view.look.box_sunk * view.look.metre).y, 0.1, "its far edge is on the road")
-	assert_gt(seen, 5)
+		var far := (Vector2(node.position.x, node.position.z) / view.look.metre).dot(boxes.down[29]["way"])
+		var t := float(boxes.down[29]["t"])
+		if view.stage.near() >= 0.999 and t <= 0.0 and t > -RaidBoardWreck.RAMS:
+			lay = far
+		elif pushed == 0.0 and view.stage.near() >= 0.999 and t < -RaidBoardWreck.CRASHES:  # the first look at it: later the camera is leaving
+			pushed = far - lay
+	assert_almost_eq(pushed, RaidBoardWreck.pushes(INF) * view.look.body_high * view.look.low_bulk, 1.0)
 	assert_eq(view.stage.near(), 0.0)
-	assert_almost_eq((boxes.down[29]["node"] as Node3D).basis.y.normalized(), Vector3.UP, Vector3.ONE * 0.001, "on the map it lies flat")
+	assert_false((boxes.down[29]["scrapes"] as Node3D).visible, "on the map nothing of it is seen")
 
 
 func test_the_red_line_changes_once_the_map_is_seen() -> void:

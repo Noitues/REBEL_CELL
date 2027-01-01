@@ -1,28 +1,30 @@
 class_name RaidBoardWreck
 extends Node3D
-## A truck with a container on its bonnet: the bonnet is crushed flat, its front wheels are pushed out, its tail goes up and stays up. Its lamps and its sign
-## go down in steps, then they are dead for good. It stays with the container that bars its street. On the map the bar says it all, so there it is not seen. View only.
+## A truck that drove into a container: its tail goes up, its bonnet folds before the windscreen, and its tail comes down hard. Its lamps and its sign go down in steps, then they are dead for good. It stays with the
+## container that bars its street. On the map the bar says it all, so there it is not seen. View only.
 
 const TRUCK := preload("res://assets/raid/units/truck.glb")
-## So far behind the middle of the container the truck's middle is (own heights): all of its bonnet is under it.
-const BEHIND := 0.72
-## Its bonnet lies between these places along it (own heights); crushed it is so long still, and so much wider.
+## So far behind the middle of the container the truck's middle is (own heights): its nose is in its side.
+const BEHIND := 1.02
+## Its bonnet lies between these places along it (own heights); folded it is so long still, its fold stands so high, and it is so much wider.
 const BONNET := Vector2(0.3, 0.82)
-const SHORT := 0.9
+const SHORT := 0.42
+const FOLD := 0.55
 const SPLAY := 0.16
-## The container lies on it tilted so far (radians), its far edge on the road; so much of the tin stays under it at the least (own heights).
-const LEANS := 0.4
-const LEAST := 0.07
-## In so many steps it gives way.
+## Only what lies this high folds up (own heights): not its wheels.
+const TIN := 0.3
+## In so many steps it folds.
 const FOLDS := 5
-## Seconds after the container strikes it: its tail is up, it comes half down, it is crushed; how high its tail goes (radians), about its front axle (own
-## heights: up, along), and how much it springs when it is down again.
-const REARS := 0.16
-const DROPS := 0.26
-const CRASHES := 0.42
+## Seconds after the container is down: it drives in, its tail is up, it lets go, it is down again; how far it still had to go, how high its tail goes
+## (radians), about its front axle (own heights: up, along), and how much it springs when it is down again.
+const RAMS := 0.12
+const REARS := 0.36
+const DROPS := 0.6
+const CRASHES := 0.72
+const RUN := 0.34
 const TAIL := 0.42
-## Its tail stays up so much of that.
-const STAYS := 0.55
+## Its tail stays up so much of that: its nose is under the container.
+const STAYS := 0.45
 const AXLE := Vector3(0.0, 0.155, 0.5)
 const SPRINGS := 0.05
 ## Its sign goes out so many seconds after the blow; before that it dims in so many steps, by so much.
@@ -48,7 +50,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	name = "Wreck"
 	if _meshes.is_empty():
 		for i in FOLDS:
-			_meshes.append(_folded(look, i / float(FOLDS - 1)))
+			_meshes.append(_folded(i / float(FOLDS - 1)))
 	_node.mesh = _meshes[FOLDS - 1]
 	var mat := RaidBoardParts.skin(look.body_high * look.metre, RaidBoardProps.ORDER, true)
 	mat.set_shader_parameter(&"wear", WEAR)
@@ -73,32 +75,33 @@ func dying(seconds: float) -> void:
 	_mat.set_shader_parameter(&"blink", 1.0 if on else 0.0)
 
 
-## How far (0 to 1) its bonnet is crushed `seconds` after the container struck it: most of it at once.
+## How far (0 to 1) its bonnet is folded `seconds` after the container is down: a first crease as it drives in, the rest as its tail comes down.
 static func folded(seconds: float) -> float:
-	return 0.7 * smoothstep(0.0, 0.06, seconds) + 0.3 * smoothstep(DROPS, CRASHES, seconds)
+	return 0.25 * smoothstep(RAMS, RAMS + 0.08, seconds) + 0.75 * smoothstep(DROPS, CRASHES, seconds)
 
 
 ## How high (radians) its tail stands then.
 static func tail(seconds: float) -> float:
-	var up := smoothstep(0.0, REARS, seconds)
+	var up := smoothstep(RAMS, REARS, seconds)
 	var down := clampf((seconds - DROPS) / (CRASHES - DROPS), 0.0, 1.0)
 	var springs := sin(PI * clampf((seconds - CRASHES) / 0.16, 0.0, 1.0)) * SPRINGS
 	return TAIL * up * (1.0 - (1.0 - STAYS) * down * down) + springs
 
 
-## How far (radians) the container is tilted then, its near edge on the bonnet.
-static func tilts(seconds: float) -> float:
-	return LEANS * (smoothstep(0.0, 0.05, seconds) + 0.35 * smoothstep(0.0, 0.05, seconds) * (1.0 - smoothstep(0.05, CRASHES, seconds)))
+## How far (own heights) it pushes the container then.
+static func pushes(seconds: float) -> float:
+	return 0.1 * smoothstep(RAMS, RAMS + 0.14, seconds) + 0.12 * smoothstep(DROPS, CRASHES, seconds)
 
 
-## The container is on it since `seconds`.
-func gives(seconds: float) -> void:
+## It drives into the container, which is down since `seconds`.
+func rams(seconds: float) -> void:
 	_node.mesh = _meshes[roundi(folded(seconds) * (FOLDS - 1))]
-	_node.transform = Transform3D(Basis.IDENTITY, AXLE) * Transform3D(Basis(Vector3.RIGHT, tail(seconds)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -AXLE)
+	var to := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, pushes(seconds) - RUN * (1.0 - clampf(seconds / RAMS, 0.0, 1.0))))
+	_node.transform = to * Transform3D(Basis.IDENTITY, AXLE) * Transform3D(Basis(Vector3.RIGHT, tail(seconds)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -AXLE)
 
 
-## The truck's parts in one mesh, its bonnet crushed by `share` (0 to 1).
-static func _folded(look: RaidBoardLookData, share: float) -> ArrayMesh:
+## The truck's parts in one mesh, its bonnet folded by `share` (0 to 1).
+static func _folded(share: float) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	var root := TRUCK.instantiate()
 	for part in root.get_children():
@@ -115,11 +118,10 @@ static func _folded(look: RaidBoardLookData, share: float) -> ArrayMesh:
 				if wheel:  # it stands out, whole
 					points[n] = p + Vector3(signf(it.position.x) * SPLAY * 0.5, 0.0, -0.1) * share * float(it.position.z > BONNET.x * 0.5)
 					continue
-				var deep := look.box_size.z / look.body_high
-				var under := maxf(LEAST, (BEHIND + deep * 0.5 - p.z) * tan(LEANS) - 0.02)  # the container is over it there
-				var torn := 0.05 * sin(p.x * 23.0 + p.z * 17.0)  # not one flat sheet
+				var fold := 1.0 - absf(on * 2.0 - 1.0)
+				var tin := smoothstep(TIN, TIN + 0.16, p.y)
 				p.z = minf(p.z, BONNET.x) + maxf(0.0, p.z - BONNET.x) * lerpf(1.0, SHORT, share)
-				points[n] = Vector3(p.x * (1.0 + SPLAY * share * on), lerpf(p.y, minf(p.y, under + torn), share * smoothstep(0.0, 0.25, on)), p.z)
+				points[n] = Vector3(p.x * (1.0 + SPLAY * share * fold), p.y + (FOLD * fold * tin - 0.2 * on * on * tin) * share, p.z)
 			arrays[Mesh.ARRAY_VERTEX] = points
 			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, (it.mesh as ArrayMesh).surface_get_format(i) & CUSTOM)
 	root.free()
