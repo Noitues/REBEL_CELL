@@ -1,3 +1,9 @@
+**PAUSED.** Hash: work `6042f5a1f` (complete, not WIP), on `0ba4a5a98`.
+
+Done: points 3, 16, 18, 19, 21, 22, the ring after the boss, both ends played, long selection 774 tests, 0 failing.
+
+Open: nothing of the new list below is built; it waits for a choice.
+
 # The two ends of a campaign, played by hand, and seven mends
 
 **Work tip: `6042f5a1f`**, on `0ba4a5a98`. Your six points (3, 16, 18, 19, 21, 22) are in it, and one new mend from the boss's end. **Nothing else is built: the list below is yours to choose from.**
