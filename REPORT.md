@@ -1,3 +1,56 @@
+# The two ends of a campaign, played by hand, and seven mends
+
+**Work tip: `6042f5a1f`**, on `0ba4a5a98`. Your six points (3, 16, 18, 19, 21, 22) are in it, and one new mend from the boss's end. **Nothing else is built: the list below is yours to choose from.**
+
+**Played:** the boss's last turn (won), the way out, OVERTHROWN and their file. The boss lost, and the map after it. The last step of the last raid twice: our HQ falls (to the file), and our HQ stands (report, KEEP ONE, the map).
+**Set up, not played:** each end starts from a state close before it. The raid that stands had our HQ put to 20 of 20 first. The lost boss fight was lost with the lab key, so its wheel (8 : 4) means nothing. After the win I went back by MAIN MENU: the title keeps our colours on his tower.
+
+Pictures: `films/start/ends36/`, 1920x1080, without captions.
+
+## The list, the worst first
+
+| # | Kind | What | Picture | Size |
+|---|---|---|---|---|
+| 1 | not said | **The last raid never says that it ends the campaign.** HQ shows five full hearts and the bar five marks, whether HQ has 6 of 20 left or 20 of 20. The same result (88 to 89 %) ended the campaign in the first case and left HQ at 2 in the second. No sign that evidence at this height means the end | `01_hearts_hq_6_of_20`, `01_hearts_hq_20_of_20` | needs you, raid group |
+| 2 | not said | **After the last raid nobody says it was the last.** Report and map look as after any other. That now only their HQ is left to do is said nowhere | `02_report_last_raid`, `02_map_after_last_raid` | needs you, words |
+| 3 | not said | **When our HQ falls there is no word of why.** Bits fly, the sign goes out, then the file. No report, no number: 162 evidence was on the bar a moment before. It is the hardest moment of the game and it explains least | `03_hq_falls_1` to `_3` | needs you |
+| 4 | lies | **Our HQ is counted in four ways:** hearts on the board, "-89%" on the report, ten boxes on the map, "6/20" on the stolen goods and the file. The report does not say what is left | `02_report_last_raid`, `02_map_after_last_raid` | needs you, one way for all |
+| 5 | vanishes | **Their file, lost:** the two notes lie on the column that says where our people were last seen ("AT LARGE (last s"), for all three who got away | `05_file_lost` | small |
+| 6 | lies | **Their file, won:** the Heat curve has four red dots. By its own rule a dot is a raid, and the annex beneath lists three. The fourth is Heat 100, whose raid never came because the boss fell first | `06_file_won` | small |
+| 7 | not said | **KEEP ONE after the last raid** asks as ever which trap shall stay. It can only matter if the boss is lost and they come again, and the page does not say so | `07_keep_one_after_the_last` | needs you, perhaps skip the page |
+| 8 | vanishes | **A place just lost lies under the photos:** RAVEN MAST's sign is half behind Tallow (your 7, now on the place the raid was about) | `02_map_after_last_raid`, lower left | city has it |
+| 9 | vanishes | **LAST TURN: troopers stand on HQ's hearts** and hide two of five | `01_hearts_hq_6_of_20` | raid group, with your 8 |
+| 10 | lies | **TO THE CITY** ends in an empty white stub and is a little blurred. The stub is room kept for the corner that peels back on hover, but at rest it looks like a missing letter. DEFEND and NEXT have none | `10_to_the_city` | small |
+| 11 | not said | **BENCH ASSIST after the win** still says "Press one, then the wedge it goes on." with all three grey | `11_bench_after_the_win` | small |
+
+**Not a fault, but worth knowing:** against the boss I pressed SEND IT four times without playing a card. It cost 3 life and two free losses, and the wheel stood at 8 : 4 before and after. One state and four turns, so no proof, but he looks tame.
+
+## What I would do next
+1, 2 and 4 together: one way of counting our HQ everywhere, and a mark on the bar where this raid would end it. That answers most of 3 as well. Then 5, 6, 10 and 11 in one go: small and plain.
+
+## What was good
+The way out after the boss: the wheel breaks open, his tower turns our colours, the city lights up district by district, the crew lies there, OVERTHROWN. The papers that fall before their file. The fall of our HQ as a picture. A lost boss fight goes on at once with URSA back and DEFEND on the map.
+
+## The mends (each with a test)
+| | |
+|---|---|
+| **3 SKIP takes nothing** | No implant is ringed beforehand. SKIP is white and stands only while nothing is chosen; then it is CONTINUE. If something is chosen and another row is still open, the beating sign of a choice stands in the margin before its word, so an implant is not forgotten. The campaign's rule is untouched. `m03_before`, `_after`, `_row_still_open` |
+| **16 BENCH ASSIST** | "4 block that stays", "4 damage", "6 damage past block" (Sapper), "jams a corp wedge"; "no wedge for it now" when there is none. Numbers from the config. The grey tooltip is gone. `m16_before`, `_after` |
+| **18 An empty stash** | A note NOTHING FOR US; only LEAVE. `m18_before`, `_after` |
+| **19 NEXT on the raid's report** | It lies over the dark and shines. `m19_before`, `_after` |
+| **21 TARGET** | Written once: while the arrow at the edge says it, the ring and its word rest. `m21_before`, `_after` |
+| **22 REPAIR THE HQ** | "+1" on the note, never more than is missing. It really is 1 of 20 for $8. `m22_before`, `_after` |
+| **New: their door opened with 11 : 1** | although the boss was beaten 12 : 0. It opened with the ring from before the last turn. Now with the one on show. `m27_before`, `_after` |
+
+Words, all proposals: NOTHING FOR US, the four lines of BENCH ASSIST, "no wedge for it now".
+
+## Checks
+Long selection against `0ba4a5a98`: 774 tests, 0 failing, 0 pending. Parse, smoke and content exit 0; lints 18, 0 failing. All on the work tip itself. Every pair shows the same save and the same camera, old code and new, except `m03_row_still_open`, which has no before.
+
+`docs/CURRENT.md`: no row changes. Logged in DECISIONS under "SKIP takes nothing, and seven more small untruths".
+
+---
+
 # A later evening on hub 35, played by hand: the list
 
 **Work tip: `0ba4a5a98`**, on hub 35 (`b348d7921`). Three small mends are in it (below). **Nothing else is built: the list is yours to choose from.**
