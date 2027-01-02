@@ -1,5 +1,31 @@
 # Report: fight (newest first)
 
+## The fight late in the game (evening 35, points 4, 11, 17, 20): `d1f922594` on `claude/helper-fight`
+
+Base `0ba4a5a98`. Wheel, colours, places, hub and background are untouched, and so is every hand of up to five cards.
+
+**4 A long hand.** From six cards on the hand takes the whole way from ENERGY to SEND IT, and each card wears its cost and arrow closer to its own picture. From eight on the cards are a step smaller: 88 % at 8, 71 % at 10.
+- Every card shows its cost, picture, arrow and name at rest. The test measures every card with a kit face, in the worst order, for 6 to 10 cards.
+- OVERDRIVE's name hangs out to the right on its face. In a long hand it comes to the middle.
+- Pointed at, a card is as large as in a short hand. Where two cards overlap, the nearer one hears the mouse.
+- At ten cards the names are small. They read, and pointing enlarges them.
+- Pictures: `pairs/late_hands` (6, 8, 10; left before, right now), `states/late_hand_06`, `_08`, `_10`.
+
+**11 ENERGY.** Energy above the three dots has a small dot each, in a second row. 8 / 3 is three large and five small. Same pictures.
+
+**17 Why not.** A few words in our marker on a strip of tape, over the card they are about: NOT ON THIS WEDGE, NOT ENOUGH ENERGY, YOUR WEDGES ONLY, SEALED: NOTHING GETS IN, and so on.
+- It is said on picking up when no wedge lights up: NO WEDGE FOR IT, ALREADY IN PLAY. A card for the whole wheel (BREACH) says ANYWHERE ON THE WHEEL.
+- The guided fight says none of this on picking up; its own words say where.
+- Picture: `pairs/late_reasons`.
+
+**20 BARRIER.** Beside a needle the word turns along the rim to the free side. The right one also ends before the boss's sheet now; it lay on the A of AUTOCLAVE. The test takes all twelve places with one to three needle tags. Picture: `pairs/late_barrier`.
+
+**Tests:** new `test_fight_late` (8). Wide run, 44 groups: one failure, `test_playtest_tools`, which needs Windows (known).
+- One group ran into my 50-minute limit in its last script, `test_raid_walls`. Run alone to the end it passes, 51 of 51.
+- **For the raid board's group:** `test_raid_walls` takes about 22 minutes on this machine; the manifest says 3 seconds and "fast". It is as slow on `0ba4a5a98` without my change (not finished there after 9 minutes, same pace).
+
+**To take the pictures again:** `tools/fight_lab/hand_lab.tscn -- --out=<dir>`. Four old pairs (shop_x, shop_y, fight_turn_2_x, fight_turn_2_y) left the folder to stay under 15 MB.
+
 ## Hub 33 is merged, ONE HAND is on the fight and the shop, and the price table: `8363e0d80` on `claude/helper-fight`
 
 **Merge:** `4e4bc53d4` by name. Conflicts in seven files, both sides kept (your `plainStart` / `raidsFrom` / `_fw_seed` / uniques, my `firstEliteHp` / `cardChanges`).
