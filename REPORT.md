@@ -1,5 +1,15 @@
 # Reports of group "answer", newest first
 
+## Paused. The raid set on `b24056d47` was NOT green; one failure may be a real fault in the merged 37
+
+Stopped in script 57 of 65 (473 tests begun; `test_raid_walls` and the pre-check had not run). Three tests fail. I did not run them on the base, but all three touch what I changed. Nothing is mended yet, because of the pause.
+
+1. **`test_raid_by_hand`, `test_brief_preview_is_pure`: the raid played by hand gets STUCK. Look at this before 37 goes to a player.** A ROADBLOCK in hand is pressed on its place (street 140) again and again and is not set down ("DEAD CLICK", 24 times). Suspected, not checked: my change that draws a roadblock at the edge of the large sign when its street lies under it, so the press no longer finds that street.
+2. **`test_raid_board_bars`** (the same street with and without the table): up to 11 points of its grid give another street than expected, in MIDDLE and LAST. Probably the same cause, or the test's own slow count does not know the new place.
+3. **`test_raid_board_view`, `test_a_name_keeps_out_of_the_panels`**: counts 5 panels, there are 8 now (page, carried stickers, extra card). Only the number in the test looks out of date.
+
+If 37 must go out before I may work again: the change to take back is `at_door` in `raid_board_bars.gd` (from `60d34f0e3`). Without it a roadblock can lie under the large sign again; its tests in `test_raid_walls` would then fail.
+
 ## For 37: `b24056d47`, your four points on top of `60d34f0e3`. Raid set and pre-check are running on it, results follow here
 
 All pairs in `films/evening35/` are new (left `0ba4a5a98`, right `b24056d47`), same names.
